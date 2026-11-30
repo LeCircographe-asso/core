@@ -136,8 +136,7 @@ module Imports
       newsletter = truthy?(row[COLUMNS[:newsletter]])
 
       amount_str = row[COLUMNS[:amount]]
-      amount_euros = amount_str&.gsub(/[€\s]/, "")&.to_f || 0
-      amount_cents = (amount_euros * 100).to_i
+      amount_cents = Priceable.euros_to_cents(amount_str)
       payment_method = map_payment_method(row[COLUMNS[:payment_method]])
       payment_date = parse_date(row[COLUMNS[:payment_date]]) || Date.current
 

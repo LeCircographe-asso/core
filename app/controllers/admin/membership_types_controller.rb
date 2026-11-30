@@ -61,7 +61,7 @@ module Admin
     end
 
     def change_price
-      new_price_cents = (params[:price].to_f * 100).round
+      new_price_cents = Priceable.euros_to_cents(params[:price])
 
       @membership_type.create_price_change!(new_price_cents, reason: params[:reason], user: Current.user)
       redirect_to admin_membership_types_path, notice: t(".success")

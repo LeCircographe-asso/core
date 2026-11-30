@@ -58,7 +58,7 @@ module Admin
     def update
       # Convertir le montant en centimes si fourni en euros
       total_cents = payment_params[:total_cents]
-      total_cents = (total_cents.to_f * 100).to_i if total_cents.present?
+      total_cents = Priceable.euros_to_cents(total_cents) if total_cents.present?
 
       result = People::PaymentUpdater.new(
         payment_id: params[:id],
@@ -212,7 +212,7 @@ module Admin
     def normalized_total_cents(total_cents)
       return total_cents unless total_cents.present?
 
-      (total_cents.to_f * 100).to_i
+      Priceable.euros_to_cents(total_cents)
     end
 
     # Filtres liste : uniquement la query string (pas le corps form PATCH), pour éviter les logs
