@@ -1,241 +1,86 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'Registrations', type: :request do
-  describe 'GET /registration/new' do
-    context 'when not authenticated' do
-      it 'returns http success' do
-        get new_registration_path
-        expect(response).to have_http_status(:success)
-      end
+# Public sign-up creates the member record and emails the activation link (happy_path_flows.md §2 and §9).
+RSpec.describe "Registrations", type: :request do
+  let(:params) { { signup: { first_name: "Jeanne", last_name: "Dupont", email: " Jeanne@Example.com ", newsletter_subscribed: "1" } } }
+
+  describe "GET /registration/new" do
+    it "shows the form" do
+      get new_registration_path
+
+      expect(response).to have_http_status(:success)
     end
 
-    context 'when authenticated' do
-      let(:user) { create(:user) }
+    it "sends signed-in users home" do
+      login_as(create(:user))
 
-      before { login_as(user) }
+      get new_registration_path
 
-      it 'redirects to root' do
-        get new_registration_path
-        expect(response).to redirect_to(root_path)
-      end
+      expect(response).to redirect_to(root_path)
     end
   end
 
-  describe 'POST /registration' do
-    context 'with valid params' do
-      let(:valid_params) do
-        {
-          user: {
-            email_address: 'newuser@example.com',
-            password: 'password123',
-            password_confirmation: 'password123',
-            first_name: 'John',
-            last_name: 'Doe',
-            cgu: '1',
-            privacy_policy: '1',
-            newsletter_subscribed: '1'
-          }
-        }
-      end
+  describe "POST /registration" do
+    it "creates the record with the normalized email, subscribes the newsletter and emails the activation link" do
+      expect { post registration_path, params: params }.to change(Person, :count).by(1)
+        .and change(NewsletterSubscriber, :count).by(1)
+        .and have_enqueued_mail(AccountActivationMailer, :invite)
 
-      it 'creates a user' do
-        expect do
-          post registration_path, params: valid_params
-        end.to change { User.count }.by(1)
-      end
-
-      it 'creates a person' do
-        expect do
-          post registration_path, params: valid_params
-        end.to change { Person.count }.by(1)
-      end
-
-      it 'creates a newsletter subscriber if requested' do
-        expect do
-          post registration_path, params: valid_params
-        end.to change { NewsletterSubscriber.count }.by(1)
-      end
-
-      it 'creates a session' do
-        expect do
-          post registration_path, params: valid_params
-        end.to change { Session.count }.by(1)
-      end
-
-      it 'redirects to root with success notice' do
-        post registration_path, params: valid_params
-        expect(response).to redirect_to(root_path)
-      end
-
-      it 'redirects to root for Turbo Stream requests (same as HTML login flow)' do
-        post registration_path,
-             params: valid_params,
-             headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
-        expect(response).to redirect_to(root_path)
-      end
-
-      it 'sends welcome email' do
-        expect do
-          post registration_path, params: valid_params
-        end.to have_enqueued_job(ActionMailer::MailDeliveryJob)
-      end
+      person = Person.find_by!(email: "jeanne@example.com")
+      expect(person).to have_attributes(first_name: "Jeanne", last_name: "Dupont", user: nil)
+      expect(person.account_invitation_sent_at).to be_present
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:notice]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
-    context 'without newsletter subscription' do
-      let(:valid_params) do
-        {
-          user: {
-            email_address: 'newuser@example.com',
-            password: 'password123',
-            password_confirmation: 'password123',
-            first_name: 'John',
-            last_name: 'Doe',
-            cgu: '1',
-            privacy_policy: '1',
-            newsletter_subscribed: '0'
-          }
-        }
-      end
+    it "never rewrites an existing record from the anonymous form and only resends the link" do
+      person = create(:person, first_name: "Jeanne", last_name: "Martin", email: "jeanne@example.com")
 
-      it 'does not create newsletter subscriber' do
-        expect do
-          post registration_path, params: valid_params
-        end.not_to(change { NewsletterSubscriber.count })
-      end
+      expect { post registration_path, params: params }.to have_enqueued_mail(AccountActivationMailer, :invite).with(person)
 
-      it 'still creates user and person' do
-        expect do
-          post registration_path, params: valid_params
-        end.to change { User.count }.by(1)
-                                    .and change { Person.count }.by(1)
-      end
+      expect(Person.where(email: "jeanne@example.com").count).to eq(1)
+      expect(person.reload.last_name).to eq("Martin")
+      expect(flash[:notice]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
-    context 'with existing email' do
-      let!(:existing_user) { create(:user, email_address: 'existing@example.com') }
+    it "answers the same and sends nothing when the email already has an account" do
+      create(:user, person: create(:person, email: "jeanne@example.com"), email_address: "jeanne@example.com")
 
-      it 'does not create duplicate user' do
-        expect do
-          post registration_path, params: {
-            user: {
-              email_address: 'existing@example.com',
-              password: 'password123',
-              password_confirmation: 'password123',
-              first_name: 'John',
-              last_name: 'Doe',
-              cgu: '1',
-              privacy_policy: '1'
-            }
-          }
-        end.not_to(change { User.count })
-      end
+      expect { post registration_path, params: params }.not_to have_enqueued_mail(AccountActivationMailer, :invite)
 
-      it 'renders new with error' do
-        post registration_path, params: {
-          user: {
-            email_address: 'existing@example.com',
-            password: 'password123',
-            password_confirmation: 'password123',
-            first_name: 'John',
-            last_name: 'Doe',
-            cgu: '1',
-            privacy_policy: '1'
-          }
-        }
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("S'inscrire")
-      end
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:notice]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
-    context 'without CGU' do
-      it 'does not create user' do
-        expect do
-          post registration_path, params: {
-            user: {
-              email_address: 'newuser@example.com',
-              password: 'password123',
-              password_confirmation: 'password123',
-              first_name: 'John',
-              last_name: 'Doe',
-              privacy_policy: '1'
-            }
-          }
-        end.not_to(change { User.count })
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include('CGU')
-      end
-    end
+    it "shows validation errors without creating anything" do
+      expect do
+        post registration_path, params: { signup: { first_name: "", last_name: "Dupont", email: "not-an-email" } }
+      end.not_to change(Person, :count)
 
-    context 'without privacy policy' do
-      it 'does not create user' do
-        expect do
-          post registration_path, params: {
-            user: {
-              email_address: 'newuser@example.com',
-              password: 'password123',
-              password_confirmation: 'password123',
-              first_name: 'John',
-              last_name: 'Doe',
-              cgu: '1'
-            }
-          }
-        end.not_to(change { User.count })
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include('confidentialité')
-      end
-    end
-
-    context 'with password mismatch' do
-      it 'does not create user' do
-        expect do
-          post registration_path, params: {
-            user: {
-              email_address: 'newuser@example.com',
-              password: 'password123',
-              password_confirmation: 'different',
-              first_name: 'John',
-              last_name: 'Doe',
-              cgu: '1',
-              privacy_policy: '1'
-            }
-          }
-        end.not_to(change { User.count })
-        expect(response).to have_http_status(:unprocessable_content)
-      end
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 
   describe "with public registration disabled" do
     around do |example|
-      prev = Rails.application.config.x.public_registration_enabled
+      previous = Rails.application.config.x.public_registration_enabled
       Rails.application.config.x.public_registration_enabled = false
       example.run
     ensure
-      Rails.application.config.x.public_registration_enabled = prev
+      Rails.application.config.x.public_registration_enabled = previous
     end
 
-    it "redirects GET /registration/new to root with flash" do
+    it "redirects GET /registration/new home with a notice" do
       get new_registration_path
+
       expect(response).to redirect_to(root_path)
       expect(flash[:alert]).to eq(I18n.t("registrations.disabled_notice"))
     end
 
-    it "redirects POST /registration without creating a user" do
-      expect do
-        post registration_path, params: {
-          user: {
-            email_address: "closedsignup@example.com",
-            password: "password123",
-            password_confirmation: "password123",
-            first_name: "Jane",
-            last_name: "Doe",
-            cgu: "1",
-            privacy_policy: "1"
-          }
-        }
-      end.not_to(change { User.count })
+    it "creates nothing on POST" do
+      expect { post registration_path, params: params }.not_to change(Person, :count)
 
       expect(response).to redirect_to(root_path)
     end

@@ -42,6 +42,12 @@
             "aria-label": t("#{scope}.emergency_contact_phone"), class: "block w-full rounded-md border-gray-300 shadow-sm" %>
     </fieldset>
 
+    <label class="flex items-start gap-2 text-sm text-gray-700">
+      <%= f.check_box :invite_account, class: "mt-0.5 rounded border-gray-300" %>
+      <span><%= t("#{scope}.invite_account") %>
+        <span class="block text-xs text-gray-500"><%= t("#{scope}.invite_account_hint") %></span></span>
+    </label>
+
     <div class="flex flex-wrap gap-3">
       <%= f.submit t("#{scope}.submit"), data: { turbo_submits_with: t("#{scope}.submitting") },
             class: "rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-dark" %>

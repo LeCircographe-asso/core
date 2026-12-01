@@ -29,7 +29,7 @@ module Admin
           membership_action,
           contribution_action,
           attendance_action,
-          (create_web_account_action if user.nil?)
+          (invite_account_action if user.nil?)
         ].compact
       end
 
@@ -109,15 +109,23 @@ module Admin
                 data: { turbo_frame: "attendance-frame-#{person.id}" }
       end
 
-      def create_web_account_action
+      # Lien « Activer mon espace » envoyé à l'email de la fiche (docs/domain/happy_path_flows.md §9).
+      def invite_account_action
+        return unless current_user.can?("accounts.invite")
+
         if person.email.present?
-          helpers.button_to(
-            i18n(:create_web_account),
-            helpers.create_web_account_admin_member_path(person),
+          sent_at = person.account_invitation_sent_at
+          button = helpers.button_to(
+            i18n(sent_at ? :reinvite_account : :invite_account),
+            helpers.invite_account_admin_member_path(person),
             method: :post,
-            form: { data: { turbo_confirm: i18n(:create_web_account_confirm, name: person.full_name, email: person.email) } },
+            form: { data: { turbo_confirm: i18n(:invite_account_confirm, name: person.full_name, email: person.email) } },
             class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-accent hover:bg-[#4c2d8a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
           )
+          return button unless sent_at
+
+          helpers.safe_join([ button, content_tag(:span, i18n(:invitation_sent_on, date: l(sent_at.to_date, format: :long)),
+                                                  class: "self-center text-xs text-gray-500") ], " ")
         else
           content_tag :span,
                       i18n(:web_account_email_required),

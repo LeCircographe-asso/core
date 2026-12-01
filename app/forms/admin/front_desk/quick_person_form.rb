@@ -3,7 +3,7 @@
 module Admin
   module FrontDesk
     # Fiche créée au comptoir (docs/domain/happy_path_flows.md §8, D7) : le minimum pour vendre
-    # et pointer. Le reste (adresse, tarif réduit hors mineur, compte web) se complète sur la fiche membre.
+    # et pointer. Le reste (adresse, tarif réduit hors mineur) se complète sur la fiche membre.
     class QuickPersonForm
       include ActiveModel::Model
       include ActiveModel::Attributes
@@ -15,6 +15,7 @@ module Admin
       attribute :phone, :string
       attribute :emergency_contact_name, :string
       attribute :emergency_contact_phone, :string
+      attribute :invite_account, :boolean, default: true
 
       validates :first_name, :last_name, :birth_date, presence: true
       validate :birth_date_in_the_past
@@ -34,7 +35,7 @@ module Admin
       def save
         return false unless valid?
 
-        result = People::PersonCreator.new(attributes.symbolize_keys).call
+        result = People::PersonCreator.new(attributes.except("invite_account").symbolize_keys).call
         if result.success?
           @person = result.person
           return true
@@ -46,6 +47,12 @@ module Admin
 
       def minor?
         Person.minor_birth_date?(birth_date)
+      end
+
+      # Lien « Activer mon espace » (happy_path_flows.md §9) : adultes avec email ; un mineur s'invite
+      # depuis sa fiche, après accord du responsable.
+      def invite_account?
+        invite_account && email.present? && !minor?
       end
 
       private

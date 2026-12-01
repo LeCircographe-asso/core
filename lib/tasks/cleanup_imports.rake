@@ -23,7 +23,6 @@ namespace :db do
         Contribution.where(person_id: person_ids).delete_all
         Attendance.where(person_id: person_ids).delete_all
         MemberNumberHistory.where(person_id: person_ids).delete_all
-        AccountClaim.where(person_id: person_ids).delete_all
         NewsletterSubscriber.where(email: people.pluck(:email).compact).delete_all
         Person.where(id: person_ids).delete_all
       end

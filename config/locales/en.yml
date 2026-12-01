@@ -16,6 +16,9 @@ en:
     invalid_token_alert: "This activation link is invalid, already used or expired. Request a new one."
     errors:
       unavailable: "This account is already active or the record is no longer available."
+    inviter:
+      sent: "Activation link sent to %{email} (valid for 7 days)."
+      unavailable: "Cannot invite: the record already has an account, has no email or is archived."
     new:
       title: "Activate my account"
       intro: "Member of Le Circographe? Enter the email given at the front desk: you will receive a link to choose your password."
@@ -38,14 +41,6 @@ en:
       submit: "Activate my account"
     update:
       success: "Your account is active. Welcome!"
-  account_claims:
-    disabled_notice: Online account recovery is temporarily unavailable.
-    create:
-      success: Demande de réclamation envoyée. Vérifiez vos emails.
-      rate_limited_alert: Trop de demandes de réclamation. Veuillez réessayer dans 1 heure.
-    confirm:
-      success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
-      rate_limited_alert: Trop de tentatives de confirmation. Veuillez réessayer dans 24 heures.
   admin:
     sidebar:
       menu: "Menu"
@@ -100,6 +95,8 @@ en:
           phone: "Phone"
           emergency_contact: "Emergency contact"
           emergency_contact_hint: "Required for a minor. Prefilled with the cart's payer."
+          invite_account: "Send the link to activate their online space"
+          invite_account_hint: "Adults with an email only. They choose their own password."
           emergency_contact_name: "Contact name"
           emergency_contact_phone: "Contact phone"
           submit: "Create and add to cart"
@@ -205,9 +202,6 @@ en:
           public_registration:
             name: Public sign-up
             description: Account creation from the website.
-          account_claim:
-            name: Account claim
-            description: Link an existing member record to a web account.
           mailer_deliveries:
             name: Email delivery
             description: Emails are actually sent (otherwise only built and logged).
@@ -317,8 +311,10 @@ en:
         view_contribution_remaining: "View contribution (%{count} left)"
         not_applicable: "Not applicable"
         mark_present: "Check in today"
-        create_web_account: "Create a web account"
-        create_web_account_confirm: "Create a dormant web account for %{name} (%{email})?"
+        invite_account: "Invite to activate their space"
+        reinvite_account: "Resend the invitation"
+        invite_account_confirm: "Send %{email} the link for %{name} to activate their space?"
+        invitation_sent_on: "Invitation sent on %{date}"
         web_account_email_required: "Web account (email required)"
         web_account_email_required_hint: "Add an email to the profile to enable this action"
         edit_information: "Edit details"
@@ -1113,6 +1109,10 @@ en:
         phone: "Phone"
         emergency_contact_name: "Emergency contact name"
         emergency_contact_phone: "Emergency contact phone"
+      web/signup:
+        first_name: "First name"
+        last_name: "Last name"
+        email: "Email"
   payment_methods:
     cash: "Cash"
     card: "Card"
@@ -1171,15 +1171,6 @@ en:
       already_present: "%{name} is already checked in today."
       no_usable_contribution: "%{name} has no usable contribution: attendance not recorded."
       check_in_failed: "%{name}: %{message}"
-    web:
-      user_registration:
-        accept_cgu: Vous devez accepter les CGU pour continuer.
-        accept_privacy: Vous devez accepter la politique de confidentialité pour continuer.
-        errors:
-          email_in_use_login: This email is already in use. Use another address or sign in.
-          email_in_use_orphan_user: This address is already tied to a user account.
-          user_email_login_taken: This login email is already in use.
-          user_email_person_has_account: This email is already used for a web account.
   contacts:
     create:
       blank_fields: Please fill in all form fields.
@@ -1231,9 +1222,21 @@ en:
     reset_rate_limited_alert: Trop de changements de mot de passe. Veuillez réessayer plus tard.
   registrations:
     disabled_notice: Public sign-up is temporarily disabled.
+    rate_limited_alert: "Too many sign-ups. Try again in an hour."
+    new:
+      title: "Join Le Circographe"
+      intro: "You will receive an email link to choose your password and activate your space."
+      first_name: "First name"
+      last_name: "Last name"
+      email: "Email address"
+      newsletter: "Receive the newsletter"
+      submit: "Sign up"
+      already_member: "Already a member?"
+      activate: "Activate my account"
+      already_account: "Already have an account?"
+      sign_in: "Sign in"
     create:
-      success_notice: Inscription réussie !
-      rate_limited_alert: Trop d'inscriptions. Veuillez réessayer dans 1 heure.
+      check_your_inbox: "Thank you! A link has been sent to your address to choose your password (valid for 7 days). Already have an account? Use “Forgot password”."
   sessions:
     idle_expired_alert: "Your session expired after a period of inactivity. Sign in again to pick up where you left off."
     already_signed_in_notice: You are already signed in. Sign out first to switch accounts.
@@ -1242,8 +1245,6 @@ en:
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up
       registration_closed_hint: Online sign-up is unavailable for now. Sign in if you already have an account.
-      account_claim_lead: Already a Circographe member?
-      account_claim_recover_link: Recover my account
     rate_limited_alert: Rééssayez plus tard
     create:
       login_success_notice: Connexion réussie !
@@ -1371,9 +1372,6 @@ en:
         validity: "This link is valid for 7 days and works once."
         not_you: "If you did not request this, ignore this email."
         signature: "The Le Circographe team"
-    account_claim_mailer:
-      confirmation_email:
-        subject: Confirmez votre revendication de compte - Le Circographe
     donation_mailer:
       receipt_email:
         subject: 'Your donation receipt #%{number} - Le Circographe'

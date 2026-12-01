@@ -14,7 +14,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 1. Person / User
 
 - **Person** = fiche CRM (identité, historique financier, soft delete `SoftDeletable`). **User** = compte web, toujours lié à une Person (`belongs_to :person`, NOT NULL). Une Person peut exister sans User, jamais l'inverse.
-- Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir). Rattachement / fusion : `People::AttachUserToPerson`, `People::AccountLinker`, `People::AccountMerger`.
+- Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Rattachement / fusion : `People::AttachUserToPerson`, `People::AccountLinker`, `People::AccountMerger`.
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
 - **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.
@@ -77,9 +77,9 @@ Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire
 - **Blog** : articles et tags (`Blog`, `Tag`, `TagBlog`), gérés par `blog.manage`.
 - **Newsletter** : table `newsletter_subscribers` indépendante de Person (inscription sans compte), rattachée à la Person de même email ; source tracée (web, admin, import, seed) ; `People::NewsletterSignup`, désinscription par lien.
 
-## 9. Réclamation de compte (AccountClaim)
+## 9. Activation du compte
 
-Une Person sans compte web demande l'accès : token de confirmation par email, statuts `pending` → `confirmed` / `rejected` / `expired` ; la confirmation crée le User lié. Limité en fréquence (`rate_limit`).
+Une Person sans compte web reçoit le lien « Activer mon espace » (`People::AccountInviter`) : depuis sa fiche (bouton « Inviter », permission `accounts.invite`, bénévoles compris), au comptoir (case cochée par défaut, adultes avec email), après l'inscription publique ou en le demandant depuis la page de connexion. Le dernier envoi est horodaté (`account_invitation_sent_at`). Le `User` n'est créé qu'au clic (`People::AccountActivator`). Les réclamations de compte (`AccountClaim`) sont retirées. Flux : [`happy_path_flows.md`](happy_path_flows.md) §9.
 
 ---
 

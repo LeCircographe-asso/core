@@ -150,9 +150,6 @@ erDiagram
 #### `PaymentAuditLog`
 - Trace toute opération sur `Payment` (création, annulation, restauration, anonymisation).
 
-#### `AccountClaim`
-- Workflow de réclamation de compte : `:pending → :confirmed | :rejected | :expired` avec token sécurisé.
-
 #### `NewsletterSubscriber`
 - Table indépendante de `Person`. Lien automatique si l'email correspond.
 

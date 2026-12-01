@@ -35,24 +35,21 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 ## 2. Inscription web (Web signup)
 
 **Acteur :** visiteur public  
-**Service :** `Web::UserRegistration`  
+**Service :** `Web::Signup`  
 **Contrôleur :** `RegistrationsController#create`
 
 ### Étapes nominales
 
-1. Visiteur remplit le formulaire d'inscription (email, mot de passe, CGU).
-2. `Web::UserRegistration#call` orchestre la création.
-3. Une `Person` minimale est créée (nom déduit de l'email si absent).
-4. Le `User` est créé et lié à cette `Person`.
-5. Si la `Person` existait déjà sans `User` → l'`User` est rattaché à la fiche existante.
-6. Email de bienvenue envoyé (`People::UserAccountCreator`).
-7. Session créée et l'utilisateur est connecté.
+1. Le visiteur saisit prénom, nom, email et, s'il le souhaite, la newsletter.
+2. Aucune fiche active avec cet email → `People::PersonCreator` crée la `Person` (email normalisé, abonnement newsletter source `web`).
+3. `People::AccountInviter` envoie le lien d'activation ; mot de passe et consentement se donnent ensuite au §9 (l'email est ainsi vérifié).
+4. Redirection vers la page de connexion avec « vérifiez votre boîte mail ».
 
 ### Invariants
 
-- Email existant avec `User` existant → message d'erreur « lien mot de passe oublié ».
-- `Person` existante sans `User` → invitation à utiliser « Récupérer mon compte ».
-- CGU + Privacy Policy obligatoires (skip si `created_by_admin`).
+- Réponse identique que l'email soit nouveau, déjà sur une fiche ou déjà doté d'un compte (pas d'énumération).
+- Une fiche existante n'est **jamais** modifiée depuis ce formulaire anonyme : elle reçoit seulement le lien (si elle n'a pas de compte).
+- Aucun `User` n'est créé ici.
 
 ---
 
@@ -209,7 +206,11 @@ Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la 
 
 ### Étapes nominales
 
-1. La personne saisit son email ; si une fiche active, sans compte et avec cet email existe, `AccountActivationMailer#invite` lui envoie un lien. La réponse est la même dans tous les cas (pas d'énumération).
+1. Le lien part par `People::AccountInviter` (envoi horodaté dans `account_invitation_sent_at`), depuis :
+   - la fiche membre : « Inviter à activer l'espace » / « Renvoyer l'invitation » (`accounts.invite`, bénévoles compris) ;
+   - le comptoir : case cochée par défaut dans la fiche rapide (adultes avec email ; un mineur s'invite depuis sa fiche) ;
+   - l'inscription publique (§2) ;
+   - la page « Activer mon espace » où la personne saisit son email (réponse identique dans tous les cas).
 2. Le lien (`Person#generate_token_for(:account_activation)`, 7 jours) ouvre une page qui affiche le prénom et l'email masqué (`l***@exemple.fr`) avec « Ce n'est pas vous ? ».
 3. Elle choisit un mot de passe et accepte CGU et politique de confidentialité.
 4. `People::AccountActivator` crée, sous verrou de la fiche, un `User` `no_role` avec **l'email de la fiche**, `terms_accepted_at` et `privacy_accepted_at`, puis instrumente `account.activated`.

@@ -45,7 +45,7 @@ Rails.application.routes.draw do
     get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
     resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
-      post :create_web_account, on: :member
+      post :invite_account, on: :member
       resource :profile, module: :members, only: %i[edit update]
       resource :account, module: :members, only: %i[edit update]
       resources :attendances, module: :members, only: %i[new create]
@@ -155,11 +155,6 @@ Rails.application.routes.draw do
   end
   resources :partners, only: %i[index]
   resources :users, only: %i[show update destroy]
-
-  # Routes pour revendication de compte
-  resources :account_claims, only: %i[new create] do
-    get :confirm, on: :collection
-  end
 
   # Route for newsletter signup from footer
   post "/newsletter_signup", to: "users#newsletter_signup", as: "newsletter_signup"

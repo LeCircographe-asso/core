@@ -471,32 +471,6 @@ RSpec.describe Person, type: :model do
     end
   end
 
-  describe '#can_be_claimed_by?' do
-    let(:person) { create(:person, email: 'test@example.com') }
-
-    it 'returns false when person has a user' do
-      create(:user, person: person)
-      expect(person.can_be_claimed_by?('test@example.com')).to be false
-    end
-
-    it 'returns false when email is blank' do
-      person.update(email: nil)
-      expect(person.can_be_claimed_by?('test@example.com')).to be false
-    end
-
-    it "returns false when email doesn't match" do
-      expect(person.can_be_claimed_by?('different@example.com')).to be false
-    end
-
-    it 'returns true when conditions are met' do
-      expect(person.can_be_claimed_by?('test@example.com')).to be true
-    end
-
-    it 'handles case-insensitive email matching' do
-      expect(person.can_be_claimed_by?('TEST@EXAMPLE.COM')).to be true
-    end
-  end
-
   describe '#has_financial_data?' do
     it 'returns false when no payments and no active memberships' do
       person = create(:person)

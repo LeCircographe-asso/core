@@ -10,21 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
-  create_table "account_claims", force: :cascade do |t|
-    t.string "confirmation_token", null: false
-    t.datetime "created_at", null: false
-    t.datetime "expires_at", null: false
-    t.integer "person_id", null: false
-    t.string "status", default: "pending"
-    t.datetime "updated_at", null: false
-    t.integer "user_id"
-    t.index ["confirmation_token"], name: "index_account_claims_on_confirmation_token", unique: true
-    t.index ["person_id"], name: "index_account_claims_on_person_id"
-    t.index ["status"], name: "index_account_claims_on_status"
-    t.index ["user_id"], name: "index_account_claims_on_user_id"
-  end
-
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_140100) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -418,6 +404,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
   end
 
   create_table "people", force: :cascade do |t|
+    t.datetime "account_invitation_sent_at"
     t.text "address"
     t.date "birth_date"
     t.string "country"
@@ -513,8 +500,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.index ["system_role"], name: "index_users_on_system_role"
   end
 
-  add_foreign_key "account_claims", "people"
-  add_foreign_key "account_claims", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "attendances", "people"

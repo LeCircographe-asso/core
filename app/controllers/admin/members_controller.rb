@@ -4,9 +4,9 @@ module Admin
   class MembersController < BaseController
     include Admin::Members::ParameterHandling
     require_permission "members.archive", only: :destroy
-    require_permission "accounts.create", only: :create_web_account
+    require_permission "accounts.invite", only: :invite_account
     require_permission "members.restore", only: :restore
-    before_action :set_person, only: %i[show destroy create_web_account]
+    before_action :set_person, only: %i[show destroy invite_account]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]
 
@@ -88,26 +88,11 @@ module Admin
       end
     end
 
-    def create_web_account
-      if @person.user.present?
-        redirect_to admin_member_path(@person), alert: t(".web_account_already_exists") and return
-      end
-
-      if @person.email.blank?
-        redirect_to admin_member_path(@person), alert: t(".email_required_for_web_account") and return
-      end
-
-      result = People::UserAccountCreator.new(
-        person: @person,
-        system_role: "no_role",
-        created_by_admin: true
-      ).call
-
-      if result.success?
-        redirect_to admin_member_path(@person), notice: t(".web_account_created")
-      else
-        redirect_to admin_member_path(@person), alert: result.message
-      end
+    # La personne crée elle-même son compte (mot de passe + consentement) depuis le lien reçu.
+    def invite_account
+      result = People::AccountInviter.new(person: @person, invited_by: Current.user).call
+      flash[result.success? ? :notice : :alert] = result.message
+      redirect_to admin_member_path(@person), status: :see_other
     end
 
     def restore

@@ -78,7 +78,7 @@ Cette séparation “Entity / Account” garantit :
 ### ✅ People::AttachUserToPerson & People::AccountLinker (liaison CRM)
 - **`People::AttachUserToPerson`** : rattache un `User` à une `Person` cible (refuse si la cible a déjà un autre `User`), instrumentation `people.user_attached`.
 - **`People::AccountLinker`** : orchestration (attach via `AttachUserToPerson`, merge optionnel de l’ancienne fiche avec `People::AccountMerger`). Événement `people.account_linked`.
-- Utilisé aussi par `AccountClaimManagement::AccountClaimConfirmer` (attach direct possible) et scripts (`scripts/fix_person_user_merge.rb`).
+- Utilisé aussi par des scripts (`scripts/fix_person_user_merge.rb`).
 
 ### ✅ PersonManagement — supprimé
 - ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Fusions / liaisons passent par `People::AttachUserToPerson`, `People::AccountLinker` ou `People::AccountMerger`.
@@ -90,9 +90,9 @@ Cette séparation “Entity / Account” garantit :
 ### ❌ EventManagement (Retiré côté admin)
 - Flux admin géré en CRUD inline par `Admin::EventsController` (validation au modèle, `Event#title` virtuel)
 
-### ✅ AccountClaimManagement (Stable)
-- `AccountClaimManagement::AccountClaimCreator` - Création de demandes de réclamation
-- `AccountClaimManagement::AccountClaimConfirmer` - Confirmation et fusion de comptes
+### ✅ Activation du compte (Stable)
+- `People::AccountInviter` - Envoie le lien « Activer mon espace » et horodate l'envoi (fiche membre, comptoir, inscription, page de connexion)
+- `People::AccountActivator` - Crée le `User` au clic sur le lien (email de la fiche, consentement horodaté). Voir `domain/happy_path_flows.md` §9
 
 ### ✅ AttendanceManagement (Stable)
 - `AttendanceCreator` - Création de présences
@@ -141,12 +141,12 @@ Cette séparation “Entity / Account” garantit :
 - `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). Voir `domain/happy_path_flows.md` §8
 - `MemberNumberManagement` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
-- `Web::UserRegistration` - Service pour inscription web (utilisé dans `RegistrationsController`)
+- `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)
 
 **Note:** Ces services ne suivent pas le pattern DomainManagement standard mais sont acceptables car:
 - Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::DashboardStatisticsService)
 - Services legacy maintenus pour compatibilité
-- Services web spécifiques (Web::UserRegistration)
+- Services web spécifiques (Web::Signup)
 
 ## View Components & Helpers
 

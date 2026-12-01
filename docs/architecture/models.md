@@ -70,7 +70,6 @@ Douze concerns en place (`app/models/concerns/`) :
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Contribution | oui | oui | - | - | - | - | - | - | - |
 | AttendanceList | oui | oui | - | - | - | - | - | - | - |
-| AccountClaim | oui | oui | - | - | - | - | - | - | - |
 | Person | - | oui | - | - | oui | - | - | oui | oui |
 | NewsletterSubscriber | - | oui | - | - | - | - | - | - | oui |
 | User | - | oui | - | - | - | oui | - | - | - |
@@ -106,7 +105,6 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 - `ContributionFormula` — spec dédiée existe (`spec/models/contribution_formula_spec.rb`), critique pour le pricing.
 - `Event` — partiel, ajouter edge cases.
-- `AccountClaim` — workflow à couvrir.
 - `Attendance` — logique quotidienne à couvrir.
 
 #### Zone 1 — support
@@ -133,7 +131,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 #### Zone 2 — fonctionnels mais à stabiliser
 
-`Web::UserRegistration`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `People::AttachUserToPerson`, `People::AccountLinker`, `UserManagement::UserDeleter`, `People::AccountMerger`.
+`Web::Signup`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `People::AttachUserToPerson`, `People::AccountLinker`, `UserManagement::UserDeleter`, `People::AccountMerger`.
 
 > ✅ `app/services/event_management/` et `app/services/admin/operations/` (mentionnés comme orphelins/non-utilisés dans une version antérieure de ce document) ont depuis été supprimés — CRUD inline confirmé dans `Admin::EventsController`.
 

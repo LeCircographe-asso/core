@@ -45,7 +45,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 
 ## Mailers
 
-`UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, confirmation d'événement, contact), `PasswordsMailer` (reset, changed), `AccountClaimMailer`, `DonationMailer` (reçu).
+`UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, confirmation d'événement, contact), `PasswordsMailer` (reset, changed), `AccountActivationMailer` (lien « Activer mon espace »), `DonationMailer` (reçu).
 
 ## Checklist avant d'allumer la production
 
