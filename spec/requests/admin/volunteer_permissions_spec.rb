@@ -70,6 +70,14 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       expect(person.user.reload.email_address).to eq(original_email)
     end
 
+    it "cannot change their own login email from the admin zone" do
+      original_email = volunteer.email_address
+
+      patch admin_member_path(volunteer.person), params: { member: { email_address: "changed@example.test" } }
+
+      expect(volunteer.reload.email_address).to eq(original_email)
+    end
+
     it "cannot archive a member" do
       person = create(:person)
 

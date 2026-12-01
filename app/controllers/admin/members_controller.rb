@@ -6,6 +6,9 @@ module Admin
     include Admin::Members::ParameterHandling
     include Admin::Members::UpdateHandling
     before_action :require_admin_rights, only: %i[edit destroy create_web_account]
+    # `update` sans `person` = compte web (email de connexion, rôle) : réservé aux admins,
+    # y compris sur son propre compte (le changement d'email passe par Mon espace, avec code).
+    before_action :require_admin_rights, only: :update, unless: -> { params[:person].present? }
     before_action :set_person, only: %i[show edit update destroy create_web_account edit_person]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]
