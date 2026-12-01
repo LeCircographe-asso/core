@@ -148,6 +148,8 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   # Première connexion : demander le lien (new/create), puis choisir son mot de passe (edit/update).
   resources :account_activations, only: %i[new create edit update], param: :token
+  resource :consent, only: %i[edit update]
+  resource :welcome_banner, only: :destroy
   resources :event_interests, only: %i[create destroy]
   resources :blogs, only: %i[show] do
     get :latest, on: :collection

@@ -2,6 +2,7 @@
 
 class PasswordsController < ApplicationController
   allow_unauthenticated_access
+  skip_consent_check
   rate_limit to: 5, within: 15.minutes, only: :create,
               with: -> { redirect_to new_password_path, alert: I18n.t("passwords.rate_limited_alert") }
   rate_limit to: 10, within: 1.hour, only: :update,

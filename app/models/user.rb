@@ -90,6 +90,38 @@ class User < ApplicationRecord
     IDLE_TIMEOUTS[system_role]
   end
 
+  # CGU et politique de confidentialité acceptées (horodatées) : sinon la prochaine page demande
+  # le consentement (ConsentsController). Comptes créés avant l'activation par lien, ou par le staff.
+  def consent_required?
+    terms_accepted_at.nil? || privacy_accepted_at.nil?
+  end
+
+  def accept_terms_and_privacy(terms:, privacy:)
+    unless terms.to_s == "1" && privacy.to_s == "1"
+      errors.add(:base, I18n.t("consents.edit.required"))
+      return false
+    end
+
+    now = Time.current
+    # Horodatage seul : un compte ancien aux données imparfaites ne doit pas bloquer le consentement.
+    update_columns(terms_accepted_at: now, privacy_accepted_at: now, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+    ActiveSupport::Notifications.instrument("account.consent_recorded", user_id: id)
+    true
+  end
+
+  # Premiers pas de l'espace membre (happy_path_flows.md §9) : la bannière d'accueil reste
+  # tant qu'il en manque un et qu'elle n'a pas été masquée.
+  def welcome_steps
+    {
+      coordinates: person.phone.present? && person.address.present?,
+      membership: person.memberships.exists?
+    }
+  end
+
+  def show_welcome?
+    welcome_dismissed_at.nil? && !welcome_steps.values.all?
+  end
+
   def can_access_admin_zone?
     can?("admin_zone.access")
   end

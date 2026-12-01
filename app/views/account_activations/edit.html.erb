@@ -19,14 +19,7 @@
           <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "auth-field mt-1" %>
         </div>
 
-        <label class="flex items-start gap-2 text-sm text-gray-800">
-          <%= form.check_box :terms, { required: true }, "1", nil %>
-          <span><%= t(".accept_terms_html", link: link_to(t(".terms_link"), page_path("terms"), target: "_blank", rel: "noopener", class: "text-brand-accent hover:underline")) %></span>
-        </label>
-        <label class="flex items-start gap-2 text-sm text-gray-800">
-          <%= form.check_box :privacy, { required: true }, "1", nil %>
-          <span><%= t(".accept_privacy_html", link: link_to(t(".privacy_link"), page_path("privacy_policy"), target: "_blank", rel: "noopener", class: "text-brand-accent hover:underline")) %></span>
-        </label>
+        <%= render "shared/consent_checkboxes", form: form %>
 
         <%= form.submit t(".submit"), class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
       <% end %>

@@ -221,6 +221,7 @@ Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la 
 - Le lien est lié à **cette** fiche et n'arrive qu'à **son** email : il devient invalide dès qu'un compte existe (usage unique) ou que l'email de la fiche change.
 - Fiche archivée, sans email ou déjà dotée d'un compte → lien refusé.
 - Le compte reprend l'email de la fiche (unique par fiche) : impossible de rattacher un compte à la fiche de quelqu'un d'autre.
-- Consentement horodaté sur le `User`.
+- Consentement horodaté sur le `User`. Un compte sans horodatage (antérieur à l'activation par lien, ou créé par le staff) passe par `/consent` à sa page suivante (GET HTML, staff compris) ; connexion, mot de passe, activation et pages légales restent accessibles. Refus : déconnexion + demande de fermeture par email.
+- Espace membre : bannière « Bienvenue » listant les premiers pas manquants (coordonnées, adhésion, `User#welcome_steps`) jusqu'à ce qu'ils soient faits ou qu'elle soit masquée (`welcome_dismissed_at`).
 - Après connexion (tous parcours) : staff → tableau de bord admin, membre → son espace, sauf page demandée avant la connexion.
 - Mot de passe oublié : lien valable 1 h, email normalisé, comptes fermés ignorés.

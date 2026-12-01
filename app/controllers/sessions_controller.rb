@@ -2,6 +2,7 @@
 
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
+  skip_consent_check
   rate_limit to: 10, within: 3.minutes, only: :create,
               with: -> { redirect_to new_session_url, alert: I18n.t("sessions.rate_limited_alert") }
 

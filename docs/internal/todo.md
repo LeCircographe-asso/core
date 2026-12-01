@@ -13,7 +13,7 @@
 
 ## Feuille de route (ordre décidé le 2026-12-01)
 1. **Correctifs visibles** : réseaux du CA, fond de l'espace membre (fait) ; Swiper en un seul fichier ESM (`Failed to register controller: slider` sans `assets:precompile` : imports relatifs `./_/*.js` + empreintes Propshaft ; même remède que GSAP) ; pages démo `/fonts`, `/white-page` limitées au développement (fait).
-2. **Connexion / première connexion** (décisions L1–L9 validées le 2026-12-01) : lien d'activation signé (PR 1, fait) ; invitation fiche/comptoir, inscription → activation, retrait des réclamations (PR 2, en cours) ; PR 3 = bannière de premier accès + acceptation CGU/confidentialité des comptes existants à la connexion suivante.
+2. **Connexion / première connexion** (L1–L9) : activation par lien, invitations, consentement et bannière d'accueil (PR 3 en cours). Reste : version des CGU (redemander le consentement quand le texte change).
 3. **Événements** : upload d'image (au lieu de `picture_url`), lien HelloAsso, prix/capacité, nettoyage `is_demo`.
 4. **Galerie** : albums (`GalleryAlbum`, rattachable à un événement) plutôt que tags libres ; variantes WebP pour avatars CA et logos partenaires.
 5. **Contact & emails** : page contact, `from`/`reply_to`, objets normalisés pour les filtres Gmail.

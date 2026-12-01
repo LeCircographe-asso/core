@@ -4,6 +4,7 @@
 # compte web par un lien signé envoyé à SON email (docs/domain/happy_path_flows.md §9).
 class AccountActivationsController < ApplicationController
   allow_unauthenticated_access
+  skip_consent_check
   rate_limit to: 5, within: 15.minutes, only: :create,
              with: -> { redirect_to new_account_activation_path, alert: I18n.t("account_activations.rate_limited_alert") }
   rate_limit to: 10, within: 1.hour, only: :update,

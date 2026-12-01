@@ -6,6 +6,8 @@
     </h1>
   </header>
 
+  <%= render "users/welcome_banner", user: @user if @user.show_welcome? %>
+
   <section id="overview" class="scroll-mt-28 mb-6">
     <%= render "shared/membershipcard",
         show_account_settings_link: true,

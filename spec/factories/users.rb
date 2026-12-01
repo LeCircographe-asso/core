@@ -7,6 +7,8 @@ FactoryBot.define do
     password_confirmation { 'password123' }
     cgu { true }
     privacy_policy { true }
+    terms_accepted_at { Time.current }
+    privacy_accepted_at { Time.current }
     system_role { :no_role }
 
     trait :admin do
