@@ -4,8 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // activées seulement avec une adhésion Cirque, total indicatif. Le montant encaissé est celui
 // calculé par FrontDesk::Checkout côté serveur.
 export default class extends Controller {
-  static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit"]
-  static values = { searchUrl: String, peopleUrl: String, debounceMs: { type: Number, default: 250 } }
+  static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error"]
+  static values = { searchUrl: String, peopleUrl: String, addError: String, debounceMs: { type: Number, default: 250 } }
 
   disconnect() {
     clearTimeout(this.timeout)
@@ -22,8 +22,18 @@ export default class extends Controller {
   }
 
   async add({ params: { id } }) {
-    const response = await fetch(`${this.peopleUrlValue}/${id}`, { headers: { Accept: "text/html" } })
-    if (!response.ok) return
+    this.errorTarget.hidden = true
+    let response
+    try {
+      response = await fetch(`${this.peopleUrlValue}/${id}`, { headers: { Accept: "text/html" } })
+    } catch {
+      response = null
+    }
+    if (!response?.ok) {
+      this.errorTarget.textContent = this.addErrorValue
+      this.errorTarget.hidden = false
+      return
+    }
 
     this.rowsTarget.insertAdjacentHTML("beforeend", await response.text())
     this.queryTarget.value = ""

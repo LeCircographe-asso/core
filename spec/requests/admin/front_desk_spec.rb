@@ -17,6 +17,7 @@ RSpec.describe "Admin front desk", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("admin.front_desks.show.title"))
+      expect(response.body).to include('data-front-desk-cart-add-error-value=')
     end
 
     it "is closed to accounts without a staff role" do

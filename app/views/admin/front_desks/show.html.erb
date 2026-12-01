@@ -3,7 +3,8 @@
 <div id="front_desk" class="page-container max-w-4xl space-y-6 py-6"
      data-controller="front-desk-cart"
      data-front-desk-cart-search-url-value="<%= admin_front_desk_people_path %>"
-     data-front-desk-cart-people-url-value="<%= admin_front_desk_people_path %>">
+     data-front-desk-cart-people-url-value="<%= admin_front_desk_people_path %>"
+     data-front-desk-cart-add-error-value="<%= t(".add_error") %>">
   <%= render "shared/breadcrumbs" %>
   <h1 class="text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
 
@@ -12,6 +13,8 @@
     <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
            data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
+    <p class="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800" role="alert" hidden
+       data-front-desk-cart-target="error"></p>
     <%= turbo_frame_tag "front_desk_search_results", data: { front_desk_cart_target: "results" } %>
   </section>
 

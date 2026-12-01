@@ -39,6 +39,7 @@ fr:
       show:
         title: "Accueil"
         search_label: "Rechercher une personne"
+        add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
         search_placeholder: "Nom ou prénom (2 lettres minimum)"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
         payment_method: "Mode de paiement"

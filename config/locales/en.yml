@@ -24,6 +24,7 @@ en:
       show:
         title: "Front desk"
         search_label: "Find a person"
+        add_error: "Could not add this person to the cart. Try again or reload the page."
         search_placeholder: "First or last name (2 letters minimum)"
         empty_cart: "Empty cart: search for a person to add them."
         payment_method: "Payment method"
