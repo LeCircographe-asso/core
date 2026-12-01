@@ -11,8 +11,8 @@ RSpec.describe 'Admin::Events', type: :request do
       end
     end
 
-    context 'when authenticated as web_visitor' do
-      let(:user) { create(:user, system_role: :web_visitor) }
+    context 'when authenticated as no_role' do
+      let(:user) { create(:user, system_role: :no_role) }
 
       before { login_as(user) }
 

@@ -14,8 +14,8 @@ RSpec.describe MembershipCardHelper, type: :helper do
   end
 
   describe "#membership_card_avatar_source_and_alt" do
-    it "returns configured avatar for web_visitor" do
-      user = build(:user, system_role: :web_visitor)
+    it "returns configured avatar for no_role" do
+      user = build(:user, system_role: :no_role)
       expect(helper.membership_card_avatar_source_and_alt(user)).to eq([ "users.png", "Avatar" ])
     end
   end

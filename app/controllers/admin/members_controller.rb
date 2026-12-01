@@ -99,7 +99,7 @@ module Admin
 
       result = People::UserAccountCreator.new(
         person: @person,
-        system_role: "web_visitor",
+        system_role: "no_role",
         created_by_admin: true
       ).call
 

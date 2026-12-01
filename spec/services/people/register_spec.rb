@@ -16,7 +16,7 @@ RSpec.describe People::Register do
         user_params: {
           email_address: "ada.register@example.com",
           password: "password123",
-          system_role: "web_visitor",
+          system_role: "no_role",
           created_by_admin: true
         }
       ).call

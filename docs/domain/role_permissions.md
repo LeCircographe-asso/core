@@ -10,7 +10,7 @@
 ## Rôles système
 
 ```ruby
-enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
+enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, no_role: 3 }
 ```
 
 | Rôle | Valeur | Description |
@@ -18,13 +18,13 @@ enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
 | `super_admin` | 0 | Accès total, y compris suppression et modification des formules |
 | `admin` | 1 | Gestion complète membres, paiements, cotisations (sauf actions super_admin) |
 | `volunteer` | 2 | Tient l'accueil : création et mise à jour des fiches membres (sans rôle staff), présences, vente d'adhésions et de cotisations, paiements et dons, bloc-notes. Le reste de la zone admin en lecture seule. |
-| `web_visitor` | 3 | **Aucun rôle** (code actuel : `web_visitor`) — compte sans fonction staff, accès à son seul profil. Affiché « Aucun rôle », pas de badge de rôle sur la carte d'adhérent. Renommage prévu (voir `docs/migrations/vocabulary_migration.md`). |
+| `no_role` | 3 | **Aucun rôle** (ex-`web_visitor`) — compte sans fonction staff, accès à son seul profil. Affiché « Aucun rôle », pas de badge de rôle sur la carte d'adhérent. |
 
 ### Convention de nommage (depuis 2026-08-10)
 
 Deux familles de méthodes, jamais mélangées :
 
-- **Rôle exact** (`super_admin?`, `admin?`, `volunteer?`, `web_visitor?`) — générés nativement par l'enum Rails, jamais redéfinis à la main (un override silencieux de `admin?` a existé par le passé et causait un vrai bug de permission — voir historique git de `app/models/user.rb`). `admin?` est `true` **uniquement** pour `admin`, pas pour `super_admin`.
+- **Rôle exact** (`super_admin?`, `admin?`, `volunteer?`, `no_role?`) — générés nativement par l'enum Rails, jamais redéfinis à la main (un override silencieux de `admin?` a existé par le passé et causait un vrai bug de permission — voir historique git de `app/models/user.rb`). `admin?` est `true` **uniquement** pour `admin`, pas pour `super_admin`.
 - **Permission** (nommée par l'action) — `user.can?("blog.manage")`, voir le catalogue ci-dessous. **Toujours** dans les contrôleurs, services et vues ; jamais un test de rôle brut (`admin?`, `system_role == 'admin'`) pour décider d'un droit. Les prédicats de rôle restent pour l'affichage (badge, couronne) et les règles de rang (`has_higher_permissions?`, `can_change_role_of?`, `can_manage_account_of?`).
 
 **`can_access_admin_zone?`** → `can?("admin_zone.access")` : `super_admin`, `admin`, `volunteer`.
@@ -43,11 +43,11 @@ Deux familles de méthodes, jamais mélangées :
 ## Accès zone admin
 
 La zone `/admin/` requiert `can_access_admin_zone?` via `Admin::BaseController#require_admin_zone_access`.  
-Les `web_visitor` sont redirigés vers `/` avec une alerte.
+Les `no_role` sont redirigés vers `/` avec une alerte.
 
 ## Assignation de rôle
 
-`User#assignable_roles` est la source unique pour « quels rôles cet utilisateur a-t-il le droit d'attribuer à un autre compte » — `super_admin` peut tout distribuer sauf `super_admin` ; `admin` peut distribuer `volunteer`/`web_visitor` uniquement. Utilisée à la fois pour peupler les `<select>` de rôle (formulaires membre) **et** revalidée côté serveur dans `UserManagement::UserUpdater` et `Admin::MemberCreationForm` (`User#can_assign_role?(role)`) — avant le 2026-08-10, la règle n'existait qu'en vue, ce qui permettait à un `admin` de s'auto-promouvoir `super_admin` en forgeant la requête.
+`User#assignable_roles` est la source unique pour « quels rôles cet utilisateur a-t-il le droit d'attribuer à un autre compte » — `super_admin` peut tout distribuer sauf `super_admin` ; `admin` peut distribuer `volunteer`/`no_role` uniquement. Utilisée à la fois pour peupler les `<select>` de rôle (formulaires membre) **et** revalidée côté serveur dans `UserManagement::UserUpdater` et `Admin::MemberCreationForm` (`User#can_assign_role?(role)`) — avant le 2026-08-10, la règle n'existait qu'en vue, ce qui permettait à un `admin` de s'auto-promouvoir `super_admin` en forgeant la requête.
 
 ---
 
@@ -71,7 +71,7 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 >
 > Email de connexion : `User#can_manage_account_of?` — rang strictement supérieur, jamais son propre compte (Mon espace, avec code). L'ancienne adresse est prévenue (`UserMailer#login_email_changed`), toute demande en cours dans Mon espace est annulée, événement `user.login_email_changed` (identifiants seulement).
 >
-> Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `web_visitor` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
+> Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `no_role` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
 
 ### Adhésions (Admin::MembershipsController)
 
@@ -152,8 +152,8 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Qui peut assigner | Rôles assignables |
 |-------------------|-------------------|
 | `super_admin` | Tous sauf `super_admin` |
-| `admin` | `volunteer`, `web_visitor` |
-| `volunteer` / `web_visitor` | Aucun |
+| `admin` | `volunteer`, `no_role` |
+| `volunteer` / `no_role` | Aucun |
 
 Deux conditions cumulatives pour changer le rôle d'un compte existant (`UserManagement::RoleChanger`, et `UserManagement::UserUpdater` pour un changement de rôle) :
 
@@ -165,9 +165,9 @@ Nommer un `super_admin` reste hors interface (console / `People::BootstrapSuperA
 ### Où changer un rôle
 
 - **Fiche membre** (`/admin/members/:id`, carte « Informations de base ») : liste déroulante + bouton « Changer », visible si `can_change_role_of?`, simple libellé sinon. Seulement si la personne a un compte web.
-- **Page Rôles** (`/admin/roles`, menu Gestion, admin/super_admin) : liste des comptes `super_admin`/`admin`/`volunteer`, et recherche d'un compte `web_visitor` à promouvoir.
+- **Page Rôles** (`/admin/roles`, menu Gestion, admin/super_admin) : liste des comptes `super_admin`/`admin`/`volunteer`, et recherche d'un compte `no_role` à promouvoir.
 
-Les deux passent par `PATCH /admin/members/:member_id/role` (`Admin::Members::RolesController`, garde `roles.assign`). Retirer un rôle = repasser le compte en `web_visitor`. Chaque changement émet `user.role_changed` (`ActiveSupport::Notifications`, payload `user_id`, `person_id`, `changed_by_id`, `from`, `to`).
+Les deux passent par `PATCH /admin/members/:member_id/role` (`Admin::Members::RolesController`, garde `roles.assign`). Retirer un rôle = repasser le compte en `no_role`. Chaque changement émet `user.role_changed` (`ActiveSupport::Notifications`, payload `user_id`, `person_id`, `changed_by_id`, `from`, `to`).
 
 ---
 

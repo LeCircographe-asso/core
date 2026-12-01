@@ -35,12 +35,12 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "can create a member with a web account that has no role" do
       post admin_members_path, params: {
         member: {
-          create_web_account: "1", system_role: "web_visitor", email_address: "jane.doe@example.test",
+          create_web_account: "1", system_role: "no_role", email_address: "jane.doe@example.test",
           person: { first_name: "Jane", last_name: "Doe", email: "jane.doe@example.test" }
         }
       }
 
-      expect(User.find_by(email_address: "jane.doe@example.test")).to be_web_visitor
+      expect(User.find_by(email_address: "jane.doe@example.test")).to be_no_role
     end
 
     it "cannot create a member with a staff role" do

@@ -20,7 +20,7 @@ RSpec.describe Permissions do
     "super_admin" => front_desk + admin_only + super_admin_only,
     "admin" => front_desk + admin_only,
     "volunteer" => front_desk,
-    "web_visitor" => []
+    "no_role" => []
   }.each do |role, expected|
     it "grants #{role} exactly its bundle" do
       granted = described_class::ALL.select { |permission| described_class.granted?(role, permission) }

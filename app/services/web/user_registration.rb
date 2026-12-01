@@ -12,7 +12,7 @@ module Web
     attribute :user_email, :string
     attribute :user_password, :string
     attribute :user_password_confirmation, :string
-    attribute :user_system_role, :string, default: "web_visitor"
+    attribute :user_system_role, :string, default: "no_role"
     attribute :cgu, :string
     attribute :privacy_policy, :string
 
@@ -23,7 +23,7 @@ module Web
     validates :user_email, presence: true
     validates :user_password, presence: true, length: { minimum: 6 }
     validates :user_password_confirmation, presence: true
-    validates :user_system_role, inclusion: { in: %w[super_admin admin volunteer web_visitor] }
+    validates :user_system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }
     validates :cgu, acceptance: { message: I18n.t("services.web.user_registration.accept_cgu") }, allow_nil: false
     validates :privacy_policy, acceptance: { message: I18n.t("services.web.user_registration.accept_privacy") }, allow_nil: false
     validate :email_uniqueness
