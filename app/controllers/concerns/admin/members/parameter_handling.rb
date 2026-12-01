@@ -29,13 +29,6 @@ module Admin
         reduced_rate_proof
       ].freeze
 
-      USER_CONTROL_KEYS = %i[
-        email_address
-        system_role
-        created_by_admin
-        create_web_account
-      ].freeze
-
       PERSON_EDIT_KEYS = %i[
         first_name
         last_name
@@ -58,17 +51,7 @@ module Admin
         reduced_rate_proof
       ].freeze
 
-      USER_EXPECTED_KEYS = [
-        *USER_CONTROL_KEYS,
-        *PERSON_FORM_KEYS,
-        { person: %i[id] + PERSON_FORM_KEYS }
-      ].freeze
-
       private
-
-      def member_params
-        params.expect(member: USER_EXPECTED_KEYS)
-      end
 
       def member_creation_params
         person_attributes = nested_member_person_params

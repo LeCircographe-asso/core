@@ -68,15 +68,14 @@
 - `show` - Affichage Person/User
 - `new` - Création avec/without `person_id`
 - `create` - Utilise `Admin::MemberCreationForm`
-- `edit` - Édition User/Person
-- `update` - Mise à jour User + Person séparément
+- `update` - Mise à jour de la fiche (`Person`) uniquement ; le compte web (email de connexion, rôle) a ses propres contrôleurs (`Admin::Members::RolesController`)
 - `destroy` - Suppression via `UserManagement::UserDeleter`
 - `restore` - Restauration User soft-deleted
 - `edit_person` - Édition Person directement
 - `create_web_account` - Création d'un compte User pour une Person qui n'en a pas (via `People::UserAccountCreator`)
 
 **Invariants métier à tester:**
-- ✅ Seuls admin/super_admin peuvent accéder
+- ✅ Fiche (création, modification) ouverte aux bénévoles ; archivage et compte web réservés admin/super_admin (voir [`../domain/role_permissions.md`](../domain/role_permissions.md))
 - ✅ Pas de suppression User avec privilèges ≥ current_user
 - ✅ Création User → Person créée automatiquement
 - ✅ Update Person → skip_membership_validation activé
