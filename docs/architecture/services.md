@@ -138,7 +138,7 @@ Cette séparation “Entity / Account” garantit :
 **Services non-standard (pas dans *Management):**
 - `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
 - `Admin::DashboardStatisticsService` - Service pour calculer les statistiques du dashboard admin (utilisé dans `Admin::MembersController#index`)
-- `MemberManagementService` - Service legacy pour génération numéros d'adhérent (utilisé par `MemberNumberManagement::*`)
+- `MemberNumberManagement` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
 - `Web::UserRegistration` - Service pour inscription web (utilisé dans `RegistrationsController`)
 

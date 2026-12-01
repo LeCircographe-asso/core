@@ -28,7 +28,7 @@ module Admin
       end
 
       def suggested_member_number(membership_type)
-        MemberManagementService.generate_member_number(membership_type)
+        MemberNumberManagement.generate(membership_type)
       end
 
       def current_membership_type

@@ -126,9 +126,9 @@ module People
       category = membership_type.circus? ? "CIRQUE" : "BASIQUE"
 
       if person.member_number.present?
-        MemberManagementService.reissue_member_number!(person, membership_type: category, recorded_by: recorded_by)
+        MemberNumberManagement.reissue!(person, membership_type: category, recorded_by: recorded_by)
       else
-        MemberManagementService.assign_member_number(person, category) unless Rails.env.test?
+        MemberNumberManagement.assign(person, category) unless Rails.env.test?
         person.member_number
       end
     end

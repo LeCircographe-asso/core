@@ -178,7 +178,7 @@ module Imports
 
         # Sans ça, une personne importée a un member_number mais zéro trace dans
         # member_number_histories — même écart que celui corrigé le 2026-08-19 sur
-        # les reprises (MemberManagementService.reissue_member_number!), mais ici
+        # les reprises (MemberNumberManagement.reissue!), mais ici
         # à la source : jamais une seule entrée créée pour les imports.
         if member_number.present?
           parsed = MemberNumberManagement::Policy.parse(member_number)

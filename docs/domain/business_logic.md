@@ -88,7 +88,7 @@ Membership#basic?
 Membership#circus?
 People::MembershipCreator.call(...) # Crée + paiement + numéro
 People::MembershipUpgrader.call(...) # Full price du nouveau type
-MemberManagementService.reissue_member_number!(...) # Nouveau numéro à chaque reprise
+MemberNumberManagement.reissue!(...) # Nouveau numéro à chaque reprise
 ```
 
 ### Zone 2: En Cours de Validation
@@ -395,8 +395,8 @@ Contribution.reactivate_suspended_packs_for_person(person)  # auto après expira
 
 #### Méthodes
 ```ruby
-MemberManagementService.assign_member_number(person, category) # Génération auto
-MemberManagementService.generate_member_number(category) # Génération nouvelle
+MemberNumberManagement.assign(person, category) # Génération auto
+MemberNumberManagement.generate(category) # Génération nouvelle
 Person#handle_member_number_change!(old_type, new_type, recorded_by) # Upgrade
 ```
 
@@ -531,7 +531,7 @@ NewsletterSubscriber#link_to_person!(person)
 
 ## Services Zone 1 (Testés)
 
-✅ `MemberManagementService` - Assignation numéros  
+✅ `MemberNumberManagement` - Assignation numéros  
 ✅ `People::MembershipCreator` - Création adhésions  
 ✅ `People::MembershipUpgrader` - Upgrades membres  
 ✅ `People::ContributionCreator` - Création cotisations  
@@ -542,7 +542,7 @@ NewsletterSubscriber#link_to_person!(person)
 ## Modèles Zone 1 (Testés)
 
 ✅ `Person#create_membership!` - Création adhésion + paiement + numéro  
-✅ `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` - Renouvellement avec nouveau numéro  
+✅ `People::MembershipCreator` + `MemberNumberManagement.reissue!` - Renouvellement avec nouveau numéro  
 ✅ `Person#create_contribution!` - Création cotisation + paiement  
 ✅ `People::MembershipUpgrader` - Upgrade membership plein tarif
 ✅ `People::ContributionUpgrader` - Upgrade cotisation avec prorata
@@ -723,7 +723,7 @@ Admin::UserCreationForm
 - **Méthode:** `People::MembershipUpgrader` - Facture `new_type.price_cents`
 
 **Renouvellements:**
-- **Méthode:** `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` - Crée nouvelle adhésion + **nouveau numéro d'adhérent**
+- **Méthode:** `People::MembershipCreator` + `MemberNumberManagement.reissue!` - Crée nouvelle adhésion + **nouveau numéro d'adhérent**
 - **Impact:** Chaque année, incrémente numéro (25U001 → 25U002 → ...)
 - **Historique:** Tous changements tracés dans MemberNumberHistory
 
