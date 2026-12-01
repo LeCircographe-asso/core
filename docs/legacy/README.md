@@ -23,10 +23,6 @@ Ce dossier regroupe des documents historiques qui ne sont **plus la source de v�
   (`Propshaft::MissingAssetError`, `/up`, host authorization, optimisations
   Docker, mode maintenance).
 
-À la racine du projet, [`docs/rake_archive/`](../rake_archive/) joue le même
-rôle pour les Rake tasks de migration historique : à conserver, **ne jamais
-relancer**.
-
 ## Pour la documentation vivante
 
 - Index : [`docs/README.md`](../README.md)

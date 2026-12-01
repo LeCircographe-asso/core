@@ -20,6 +20,28 @@ en:
       success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
       rate_limited_alert: Trop de tentatives de confirmation. Veuillez réessayer dans 24 heures.
   admin:
+    sidebar:
+      menu: "Menu"
+      view_site: "View site"
+      management: "Management"
+      members: "Members"
+      payments: "Payments"
+      attendance: "Attendance register"
+      memberships_hub: "Memberships & Contributions"
+      duplicates: "Duplicates"
+      events_news: "Events & News"
+      events: "Events"
+      blog: "Blog / News"
+      public_content: "Public content"
+      gallery: "Photo gallery"
+      static_pages: "Static pages"
+      tools: "Tools"
+      notepad: "Notepad"
+      import_export: "Import/Export"
+      bug_reports: "Bug reports"
+      navigation: "Navigation"
+      profile: "Your profile"
+      sign_out: "Sign out"
     front_desks:
       show:
         title: "Front desk"
@@ -258,6 +280,33 @@ en:
           email: Email
           role: Role
     members:
+      member_actions:
+        add_membership: "Add a membership"
+        upgrade_to_circus: "Upgrade to Circus membership"
+        renew_membership: "Renew membership"
+        membership_required: "Membership required"
+        basic_membership: "Basic membership"
+        view_contribution: "View contribution"
+        view_contribution_remaining: "View contribution (%{count} left)"
+        not_applicable: "Not applicable"
+        mark_present: "Check in today"
+        create_web_account: "Create a web account"
+        create_web_account_confirm: "Create a dormant web account for %{name} (%{email})?"
+        web_account_email_required: "Web account (email required)"
+        web_account_email_required_hint: "Add an email to the profile to enable this action"
+        edit_information: "Edit details"
+        payment_history: "View payments"
+        make_donation: "Record a donation"
+        new_email_placeholder: "New email"
+        restore_user: "Restore user"
+        delete_blocked: "Cannot delete (financial records)"
+        delete_blocked_hint: "This person has active memberships or payments. Cancel the memberships first to delete them."
+        delete: "Delete"
+        delete_confirm: "Are you sure you want to delete this person?"
+        buy_contribution: "Buy a contribution"
+        manage_contributions: "Manage contributions"
+        manage_contributions_remaining: "Manage contributions (%{count} left)"
+        back_to_list: "Back to the list"
       profiles:
         update:
           saved_notice: Record updated.
