@@ -2,8 +2,8 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-10-03
-> **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/user_management/role_changer.rb`.
+> **Dernière vérification** : 2026-12-01
+> **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/user_management/role_changer.rb`, `app/services/people/offer_policy.rb`, `app/services/people/payment_recorder.rb`, `spec/requests/admin/volunteer_permissions_spec.rb`.
 
 ---
 
@@ -17,7 +17,7 @@ enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
 |------|--------|-------------|
 | `super_admin` | 0 | Accès total, y compris suppression et modification des formules |
 | `admin` | 1 | Gestion complète membres, paiements, cotisations (sauf actions super_admin) |
-| `volunteer` | 2 | Accès zone admin en lecture + enregistrement présences |
+| `volunteer` | 2 | Tient l'accueil : création et mise à jour des fiches membres (sans rôle staff), présences, vente d'adhésions et de cotisations, paiements et dons, bloc-notes. Le reste de la zone admin en lecture seule. |
 | `web_visitor` | 3 | **Aucun rôle** (code actuel : `web_visitor`) — compte sans fonction staff, accès à son seul profil. Affiché « Aucun rôle », pas de badge de rôle sur la carte d'adhérent. Renommage prévu (voir `docs/migrations/vocabulary_migration.md`). |
 
 ### Convention de nommage (depuis 2026-08-10)
@@ -51,42 +51,68 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 |--------|-------------|-------|-----------|
 | Lister les membres | ✅ | ✅ | ✅ |
 | Voir la fiche d'un membre | ✅ | ✅ | ✅ |
-| Créer un membre | ✅ | ✅ | ❌ |
-| Modifier un membre | ✅ | ✅ | ❌ |
+| Créer un membre (avec ou sans compte web sans rôle) | ✅ | ✅ | ✅ |
+| Créer un membre avec un rôle staff | ✅ (selon `assignable_roles`) | ✅ (selon `assignable_roles`) | ❌ |
+| Modifier la fiche d'un membre (coordonnées, infos personnelles) | ✅ | ✅ | ✅ |
+| Modifier le compte web d'un membre (email de connexion, rôle) | ✅ | ✅ | ❌ |
+| Créer un compte web depuis la fiche membre | ✅ | ✅ | ❌ |
 | Supprimer/archiver un membre | ✅ (si rôle inférieur) | ✅ (si rôle inférieur) | ❌ |
 | Restaurer un compte archivé | ✅ | ❌ | ❌ |
 
 > Un admin ne peut pas supprimer un user avec un rôle ≥ au sien (`has_higher_permissions?`).
+>
+> Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `web_visitor` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
 
 ### Adhésions (Admin::MembershipsController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
 | Voir les adhésions | ✅ | ✅ | ✅ |
-| Créer / upgrader une adhésion | ✅ | ✅ | ❌ |
+| Créer / upgrader / renouveler une adhésion (vente à l'accueil) | ✅ | ✅ | ✅ |
+| Offrir une adhésion (`offered`) | ✅ | ✅ | ❌ |
 | Modifier une adhésion | ✅ | ✅ | ❌ |
 | Désactiver une adhésion | ✅ | ✅ | ❌ |
 
-### Cotisations (Admin::ContributionFormulasController)
+### Cotisations (Admin::ContributionsController, Admin::ContributionFormulasController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
 | Voir les formules | ✅ | ✅ | ✅ |
-| Acheter une cotisation pour un membre | ✅ | ✅ | ❌ |
-| Créer / modifier / supprimer une formule | ✅ | ❌ | ❌ |
+| Acheter une cotisation pour un membre (vente à l'accueil) | ✅ | ✅ | ✅ |
+| Offrir une cotisation (`offered`) | ✅ | ✅ | ❌ |
+| Créer / modifier / changer le prix / archiver une formule | ✅ | ✅ | ❌ |
+
+> Même règle pour les types d'adhésion (`Admin::MembershipTypesController`) : gestion réservée à admin/super_admin (`require_admin_rights`).
 
 ### Paiements (Admin::PaymentsController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
 | Voir les paiements | ✅ | ✅ | ✅ |
-| Créer un paiement | ✅ | ✅ | ❌ |
+| Enregistrer un paiement | ✅ | ✅ | ✅ |
+| Enregistrer un don | ✅ | ✅ | ✅ |
 | Modifier un paiement | ✅ | ✅ | ❌ |
 | Annuler un paiement | ✅ | ✅ | ❌ |
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
+| Valider un paiement en attente | ✅ | ✅ | ❌ |
 | Créer un paiement "offert" | ✅ | ✅ | ❌ |
 
-> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire.
+> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Réservé à `can_offer_items?` : `People::OfferPolicy` pour les adhésions/cotisations, `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
+>
+> Modifier / annuler / restaurer sont refusés par les services (`PaymentUpdater`, `PaymentCanceller`, `PaymentRestorer`, garde `can_administer?`).
+
+### Contenus (Admin::BlogsController, OpeningHoursController, NotepadsController)
+
+| Action | super_admin | admin | volunteer |
+|--------|-------------|-------|-----------|
+| Voir le blog / les horaires | ✅ | ✅ | ✅ |
+| Créer / modifier / supprimer un article | ✅ | ✅ | ❌ |
+| Modifier les horaires | ✅ | ✅ | ❌ |
+| Écrire dans le bloc-notes | ✅ | ✅ | ✅ |
+
+### Garde serveur et UI
+
+Les actions ❌ du bénévole sont refusées **côté serveur** par `require_admin_rights` (`Admin::BaseController`, redirection 303 vers le tableau de bord avec « Vous n'avez pas accès à cette page »), ou par le service concerné. Choix produit du 2026-12-01 : les boutons correspondants **restent visibles** pour le bénévole pour l'instant (le refus explique la limite), plutôt que d'être masqués.
 
 ### Présences (Admin::AttendancesController)
 
@@ -96,12 +122,14 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Enregistrer une présence | ✅ | ✅ | ✅ |
 | Supprimer une présence | ✅ | ✅ | ✅ |
 
-### Exports (Admin::ExportsController)
+### Outils d'administration
 
-| Action | super_admin | admin | volunteer |
+| Écran | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
-| Export newsletter | ✅ | ✅ | ❌ |
-| Export tous utilisateurs | ✅ | ✅ | ❌ |
+| Exports (`Admin::ExportsController`) | ✅ | ✅ | ❌ |
+| Imports (`Admin::ImportsController`) | ✅ | ✅ | ❌ |
+| Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
+| Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 
 ---
 

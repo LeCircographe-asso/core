@@ -88,8 +88,9 @@ module Roleable
     super_admin? || admin?
   end
 
+  # Le bloc-notes sert aussi à l'accueil (bénévoles).
   def can_manage_notepad?
-    super_admin? || admin?
+    super_admin? || admin? || volunteer?
   end
 
   private
