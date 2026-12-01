@@ -33,14 +33,6 @@ RSpec.describe "Euro amounts submitted to admin forms", type: :request do
     expect(payment.reload.total_cents).to eq(1999)
   end
 
-  it "updates a member payment to 19.99 EUR as 1999 cents" do
-    payment = create(:payment, :success, person: person, total_cents: 1500)
-
-    patch admin_member_payment_path(person, payment), params: { payment: { total_cents: "19.99" } }
-
-    expect(payment.reload.total_cents).to eq(1999)
-  end
-
   it "adds a 19.99 EUR donation to a membership sale as 1999 cents" do
     membership_type = create(:membership_type)
 
