@@ -24,47 +24,16 @@ module People
     def call
       return failure(I18n.t("services.validation.invalid_data"), errors.full_messages) unless valid?
 
-      new_membership_type = MembershipType.find(new_membership_type_id)
-      recorded_by = resolve_recorded_by
-
       result = nil
       ActiveRecord::Base.transaction do
-        current_membership = person.current_membership
-        raise "Aucune adhésion active à upgrader" unless current_membership
-
-        People::OfferPolicy.validate!(
-          recorded_by: recorded_by,
-          person: person,
-          offer_type: "membership_upgrade",
-          offer_reason: offer_reason
-        ) if payment_method == "offered"
-
-        old_membership_type = current_membership.membership_type
-        new_membership = current_membership.upgrade_to!(new_membership_type)
-        old_member_number = person.member_number
-        new_member_number = handle_member_number_change!(old_membership_type, new_membership_type, recorded_by)
-        amount_cents = amount_for(new_membership_type.price_cents)
-
-        payment = record_payment!(
-          item_type: "Membership",
-          item_id: new_membership.id,
-          amount_cents: amount_cents,
-          description: upgrade_payment_description(old_membership_type, new_membership_type)
-        )
-
-        result = {
-          membership: new_membership,
-          payment: payment,
-          member_number_changed: old_member_number != new_member_number,
-          old_member_number: old_member_number,
-          new_member_number: new_member_number
-        }
+        result = purchase!
+        result[:payment] = record_payment!(line: result[:line])
       end
 
       ActiveSupport::Notifications.instrument(
         "membership.upgraded",
         person_id: person.id, old_member_number: result[:old_member_number], new_member_number: result[:new_member_number],
-        membership_id: result[:membership].id, payment_id: result[:payment].id, new_membership_type_id: new_membership_type.id,
+        membership_id: result[:membership].id, payment_id: result[:payment].id, new_membership_type_id: result[:membership].membership_type_id,
         payment_method: payment_method
       )
 
@@ -72,7 +41,7 @@ module People
         success?: true,
         membership: result[:membership],
         payment: result[:payment],
-        member_number_changed: result[:member_number_changed],
+        member_number_changed: result[:old_member_number] != result[:new_member_number],
         old_member_number: result[:old_member_number],
         new_member_number: result[:new_member_number],
         errors: [],
@@ -85,6 +54,43 @@ module People
       Rails.logger.error("[People::MembershipUpgrader] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
       ActiveSupport::Notifications.instrument("membership.upgrade_failed", error: e.message, reason: "exception")
       failure(I18n.t("services.errors.unexpected_error", action: "membership upgrade", message: e.message))
+    end
+
+    # Passe l'adhésion en cours au nouveau type sans encaisser : renvoie la ligne de paiement à régler.
+    # #call l'encaisse seule ; FrontDesk::Checkout la regroupe avec le reste du passage au comptoir.
+    # Lève une erreur (à appeler dans une transaction).
+    def purchase!
+      validate!
+      new_membership_type = MembershipType.find(new_membership_type_id)
+      recorded_by = resolve_recorded_by
+
+      current_membership = person.current_membership
+      raise "Aucune adhésion active à upgrader" unless current_membership
+
+      People::OfferPolicy.validate!(
+        recorded_by: recorded_by,
+        person: person,
+        offer_type: "membership_upgrade",
+        offer_reason: offer_reason
+      ) if payment_method == "offered"
+
+      old_membership_type = current_membership.membership_type
+      new_membership = current_membership.upgrade_to!(new_membership_type)
+      old_member_number = person.member_number
+      new_member_number = handle_member_number_change!(old_membership_type, new_membership_type, recorded_by)
+
+      {
+        membership: new_membership,
+        old_member_number: old_member_number,
+        new_member_number: new_member_number,
+        line: {
+          item_type: "Membership",
+          item_id: new_membership.id,
+          person_id: person.id,
+          amount_cents: amount_for(new_membership_type.price_cents),
+          description: upgrade_payment_description(old_membership_type, new_membership_type)
+        }
+      }
     end
 
     private
@@ -107,15 +113,8 @@ module People
       base_price_cents
     end
 
-    def record_payment!(item_type:, item_id:, amount_cents:, description:)
-      lines = [
-        {
-          item_type: item_type,
-          item_id: item_id,
-          amount_cents: amount_cents,
-          description: description
-        }
-      ]
+    def record_payment!(line:)
+      lines = [ line ]
 
       if normalized_donation_cents.present?
         lines << {
@@ -130,9 +129,9 @@ module People
         recorded_by: resolve_recorded_by,
         payment_method: payment_method,
         status: "success",
-        notes: description,
+        notes: line[:description],
         offer_reason: offer_reason,
-        total_cents: lines.sum { |line| line[:amount_cents].to_i },
+        total_cents: lines.sum { |entry| entry[:amount_cents].to_i },
         payment_lines: lines
       ).call
 

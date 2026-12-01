@@ -650,4 +650,35 @@ RSpec.describe Person, type: :model do
       expect(renewed.membership_status).to eq(:ongoing)
     end
   end
+
+  describe '#membership_purchase_kind' do
+    let(:basic) { create(:membership_type, :basic) }
+    let(:circus) { create(:membership_type, :circus) }
+    let(:person) { create(:person) }
+
+    it 'is :new without an ongoing membership' do
+      create(:membership, :expired, :past, person: person, membership_type: circus)
+
+      expect(person.membership_purchase_kind(circus)).to eq(:new)
+    end
+
+    it 'is :upgrade from an ongoing Basic membership to Circus' do
+      create(:membership, :active, :current, person: person, membership_type: basic)
+
+      expect(person.membership_purchase_kind(circus)).to eq(:upgrade)
+    end
+
+    it 'is :renewal when the ongoing membership expires within 30 days' do
+      create(:membership, :active, person: person, membership_type: circus, started_at: 11.months.ago, ended_at: 10.days.from_now)
+
+      expect(person.membership_purchase_kind(circus)).to eq(:renewal)
+    end
+
+    it 'is nil when the ongoing membership already covers the purchase' do
+      create(:membership, :active, :current, person: person, membership_type: circus)
+
+      expect(person.membership_purchase_kind(circus)).to be_nil
+      expect(person.membership_purchase_kind(basic)).to be_nil
+    end
+  end
 end

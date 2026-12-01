@@ -2,8 +2,8 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-05-01
-> **Sources de vérité** : `app/services/people/`, `app/controllers/admin/`, `app/services/web/`.
+> **Dernière vérification** : 2026-12-01
+> **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`.
 
 Ce document décrit le flux nominal de chaque opération métier principale — les acteurs, les services impliqués et le résultat attendu en cas de succès. Pour la logique d'erreur et les règles d'intégrité, voir [`data_integrity_rules.md`](data_integrity_rules.md).
 
@@ -167,3 +167,33 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 - Le don n'affecte pas le statut d'adhésion.
 - `item_type: "Payment"` est obsolète pour les dons — utiliser `"Donation"`.
 - `recorded_by_id` toujours requis (audit trail).
+
+---
+
+## 8. Passage au comptoir (Front desk checkout)
+
+**Acteur :** bénévole ou admin (`sales.record`)
+**Service :** `FrontDesk::Checkout`
+**Contrôleur :** à venir (écran d'accueil)
+
+Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article** portant son bénéficiaire (`person_id`), puis le pointage du jour. Comportement validé le 2026-12-01 (décisions D1–D10).
+
+### Étapes nominales
+
+1. Le bénévole recherche la ou les personnes, ou crée leur fiche (prénom, nom, date de naissance, email **ou** téléphone ; contact d'urgence obligatoire pour un mineur, prérempli avec le payeur).
+2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur.
+3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, offer_reason:).call`, dans une transaction :
+   - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
+   - cotisation via `People::ContributionCreator#purchase!` (adhésion Cirque active requise, une cotisation active au plus) ;
+   - un seul `People::PaymentRecorder` avec toutes les lignes (don compris).
+4. Après validation de la vente : pointage via `AttendanceManagement::CheckInService` sur la cotisation utilisable de chaque personne cochée.
+
+### Invariants
+
+- Tout ou rien : un article refusé annule tout le panier (aucun paiement, adhésion ni cotisation créés).
+- Un seul mode de paiement par passage (pas de partage espèces + carte). « Offert » réservé aux admins (`items.offer`) avec motif, appliqué à tout le panier.
+- Le payeur est une fiche (adhérente ou non) ; une même personne n'apparaît qu'une fois dans le panier.
+- Le pointage n'annule jamais la vente : déjà pointé, sans cotisation utilisable ou en échec → avertissement.
+- Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
+- Hors parcours (fiche membre) : upgrade de cotisation, changement de tarif Cirque en cours d'année, prêt de carnet.
+- Annuler le paiement d'un passage ne fait que passer le `Payment` à `cancel` : adhésion, cotisation et présence se corrigent sur la fiche.
