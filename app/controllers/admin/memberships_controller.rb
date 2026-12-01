@@ -74,8 +74,8 @@ module Admin
       if result.success?
         redirect_to admin_person_path(@person), notice: t(".success")
       else
-        flash[:alert] = result.message
-        redirect_to edit_admin_membership_path(@membership)
+        # La route porte l'id de la personne (set_person), pas celui de l'adhésion.
+        redirect_to edit_admin_membership_path(@person), alert: result.message, status: :see_other
       end
     end
 

@@ -19,14 +19,14 @@ module UserManagement
           person = Person.find(person_id)
           deleted_by = User.find(deleted_by_id)
 
-          # Check if person has financial data (super_admin can bypass this)
-          return failure("Cannot delete person with active financial data (memberships, contributions, or payments)") if person.has_financial_data? && !deleted_by.super_admin?
+          # Person#archive! refuses any person with financial data, whatever the role: no bypass here.
+          return failure("Cannot delete person with active financial data (memberships, contributions, or payments)") if person.has_financial_data?
 
           # Check permissions - super_admin can delete anyone
           return failure("Insufficient permissions to delete this user") if person.user.present? && !deleted_by.super_admin? && !deleted_by.has_higher_permissions?(person.user)
 
-          # Archive the person (soft delete)
-          person.archive!
+          # Archive the person (soft delete); never report success when nothing was archived.
+          return failure("Person could not be archived") unless person.archive!
 
           success(person: person, message: "User deleted successfully")
         end
