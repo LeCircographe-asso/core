@@ -42,8 +42,7 @@
     <% end %>
   <% end %>
 
-  <%= form_with model: [:admin, @membership || Membership.new], url: admin_memberships_path, method: :post, local: true, class: "space-y-4", data: { controller: "offer-fields reduced-rate" } do |form| %>
-    <%= form.hidden_field :person_id, value: @person.id %>
+  <%= form_with model: [:admin, @membership || Membership.new], url: admin_member_membership_path(@person), method: :post, local: true, class: "space-y-4", data: { controller: "offer-fields reduced-rate" } do |form| %>
     <%= form.hidden_field :upgrade, value: @is_upgrade %>
 
     <% default_type_id = @person&.reduced_rate_eligible? ? @membership_types.find(&:reduced_rate?)&.id : nil %>

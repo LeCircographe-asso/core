@@ -160,17 +160,17 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
 
     it "can sell a membership" do
       expect do
-        post admin_memberships_path, params: {
-          membership: { person_id: person.id, membership_type_id: membership_type.id, payment_method: "cash" }
+        post admin_member_membership_path(person), params: {
+          membership: { membership_type_id: membership_type.id, payment_method: "cash" }
         }
       end.to change(Membership, :count).by(1)
     end
 
     it "cannot offer a membership" do
       expect do
-        post admin_memberships_path, params: {
+        post admin_member_membership_path(person), params: {
           membership: {
-            person_id: person.id, membership_type_id: membership_type.id,
+            membership_type_id: membership_type.id,
             payment_method: "offered", offer_reason: "Solidarity"
           }
         }
@@ -181,7 +181,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       membership = create(:membership, person: person, membership_type: membership_type, status: :active)
       other_type = create(:membership_type)
 
-      patch admin_membership_path(person), params: { membership: { membership_type_id: other_type.id } }
+      patch admin_member_membership_path(person), params: { membership: { membership_type_id: other_type.id } }
 
       expect(membership.reload.membership_type).to eq(membership_type)
     end
@@ -189,7 +189,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "cannot deactivate a membership" do
       membership = create(:membership, person: person, membership_type: membership_type, status: :active)
 
-      delete admin_membership_path(person)
+      delete admin_member_membership_path(person)
 
       expect(membership.reload).to be_active
     end
