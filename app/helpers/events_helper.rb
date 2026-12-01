@@ -18,7 +18,36 @@ module EventsHelper
     "#{label} · #{t('events.booking.reduced', price: event_euros(event.reduced_price_cents))}"
   end
 
+  # Données structurées schema.org/Event (résultats enrichis Google).
+  def event_structured_data(event)
+    data = {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: event.title,
+      description: event.excerpt.presence,
+      startDate: event.date.iso8601,
+      endDate: event.ends_at&.iso8601,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      image: (rails_representation_url(event.cover_image) if event.image.attached?),
+      location: { "@type": "Place", name: event.location.presence || "Le Circographe",
+                  address: "97 bis boulevard de Suisse, 31200 Toulouse, France" },
+      organizer: { "@type": "Organization", name: "Le Circographe", url: root_url },
+      offers: event_offers(event)
+    }.compact
+    # to_json échappe < > & : le contenu ne peut pas fermer la balise.
+    tag.script(data.to_json.html_safe, type: "application/ld+json", nonce: content_security_policy_nonce) # rubocop:disable Rails/OutputSafety
+  end
+
   private
+
+  def event_offers(event)
+    prices = [ event.price_cents.to_i, event.reduced_price_cents ].compact.uniq
+    prices.map do |cents|
+      { "@type": "Offer", price: format("%.2f", cents / 100.0), priceCurrency: "EUR",
+        url: event.ticketing_url || event_url(event), availability: "https://schema.org/InStock" }
+    end
+  end
 
   def event_euros(cents)
     number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u")
