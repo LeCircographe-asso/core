@@ -77,7 +77,7 @@ module UserManagement
       return true if updated_by.id == user.id
 
       # Un admin/super_admin peut mettre à jour n'importe quel compte
-      updated_by.can_administer?
+      updated_by.can?("accounts.manage")
     end
 
     # Un changement RÉEL de system_role exige que l'éditeur soit de rang supérieur

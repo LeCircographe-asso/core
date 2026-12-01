@@ -14,7 +14,7 @@ module Permissions
 
   ADMIN = (FRONT_DESK + %w[
     members.archive accounts.create accounts.manage roles.assign
-    payments.correct items.offer member_numbers.edit pricing.manage
+    payments.correct memberships.correct items.offer member_numbers.edit pricing.manage
     site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
   ]).freeze

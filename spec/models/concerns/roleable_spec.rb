@@ -3,15 +3,12 @@
 require 'rails_helper'
 
 RSpec.describe Roleable do
-  describe '#can_offer_items?' do
-    it 'is true for admin and super_admin' do
-      expect(create(:user, :admin).can_offer_items?).to be(true)
-      expect(create(:user, :super_admin).can_offer_items?).to be(true)
-    end
-
-    it 'is false for volunteer and web_visitor' do
-      expect(create(:user, :volunteer).can_offer_items?).to be(false)
-      expect(create(:user, system_role: :web_visitor).can_offer_items?).to be(false)
+  describe '#can?' do
+    it 'lets only admin and super_admin offer items' do
+      expect(create(:user, :admin).can?("items.offer")).to be(true)
+      expect(create(:user, :super_admin).can?("items.offer")).to be(true)
+      expect(create(:user, :volunteer).can?("items.offer")).to be(false)
+      expect(create(:user, system_role: :web_visitor).can?("items.offer")).to be(false)
     end
   end
 end

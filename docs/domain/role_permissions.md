@@ -25,10 +25,9 @@ enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
 Deux familles de méthodes, jamais mélangées :
 
 - **Rôle exact** (`super_admin?`, `admin?`, `volunteer?`, `web_visitor?`) — générés nativement par l'enum Rails, jamais redéfinis à la main (un override silencieux de `admin?` a existé par le passé et causait un vrai bug de permission — voir historique git de `app/models/user.rb`). `admin?` est `true` **uniquement** pour `admin`, pas pour `super_admin`.
-- **Capacité** (nommée par l'action, cumulative sur plusieurs rôles) — `User#can_access_admin_zone?` (super_admin/admin/volunteer), `Roleable#can_administer?` (super_admin/admin), `Roleable#can_manage_payments?`, `can_manage_events?`, etc. **Toujours privilégier ces méthodes** dans les contrôleurs/vues plutôt qu'un test de rôle brut (`system_role == 'admin'`) ou une combinaison `super_admin? || admin?` recopiée en dur.
+- **Permission** (nommée par l'action) — `user.can?("blog.manage")`, voir le catalogue ci-dessous. **Toujours** dans les contrôleurs, services et vues ; jamais un test de rôle brut (`admin?`, `system_role == 'admin'`) pour décider d'un droit. Les prédicats de rôle restent pour l'affichage (badge, couronne) et les règles de rang (`has_higher_permissions?`, `can_change_role_of?`, `can_manage_account_of?`).
 
-**`can_access_admin_zone?`** → `true` pour `super_admin`, `admin`, `volunteer` — donne l'accès à la zone admin.  
-**`can_administer?`** → `true` pour `super_admin` et `admin` uniquement.
+**`can_access_admin_zone?`** → `can?("admin_zone.access")` : `super_admin`, `admin`, `volunteer`.
 
 ---
 
@@ -39,7 +38,7 @@ Deux familles de méthodes, jamais mélangées :
 - Vérifier : `user.can?("blog.manage")` ; contrôleur : `require_permission "blog.manage", except: %i[index show]`.
 - Permission inconnue = erreur (au chargement du contrôleur, ou à l'appel), jamais un refus silencieux.
 - Ajouter un rôle : une entrée dans `Permissions::ROLES` + la valeur dans l'enum `system_role`.
-- Contrôleurs : tous gardés par `require_permission` (plus de `require_admin_rights` / `require_super_admin`). Reste à migrer (2026-12) : `can_administer?` et les raccourcis `can_manage_*?` dans les vues et services ; les raccourcis délèguent déjà au catalogue.
+- Contrôleurs (`require_permission`), services et vues (`can?`) passent tous par le catalogue (2026-12) ; `can_administer?`, `require_admin_rights` et les raccourcis `can_manage_*?` n'existent plus.
 
 ## Accès zone admin
 
@@ -109,9 +108,9 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Créer un paiement "offert" | ✅ | ✅ | ❌ |
 | Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
 
-> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Réservé à `can_offer_items?` : `People::OfferPolicy` pour les adhésions/cotisations, `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
+> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Réservé à `items.offer` : `People::OfferPolicy` pour les adhésions/cotisations, `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
 >
-> Modifier / annuler / restaurer sont refusés par les services (`PaymentUpdater`, `PaymentCanceller`, `PaymentRestorer`, garde `can_administer?`).
+> Modifier / annuler / restaurer sont refusés par les services (`PaymentUpdater`, `PaymentCanceller`, `PaymentRestorer`, permission `payments.correct`).
 
 ### Contenus (Admin::BlogsController, OpeningHoursController, NotepadsController)
 

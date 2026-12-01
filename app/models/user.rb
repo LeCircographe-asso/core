@@ -63,8 +63,6 @@ class User < ApplicationRecord
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
   validates :privacy_policy, acceptance: { message: :must_accept }, unless: :created_by_admin?
 
-  # (can_edit_member_numbers? maintenant dans le module Roleable)
-
   # Anonymize personal data after soft deletion
   def anonymize_personal_data
     update!(
@@ -106,8 +104,7 @@ class User < ApplicationRecord
     end
   end
 
-  # Accès à la zone /admin (super_admin, admin, volunteer). Pour "peut administrer"
-  # (super_admin/admin uniquement), voir Roleable#can_administer?.
+  # Accès à la zone /admin (super_admin, admin, volunteer) ; les droits fins passent par #can?.
   # Forced re-authentication after inactivity on shared front-desk computers.
   # nil means no idle timeout (public visitors).
   IDLE_TIMEOUTS = { "super_admin" => 15.minutes, "admin" => 15.minutes, "volunteer" => 30.minutes }.freeze
@@ -154,7 +151,7 @@ class User < ApplicationRecord
   def can_manage_account_of?(other_user)
     return false if other_user.nil? || other_user == self
 
-    can_administer? && has_higher_permissions?(other_user)
+    can?("accounts.manage") && has_higher_permissions?(other_user)
   end
 
   def created_by_admin?

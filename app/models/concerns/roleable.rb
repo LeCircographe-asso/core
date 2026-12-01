@@ -36,30 +36,10 @@ module Roleable
   # sont générés nativement par `enum :system_role` sur User — ne pas les
   # redéfinir ici (ça créerait un conflit silencieux, cf. docs/domain/role_permissions.md).
 
-  # Droits d'administration élargis (super_admin OU admin). Pour l'accès brut
-  # à la zone /admin (qui inclut aussi volunteer), voir User#can_access_admin_zone?.
-  def can_administer?
-    super_admin? || admin?
-  end
-
-  # Vérifie une permission du catalogue (Permissions). Préférer cette méthode pour tout nouveau code.
+  # Vérifie une permission du catalogue (Permissions) : seule façon de tester un droit.
   def can?(permission)
     Permissions.granted?(system_role, permission)
   end
-
-  # Raccourcis historiques, conservés le temps de migrer leurs appelants vers can?.
-  def can_manage_users? = can?("accounts.manage")
-  def can_manage_payments? = can?("sales.record")
-  def can_offer_items? = can?("items.offer")
-  def can_edit_member_numbers? = can?("member_numbers.edit")
-  def can_manage_attendance_lists? = can?("attendances.manage")
-  def can_manage_events? = can?("events.manage")
-  def can_manage_blogs? = can?("blog.manage")
-  def can_manage_gallery? = can?("gallery.manage")
-  def can_manage_board_members? = can?("board_members.manage")
-  def can_manage_partners? = can?("partners.manage")
-  def can_manage_opening_hours? = can?("opening_hours.manage")
-  def can_manage_notepad? = can?("notepad.write")
 
   private
 

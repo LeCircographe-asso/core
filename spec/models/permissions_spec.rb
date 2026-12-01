@@ -10,7 +10,7 @@ RSpec.describe Permissions do
   ]
   admin_only = %w[
     members.archive accounts.create accounts.manage roles.assign
-    payments.correct items.offer member_numbers.edit pricing.manage
+    payments.correct memberships.correct items.offer member_numbers.edit pricing.manage
     site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
   ]
@@ -37,19 +37,10 @@ RSpec.describe Permissions do
     expect { described_class.granted?("admin", "blog.manag") }.to raise_error(ArgumentError)
   end
 
-  it "keeps the legacy Roleable shortcuts in line with the catalogue" do
-    shortcuts = {
-      can_manage_users?: "accounts.manage", can_manage_payments?: "sales.record", can_offer_items?: "items.offer",
-      can_edit_member_numbers?: "member_numbers.edit", can_manage_attendance_lists?: "attendances.manage",
-      can_manage_events?: "events.manage", can_manage_blogs?: "blog.manage", can_manage_gallery?: "gallery.manage",
-      can_manage_board_members?: "board_members.manage", can_manage_partners?: "partners.manage",
-      can_manage_opening_hours?: "opening_hours.manage", can_manage_notepad?: "notepad.write",
-      can_access_admin_zone?: "admin_zone.access"
-    }
-
+  it "keeps User#can_access_admin_zone? in line with the catalogue" do
     User.system_roles.each_key do |role|
       user = User.new(system_role: role)
-      shortcuts.each { |method, permission| expect(user.public_send(method)).to eq(user.can?(permission)), "#{role} #{method}" }
+      expect(user.can_access_admin_zone?).to eq(user.can?("admin_zone.access")), role
     end
   end
 

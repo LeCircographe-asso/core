@@ -14,7 +14,7 @@ require "rails_helper"
 #     use the notepad and announce an exceptional closure. The web account (login email, role),
 #     the FAQ, the data health report and donation receipts stay admin-only.
 #     Offering an item stays admin-only (People::OfferPolicy /
-#     Roleable#can_offer_items?); blog and opening hours stay admin-only.
+#     items.offer); blog and opening hours stay admin-only.
 #
 # Each "forbidden" example asserts on persisted state, not on a specific
 # redirect: whatever the guard looks like, the write must not happen.

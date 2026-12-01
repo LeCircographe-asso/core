@@ -142,7 +142,7 @@ module Admin
 
       def delete_action
         if user.nil?
-          return unless current_user.can_administer?
+          return unless current_user.can?("members.archive")
         else
           return unless current_user.has_higher_permissions?(user)
         end
