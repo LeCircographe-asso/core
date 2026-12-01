@@ -143,11 +143,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 ### Contrôleurs
 
-Voir [`controllers.md`](controllers.md) pour le détail. Résumé :
-
-- **Zone 1** — admin CRUD critiques (`Admin::Members`, `Admin::Memberships`, `Admin::Payments`, `Admin::Events`, `Admin::Dashboard`) et auth/checkout publics (`Sessions`, `Registrations`, `Checkout`).
-- **Zone 2** — `AccountClaims`, `Passwords`, `Admin::ContributionFormulas`, `Admin::MemberNumbers`, autres admin CRUD standards.
-- **Zone 3** — `Home`, `Pages`, `Events` public, `Blogs`, `Contacts`, `Admin::Blogs`, `Admin::Attendances`, `Admin::AttendanceLists`.
+Conventions (accès, paramètres, erreurs, tests) : [`controllers.md`](controllers.md).
 
 ## 4. Dettes techniques identifiées
 
@@ -210,6 +206,6 @@ La colonne `people.newsletter_subscribed` a été supprimée (absente de `db/sch
 
 - [`overview.md`](overview.md) — architecture générale Person/User, RGPD, ViewComponents.
 - [`services.md`](services.md) — catalogue des services `People::*`.
-- [`controllers.md`](controllers.md) — état des contrôleurs.
+- [`controllers.md`](controllers.md) — conventions des contrôleurs.
 - [`../domain/business_logic.md`](../domain/business_logic.md) — règles métier.
 - [`../development/testing.md`](../development/testing.md) — guide tests.
