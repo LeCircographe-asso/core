@@ -657,7 +657,7 @@ RSpec.describe Person, type: :model do
     let(:person) { create(:person) }
 
     it 'is :new without an ongoing membership' do
-      create(:membership, :expired, person: person, membership_type: circus)
+      create(:membership, :expired, :past, person: person, membership_type: circus)
 
       expect(person.membership_purchase_kind(circus)).to eq(:new)
     end
