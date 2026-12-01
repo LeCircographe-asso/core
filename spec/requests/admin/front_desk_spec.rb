@@ -40,6 +40,7 @@ RSpec.describe "Admin front desk", type: :request do
     before { login_as(volunteer) }
 
     it "finds people by name, excluding those already in the cart" do
+      person
       other = create(:person, first_name: "Lola", last_name: "Jongle")
 
       get admin_front_desk_people_path(q: "Lol", exclude_ids: [ other.id ])

@@ -12,9 +12,9 @@ RSpec.describe Admin::FrontDesk::CartRowComponent, type: :component do
     circus
   end
 
+  # Visible text (apostrophes and accents unescaped).
   def render_row
-    render_inline(described_class.new(person: person))
-    rendered_content
+    render_inline(described_class.new(person: person)).text
   end
 
   it "offers a new membership to someone without one" do
@@ -42,8 +42,7 @@ RSpec.describe Admin::FrontDesk::CartRowComponent, type: :component do
   it "replaces the check-in box when the person is already checked in today" do
     create(:attendance, person: person, date: Date.current)
 
-    html = render_row
-    expect(html).to include(I18n.t("admin.front_desk.cart_row.already_present"))
-    expect(html).not_to include("[check_in]")
+    expect(render_row).to include(I18n.t("admin.front_desk.cart_row.already_present"))
+    expect(rendered_content).not_to include("[check_in]")
   end
 end

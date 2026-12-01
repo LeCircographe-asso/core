@@ -14,8 +14,7 @@ module Admin
       end
 
       def show
-        render CartRowComponent.new(person: Person.active.find(params.expect(:id)), can_offer: current_user.can?("items.offer")),
-               layout: false
+        render CartRowComponent.new(person: Person.active.find(params.expect(:id))), layout: false
       end
     end
   end
