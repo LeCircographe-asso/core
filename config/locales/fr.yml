@@ -41,6 +41,7 @@ fr:
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
         search_placeholder: "Nom ou prénom (2 lettres minimum)"
+        checkout_member: "Encaisser à l'accueil"
         new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
         payment_method: "Mode de paiement"
@@ -419,8 +420,6 @@ fr:
         destroyed: Type d'adhésion supprimé avec succès !
     memberships:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
-      new:
-        person_required_alert: Sélectionnez une personne avant de créer une adhésion.
       update:
         success: Adhésion mise à jour avec succès.
       destroy:

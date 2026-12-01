@@ -120,7 +120,7 @@
                     <%= l(membership.started_at.to_date, format: :short) %> → <%= l(membership.ended_at.to_date, format: :short) %>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap text-sm text-right">
-                    <%= link_to "Voir l'adhésion", admin_membership_path(membership),
+                    <%= link_to "Voir le membre", admin_member_path(membership.person_id),
                         class: "text-brand-primary hover:underline font-medium" %>
                   </td>
                 </tr>

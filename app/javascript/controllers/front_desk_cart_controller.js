@@ -5,7 +5,12 @@ import { Controller } from "@hotwired/stimulus"
 // calculé par FrontDesk::Checkout côté serveur.
 export default class extends Controller {
   static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error"]
-  static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, debounceMs: { type: Number, default: 250 } }
+  static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, initialPersonId: String, debounceMs: { type: Number, default: 250 } }
+
+  // Ouvert depuis la fiche membre (?person_id=) : la personne arrive directement dans le panier.
+  connect() {
+    if (this.initialPersonIdValue) this.add({ params: { id: this.initialPersonIdValue } })
+  }
 
   disconnect() {
     clearTimeout(this.timeout)

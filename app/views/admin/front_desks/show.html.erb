@@ -5,7 +5,8 @@
      data-front-desk-cart-search-url-value="<%= admin_front_desk_people_path %>"
      data-front-desk-cart-people-url-value="<%= admin_front_desk_people_path %>"
      data-front-desk-cart-new-person-url-value="<%= new_admin_front_desk_person_path %>"
-     data-front-desk-cart-add-error-value="<%= t(".add_error") %>">
+     data-front-desk-cart-add-error-value="<%= t(".add_error") %>"
+     data-front-desk-cart-initial-person-id-value="<%= @initial_person&.id %>">
   <%= render "shared/breadcrumbs" %>
   <h1 class="text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
 

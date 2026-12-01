@@ -28,6 +28,14 @@ RSpec.describe "Admin front desk", type: :request do
       expect(response).to have_http_status(:redirect)
     end
 
+    it "preloads the member when opened from the member page" do
+      login_as(volunteer)
+
+      get admin_front_desk_path(person_id: person.id)
+
+      expect(response.body).to include(%(data-front-desk-cart-initial-person-id-value="#{person.id}"))
+    end
+
     it "hides the offered payment method from volunteers" do
       login_as(volunteer)
 

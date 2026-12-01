@@ -8,7 +8,6 @@
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché.*
 
 ## Now
-- [ ] **Parcours d'accueil** : service `FrontDesk::Checkout` en place (règles : `docs/domain/happy_path_flows.md` §8). Écran `/admin/front_desk` en place (recherche, fiche rapide D7, panier, encaissement, pointage). Reste : `admin/memberships` en ressource singulière imbriquée et liens depuis la fiche membre.
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Hors périmètre, laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro), suppression du code mort `Person#renew_membership!` (**fait 2026-11-27**), rattrapage des numéros déjà désynchronisés (~184/314 personnes avec adhésion active constaté en dev le 19/08 — chiffre à revérifier, dry-run nécessaire avant toute correction de masse).
 

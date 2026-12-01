@@ -36,9 +36,9 @@ RSpec.describe "Euro amounts submitted to admin forms", type: :request do
   it "adds a 19.99 EUR donation to a membership sale as 1999 cents" do
     membership_type = create(:membership_type)
 
-    post admin_memberships_path, params: {
+    post admin_member_membership_path(person), params: {
       membership: {
-        person_id: person.id, membership_type_id: membership_type.id,
+        membership_type_id: membership_type.id,
         payment_method: "cash", donation_amount: "19.99"
       }
     }
