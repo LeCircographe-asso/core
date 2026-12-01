@@ -5,7 +5,7 @@ module MemberNumberManagement
     attribute :membership_type, :string, default: "BASIQUE"
 
     def call
-      suggested_number = MemberManagementService.generate_member_number(membership_type)
+      suggested_number = MemberNumberManagement.generate(membership_type)
 
       success(
         suggested_number: suggested_number,

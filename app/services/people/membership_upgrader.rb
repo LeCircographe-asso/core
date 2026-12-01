@@ -155,7 +155,7 @@ module People
       new_type_code = membership_type_code(new_membership_type)
       return person.member_number if old_type_code == new_type_code
 
-      new_member_number = MemberManagementService.generate_member_number(new_type_code)
+      new_member_number = MemberNumberManagement.generate(new_type_code)
       create_member_number_change_history!(
         old_member_number: person.member_number,
         new_member_number: new_member_number,

@@ -79,7 +79,7 @@ Metrics/ClassLength:
     - 'app/models/person.rb'
     - 'app/controllers/admin/users_controller.rb'
     - 'app/controllers/admin/payments_controller.rb'
-    - 'app/services/member_management_service.rb'
+    - 'app/services/member_number_management.rb'
   Exclude:
     - 'app/views/**/*'
 Metrics/ModuleLength:
@@ -89,7 +89,7 @@ Metrics/ModuleLength:
     - 'app/models/person.rb'
     - 'app/controllers/admin/users_controller.rb'
     - 'app/controllers/admin/payments_controller.rb'
-    - 'app/services/member_management_service.rb'
+    - 'app/services/member_number_management.rb'
 Metrics/MethodLength:
   Enabled: true
   Max: 45
@@ -97,7 +97,7 @@ Metrics/MethodLength:
     - 'app/models/person.rb'
     - 'app/controllers/admin/users_controller.rb'
     - 'app/controllers/admin/payments_controller.rb'
-    - 'app/services/member_management_service.rb'
+    - 'app/services/member_number_management.rb'
 Metrics/BlockLength:
   Enabled: true
   Max: 60
@@ -105,7 +105,7 @@ Metrics/BlockLength:
     - 'app/models/person.rb'
     - 'app/controllers/admin/users_controller.rb'
     - 'app/controllers/admin/payments_controller.rb'
-    - 'app/services/member_management_service.rb'
+    - 'app/services/member_number_management.rb'
   Exclude:
     - 'config/routes.rb'
     - 'spec/**/*'
@@ -116,4 +116,4 @@ Metrics/AbcSize:
     - 'app/models/person.rb'
     - 'app/controllers/admin/users_controller.rb'
     - 'app/controllers/admin/payments_controller.rb'
-    - 'app/services/member_management_service.rb'
+    - 'app/services/member_number_management.rb'

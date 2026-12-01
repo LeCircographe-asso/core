@@ -9,7 +9,6 @@
 
 ## Now
 - [ ] **Parcours d'accueil (prochain chantier)** : un seul flux Turbo Frame recherche → création fiche → panier → un `Payment` à lignes multiples → présence, porté par `FrontDesk::Checkout` ; `admin/memberships` passe en ressource singulière imbriquée sous le membre.
-- [ ] **Renommer `MemberManagementService` → `MemberNumberManagement`** (~84 références, PR dédiée) — même constat que « Redondance de nommage » (To verify).
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Hors périmètre, laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro), suppression du code mort `Person#renew_membership!` (**fait 2026-11-27**), rattrapage des numéros déjà désynchronisés (~184/314 personnes avec adhésion active constaté en dev le 19/08 — chiffre à revérifier, dry-run nécessaire avant toute correction de masse).
 

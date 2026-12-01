@@ -247,7 +247,7 @@ RSpec.describe Person, type: :model do
 
     it 'formats member number when present' do
       person = Person.new(member_number: '25U001')
-      allow(MemberManagementService).to receive(:parse_member_number).with('25U001').and_return({
+      allow(MemberNumberManagement).to receive(:parse).with('25U001').and_return({
                                                                                                   year: '2025', type: 'Basique', number: 1
                                                                                                 })
 
@@ -264,7 +264,7 @@ RSpec.describe Person, type: :model do
     it 'returns parsed member number details' do
       person = Person.new(member_number: '25U001')
       parsed_details = { year: '2025', type: 'Basique', number: 1 }
-      allow(MemberManagementService).to receive(:parse_member_number).with('25U001').and_return(parsed_details)
+      allow(MemberNumberManagement).to receive(:parse).with('25U001').and_return(parsed_details)
 
       expect(person.member_number_details).to eq(parsed_details)
     end
@@ -360,7 +360,7 @@ RSpec.describe Person, type: :model do
     let(:person) { create(:person, member_number: '25U001') }
 
     before do
-      allow(MemberManagementService).to receive(:generate_member_number).and_return('25C001')
+      allow(MemberNumberManagement).to receive(:generate).and_return('25C001')
     end
 
     it 'changes member number for circus type' do

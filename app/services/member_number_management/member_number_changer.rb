@@ -71,7 +71,7 @@ module MemberNumberManagement
     private
 
     def valid_member_number_format
-      return if MemberManagementService.valid_member_number_format?(new_member_number)
+      return if MemberNumberManagement.valid_format?(new_member_number)
 
       errors.add(:new_member_number, "Format invalide. Utilisez le format YYTNNN (ex: 25C001)")
     end
