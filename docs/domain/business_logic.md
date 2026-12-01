@@ -338,12 +338,12 @@ Contribution.reactivate_suspended_packs_for_person(person)  # auto après expira
 #### Contribution Integration
 - **Auto-decrement:** Décrémente sessions_remaining si contribution liée
 - **Can_use check:** Vérifie logique can_use? avant
-- **Daily free training list:** `AttendanceListManagement::DailyListGenerator` crée chaque jour (hors lundi) la liste d'émargement « training » pour l'entraînement libre.
+- **Daily free training list:** `AttendanceListManagement::DailyListGenerator` crée chaque jour, à la demande (premier pointage), la liste d'émargement « training » pour l'entraînement libre.
 
 #### Check-in Entraînement Libre (Zone 1)
 - **Service principal:** `AttendanceManagement::CheckInService`
   - Résout la personne (`person_id` ou `Current.user.person`).
-  - Garantit l’existence d’une liste d’entraînement libre via `DailyListGenerator` (skip lundi).
+  - Garantit l’existence d’une liste d’entraînement libre via `DailyListGenerator` (tous les jours, y compris le lundi : décision 2026-12-01).
   - Choisit automatiquement la cotisation utilisable (`pack10` prioritaire, sinon day pass, puis illimité) si `contribution_id` absent.
   - Délègue la création d’une présence à `AttendanceCreator`.
 - **Instrumentation:** déclenche les événements `attendance.created`, `attendance.deleted`, `attendance_list.daily_created`.

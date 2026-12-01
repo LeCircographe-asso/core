@@ -67,9 +67,6 @@ class User < ApplicationRecord
     return if Rails.env.test?
     return if email_address.blank? # Don't send email if no email address
 
-    # Skip email sending in seeds
-    return if caller.any? { |line| line.include?("db/seeds") }
-
     if created_by_admin?
       # Generate password reset URL for admin-created users
       # Hors requête (rake, console, service), les url_helpers n'ont aucun hôte : on réutilise celui du mailer.
@@ -164,10 +161,6 @@ class User < ApplicationRecord
     person&.has_active_membership? || false
   end
 
-  # Date scopes (using created_at via Dateable)
-  scope :today, -> { where(created_at: Date.current.beginning_of_day...Date.current.end_of_day) }
-  scope :this_week, -> { where(created_at: Date.current.beginning_of_week.beginning_of_day..Date.current.end_of_week.end_of_day) }
-  scope :this_month, -> { where(created_at: Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day) }
   scope :not_deleted, -> { where(deleted: [ false, nil ], deleted_at: nil) }
 
   def deleted?
