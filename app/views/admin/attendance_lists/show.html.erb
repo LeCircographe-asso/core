@@ -126,7 +126,7 @@
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
-              <% @attendance_list.attendances.each do |attendance| %>
+              <% @attendance_list.attendances.includes(:person, contribution: %i[person contribution_formula]).each do |attendance| %>
                 <tr class="hover:bg-gray-50">
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                     <%= link_to attendance.person.full_name, admin_member_path(attendance.person), class: "hover:text-brand-primary hover:underline" %>
@@ -149,7 +149,7 @@
                         <% if attendance.contribution.person_id != attendance.person_id %>
                           Carnet de <%= link_to attendance.contribution.person.full_name, admin_member_path(attendance.contribution.person), class: "underline hover:text-blue-900" %>
                         <% else %>
-                          Carnet
+                          <%= attendance.contribution.contribution_formula.name %>
                         <% end %>
                       </span>
                     <% else %>
