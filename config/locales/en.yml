@@ -566,11 +566,6 @@ en:
         content: "Content"
         name: "Title"
         category: "Category"
-        categories:
-          show: "Show"
-          workshop: "Workshop"
-          volunteering: "Volunteering"
-          other: "Other"
         summary: "Hook"
         summary_hint: "%{max} characters max. Shown on cards and in Google results."
         description: "Description"
@@ -1235,6 +1230,15 @@ en:
       rate_limited: Too many reports sent recently. Please try again in a few minutes.
       error: Something went wrong while sending. Please try again in a moment.
   events:
+    categories:
+      show: "Show"
+      workshop: "Workshop"
+      volunteering: "Volunteering"
+      other: "Other"
+    show:
+      back: "Back to events"
+      sign_in_for_interest: "Sign in to show your interest"
+      until: "until %{time}"
     booking:
       free: "Free"
       reduced: "reduced %{price}"
@@ -1492,6 +1496,8 @@ en:
       models:
         event:
           attributes:
+            reduced_price_cents:
+              below_price: must not exceed the price, which must be set
             ends_at:
               after_start: must be after the start
         attendance:

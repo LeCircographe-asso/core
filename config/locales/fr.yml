@@ -68,6 +68,8 @@ fr:
       models:
         event:
           attributes:
+            reduced_price_cents:
+              below_price: doit être inférieur ou égal au prix, qui doit être renseigné
             ends_at:
               after_start: doit être après le début
         attendance:
@@ -478,11 +480,6 @@ fr:
         content: "Contenu"
         name: "Titre"
         category: "Catégorie"
-        categories:
-          show: "Spectacle"
-          workshop: "Atelier"
-          volunteering: "Bénévolat"
-          other: "Autre"
         summary: "Accroche"
         summary_hint: "%{max} caractères maximum. Affichée sur les cartes et dans les résultats Google."
         description: "Description"
@@ -724,6 +721,15 @@ fr:
       rate_limited: Trop de signalements envoyés récemment. Réessayez dans quelques minutes.
       error: Une erreur est survenue lors de l'envoi. Réessayez dans quelques instants.
   events:
+    categories:
+      show: "Spectacle"
+      workshop: "Atelier"
+      volunteering: "Bénévolat"
+      other: "Autre"
+    show:
+      back: "Retour aux événements"
+      sign_in_for_interest: "Se connecter pour marquer son intérêt"
+      until: "jusqu’à %{time}"
     booking:
       free: "Gratuit"
       reduced: "réduit %{price}"

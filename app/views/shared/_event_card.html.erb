@@ -10,6 +10,10 @@
   </div>
 
   <div class="flex flex-col flex-1 p-5 gap-3">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+      <span class="badge-accent"><%= t("events.categories.#{event.category}") %></span>
+      <span class="text-gray-600"><%= event_price_label(event) %></span>
+    </div>
     <h5 class="text-lg font-semibold text-gray-900 leading-snug line-clamp-2">
       <%= event.title %>
     </h5>

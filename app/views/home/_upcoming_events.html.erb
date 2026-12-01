@@ -35,6 +35,8 @@
           <i class="fas fa-calendar-alt mr-1"></i>
           <%= t("views.home.upcoming_events.badge") %>
         </span>
+        <span class="badge-accent"><%= t("events.categories.#{upcoming_event.category}") %></span>
+        <span class="text-xs font-medium text-gray-600"><%= event_price_label(upcoming_event) %></span>
       </div>
 
       <h3 class="text-xl font-semibold text-gray-900 leading-snug"><%= upcoming_event.title %></h3>

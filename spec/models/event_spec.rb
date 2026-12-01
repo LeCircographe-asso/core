@@ -172,6 +172,12 @@ RSpec.describe Event, type: :model do
   end
 
   describe 'event details validations' do
+    it 'requires a full price above the reduced one' do
+      expect(build(:event, price_cents: nil, reduced_price_cents: 500)).not_to be_valid
+      expect(build(:event, price_cents: 500, reduced_price_cents: 700)).not_to be_valid
+      expect(build(:event, price_cents: 1000, reduced_price_cents: 700)).to be_valid
+    end
+
     it 'requires the end after the start' do
       event = build(:event, date: 2.days.from_now, ends_at: 1.day.from_now)
 

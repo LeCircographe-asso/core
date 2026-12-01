@@ -21,7 +21,7 @@
       </div>
       <div>
         <%= form.label :category, t("#{scope}.category"), class: label %>
-        <%= form.select :category, Event.categories.keys.map { |key| [ t("#{scope}.categories.#{key}"), key ] }, {}, class: field %>
+        <%= form.select :category, Event.categories.keys.map { |key| [ t("events.categories.#{key}"), key ] }, {}, class: field %>
       </div>
       <div>
         <%= form.label :summary, t("#{scope}.summary"), class: label %>

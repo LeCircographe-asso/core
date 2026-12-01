@@ -1,13 +1,14 @@
 <% content_for :title, "Le Circographe – #{@event.title}" %>
 <% content_for :description, @event.excerpt.presence || "Événement au Circographe : #{@event.title}." %>
 <% content_for :og_image, rails_representation_url(@event.cover_image) if @event.image.attached? %>
+<% content_for :head, event_structured_data(@event) %>
 
 <div class="page-container mb-16 fade-in">
   <div class="mb-5">
     <%= link_to page_path("news", anchor: "evenements"),
           class: "inline-flex items-center gap-2 text-sm font-medium text-brand-primary/80 hover:text-brand-primary transition-colors" do %>
       <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
-      Retour aux événements
+      <%= t("events.show.back") %>
     <% end %>
   </div>
 
@@ -28,6 +29,7 @@
       <div class="flex flex-col gap-5 p-6 sm:p-8">
 
         <div class="space-y-2">
+          <span class="badge-accent"><%= t("events.categories.#{@event.category}") %></span>
           <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-snug"><%= @event.title %></h1>
         </div>
 
@@ -36,7 +38,12 @@
           <% if event_time.present? %>
             <div class="inline-flex items-center gap-2.5">
               <i class="far fa-clock w-4 text-center text-brand-primary" aria-hidden="true"></i>
-              <span><%= l(event_time, format: "%A %d %B %Y à %H:%M") %></span>
+              <span>
+                <%= l(event_time, format: "%A %d %B %Y à %H:%M") %>
+                <% if @event.ends_at %>
+                  <%= t("events.show.until", time: l(@event.ends_at.in_time_zone(Time.zone), format: @event.ends_at.to_date == event_time.to_date ? "%H:%M" : "%A %d %B %H:%M")) %>
+                <% end %>
+              </span>
             </div>
           <% end %>
           <% if @event.location.present? %>
@@ -64,7 +71,7 @@
             <% else %>
               <%= link_to new_session_path, class: "public-cta block w-full text-center" do %>
                 <i class="fas fa-heart mr-2" aria-hidden="true"></i>
-                Se connecter pour marquer son intérêt
+                <%= t("events.show.sign_in_for_interest") %>
               <% end %>
             <% end %>
           </div>
