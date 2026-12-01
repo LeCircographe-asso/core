@@ -174,7 +174,7 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 
 **Acteur :** bénévole ou admin (`sales.record`)
 **Service :** `FrontDesk::Checkout`
-**Contrôleur :** à venir (écran d'accueil)
+**Écran :** `/admin/front_desk` (`Admin::FrontDesksController`, `Admin::FrontDesk::PeopleController` pour la recherche et les lignes de panier, `Admin::FrontDesk::CheckoutsController` pour l'encaissement) ; lien « Accueil » dans la barre latérale et sur le tableau de bord
 
 Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article** portant son bénéficiaire (`person_id`), puis le pointage du jour. Comportement validé le 2026-12-01 (décisions D1–D10).
 

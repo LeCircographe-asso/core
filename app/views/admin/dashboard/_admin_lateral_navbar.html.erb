@@ -19,6 +19,12 @@
     <div class="px-4 py-2 sidebar-section">
       <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text">Gestion</div>
       <ul class="sidebar-menu">
+        <% if current_user.can?("sales.record") %>
+        <li><%= link_to admin_front_desk_path, class: "sidebar-link flex items-center" do %>
+              <i class="fas fa-cash-register mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.front_desks.show.title") %></span>
+            <% end %>
+        </li>
+        <% end %>
         <% if current_user.can?("members.create") %>
         <li><%= link_to admin_members_path, class: "sidebar-link flex items-center" do %>
               <i class="fas fa-users mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Liste d'adhérents</span>

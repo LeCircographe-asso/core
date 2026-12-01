@@ -153,6 +153,12 @@ class ContributionFormula < ApplicationRecord
   def self.available_for(person)
     return none unless person&.current_membership&.membership_type&.circus?
 
+    offered_to(person)
+  end
+
+  # Formules au tarif de la personne, sans condition d'adhésion : au comptoir, l'adhésion
+  # Cirque peut être achetée dans le même passage (FrontDesk::Checkout vérifie l'ordre).
+  def self.offered_to(person)
     for_circus_members
       .current_versions
       .for_rate_kinds(person.allowed_rate_kinds)
