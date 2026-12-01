@@ -423,6 +423,7 @@ fr:
       create:
         purchased: Cotisation enregistrée avec succès !
         purchase_failed_alert: 'Erreur lors de l''achat : %{message}'
+        beneficiary_without_person: Un bénéficiaire additionnel n'a pas de personne sélectionnée ; rien n'a été enregistré, merci de réessayer.
         attendance_not_recorded_warning: 'Attention, présence non enregistrée : %{details}'
       upgrade:
         success_notice: Cotisation upgradée avec succès.

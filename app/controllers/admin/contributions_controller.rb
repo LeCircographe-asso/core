@@ -33,6 +33,13 @@ module Admin
     end
 
     def create
+      # A submitted beneficiary row without a person is never normal (cf. incident where a payment
+      # was taken while the beneficiary received nothing): refuse before recording anything.
+      if raw_beneficiary_params.any? { |beneficiary| beneficiary[:person_id].blank? }
+        return redirect_to new_admin_contribution_path(person_id: @person.id),
+                           alert: t(".purchase_failed_alert", message: t(".beneficiary_without_person"))
+      end
+
       custom_amount = (contribution_purchase_params[:custom_amount_cents].to_i if contribution_purchase_params[:payment_method] == "offered")
       donation_cents = donation_cents_from(contribution_purchase_params)
 
@@ -125,17 +132,10 @@ module Admin
 
     # nil si aucun bénéficiaire additionnel n'a été soumis : People::ContributionCreator
     # retombe alors sur son chemin single-bénéficiaire historique (achat pour @person
-    # uniquement). Une ligne bénéficiaire soumise SANS person_id est en revanche une
-    # anomalie (jamais un cas normal, cf. incident où une personne payait sans que le
-    # bénéficiaire ne reçoive rien, silencieusement) : on échoue bruyamment plutôt que
-    # de l'ignorer et de facturer un montant différent de ce que l'admin avait sous les yeux.
+    # uniquement). Les lignes sans personne sont refusées en amont (#create).
     def build_beneficiary_entries
       raw = raw_beneficiary_params
       return nil if raw.blank?
-
-      if raw.any? { |beneficiary| beneficiary[:person_id].blank? }
-        raise "Un bénéficiaire additionnel n'a pas de personne sélectionnée dans le formulaire — rien n'a été enregistré, merci de réessayer."
-      end
 
       payer_entry = {
         person: @person,
