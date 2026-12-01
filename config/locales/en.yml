@@ -1137,7 +1137,6 @@ en:
       email_change_error_expired: "This verification code has expired. Request a new one."
       email_change_error_pending_mismatch: "This email does not match the pending request."
       email_change_error_invalid_code: "Invalid verification code."
-      email_change_error_confirm_failed: "Could not confirm email change."
   users:
     space:
       page_title: My space
