@@ -209,6 +209,41 @@ RSpec.describe Payment, type: :model do
       payment.price_euros = 15.50
       expect(payment.total_cents).to eq(1550)
     end
+
+    it 'keeps every cent of a submitted amount' do
+      payment = Payment.new
+      payment.price_euros = '19.99'
+      expect(payment.total_cents).to eq(1999)
+    end
+  end
+
+  describe 'Priceable.euros_to_cents' do
+    {
+      '19.99' => 1999,
+      '19,99' => 1999,
+      '0.29' => 29,
+      '10' => 1000,
+      '1 234,50 €' => 123_450,
+      "1 234,50" => 123_450,
+      '25 EUR' => 2500,
+      '€19.99' => 1999,
+      19.99 => 1999
+    }.each do |input, cents|
+      it "converts #{input.inspect} to #{cents} cents" do
+        expect(Priceable.euros_to_cents(input)).to eq(cents)
+      end
+    end
+
+    [ nil, '', 'abc', 'abc19.99', '19.99 especes', '1.234,50' ].each do |input|
+      it "returns 0 for #{input.inspect}" do
+        expect(Priceable.euros_to_cents(input)).to eq(0)
+      end
+    end
+
+    it 'never loses a cent on two-decimal amounts' do
+      mismatches = (0..10_000).reject { |cents| Priceable.euros_to_cents(format('%.2f', cents / 100.0)) == cents }
+      expect(mismatches).to be_empty
+    end
   end
 
   describe '#payment_method_humanized' do

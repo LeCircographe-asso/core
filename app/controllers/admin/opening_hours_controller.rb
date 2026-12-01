@@ -2,6 +2,7 @@
 
 module Admin
   class OpeningHoursController < BaseController
+    before_action :require_admin_rights, only: %i[edit update]
     before_action :set_opening_hours, only: %i[show edit]
     before_action :set_breadcrumbs
     include OpeningHoursHelper

@@ -168,5 +168,21 @@ RSpec.describe People::PaymentRecorder do
       expect(result.success?).to be(false)
       expect(result.message).to include("Offer reason")
     end
+
+    it "rejects an offered payment recorded by a volunteer" do
+      result = described_class.new(
+        person: person,
+        recorded_by: create(:user, :volunteer),
+        payment_method: "offered",
+        total_cents: 0,
+        offer_reason: "Solidarity",
+        payment_lines: [
+          { item_type: "Donation", amount_cents: 0, description: "Offert" }
+        ]
+      ).call
+
+      expect(result.success?).to be(false)
+      expect(Payment.count).to eq(0)
+    end
   end
 end

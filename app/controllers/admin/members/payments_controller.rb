@@ -45,7 +45,7 @@ module Admin
         @payment = @person.payments.find(params.expect(:id))
 
         total_cents = payment_params[:total_cents]
-        total_cents = (total_cents.to_f * 100).to_i if total_cents.present?
+        total_cents = Priceable.euros_to_cents(total_cents) if total_cents.present?
 
         result = People::PaymentUpdater.new(
           payment_id: @payment.id,
@@ -112,7 +112,7 @@ module Admin
 
       def payment_params
         params.expect(
-          payment: %i[total_cents payment_method status notes recorded_by_id]
+          payment: %i[total_cents payment_method status notes]
         )
       end
 

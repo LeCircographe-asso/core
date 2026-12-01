@@ -67,7 +67,7 @@ module Admin
     end
 
     def payment_amount_cents
-      (payment_params[:payment_amount].to_f * 100).to_i
+      Priceable.euros_to_cents(payment_params[:payment_amount])
     end
 
     def render_creation_error(message)

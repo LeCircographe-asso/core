@@ -131,7 +131,10 @@ module Admin
     # Le formulaire admin whiteliste system_role sans distinguer qui édite (cf.
     # User#assignable_roles) — revalidation ici pour empêcher un admin non
     # super_admin d'attribuer un rôle au-delà de ce qu'il a le droit de distribuer.
+    # `web_visitor` (« aucun rôle ») n'est pas un privilège : un bénévole crée des
+    # membres à l'accueil, avec ou sans compte web, mais jamais avec un rôle staff.
     def system_role_assignable_by_current_user
+      return if system_role == "web_visitor"
       return if Current.user&.can_assign_role?(system_role)
 
       errors.add(:system_role, "n'est pas un rôle que vous avez le droit d'attribuer")

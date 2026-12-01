@@ -130,7 +130,7 @@ module Admin
     def donation_cents_from(params_hash)
       return nil if params_hash[:donation_amount].blank?
 
-      cents = (params_hash[:donation_amount].to_f * 100).to_i
+      cents = Priceable.euros_to_cents(params_hash[:donation_amount])
       cents.positive? ? cents : nil
     end
 

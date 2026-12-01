@@ -5,6 +5,10 @@ module Admin
     include NewsletterParamParser
     include Admin::Members::ParameterHandling
     include Admin::Members::UpdateHandling
+    # Une seule déclaration : un second `before_action :require_admin_rights` remplacerait celle-ci.
+    # `update` avec `person` = fiche (ouverte aux bénévoles) ; sans = compte web (email de connexion,
+    # rôle), réservé aux admins même sur son propre compte (l'email change via Mon espace, avec code).
+    before_action :require_admin_rights, only: %i[edit update destroy create_web_account], unless: :person_record_update?
     before_action :set_person, only: %i[show edit update destroy create_web_account edit_person]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]
@@ -156,6 +160,10 @@ module Admin
     end
 
     private
+
+    def person_record_update?
+      action_name == "update" && params[:person].present?
+    end
 
     def set_person
       @person = Person.find(params.expect(:id))
