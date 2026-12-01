@@ -166,7 +166,7 @@ Payment#anonymize! # garde person_id, stocke original_person_identifier, marque 
 
 #### Rôles Système
 ```ruby
-enum system_role: [:super_admin, :admin, :volunteer, :web_visitor]
+enum system_role: [:super_admin, :admin, :volunteer, :no_role]
 ```
 
 #### Person Architecture (Nouvelle)

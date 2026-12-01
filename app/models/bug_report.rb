@@ -6,7 +6,7 @@ class BugReport < ApplicationRecord
   enum :status, { new_report: 0, in_progress: 1, resolved: 2, wont_fix: 3 }, default: :new_report
   enum :device_type, { mobile: "mobile", desktop: "desktop" }, validate: { allow_nil: true }
   enum :display_mode, { browser: "browser", standalone: "standalone" }, validate: { allow_nil: true }
-  enum :reporter_role, { super_admin: "super_admin", admin: "admin", volunteer: "volunteer", web_visitor: "web_visitor" }, validate: { allow_nil: true }
+  enum :reporter_role, { super_admin: "super_admin", admin: "admin", volunteer: "volunteer", no_role: "no_role" }, validate: { allow_nil: true }
   enum :source, { user_report: 0, automatic: 1 }, default: :user_report
 
   belongs_to :person, optional: true

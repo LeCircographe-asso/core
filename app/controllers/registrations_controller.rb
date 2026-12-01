@@ -22,7 +22,7 @@ class RegistrationsController < ApplicationController
       user_email: user_params[:email_address],
       user_password: user_params[:password],
       user_password_confirmation: user_params[:password_confirmation],
-      user_system_role: "web_visitor",
+      user_system_role: "no_role",
       cgu: user_params[:cgu],
       privacy_policy: user_params[:privacy_policy]
     ).call

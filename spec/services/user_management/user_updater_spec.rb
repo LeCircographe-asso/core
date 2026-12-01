@@ -100,14 +100,14 @@ RSpec.describe UserManagement::UserUpdater do
     it 'allows an admin to assign a role within their assignable_roles' do
       updater = described_class.new(
         user_id: user.id, # volunteer
-        system_role: 'web_visitor',
+        system_role: 'no_role',
         updated_by_id: admin.id
       )
 
       result = updater.call
 
       expect(result.success?).to be(true)
-      expect(user.reload.system_role).to eq('web_visitor')
+      expect(user.reload.system_role).to eq('no_role')
     end
 
     it 'rejects an admin promoting a user to super_admin (not in assignable_roles)' do
@@ -167,7 +167,7 @@ RSpec.describe UserManagement::UserUpdater do
     it 'prevents an admin from demoting a super_admin' do
       super_admin = create(:user, :super_admin)
 
-      result = described_class.new(user_id: super_admin.id, system_role: 'web_visitor', updated_by_id: admin.id).call
+      result = described_class.new(user_id: super_admin.id, system_role: 'no_role', updated_by_id: admin.id).call
 
       expect(result.success?).to be(false)
       expect(super_admin.reload.system_role).to eq('super_admin')

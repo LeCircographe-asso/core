@@ -11,7 +11,7 @@ RSpec.describe Admin::Members::RoleAssignmentComponent, type: :component do
     render_inline(described_class.new(user: volunteer, current_user: admin))
 
     options = page.all("select option").map(&:value)
-    expect(options).to eq(%w[volunteer web_visitor])
+    expect(options).to eq(%w[volunteer no_role])
     expect(page).to have_select(selected: I18n.t("admin.roles.labels.volunteer"))
   end
 

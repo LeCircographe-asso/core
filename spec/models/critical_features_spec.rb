@@ -6,7 +6,7 @@ RSpec.describe 'Critical Features', type: :model do
   describe 'User permissions' do
     it 'identifies admin users correctly' do
       admin_user = create(:user, system_role: :admin)
-      regular_user = create(:user, system_role: :web_visitor)
+      regular_user = create(:user, system_role: :no_role)
 
       expect(admin_user.can_access_admin_zone?).to be_truthy
       expect(regular_user.can_access_admin_zone?).to be_falsey

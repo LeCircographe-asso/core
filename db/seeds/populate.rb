@@ -6,7 +6,7 @@ puts "\n🎲 Population aléatoire (adhésions + cotisations + volume)..."
 
 SEED_DEFAULT_PASSWORD = "password123".freeze unless defined?(SEED_DEFAULT_PASSWORD)
 
-def seed_register_person(person_attributes, create_user: false, user_role: "web_visitor", created_by_admin: true)
+def seed_register_person(person_attributes, create_user: false, user_role: "no_role", created_by_admin: true)
   attrs = person_attributes.dup
   newsletter_flag = attrs.delete(:newsletter_subscribed)
 
@@ -120,9 +120,9 @@ POPULATION.times do |i|
 
   create_web = RNG.rand < 0.72
   role = case RNG.rand
-         when 0..0.92 then "web_visitor"
+         when 0..0.92 then "no_role"
          when 0.92..0.97 then "volunteer"
-         else "web_visitor"
+         else "no_role"
          end
 
   person = seed_register_person(

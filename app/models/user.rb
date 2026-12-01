@@ -22,7 +22,7 @@ class User < ApplicationRecord
 
   has_secure_password
 
-  enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
+  enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, no_role: 3 }
 
   alias_attribute :email, :email_address
 
@@ -85,7 +85,7 @@ class User < ApplicationRecord
   end
 
   def welcome_send
-    return if web_visitor?
+    return if no_role?
     return if Rails.env.test?
     return if email_address.blank? # Don't send email if no email address
 
@@ -119,12 +119,12 @@ class User < ApplicationRecord
 
   # Rôles que cet utilisateur a le droit d'attribuer à un autre compte.
   # super_admin peut distribuer tout sauf super_admin ; admin peut distribuer
-  # volunteer/web_visitor uniquement ; les autres rôles ne peuvent rien assigner.
+  # volunteer/no_role uniquement ; les autres rôles ne peuvent rien assigner.
   # Seule source de vérité : utilisée à la fois pour peupler un <select> et pour
   # valider côté serveur (Admin::MemberCreationForm, UserManagement::UserUpdater).
   def assignable_roles
     return User.system_roles.keys - %w[super_admin] if super_admin?
-    return %w[volunteer web_visitor] if admin?
+    return %w[volunteer no_role] if admin?
 
     []
   end

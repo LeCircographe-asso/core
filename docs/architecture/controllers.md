@@ -359,7 +359,7 @@
 # spec/requests/admin/members_spec.rb
 RSpec.describe "Admin::Members", type: :request do
   let(:admin_user) { create(:user, system_role: :admin) }
-  let(:regular_user) { create(:user, system_role: :web_visitor) }
+  let(:regular_user) { create(:user, system_role: :no_role) }
 
   before { sign_in_as admin_user }
 
@@ -399,7 +399,7 @@ RSpec.describe "Admin::Members", type: :request do
             email: "john@example.com",
             create_web_account: "1",
             email_address: "john@example.com",
-            system_role: "web_visitor"
+            system_role: "no_role"
           }
         }
       end

@@ -12,15 +12,15 @@ module Admin
                     .order(:system_role, "people.last_name", "people.first_name")
       end
 
-      # Comptes web_visitor correspondant à la recherche (nom, email ou téléphone
+      # Comptes no_role correspondant à la recherche (nom, email ou téléphone
       # de la Person, ou email de connexion), pour leur attribuer un rôle.
-      def search_web_visitors(term)
+      def search_no_roles(term)
         return User.none if term.length < SEARCH_MIN_LENGTH
 
         matching_people = PersonQuery.active.search_by_contact(term).select(:id)
-        active_users.web_visitor
+        active_users.no_role
                     .where(person_id: matching_people)
-                    .or(active_users.web_visitor.where("users.email_address LIKE ?", "%#{term}%"))
+                    .or(active_users.no_role.where("users.email_address LIKE ?", "%#{term}%"))
                     .order("people.last_name", "people.first_name")
                     .limit(SEARCH_LIMIT)
       end

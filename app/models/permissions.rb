@@ -27,7 +27,7 @@ module Permissions
     "super_admin" => SUPER_ADMIN,
     "admin" => ADMIN,
     "volunteer" => FRONT_DESK,
-    "web_visitor" => []
+    "no_role" => []
   }.transform_values { |permissions| permissions.to_set.freeze }.freeze
 
   # Une permission inconnue lève une erreur : une faute de frappe ne doit jamais refuser (ou accorder) en silence.
