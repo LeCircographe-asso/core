@@ -117,7 +117,7 @@ class User < ApplicationRecord
   end
 
   def can_access_admin_zone?
-    %w[admin super_admin volunteer].include?(system_role)
+    can?("admin_zone.access")
   end
 
   # Rôles que cet utilisateur a le droit d'attribuer à un autre compte.

@@ -3,7 +3,7 @@
 > **Statut** : stable
 > **Public cible** : contributeur
 > **Dernière vérification** : 2026-12-01
-> **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/user_management/role_changer.rb`, `app/services/people/offer_policy.rb`, `app/services/people/payment_recorder.rb`, `spec/requests/admin/volunteer_permissions_spec.rb`.
+> **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/permissions.rb`, `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/user_management/role_changer.rb`, `app/services/people/offer_policy.rb`, `app/services/people/payment_recorder.rb`, `spec/requests/admin/volunteer_permissions_spec.rb`.
 
 ---
 
@@ -31,6 +31,15 @@ Deux familles de méthodes, jamais mélangées :
 **`can_administer?`** → `true` pour `super_admin` et `admin` uniquement.
 
 ---
+
+## Catalogue de permissions (source de vérité)
+
+`app/models/permissions.rb` liste toutes les permissions (`ressource.action`, ex. `blog.manage`, `sales.record`) et les **paquets** par rôle : `FRONT_DESK` (bénévole) ⊂ `ADMIN` ⊂ `SUPER_ADMIN`. La spec `spec/models/permissions_spec.rb` fige la matrice.
+
+- Vérifier : `user.can?("blog.manage")` ; contrôleur : `require_permission "blog.manage", except: %i[index show]`.
+- Permission inconnue = erreur (au chargement du contrôleur, ou à l'appel), jamais un refus silencieux.
+- Ajouter un rôle : une entrée dans `Permissions::ROLES` + la valeur dans l'enum `system_role`.
+- Migration en cours (2026-12) : `can_administer?`, `require_admin_rights` et les raccourcis `can_manage_*?` sont remplacés progressivement par des permissions nommées. Les raccourcis délèguent déjà au catalogue.
 
 ## Accès zone admin
 
