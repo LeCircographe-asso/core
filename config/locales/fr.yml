@@ -743,6 +743,15 @@ fr:
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
+      membership_overlap: "%{name} a déjà une adhésion active sur cette période."
+    front_desk_checkout:
+      success: "Passage enregistré."
+      nothing_to_pay: "Le panier est vide : ajoutez une adhésion, une cotisation ou un don."
+      duplicate_person: "Une même personne figure deux fois dans le panier."
+      membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
+      already_present: "%{name} est déjà pointé·e aujourd'hui."
+      no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
+      check_in_failed: "%{name} : %{message}"
   mailers:
     account_claim_mailer:
       confirmation_email:

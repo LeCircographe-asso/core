@@ -8,7 +8,7 @@
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché.*
 
 ## Now
-- [ ] **Parcours d'accueil (prochain chantier)** : un seul flux Turbo Frame recherche → création fiche → panier → un `Payment` à lignes multiples → présence, porté par `FrontDesk::Checkout` ; `admin/memberships` passe en ressource singulière imbriquée sous le membre.
+- [ ] **Parcours d'accueil** : service `FrontDesk::Checkout` en place (règles : `docs/domain/happy_path_flows.md` §8). Reste : écran Turbo Frame (recherche → fiche → panier → encaissement → pointage, `sales.record`), puis `admin/memberships` en ressource singulière imbriquée et liens depuis la fiche membre.
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Hors périmètre, laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro), suppression du code mort `Person#renew_membership!` (**fait 2026-11-27**), rattrapage des numéros déjà désynchronisés (~184/314 personnes avec adhésion active constaté en dev le 19/08 — chiffre à revérifier, dry-run nécessaire avant toute correction de masse).
 
@@ -89,6 +89,7 @@ Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de
 Audit navigateur réel (Puppeteer headless, session admin, captures desktop 1440px + mobile 390px) sur les ~27 écrans de l'admin. Verdict : desktop cohérent (recherche/filtres/pagination sur les grosses listes, dashboard avec KPIs, bons états vides) ; mobile cassé sur 100% des écrans testés (cause unique, corrigée ci-dessous). Détail des 6 constats et suivi :
 
 ## To verify
+- [ ] Liste d'émargement du lundi : `business_logic.md` dit « hors lundi », `DailyListGenerator` crée la liste tous les jours. Trancher la règle puis aligner code ou doc.
 - [ ] **Redondance de nommage dans les namespaces de services** *(constat 2026-08-19)* : `OpeningHoursManagement::OpeningHoursUpdater`, `AttendanceListManagement::AttendanceListCreator`, `AttendanceListManagement::DailyListGenerator` répètent le nom du domaine déjà porté par le namespace — à comparer avec `People::PaymentRecorder`/`AttendanceManagement::CheckInService` qui n'ont pas ce travers. Convention réelle mais incohérente dans le repo. Pas traité (renommage touche routes/call-sites/specs, mérite une passe dédiée) — nouveau code (`ExceptionalClosure`) écrit sans reproduire le pattern.
 - [ ] Confirmer en production qu’aucune `PaymentLine` legacy de don (`item_type: "Payment"`) ne subsiste après la migration déjà appliquée.
 - [ ] Confirmer en base de production l’absence de `payments.user_id` et la présence de `payments.recorded_by_id`.
