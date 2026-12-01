@@ -166,8 +166,11 @@ Rails.application.routes.draw do
   get "/newsletter/unsubscribe/:token", to: "users#unsubscribe_by_token", as: "newsletter_unsubscribe"
 
   root "home#index"
-  get "fonts", to: "home#font_examples", as: "font_examples"
-  get "/white-page", to: "pages#show", defaults: { id: "white_page" }, as: :white_page
+  # Pages de démonstration (polices, terrain de jeu graffiti) : développement uniquement.
+  if Rails.env.development?
+    get "fonts", to: "home#font_examples", as: "font_examples"
+    get "/white-page", to: "pages#show", defaults: { id: "white_page" }, as: :white_page
+  end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

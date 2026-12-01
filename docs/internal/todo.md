@@ -11,6 +11,18 @@
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Hors périmètre, laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro), suppression du code mort `Person#renew_membership!` (**fait 2026-11-27**), rattrapage des numéros déjà désynchronisés (~184/314 personnes avec adhésion active constaté en dev le 19/08 — chiffre à revérifier, dry-run nécessaire avant toute correction de masse).
 
+## Feuille de route (ordre décidé le 2026-12-01)
+1. **Correctifs visibles** : réseaux du CA, fond de l'espace membre (fait) ; Swiper en un seul fichier ESM (`Failed to register controller: slider` sans `assets:precompile` : imports relatifs `./_/*.js` + empreintes Propshaft ; même remède que GSAP) ; pages démo `/fonts`, `/white-page` limitées au développement (fait).
+2. **Connexion / première connexion** : réclamation de compte, définition du mot de passe, accueil du nouveau membre.
+3. **Événements** : upload d'image (au lieu de `picture_url`), lien HelloAsso, prix/capacité, nettoyage `is_demo`.
+4. **Galerie** : albums (`GalleryAlbum`, rattachable à un événement) plutôt que tags libres ; variantes WebP pour avatars CA et logos partenaires.
+5. **Contact & emails** : page contact, `from`/`reply_to`, objets normalisés pour les filtres Gmail.
+6. **Staging avec vraies données → prod** : import CSV fiabilisé (rapport persistant, doublons à arbitrer), checklist prod (credentials, test de restauration, Mailjet prod, Umami), réconciliation `main` (#560). Sauvegarde : snapshot nocturne obligatoire + test de restauration ; bucket Litestream fortement conseillé dès les vraies ventes.
+
+Audit du site public (2026-12-01), reste à faire : `content_for :description` par page, `<h1>` des pages légales, `rel="noopener"` sur les liens CGU/confidentialité de l'inscription, titres de `/events/upcoming` et de la désinscription newsletter ; `PagesController#show` charge horaires/bloc-notes/`@blogs` (inutilisé) pour toutes les pages ; CSS Leaflet chargée partout (seule la page contact l'utilise) ; `gsap-bootstrap.js` non minifié (491 Ko) ; code mort : contrôleurs Stimulus `checklist`, `product_container`, `search`, `membership-container` appelé mais absent, `blogs/save/`, vues JSON blogs, `pages/blog_newsletter`, `app/assets/images/archived/`, polices `.woff2`/`.otf` inutilisées.
+
+RGPD (en pause, décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ?
+
 ## Retours utilisateurs réels (2026-08-19)
 Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de staging. Restent ouverts :
 - [ ] **Colonnes sensibles visibles sur `/admin/payments`/`/admin/members`** (retour utilisateur) : accès bénévole documenté comme intentionnel (`docs/domain/role_permissions.md`), pas un bug de permission — mais possible sur-affichage d'infos sur un écran d'accueil partagé. **Discussion différée** : l'utilisateur signale que le dashboard admin dans son ensemble mérite une repasse UI/UX plus large, à cadrer avant de retoucher ces colonnes isolément.

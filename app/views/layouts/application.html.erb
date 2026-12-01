@@ -95,8 +95,8 @@
     
     <% else %>
 
+    <%# Espace membre : même fond que le site, sous un voile clair pour garder la carte et les titres lisibles sur mobile. %>
     <% member_space_page = controller_name == 'users' && action_name == 'show' || controller_name == 'settings' %>
-    <% unless member_space_page %>
     <style nonce="<%= content_security_policy_nonce %>">
       .public-bg-image {
         background-image: url('<%= asset_path(content_for(:background_image) || 'background.webp') %>');
@@ -105,8 +105,9 @@
       }
     </style>
     <div class="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat public-bg-image <%= controller_name == 'home' && action_name == 'index' ? 'home-mobile-background' : '' %>"></div>
+    <% if member_space_page %>
+    <div class="fixed inset-0 -z-10 bg-white/80"></div>
     <% end %>
-    <div class="fixed inset-0 -z-10 bg-white <%= 'hidden' unless member_space_page %>"></div>
     <header>
         <%= render 'shared/navbar' %>
     </header>
