@@ -20,6 +20,52 @@ en:
       success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
       rate_limited_alert: Trop de tentatives de confirmation. Veuillez réessayer dans 24 heures.
   admin:
+    front_desks:
+      show:
+        title: "Front desk"
+        search_label: "Find a person"
+        search_placeholder: "First or last name (2 letters minimum)"
+        empty_cart: "Empty cart: search for a person to add them."
+        payment_method: "Payment method"
+        offer_reason: "Reason for offering"
+        donation: "Donation (€)"
+        total: "Total:"
+        submit: "Check out"
+        submitting: "Saving…"
+    front_desk:
+      people:
+        index:
+          no_results: "No one found."
+          no_membership: "no membership"
+          add: "Add"
+      cart_row:
+        minor: "Minor"
+        no_member_number: "No number"
+        no_membership: "no ongoing membership"
+        membership_until: "%{name} until %{date}"
+        no_usable_contribution: "No usable contribution"
+        sessions_left:
+          one: "%{name}: %{count} session left"
+          other: "%{name}: %{count} sessions left"
+        payer: "Payer"
+        remove: "Remove"
+        membership: "Membership"
+        none: "None"
+        membership_covered: "Membership already ongoing: nothing to buy."
+        contribution: "Contribution"
+        needs_circus: "Requires a Circus membership (ongoing or selected above)."
+        already_present: "Already checked in today."
+        check_in: "Present today"
+        kinds:
+          new: "New membership"
+          upgrade: "Upgrade to Circus (full price)"
+          renewal: "Renewal from %{date}"
+      checkouts:
+        summary:
+          title: "Visit recorded"
+          paid_by: "%{name} paid %{amount} (%{method})."
+          checked_in: "Attendance recorded: %{names}."
+          next_visit: "New visit"
     imports:
       file_required: Choose a CSV file.
       failed: 'Error: %{message}'
@@ -959,6 +1005,13 @@ en:
           button: Install the app
           status: Available when your browser allows installation.
           ios_help_html: 'On iPhone: open the Share menu, then choose <strong>Add to Home Screen</strong>.'
+  payment_methods:
+    cash: "Cash"
+    card: "Card"
+    cheque: "Cheque"
+    transfer: "Bank transfer"
+    offered: "Offered"
+    pending: "Pay later"
   services:
     base:
       success_default: "Operation completed successfully"

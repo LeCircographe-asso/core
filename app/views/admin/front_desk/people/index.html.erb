@@ -1,0 +1,22 @@
+<%= turbo_frame_tag "front_desk_search_results" do %>
+  <% if @query.length >= PersonNameSearch::MIN_QUERY_LENGTH %>
+    <% if @people.empty? %>
+      <p class="text-sm text-gray-500"><%= t(".no_results") %></p>
+    <% else %>
+      <ul class="divide-y divide-gray-100">
+        <% @people.each do |person| %>
+          <li class="flex items-center justify-between gap-3 py-2">
+            <span class="text-sm text-gray-800">
+              <%= person.full_name %>
+              <span class="text-gray-500">· <%= person.current_membership&.membership_type&.name || t(".no_membership") %></span>
+            </span>
+            <button type="button" class="rounded-md border border-gray-300 px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    data-action="front-desk-cart#add" data-front-desk-cart-id-param="<%= person.id %>">
+              <%= t(".add") %>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>

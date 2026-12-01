@@ -1,0 +1,86 @@
+<div id="<%= row_id %>" class="surface-card p-4 space-y-4"
+     data-front-desk-cart-target="row" data-circus-now="<%= circus_now? %>">
+  <%= hidden_field_tag field_name(:person_id), person.id, id: nil %>
+
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <p class="text-lg font-semibold text-gray-900">
+        <%= person.full_name %>
+        <% if person.minor? %>
+          <span class="ml-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"><%= t("#{I18N_SCOPE}.minor") %></span>
+        <% end %>
+      </p>
+      <p class="text-sm text-gray-600">
+        <%= person.member_number.presence || t("#{I18N_SCOPE}.no_member_number") %> · <%= membership_summary %>
+      </p>
+      <p class="text-sm <%= usable_contribution ? 'text-green-700' : 'text-gray-500' %>">
+        <%= usable_contribution ? usable_contribution_summary : t("#{I18N_SCOPE}.no_usable_contribution") %>
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <label class="inline-flex items-center gap-1 text-sm text-gray-700">
+        <%= radio_button_tag "checkout[payer_id]", person.id, false, id: nil,
+              data: { front_desk_cart_target: "payer" } %>
+        <%= t("#{I18N_SCOPE}.payer") %>
+      </label>
+      <button type="button" class="text-sm text-red-700 hover:underline" data-action="front-desk-cart#remove">
+        <%= t("#{I18N_SCOPE}.remove") %>
+      </button>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.membership") %></legend>
+    <% if membership_options.any? %>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2">
+        <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
+          <%= radio_button_tag field_name(:membership_type_id), "", true, id: nil,
+                data: { price_cents: 0, circus: false } %>
+          <%= t("#{I18N_SCOPE}.none") %>
+        </label>
+        <% membership_options.each do |membership_type, kind| %>
+          <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
+            <%= radio_button_tag field_name(:membership_type_id), membership_type.id, false, id: nil,
+                  data: { price_cents: membership_type.price_cents, circus: membership_type.circus? } %>
+            <span>
+              <%= membership_type.name %> — <%= price(membership_type.price_cents) %>
+              <span class="block text-xs text-gray-500"><%= kind_label(kind) %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="mt-1 text-sm text-gray-500"><%= t("#{I18N_SCOPE}.membership_covered") %></p>
+    <% end %>
+  </fieldset>
+
+  <fieldset data-role="contributions">
+    <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></legend>
+    <p class="mt-1 text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
+    <div class="mt-2 grid gap-2 sm:grid-cols-2">
+      <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
+        <%= radio_button_tag field_name(:contribution_formula_id), "", true, id: nil,
+              data: { price_cents: 0 } %>
+        <%= t("#{I18N_SCOPE}.none") %>
+      </label>
+      <% contribution_formulas.each do |formula| %>
+        <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
+          <%= radio_button_tag field_name(:contribution_formula_id), formula.id, false, id: nil,
+                data: { price_cents: formula.price_cents } %>
+          <%= formula.name %> — <%= price(formula.price_cents) %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <% if present_today? %>
+    <p class="text-sm text-gray-600"><%= t("#{I18N_SCOPE}.already_present") %></p>
+  <% else %>
+    <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-800">
+      <%= hidden_field_tag field_name(:check_in), "0", id: nil %>
+      <%= check_box_tag field_name(:check_in), "1", true, id: nil %>
+      <%= t("#{I18N_SCOPE}.check_in") %>
+    </label>
+  <% end %>
+</div>

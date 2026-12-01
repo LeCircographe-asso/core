@@ -1,0 +1,59 @@
+<% content_for :title, t(".title") %>
+
+<div id="front_desk" class="page-container max-w-4xl space-y-6 py-6"
+     data-controller="front-desk-cart"
+     data-front-desk-cart-search-url-value="<%= admin_front_desk_people_path %>"
+     data-front-desk-cart-people-url-value="<%= admin_front_desk_people_path %>">
+  <%= render "shared/breadcrumbs" %>
+  <h1 class="text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
+
+  <section class="surface-card space-y-3 p-4">
+    <label for="front_desk_query" class="block text-sm font-medium text-gray-700"><%= t(".search_label") %></label>
+    <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
+           class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
+           data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
+    <%= turbo_frame_tag "front_desk_search_results", data: { front_desk_cart_target: "results" } %>
+  </section>
+
+  <%= form_with url: admin_front_desk_checkout_path, id: "front_desk_cart_form", class: "space-y-4",
+                data: { action: "change->front-desk-cart#refresh input->front-desk-cart#refresh" } do %>
+    <p class="text-sm text-gray-500" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
+    <div id="front_desk_cart_rows" class="space-y-4" data-front-desk-cart-target="rows"></div>
+    <div id="front_desk_errors"></div>
+
+    <div class="surface-card grid gap-4 p-4 sm:grid-cols-2" data-controller="offer-fields">
+      <div>
+        <%= label_tag "checkout_payment_method", t(".payment_method"), class: "block text-sm font-medium text-gray-700" %>
+        <%= select_tag "checkout[payment_method]",
+              options_for_select(payment_method_options),
+              id: "checkout_payment_method",
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
+              data: { offer_fields_target: "paymentMethod", action: "offer-fields#refresh" } %>
+      </div>
+
+      <% if current_user.can?("items.offer") %>
+        <div class="hidden" data-offer-fields-target="offerReason">
+          <%= label_tag "checkout_offer_reason", t(".offer_reason"), class: "block text-sm font-medium text-gray-700" %>
+          <%= text_field_tag "checkout[offer_reason]", nil, id: "checkout_offer_reason",
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
+                data: { offer_fields_target: "offerReasonInput" } %>
+        </div>
+      <% end %>
+
+      <div>
+        <%= label_tag "checkout_donation_euros", t(".donation"), class: "block text-sm font-medium text-gray-700" %>
+        <%= number_field_tag "checkout[donation_euros]", nil, id: "checkout_donation_euros", min: 0, step: "0.01",
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm", data: { front_desk_cart_target: "donation" } %>
+      </div>
+
+      <div class="flex items-end justify-between gap-4 sm:col-span-2">
+        <p class="text-lg text-gray-900">
+          <%= t(".total") %> <strong data-front-desk-cart-target="total">0,00 €</strong>
+        </p>
+        <%= submit_tag t(".submit"), disabled: true,
+              class: "rounded-md bg-brand-primary px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-primary-dark disabled:opacity-50",
+              data: { front_desk_cart_target: "submit", turbo_submits_with: t(".submitting") } %>
+      </div>
+    </div>
+  <% end %>
+</div>

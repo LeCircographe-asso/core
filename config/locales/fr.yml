@@ -35,6 +35,52 @@ fr:
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
+    front_desks:
+      show:
+        title: "Accueil"
+        search_label: "Rechercher une personne"
+        search_placeholder: "Nom ou prénom (2 lettres minimum)"
+        empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
+        payment_method: "Mode de paiement"
+        offer_reason: "Motif de la gratuité"
+        donation: "Don (€)"
+        total: "Total :"
+        submit: "Encaisser"
+        submitting: "Enregistrement…"
+    front_desk:
+      people:
+        index:
+          no_results: "Aucune personne trouvée."
+          no_membership: "sans adhésion"
+          add: "Ajouter"
+      cart_row:
+        minor: "Mineur"
+        no_member_number: "Sans numéro"
+        no_membership: "aucune adhésion en cours"
+        membership_until: "%{name} jusqu'au %{date}"
+        no_usable_contribution: "Aucune cotisation utilisable"
+        sessions_left:
+          one: "%{name} : %{count} séance restante"
+          other: "%{name} : %{count} séances restantes"
+        payer: "Payeur"
+        remove: "Retirer"
+        membership: "Adhésion"
+        none: "Aucune"
+        membership_covered: "Adhésion déjà en cours : rien à acheter."
+        contribution: "Cotisation"
+        needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
+        already_present: "Déjà pointé·e aujourd'hui."
+        check_in: "Présent aujourd'hui"
+        kinds:
+          new: "Nouvelle adhésion"
+          upgrade: "Passage en Cirque (plein tarif)"
+          renewal: "Renouvellement à partir du %{date}"
+      checkouts:
+        summary:
+          title: "Passage enregistré"
+          paid_by: "%{name} a réglé %{amount} (%{method})."
+          checked_in: "Présence enregistrée : %{names}."
+          next_visit: "Nouveau passage"
     imports:
       file_required: Choisissez un fichier CSV.
       failed: 'Erreur : %{message}'
@@ -692,6 +738,13 @@ fr:
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
+  payment_methods:
+    cash: "Espèces"
+    card: "Carte bancaire"
+    cheque: "Chèque"
+    transfer: "Virement"
+    offered: "Offert"
+    pending: "À payer plus tard"
   services:
     base:
       success_default: "Opération terminée avec succès"
