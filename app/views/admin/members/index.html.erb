@@ -128,15 +128,12 @@
             <div class="md:w-64">
               <label for="filter" class="block text-sm font-medium text-gray-700 mb-1">Filtres</label>
               <%= form.select :filter, 
-                  options_for_select([
-                    ['Tous', ''],
-                    ['Avec adhésion active', 'with_active_membership'],
-                    ['Adhésion expirant', 'with_expiring_membership'],
-                    ['Adhésion expirée', 'with_expired_membership'],
-                    ['Sans adhésion', 'without_membership'],
-                    ['Avec compte web', 'with_user_account'],
-                    ['Sans compte web', 'without_user_account']
-                  ], params[:filter]),
+                  options_for_select(
+                    %w[all with_active_membership with_expiring_membership without_active_membership
+                       with_expired_membership without_membership with_user_account without_user_account]
+                      .map { |key| [ t("views.admin.members.index.filters.#{key}"), key == "all" ? "" : key ] },
+                    params[:filter]
+                  ),
                   {},
                   { 
                     class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm",

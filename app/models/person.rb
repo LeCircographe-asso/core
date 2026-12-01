@@ -131,6 +131,15 @@ class Person < ApplicationRecord
     current_membership.present?
   end
 
+  # :ongoing, :expiring_soon, :expired (a déjà adhéré) ou :none (jamais adhéré).
+  def membership_status
+    if (membership = current_membership)
+      membership.expiring_soon? ? :expiring_soon : :ongoing
+    else
+      memberships.any? ? :expired : :none
+    end
+  end
+
   def can_buy_contribution_formulas?
     return false unless current_membership
 
@@ -171,7 +180,9 @@ class Person < ApplicationRecord
   scope :minors, -> { where(is_minor: true) }
   scope :adults, -> { where(is_minor: false) }
 
-  scope :with_active_membership, -> { joins(:memberships).where(memberships: { status: :active }) }
+  # Adhérent / non adhérent (docs/glossary.md) : toujours d'après Membership.ongoing.
+  scope :with_active_membership, -> { where(id: Membership.ongoing.select(:person_id)) }
+  scope :without_active_membership, -> { where.not(id: Membership.ongoing.select(:person_id)) }
 
   scope :main_people, lambda {
     where(
@@ -186,14 +197,10 @@ class Person < ApplicationRecord
   }
 
   scope :with_expiring_membership, lambda {
-    joins(:memberships)
-      .where(memberships: { status: :active })
-      .where("memberships.ended_at BETWEEN ? AND ?", Date.current, 30.days.from_now)
+    where(id: Membership.ongoing.where(ended_at: ..Membership::EXPIRING_WINDOW.from_now.to_date).select(:person_id))
   }
-  scope :with_expired_membership, lambda {
-    joins(:memberships)
-      .where(memberships: { status: :expired })
-  }
+  # Non adhérent qui a déjà eu une adhésion (« Expirée »), par opposition à « Jamais adhéré ».
+  scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
   scope :search_by_contact, lambda { |query|
     where("first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ?",

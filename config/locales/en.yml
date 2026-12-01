@@ -1,5 +1,13 @@
 ---
 en:
+  membership_status:
+    ongoing: Member
+    expiring_soon: Expiring soon
+    expired: Expired
+    none: Never joined
+    tooltip:
+      ends_on: "%{name} – ends on %{date}"
+      ended_on: "%{name} – ended on %{date}"
   flash:
     generic:
       error_detail: 'Error: %{message}'
@@ -607,9 +615,20 @@ en:
           new_yesterday: New (yesterday)
           basic_memberships: Basic memberships
           circus_memberships: Circus memberships
-          active_memberships: Active memberships
+          active_memberships: Paid-up members
           without_account: Without account
           create_member: Create a Member
+      members:
+        index:
+          filters:
+            all: All members
+            with_active_membership: Paid-up members
+            with_expiring_membership: "↳ Membership expiring soon"
+            without_active_membership: Not paid-up
+            with_expired_membership: "↳ Expired membership"
+            without_membership: "↳ Never joined"
+            with_user_account: With web account
+            without_user_account: Without web account
     pages:
       about:
         page_title: Le Circographe - About

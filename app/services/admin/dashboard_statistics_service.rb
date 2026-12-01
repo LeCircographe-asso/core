@@ -41,16 +41,17 @@ module Admin
       User.where(created_at: 1.day.ago.all_day).count
     end
 
+    # Adhésions en cours (statut ET dates) : une seule par personne, donc aussi le nombre d'adhérents.
     def basic_memberships
-      Membership.active.joins(:membership_type).where(membership_types: { category: "basic" }).count
+      Membership.ongoing.joins(:membership_type).where(membership_types: { category: "basic" }).count
     end
 
     def circus_memberships
-      Membership.active.joins(:membership_type).where(membership_types: { category: "circus" }).count
+      Membership.ongoing.joins(:membership_type).where(membership_types: { category: "circus" }).count
     end
 
     def active_memberships
-      Membership.active.count
+      Membership.ongoing.count
     end
 
     def users_this_month

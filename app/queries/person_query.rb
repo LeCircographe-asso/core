@@ -1,28 +1,6 @@
 # frozen_string_literal: true
 
 module PersonQuery
-  def self.with_active_membership
-    Person.joins(:memberships)
-          .where(memberships: { status: "active" })
-          .where("memberships.ended_at > ?", Time.current)
-  end
-
-  def self.with_expiring_membership(days = 30)
-    Person.joins(:memberships)
-          .where(memberships: { status: "active" })
-          .where("memberships.ended_at BETWEEN ? AND ?", Time.current, days.days.from_now)
-  end
-
-  def self.with_expired_membership
-    Person.joins(:memberships)
-          .where(memberships: { status: "active" })
-          .where(memberships: { ended_at: ...Time.current })
-  end
-
-  def self.without_membership
-    Person.where.missing(:memberships)
-  end
-
   def self.with_user_account
     Person.joins(:user)
   end

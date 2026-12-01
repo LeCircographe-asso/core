@@ -23,7 +23,7 @@
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m-3 0h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
-            <span class="text-sm font-medium">Nouvel adhérent</span>
+            <span class="text-sm font-medium"><%= t("breadcrumbs.admin.members.new_member") %></span>
           <% end %>
         </div>
         <div class="mt-2 flex justify-center items-center space-x-2 sm:mt-0 sm:absolute sm:top-4 sm:right-4">
@@ -111,7 +111,7 @@
                             </div>
                             <div class="ml-3">
                                 <p class="text-sm font-medium text-gray-900">
-                                    Nouvel adhérent : <%= person.full_name %>
+                                    <%= t("breadcrumbs.admin.members.new_member") %> : <%= person.full_name %>
                                 </p>
                                 <p class="text-xs text-gray-500"><%= time_ago_in_words(person.created_at) %></p>
                             </div>
