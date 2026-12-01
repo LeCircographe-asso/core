@@ -44,23 +44,5 @@ module Admin
 
       redirect_to root_path, alert: I18n.t("admin.base.staff_only_alert")
     end
-
-    # Guard additionnel pour les actions réservées à super_admin (ex: restore,
-    # destroy/edit de barème). À déclarer via `before_action :require_super_admin,
-    # only: [...]` dans le contrôleur — factorisé ici pour éviter la duplication.
-    def require_super_admin
-      return if Current.user&.super_admin?
-
-      redirect_to admin_dashboard_index_path, alert: I18n.t("admin.base.unauthorized_alert")
-    end
-
-    # Guard pour les actions réservées à admin/super_admin (exclut volunteer),
-    # ex: exports de données personnelles. Voir docs/domain/role_permissions.md.
-    # 303 : après un PATCH/DELETE refusé, le navigateur suit la redirection en GET.
-    def require_admin_rights
-      return if Current.user&.can_administer?
-
-      redirect_to admin_dashboard_index_path, alert: I18n.t("admin.base.unauthorized_alert"), status: :see_other
-    end
   end
 end

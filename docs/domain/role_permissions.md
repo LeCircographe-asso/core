@@ -39,7 +39,7 @@ Deux familles de méthodes, jamais mélangées :
 - Vérifier : `user.can?("blog.manage")` ; contrôleur : `require_permission "blog.manage", except: %i[index show]`.
 - Permission inconnue = erreur (au chargement du contrôleur, ou à l'appel), jamais un refus silencieux.
 - Ajouter un rôle : une entrée dans `Permissions::ROLES` + la valeur dans l'enum `system_role`.
-- Migration en cours (2026-12) : `can_administer?`, `require_admin_rights` et les raccourcis `can_manage_*?` sont remplacés progressivement par des permissions nommées. Les raccourcis délèguent déjà au catalogue.
+- Contrôleurs : tous gardés par `require_permission` (plus de `require_admin_rights` / `require_super_admin`). Reste à migrer (2026-12) : `can_administer?` et les raccourcis `can_manage_*?` dans les vues et services ; les raccourcis délèguent déjà au catalogue.
 
 ## Accès zone admin
 
@@ -93,7 +93,7 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Offrir une cotisation (`offered`) | ✅ | ✅ | ❌ |
 | Créer / modifier / changer le prix / archiver une formule | ✅ | ✅ | ❌ |
 
-> Même règle pour les types d'adhésion (`Admin::MembershipTypesController`) : gestion réservée à admin/super_admin (`require_admin_rights`).
+> Même règle pour les types d'adhésion (`Admin::MembershipTypesController`) : gestion réservée à admin/super_admin (`pricing.manage`).
 
 ### Paiements (Admin::PaymentsController)
 
@@ -123,7 +123,7 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 
 ### Garde serveur et UI
 
-Les actions ❌ du bénévole sont refusées **côté serveur** par `require_admin_rights` (`Admin::BaseController`, redirection 303 vers le tableau de bord avec « Vous n'avez pas accès à cette page »), ou par le service concerné. Choix produit du 2026-12-01 : les boutons correspondants **restent visibles** pour le bénévole pour l'instant (le refus explique la limite), plutôt que d'être masqués.
+Les actions ❌ du bénévole sont refusées **côté serveur** par `require_permission` (`Admin::BaseController`, redirection 303 vers le tableau de bord avec « Vous n'avez pas accès à cette page »), ou par le service concerné. Choix produit du 2026-12-01 : les boutons correspondants **restent visibles** pour le bénévole pour l'instant (le refus explique la limite), plutôt que d'être masqués.
 
 ### Présences (Admin::AttendancesController)
 
@@ -164,7 +164,7 @@ Nommer un `super_admin` reste hors interface (console / `People::BootstrapSuperA
 - **Fiche membre** (`/admin/members/:id`, carte « Informations de base ») : liste déroulante + bouton « Changer », visible si `can_change_role_of?`, simple libellé sinon. Seulement si la personne a un compte web.
 - **Page Rôles** (`/admin/roles`, menu Gestion, admin/super_admin) : liste des comptes `super_admin`/`admin`/`volunteer`, et recherche d'un compte `web_visitor` à promouvoir.
 
-Les deux passent par `PATCH /admin/members/:member_id/role` (`Admin::Members::RolesController`, garde `require_admin_rights`). Retirer un rôle = repasser le compte en `web_visitor`. Chaque changement émet `user.role_changed` (`ActiveSupport::Notifications`, payload `user_id`, `person_id`, `changed_by_id`, `from`, `to`).
+Les deux passent par `PATCH /admin/members/:member_id/role` (`Admin::Members::RolesController`, garde `roles.assign`). Retirer un rôle = repasser le compte en `web_visitor`. Chaque changement émet `user.role_changed` (`ActiveSupport::Notifications`, payload `user_id`, `person_id`, `changed_by_id`, `from`, `to`).
 
 ---
 

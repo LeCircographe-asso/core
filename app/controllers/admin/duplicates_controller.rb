@@ -7,7 +7,7 @@ module Admin
   # les doublons vont devenir courants une fois l'import branché, ce contrôleur doit
   # déjà exister et fonctionner avant ce jour-là.
   class DuplicatesController < BaseController
-    before_action :require_admin_rights
+    require_permission "duplicates.merge"
 
     def index
       report = Admin::HealthReport.new.call

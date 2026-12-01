@@ -2,7 +2,7 @@
 
 module Admin
   class BlogsController < BaseController
-    before_action :require_admin_rights, only: %i[new create edit update destroy]
+    require_permission "blog.manage", only: %i[new create edit update destroy]
     before_action :set_blog, only: %i[show edit update destroy]
 
     def index

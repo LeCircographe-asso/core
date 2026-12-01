@@ -4,7 +4,7 @@ module Admin
   class ContributionFormulasController < BaseController
     before_action :set_contribution_formula, only: %i[show edit update destroy change_price archive unarchive]
     before_action :set_breadcrumbs
-    before_action :require_admin_rights, only: %i[new create edit update destroy change_price archive unarchive]
+    require_permission "pricing.manage", only: %i[new create edit update destroy change_price archive unarchive]
 
     def index
       @contribution_formulas = ContributionFormula.current_versions.includes(:membership_type).order(:duration, :price_cents)
