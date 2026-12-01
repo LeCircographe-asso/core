@@ -467,9 +467,6 @@ fr:
         error_email_required: Un email est obligatoire pour créer un compte web.
       update:
         person_saved_notice: Informations mises à jour avec succès.
-        ajax_success_json_message: Informations mises à jour avec succès.
-        html_updated: Membre mis à jour avec succès.
-        turbo_notice: Membre mis à jour avec succès.
       destroy:
         person_not_found_alert: Personne non trouvée.
         person_deleted_notice: Personne supprimée avec succès.

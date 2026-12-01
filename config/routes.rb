@@ -42,7 +42,7 @@ Rails.application.routes.draw do
       query.present? ? "/admin/donations/new?#{query}" : "/admin/donations/new"
     }
     resources :donations, only: %i[new create]
-    resources :members, controller: "members" do
+    resources :members, controller: "members", except: %i[edit] do
       post :restore, on: :member
       post :create_web_account, on: :member
       get :edit_person, on: :member

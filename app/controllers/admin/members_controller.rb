@@ -2,14 +2,11 @@
 
 module Admin
   class MembersController < BaseController
-    include NewsletterParamParser
     include Admin::Members::ParameterHandling
     include Admin::Members::UpdateHandling
     # Une seule déclaration : un second `before_action :require_admin_rights` remplacerait celle-ci.
-    # `update` avec `person` = fiche (ouverte aux bénévoles) ; sans = compte web (email de connexion,
-    # rôle), réservé aux admins même sur son propre compte (l'email change via Mon espace, avec code).
-    before_action :require_admin_rights, only: %i[edit update destroy create_web_account], unless: :person_record_update?
-    before_action :set_person, only: %i[show edit update destroy create_web_account edit_person]
+    before_action :require_admin_rights, only: %i[destroy create_web_account]
+    before_action :set_person, only: %i[show update destroy create_web_account edit_person]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]
     before_action :require_super_admin, only: [ :restore ]
@@ -37,17 +34,9 @@ module Admin
     def show
       @user = @person.user
       @is_person_without_user = @user.nil?
-      @membership_types = MembershipType.all
-      @contribution_formulas = ContributionFormula.all
-      @users = User.where(person: nil)
       @recent_payments = load_recent_payments(@person)
       add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), admin_members_path
       add_breadcrumb @person.full_name, nil
-
-      respond_to do |format|
-        format.html
-        format.json { render json: @person }
-      end
     end
 
     def new
@@ -73,22 +62,6 @@ module Admin
       add_breadcrumb I18n.t("breadcrumbs.admin.common.edit"), nil
     end
 
-    def edit
-      @user = @person.user
-
-      if @user.nil?
-        redirect_to edit_person_admin_member_path(@person)
-        return
-      end
-
-      @array_right = Current.user.assignable_roles
-      @default_role = @user.system_role
-
-      add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), admin_members_path
-      add_breadcrumb @person.full_name, admin_member_path(@person)
-      add_breadcrumb I18n.t("breadcrumbs.admin.common.edit"), nil
-    end
-
     def create
       form = Admin::MemberCreationForm.new(member_creation_params)
       result = form.call
@@ -104,7 +77,7 @@ module Admin
     end
 
     def update
-      handle_member_update
+      handle_person_update
     end
 
     def destroy
@@ -160,10 +133,6 @@ module Admin
     end
 
     private
-
-    def person_record_update?
-      action_name == "update" && params[:person].present?
-    end
 
     def set_person
       @person = Person.find(params.expect(:id))

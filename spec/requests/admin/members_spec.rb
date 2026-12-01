@@ -262,7 +262,7 @@ RSpec.describe 'Admin::Members', type: :request do
     end
   end
 
-  describe 'PATCH /admin/users/:id' do
+  describe 'PATCH /admin/members/:id' do
     let(:admin) { create(:user, :admin) }
 
     before { login_as(admin) }
@@ -298,25 +298,27 @@ RSpec.describe 'Admin::Members', type: :request do
       end
     end
 
-    context "when targeting a person with user (newsletter param omitted)" do
+    context "when the newsletter param is omitted" do
       let(:target_person) { create(:person, first_name: "Mila", last_name: "Durand", email: "mila@example.com") }
-      let(:target_user) { create(:user, person: target_person, email_address: "mila@example.com") }
 
       it "preserves newsletter subscription state" do
         subscriber = create(:newsletter_subscriber, person: target_person, email: target_person.email, subscribed: true)
 
-        patch admin_member_path(target_person), params: {
-          member: {
-            first_name: "Mila-Updated",
-            email_address: target_user.email_address,
-            system_role: target_user.system_role
-          }
-        }
+        patch admin_member_path(target_person), params: { person: { first_name: "Mila-Updated" } }
 
         expect(response).to redirect_to(admin_member_path(target_person))
         expect(target_person.reload.first_name).to eq("Mila-Updated")
         expect(subscriber.reload.subscribed?).to be(true)
       end
+    end
+
+    it "no longer accepts web account fields (login email changes elsewhere)" do
+      target_user = create(:user, email_address: "kept@example.com")
+
+      patch admin_member_path(target_user.person), params: { member: { email_address: "changed@example.com" } }
+
+      expect(response).to have_http_status(:bad_request)
+      expect(target_user.reload.email_address).to eq("kept@example.com")
     end
   end
 
