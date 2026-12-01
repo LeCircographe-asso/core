@@ -5,18 +5,34 @@ class GalleryPhoto < ApplicationRecord
 
   has_one_attached :image
   belongs_to :created_by_user, class_name: "User", optional: true
+  belongs_to :gallery_album, optional: true
+
+  normalizes :caption, with: ->(value) { value.strip.presence }
 
   validates :image, presence: true
+  validates :caption, length: { maximum: 200 }
   validate :validate_image
 
   before_validation :set_position, on: :create
 
   scope :ordered, -> { order(:position, :created_at) }
+  scope :without_album, -> { where(gallery_album_id: nil) }
+
+  # Envoi groupé depuis l'admin : chaque fichier devient une photo ; renvoie [enregistrées, refusées].
+  def self.upload_many(images:, album:, uploaded_by:)
+    photos = Array(images).compact_blank.map { |image| new(image: image, gallery_album: album, created_by_user: uploaded_by) }
+    photos.partition(&:save)
+  end
 
   # Toujours servi en WebP (mieux compressé que JPEG/PNG à qualité égale) quel
   # que soit le format d'origine — chargement rapide garanti côté public.
   def thumb
     image.variant(resize_to_fill: [ 400, 400 ], format: :webp, saver: { quality: 75 })
+  end
+
+  # Texte alternatif : légende, sinon titre de l'album.
+  def alt_text
+    caption || gallery_album&.title
   end
 
   def full

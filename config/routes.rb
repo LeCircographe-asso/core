@@ -20,9 +20,10 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "dashboard#index"
     resources :blogs
-    resources :gallery_photos, only: %i[index create destroy] do
+    resources :gallery_photos, only: %i[index create update destroy] do
       collection { patch :reorder }
     end
+    resources :gallery_albums, only: %i[new create edit update destroy]
     resources :dashboard, only: %i[index], path: "dashboard"
     resources :imports, only: %i[index create] do
       get :progress, on: :collection

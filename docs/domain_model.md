@@ -139,6 +139,10 @@ erDiagram
 - **Event** : `name`, `summary` (≤ 160), `description` (ActionText), `image` (Active Storage, variantes WebP), `date` (début) / `ends_at`, `location`, `category` (`show`, `workshop`, `volunteering`, `other`), `price_cents` / `reduced_price_cents` (nil = gratuit), `capacity`, `ticketing_url` (https), `status` (`draft` / `published`).
 - **EventInterest** : like `User × Event` (bouton « Je suis intéressé »), unicité `user_id + event_id` (index DB). Indépendant de toute autre logique métier.
 
+#### `GalleryAlbum` & `GalleryPhoto`
+- **GalleryAlbum** : `title`, `slug` (URL stable `/galerie/<slug>`, fixé à la création), `description` (≤ 500), `taken_on`, `status` (`draft` / `published`), `position`, `event_id` optionnel. Couverture = première photo. Supprimer un album remet ses photos hors album (`dependent: :nullify`).
+- **GalleryPhoto** : `image` (Active Storage, variantes WebP `thumb` / `full`), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
+
 ---
 
 ### 2.6 Audit et CRM

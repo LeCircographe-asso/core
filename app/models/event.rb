@@ -11,6 +11,7 @@ class Event < ApplicationRecord
 
   belongs_to :creator, class_name: "User"
   has_many :event_interests, dependent: :destroy
+  has_many :gallery_albums, dependent: :nullify
   has_one_attached :image
   has_rich_text :description
 

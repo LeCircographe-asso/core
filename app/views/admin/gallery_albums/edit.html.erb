@@ -1,0 +1,22 @@
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="surface-card p-6 mb-6">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold text-brand-primary"><%= @album.title %></h1>
+        <%= button_to t(".delete"), admin_gallery_album_path(@album), method: :delete,
+              form: { data: { turbo_confirm: t(".confirm_delete") } },
+              class: "text-sm text-red-600 hover:text-red-800 hover:underline" %>
+      </div>
+      <%= render "form", album: @album %>
+    </div>
+
+    <%= render "admin/gallery_photos/upload_form", album: @album, albums: @albums %>
+
+    <section class="surface-card p-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-3"><%= t(".photos") %></h2>
+      <%= render "admin/gallery_photos/photo_grid", photos: @album.photos.with_attached_image, albums: @albums %>
+    </section>
+  </div>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_160100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -239,12 +239,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_160100) do
     t.index ["label"], name: "index_faqs_on_label"
   end
 
+  create_table "gallery_albums", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "created_by_user_id"
+    t.text "description"
+    t.integer "event_id"
+    t.integer "position", null: false
+    t.string "slug", null: false
+    t.integer "status", default: 0, null: false
+    t.date "taken_on"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_user_id"], name: "index_gallery_albums_on_created_by_user_id"
+    t.index ["event_id"], name: "index_gallery_albums_on_event_id"
+    t.index ["position"], name: "index_gallery_albums_on_position"
+    t.index ["slug"], name: "index_gallery_albums_on_slug", unique: true
+    t.index ["status"], name: "index_gallery_albums_on_status"
+  end
+
   create_table "gallery_photos", force: :cascade do |t|
+    t.string "caption"
     t.datetime "created_at", null: false
     t.bigint "created_by_user_id"
+    t.integer "gallery_album_id"
     t.integer "position", null: false
     t.datetime "updated_at", null: false
     t.index ["created_by_user_id"], name: "index_gallery_photos_on_created_by_user_id"
+    t.index ["gallery_album_id"], name: "index_gallery_photos_on_gallery_album_id"
     t.index ["position"], name: "index_gallery_photos_on_position"
   end
 
@@ -505,6 +526,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_160100) do
   add_foreign_key "event_interests", "users"
   add_foreign_key "events", "users", column: "creator_id"
   add_foreign_key "exceptional_closures", "users", column: "updated_by_user_id"
+  add_foreign_key "gallery_albums", "events"
+  add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
+  add_foreign_key "gallery_photos", "gallery_albums"
   add_foreign_key "member_number_histories", "people"
   add_foreign_key "membership_types", "users", column: "created_by_user_id"
   add_foreign_key "memberships", "membership_types"

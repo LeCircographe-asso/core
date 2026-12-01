@@ -15,7 +15,7 @@
 1. **Correctifs visibles** : réseaux du CA, fond de l'espace membre (fait) ; Swiper en un seul fichier ESM (`Failed to register controller: slider` sans `assets:precompile` : imports relatifs `./_/*.js` + empreintes Propshaft ; même remède que GSAP) ; pages démo `/fonts`, `/white-page` limitées au développement (fait).
 2. **Connexion / première connexion** (L1–L9) : activation par lien, invitations, consentement et bannière d'accueil (PR 3 en cours). Reste : version des CGU (redemander le consentement quand le texte change).
 3. **Événements** (E1–E9, 2026-12-01) : fait (image, texte riche, horaires, tarifs, jauge, réservation, cartes, JSON-LD `Event`). Reste : suppression de `picture_url` au lot 1 ; API HelloAsso (voir Later).
-4. **Galerie** : albums (`GalleryAlbum`, rattachable à un événement) plutôt que tags libres ; variantes WebP pour avatars CA et logos partenaires.
+4. **Galerie** (G1–G8 validées le 2026-12-01) : PR A en cours (albums, lien événement, légendes, envoi groupé, admin) ; PR B = pages publiques `/galerie` + `/galerie/:slug`, « Voir les photos » sur l'événement, variantes WebP avatars CA et logos partenaires.
 5. **Contact & emails** : page contact, `from`/`reply_to`, objets normalisés pour les filtres Gmail.
 6. **Staging avec vraies données → prod** : import CSV fiabilisé (rapport persistant, doublons à arbitrer), checklist prod (credentials, test de restauration, Mailjet prod, Umami), réconciliation `main` (#560). Sauvegarde : snapshot nocturne obligatoire + test de restauration ; bucket Litestream fortement conseillé dès les vraies ventes.
 
