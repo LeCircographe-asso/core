@@ -94,7 +94,7 @@
 - **Cycle de vie** : créée via `People::ContributionCreator`. Suspension automatique si l'adhésion Cirque expire ; réactivation à la souscription d'une nouvelle adhésion active.
 - **Règles d'upgrade** :
   - Pack 10 → Trimestre / Annuel : Pack 10 suspendu (sessions conservées), nouvelle cotisation au plein tarif, **pas de prorata**.
-  - Trimestre → Annuel : prorata temporel actuel, à confirmer métier.
+  - Trimestre → Annuel : nouvelle cotisation au plein tarif, **pas de prorata** (décision 2026-08-19).
   - Day non upgradable.
 - **Usage correct** :
   - « La cotisation Pack 10 d'Alice a 7 séances restantes ».
@@ -153,7 +153,7 @@
   - Pas de lien direct vers `Event`.
 
 #### Liste de présence — `AttendanceList`
-- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator` (skip lundi).
+- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
 
 #### Événement — `Event`
 - **Définition** : événement organisé (cours, stage, performance), avec date, catégorie.

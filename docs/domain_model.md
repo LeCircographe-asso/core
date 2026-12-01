@@ -133,7 +133,7 @@ erDiagram
 
 #### `AttendanceList`
 - **Statuts** : `:open | :close | :archived`.
-- **Génération quotidienne** : `AttendanceListManagement::DailyListGenerator` (skip lundi).
+- **Génération quotidienne** : `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
 
 #### `Event`, `EventInterest` & `EventAttendee`
 - **Event** : `name`, `event_date`, `category` (default: `:circus`).

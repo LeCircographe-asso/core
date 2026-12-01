@@ -134,16 +134,15 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 **Service :** `People::ContributionUpgrader`  
 **Contrôleur :** `Admin::ContributionsController#upgrade`
 
-### Étapes nominales (Pack 10 → Trimestre/Annuel)
+### Étapes nominales (Pack 10 → Trimestre/Annuel, Trimestre → Annuel)
 
-1. Admin sélectionne la cotisation source (Pack 10) et la formule cible.
+1. Admin sélectionne la cotisation source et la formule cible.
 2. `People::ContributionUpgrader.new(person:, from_contribution_id:, to_formula_id:, payment_method:).call`.
-3. `Person#upgrade_contribution!` suspend le Pack 10 (sessions conservées), crée la nouvelle `Contribution` + `Payment`.
-4. Prorata calculé si Trimestre → Annuel (crédit temporel).
-5. Notice indiquant le crédit appliqué si > 0.
+3. La cotisation source est suspendue (séances d'un Pack 10 conservées), la nouvelle `Contribution` créée et payée **plein tarif** (`Payment` + `PaymentLine`).
 
 ### Invariants
 
+- Pas de prorata ni de crédit sur le temps restant (décision 2026-08-19).
 - Day → autre : interdit.
 - Le Pack 10 suspendu est réactivé automatiquement à l'expiration du Trimestre/Annuel.
 
