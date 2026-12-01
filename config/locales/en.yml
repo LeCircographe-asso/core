@@ -1496,6 +1496,8 @@ en:
       models:
         event:
           attributes:
+            reduced_price_cents:
+              below_price: must not exceed the price, which must be set
             ends_at:
               after_start: must be after the start
         attendance:

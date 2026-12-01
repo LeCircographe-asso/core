@@ -27,6 +27,7 @@ class Event < ApplicationRecord
   validates :capacity, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :ticketing_url, format: { with: %r{\Ahttps://\S+\z} }, allow_nil: true
   validate :ends_after_start
+  validate :reduced_price_below_price
   validate -> { validate_image_attachment(image) }
 
   scope :upcoming, -> { where(date: Time.zone.now..) }
@@ -80,6 +81,14 @@ class Event < ApplicationRecord
 
   def euros_to_cents_or_nil(value)
     Priceable.euros_to_cents(value) if value.to_s.strip.present?
+  end
+
+  # Un tarif réduit suppose un plein tarif (sinon l'événement est affiché gratuit) et ne le dépasse pas.
+  def reduced_price_below_price
+    return if reduced_price_cents.nil?
+    return if price_cents.to_i.positive? && reduced_price_cents <= price_cents
+
+    errors.add(:reduced_price_cents, :below_price)
   end
 
   def ends_after_start

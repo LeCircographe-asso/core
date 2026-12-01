@@ -47,7 +47,7 @@ RSpec.describe "Events", type: :request do
         json = Nokogiri::HTML(response.body).at_css('script[type="application/ld+json"]').text
         data = JSON.parse(json)
         expect(data).to include("@type" => "Event", "name" => event.name, "startDate" => event.date.iso8601)
-        expect(data.dig("location", "name")).to eq("Chapiteau")
+        expect(data["location"]).to include("name" => "Chapiteau", "address" => "Chapiteau")
         expect(data["offers"].first).to include("price" => "12.00", "priceCurrency" => "EUR",
                                                 "url" => "https://www.helloasso.com/associations/circographe/evenements/gala")
         expect(response.body).to include(I18n.t("events.categories.show"))

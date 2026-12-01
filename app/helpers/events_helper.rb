@@ -30,8 +30,7 @@ module EventsHelper
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       image: (rails_representation_url(event.cover_image) if event.image.attached?),
-      location: { "@type": "Place", name: event.location.presence || "Le Circographe",
-                  address: "97 bis boulevard de Suisse, 31200 Toulouse, France" },
+      location: event_place(event),
       organizer: { "@type": "Organization", name: "Le Circographe", url: root_url },
       offers: event_offers(event)
     }.compact
@@ -41,8 +40,17 @@ module EventsHelper
 
   private
 
+  CIRCOGRAPHE_ADDRESS = "97 bis boulevard de Suisse, 31200 Toulouse, France"
+
+  # Lieu saisi = adresse inconnue en structuré : on reprend le texte tel quel plutôt qu'une adresse fausse.
+  def event_place(event)
+    return { "@type": "Place", name: "Le Circographe", address: CIRCOGRAPHE_ADDRESS } if event.location.blank?
+
+    { "@type": "Place", name: event.location, address: event.location }
+  end
+
   def event_offers(event)
-    prices = [ event.price_cents.to_i, event.reduced_price_cents ].compact.uniq
+    prices = event.free? ? [ 0 ] : [ event.price_cents, event.reduced_price_cents ].compact.uniq
     prices.map do |cents|
       { "@type": "Offer", price: format("%.2f", cents / 100.0), priceCurrency: "EUR",
         url: event.ticketing_url || event_url(event), availability: "https://schema.org/InStock" }

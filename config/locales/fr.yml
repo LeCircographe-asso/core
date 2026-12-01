@@ -68,6 +68,8 @@ fr:
       models:
         event:
           attributes:
+            reduced_price_cents:
+              below_price: doit être inférieur ou égal au prix, qui doit être renseigné
             ends_at:
               after_start: doit être après le début
         attendance:
