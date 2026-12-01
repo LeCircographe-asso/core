@@ -17,7 +17,7 @@ enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
 |------|--------|-------------|
 | `super_admin` | 0 | Accès total, y compris suppression et modification des formules |
 | `admin` | 1 | Gestion complète membres, paiements, cotisations (sauf actions super_admin) |
-| `volunteer` | 2 | Tient l'accueil : création de membres (sans rôle staff), présences, vente d'adhésions et de cotisations, paiements et dons, bloc-notes. Le reste de la zone admin en lecture seule. |
+| `volunteer` | 2 | Tient l'accueil : création et mise à jour des fiches membres (sans rôle staff), présences, vente d'adhésions et de cotisations, paiements et dons, bloc-notes. Le reste de la zone admin en lecture seule. |
 | `web_visitor` | 3 | **Aucun rôle** (code actuel : `web_visitor`) — compte sans fonction staff, accès à son seul profil. Affiché « Aucun rôle », pas de badge de rôle sur la carte d'adhérent. Renommage prévu (voir `docs/migrations/vocabulary_migration.md`). |
 
 ### Convention de nommage (depuis 2026-08-10)
@@ -53,7 +53,8 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Voir la fiche d'un membre | ✅ | ✅ | ✅ |
 | Créer un membre (avec ou sans compte web sans rôle) | ✅ | ✅ | ✅ |
 | Créer un membre avec un rôle staff | ✅ (selon `assignable_roles`) | ✅ (selon `assignable_roles`) | ❌ |
-| Modifier un membre | ✅ | ✅ | ❌ |
+| Modifier la fiche d'un membre (coordonnées, infos personnelles) | ✅ | ✅ | ✅ |
+| Modifier le compte web d'un membre (email de connexion, rôle) | ✅ | ✅ | ❌ |
 | Créer un compte web depuis la fiche membre | ✅ | ✅ | ❌ |
 | Supprimer/archiver un membre | ✅ (si rôle inférieur) | ✅ (si rôle inférieur) | ❌ |
 | Restaurer un compte archivé | ✅ | ❌ | ❌ |

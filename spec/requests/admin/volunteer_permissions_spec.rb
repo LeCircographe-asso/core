@@ -10,7 +10,8 @@ require "rails_helper"
 #     restore or process one;
 #   - donations: a volunteer may record a donation;
 #   - front desk (2026-12-01): volunteers create members (with no staff
-#     role), sell memberships and contributions, and use the notepad.
+#     role) and edit their record, sell memberships and contributions, and
+#     use the notepad. The web account (login email, role) stays admin-only.
 #     Offering an item stays admin-only (People::OfferPolicy /
 #     Roleable#can_offer_items?); blog and opening hours stay admin-only.
 #
@@ -52,12 +53,12 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       end.not_to change(User, :count)
     end
 
-    it "cannot update a member's personal data" do
+    it "can update a member's personal data" do
       person = create(:person, first_name: "Original")
 
       patch admin_member_path(person), params: { person: { first_name: "Changed" } }
 
-      expect(person.reload.first_name).to eq("Original")
+      expect(person.reload.first_name).to eq("Changed")
     end
 
     it "cannot update a member's web account" do
