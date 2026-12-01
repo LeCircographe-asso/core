@@ -353,6 +353,7 @@ fr:
       destroy:
         destroyed: Type d'adhésion supprimé avec succès !
     memberships:
+      no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
       new:
         person_required_alert: Sélectionnez une personne avant de créer une adhésion.
       update:
@@ -626,8 +627,9 @@ fr:
       submit: Enregistrer les modifications
       password_reset_cta: Modifier le mot de passe
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
-      destroy_account_cta: Supprimer mon compte
-      destroy_confirm: Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.
+      destroy_account_cta: Fermer mon compte
+      destroy_confirm: Votre compte web sera fermé et vous ne pourrez plus vous connecter. Votre fiche membre et votre historique sont conservés ; contactez l'association pour le rouvrir. Continuer ?
+      staff_account_hint: Un compte d'équipe est fermé par un administrateur.
       validation_errors_intro:
         one: "%{count} erreur à corriger :"
         other: "%{count} erreurs à corriger :"
@@ -687,8 +689,9 @@ fr:
     update:
       coordinates_updated: Coordonnées enregistrées.
     destroy:
-      deleted_notice: Votre compte a été supprimé avec succès.
-      destroy_failed_alert: Impossible de supprimer votre compte. Veuillez contacter l'assistance.
+      deleted_notice: Votre compte a été fermé.
+      destroy_failed_alert: Impossible de fermer votre compte. Contactez l'association.
+      staff_account_alert: Un compte d'équipe est fermé par un administrateur.
     change_newsletter_status:
       redirect_manage_in_settings_alert: Gérez votre newsletter depuis vos paramètres.
     newsletter_signup:

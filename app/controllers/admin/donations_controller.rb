@@ -45,7 +45,7 @@ module Admin
     end
 
     def payment_params
-      params.expect(payment: %i[payment_amount payment_date payment_type status donation total_payment user_id person_id])
+      params.expect(payment: %i[payment_amount])
     end
 
     def build_payment_recorder
