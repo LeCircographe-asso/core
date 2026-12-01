@@ -16,7 +16,7 @@
     <div class="overflow-hidden rounded-lg bg-white shadow-lg">
       <div class="p-4 sm:p-5">
         <% if @person.can_buy_contribution_formulas? %>
-          <% selected_formula = @contribution_formulas.first %>
+          <% selected_formula = @selected_formula %>
           <% current_membership = @person.current_membership %>
           <% active_contributions = @person.contributions.currently_active.includes(:contribution_formula).order(expires_at: :asc, created_at: :desc) %>
           <% formula_label = lambda do |formula|
@@ -125,11 +125,11 @@
               <h2 class="text-base font-semibold text-gray-900">Cotisation</h2>
 
               <div class="grid gap-2 lg:grid-cols-2">
-                <% @contribution_formulas.each_with_index do |contribution_formula, index| %>
+                <% @contribution_formulas.each do |contribution_formula| %>
                   <label class="block cursor-pointer rounded-lg border border-gray-200 p-3 transition hover:border-brand-primary hover:bg-gray-50 has-[:checked]:border-brand-primary has-[:checked]:bg-brand-primary/5">
                     <%= form.radio_button :contribution_formula_id,
                         contribution_formula.id,
-                        checked: index.zero?,
+                        checked: contribution_formula == selected_formula,
                         class: "sr-only",
                         data: {
                           contribution_purchase_target: "formula",

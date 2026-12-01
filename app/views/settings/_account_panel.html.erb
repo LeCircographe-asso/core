@@ -206,10 +206,14 @@
       <h3 class="text-sm font-semibold text-red-800">
         <%= t("settings.show.section_danger") %>
       </h3>
-      <%= button_to t("settings.show.destroy_account_cta"), user,
-          method: :delete,
-          form: { data: { turbo_confirm: t("settings.show.destroy_confirm"), section_edit_target: "protectedAction" } },
-          class: "w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors" %>
+      <% if user.self_closable? %>
+        <%= button_to t("settings.show.destroy_account_cta"), user,
+            method: :delete,
+            form: { data: { turbo_confirm: t("settings.show.destroy_confirm"), section_edit_target: "protectedAction" } },
+            class: "w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors" %>
+      <% else %>
+        <p class="text-sm text-gray-600"><%= t("settings.show.staff_account_hint") %></p>
+      <% end %>
     </div>
   </div>
 

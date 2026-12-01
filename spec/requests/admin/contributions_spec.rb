@@ -38,6 +38,16 @@ RSpec.describe "Admin::Contributions", type: :request do
       expect(formula_inputs.count).to eq(2)
     end
 
+    it "preselects the formula chosen from the membership page" do
+      annual = create(:contribution_formula, :annual, membership_type: person.current_membership.membership_type)
+
+      get new_admin_contribution_path(person_id: person.id, contribution_formula_id: annual.id)
+
+      checked = Nokogiri::HTML.parse(response.body).css("input[name='contribution[contribution_formula_id]'][checked]")
+      expect(checked.size).to eq(1)
+      expect(checked.first["value"]).to eq(annual.id.to_s)
+    end
+
     it "renders a compact checkout block with business constraint" do
       get new_admin_contribution_path(person_id: person.id)
 

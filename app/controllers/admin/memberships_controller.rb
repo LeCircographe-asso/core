@@ -3,6 +3,7 @@
 module Admin
   class MembershipsController < BaseController
     before_action :set_person, only: %i[show edit update destroy]
+    before_action :set_current_membership, only: %i[edit update destroy]
     before_action :set_person_for_create, only: [ :create ]
     before_action :set_breadcrumbs
 
@@ -42,7 +43,6 @@ module Admin
     end
 
     def edit
-      @membership = @person.current_membership
       @membership_types = MembershipType.all
       add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.edit_membership"))
     end
@@ -61,8 +61,6 @@ module Admin
     end
 
     def update
-      @membership = @person.current_membership
-
       result = People::MembershipUpdater.new(
         membership_id: @membership.id,
         membership_type_id: membership_params[:membership_type_id],
@@ -80,8 +78,6 @@ module Admin
     end
 
     def destroy
-      @membership = @person.current_membership
-
       result = People::MembershipDeactivator.new(
         membership_id: @membership.id,
         deactivated_by_id: Current.user.id,
@@ -99,6 +95,13 @@ module Admin
 
     def set_person
       @person = Person.find(params.expect(:id))
+    end
+
+    def set_current_membership
+      @membership = @person.current_membership
+      return if @membership
+
+      redirect_to admin_member_path(@person), alert: t("admin.memberships.no_current_membership_alert"), status: :see_other
     end
 
     def set_person_for_create
