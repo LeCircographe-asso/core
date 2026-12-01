@@ -21,7 +21,7 @@ gem "image_processing", "~> 1.2" # For Active Storage image processing
 gem "importmap-rails" # JavaScript module imports
 gem "propshaft" # Modern asset pipeline
 gem "stimulus-rails" # Hotwire's JavaScript framework
-gem "tailwindcss-rails", "~> 4.2" # CSS framework
+gem "tailwindcss-rails", "~> 4.7" # CSS framework
 gem "turbo-rails" # Hotwire's SPA accelerator
 gem "view_component" # Modular UI components
 
@@ -59,7 +59,7 @@ group :development, :test do
   gem "factory_bot_rails"
   gem "guard", require: false
   gem "guard-rspec", require: false
-  gem "rspec-rails", "~> 8.0.2"
+  gem "rspec-rails", "~> 8.1.0"
   gem "shoulda-matchers" # Pour tester les validations Rails
   # gem "database_cleaner-active_record"  # Nettoyage de DB entre tests
 end
@@ -80,7 +80,7 @@ end
 # Deployment
 gem "kamal", require: false # Docker deployment
 
-gem "litestream", "~> 0.14.0"
+gem "litestream", "~> 0.16.1"
 
 # PDF generation (reçus de don) - pur Ruby, aucune dépendance système/Node
 gem "prawn"
