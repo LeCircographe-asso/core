@@ -202,6 +202,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "can sell a contribution" do
       expect do
         post admin_contributions_path, params: {
+          person_id: person.id,
           contribution: { contribution_formula_id: formula.id, payment_method: "cash" }
         }
       end.to change(Contribution, :count).by(1)
@@ -210,6 +211,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "cannot offer a contribution" do
       expect do
         post admin_contributions_path, params: {
+          person_id: person.id,
           contribution: { contribution_formula_id: formula.id, payment_method: "offered", offer_reason: "Solidarity" }
         }
       end.not_to change(Contribution, :count)
