@@ -30,8 +30,6 @@ class User < ApplicationRecord
 
   # Relations Person-Based Architecture
   has_many :sessions, dependent: :destroy
-  has_many :event_attendees, dependent: :destroy
-  has_many :events, through: :event_attendees
   has_many :event_interests, dependent: :destroy
 
   # Relations via Person (nouvelles)

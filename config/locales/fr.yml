@@ -53,8 +53,23 @@ fr:
     update:
       success: "Votre espace est activé. Bienvenue !"
   activerecord:
+    attributes:
+      event:
+        name: "Titre"
+        summary: "Accroche"
+        date: "Début"
+        ends_at: "Fin"
+        price_cents: "Prix"
+        reduced_price_cents: "Prix réduit"
+        capacity: "Jauge"
+        ticketing_url: "Lien de réservation"
+        image: "Image"
     errors:
       models:
+        event:
+          attributes:
+            ends_at:
+              after_start: doit être après le début
         attendance:
           attributes:
             person_id:
@@ -455,7 +470,37 @@ fr:
           draft: Brouillon
           published: Publié
         status_hint: Un brouillon n'apparaît jamais sur les pages publiques.
-        is_demo_label: Événement de test (badge « démo » visible publiquement)
+      new:
+        title: "Créer un événement"
+      edit:
+        title: "Modifier l'événement"
+      form:
+        content: "Contenu"
+        name: "Titre"
+        category: "Catégorie"
+        categories:
+          show: "Spectacle"
+          workshop: "Atelier"
+          volunteering: "Bénévolat"
+          other: "Autre"
+        summary: "Accroche"
+        summary_hint: "%{max} caractères maximum. Affichée sur les cartes et dans les résultats Google."
+        description: "Description"
+        image: "Image"
+        image_hint: "JPEG, PNG, WebP ou GIF, %{max} Mo maximum. Servie en WebP sur le site."
+        when_where: "Date et lieu"
+        starts_at: "Début"
+        ends_at: "Fin (optionnelle)"
+        location: "Lieu"
+        tickets: "Tarifs et réservation"
+        price: "Prix (€)"
+        price_hint: "Vide = gratuit."
+        reduced_price: "Prix réduit (€)"
+        capacity: "Jauge (places)"
+        ticketing_url: "Lien de réservation"
+        ticketing_url_hint: "Billetterie HelloAsso ou autre, en https. Affiche un bouton « Réserver »."
+        create: "Créer l'événement"
+        update: "Enregistrer"
     membership_types:
       create:
         html_notice: Type d'adhésion créé avec succès !
@@ -1501,8 +1546,6 @@ fr:
       upcoming_events:
         heading: Prochains événements
         badge: Prochain événement
-        demo_badge: Démo UX/UI
-        demo_notice: Contenu fictif présenté pour la démonstration de l'interface.
         discover: Découvrir l'événement
         date_tbd_line_1: Date
         date_tbd_line_2: à venir

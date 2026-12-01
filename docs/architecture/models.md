@@ -117,7 +117,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 #### Zone 3
 
-`Blog`, `Tag`, `TagBlog` (CMS basique), `PriceCatalog`, `PriceEntry` (tarification, non urgent), `EventAttendee` (legacy), `Session` (Rails system).
+`Blog`, `Tag`, `TagBlog` (CMS basique), `PriceCatalog`, `PriceEntry` (tarification, non urgent), `Session` (Rails system).
 
 ### Services
 

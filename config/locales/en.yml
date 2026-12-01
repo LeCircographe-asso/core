@@ -558,7 +558,37 @@ en:
           draft: Draft
           published: Published
         status_hint: A draft never appears on public pages.
-        is_demo_label: Test event (public "demo" badge)
+      new:
+        title: "Create an event"
+      edit:
+        title: "Edit event"
+      form:
+        content: "Content"
+        name: "Title"
+        category: "Category"
+        categories:
+          show: "Show"
+          workshop: "Workshop"
+          volunteering: "Volunteering"
+          other: "Other"
+        summary: "Hook"
+        summary_hint: "%{max} characters max. Shown on cards and in Google results."
+        description: "Description"
+        image: "Image"
+        image_hint: "JPEG, PNG, WebP or GIF, %{max} MB max. Served as WebP on the site."
+        when_where: "Date and place"
+        starts_at: "Start"
+        ends_at: "End (optional)"
+        location: "Place"
+        tickets: "Prices and booking"
+        price: "Price (€)"
+        price_hint: "Blank = free."
+        reduced_price: "Reduced price (€)"
+        capacity: "Capacity (seats)"
+        ticketing_url: "Booking link"
+        ticketing_url_hint: "HelloAsso or other ticketing, https only. Shows a “Book” button."
+        create: "Create event"
+        update: "Save"
     membership_types:
       create:
         html_notice: Type d'adhésion créé avec succès !
@@ -1079,8 +1109,6 @@ en:
       upcoming_events:
         heading: Upcoming events
         badge: Next event
-        demo_badge: UX/UI demo
-        demo_notice: Fictional content shown to demonstrate the interface.
         discover: Discover the event
         date_tbd_line_1: Date
         date_tbd_line_2: to come
@@ -1441,8 +1469,23 @@ en:
           partnership: Partnership
           residence: Creative hosting (creation time)
   activerecord:
+    attributes:
+      event:
+        name: "Title"
+        summary: "Hook"
+        date: "Start"
+        ends_at: "End"
+        price_cents: "Price"
+        reduced_price_cents: "Reduced price"
+        capacity: "Capacity"
+        ticketing_url: "Booking link"
+        image: "Image"
     errors:
       models:
+        event:
+          attributes:
+            ends_at:
+              after_start: must be after the start
         attendance:
           attributes:
             person_id:

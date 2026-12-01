@@ -156,8 +156,8 @@
 - **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
 
 #### Événement — `Event`
-- **Définition** : événement organisé (cours, stage, performance), avec date, catégorie.
-- **Inscriptions** : à venir (via HelloAsso), non implémentées. La table `EventAttendee` existe mais n'est pas utilisée.
+- **Définition** : événement organisé (spectacle, atelier, bénévolat, autre) : accroche, description riche, image, début/fin, lieu, tarifs (plein, réduit ; vide = gratuit), jauge indicative.
+- **Réservation** : externe, via `ticketing_url` (HelloAsso ou autre) ; aucune inscription stockée chez nous.
 
 #### Intérêt pour un événement — `EventInterest`
 - **Définition** : « like » posé par un compte web (`User`) via le bouton « Je suis intéressé ». Simple compteur affiché sur l'événement, unique par `user_id + event_id`.
@@ -219,7 +219,7 @@
 | Événement | `Event` | canonique | likes via `EventInterest` |
 | Temps d’accueil en création | formulaire contact : `creative_hosting` (`residence` legacy) | canonique (UI FR) | env : `CONTACT_EMAIL_CREATIVE_HOSTING` (+ fallback `CONTACT_EMAIL_RESIDENCE`) |
 | Intérêt pour un événement | `EventInterest` | canonique | like d'un compte web, `User × Event` unique |
-| Inscription événement | `EventAttendee` | à venir | via HelloAsso, non implémenté |
+| Réservation événement | `Event#ticketing_url` | canonique | lien externe (HelloAsso), pas de table d'inscription |
 | Numéro d'adhérent | `member_number` | canonique | format `25U001` / `25C001` |
 | Newsletter | `NewsletterSubscriber` | canonique | table indépendante |
 
