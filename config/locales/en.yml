@@ -195,6 +195,19 @@ en:
       profiles:
         update:
           saved_notice: Record updated.
+      accounts:
+        edit:
+          title: Login email
+          current_email: "Current login email: %{email}"
+          new_email: New login email
+          hint: The previous address will be told about the change. The password stays the same.
+          submit: Change email
+          cancel: Cancel
+          confirm: "Change the login email of %{name}?"
+      member_info:
+        contact_email: Email
+        login_email: Login email
+        edit_login_email: Edit
       attendances:
         already_present: "%{name} is already checked in for today."
         needs_membership: An active Circus membership is required to record attendance.
@@ -956,6 +969,8 @@ en:
       invalid_data_with_details: 'Invalid data: %{details}'
     success:
       role_changed: "Role of %{name} updated: %{role}."
+      login_email_changed: "Login email of %{name} updated."
+      login_email_unchanged: "Login email unchanged."
       role_unchanged: "Role unchanged."
       user_updated: "User updated successfully"
       newsletter_update_skipped_no_email: "Newsletter update skipped (no email)"
@@ -982,6 +997,7 @@ en:
         membership_deactivate: "Insufficient permissions to deactivate this membership"
         role_assignment: "You are not allowed to assign this role"
         role_change: "You are not allowed to change the role of this account"
+        login_email_change: "You are not allowed to change the login email of this account"
       newsletter_update_failed: "Error updating newsletter: %{message}"
       user_not_found: "User not found: %{message}"
       register_existing_web_account: "This person already has a web account."
@@ -1212,6 +1228,12 @@ en:
       signature: See you soon, the Circographe team
       email_change_verification:
         subject: "Email change verification code"
+      login_email_changed:
+        subject: Your login email was changed
+        greeting: "Hello %{name},"
+        body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same."
+        body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same."
+        not_you: If you did not ask for this, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
       contact_email:

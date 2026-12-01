@@ -54,12 +54,14 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Créer un membre (avec ou sans compte web sans rôle) | ✅ | ✅ | ✅ |
 | Créer un membre avec un rôle staff | ✅ (selon `assignable_roles`) | ✅ (selon `assignable_roles`) | ❌ |
 | Modifier la fiche d'un membre (coordonnées, infos personnelles) | ✅ | ✅ | ✅ |
-| Modifier le compte web d'un membre (email de connexion, rôle) | ✅ | ✅ | ❌ |
+| Modifier l'email de connexion d'un membre (`Admin::Members::AccountsController`) | ✅ (rang inférieur) | ✅ (rang inférieur) | ❌ |
 | Créer un compte web depuis la fiche membre | ✅ | ✅ | ❌ |
 | Supprimer/archiver un membre | ✅ (si rôle inférieur) | ✅ (si rôle inférieur) | ❌ |
 | Restaurer un compte archivé | ✅ | ❌ | ❌ |
 
 > Un admin ne peut pas supprimer un user avec un rôle ≥ au sien (`has_higher_permissions?`).
+>
+> Email de connexion : `User#can_manage_account_of?` — rang strictement supérieur, jamais son propre compte (Mon espace, avec code). L'ancienne adresse est prévenue (`UserMailer#login_email_changed`), toute demande en cours dans Mon espace est annulée, événement `user.login_email_changed` (identifiants seulement).
 >
 > Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `web_visitor` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
 

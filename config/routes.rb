@@ -47,6 +47,7 @@ Rails.application.routes.draw do
       post :restore, on: :member
       post :create_web_account, on: :member
       resource :profile, module: :members, only: %i[edit update]
+      resource :account, module: :members, only: %i[edit update]
       resources :payments, module: :members, only: %i[index new create show update destroy] do
         post :process_payment, on: :member
       end
