@@ -20,9 +20,9 @@ RSpec.describe 'Critical Features', type: :model do
       expect(super_admin.admin?).to be_falsey
       expect(admin_user.admin?).to be_truthy
 
-      # can_administer? regroupe super_admin et admin (droits cumulatifs).
-      expect(super_admin.can_administer?).to be_truthy
-      expect(admin_user.can_administer?).to be_truthy
+      # Les droits sont cumulatifs : le paquet super_admin contient celui d'admin (Permissions).
+      expect(super_admin.can?("pricing.manage")).to be(true)
+      expect(admin_user.can?("pricing.manage")).to be(true)
     end
   end
 

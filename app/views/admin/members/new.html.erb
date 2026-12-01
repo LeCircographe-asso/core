@@ -62,7 +62,7 @@
               
               <!-- Champs conditionnels pour le compte web -->
               <div id="web-account-fields" class="mt-4 space-y-4 <%= 'hidden' unless @person.present? || @member_creation_form.create_web_account %>" data-form-toggle-target="webAccountFields">
-                <% if Current.user&.can_administer? %>
+                <% if Current.user&.can?("roles.assign") %>
                   <!-- Admin/Super Admin peut choisir le rôle -->
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>

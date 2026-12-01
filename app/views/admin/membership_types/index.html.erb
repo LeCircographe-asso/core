@@ -9,7 +9,7 @@
           <h1 class="text-2xl font-bold text-white">Types d'Adhésion</h1>
           <p class="text-green-100 mt-1">Gérer les types d'adhésion et leurs prix</p>
         </div>
-        <% if Current.user&.can_administer? %>
+        <% if Current.user&.can?("pricing.manage") %>
           <div>
             <%= link_to "Nouveau type", new_admin_membership_type_path,
                 class: "inline-flex items-center px-4 py-2 border border-white rounded-md shadow-sm text-sm font-medium text-brand-primary bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" %>
@@ -51,7 +51,7 @@
             <p class="text-sm text-gray-600 leading-relaxed"><%= membership_type.description %></p>
           </div>
 
-          <% if Current.user&.can_administer? %>
+          <% if Current.user&.can?("pricing.manage") %>
             <div class="flex justify-end">
               <%= render "admin/shared/row_actions",
                   edit_path: edit_admin_membership_type_path(membership_type),
@@ -78,7 +78,7 @@
                 (<%= archived.effective_from&.strftime("%d/%m/%Y") %> → <%= archived.effective_until&.strftime("%d/%m/%Y") %>)
               </span>
               <div class="flex items-center space-x-3">
-                <% if Current.user&.can_administer? %>
+                <% if Current.user&.can?("pricing.manage") %>
                   <%= button_to "Désarchiver", unarchive_admin_membership_type_path(archived),
                       method: :post,
                       class: "text-brand-primary hover:underline" %>

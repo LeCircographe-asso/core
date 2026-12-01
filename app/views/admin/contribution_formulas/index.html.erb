@@ -9,7 +9,7 @@
           <h1 class="text-2xl font-bold text-white">Formules de cotisation</h1>
           <p class="text-green-100 mt-1">Catalogue des formules et tarifs (accès cirque)</p>
         </div>
-        <% if Current.user&.can_administer? %>
+        <% if Current.user&.can?("pricing.manage") %>
           <div>
             <%= link_to "Nouvelle formule", new_admin_contribution_formula_path,
                 class: "inline-flex items-center px-4 py-2 border border-white rounded-md shadow-sm text-sm font-medium text-brand-primary bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" %>
@@ -84,7 +84,7 @@
             </div>
           </div>
 
-          <% if Current.user&.can_administer? %>
+          <% if Current.user&.can?("pricing.manage") %>
             <div class="flex justify-end">
               <%= render "admin/shared/row_actions",
                   edit_path: edit_admin_contribution_formula_path(plan),
@@ -111,7 +111,7 @@
                 (<%= archived.effective_from&.strftime("%d/%m/%Y") %> → <%= archived.effective_until&.strftime("%d/%m/%Y") %>)
               </span>
               <div class="flex items-center space-x-3">
-                <% if Current.user&.can_administer? %>
+                <% if Current.user&.can?("pricing.manage") %>
                   <%= button_to "Désarchiver", unarchive_admin_contribution_formula_path(archived),
                       method: :post,
                       class: "text-brand-primary hover:underline" %>

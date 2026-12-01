@@ -551,7 +551,6 @@ NewsletterSubscriber#link_to_person!(person)
 
 ## Services Zone 2 (En Exploration)
 
-⚠️ `UserManagement::UserCreator` - Création utilisateurs  
 
 ## Services Zone 3 (Obsolètes/Supprimés)
 
@@ -632,7 +631,7 @@ Admin::UserCreationForm
 | `Admin::UserCreationForm` + logique inline | `People::Register` (dashboard) | ✅ Branché |
 | `PersonManagement::PersonCreator` (backend, web) | `People::PersonCreator` | ❌ Supprimé |
 | `UserManagement::AccountCreator` | `People::UserAccountCreator` | ❌ Supprimé |
-| `UserManagement::UserCreator` | `People::UserAccountCreator` | ✅ Branché |
+| `UserManagement::UserCreator` | `People::UserAccountCreator` | ❌ Supprimé (2026-12, sans appelant) |
 | `People::AccountLinker` (script merge) | `People::AccountLinker` (+ `People::AttachUserToPerson`) | ✅ Branché |
 | `MembershipManagement::MembershipCreator` | `People::MembershipCreator` | ❌ Supprimé |
 | `MembershipManagement::MembershipUpgrader` | `People::MembershipUpgrader` | ❌ Supprimé |

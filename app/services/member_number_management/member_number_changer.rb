@@ -85,7 +85,7 @@ module MemberNumberManagement
 
     def can_change_member_number?(_person, changed_by)
       # Un admin/super_admin peut changer n'importe quel numéro
-      changed_by.can_administer?
+      changed_by.can?("member_numbers.edit")
     end
 
     # success et failure hérités de BaseService

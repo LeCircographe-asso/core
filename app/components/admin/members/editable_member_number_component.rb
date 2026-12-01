@@ -17,7 +17,7 @@ module Admin
       end
 
       def can_edit?
-        current_user&.can_edit_member_numbers?
+        current_user&.can?("member_numbers.edit")
       end
 
       def form_id
