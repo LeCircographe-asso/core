@@ -61,22 +61,20 @@
 
 *Renommé depuis `Admin::UsersController`, migration namespace `admin/users` → `admin/members` terminée — voir [`development/refactor-admin-members-namespace.md`](../development/refactor-admin-members-namespace.md).*
 
-**Complexité:** ⭐⭐⭐ (Moyenne - 203 lignes, `Person.find(params[:id])` direct, plus de hack `person_route_key`/format `person_123`)
+**Complexité:** ⭐⭐⭐ (Moyenne - 173 lignes, `Person.find(params[:id])` direct, plus de hack `person_route_key`/format `person_123`)
 
 **Actions à tester:**
 - `index` - Liste avec filtres, recherche, pagination (`Admin::Members::IndexQuery`)
 - `show` - Affichage Person/User
 - `new` - Création avec/without `person_id`
 - `create` - Utilise `Admin::MemberCreationForm`
-- `edit` - Édition User/Person
-- `update` - Mise à jour User + Person séparément
 - `destroy` - Suppression via `UserManagement::UserDeleter`
 - `restore` - Restauration User soft-deleted
-- `edit_person` - Édition Person directement
+- Fiche (`Person`) : `Admin::Members::ProfilesController` (`edit`/`update`, `/admin/members/:id/profile`) ; rôle : `Admin::Members::RolesController`. L'ancienne URL `edit_person` redirige vers la fiche.
 - `create_web_account` - Création d'un compte User pour une Person qui n'en a pas (via `People::UserAccountCreator`)
 
 **Invariants métier à tester:**
-- ✅ Seuls admin/super_admin peuvent accéder
+- ✅ Fiche (création, modification) ouverte aux bénévoles ; archivage et compte web réservés admin/super_admin (voir [`../domain/role_permissions.md`](../domain/role_permissions.md))
 - ✅ Pas de suppression User avec privilèges ≥ current_user
 - ✅ Création User → Person créée automatiquement
 - ✅ Update Person → skip_membership_validation activé
@@ -86,7 +84,6 @@
 - `Admin::MemberCreationForm`
 - `UserManagement::UserDeleter` (à conserver pour suppression/archivage sécurisée)
 - `People::UserAccountCreator`
-- `PersonQuery`
 
 **Estimation:** 25-30 request specs
 
@@ -361,7 +358,7 @@
 # spec/requests/admin/members_spec.rb
 RSpec.describe "Admin::Members", type: :request do
   let(:admin_user) { create(:user, system_role: :admin) }
-  let(:regular_user) { create(:user, system_role: :web_visitor) }
+  let(:regular_user) { create(:user, system_role: :no_role) }
 
   before { sign_in_as admin_user }
 
@@ -401,7 +398,7 @@ RSpec.describe "Admin::Members", type: :request do
             email: "john@example.com",
             create_web_account: "1",
             email_address: "john@example.com",
-            system_role: "web_visitor"
+            system_role: "no_role"
           }
         }
       end

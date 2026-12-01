@@ -15,7 +15,7 @@ module Admin
     end
 
     def create
-      if (user = User.authenticate_by(params.permit(:email_address, :password)))
+      if (user = User.not_deleted.authenticate_by(params.permit(:email_address, :password)))
         start_new_session_for(user)
         redirect_to admin_root_path, notice: t(".success"), status: :see_other
       else

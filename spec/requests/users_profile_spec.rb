@@ -62,18 +62,6 @@ RSpec.describe "User profile (users#show)", type: :request do
     end
   end
 
-  describe "GET /users/:id/edit" do
-    let(:user) { create(:user) }
-
-    before { login_as(user) }
-
-    it "redirects to mon espace with the coordinates anchor" do
-      get edit_user_path(user)
-      expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("#{user_path(user)}#contact")
-    end
-  end
-
   describe "PATCH /users/:id" do
     let(:person_without_membership) { create(:person, :without_membership, phone: nil, address: nil) }
     let(:user) { create(:user, person: person_without_membership) }
@@ -121,6 +109,33 @@ RSpec.describe "User profile (users#show)", type: :request do
       expect(response.media_type).to eq(Mime[:turbo_stream])
       expect(response.body).to include(%(target="#{ProfileSectionDomIds::CONTACT_SECTION}"))
       expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+    end
+  end
+
+  describe "DELETE /users/:id (close own account)" do
+    it "closes a member's web account, keeps the member record and refuses sign-in" do
+      user = create(:user)
+      login_as(user)
+
+      delete user_path(user)
+
+      expect(response).to redirect_to(root_path)
+      expect(user.reload).to be_deleted
+      expect(user.person.reload.deleted_at).to be_nil
+
+      logout
+      post session_path, params: { email_address: user.email_address, password: "password123" }
+      expect(user.sessions.reload).to be_empty
+    end
+
+    it "refuses to close a staff account" do
+      volunteer = create(:user, system_role: :volunteer)
+      login_as(volunteer)
+
+      delete user_path(volunteer)
+
+      expect(response).to redirect_to(settings_path)
+      expect(volunteer.reload).not_to be_deleted
     end
   end
 end

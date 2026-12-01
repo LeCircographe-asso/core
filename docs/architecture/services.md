@@ -62,7 +62,6 @@ Cette séparation “Entity / Account” garantit :
 **Utilisé dans :**
 - `Admin::PaymentsController` (create, update, destroy)
 - `Admin::DonationsController` (create)
-- `Admin::Members::PaymentsController` (create, update, destroy via `People::PaymentCreator` multi-lignes)
 
 **Donations — état actuel et cible**
 - **Cible** : une donation est une `PaymentLine` avec `item_type: "Donation"` et `item_id` adapté (souvent `payment.id` pour les dons « libres »). Aucune nouvelle ligne ne doit utiliser `item_type: "Payment"` pour un don.

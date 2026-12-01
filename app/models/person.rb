@@ -106,8 +106,20 @@ class Person < ApplicationRecord
     user.present?
   end
 
+  # Uses preloaded memberships when available (list pages) instead of one
+  # query per call; same rules as Membership.active.current.
   def current_membership
-    memberships.active.current.first
+    return memberships.active.current.first unless memberships.loaded?
+
+    memberships.select(&:currently_valid?).min_by(&:id)
+  end
+
+  # Same as contributions.currently_active (ordered by id, like the former
+  # `.first` callers relied on), without a query when preloaded.
+  def currently_active_contributions
+    return contributions.currently_active.order(:id).to_a unless contributions.loaded?
+
+    contributions.select(&:currently_active?).sort_by(&:id)
   end
 
   # Dernière adhésion la plus récente par date de fin (profil : distinguer « jamais adhéré » / « adhésion terminée »).
@@ -117,6 +129,15 @@ class Person < ApplicationRecord
 
   def has_active_membership?
     current_membership.present?
+  end
+
+  # :ongoing, :expiring_soon, :expired (a déjà adhéré) ou :none (jamais adhéré).
+  def membership_status
+    if (membership = current_membership)
+      membership.expiring_soon? ? :expiring_soon : :ongoing
+    else
+      memberships.any? ? :expired : :none
+    end
   end
 
   def can_buy_contribution_formulas?
@@ -159,7 +180,9 @@ class Person < ApplicationRecord
   scope :minors, -> { where(is_minor: true) }
   scope :adults, -> { where(is_minor: false) }
 
-  scope :with_active_membership, -> { joins(:memberships).where(memberships: { status: :active }) }
+  # Adhérent / non adhérent (docs/glossary.md) : toujours d'après Membership.ongoing.
+  scope :with_active_membership, -> { where(id: Membership.ongoing.select(:person_id)) }
+  scope :without_active_membership, -> { where.not(id: Membership.ongoing.select(:person_id)) }
 
   scope :main_people, lambda {
     where(
@@ -174,14 +197,10 @@ class Person < ApplicationRecord
   }
 
   scope :with_expiring_membership, lambda {
-    joins(:memberships)
-      .where(memberships: { status: :active })
-      .where("memberships.ended_at BETWEEN ? AND ?", Date.current, 30.days.from_now)
+    where(id: Membership.ongoing.where(ended_at: ..Membership::EXPIRING_WINDOW.from_now.to_date).select(:person_id))
   }
-  scope :with_expired_membership, lambda {
-    joins(:memberships)
-      .where(memberships: { status: :expired })
-  }
+  # Non adhérent qui a déjà eu une adhésion (« Expirée »), par opposition à « Jamais adhéré ».
+  scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
   scope :search_by_contact, lambda { |query|
     where("first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ?",
@@ -220,78 +239,7 @@ class Person < ApplicationRecord
     true
   end
 
-  def renew_membership!(membership_type, recorded_by:, payment_method: :cash, custom_amount_cents: nil, offer_reason: nil)
-    ActiveRecord::Base.transaction do
-      current = current_membership
-      raise "Adhésion encore active jusqu'au #{current.ended_at}. Renouvellement impossible." if current&.active?
-
-      current&.update!(status: :expired)
-
-      creation_result = People::MembershipCreator.new(
-        person: self,
-        membership_type_id: membership_type.id,
-        payment_method: payment_method.to_s,
-        recorded_by_id: recorded_by.id,
-        custom_amount_cents: custom_amount_cents,
-        offer_reason: offer_reason
-      ).call
-
-      raise "Cette personne a déjà une adhésion active" if creation_result.success? && creation_result.already_existed
-      raise creation_result.message unless creation_result.success?
-
-      old_number = member_number
-      new_number = MemberManagementService.generate_member_number(get_membership_type_code(membership_type))
-
-      create_member_number_change_history!(
-        old_member_number: old_number,
-        new_member_number: new_number,
-        old_type: current ? get_membership_type_code(current.membership_type) : "AUCUN",
-        new_type: get_membership_type_code(membership_type),
-        recorded_by: recorded_by
-      )
-
-      update!(member_number: new_number)
-
-      {
-        membership: creation_result.membership,
-        payment: creation_result.payment,
-        renewed: true,
-        old_member_number: old_number,
-        new_member_number: new_number
-      }
-    end
-  end
-
   private
-
-  def get_membership_type_code(membership_type)
-    case membership_type.category
-    when "circus"
-      "CIRQUE"
-    when "basic"
-      "BASIQUE"
-    else
-      "BASIQUE"
-    end
-  end
-
-  def create_member_number_change_history!(old_member_number:, new_member_number:, old_type:, new_type:, recorded_by:)
-    if old_member_number.present?
-      old_history = member_number_histories.where(member_number: old_member_number, replaced_at: nil).first
-      old_history&.mark_as_replaced!
-    end
-
-    old_type_name = old_type == "CIRQUE" ? "Cirque" : "Basique"
-    new_type_name = new_type == "CIRQUE" ? "Cirque" : "Basique"
-
-    member_number_histories.create!(
-      member_number: new_member_number,
-      membership_type: new_type_name,
-      year: Date.current.year,
-      notes: "Changement automatique lors de l'upgrade d'adhésion (#{old_type_name} → #{new_type_name}) - Enregistré par #{recorded_by.email}",
-      assigned_at: Time.current
-    )
-  end
 
   def must_have_active_membership
     return if new_record?

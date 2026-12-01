@@ -55,7 +55,7 @@ erDiagram
 - **Méthodes métier** :
   - `People::MembershipCreator` — adhésion + paiement + numéro d'adhérent.
   - `People::MembershipUpgrader` — plein tarif du nouveau type.
-  - `Person#renew_membership!(...)` — nouvelle adhésion + nouveau numéro annuel.
+  - `MemberManagementService.reissue_member_number!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
   - `People::ContributionCreator` — création cotisation + paiement.
   - `People::ContributionUpgrader` — upgrade cotisation + paiement.
   - `Person#archive!` / `Person#restore!`.
@@ -64,7 +64,7 @@ erDiagram
 #### `User` — Compte web
 - **Invariant** : `belongs_to :person` **obligatoire** en base (`users.person_id` NOT NULL). À la création sans `person` explicite, le modèle attache une `Person` minimale (prénom/nom stub + email aligné sur le compte).
 - **Authentification** : email, password, sessions, password_reset_token.
-- **Rôle** : fonction staff, `system_role` enum `:super_admin | :admin | :volunteer | :web_visitor`. « Aucun rôle » (code actuel : `web_visitor`) pour tous les comptes sans fonction.
+- **Rôle** : fonction staff, `system_role` enum `:super_admin | :admin | :volunteer | :no_role`. « Aucun rôle » (`no_role`, ex-`web_visitor`) pour tous les comptes sans fonction.
 - **Délégation** : `delegate :full_name, :phone, ... to: :person`.
 - **Liaison / fusion** : rattachement nominal `People::AttachUserToPerson` ; orchestration admin/scripts `People::AccountLinker` ; fusion de fiches `People::AccountMerger`.
 - **Soft delete** : `User#archive!` (admin uniquement).
@@ -169,7 +169,7 @@ stateDiagram-v2
   active --> inactive : upgrade vers nouveau type
   inactive --> [*] : remplacée
   active --> expired : ended_at < today
-  expired --> [*] : renew_membership crée nouvelle
+  expired --> [*] : MembershipCreator crée nouvelle
 ```
 
 ### 3.2 Cotisation (`Contribution`)

@@ -2,6 +2,8 @@
 
 module Admin
   class ExceptionalClosuresController < BaseController
+    require_permission "exceptional_closures.manage"
+
     def update
       closure = ExceptionalClosure.current
 

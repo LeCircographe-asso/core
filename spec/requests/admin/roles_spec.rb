@@ -8,24 +8,24 @@ RSpec.describe "Admin::Roles", type: :request do
   describe "GET /admin/roles" do
     it "lists accounts with a role, not web visitors" do
       volunteer = create(:user, :volunteer)
-      web_visitor = create(:user)
+      no_role = create(:user)
       login_as(admin)
 
       get admin_roles_path
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(volunteer.email_address)
-      expect(response.body).not_to include(web_visitor.email_address)
+      expect(response.body).not_to include(no_role.email_address)
     end
 
     it "finds web visitors to promote by name" do
       person = create(:person, first_name: "Zéphyrine", last_name: "Trapèze")
-      web_visitor = create(:user, person: person)
+      no_role = create(:user, person: person)
       login_as(admin)
 
       get admin_roles_path, params: { search: "Trapèze" }
 
-      expect(response.body).to include(web_visitor.email_address)
+      expect(response.body).to include(no_role.email_address)
     end
 
     it "keeps volunteers out" do

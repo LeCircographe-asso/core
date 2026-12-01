@@ -18,20 +18,22 @@
         </div>
         
         <!-- Action Button - Top Right -->
-        <div class="absolute top-4 left-4">
+        <div class="mt-4 flex justify-center sm:mt-0 sm:absolute sm:top-4 sm:left-4">
           <%= link_to new_admin_member_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m-3 0h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
-            <span class="text-sm font-medium">Nouvel adhérent</span>
+            <span class="text-sm font-medium"><%= t("breadcrumbs.admin.members.new_member") %></span>
           <% end %>
         </div>
-        <div class="absolute top-4 right-4 flex items-center space-x-2">
-          <%= link_to admin_health_reports_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5l5 5v11a2 2 0 01-2 2z"></path>
-            </svg>
-            <span class="text-sm font-medium">Rapport intégrité</span>
+        <div class="mt-2 flex justify-center items-center space-x-2 sm:mt-0 sm:absolute sm:top-4 sm:right-4">
+          <% if current_user.can?("data_health.review") %>
+            <%= link_to admin_health_reports_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5l5 5v11a2 2 0 01-2 2z"></path>
+              </svg>
+              <span class="text-sm font-medium">Rapport intégrité</span>
+            <% end %>
           <% end %>
         </div>
       </div>
@@ -48,14 +50,14 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Section Timetable with improved display -->
         <div class="surface-card">
-            <div class="bg-gradient-to-r from-[#1F5C55] to-[#194A45] px-4 py-3 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3 flex items-center justify-between">
                 <h3 class="text-base font-semibold text-white flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     Horaires d'ouverture
                 </h3>
-                <% if current_user.can_administer? %>
+                <% if current_user.can?("opening_hours.manage") %>
                     <%= link_to edit_admin_opening_hours_path, class: "text-white/80 hover:text-white transition-colors" do %>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -74,7 +76,7 @@
 
         <!-- Notepad Section -->
         <div class="surface-card">
-            <div class="bg-gradient-to-r from-[#1F5C55] to-[#194A45] px-4 py-3">
+            <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3">
                 <h3 class="text-base font-semibold text-white flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
@@ -91,7 +93,7 @@
 
         <!-- Recent Activity Section -->
         <div class="surface-card">
-            <div class="bg-gradient-to-r from-[#1F5C55] to-[#194A45] px-4 py-3">
+            <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3">
                 <h3 class="text-base font-semibold text-white flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -111,7 +113,7 @@
                             </div>
                             <div class="ml-3">
                                 <p class="text-sm font-medium text-gray-900">
-                                    Nouvel adhérent : <%= person.full_name %>
+                                    <%= t("breadcrumbs.admin.members.new_member") %> : <%= person.full_name %>
                                 </p>
                                 <p class="text-xs text-gray-500"><%= time_ago_in_words(person.created_at) %></p>
                             </div>
@@ -121,8 +123,8 @@
                     <% User.order(created_at: :desc).limit(2).each do |user| %>
                     <li class="p-2 hover:bg-gray-50 transition-colors rounded">
                         <div class="flex items-center">
-                            <div class="flex-shrink-0 h-7 w-7 rounded-full bg-[#1F5C55]/10 flex items-center justify-center">
-                                <span class="text-[#1F5C55] font-medium text-xs">
+                            <div class="flex-shrink-0 h-7 w-7 rounded-full bg-brand-primary/10 flex items-center justify-center">
+                                <span class="text-brand-primary font-medium text-xs">
                                     <%= "#{user.first_name&.first}#{user.last_name&.first}".strip.presence || "?" %>
                                 </span>
                             </div>
@@ -154,4 +156,5 @@
             </div>
         </div>
     </div>
+  </div>
 </div>

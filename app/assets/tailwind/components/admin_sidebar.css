@@ -137,46 +137,6 @@
     font-size: 1.2rem;
   }
 
-  .toggle-indicator {
-    position: absolute;
-    top: 50%;
-    right: -20px;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4a5568;
-    font-size: 0.9rem;
-    border-radius: 50%;
-    border: 1px solid #e2e8f0;
-    background-color: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.3, 0.7, 0.4, 1);
-    transform: translateY(-50%);
-  }
-
-  .toggle-indicator:hover {
-    transform: translateY(-50%) scale(1.15);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    color: #1F5C55;
-    background-color: #f0fffe;
-  }
-
-  .toggle-indicator:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-
-  .admin-sidebar.collapsed .toggle-indicator {
-    right: -20px;
-  }
-
-  .toggle-icon {
-    transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1);
-    display: inline-block;
-  }
-
   /* Section headers — improved visual separation */
   .sidebar-section {
     margin-top: 0.6rem;
@@ -292,6 +252,59 @@
 
   .sidebar-menu button[data-action*="toggleSubmenu"]:hover .submenu-chevron {
     color: #fff;
+  }
+
+  /* Mobile (≤ 768px, same breakpoint as sidebar_controller.js): the sidebar is a drawer.
+     The 70px rail used to stay on screen, ate a fifth of the width and covered modals. */
+  .admin-mobile-toggle,
+  .admin-sidebar-backdrop {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .admin-sidebar,
+    .admin-sidebar.collapsed {
+      width: 280px;
+      max-width: 85vw;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.4, 1);
+      box-shadow: none;
+    }
+
+    .admin-sidebar.mobile-open {
+      transform: translateX(0);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .admin-sidebar-backdrop:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(17, 24, 39, 0.45);
+    }
+
+    .admin-mobile-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 50;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.75rem;
+      background: #fff;
+      color: #1F5C55;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .admin-main,
+    .admin-content.expanded .admin-main {
+      padding: 4.25rem 1rem 1.5rem;
+    }
   }
 }
 

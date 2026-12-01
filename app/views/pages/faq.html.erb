@@ -1,92 +1,81 @@
-<% content_for :title, "Le Circographe - FAQ" %>
+<% content_for :title, t("views.pages.faq.page_title") %>
 
-<section class="public-hero-shell mb-10 sm:mb-12">
-  <%= image_tag hero_image(:faq_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
-  <div class="hero-overlay"></div>
-  <div class="hero-panel public-hero-panel-centered">
-    <h1 class="public-hero-title">Questions fréquentes</h1>
-    <p class="public-hero-body">Peu de blabla — les infos utiles, avec le ton du lieu.</p>
-  </div>
-</section>
+<%# Une seule page, tout visible : groupes dans l'ordre d'un parcours, raccourcis collants,
+    recherche instantanée, questions en <details> natifs (fonctionnent sans JS) et liables
+    par leur ancre (/faq#horaires ouvre la réponse). Voir faq_search_controller.js. %>
+<div data-controller="faq-search">
 
-<section class="page-container max-w-6xl mb-10 sm:mb-14"
-         data-controller="faq-tabs"
-         role="tablist"
-         aria-label="Catégories FAQ">
-
-  <%# ── Onglets ── %>
-  <%# Chevauchement volontaire sur la carte (-mb-5) : rend visible que les onglets pilotent ce panneau, pas un élément séparé. %>
-  <div class="relative z-10 flex flex-wrap justify-center gap-2 -mb-5">
-    <button type="button" role="tab"
-            data-faq-tabs-target="tab"
-            data-faq-tabs-panel="faq-adhesion"
-            data-action="click->faq-tabs#show"
-            aria-selected="false"
-            class="faq-tab">
-      Adhérer &amp; pratiquer
-    </button>
-    <button type="button" role="tab"
-            data-faq-tabs-target="tab"
-            data-faq-tabs-panel="faq-contact"
-            data-action="click->faq-tabs#show"
-            aria-selected="false"
-            class="faq-tab">
-      Écrire &amp; proposer
-    </button>
-    <button type="button" role="tab"
-            data-faq-tabs-target="tab"
-            data-faq-tabs-panel="faq-general"
-            data-action="click->faq-tabs#show"
-            aria-selected="false"
-            class="faq-tab">
-      Lieu &amp; horaires
-    </button>
-  </div>
-
-  <%# ── Panneaux ── %>
-  <div class="public-surface-bordered px-6 pt-10 pb-12 sm:px-8 sm:py-10 lg:px-10">
-
-    <article id="faq-adhesion" data-faq-tabs-target="panel" role="tabpanel" aria-labelledby="faq-tab-adhesion" class="space-y-4">
-      <%= render "shared/faq_section",
-        id: "faq-adhesion-list",
-        label: nil,
-        title: "Adhérer & pratiquer",
-        subtitle: nil,
-        faqs: @adhesion_faqs,
-        footer: "Tarifs et créneaux : page Adhérer." %>
-      <div class="flex flex-wrap justify-center gap-3 pt-2">
-        <%= link_to "Page Adhérer", page_path("become_member"), class: "btn-primary shadow-lg" %>
-        <%= link_to "Créneaux & fonctionnement", page_path("association", anchor: "fonctionnement"), class: "btn-tertiary shadow" %>
+  <section class="public-hero-shell mb-6 sm:mb-10">
+    <%= image_tag hero_image(:faq_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+    <div class="hero-overlay"></div>
+    <div class="hero-panel public-hero-panel-centered">
+      <h1 class="public-hero-title"><%= t("views.pages.faq.heading") %></h1>
+      <p class="public-hero-body max-sm:hidden"><%= t("views.pages.faq.intro") %></p>
+      <div class="mt-5 w-full max-w-md mx-auto">
+        <label for="faq-search" class="sr-only"><%= t("views.pages.faq.search_label") %></label>
+        <input type="search" id="faq-search"
+               placeholder="<%= t("views.pages.faq.search_placeholder") %>"
+               autocomplete="off"
+               data-faq-search-target="input"
+               data-action="input->faq-search#filter keydown.esc->faq-search#clear"
+               class="w-full min-h-12 rounded-full border-0 bg-white/95 px-5 text-base text-gray-900 shadow-lg placeholder:text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
       </div>
-    </article>
+    </div>
+  </section>
 
-    <article id="faq-contact" data-faq-tabs-target="panel" role="tabpanel" aria-labelledby="faq-tab-contact" class="space-y-4">
-      <%= render "shared/faq_section",
-        id: "faq-contact-list",
-        label: nil,
-        title: "Écrire & proposer",
-        subtitle: nil,
-        faqs: @contact_faqs,
-        footer: "Formulaire sur la page Contact (bas de page)." %>
-      <div class="flex flex-wrap justify-center gap-3 pt-2">
-        <%= link_to "Page Contact", page_path("contact_us", anchor: "contact-form"), class: "btn-primary shadow-lg" %>
-        <%= link_to "Horaires", page_path("contact_us", anchor: "horaires"), class: "btn-tertiary shadow" %>
+  <%# Un seul fond blanc (le fond du site est une photo sombre) ; à l'intérieur, des listes à
+      séparateurs, sans cartes imbriquées. %>
+  <div class="page-container max-w-3xl mb-12 sm:mb-16">
+   <div class="public-surface bg-white px-4 pb-6 sm:px-8 sm:pb-8">
+    <%# Raccourcis : restent visibles en haut de l'écran, sous la barre de navigation si elle colle
+        (décalage --faq-sticky-top calculé par le contrôleur ; pas de style en ligne : CSP). %>
+    <nav aria-label="<%= t("views.pages.faq.categories_label") %>"
+         data-faq-search-target="chips"
+         class="sticky top-[var(--faq-sticky-top,0px)] z-30 -mx-4 mb-4 rounded-t-[28px] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+      <%# Téléphone : la rangée défile sur toute la largeur de l'encart (-mx-4 px-4) et s'efface en
+          fondu sur les bords au lieu d'être coupée net ; à partir de sm, elle passe à la ligne. %>
+      <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_1rem,#000_calc(100%-1rem),transparent)] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0 sm:[mask-image:none]"
+          data-faq-search-target="chipRow">
+        <%# .faq-tab = style des anciens onglets (contour vert ; violet quand data-active) :
+            le premier est actif d'emblée, le contrôleur suit ensuite la section lue. %>
+        <% @faq_groups.each_with_index do |(label, _faqs), index| %>
+          <li class="shrink-0" data-faq-search-target="chip" data-group="faq-<%= label.dasherize %>">
+            <a href="#faq-<%= label.dasherize %>" class="faq-tab inline-flex min-h-11 items-center whitespace-nowrap"
+               data-action="click->faq-search#activate"
+               <%= "data-active aria-current=true" if index.zero? %>>
+              <%= Faq::LABEL_NAMES.fetch(label) %>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <p class="sr-only" aria-live="polite" data-faq-search-target="status"></p>
+
+    <% anchors = Set.new %>
+    <% @faq_groups.each do |label, faqs| %>
+      <section id="faq-<%= label.dasherize %>" class="mb-8 scroll-mt-24" data-faq-search-target="group" aria-labelledby="faq-<%= label.dasherize %>-title">
+        <h2 id="faq-<%= label.dasherize %>-title" class="mb-1 text-xl font-semibold text-brand-primary sm:text-2xl"><%= Faq::LABEL_NAMES.fetch(label) %></h2>
+        <%= render "shared/faq_list", faqs: faqs, anchors: anchors, searchable: true %>
+      </section>
+    <% end %>
+
+    <div class="hidden py-6 text-center text-gray-700" data-faq-search-target="empty">
+      <p><%= t("views.pages.faq.no_result") %></p>
+      <p class="mt-3 text-sm text-gray-500"><%= t("views.pages.faq.try_examples") %></p>
+      <div class="mt-2 flex flex-wrap justify-center gap-2">
+        <%# Mots de recherche (en français, comme le contenu de la FAQ et les synonymes de faq_search_controller.js). %>
+        <% %w[tarif horaires adresse matériel adhésion bénévole].each do |term| %>
+          <button type="button" class="tab-filter" data-action="faq-search#suggest" data-term="<%= term %>"><%= term %></button>
+        <% end %>
       </div>
-    </article>
+    </div>
 
-    <article id="faq-general" data-faq-tabs-target="panel" role="tabpanel" aria-labelledby="faq-tab-general" class="space-y-4">
-      <%= render "shared/faq_section",
-        id: "faq-general-list",
-        label: nil,
-        title: "Lieu & horaires",
-        subtitle: nil,
-        faqs: @general_faqs,
-        footer: "Programmation : Nos activités · newsletter en bas de site." %>
-      <div class="flex flex-wrap justify-center gap-3 pt-2">
-        <%= link_to "Nos activités", page_path("news"), class: "btn-primary shadow-lg" %>
-        <%= link_to "Tarifs / adhérer", page_path("become_member", anchor: "tarifs"), class: "btn-tertiary shadow" %>
-      </div>
-    </article>
-
+    <div class="mt-2 rounded-2xl bg-brand-primary px-6 py-6 text-center text-white">
+      <p class="text-lg font-semibold"><%= t("views.pages.faq.not_found_title") %></p>
+      <p class="mt-1 text-white/85"><%= t("views.pages.faq.not_found_body") %></p>
+      <%= link_to t("views.pages.faq.write_us"), page_path("contact_us", anchor: "contact-form"), class: "mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-6 font-semibold text-brand-primary hover:bg-gray-100" %>
+    </div>
+   </div>
   </div>
-</section>
+</div>

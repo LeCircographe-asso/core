@@ -11,7 +11,7 @@ module Imports
       keyword_init: true
     )
 
-    attr_accessor :csv_content
+    attr_accessor :csv_content, :on_progress
 
     def call
       return failure("CSV vide") if csv_content.blank?
@@ -57,6 +57,7 @@ module Imports
         end
 
         details << detail
+        on_progress&.call(index + 1, rows.size)
       end
 
       Rails.logger.debug "[Import] Résultat final: #{created} créés, #{duplicates} doublons, #{errors_list.count} erreurs"
@@ -135,8 +136,7 @@ module Imports
       newsletter = truthy?(row[COLUMNS[:newsletter]])
 
       amount_str = row[COLUMNS[:amount]]
-      amount_euros = amount_str&.gsub(/[€\s]/, "")&.to_f || 0
-      amount_cents = (amount_euros * 100).to_i
+      amount_cents = Priceable.euros_to_cents(amount_str)
       payment_method = map_payment_method(row[COLUMNS[:payment_method]])
       payment_date = parse_date(row[COLUMNS[:payment_date]]) || Date.current
 

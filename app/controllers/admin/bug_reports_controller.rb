@@ -2,7 +2,7 @@
 
 module Admin
   class BugReportsController < BaseController
-    before_action :require_admin_rights
+    require_permission "bug_reports.review"
     before_action :set_bug_report, only: :update
 
     def index

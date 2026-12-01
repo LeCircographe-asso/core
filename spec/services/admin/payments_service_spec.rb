@@ -19,7 +19,6 @@ RSpec.describe Admin::PaymentsService do
       expect(result[:payments]).to match_array([ payment_success, payment_pending, donation_payment ])
       expect(result[:total_amount]).to eq(7_500) # only success payments counted
       expect(result[:total_donation]).to eq(5_000)
-      expect(result[:pagy].last).to match_array([ payment_success, payment_pending, donation_payment ])
     end
 
     it 'filters payments by person_id' do
@@ -82,11 +81,22 @@ RSpec.describe Admin::PaymentsService do
       expect(result_amount[:payments]).to match_array([ payment_pending ])
     end
 
-    it 'supports pagination order parameters' do
-      result = described_class.new(sort: 'created_at', direction: 'asc', items: 2).call
+    it 'sorts by a whitelisted column and direction' do
+      result = described_class.new(sort: 'created_at', direction: 'asc').call
 
-      expect(result[:pagy].last.first).to eq(payment_success)
-      expect(result[:pagy].last.second).to eq(payment_pending)
+      expect(result[:payments].first(2)).to eq([ payment_success, payment_pending ])
+    end
+
+    it 'falls back to created_at desc for any other sort input (no SQL in ORDER BY)' do
+      result = described_class.new(sort: 'id; DROP TABLE payments', direction: 'asc, (SELECT 1)').call
+
+      expect(result[:payments].to_a).to eq([ donation_payment, payment_pending, payment_success ])
+    end
+
+    it 'ignores malformed dates instead of raising' do
+      result = described_class.new(start_date: '2025-13-45', end_date: 'nope').call
+
+      expect(result[:payments]).to match_array([ payment_success, payment_pending, donation_payment ])
     end
   end
 end

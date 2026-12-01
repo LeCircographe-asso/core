@@ -29,46 +29,7 @@ module Admin
         reduced_rate_proof
       ].freeze
 
-      USER_CONTROL_KEYS = %i[
-        email_address
-        system_role
-        created_by_admin
-        create_web_account
-      ].freeze
-
-      PERSON_EDIT_KEYS = %i[
-        first_name
-        last_name
-        email
-        phone
-        address
-        zip_code
-        town
-        country
-        birth_date
-        emergency_contact_name
-        emergency_contact_phone
-        notes
-        newsletter_subscribed
-        get_involved
-        image_rights
-        is_minor
-        reduced_rate_eligible
-        reduced_rate_reason
-        reduced_rate_proof
-      ].freeze
-
-      USER_EXPECTED_KEYS = [
-        *USER_CONTROL_KEYS,
-        *PERSON_FORM_KEYS,
-        { person: %i[id] + PERSON_FORM_KEYS }
-      ].freeze
-
       private
-
-      def member_params
-        params.expect(member: USER_EXPECTED_KEYS)
-      end
 
       def member_creation_params
         person_attributes = nested_member_person_params
@@ -82,10 +43,6 @@ module Admin
           payment_method: params.dig(:member, :payment_method),
           person_id: params.dig(:member, :person_id)
         ).compact
-      end
-
-      def person_params
-        params.expect(person: PERSON_EDIT_KEYS)
       end
 
       def nested_member_person_params

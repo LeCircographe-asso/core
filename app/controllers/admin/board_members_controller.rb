@@ -3,7 +3,7 @@
 module Admin
   class BoardMembersController < BaseController
     before_action :set_breadcrumbs
-    before_action :require_admin_rights, only: %i[create update destroy reorder]
+    require_permission "board_members.manage", only: %i[create update destroy reorder]
     before_action :set_board_member, only: %i[edit update destroy]
 
     def index

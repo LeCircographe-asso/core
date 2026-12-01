@@ -33,7 +33,7 @@ module Admin
     # Attributs pour la création de compte utilisateur
     attribute :create_web_account, :boolean, default: false
     attribute :email_address, :string
-    attribute :system_role, :string, default: "web_visitor"
+    attribute :system_role, :string, default: "no_role"
 
     # Attributs pour l'adhésion
     attribute :create_membership, :boolean, default: false
@@ -46,7 +46,7 @@ module Admin
     validates :first_name, presence: true, if: -> { person_id.blank? }
     validates :last_name, presence: true, if: -> { person_id.blank? }
     validates :email_address, presence: true, if: -> { create_web_account == true }
-    validates :system_role, inclusion: { in: %w[super_admin admin volunteer web_visitor] }
+    validates :system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }
     validates :membership_type_id, presence: true, if: :membership_requested?
     validates :payment_method, inclusion: { in: %w[cash card cheque transfer offered] }
     validate :system_role_assignable_by_current_user
@@ -131,7 +131,10 @@ module Admin
     # Le formulaire admin whiteliste system_role sans distinguer qui édite (cf.
     # User#assignable_roles) — revalidation ici pour empêcher un admin non
     # super_admin d'attribuer un rôle au-delà de ce qu'il a le droit de distribuer.
+    # `no_role` (« aucun rôle ») n'est pas un privilège : un bénévole crée des
+    # membres à l'accueil, avec ou sans compte web, mais jamais avec un rôle staff.
     def system_role_assignable_by_current_user
+      return if system_role == "no_role"
       return if Current.user&.can_assign_role?(system_role)
 
       errors.add(:system_role, "n'est pas un rôle que vous avez le droit d'attribuer")

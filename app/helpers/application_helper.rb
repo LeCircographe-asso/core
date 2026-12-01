@@ -11,7 +11,7 @@ module ApplicationHelper
       [ t("payment_methods.cheque", default: "Chèque"), "cheque" ],
       [ t("payment_methods.transfer", default: "Virement"), "transfer" ]
     ]
-    options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can_offer_items?
+    options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can?("items.offer")
     options << [ t("payment_methods.pending", default: "À payer plus tard"), "pending" ] if include_pending
     options
   end

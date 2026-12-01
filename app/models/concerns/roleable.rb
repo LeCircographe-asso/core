@@ -9,7 +9,7 @@ module Roleable
     "super_admin" => [ "super_admin.webp", "Avatar Super administrateur" ],
     "admin" => [ "admin.webp", "Avatar Administrateur" ],
     "volunteer" => [ "volunteer.webp", "Avatar Bénévole" ],
-    "web_visitor" => [ "users.png", "Avatar" ]
+    "no_role" => [ "users.png", "Avatar" ]
   }.freeze
   DEFAULT_AVATAR = [ "users.png", "Avatar" ].freeze
 
@@ -18,10 +18,10 @@ module Roleable
     I18n.t("admin.roles.labels.#{system_role}", default: system_role.to_s.humanize)
   end
 
-  # Le rôle est une fonction staff. `web_visitor` signifie « aucun rôle »
-  # (code actuel : web_visitor, renommage prévu — cf. docs/migrations/vocabulary_migration.md).
+  # Le rôle est une fonction staff : `no_role` = compte web sans rôle, sans accès à l'administration
+  # (ex-`web_visitor`, valeur entière 3 inchangée — cf. docs/migrations/vocabulary_migration.md).
   def has_system_role?
-    system_role.present? && !web_visitor?
+    system_role.present? && !no_role?
   end
 
   def avatar_filename
@@ -32,64 +32,13 @@ module Roleable
     avatar_source_and_alt.last
   end
 
-  # Les prédicats de rôle exact (super_admin?, admin?, volunteer?, web_visitor?)
+  # Les prédicats de rôle exact (super_admin?, admin?, volunteer?, no_role?)
   # sont générés nativement par `enum :system_role` sur User — ne pas les
   # redéfinir ici (ça créerait un conflit silencieux, cf. docs/domain/role_permissions.md).
 
-  # Droits d'administration élargis (super_admin OU admin). Pour l'accès brut
-  # à la zone /admin (qui inclut aussi volunteer), voir User#can_access_admin_zone?.
-  def can_administer?
-    super_admin? || admin?
-  end
-
-  def can_manage_users?
-    super_admin? || admin?
-  end
-
-  def can_manage_payments?
-    super_admin? || admin? || volunteer?
-  end
-
-  # Restreint aux admin/super_admin : seul un rôle d'administration peut offrir
-  # une adhésion/cotisation gratuite ou à prix réduit.
-  def can_offer_items?
-    super_admin? || admin?
-  end
-
-  def can_edit_member_numbers?
-    super_admin? || admin?
-  end
-
-  def can_manage_attendance_lists?
-    super_admin? || admin? || volunteer?
-  end
-
-  def can_manage_events?
-    super_admin? || admin? || volunteer?
-  end
-
-  def can_manage_blogs?
-    super_admin? || admin?
-  end
-
-  def can_manage_gallery?
-    super_admin? || admin?
-  end
-
-  def can_manage_board_members?
-    super_admin? || admin?
-  end
-
-  def can_manage_partners?
-    super_admin? || admin?
-  end
-
-  def can_manage_opening_hours?
-    super_admin? || admin?
-  end
-
-  def can_manage_notepad?
-    super_admin? || admin?
+  # Vérifie une permission du catalogue (Permissions) : seule façon de tester un droit.
+  def can?(permission)
+    Permissions.granted?(system_role, permission)
   end
 
   private

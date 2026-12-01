@@ -5,6 +5,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @reset_password_url = reset_password_url
     @url = root_url
+    @membership = user.person&.current_membership
     set_unsubscribe_url
     mail(
       to: @user.email_address,
@@ -16,6 +17,7 @@ class UserMailer < ApplicationMailer
   def welcome_email(user)
     @user = user
     @url = root_url
+    @membership = user.person&.current_membership
     set_unsubscribe_url
     mail(
       to: @user.email_address,
@@ -60,6 +62,14 @@ class UserMailer < ApplicationMailer
       to: @new_email,
       subject: I18n.t("mailers.user_mailer.email_change_verification.subject")
     )
+  end
+
+  # Prévient l'ancienne adresse qu'un admin a changé l'email de connexion du compte.
+  def login_email_changed(user, previous_email)
+    @user = user
+    @new_email = user.email_address
+
+    mail(to: previous_email, subject: I18n.t("mailers.user_mailer.login_email_changed.subject"))
   end
 
   private

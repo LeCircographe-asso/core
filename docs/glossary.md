@@ -2,7 +2,7 @@
 
 > **Statut** : stable (canonique)
 > **Public cible** : contributeur, métier
-> **Dernière vérification** : 2026-05-01
+> **Dernière vérification** : 2026-12-01
 > **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`, [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md).
 
 > **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue. Utilisé pendant la migration `phase0` → `phase4`.
@@ -33,13 +33,30 @@
   - « Utilisateur » employé pour désigner la fiche métier (utiliser « personne »).
   - Considérer `User` comme la source de vérité.
 
+#### Membre, adhérent, non adhérent
+- **Membre** : toute personne qui a une fiche au Circo (`Person`), adhérente ou non. C'est le sens de la page « Membres » de l'administration et du bouton « Nouveau membre ».
+- **Adhérent** : membre dont l'adhésion est **en cours** : statut `active` **et** aujourd'hui entre `started_at` et `ended_at` (`Membership.ongoing`, `Person.with_active_membership`, `Person#has_active_membership?`). C'est le sens juridique (loi 1901) : base des stats d'adhérents et de l'AG.
+- **Non adhérent** : tout autre membre (`Person.without_active_membership`).
+- **Statut d'adhésion** (`Person#membership_status`, badge) :
+
+  | Statut | Code | Condition |
+  | --- | --- | --- |
+  | Adhérent | `:ongoing` | adhésion en cours |
+  | Expire bientôt | `:expiring_soon` | en cours, se termine dans `Membership::EXPIRING_WINDOW` (30 jours) |
+  | Expirée | `:expired` | non adhérent ayant déjà eu une adhésion (`Person.with_expired_membership`) |
+  | Jamais adhéré | `:none` | aucune adhésion (`Person.without_membership`) |
+
+- **À éviter** :
+  - Déduire « adhérent » du seul statut `active` en base : aucun job ne le repasse à `expired` à la date de fin. Toujours passer par `Membership.ongoing`.
+  - « Adhérent » pour parler de n'importe quelle fiche (« Nouvel adhérent » pour une création de fiche).
+
 ---
 
 ### 1.2 Adhésion
 
 #### Adhésion — `Membership`
 - **Définition** : contrat annuel donnant à une `Person` le statut de membre de l'association, lié à un `MembershipType` (Basic / Cirque Plein / Cirque Réduit). Statuts : `pending → active → inactive → expired`. Une seule adhésion active par personne (validation d'overlap).
-- **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `Person#renew_membership!` (nouveau numéro d'adhérent annuel).
+- **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` (nouveau numéro d'adhérent annuel).
 - **Usage correct** :
   - « Adhésion Cirque Tarif Réduit active jusqu'au 31/12/2026 ».
   - « Upgrade Basic → Circus : 7 € (plein tarif Cirque Réduit) ».
@@ -188,6 +205,8 @@
 | --- | --- | --- | --- |
 | Personne | `Person` | canonique | source de vérité CRM |
 | Compte web | `User` | canonique | optionnel **pour une Person** (pas toujours de compte) ; **obligatoire pour un User** (toujours une Person liée) |
+| Membre | `Person` | canonique | toute fiche, adhérente ou non |
+| Adhérent / non adhérent | `Person.with_active_membership` / `.without_active_membership` | canonique | d'après `Membership.ongoing` (statut **et** dates) |
 | Adhésion | `Membership` | canonique | annuel |
 | Type d'adhésion | `MembershipType` | canonique | catalogue versionné |
 | Cotisation | `Contribution` | canonique | instance achetée |

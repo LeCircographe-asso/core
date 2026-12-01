@@ -93,7 +93,7 @@ RSpec.describe User, type: :model do
     describe '#subordinate_roles' do
       it 'returns subordinate roles for an admin' do
         user.update!(system_role: :admin)
-        expect(user.subordinate_roles).to match_array(%w[volunteer web_visitor])
+        expect(user.subordinate_roles).to match_array(%w[volunteer no_role])
       end
     end
 
@@ -101,10 +101,10 @@ RSpec.describe User, type: :model do
       let(:super_admin) { create(:user, :super_admin) }
       let(:admin) { create(:user, :admin) }
       let(:volunteer) { create(:user, :volunteer) }
-      let(:web_visitor) { create(:user) }
+      let(:no_role) { create(:user) }
 
       it 'lets a super_admin change the role of admins, volunteers and web visitors' do
-        expect([ admin, volunteer, web_visitor ].map { |u| super_admin.can_change_role_of?(u) }).to all(be(true))
+        expect([ admin, volunteer, no_role ].map { |u| super_admin.can_change_role_of?(u) }).to all(be(true))
       end
 
       it 'never lets anyone change the role of a super_admin, including another super_admin' do
@@ -116,7 +116,7 @@ RSpec.describe User, type: :model do
 
       it 'lets an admin change only strictly lower roles' do
         expect(admin.can_change_role_of?(volunteer)).to be(true)
-        expect(admin.can_change_role_of?(web_visitor)).to be(true)
+        expect(admin.can_change_role_of?(no_role)).to be(true)
         expect(admin.can_change_role_of?(create(:user, :admin))).to be(false)
       end
 
@@ -126,8 +126,8 @@ RSpec.describe User, type: :model do
       end
 
       it 'gives volunteers and web visitors no role management at all' do
-        expect(volunteer.can_change_role_of?(web_visitor)).to be(false)
-        expect(web_visitor.can_change_role_of?(create(:user))).to be(false)
+        expect(volunteer.can_change_role_of?(no_role)).to be(false)
+        expect(no_role.can_change_role_of?(create(:user))).to be(false)
       end
     end
 

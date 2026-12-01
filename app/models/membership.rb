@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Membership < ApplicationRecord
+  EXPIRING_WINDOW = 30.days
+
   include Statusable
   include Dateable
   include BroadcastsDashboardStats
@@ -36,8 +38,18 @@ class Membership < ApplicationRecord
   # expired? checks status == "expired"
   # expired_by_date? checks if ended_at is in the past
 
+  # In-memory counterpart of `active.current`.
+  def currently_valid?(today = Date.current)
+    active? && started_at <= today && ended_at >= today
+  end
+
   def expired_by_date?
     Date.current > ended_at
+  end
+
+  # En cours mais se termine dans la fenêtre de relance (cf. MembershipExpirationReminderJob).
+  def expiring_soon?(today = Date.current)
+    currently_valid?(today) && ended_at <= today + EXPIRING_WINDOW
   end
 
   def can_upgrade_to?(membership_type)
@@ -85,6 +97,9 @@ class Membership < ApplicationRecord
 
   # Scopes
   scope :current, -> { where("started_at <= ? AND ended_at >= ?", Date.current, Date.current) }
+  # Adhésion en cours : statut actif ET dates couvrant aujourd'hui. Le statut seul ne suffit pas :
+  # aucun job ne repasse une adhésion à `expired` quand sa date de fin est dépassée.
+  scope :ongoing, -> { active.current }
   scope :active, -> { where(status: :active) }
   scope :expired, -> { where(status: :expired) }
   scope :expired_by_date, -> { where(ended_at: ...Date.current) }

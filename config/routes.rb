@@ -24,7 +24,9 @@ Rails.application.routes.draw do
       collection { patch :reorder }
     end
     resources :dashboard, only: %i[index], path: "dashboard"
-    resources :imports, only: %i[index create]
+    resources :imports, only: %i[index create] do
+      get :progress, on: :collection
+    end
     namespace :hubs do
       get :memberships
       get :pages
@@ -32,6 +34,7 @@ Rails.application.routes.draw do
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
     resources :bug_reports, only: %i[index update]
+    resources :feature_flags, only: %i[index]
     resource :bug_report_widget_setting, only: %i[update]
     # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.
     get "donations", to: redirect { |_path_params, request|
@@ -39,13 +42,12 @@ Rails.application.routes.draw do
       query.present? ? "/admin/donations/new?#{query}" : "/admin/donations/new"
     }
     resources :donations, only: %i[new create]
-    resources :members, controller: "members" do
+    get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
+    resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
       post :create_web_account, on: :member
-      get :edit_person, on: :member
-      resources :payments, module: :members, only: %i[index new create show update destroy] do
-        post :process_payment, on: :member
-      end
+      resource :profile, module: :members, only: %i[edit update]
+      resource :account, module: :members, only: %i[edit update]
       resources :attendances, module: :members, only: %i[new create]
       resource :role, module: :members, only: %i[update]
     end
@@ -95,7 +97,7 @@ Rails.application.routes.draw do
     resources :duplicates, only: %i[index] do
       post :merge, on: :collection
     end
-    resources :exports, only: %i[index] do
+    resources :exports, only: %i[index show] do
       get :newsletter_subscribed, on: :collection
       get :all_users, on: :collection
     end
@@ -142,10 +144,7 @@ Rails.application.routes.draw do
     get :index, on: :collection, as: :newsletter
   end
   resources :partners, only: %i[index]
-  resources :users, only: %i[show edit update destroy] do
-    post "change_newsletter_status", on: :member
-    get "change_newsletter_status", on: :member
-  end
+  resources :users, only: %i[show update destroy]
 
   # Routes pour revendication de compte
   resources :account_claims, only: %i[new create] do

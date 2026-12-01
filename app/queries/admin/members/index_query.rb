@@ -16,7 +16,7 @@ module Admin
       attr_reader :params
 
       def base_query
-        PersonQuery.active.main_people.includes(
+        Person.active.includes(
           :user,
           memberships: :membership_type,
           contributions: :contribution_formula
@@ -27,6 +27,8 @@ module Admin
         case params[:filter]
         when "with_active_membership"
           relation.with_active_membership
+        when "without_active_membership"
+          relation.without_active_membership
         when "with_expiring_membership"
           relation.with_expiring_membership
         when "with_expired_membership"

@@ -11,7 +11,7 @@ module Admin
       @total_amount = service_result[:total_amount]
       @total_donation = service_result[:total_donation]
 
-      sorted_payments = apply_payments_sort(service_result[:payments], @filter_params)
+      sorted_payments = service_result[:payments]
       @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)
 
       items_per_page = @filter_params[:items]&.to_i || 15
@@ -50,15 +50,12 @@ module Admin
       result.success? ? respond_to_created_payment(result) : respond_to_failed_payment_create(result.message)
     rescue ActiveRecord::RecordNotFound => e
       respond_to_failed_payment_create(e.message)
-    rescue StandardError => e
-      Rails.logger.error("[Admin::PaymentsController#create] #{e.class}: #{e.message}")
-      respond_to_failed_payment_create(e.message)
     end
 
     def update
       # Convertir le montant en centimes si fourni en euros
       total_cents = payment_params[:total_cents]
-      total_cents = (total_cents.to_f * 100).to_i if total_cents.present?
+      total_cents = Priceable.euros_to_cents(total_cents) if total_cents.present?
 
       result = People::PaymentUpdater.new(
         payment_id: params[:id],
@@ -212,7 +209,7 @@ module Admin
     def normalized_total_cents(total_cents)
       return total_cents unless total_cents.present?
 
-      (total_cents.to_f * 100).to_i
+      Priceable.euros_to_cents(total_cents)
     end
 
     # Filtres liste : uniquement la query string (pas le corps form PATCH), pour éviter les logs
@@ -254,23 +251,11 @@ module Admin
       Payment.includes(:person, :recorded_by, payment_lines: :person).find(id)
     end
 
-    def apply_payments_sort(relation, filter_params)
-      sort_column = filter_params[:sort].presence || "payments.created_at"
-      sort_direction = filter_params[:direction].presence || "desc"
-
-      if sort_column.to_s.include?(".")
-        relation.order("#{sort_column} #{sort_direction}")
-      else
-        relation.order("payments.#{sort_column} #{sort_direction}")
-      end
-    end
-
     def payment_summary_locals(filter_params)
       service_result = Admin::PaymentsService.new(filter_params.to_unsafe_h).call
-      sorted = apply_payments_sort(service_result[:payments], filter_params)
 
       {
-        payments: sorted.includes(:person, :recorded_by, :payment_lines),
+        payments: service_result[:payments].includes(:person, :recorded_by, :payment_lines),
         total_amount: service_result[:total_amount],
         total_donation: service_result[:total_donation]
       }
@@ -278,7 +263,7 @@ module Admin
 
     def payment_params
       params.expect(
-        payment: [ :person_id, :recorded_by_id, :total_cents, :payment_method, :status, :notes, :offer_reason,
+        payment: [ :person_id, :total_cents, :payment_method, :status, :notes, :offer_reason,
                   # Compatibilité avec l'ancien modèle
                   :payment_id, :payment_date, :payment_amount, :payment_type, :order_id, :donation, :total_payment ]
       )

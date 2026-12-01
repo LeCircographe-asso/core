@@ -2,6 +2,7 @@
 
 module Admin
   class BlogsController < BaseController
+    require_permission "blog.manage", only: %i[new create edit update destroy]
     before_action :set_blog, only: %i[show edit update destroy]
 
     def index

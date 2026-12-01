@@ -88,7 +88,7 @@ Membership#basic?
 Membership#circus?
 People::MembershipCreator.call(...) # Crée + paiement + numéro
 People::MembershipUpgrader.call(...) # Full price du nouveau type
-Person#renew_membership!(membership_type, ...) # Nouveau numéro chaque année
+MemberManagementService.reissue_member_number!(...) # Nouveau numéro à chaque reprise
 ```
 
 ### Zone 2: En Cours de Validation
@@ -166,7 +166,7 @@ Payment#anonymize! # garde person_id, stocke original_person_identifier, marque 
 
 #### Rôles Système
 ```ruby
-enum system_role: [:super_admin, :admin, :volunteer, :web_visitor]
+enum system_role: [:super_admin, :admin, :volunteer, :no_role]
 ```
 
 #### Person Architecture (Nouvelle)
@@ -542,7 +542,7 @@ NewsletterSubscriber#link_to_person!(person)
 ## Modèles Zone 1 (Testés)
 
 ✅ `Person#create_membership!` - Création adhésion + paiement + numéro  
-✅ `Person#renew_membership!` - Renouvellement avec nouveau numéro  
+✅ `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` - Renouvellement avec nouveau numéro  
 ✅ `Person#create_contribution!` - Création cotisation + paiement  
 ✅ `People::MembershipUpgrader` - Upgrade membership plein tarif
 ✅ `People::ContributionUpgrader` - Upgrade cotisation avec prorata
@@ -551,7 +551,6 @@ NewsletterSubscriber#link_to_person!(person)
 
 ## Services Zone 2 (En Exploration)
 
-⚠️ `UserManagement::UserCreator` - Création utilisateurs  
 
 ## Services Zone 3 (Obsolètes/Supprimés)
 
@@ -632,7 +631,7 @@ Admin::UserCreationForm
 | `Admin::UserCreationForm` + logique inline | `People::Register` (dashboard) | ✅ Branché |
 | `PersonManagement::PersonCreator` (backend, web) | `People::PersonCreator` | ❌ Supprimé |
 | `UserManagement::AccountCreator` | `People::UserAccountCreator` | ❌ Supprimé |
-| `UserManagement::UserCreator` | `People::UserAccountCreator` | ✅ Branché |
+| `UserManagement::UserCreator` | `People::UserAccountCreator` | ❌ Supprimé (2026-12, sans appelant) |
 | `People::AccountLinker` (script merge) | `People::AccountLinker` (+ `People::AttachUserToPerson`) | ✅ Branché |
 | `MembershipManagement::MembershipCreator` | `People::MembershipCreator` | ❌ Supprimé |
 | `MembershipManagement::MembershipUpgrader` | `People::MembershipUpgrader` | ❌ Supprimé |
@@ -724,7 +723,7 @@ Admin::UserCreationForm
 - **Méthode:** `People::MembershipUpgrader` - Facture `new_type.price_cents`
 
 **Renouvellements:**
-- **Nouveau:** `Person#renew_membership!` - Crée nouvelle adhésion + **nouveau numéro d'adhérent**
+- **Méthode:** `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` - Crée nouvelle adhésion + **nouveau numéro d'adhérent**
 - **Impact:** Chaque année, incrémente numéro (25U001 → 25U002 → ...)
 - **Historique:** Tous changements tracés dans MemberNumberHistory
 

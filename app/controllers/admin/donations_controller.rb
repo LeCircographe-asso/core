@@ -18,8 +18,6 @@ module Admin
       else
         render_creation_error(result.message)
       end
-    rescue StandardError => e
-      render_creation_error(e.message)
     end
 
     private
@@ -45,7 +43,7 @@ module Admin
     end
 
     def payment_params
-      params.expect(payment: %i[payment_amount payment_date payment_type status donation total_payment user_id person_id])
+      params.expect(payment: %i[payment_amount])
     end
 
     def build_payment_recorder
@@ -67,7 +65,7 @@ module Admin
     end
 
     def payment_amount_cents
-      (payment_params[:payment_amount].to_f * 100).to_i
+      Priceable.euros_to_cents(payment_params[:payment_amount])
     end
 
     def render_creation_error(message)

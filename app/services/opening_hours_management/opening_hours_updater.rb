@@ -15,7 +15,7 @@ module OpeningHoursManagement
         updated_by = User.find(updated_by_id)
 
         # Vérifier les permissions
-        return failure("Insufficient permissions to update opening hours") unless updated_by.can_administer?
+        return failure("Insufficient permissions to update opening hours") unless updated_by.can?("opening_hours.manage")
 
         # Valider les horaires
         return failure("Erreur : l'heure de fermeture doit être après l'heure d'ouverture pour tous les jours ouverts.") unless valid_hours?(opening_hours)

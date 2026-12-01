@@ -18,16 +18,11 @@ class SettingsController < ApplicationController
       return handle_email_change(profile_context)
     end
 
-    user_only_params = user_params.slice(:email_address)
-    person_params = user_params.except(:email_address)
-    newsletter_subscribed_value = extract_newsletter_subscribed!(
-      source_params: user_params,
-      person_params: person_params
-    )
+    person_params = user_params
+    newsletter_subscribed_value = extract_newsletter_subscribed!(source_params: person_params, person_params:)
 
     updater = UserManagement::UserUpdater.new(
       user_id: @user.id,
-      email_address: user_only_params[:email_address],
       person_attributes: person_params,
       newsletter_subscribed: newsletter_subscribed_value,
       updated_by_id: @user.id
@@ -44,9 +39,7 @@ class SettingsController < ApplicationController
 
   def user_params
     params.expect(
-      user: %i[email_address image_rights
-               newsletter_subscribed get_involved
-               dyslexic_font]
+      user: %i[image_rights newsletter_subscribed get_involved dyslexic_font]
     )
   end
 

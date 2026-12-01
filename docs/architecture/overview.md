@@ -45,14 +45,15 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 
 > Les contrôleurs doivent rester minces : valider les params, appeler un service, render/redirect.
 >
-> Exception notable encore présente côté modèle : `Person#renew_membership!`. C'est le dernier gros workflow métier conservé sur `Person` avant extraction éventuelle vers un service dédié.
+> Le renouvellement d'adhésion est passé par `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` ; l'ancien `Person#renew_membership!` (sans appelant) a été supprimé.
 
 ---
 
 ## 🧾 RGPD / Suppression et Anonymisation
 
 - **Pas de suppression hard** pour les Person/Users avec historique financier.
-- **Archivage + anonymisation** des données personnelles.
+- **Fermeture de compte web** (« Fermer mon compte », `User#archive!`) : réversible (super_admin, `members#restore`), connexion refusée, fiche membre et historique conservés. Interdite aux comptes d'équipe (fermés par un admin).
+- **Anonymisation** : étape RGPD distincte et volontaire (`Payment#anonymize!`), jamais déclenchée par la fermeture du compte.
 - **Traçabilité** : raison + acteur pour chaque action de suppression/annulation.
 - **Pas d'orphelins** : paiements et adhésions conservent leurs liens.
 
@@ -199,7 +200,7 @@ export default class extends Controller {
 ```
 app/controllers/admin/
 ├── members_controller.rb           # CRUD membres (Person/User)
-├── members/payments_controller.rb  # Paiements imbriqués sous un membre (seule exception au flat)
+├── members/                       # Sous-ressources d'un membre : profile, account, role, attendances
 ├── payments_controller.rb          # Paiements admin, vue globale
 ├── memberships_controller.rb
 ├── contribution_formulas_controller.rb
@@ -209,7 +210,9 @@ app/controllers/admin/
 └── ... (un contrôleur plat par ressource, CRUD inline)
 ```
 
-Les contrôleurs admin sont **plats** (un fichier par ressource, pas de sous-namespace), à une exception près : `Admin::Members::PaymentsController`, imbriqué car les paiements y sont toujours scopés à un membre.
+Les contrôleurs admin sont **plats** (un fichier par ressource), sauf les sous-ressources d'un membre (`Admin::Members::*`, routes imbriquées sous `members/:member_id`). Les paiements restent plats : `Admin::PaymentsController`, filtré par `person_id`.
+
+**Erreurs** : un contrôleur branche sur le `Result` du service (`success?`) et ne rattrape pas `StandardError` (un bug doit remonter en 500 et dans les logs). Seuls les appels externes (SMTP, import CSV) gardent un `rescue` avec un message générique. Tout tri venant des paramètres passe par une liste blanche (`Admin::PaymentsService::SORTABLE_COLUMNS`).
 
 ```ruby
 module Admin

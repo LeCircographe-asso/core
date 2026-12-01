@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+# Catalogue des permissions : source unique de « qui peut faire quoi » (cf. docs/domain/role_permissions.md).
+# Une permission est un verbe métier « ressource.action ». Un rôle est un paquet de permissions.
+# - Ajouter une permission : la déclarer dans le bon paquet, puis la vérifier avec User#can? /
+#   Admin::BaseController.require_permission.
+# - Ajouter un rôle : une entrée dans ROLES (et la valeur dans l'enum User#system_role).
+module Permissions
+  FRONT_DESK = %w[
+    admin_zone.access
+    members.create members.edit_profile
+    sales.record attendances.manage events.manage notepad.write exceptional_closures.manage
+  ].freeze
+
+  ADMIN = (FRONT_DESK + %w[
+    members.archive accounts.create accounts.manage roles.assign
+    payments.correct memberships.correct items.offer member_numbers.edit pricing.manage
+    site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
+    exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
+  ]).freeze
+
+  SUPER_ADMIN = (ADMIN + %w[members.restore bug_report_widget.configure feature_flags.manage]).freeze
+
+  ALL = SUPER_ADMIN.to_set.freeze
+
+  ROLES = {
+    "super_admin" => SUPER_ADMIN,
+    "admin" => ADMIN,
+    "volunteer" => FRONT_DESK,
+    "no_role" => []
+  }.transform_values { |permissions| permissions.to_set.freeze }.freeze
+
+  # Une permission inconnue lève une erreur : une faute de frappe ne doit jamais refuser (ou accorder) en silence.
+  def self.granted?(role, permission)
+    raise ArgumentError, "Unknown permission: #{permission}" unless ALL.include?(permission)
+
+    ROLES.fetch(role.to_s, Set.new).include?(permission)
+  end
+end

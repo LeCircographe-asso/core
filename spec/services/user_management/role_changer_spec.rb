@@ -5,39 +5,39 @@ require "rails_helper"
 RSpec.describe UserManagement::RoleChanger do
   let(:super_admin) { create(:user, :super_admin) }
   let(:admin) { create(:user, :admin) }
-  let(:web_visitor) { create(:user) }
+  let(:no_role) { create(:user) }
 
   def change(user, role, by:)
     described_class.new(user_id: user.id, system_role: role, changed_by_id: by.id).call
   end
 
   it "lets an admin promote a web visitor to volunteer, and take the role back" do
-    expect(change(web_visitor, "volunteer", by: admin)).to be_success
-    expect(web_visitor.reload).to be_volunteer
+    expect(change(no_role, "volunteer", by: admin)).to be_success
+    expect(no_role.reload).to be_volunteer
 
-    expect(change(web_visitor, "web_visitor", by: admin)).to be_success
-    expect(web_visitor.reload).to be_web_visitor
+    expect(change(no_role, "no_role", by: admin)).to be_success
+    expect(no_role.reload).to be_no_role
   end
 
   it "lets a super_admin promote someone to admin and demote them" do
-    expect(change(web_visitor, "admin", by: super_admin)).to be_success
-    expect(web_visitor.reload).to be_admin
+    expect(change(no_role, "admin", by: super_admin)).to be_success
+    expect(no_role.reload).to be_admin
 
-    expect(change(web_visitor, "volunteer", by: super_admin)).to be_success
-    expect(web_visitor.reload).to be_volunteer
+    expect(change(no_role, "volunteer", by: super_admin)).to be_success
+    expect(no_role.reload).to be_volunteer
   end
 
   it "refuses a role the editor cannot assign" do
-    result = change(web_visitor, "admin", by: admin)
+    result = change(no_role, "admin", by: admin)
 
     expect(result).not_to be_success
     expect(result.message).to eq(I18n.t("services.errors.insufficient_permissions.role_assignment"))
-    expect(web_visitor.reload).to be_web_visitor
+    expect(no_role.reload).to be_no_role
   end
 
   it "never assigns super_admin, even for a super_admin" do
-    expect(change(web_visitor, "super_admin", by: super_admin)).not_to be_success
-    expect(web_visitor.reload).to be_web_visitor
+    expect(change(no_role, "super_admin", by: super_admin)).not_to be_success
+    expect(no_role.reload).to be_no_role
   end
 
   it "refuses to touch an account of equal or higher rank" do
@@ -56,7 +56,7 @@ RSpec.describe UserManagement::RoleChanger do
   end
 
   it "refuses an unknown role" do
-    expect(change(web_visitor, "owner", by: super_admin)).not_to be_success
+    expect(change(no_role, "owner", by: super_admin)).not_to be_success
   end
 
   it "instruments the change for audit" do
@@ -64,11 +64,11 @@ RSpec.describe UserManagement::RoleChanger do
     callback = ->(*args) { events << ActiveSupport::Notifications::Event.new(*args).payload }
 
     ActiveSupport::Notifications.subscribed(callback, "user.role_changed") do
-      change(web_visitor, "volunteer", by: admin)
+      change(no_role, "volunteer", by: admin)
     end
 
     expect(events).to contain_exactly(
-      hash_including(user_id: web_visitor.id, changed_by_id: admin.id, from: "web_visitor", to: "volunteer")
+      hash_including(user_id: no_role.id, changed_by_id: admin.id, from: "no_role", to: "volunteer")
     )
   end
 end
