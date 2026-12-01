@@ -25,8 +25,6 @@ class AccountClaimsController < ApplicationController
     else
       redirect_to root_path, alert: result.message
     end
-  rescue StandardError => e
-    redirect_to root_path, alert: t(".rescue_alert", message: e.message)
   end
 
   def confirm
@@ -41,8 +39,6 @@ class AccountClaimsController < ApplicationController
     else
       redirect_to root_path, alert: result.message
     end
-  rescue StandardError => e
-    redirect_to root_path, alert: t(".rescue_alert", message: e.message)
   end
 
   private

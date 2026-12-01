@@ -54,9 +54,6 @@ module Admin
         redirect_to new_admin_contribution_path(person_id: @person.id),
                     alert: t(".purchase_failed_alert", message: result.message)
       end
-    rescue StandardError => e
-      flash[:alert] = t(".purchase_failed_alert", message: e.message)
-      redirect_to new_admin_contribution_path(person_id: @person.id)
     end
 
     def beneficiary_search
@@ -79,8 +76,6 @@ module Admin
       else
         redirect_to admin_member_path(@person), alert: upgrade_failure_message(result.message)
       end
-    rescue StandardError => e
-      redirect_to admin_member_path(@person), alert: upgrade_failure_message(e.message)
     end
 
     private

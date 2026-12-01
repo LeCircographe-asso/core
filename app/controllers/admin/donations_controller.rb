@@ -18,8 +18,6 @@ module Admin
       else
         render_creation_error(result.message)
       end
-    rescue StandardError => e
-      render_creation_error(e.message)
     end
 
     private

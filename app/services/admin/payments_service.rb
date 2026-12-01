@@ -2,6 +2,9 @@
 
 module Admin
   class PaymentsService
+    # Whitelist: sort and direction come from the query string and end up in ORDER BY.
+    SORTABLE_COLUMNS = %w[created_at total_cents status payment_method].freeze
+
     def initialize(params = {})
       @params = params
     end
@@ -9,10 +12,9 @@ module Admin
     def call
       @filtered_payments = filtered_payments # Cache to avoid multiple evaluations
       {
-        payments: @filtered_payments,
+        payments: sorted(@filtered_payments),
         total_amount: calculate_total_amount,
-        total_donation: calculate_total_donation,
-        pagy: pagy_result
+        total_donation: calculate_total_donation
       }
     end
 
@@ -45,11 +47,9 @@ module Admin
       end
 
       # Apply date range filter
-      if params[:start_date].present? && params[:end_date].present?
-        start_date = Date.parse(params[:start_date])
-        end_date = Date.parse(params[:end_date])
-        query = query.where(created_at: start_date.beginning_of_day..end_date.end_of_day)
-      end
+      start_date = parse_date(params[:start_date])
+      end_date = parse_date(params[:end_date])
+      query = query.where(created_at: start_date.beginning_of_day..end_date.end_of_day) if start_date && end_date
 
       # Apply search filter
       if params[:search].present?
@@ -64,6 +64,20 @@ module Admin
       query
     end
 
+    def sorted(relation)
+      column = params[:sort].to_s.delete_prefix("payments.")
+      column = "created_at" unless SORTABLE_COLUMNS.include?(column)
+      direction = params[:direction].to_s.downcase == "asc" ? :asc : :desc
+
+      relation.order(column => direction)
+    end
+
+    def parse_date(value)
+      Date.iso8601(value.to_s) if value.present?
+    rescue Date::Error
+      nil
+    end
+
     def calculate_total_amount
       @filtered_payments.where(status: :success).sum(:total_cents)
     end
@@ -74,25 +88,6 @@ module Admin
         .joins(:payment_lines)
         .where(payment_lines: { item_type: "Donation" })
         .sum("payment_lines.amount_cents")
-    end
-
-    def pagy_result
-      # Apply sorting
-      sort_column = params[:sort] || "created_at"
-      sort_direction = params[:direction] || "desc"
-      sorted_payments = @filtered_payments.order("#{sort_column} #{sort_direction}")
-
-      # Pagination
-      items_per_page = params[:items]&.to_i || 15
-      pagy, paginated_payments = pagy(sorted_payments, items: items_per_page)
-
-      [ pagy, paginated_payments ]
-    end
-
-    def pagy(collection, _options = {})
-      # This would typically be handled by the controller
-      # For now, we'll return the collection and let the controller handle pagy
-      [ nil, collection ]
     end
   end
 end

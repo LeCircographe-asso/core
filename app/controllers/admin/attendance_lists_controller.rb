@@ -27,7 +27,7 @@ module Admin
           month_start = month.beginning_of_month
           month_end = month.end_of_month
           scope = scope.where(start_date: month_start..month_end)
-        rescue StandardError
+        rescue Date::Error
           # Invalid month format, skip filter
         end
       end
