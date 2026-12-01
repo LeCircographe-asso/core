@@ -1,6 +1,6 @@
 <% content_for :title, "Le Circographe – #{@event.title}" %>
-<% content_for :description, @event.full_description.presence&.truncate(160) || "Événement au Circographe : #{@event.title}." %>
-<% content_for :og_image, @event.picture_url if @event.picture_url.present? %>
+<% content_for :description, @event.excerpt.presence || "Événement au Circographe : #{@event.title}." %>
+<% content_for :og_image, rails_representation_url(@event.cover_image) if @event.image.attached? %>
 
 <div class="page-container mb-16 fade-in">
   <div class="mb-5">
@@ -19,7 +19,7 @@
 
       <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-gray-100 md:min-h-[28rem]">
         <%= image_tag(
-              @event.picture_url.presence || hero_image("event_show_#{@event.id}".to_sym),
+              event_image_source(@event, :cover),
               alt: @event.title,
               class: "w-full h-full object-cover"
             ) %>
@@ -28,11 +28,6 @@
       <div class="flex flex-col gap-5 p-6 sm:p-8">
 
         <div class="space-y-2">
-          <% if @event.is_demo? %>
-            <span class="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-800">
-              Démo UX/UI · événement fictif
-            </span>
-          <% end %>
           <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-snug"><%= @event.title %></h1>
         </div>
 
@@ -53,13 +48,13 @@
           <%= render "events/interest_count", event: @event, count: @event.event_interests.size %>
         </div>
 
-        <% descriptions = [@event.upper_description, @event.middle_description, @event.bottom_description, @event.description].compact_blank %>
-        <% if descriptions.any? %>
-          <div class="flex-1 space-y-3 text-sm text-gray-700 leading-relaxed">
-            <% descriptions.each do |desc| %>
-              <p><%= desc %></p>
-            <% end %>
-          </div>
+        <%= render "events/booking", event: @event %>
+
+        <% if @event.summary.present? %>
+          <p class="text-base font-medium text-gray-800"><%= @event.summary %></p>
+        <% end %>
+        <% if @event.description.present? %>
+          <div class="flex-1 space-y-3 text-sm leading-relaxed text-gray-700"><%= @event.description %></div>
         <% end %>
 
         <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 mt-auto">

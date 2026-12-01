@@ -73,7 +73,7 @@ Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire
 
 ## 8. Événements, CMS, newsletter
 
-- **Événements** : catégorie, statut `draft` / `published`, date ; intérêt et inscription par personne (unicité personne + événement). CRUD inline dans `Admin::EventsController`.
+- **Événements** : catégorie, statut `draft` / `published` (seul critère de visibilité publique), début/fin, accroche + description riche, image WebP, tarifs (vide = gratuit), jauge indicative, lien de réservation externe en https (HelloAsso). Intérêt par compte web (unicité compte + événement). Gestion : `Admin::EventsController`, permission `events.manage` (bénévoles compris).
 - **Blog** : articles et tags (`Blog`, `Tag`, `TagBlog`), gérés par `blog.manage`.
 - **Newsletter** : table `newsletter_subscribers` indépendante de Person (inscription sans compte), rattachée à la Person de même email ; source tracée (web, admin, import, seed) ; `People::NewsletterSignup`, désinscription par lien.
 

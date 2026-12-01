@@ -1,0 +1,17 @@
+<%# Tarif, jauge et lien de réservation externe (HelloAsso ou autre). %>
+<div class="flex flex-col gap-2 rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm text-gray-700">
+  <div class="inline-flex items-center gap-2.5">
+    <i class="fas fa-ticket w-4 text-center text-brand-primary" aria-hidden="true"></i>
+    <span><%= event_price_label(event) %></span>
+  </div>
+  <% if event.capacity %>
+    <div class="inline-flex items-center gap-2.5">
+      <i class="fas fa-users w-4 text-center text-brand-primary" aria-hidden="true"></i>
+      <span><%= t("events.booking.capacity", count: event.capacity) %></span>
+    </div>
+  <% end %>
+  <% if event.ticketing_url %>
+    <%= link_to t("events.booking.book"), event.ticketing_url, target: "_blank", rel: "noopener",
+          class: "public-cta mt-1 block w-full text-center" %>
+  <% end %>
+</div>

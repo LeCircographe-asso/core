@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_160100) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -187,18 +187,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
     t.index ["payment_line_id"], name: "index_donation_receipts_on_payment_line_id", unique: true
   end
 
-  create_table "event_attendees", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "event_id", null: false
-    t.boolean "interested", default: false
-    t.bigint "payment_id"
-    t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.index ["event_id"], name: "index_event_attendees_on_event_id"
-    t.index ["payment_id"], name: "index_event_attendees_on_payment_id"
-    t.index ["user_id"], name: "index_event_attendees_on_user_id"
-  end
-
   create_table "event_interests", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "event_id", null: false
@@ -209,20 +197,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
   end
 
   create_table "events", force: :cascade do |t|
-    t.text "bottom_description"
+    t.integer "capacity"
     t.integer "category", default: 0
     t.datetime "created_at", null: false
     t.bigint "creator_id", null: false
     t.datetime "date", null: false
-    t.text "description"
-    t.boolean "is_demo", default: true, null: false
+    t.datetime "ends_at"
     t.string "location"
-    t.text "middle_description"
     t.string "name", null: false
     t.string "picture_url"
+    t.integer "price_cents"
+    t.integer "reduced_price_cents"
     t.integer "status", default: 0, null: false
+    t.string "summary"
+    t.string "ticketing_url"
     t.datetime "updated_at", null: false
-    t.text "upper_description"
     t.index ["category"], name: "index_events_on_category"
     t.index ["creator_id"], name: "index_events_on_creator_id"
     t.index ["date"], name: "index_events_on_date"
@@ -512,9 +501,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
   add_foreign_key "contributions", "contribution_formulas"
   add_foreign_key "contributions", "people"
   add_foreign_key "donation_receipts", "payment_lines"
-  add_foreign_key "event_attendees", "events"
-  add_foreign_key "event_attendees", "payments"
-  add_foreign_key "event_attendees", "users"
   add_foreign_key "event_interests", "events"
   add_foreign_key "event_interests", "users"
   add_foreign_key "events", "users", column: "creator_id"

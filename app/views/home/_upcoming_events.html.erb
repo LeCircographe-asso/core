@@ -9,7 +9,7 @@
 
     <div class="relative aspect-[16/7] overflow-hidden bg-gray-100">
       <%= image_tag(
-            upcoming_event.picture_url.presence || hero_image("event_upcoming_#{upcoming_event.id}".to_sym),
+            event_image_source(upcoming_event, :card),
             alt: upcoming_event.title,
             class: "w-full h-full object-cover",
             loading: "eager",
@@ -35,24 +35,13 @@
           <i class="fas fa-calendar-alt mr-1"></i>
           <%= t("views.home.upcoming_events.badge") %>
         </span>
-        <% if upcoming_event.is_demo? %>
-          <span class="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-800">
-            <%= t("views.home.upcoming_events.demo_badge") %>
-          </span>
-        <% end %>
       </div>
 
       <h3 class="text-xl font-semibold text-gray-900 leading-snug"><%= upcoming_event.title %></h3>
 
-      <% if upcoming_event.is_demo? %>
-        <p class="text-xs leading-normal font-medium uppercase tracking-[0.2em] text-amber-700">
-          <%= t("views.home.upcoming_events.demo_notice") %>
-        </p>
-      <% end %>
 
-      <% description = upcoming_event.middle_description.presence || upcoming_event.upper_description.presence || upcoming_event.description.presence %>
-      <% if description.present? %>
-        <p class="text-sm leading-relaxed text-gray-600 line-clamp-3"><%= description %></p>
+      <% if (excerpt = upcoming_event.excerpt).present? %>
+        <p class="text-sm leading-relaxed text-gray-600 line-clamp-3"><%= excerpt %></p>
       <% end %>
 
       <% if event_time.present? || upcoming_event.location.present? %>
