@@ -17,7 +17,7 @@ module Admin
       def search_no_roles(term)
         return User.none if term.length < SEARCH_MIN_LENGTH
 
-        matching_people = PersonQuery.active.search_by_contact(term).select(:id)
+        matching_people = Person.active.search_by_contact(term).select(:id)
         active_users.no_role
                     .where(person_id: matching_people)
                     .or(active_users.no_role.where("users.email_address LIKE ?", "%#{term}%"))

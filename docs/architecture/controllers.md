@@ -84,7 +84,6 @@
 - `Admin::MemberCreationForm`
 - `UserManagement::UserDeleter` (à conserver pour suppression/archivage sécurisée)
 - `People::UserAccountCreator`
-- `PersonQuery`
 
 **Estimation:** 25-30 request specs
 

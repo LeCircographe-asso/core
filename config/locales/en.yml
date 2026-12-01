@@ -1181,8 +1181,6 @@ en:
     destroy:
       deleted_notice: Votre compte a été supprimé avec succès.
       destroy_failed_alert: Impossible de supprimer votre compte. Veuillez contacter l'assistance.
-    change_newsletter_status:
-      redirect_manage_in_settings_alert: Gérez votre newsletter depuis vos paramètres.
     newsletter_signup:
       honeypot_thanks_notice: Merci pour votre inscription!
       email_blank_alert: Veuillez entrer une adresse email valide.

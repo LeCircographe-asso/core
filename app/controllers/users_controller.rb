@@ -13,15 +13,10 @@ class UsersController < ApplicationController
   # - UsersController: Managing existing accounts
   # - SessionsController: Handling login/logout
   before_action :require_authentication, except: %i[newsletter_signup unsubscribe_by_token]
-  before_action :set_user, only: %i[show edit update change_newsletter_status destroy]
+  before_action :set_user, only: %i[show update destroy]
 
   # User profile view
   def show; end
-
-  # User profile edit form — unified on users#show (#contact)
-  def edit
-    redirect_to user_path(@user, anchor: "contact"), status: :see_other
-  end
 
   # User profile update (postal / phone coordinates only; account email & prefs → Settings)
   def update
@@ -66,11 +61,6 @@ class UsersController < ApplicationController
     else
       redirect_to user_path(@user, anchor: "account"), alert: t(".destroy_failed_alert")
     end
-  end
-
-  # Newsletter subscription management (legacy, redirect to settings)
-  def change_newsletter_status
-      redirect_to user_path(Current.user, anchor: "account"), alert: t(".redirect_manage_in_settings_alert")
   end
 
   # Handle newsletter signup from footer

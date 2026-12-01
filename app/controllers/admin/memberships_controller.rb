@@ -72,7 +72,7 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_person_path(@person), notice: t(".success")
+        redirect_to admin_member_path(@person), notice: t(".success")
       else
         # La route porte l'id de la personne (set_person), pas celui de l'adhésion.
         redirect_to edit_admin_membership_path(@person), alert: result.message, status: :see_other
@@ -146,7 +146,7 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_person_path(person), notice: build_upgrade_notice(membership_type, result, payment_method_from(params_hash))
+        redirect_to admin_member_path(person), notice: build_upgrade_notice(membership_type, result, payment_method_from(params_hash))
       else
         redirect_to new_admin_membership_path(person_id: person.id, upgrade: params_hash[:upgrade]),
                     alert: t("admin.memberships.create.upgrade_failed_alert", message: result.message)
@@ -169,7 +169,7 @@ module Admin
           redirect_to new_admin_membership_path(person_id: person.id),
                       alert: t(".duplicate_active")
         else
-          redirect_to admin_person_path(person),
+          redirect_to admin_member_path(person),
                       notice: t(".success_with_contribution_hint") + member_number_change_suffix(result)
         end
       else

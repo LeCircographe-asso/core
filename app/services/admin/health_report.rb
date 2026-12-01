@@ -30,24 +30,24 @@ module Admin
 
     def call
       users_without_person = User.left_joins(:person).where(people: { id: nil }).order(:created_at)
-      people_without_user = PersonQuery.active.where.missing(:user).order(:created_at)
+      people_without_user = Person.active.where.missing(:user).order(:created_at)
       payments_without_person = Payment.where(person_id: nil).order(:created_at)
       payments_without_lines = Payment.includes(:person, :recorded_by).where.missing(:payment_lines).order(:created_at)
       payments_with_mismatched_totals = payment_total_mismatches
       legacy_donation_lines = PaymentLine.where(item_type: "Payment").includes(payment: :person).order(:created_at)
       contribution_invariant_issues = build_contribution_invariant_issues
 
-      email_keys = duplicate_keys(PersonQuery.active, :email, normalize: true)
-      phone_keys = duplicate_keys(PersonQuery.active, :phone, normalize: false)
+      email_keys = duplicate_keys(Person.active, :email, normalize: true)
+      phone_keys = duplicate_keys(Person.active, :phone, normalize: false)
 
       Result.new(
         users_without_person: users_without_person.limit(MAX_LIST),
         users_without_person_count: users_without_person.count,
         people_without_user: people_without_user.limit(MAX_LIST),
         people_without_user_count: people_without_user.count,
-        duplicate_people_by_email: people_by_keys(PersonQuery.active, :email, email_keys, normalize: true).limit(MAX_LIST),
+        duplicate_people_by_email: people_by_keys(Person.active, :email, email_keys, normalize: true).limit(MAX_LIST),
         duplicate_people_by_email_count: email_keys.size,
-        duplicate_people_by_phone: people_by_keys(PersonQuery.active, :phone, phone_keys, normalize: false).limit(MAX_LIST),
+        duplicate_people_by_phone: people_by_keys(Person.active, :phone, phone_keys, normalize: false).limit(MAX_LIST),
         duplicate_people_by_phone_count: phone_keys.size,
         payments_without_person: payments_without_person.limit(MAX_LIST),
         payments_without_person_count: payments_without_person.count,

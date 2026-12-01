@@ -25,13 +25,9 @@ module Admin
       redirect_to admin_dashboard_index_path, alert: I18n.t("admin.base.unauthorized_alert"), status: :see_other
     end
 
-    def admin_person_path(person)
-      admin_member_path(person)
-    end
-
     def add_person_context_breadcrumbs(person, current_label = nil)
       add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), admin_members_path
-      add_breadcrumb person.full_name, admin_person_path(person)
+      add_breadcrumb person.full_name, admin_member_path(person)
       add_breadcrumb current_label, nil if current_label.present?
     end
 
