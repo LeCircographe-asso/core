@@ -3,12 +3,12 @@
 module Admin
   class MembersController < BaseController
     include Admin::Members::ParameterHandling
-    # Une seule déclaration : un second `before_action :require_admin_rights` remplacerait celle-ci.
-    before_action :require_admin_rights, only: %i[destroy create_web_account]
+    require_permission "members.archive", only: :destroy
+    require_permission "accounts.create", only: :create_web_account
+    require_permission "members.restore", only: :restore
     before_action :set_person, only: %i[show destroy create_web_account]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]
-    before_action :require_super_admin, only: [ :restore ]
 
     def index
       people_scope = Admin::Members::IndexQuery.new(params).call

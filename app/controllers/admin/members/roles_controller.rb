@@ -3,7 +3,7 @@
 module Admin
   module Members
     class RolesController < BaseController
-      before_action :require_admin_rights
+      require_permission "roles.assign"
       before_action :set_person
 
       def update

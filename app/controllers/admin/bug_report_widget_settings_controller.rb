@@ -2,7 +2,7 @@
 
 module Admin
   class BugReportWidgetSettingsController < BaseController
-    before_action :require_super_admin
+    require_permission "bug_report_widget.configure"
 
     def update
       setting = BugReportWidgetSetting.current

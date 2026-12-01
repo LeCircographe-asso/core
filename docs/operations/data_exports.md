@@ -2,7 +2,7 @@
 
 > **Statut** : en place (code + specs), non déployé
 > **Code** : `app/services/exports/`, `Admin::ExportsController#show`
-> **Accès** : admin et super_admin (`require_admin_rights`)
+> **Accès** : admin et super_admin (permission `exports.run`)
 
 ## Exports disponibles
 

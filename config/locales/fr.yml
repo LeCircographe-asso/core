@@ -38,7 +38,6 @@ fr:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
     imports:
-      access_denied: Accès réservé aux administrateurs.
       file_required: Choisissez un fichier CSV.
       failed: 'Erreur : %{message}'
       index:

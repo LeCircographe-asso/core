@@ -23,7 +23,6 @@ en:
       rate_limited_alert: Trop de tentatives de confirmation. Veuillez réessayer dans 24 heures.
   admin:
     imports:
-      access_denied: Administrators only.
       file_required: Choose a CSV file.
       failed: 'Error: %{message}'
       index:

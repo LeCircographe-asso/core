@@ -3,7 +3,7 @@
 module Admin
   class GalleryPhotosController < BaseController
     before_action :set_breadcrumbs
-    before_action :require_admin_rights, only: %i[create destroy reorder]
+    require_permission "gallery.manage", only: %i[create destroy reorder]
 
     def index
       @gallery_photos = GalleryPhoto.ordered

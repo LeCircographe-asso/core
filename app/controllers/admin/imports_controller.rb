@@ -2,7 +2,7 @@
 
 module Admin
   class ImportsController < BaseController
-    before_action :authorize_administer!, only: %i[index create progress]
+    require_permission "imports.run", only: %i[index create progress]
 
     def index
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
@@ -32,12 +32,6 @@ module Admin
 
     def progress
       render json: Imports::Progress.new(user: current_user, token: params[:token]).read
-    end
-
-    private
-
-    def authorize_administer!
-      redirect_to admin_dashboard_index_path, alert: t("admin.imports.access_denied") unless current_user.can_administer?
     end
   end
 end

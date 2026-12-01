@@ -5,7 +5,7 @@ module Admin
   # recherche d'un compte web_visitor à qui attribuer un rôle. Le changement
   # lui-même passe par Admin::Members::RolesController#update.
   class RolesController < BaseController
-    before_action :require_admin_rights
+    require_permission "roles.assign"
 
     def index
       query = Admin::Roles::IndexQuery.new

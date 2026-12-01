@@ -5,7 +5,7 @@ module Admin
     # Compte web d'un membre : email de connexion. Admin/super_admin de rang supérieur uniquement
     # (User#can_manage_account_of?) ; le rôle a son propre contrôleur (RolesController).
     class AccountsController < BaseController
-      before_action :require_admin_rights
+      require_permission "accounts.manage"
       before_action :set_person_and_user
       before_action :require_account_management
       before_action :set_breadcrumbs, only: :edit

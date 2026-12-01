@@ -2,18 +2,11 @@
 
 module Admin
   class HubsController < BaseController
-    def memberships
-      authorize_administer!
-    end
+    require_permission "pricing.manage", only: :memberships
+    require_permission "site_pages.manage", only: :pages
 
-    def pages
-      authorize_administer!
-    end
+    def memberships; end
 
-    private
-
-    def authorize_administer!
-      redirect_to admin_root_path unless current_user.can_administer?
-    end
+    def pages; end
   end
 end
