@@ -62,7 +62,7 @@
               end
             %>
             <dd class="mt-1 text-sm text-gray-900">
-              <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= status_class %>">
+              <span class="px-2 py-1 inline-flex items-center text-xs leading-5 font-semibold rounded-full <%= status_class %>">
                 <i class="<%= status_icon %> mr-1"></i>
                 <%= @attendance_list.status.humanize %>
               </span>
@@ -135,7 +135,7 @@
                     <%= attendance.person.email.presence || 'Non renseigné' %>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
                       <i class="fas fa-check mr-1"></i> Présent
                     </span>
                   </td>
@@ -144,7 +144,7 @@
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <% if attendance.contribution.present? %>
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                      <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
                         <i class="fas fa-ticket-alt mr-1"></i>
                         <% if attendance.contribution.person_id != attendance.person_id %>
                           Carnet de <%= link_to attendance.contribution.person.full_name, admin_member_path(attendance.contribution.person), class: "underline hover:text-blue-900" %>
@@ -153,7 +153,7 @@
                         <% end %>
                       </span>
                     <% else %>
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                      <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
                         <i class="fas fa-id-card mr-1"></i> Adhésion
                       </span>
                     <% end %>
