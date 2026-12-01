@@ -457,6 +457,9 @@ fr:
           email: Email
           role: Rôle
     members:
+      profiles:
+        update:
+          saved_notice: Fiche mise à jour.
       create:
         invalid_data_alert: 'Données invalides : %{details}'
         success_person_user_membership: Personne, compte web et adhésion créés avec succès !
@@ -465,8 +468,6 @@ fr:
         success_person_only: Personne créée avec succès !
         error_existing_web_account: Cette personne a déjà un compte web.
         error_email_required: Un email est obligatoire pour créer un compte web.
-      update:
-        person_saved_notice: Informations mises à jour avec succès.
       destroy:
         person_not_found_alert: Personne non trouvée.
         person_deleted_notice: Personne supprimée avec succès.

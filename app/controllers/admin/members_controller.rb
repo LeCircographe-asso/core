@@ -3,10 +3,9 @@
 module Admin
   class MembersController < BaseController
     include Admin::Members::ParameterHandling
-    include Admin::Members::UpdateHandling
     # Une seule déclaration : un second `before_action :require_admin_rights` remplacerait celle-ci.
     before_action :require_admin_rights, only: %i[destroy create_web_account]
-    before_action :set_person, only: %i[show update destroy create_web_account edit_person]
+    before_action :set_person, only: %i[show destroy create_web_account]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]
     before_action :require_super_admin, only: [ :restore ]
@@ -56,12 +55,6 @@ module Admin
       end
     end
 
-    def edit_person
-      add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), admin_members_path
-      add_breadcrumb @person.full_name, admin_member_path(@person)
-      add_breadcrumb I18n.t("breadcrumbs.admin.common.edit"), nil
-    end
-
     def create
       form = Admin::MemberCreationForm.new(member_creation_params)
       result = form.call
@@ -74,10 +67,6 @@ module Admin
         flash.now[:alert] = result.message
         render :new, status: :unprocessable_content
       end
-    end
-
-    def update
-      handle_person_update
     end
 
     def destroy

@@ -42,10 +42,11 @@ Rails.application.routes.draw do
       query.present? ? "/admin/donations/new?#{query}" : "/admin/donations/new"
     }
     resources :donations, only: %i[new create]
-    resources :members, controller: "members", except: %i[edit] do
+    get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
+    resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
       post :create_web_account, on: :member
-      get :edit_person, on: :member
+      resource :profile, module: :members, only: %i[edit update]
       resources :payments, module: :members, only: %i[index new create show update destroy] do
         post :process_payment, on: :member
       end

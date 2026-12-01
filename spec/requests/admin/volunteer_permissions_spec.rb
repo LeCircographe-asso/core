@@ -56,7 +56,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "can update a member's personal data" do
       person = create(:person, first_name: "Original")
 
-      patch admin_member_path(person), params: { person: { first_name: "Changed" } }
+      patch admin_member_profile_path(person), params: { person: { first_name: "Changed" } }
 
       expect(person.reload.first_name).to eq("Changed")
     end
@@ -65,7 +65,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       person = create(:person, :with_user)
       original_email = person.user.email_address
 
-      patch admin_member_path(person), params: { member: { email_address: "changed@example.test" } }
+      patch admin_member_profile_path(person), params: { person: { email_address: "changed@example.test" } }
 
       expect(person.user.reload.email_address).to eq(original_email)
     end
@@ -73,7 +73,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "cannot change their own login email from the admin zone" do
       original_email = volunteer.email_address
 
-      patch admin_member_path(volunteer.person), params: { member: { email_address: "changed@example.test" } }
+      patch admin_member_profile_path(volunteer.person), params: { person: { email_address: "changed@example.test" } }
 
       expect(volunteer.reload.email_address).to eq(original_email)
     end
