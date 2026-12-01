@@ -2,6 +2,7 @@
 
 class PagesController < ApplicationController
   skip_before_action :require_authentication
+  skip_consent_check
   include NotepadHelper
   include OpeningHoursHelper
 

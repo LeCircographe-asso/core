@@ -79,7 +79,7 @@ Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire
 
 ## 9. Activation du compte
 
-Une Person sans compte web reçoit le lien « Activer mon espace » (`People::AccountInviter`) : depuis sa fiche (bouton « Inviter », permission `accounts.invite`, bénévoles compris), au comptoir (case cochée par défaut, adultes avec email), après l'inscription publique ou en le demandant depuis la page de connexion. Le dernier envoi est horodaté (`account_invitation_sent_at`). Le `User` n'est créé qu'au clic (`People::AccountActivator`). Les réclamations de compte (`AccountClaim`) sont retirées. Flux : [`happy_path_flows.md`](happy_path_flows.md) §9.
+Une Person sans compte web reçoit le lien « Activer mon espace » (`People::AccountInviter`) : depuis sa fiche (bouton « Inviter », permission `accounts.invite`, bénévoles compris), au comptoir (case cochée par défaut, adultes avec email), après l'inscription publique ou en le demandant depuis la page de connexion. Le dernier envoi est horodaté (`account_invitation_sent_at`). Le `User` n'est créé qu'au clic (`People::AccountActivator`). Un compte sans consentement horodaté l'accepte à sa page suivante (`/consent`, `User#consent_required?`). Les réclamations de compte (`AccountClaim`) sont retirées. Flux : [`happy_path_flows.md`](happy_path_flows.md) §9.
 
 ---
 

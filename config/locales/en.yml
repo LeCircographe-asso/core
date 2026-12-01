@@ -11,6 +11,21 @@ en:
   flash:
     generic:
       error_detail: 'Error: %{message}'
+  consents:
+    checkboxes:
+      accept_terms_html: "I accept the %{link}."
+      terms_link: "terms of use"
+      accept_privacy_html: "I have read the %{link}."
+      privacy_link: "privacy policy"
+    edit:
+      title: "Before you continue"
+      intro: "To use your space, please accept our terms of use and confirm you have read our privacy policy."
+      submit: "Accept and continue"
+      required: "Please tick both boxes to continue."
+      decline: "Don't want to accept? Sign out and write to contact@lecircographe.fr to close your account."
+      sign_out: "Sign out"
+    update:
+      success: "Thank you, it's recorded."
   account_activations:
     rate_limited_alert: "Too many attempts. Try again in a few minutes."
     invalid_token_alert: "This activation link is invalid, already used or expired. Request a new one."
@@ -34,10 +49,6 @@ en:
       not_you: "Not you? Stop here and let us know at contact@lecircographe.fr."
       password: "Password"
       password_confirmation: "Confirm password"
-      accept_terms_html: "I accept the %{link}."
-      terms_link: "terms of use"
-      accept_privacy_html: "I have read the %{link}."
-      privacy_link: "privacy policy"
       submit: "Activate my account"
     update:
       success: "Your account is active. Welcome!"
@@ -1311,6 +1322,13 @@ en:
       email_change_error_pending_mismatch: "This email does not match the pending request."
       email_change_error_invalid_code: "Invalid verification code."
   users:
+    welcome_banner:
+      title: "Welcome %{first_name}!"
+      intro: "Your space is ready. To get started:"
+      dismiss: "Hide"
+      steps:
+        coordinates: "Complete my contact details (phone, address)"
+        membership: "Become a member of Le Circographe"
     space:
       page_title: My space
       newsletter_row_label: Newsletter

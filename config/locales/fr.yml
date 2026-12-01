@@ -11,6 +11,21 @@ fr:
   flash:
     generic:
       error_detail: 'Erreur: %{message}'
+  consents:
+    checkboxes:
+      accept_terms_html: "J'accepte les %{link}."
+      terms_link: "conditions générales d'utilisation"
+      accept_privacy_html: "J'ai lu la %{link}."
+      privacy_link: "politique de confidentialité"
+    edit:
+      title: "Avant de continuer"
+      intro: "Pour utiliser votre espace, merci d'accepter nos conditions générales d'utilisation et de confirmer avoir lu notre politique de confidentialité."
+      submit: "J'accepte et je continue"
+      required: "Merci de cocher les deux cases pour continuer."
+      decline: "Vous ne souhaitez pas accepter ? Déconnectez-vous et écrivez-nous à contact@lecircographe.fr pour fermer votre compte."
+      sign_out: "Se déconnecter"
+    update:
+      success: "Merci, c'est enregistré."
   account_activations:
     rate_limited_alert: "Trop de tentatives. Réessayez dans quelques minutes."
     invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandez-en un nouveau."
@@ -34,10 +49,6 @@ fr:
       not_you: "Ce n'est pas vous ? Ne continuez pas et prévenez-nous à contact@lecircographe.fr."
       password: "Mot de passe"
       password_confirmation: "Confirmer le mot de passe"
-      accept_terms_html: "J'accepte les %{link}."
-      terms_link: "conditions générales d'utilisation"
-      accept_privacy_html: "J'ai lu la %{link}."
-      privacy_link: "politique de confidentialité"
       submit: "Activer mon espace"
     update:
       success: "Votre espace est activé. Bienvenue !"
@@ -781,6 +792,13 @@ fr:
       email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
       email_change_error_invalid_code: "Code de verification invalide."
   users:
+    welcome_banner:
+      title: "Bienvenue %{first_name} !"
+      intro: "Votre espace est prêt. Pour bien commencer :"
+      dismiss: "Masquer"
+      steps:
+        coordinates: "Compléter mes coordonnées (téléphone, adresse)"
+        membership: "Adhérer au Circographe"
     space:
       page_title: Mon espace
       newsletter_row_label: Newsletter

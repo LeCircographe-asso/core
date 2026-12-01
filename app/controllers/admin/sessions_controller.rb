@@ -3,6 +3,7 @@
 module Admin
   class SessionsController < BaseController
     skip_before_action :require_admin_zone_access, only: %i[new create]
+    skip_consent_check
 
     rate_limit to: 10, within: 3.minutes, only: :create,
                 with: -> { redirect_to new_session_url, alert: I18n.t("admin.sessions.rate_limited_alert") }

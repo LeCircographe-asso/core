@@ -5,12 +5,18 @@ module Authentication
 
   included do
     before_action :require_authentication
+    before_action :require_current_consent
     helper_method :authenticated?
   end
 
   class_methods do
     def allow_unauthenticated_access(**)
       skip_before_action(:require_authentication, **)
+    end
+
+    # Pages lisibles sans avoir accepté CGU / confidentialité (connexion, consentement, textes légaux).
+    def skip_consent_check(**)
+      skip_before_action(:require_current_consent, **)
     end
   end
 
@@ -80,6 +86,15 @@ module Authentication
     found.destroy
     cookies.delete(:session_id, **SESSION_COOKIE_OPTS)
     nil
+  end
+
+  # Compte connecté sans consentement horodaté : la page demandée attend l'acceptation.
+  def require_current_consent
+    return unless request.get? && request.format.html? && !turbo_frame_request?
+    return unless authenticated? && Current.user.consent_required?
+
+    store_return_location
+    redirect_to edit_consent_path
   end
 
   def request_authentication(alert: nil)
