@@ -43,7 +43,7 @@ module Admin
       @person_preview = Person.new
 
       if params[:person_id].present?
-        @person = PersonQuery.active.find(params.expect(:person_id))
+        @person = Person.active.find(params.expect(:person_id))
         @member_creation_form.person_id = @person.id
         @member_creation_form.email_address = @person.email
         add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), admin_members_path

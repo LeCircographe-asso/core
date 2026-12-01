@@ -16,7 +16,7 @@ module Admin
       attr_reader :params
 
       def base_query
-        PersonQuery.active.main_people.includes(
+        Person.active.includes(
           :user,
           memberships: :membership_type,
           contributions: :contribution_formula

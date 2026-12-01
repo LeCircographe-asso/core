@@ -62,18 +62,6 @@ RSpec.describe "User profile (users#show)", type: :request do
     end
   end
 
-  describe "GET /users/:id/edit" do
-    let(:user) { create(:user) }
-
-    before { login_as(user) }
-
-    it "redirects to mon espace with the coordinates anchor" do
-      get edit_user_path(user)
-      expect(response).to have_http_status(:see_other)
-      expect(response.location).to end_with("#{user_path(user)}#contact")
-    end
-  end
-
   describe "PATCH /users/:id" do
     let(:person_without_membership) { create(:person, :without_membership, phone: nil, address: nil) }
     let(:user) { create(:user, person: person_without_membership) }

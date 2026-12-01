@@ -200,7 +200,7 @@ export default class extends Controller {
 ```
 app/controllers/admin/
 ├── members_controller.rb           # CRUD membres (Person/User)
-├── members/payments_controller.rb  # Paiements imbriqués sous un membre (seule exception au flat)
+├── members/                       # Sous-ressources d'un membre : profile, account, role, attendances
 ├── payments_controller.rb          # Paiements admin, vue globale
 ├── memberships_controller.rb
 ├── contribution_formulas_controller.rb
@@ -210,7 +210,7 @@ app/controllers/admin/
 └── ... (un contrôleur plat par ressource, CRUD inline)
 ```
 
-Les contrôleurs admin sont **plats** (un fichier par ressource, pas de sous-namespace), à une exception près : `Admin::Members::PaymentsController`, imbriqué car les paiements y sont toujours scopés à un membre.
+Les contrôleurs admin sont **plats** (un fichier par ressource), sauf les sous-ressources d'un membre (`Admin::Members::*`, routes imbriquées sous `members/:member_id`). Les paiements restent plats : `Admin::PaymentsController`, filtré par `person_id`.
 
 ```ruby
 module Admin

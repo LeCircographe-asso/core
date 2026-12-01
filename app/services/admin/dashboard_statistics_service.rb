@@ -5,7 +5,7 @@ require "ostruct"
 module Admin
   class DashboardStatisticsService
     def initialize(base_people: nil)
-      @base_people = base_people || PersonQuery.active.main_people
+      @base_people = base_people || Person.active
     end
 
     def call

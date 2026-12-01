@@ -132,42 +132,6 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     end
   end
 
-  describe "member payments (Admin::Members::PaymentsController)" do
-    let(:person) { create(:person) }
-
-    it "can record a payment" do
-      expect do
-        post admin_member_payments_path(person), params: {
-          payment: { total_cents: "1000", payment_method: "cash" }
-        }
-      end.to change(Payment, :count).by(1)
-    end
-
-    it "cannot update a payment" do
-      payment = create(:payment, :success, person: person, total_cents: 1500)
-
-      patch admin_member_payment_path(person, payment), params: { payment: { total_cents: "99" } }
-
-      expect(payment.reload.total_cents).to eq(1500)
-    end
-
-    it "cannot cancel a payment" do
-      payment = create(:payment, :success, person: person)
-
-      delete admin_member_payment_path(person, payment)
-
-      expect(payment.reload).not_to be_cancel
-    end
-
-    it "cannot process a pending payment" do
-      payment = create(:payment, :pending, person: person)
-
-      post process_payment_admin_member_payment_path(person, payment)
-
-      expect(payment.reload).to be_pending
-    end
-  end
-
   describe "donations (Admin::DonationsController)" do
     it "can record a donation" do
       person = create(:person)

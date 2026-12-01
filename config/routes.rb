@@ -48,9 +48,6 @@ Rails.application.routes.draw do
       post :create_web_account, on: :member
       resource :profile, module: :members, only: %i[edit update]
       resource :account, module: :members, only: %i[edit update]
-      resources :payments, module: :members, only: %i[index new create show update destroy] do
-        post :process_payment, on: :member
-      end
       resources :attendances, module: :members, only: %i[new create]
       resource :role, module: :members, only: %i[update]
     end
@@ -147,10 +144,7 @@ Rails.application.routes.draw do
     get :index, on: :collection, as: :newsletter
   end
   resources :partners, only: %i[index]
-  resources :users, only: %i[show edit update destroy] do
-    post "change_newsletter_status", on: :member
-    get "change_newsletter_status", on: :member
-  end
+  resources :users, only: %i[show update destroy]
 
   # Routes pour revendication de compte
   resources :account_claims, only: %i[new create] do

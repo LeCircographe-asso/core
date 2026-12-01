@@ -23,7 +23,7 @@ module Admin
 
       unless @person.can_buy_contribution_formulas?
         flash[:alert] = t(".needs_circus_membership_alert")
-        redirect_to admin_person_path(@person)
+        redirect_to admin_member_path(@person)
         return
       end
 
@@ -49,7 +49,7 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_person_path(@person), notice: purchase_notice_with_warnings(result)
+        redirect_to admin_member_path(@person), notice: purchase_notice_with_warnings(result)
       else
         redirect_to new_admin_contribution_path(person_id: @person.id),
                     alert: t(".purchase_failed_alert", message: result.message)
@@ -75,12 +75,12 @@ module Admin
       result = build_contribution_upgrader.call
 
       if result.success?
-        redirect_to admin_person_path(@person), notice: t(".success_notice")
+        redirect_to admin_member_path(@person), notice: t(".success_notice")
       else
-        redirect_to admin_person_path(@person), alert: upgrade_failure_message(result.message)
+        redirect_to admin_member_path(@person), alert: upgrade_failure_message(result.message)
       end
     rescue StandardError => e
-      redirect_to admin_person_path(@person), alert: upgrade_failure_message(e.message)
+      redirect_to admin_member_path(@person), alert: upgrade_failure_message(e.message)
     end
 
     private
@@ -96,10 +96,6 @@ module Admin
     def set_breadcrumbs
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.contributions.new_contribution")) if @person.present?
-    end
-
-    def admin_person_path(person)
-      admin_member_path(person)
     end
 
     # La présence est enregistrée en best-effort (cf. People::ContributionCreator) : la

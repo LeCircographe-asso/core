@@ -20,20 +20,6 @@ RSpec.describe "Visitor hardening", type: :request do
     end
   end
 
-  describe "legacy change_newsletter_status as a guest" do
-    it "redirects GET to the login page" do
-      get change_newsletter_status_user_path(1)
-
-      expect(response).to redirect_to(new_session_path)
-    end
-
-    it "redirects POST to the login page" do
-      post change_newsletter_status_user_path(1)
-
-      expect(response).to redirect_to(new_session_path)
-    end
-  end
-
   describe "POST /newsletter_signup without the user param" do
     it "redirects with the blank email alert instead of crashing" do
       post newsletter_signup_path
