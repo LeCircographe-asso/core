@@ -148,6 +148,15 @@ class User < ApplicationRecord
     has_higher_permissions?(other_user)
   end
 
+  # Gérer le compte web d'un autre (email de connexion) : admin/super_admin, rang strictement
+  # supérieur, jamais le sien (Mon espace, avec code). Même règle de rang que les rôles :
+  # empêche un admin de prendre le compte d'un pair ou d'un super_admin.
+  def can_manage_account_of?(other_user)
+    return false if other_user.nil? || other_user == self
+
+    can_administer? && has_higher_permissions?(other_user)
+  end
+
   def created_by_admin?
     created_by_admin == true
   end

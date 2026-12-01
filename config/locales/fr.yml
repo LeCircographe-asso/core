@@ -460,6 +460,19 @@ fr:
       profiles:
         update:
           saved_notice: Fiche mise à jour.
+      accounts:
+        edit:
+          title: Email de connexion
+          current_email: "Email de connexion actuel : %{email}"
+          new_email: Nouvel email de connexion
+          hint: L'ancienne adresse recevra un email l'informant du changement. Le mot de passe ne change pas.
+          submit: Changer l'email
+          cancel: Annuler
+          confirm: "Changer l'email de connexion de %{name} ?"
+      member_info:
+        contact_email: Email
+        login_email: Email de connexion
+        edit_login_email: Modifier
       create:
         invalid_data_alert: 'Données invalides : %{details}'
         success_person_user_membership: Personne, compte web et adhésion créés avec succès !
@@ -713,6 +726,8 @@ fr:
       invalid_data_with_details: 'Données invalides : %{details}'
     success:
       role_changed: "Rôle de %{name} mis à jour : %{role}."
+      login_email_changed: "Email de connexion de %{name} mis à jour."
+      login_email_unchanged: "Email de connexion inchangé."
       role_unchanged: "Rôle inchangé."
       user_updated: "Utilisateur mis à jour avec succès"
       newsletter_update_skipped_no_email: "Mise à jour newsletter ignorée (email absent)"
@@ -739,6 +754,7 @@ fr:
         membership_deactivate: "Permissions insuffisantes pour désactiver cette adhésion"
         role_assignment: "Vous n'avez pas le droit d'attribuer ce rôle"
         role_change: "Vous n'avez pas le droit de modifier le rôle de ce compte"
+        login_email_change: "Vous n'avez pas le droit de modifier l'email de connexion de ce compte"
       newsletter_update_failed: "Erreur lors de la mise à jour newsletter : %{message}"
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
@@ -781,6 +797,12 @@ fr:
       signature: À bientôt, l'équipe du Circographe
       email_change_verification:
         subject: "Code de verification d'adresse email"
+      login_email_changed:
+        subject: Votre email de connexion a été modifié
+        greeting: "Bonjour %{name},"
+        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas."
+        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas."
+        not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
       contact_email:
