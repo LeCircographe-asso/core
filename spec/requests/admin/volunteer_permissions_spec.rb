@@ -11,7 +11,8 @@ require "rails_helper"
 #   - donations: a volunteer may record a donation;
 #   - front desk (2026-12-01): volunteers create members (with no staff
 #     role) and edit their record, sell memberships and contributions, and
-#     use the notepad. The web account (login email, role) stays admin-only.
+#     use the notepad and announce an exceptional closure. The web account (login email, role),
+#     the FAQ, the data health report and donation receipts stay admin-only.
 #     Offering an item stays admin-only (People::OfferPolicy /
 #     Roleable#can_offer_items?); blog and opening hours stay admin-only.
 #
@@ -286,6 +287,33 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       patch admin_opening_hours_path, params: valid_week.merge(closed_lundi: "1")
 
       expect(OpeningHour.find_by(day: :lundi)).not_to be_closed
+    end
+  end
+
+  describe "site and data screens (2026-12-01)" do
+    it "cannot write a FAQ entry" do
+      expect do
+        post admin_faqs_path, params: { faq: { question: "Q ?", answer: "R.", label: "adhesion" } }
+      end.not_to change(Faq, :count)
+    end
+
+    it "cannot read the data health report" do
+      get admin_health_reports_path
+
+      expect(response).to redirect_to(admin_dashboard_index_path)
+    end
+
+    it "cannot issue a donation receipt" do
+      payment = create(:payment, status: :success)
+      create(:payment_line, payment: payment, item_type: "Donation", item_id: payment.id, amount_cents: 1000, description: "Don")
+
+      expect { post admin_payment_donation_receipt_path(payment) }.not_to change(DonationReceipt, :count)
+    end
+
+    it "can announce an exceptional closure" do
+      patch admin_exceptional_closure_path, params: { active: "1", label: "Fermé", ends_on: (Date.current + 3).to_s }
+
+      expect(ExceptionalClosure.current).to be_in_effect
     end
   end
 
