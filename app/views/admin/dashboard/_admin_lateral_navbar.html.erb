@@ -2,10 +2,10 @@
     <!-- Bouton retour au site en haut -->
     <div class="px-4 py-1 border-b border-gray-200">
       <button type="button" id="sidebar-toggle" class="sidebar-link flex items-center mb-1 w-full" data-action="click->sidebar#toggle">
-        <i class="fas fa-bars mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Menu</span>
+        <i class="fas fa-bars mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.menu") %></span>
       </button>
       <%= link_to root_path, class: "sidebar-link flex items-center w-full bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary rounded p-2" do %>
-        <i class="fas fa-door-open mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Voir le site</span>
+        <i class="fas fa-door-open mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.view_site") %></span>
       <% end %>
     </div>
     <div class="sidebar-logo">
@@ -17,7 +17,7 @@
     
     <!-- GESTION -->
     <div class="px-4 py-2 sidebar-section">
-      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text">Gestion</div>
+      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.management") %></div>
       <ul class="sidebar-menu">
         <% if current_user.can?("sales.record") %>
         <li><%= link_to admin_front_desk_path, class: "sidebar-link flex items-center" do %>
@@ -27,19 +27,19 @@
         <% end %>
         <% if current_user.can?("members.create") %>
         <li><%= link_to admin_members_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-users mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Liste d'adhérents</span>
+              <i class="fas fa-users mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.members") %></span>
             <% end %>
         </li>
         <% end %>
         <% if current_user.can?("sales.record") %>
         <li><%= link_to admin_payments_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-money-bill-wave mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Paiements</span>
+              <i class="fas fa-money-bill-wave mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.payments") %></span>
             <% end %>
         </li>
         <% end %>
         <% if current_user.can?("attendances.manage") %>
         <li><%= link_to admin_attendance_lists_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-clipboard-list mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Registre de présence</span>
+              <i class="fas fa-clipboard-list mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.attendance") %></span>
             <% end %>
         </li>
         <% end %>
@@ -47,7 +47,7 @@
         <% if current_user.can?("pricing.manage") %>
         <li><%= link_to admin_hubs_memberships_path, class: "sidebar-link flex items-center justify-between" do %>
               <span class="flex items-center flex-1">
-                <i class="fas fa-id-card mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Adhésions & Cotisations</span>
+                <i class="fas fa-id-card mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.memberships_hub") %></span>
               </span>
               <i class="fas fa-chevron-right text-xs ml-auto flex-shrink-0 sidebar-icon hidden-chevron"></i>
             <% end %>
@@ -61,7 +61,7 @@
         <% end %>
         <% if current_user.can?("duplicates.merge") %>
         <li><%= link_to admin_duplicates_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-clone mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Doublons</span>
+              <i class="fas fa-clone mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.duplicates") %></span>
             <% end %>
         </li>
         <% end %>
@@ -70,17 +70,17 @@
 
     <!-- ÉVÉNEMENTS & ACTUALITÉS -->
     <div class="px-4 py-2 sidebar-section">
-      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text">Événements & Actualités</div>
+      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.events_news") %></div>
       <ul class="sidebar-menu">
         <% if current_user.can?("events.manage") %>
         <li><%= link_to admin_events_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-calendar-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Événements</span>
+              <i class="fas fa-calendar-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.events") %></span>
             <% end %>
         </li>
         <% end %>
         <% if current_user.can?("blog.manage") %>
         <li><%= link_to admin_blogs_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-blog mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Blog / Actualités</span>
+              <i class="fas fa-blog mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.blog") %></span>
             <% end %>
         </li>
         <% end %>
@@ -89,11 +89,11 @@
 
     <!-- CONTENU PUBLIC -->
     <div class="px-4 py-2 sidebar-section">
-      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text">Contenu Public</div>
+      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.public_content") %></div>
       <ul class="sidebar-menu">
         <% if current_user.can?("gallery.manage") %>
         <li><%= link_to admin_gallery_photos_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-images mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Galerie photos</span>
+              <i class="fas fa-images mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.gallery") %></span>
             <% end %>
         </li>
         <% end %>
@@ -101,7 +101,7 @@
         <% if current_user.can?("site_pages.manage") %>
         <li><%= link_to admin_hubs_pages_path, class: "sidebar-link flex items-center justify-between" do %>
               <span class="flex items-center flex-1">
-                <i class="fas fa-file-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Pages statiques</span>
+                <i class="fas fa-file-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.static_pages") %></span>
               </span>
               <i class="fas fa-chevron-right text-xs ml-auto flex-shrink-0 sidebar-icon hidden-chevron"></i>
             <% end %>
@@ -112,22 +112,22 @@
 
     <!-- OUTILS -->
     <div class="px-4 py-2 sidebar-section">
-      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text">Outils</div>
+      <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.tools") %></div>
       <ul class="sidebar-menu">
         <% if current_user.can?("notepad.write") %>
         <li><%= link_to edit_admin_notepad_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-sticky-note mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Bloc notes</span>
+              <i class="fas fa-sticky-note mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.notepad") %></span>
             <% end %>
         </li>
         <% end %>
         <!-- Import/Export -->
         <% if current_user.can?("imports.run") %>
         <li><%= link_to admin_imports_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-exchange-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Import/Export</span>
+              <i class="fas fa-exchange-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.import_export") %></span>
             <% end %>
         </li>
         <li><%= link_to admin_bug_reports_path, class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-bug mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Rapports de bug</span>
+              <i class="fas fa-bug mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.bug_reports") %></span>
             <% end %>
         </li>
         <% end %>
@@ -142,15 +142,15 @@
 
     <div class="border-t border-gray-200 mt-2 pt-2 px-4 sidebar-section">
       <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text">
-        Navigation
+        <%= t("admin.sidebar.navigation") %>
       </div>
       <ul class="sidebar-menu">
         <li><%= link_to user_path(current_user), class: "sidebar-link flex items-center" do %>
-              <i class="fas fa-user mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Votre Profil</span>
+              <i class="fas fa-user mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.profile") %></span>
             <% end %>
         </li>
         <li><%= button_to admin_session_path, method: :delete, class: "sidebar-link w-full text-left flex items-center cursor-pointer" do %>
-              <i class="fas fa-sign-out-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text">Se déconnecter</span>
+              <i class="fas fa-sign-out-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.sign_out") %></span>
             <% end %>
         </li>
       </ul>

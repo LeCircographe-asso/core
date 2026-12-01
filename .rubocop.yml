@@ -54,8 +54,6 @@ Rails/Present:
   Enabled: true
 Rails/SkipsModelValidations:
   Enabled: true
-  Exclude:
-    - 'docs/rake_archive/**/*.rake'
 Rails/HelperInstanceVariable:
   Enabled: true
 Rails/I18nLocaleTexts:

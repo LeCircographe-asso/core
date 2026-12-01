@@ -35,6 +35,28 @@ fr:
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
+    sidebar:
+      menu: "Menu"
+      view_site: "Voir le site"
+      management: "Gestion"
+      members: "Liste d'adhérents"
+      payments: "Paiements"
+      attendance: "Registre de présence"
+      memberships_hub: "Adhésions & Cotisations"
+      duplicates: "Doublons"
+      events_news: "Événements & Actualités"
+      events: "Événements"
+      blog: "Blog / Actualités"
+      public_content: "Contenu Public"
+      gallery: "Galerie photos"
+      static_pages: "Pages statiques"
+      tools: "Outils"
+      notepad: "Bloc notes"
+      import_export: "Import/Export"
+      bug_reports: "Rapports de bug"
+      navigation: "Navigation"
+      profile: "Votre Profil"
+      sign_out: "Se déconnecter"
     front_desks:
       show:
         title: "Accueil"
@@ -522,6 +544,33 @@ fr:
           email: Email
           role: Rôle
     members:
+      member_actions:
+        add_membership: "Ajouter une adhésion"
+        upgrade_to_circus: "Passer en adhésion Cirque"
+        renew_membership: "Renouveler l'adhésion"
+        membership_required: "Adhésion requise"
+        basic_membership: "Adhésion Basique"
+        view_contribution: "Voir cotisation"
+        view_contribution_remaining: "Voir cotisation (%{count} restantes)"
+        not_applicable: "Non applicable"
+        mark_present: "Marquer présent aujourd'hui"
+        create_web_account: "Créer un compte web"
+        create_web_account_confirm: "Créer un compte web dormant pour %{name} (%{email}) ?"
+        web_account_email_required: "Compte web (email requis)"
+        web_account_email_required_hint: "Renseignez un email dans le profil pour activer cette action"
+        edit_information: "Modifier les informations"
+        payment_history: "Voir les paiements"
+        make_donation: "Enregistrer un don"
+        new_email_placeholder: "Nouvel email"
+        restore_user: "Restaurer l'utilisateur"
+        delete_blocked: "Suppression impossible (données financières)"
+        delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."
+        delete: "Supprimer"
+        delete_confirm: "Êtes-vous sûr de vouloir supprimer cette personne ?"
+        buy_contribution: "Acheter une cotisation"
+        manage_contributions: "Gérer les cotisations"
+        manage_contributions_remaining: "Gérer les cotisations (%{count} restantes)"
+        back_to_list: "Retour à la liste"
       profiles:
         update:
           saved_notice: Fiche mise à jour.
