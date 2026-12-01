@@ -3,13 +3,14 @@
 module Priceable
   extend ActiveSupport::Concern
 
-  EURO_AMOUNT = /-?\d+(?:[.,]\d+)?/
+  # Whole input only: an optional euro sign or "EUR" around a plain number. Anything else is not an amount.
+  EURO_AMOUNT = /\A€?(-?\d+(?:[.,]\d+)?)(?:€|EUR)?\z/i
 
   # Converts a user-entered euro amount ("19.99", "19,99", "1 234,50 €", 19.99) to integer cents.
   # BigDecimal keeps the amount exact: with floats, 19.99 * 100 is 1998.999... and `.to_i` loses a cent.
-  # Blank or unparseable input gives 0, like the former `to_f` conversion.
+  # Blank or malformed input ("abc19.99") gives 0, so it never becomes a payment amount by accident.
   def self.euros_to_cents(value)
-    amount = value.to_s.gsub(/[[:space:]]/, "")[EURO_AMOUNT]
+    amount = value.to_s.gsub(/[[:space:]]/, "")[EURO_AMOUNT, 1]
     return 0 unless amount
 
     (BigDecimal(amount.tr(",", ".")) * 100).round.to_i

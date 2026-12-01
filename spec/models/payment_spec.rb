@@ -226,6 +226,7 @@ RSpec.describe Payment, type: :model do
       '1 234,50 €' => 123_450,
       "1 234,50" => 123_450,
       '25 EUR' => 2500,
+      '€19.99' => 1999,
       19.99 => 1999
     }.each do |input, cents|
       it "converts #{input.inspect} to #{cents} cents" do
@@ -233,7 +234,7 @@ RSpec.describe Payment, type: :model do
       end
     end
 
-    [ nil, '', 'abc' ].each do |input|
+    [ nil, '', 'abc', 'abc19.99', '19.99 especes', '1.234,50' ].each do |input|
       it "returns 0 for #{input.inspect}" do
         expect(Priceable.euros_to_cents(input)).to eq(0)
       end
