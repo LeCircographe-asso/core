@@ -21,7 +21,7 @@ class SessionsController < ApplicationController
     email_address = params[:email_address].to_s
     password = params[:password].to_s
 
-    if email_address.present? && password.present? && (user = User.authenticate_by(email_address:, password:))
+    if email_address.present? && password.present? && (user = User.not_deleted.authenticate_by(email_address:, password:))
       start_new_session_for(user)
       # 303 + Turbo : évite les redirections POST ignorées ou sans cookie ; même comportement qu’un POST HTML classique.
       redirect_to after_authentication_url, notice: t(".login_success_notice"), status: :see_other

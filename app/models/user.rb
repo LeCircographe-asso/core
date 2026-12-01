@@ -63,27 +63,6 @@ class User < ApplicationRecord
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
   validates :privacy_policy, acceptance: { message: :must_accept }, unless: :created_by_admin?
 
-  # Anonymize personal data after soft deletion
-  def anonymize_personal_data
-    update!(
-      email_address: "deleted_#{id}@example.com"
-    )
-
-    # Anonymiser les données de la Person liée
-    person&.update!(
-      first_name: "Deleted",
-      last_name: "User",
-      address: nil,
-      phone: nil,
-      email: "deleted_#{id}@example.com"
-    )
-
-    # Deactivate any active memberships
-    memberships.where(status: "active").find_each do |membership|
-      membership.update!(status: "inactive")
-    end
-  end
-
   def welcome_send
     return if no_role?
     return if Rails.env.test?
@@ -211,6 +190,7 @@ class User < ApplicationRecord
   scope :this_week, -> { where(created_at: Date.current.beginning_of_week.beginning_of_day..Date.current.end_of_week.end_of_day) }
   scope :this_month, -> { where(created_at: Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day) }
   scope :with_deleted, -> { all }
+  scope :not_deleted, -> { where(deleted: [ false, nil ], deleted_at: nil) }
 
   # Class method to find or create a user with the same email
   def self.find_or_create_with_identity(email:, **attributes)
@@ -227,13 +207,22 @@ class User < ApplicationRecord
     deleted == true || deleted_at.present?
   end
 
+  # Closes the web account only: sign-in is refused and every session ends, but the Person record
+  # (contact, memberships, payments, attendances) stays intact, so a super_admin can reopen it
+  # (Admin::MembersController#restore). Erasing personal data is a separate, deliberate GDPR step.
   def archive!
     return false if deleted?
 
-    sessions.destroy_all
-    update!(deleted: true, deleted_at: Time.current)
-    anonymize_personal_data
+    transaction do
+      sessions.destroy_all
+      update!(deleted: true, deleted_at: Time.current)
+    end
     true
+  end
+
+  # Staff accounts carry audit links (payments recorded, events created…): they are closed by an admin.
+  def self_closable?
+    !can?("admin_zone.access")
   end
 
   def restore

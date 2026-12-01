@@ -52,7 +52,8 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 ## 🧾 RGPD / Suppression et Anonymisation
 
 - **Pas de suppression hard** pour les Person/Users avec historique financier.
-- **Archivage + anonymisation** des données personnelles.
+- **Fermeture de compte web** (« Fermer mon compte », `User#archive!`) : réversible (super_admin, `members#restore`), connexion refusée, fiche membre et historique conservés. Interdite aux comptes d'équipe (fermés par un admin).
+- **Anonymisation** : étape RGPD distincte et volontaire (`Payment#anonymize!`), jamais déclenchée par la fermeture du compte.
 - **Traçabilité** : raison + acteur pour chaque action de suppression/annulation.
 - **Pas d'orphelins** : paiements et adhésions conservent leurs liens.
 

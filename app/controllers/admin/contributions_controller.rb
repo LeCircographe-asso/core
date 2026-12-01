@@ -28,6 +28,8 @@ module Admin
       end
 
       @contribution_formulas = ContributionFormula.available_for(@person)
+      requested_id = params[:contribution_formula_id].to_i
+      @selected_formula = @contribution_formulas.find { |formula| formula.id == requested_id } || @contribution_formulas.first
     end
 
     def create

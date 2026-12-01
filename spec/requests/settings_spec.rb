@@ -41,7 +41,6 @@ RSpec.describe "Settings", type: :request do
       patch_settings(
         {
         user: {
-          email_address: user.email_address,
           image_rights: person.image_rights ? "1" : "0",
           newsletter_subscribed: person.newsletter_subscribed? ? "1" : "0",
           get_involved: person.get_involved ? "1" : "0",
@@ -62,7 +61,6 @@ RSpec.describe "Settings", type: :request do
       patch_settings_turbo(
         {
           user: {
-            email_address: user.email_address,
             image_rights: person.image_rights ? "1" : "0",
             newsletter_subscribed: person.newsletter_subscribed? ? "1" : "0",
             get_involved: person.get_involved ? "1" : "0",
@@ -77,28 +75,14 @@ RSpec.describe "Settings", type: :request do
       expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
     end
 
-    it "updates email only when only email_address is submitted (dedicated flow)" do
-      new_email = "new-email-#{user.id}@example.com"
+    it "never changes the login email outside the verification-code flow" do
+      original_email = user.email_address
 
-      patch_settings(user: { email_address: new_email })
+      patch_settings(user: { email_address: "bypass-#{user.id}@example.com", dyslexic_font: "1" })
 
       expect(response).to redirect_to(settings_path)
-      expect(user.reload.email_address).to eq(new_email)
-    end
-
-    it "returns turbo-stream when updating email only from profile context" do
-      new_email = "profile-email-#{user.id}@example.com"
-
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          user: { email_address: new_email }
-        }
-      )
-
-      expect(response).to have_http_status(:ok)
-      expect(response.media_type).to eq(Mime[:turbo_stream])
-      expect(user.reload.email_address).to eq(new_email)
+      expect(user.reload.email_address).to eq(original_email)
+      expect(user.pending_email_address).to be_nil
     end
 
     it "sends a verification code when requesting an email change" do

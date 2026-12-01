@@ -30,7 +30,7 @@ module Admin
       def active_users
         User.joins(:person)
             .includes(:person)
-            .where(deleted: [ false, nil ], deleted_at: nil)
+            .not_deleted
             .where(people: { deleted_at: nil })
       end
     end

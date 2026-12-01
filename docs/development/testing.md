@@ -520,7 +520,7 @@ L'ensemble des services `People::*`, `AccountClaimManagement::*`, `AttendanceMan
 
 ## 11. Audit `Rails/SkipsModelValidations` (classification)
 
-- `risky_bypass` (priorité traitée): `app/models/user.rb` (anonymisation), suivi ciblé `app/models/payment.rb`.
+- `risky_bypass` (priorité traitée): `app/models/user.rb` (anonymisation retirée de `User#archive!`), suivi ciblé `app/models/payment.rb`.
 - `intentional_batch` (gardé sous transaction + commentaire explicite): `app/services/people/account_merger.rb`, `app/models/concerns/versionable.rb`, `app/models/concerns/duplicatable.rb`.
 - `legacy/archive` (exclusion ciblée possible): `docs/rake_archive/migrate_to_person_architecture.rake`.
 - `consolidated_path`: la fusion applicative doit passer par `People::AccountMerger` (éviter les duplications de logique dans d'autres services).

@@ -51,15 +51,18 @@ class UsersController < ApplicationController
     end
   end
 
-  # Account deletion
+  # Closes the web account (reversible); the member record and its history are kept.
   def destroy
-    # Delete the user and transfer payments to admin
-    if @user.destroy
-      # End the user's session
+    unless @user.self_closable?
+      return redirect_to settings_path, alert: t(".staff_account_alert"), status: :see_other
+    end
+
+    if @user.archive!
+      terminate_session
       reset_session
-      redirect_to root_path, notice: t(".deleted_notice")
+      redirect_to root_path, notice: t(".deleted_notice"), status: :see_other
     else
-      redirect_to user_path(@user, anchor: "account"), alert: t(".destroy_failed_alert")
+      redirect_to settings_path, alert: t(".destroy_failed_alert"), status: :see_other
     end
   end
 
