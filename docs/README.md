@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur, équipe
-> **Dernière vérification** : 2026-08-10
+> **Dernière vérification** : 2026-12-01
 > **Sources de vérité** : structure réelle du dossier `docs/`.
 
 Index de la documentation Markdown du projet. Pour le démarrage et le déploiement, voir le [`README.md`](../README.md) à la racine.
@@ -88,7 +88,7 @@ Chaque document Markdown déclare un statut dans son header :
 - [`architecture/overview.md`](architecture/overview.md) — Person/User, RGPD, ViewComponents.
 - [`architecture/services.md`](architecture/services.md) — catalogue des services `People::*`.
 - [`architecture/models.md`](architecture/models.md) — modèles, concerns, zones de stabilité, dettes techniques.
-- [`architecture/controllers.md`](architecture/controllers.md) — état des contrôleurs.
+- [`architecture/controllers.md`](architecture/controllers.md) — conventions des contrôleurs (accès, paramètres, erreurs, tests).
 
 ## Tests
 
@@ -107,10 +107,15 @@ Chaque document Markdown déclare un statut dans son header :
 - [`operations/deployment.md`](operations/deployment.md) — workflow Kamal dev → staging → prod + règles d'or et troubleshooting (source de vérité).
 - [`operations/logs.md`](operations/logs.md) — diagnostic staging/prod : Rapports de bug (requêtes + jobs), compte SSH `logs` en lecture seule, logs persistants dans journald.
 - [`operations/cold_start.md`](operations/cold_start.md) — cold start dev/staging/prod, profils de seeds, premier super-admin, structure des bases Solid*.
+- [`operations/analytics.md`](operations/analytics.md) — Umami self-hosted (validé en staging, prod à activer).
+- [`operations/data_exports.md`](operations/data_exports.md) — exports CSV CRM (lignes de paiement, adhésions, cotisations, présences, dons), permission `exports.run`.
+- [`backup-restore.md`](backup-restore.md) — sauvegarde/restauration prod (Litestream → Scaleway, snapshot nocturne rclone → Google Drive).
+- [`mailers/mailjet.md`](mailers/mailjet.md) — livraison des emails par environnement (Letter Opener / Mailjet sandbox / Mailjet prod).
 
 ## Migrations et legacy
 
 - [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md) — plan de renommage DDD-light, phases 0 → 4.
+- [`migrations/main_reconciliation_plan.md`](migrations/main_reconciliation_plan.md) — réconciliation `main` (prod) ← `staging`, prérequis et procédure de merge.
 - [`legacy/README.md`](legacy/README.md) — documents historiques non normatifs.
 - [`legacy/incidents/oct_2025_lessons.md`](legacy/incidents/oct_2025_lessons.md) — synthèse des incidents staging/production d'oct. 2025.
 - [`legacy/production_deployment_plan.md`](legacy/production_deployment_plan.md) — snapshot du plan de mise en prod « mode maintenance ».

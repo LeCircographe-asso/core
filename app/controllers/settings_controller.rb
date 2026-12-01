@@ -85,15 +85,14 @@ class SettingsController < ApplicationController
     return render_email_change_error(t("settings.update.email_change_error_pending_mismatch"), profile_context) if @user.pending_email_address != new_email
     return render_email_change_error(t("settings.update.email_change_error_invalid_code"), profile_context) unless @user.email_change_code_valid?(verification_code)
 
-    @user.update!(email_address: @user.pending_email_address)
-    @user.clear_email_change_request!
+    @user.transaction do
+      @user.update!(email_address: @user.pending_email_address)
+      @user.clear_email_change_request!
+    end
 
     render_email_change_success(t("settings.update.email_change_success_notice"), profile_context)
   rescue ActiveRecord::RecordInvalid => e
     render_email_change_error(e.record.errors.full_messages.to_sentence, profile_context)
-  rescue StandardError => e
-    Rails.logger.error("[SettingsController] email change confirmation failed: #{e.message}")
-    render_email_change_error(t("settings.update.email_change_error_confirm_failed"), profile_context)
   end
 
   def render_email_change_success(message, profile_context)

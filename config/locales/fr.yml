@@ -631,7 +631,6 @@ fr:
       email_change_error_expired: "Le code de verification a expire. Demandez-en un nouveau."
       email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
       email_change_error_invalid_code: "Code de verification invalide."
-      email_change_error_confirm_failed: "Impossible de confirmer le changement d'email."
   users:
     space:
       page_title: Mon espace

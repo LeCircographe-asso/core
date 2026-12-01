@@ -193,36 +193,9 @@ export default class extends Controller {
 
 ---
 
-## 🎛️ Contrôleurs Admin
+## 🎛️ Contrôleurs
 
-### Structure réelle
-
-```
-app/controllers/admin/
-├── members_controller.rb           # CRUD membres (Person/User)
-├── members/                       # Sous-ressources d'un membre : profile, account, role, attendances
-├── payments_controller.rb          # Paiements admin, vue globale
-├── memberships_controller.rb
-├── contribution_formulas_controller.rb
-├── contributions_controller.rb
-├── events_controller.rb
-├── base_controller.rb              # Permissions communes
-└── ... (un contrôleur plat par ressource, CRUD inline)
-```
-
-Les contrôleurs admin sont **plats** (un fichier par ressource), sauf les sous-ressources d'un membre (`Admin::Members::*`, routes imbriquées sous `members/:member_id`). Les paiements restent plats : `Admin::PaymentsController`, filtré par `person_id`.
-
-**Erreurs** : un contrôleur branche sur le `Result` du service (`success?`) et ne rattrape pas `StandardError` (un bug doit remonter en 500 et dans les logs). Seuls les appels externes (SMTP, import CSV) gardent un `rescue` avec un message générique. Tout tri venant des paramètres passe par une liste blanche (`Admin::PaymentsService::SORTABLE_COLUMNS`).
-
-```ruby
-module Admin
-  class MembersController < BaseController
-    # Hérite de BaseController pour les permissions (require_admin_zone_access)
-  end
-end
-```
-
-> Note : la route `resources :duplicates` (`config/routes.rb`) est déclarée sans contrôleur `Admin::DuplicatesController` correspondant — fonctionnalité de détection/fusion de doublons en réflexion (import Excel de membres à venir), pas encore décidée. Voir [`internal/todo.md`](../internal/todo.md).
+Contrôleurs minces : paramètres → service/modèle → redirection ou rendu. Organisation, garde d'accès (`require_permission`), paramètres, règle d'erreurs et réponses : [`controllers.md`](controllers.md).
 
 ---
 
@@ -234,7 +207,7 @@ Rails 8 / RSpec : **request specs**, pas de controller specs classiques.
 spec/
 ├── requests/admin/
 │   ├── members_spec.rb
-│   ├── member_payments_spec.rb
+│   ├── members/ (accounts, roles, attendances)
 │   └── ... (un spec par ressource)
 ├── components/
 │   ├── admin/payments/  (payment_display, payment_summary)

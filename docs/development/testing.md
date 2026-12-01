@@ -515,7 +515,7 @@ L'ensemble des services `People::*`, `AccountClaimManagement::*`, `AttendanceMan
 
 - [`../domain/business_logic.md`](../domain/business_logic.md) — règles métier.
 - [`../architecture/services.md`](../architecture/services.md) — catalogue de services.
-- [`../architecture/controllers.md`](../architecture/controllers.md) — état des contrôleurs.
+- [`../architecture/controllers.md`](../architecture/controllers.md) — conventions des contrôleurs (accès, paramètres, erreurs, tests).
 - [`../architecture/models.md`](../architecture/models.md) — modèles, concerns, zones de stabilité.
 
 ## 11. Audit `Rails/SkipsModelValidations` (classification)
