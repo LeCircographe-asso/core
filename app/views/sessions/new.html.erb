@@ -46,6 +46,12 @@
                 <%= form.submit "Se connecter", class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
             </div>
 
+            <!-- First login: account activation -->
+            <div class="rounded-lg border border-brand-primary/30 bg-brand-primary/5 p-3 text-center text-sm text-gray-700">
+                <%= t("sessions.new.first_login") %>
+                <%= link_to t("sessions.new.activate_account"), new_account_activation_path, class: "font-semibold text-brand-primary hover:underline" %>
+            </div>
+
             <!-- Register Link -->
             <div class="text-center">
                 <% if public_registration_enabled? %>

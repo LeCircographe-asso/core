@@ -63,15 +63,22 @@ RSpec.describe 'Sessions', type: :request do
         expect(raw_cookies).to include("session_id=")
       end
 
-      it 'redirects to root with success notice' do
+      it 'redirects a member to their space with success notice' do
         post session_path, params: {
           email_address: user.email_address,
           password: 'password123'
         }
 
-        expect(response).to redirect_to(root_path)
-        follow_redirect!
-        expect(response.body).to include('réussie')
+        expect(response).to redirect_to(user_path(user))
+        expect(flash[:notice]).to eq(I18n.t('sessions.create.login_success_notice'))
+      end
+
+      it 'redirects staff to the admin dashboard' do
+        staff = create(:user, :volunteer, password: 'password123')
+
+        post session_path, params: { email_address: staff.email_address, password: 'password123' }
+
+        expect(response).to redirect_to(admin_dashboard_index_path)
       end
 
       it 'redirects to return_to url if present' do

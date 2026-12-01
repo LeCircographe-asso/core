@@ -111,21 +111,30 @@ module Authentication
   end
 
   def safe_url_after_authentication(stored)
-    return root_path if stored.blank?
+    return default_url_after_authentication if stored.blank?
 
     uri = URI.parse(stored.to_s.strip)
 
     if uri.host.present?
-      return root_path unless uri.host == request.host && uri.port == request.port
+      return default_url_after_authentication unless uri.host == request.host && uri.port == request.port
     end
 
     path = uri.path.to_s
     path = "/" if path.blank?
-    return root_path if non_gettable_redirect_path?(path)
+    return default_url_after_authentication if non_gettable_redirect_path?(path)
 
     stored.to_s
   rescue URI::InvalidURIError
-    root_path
+    default_url_after_authentication
+  end
+
+  # Sans page demandée : le staff arrive sur l'accueil admin, un membre sur son espace.
+  def default_url_after_authentication
+    user = Current.user
+    return root_path unless user
+    return admin_dashboard_index_path if user.can_access_admin_zone?
+
+    user_path(user)
   end
 
   def non_gettable_redirect_path?(path)

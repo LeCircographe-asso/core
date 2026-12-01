@@ -1,0 +1,103 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Account activation (first login)", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
+  let(:person) { create(:person, first_name: "Léa", email: "lea@example.com") }
+  let(:token) { person.generate_token_for(:account_activation) }
+  let(:valid_params) { { password: "un-mot-de-passe", password_confirmation: "un-mot-de-passe", terms: "1", privacy: "1" } }
+
+  describe "POST /account_activations (request the link)" do
+    it "emails the link to a member record without an account" do
+      person
+
+      expect do
+        post account_activations_path, params: { email_address: " Lea@Example.com " }
+      end.to have_enqueued_mail(AccountActivationMailer, :invite).with(person)
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "answers the same and sends nothing when the email is unknown or already has an account" do
+      create(:user, person: create(:person, email: "taken@example.com"), email_address: "taken@example.com")
+
+      %w[missing@example.com taken@example.com].each do |email|
+        expect { post account_activations_path, params: { email_address: email } }
+          .not_to have_enqueued_mail(AccountActivationMailer, :invite)
+        expect(flash[:notice]).to eq(I18n.t("account_activations.create.sent_generic"))
+      end
+    end
+  end
+
+  describe "GET /account_activations/:token/edit" do
+    it "names the member and masks the email so they can check it is them" do
+      get edit_account_activation_path(token)
+
+      expect(response.body).to include("Léa", "l***@example.com")
+    end
+
+    it "refuses an expired link" do
+      token
+      travel 8.days do
+        get edit_account_activation_path(token)
+      end
+
+      expect(response).to redirect_to(new_account_activation_path)
+    end
+
+    it "refuses a link sent before the email was corrected" do
+      token
+      person.update!(email: "lea.new@example.com")
+
+      get edit_account_activation_path(token)
+
+      expect(response).to redirect_to(new_account_activation_path)
+    end
+  end
+
+  describe "PATCH /account_activations/:token" do
+    it "creates the account on the record's email, records consent and signs the member in" do
+      expect { patch account_activation_path(token), params: valid_params }.to change(User, :count).by(1)
+
+      user = person.reload.user
+      expect(user).to have_attributes(email_address: "lea@example.com", system_role: "no_role")
+      expect(user.terms_accepted_at).to be_present
+      expect(user.privacy_accepted_at).to be_present
+      expect(response).to redirect_to(user_path(user))
+    end
+
+    it "is single use" do
+      patch account_activation_path(token), params: valid_params
+      delete session_path
+
+      expect { patch account_activation_path(token), params: valid_params }.not_to change(User, :count)
+      expect(response).to redirect_to(new_account_activation_path)
+    end
+
+    it "requires accepting the terms and the privacy policy" do
+      expect do
+        patch account_activation_path(token), params: valid_params.except(:terms, :privacy)
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "applies the registration password length" do
+      expect do
+        patch account_activation_path(token), params: valid_params.merge(password: "abc12", password_confirmation: "abc12")
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "rejects mismatching passwords" do
+      expect do
+        patch account_activation_path(token), params: valid_params.merge(password_confirmation: "autre-chose")
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+end

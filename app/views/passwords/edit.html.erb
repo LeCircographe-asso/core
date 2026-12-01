@@ -32,7 +32,7 @@
                     <div class="space-y-3">
                         <div>
                             <%= form.label :password, "Nouveau mot de passe", class: "block text-sm font-medium text-gray-700" %>
-                            <%= form.password_field :password, required: true, autofocus: true, autocomplete: "new-password", placeholder: "Entrez votre nouveau mot de passe", class: "auth-field mt-1" %>
+                            <%= form.password_field :password, required: true, minlength: 6, autofocus: true, autocomplete: "new-password", placeholder: "Entrez votre nouveau mot de passe", class: "auth-field mt-1" %>
                         </div>
                         <div>
                             <%= form.label :password_confirmation, "Confirmer le mot de passe", class: "block text-sm font-medium text-gray-700" %>

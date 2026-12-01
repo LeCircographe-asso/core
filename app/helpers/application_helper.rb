@@ -16,6 +16,14 @@ module ApplicationHelper
     options
   end
 
+  # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
+  def mask_email(email)
+    local, domain = email.to_s.split("@", 2)
+    return email.to_s if local.blank? || domain.blank?
+
+    "#{local.first}***@#{domain}"
+  end
+
   def public_registration_enabled?
     Rails.application.config.x.public_registration_enabled
   end

@@ -1,0 +1,11 @@
+<div class="email-container">
+  <div class="header"><%= t("mailers.account_activation_mailer.invite.heading") %></div>
+  <div class="content">
+    <p><%= t("mailers.account_activation_mailer.invite.greeting", first_name: @person.first_name) %></p>
+    <p><%= t("mailers.account_activation_mailer.invite.body") %></p>
+    <p><a href="<%= @activation_url %>" class="button"><%= t("mailers.account_activation_mailer.invite.button") %></a></p>
+    <p><%= t("mailers.account_activation_mailer.invite.validity") %></p>
+    <p><%= t("mailers.account_activation_mailer.invite.not_you") %></p>
+  </div>
+  <div class="footer"><p><%= t("mailers.account_activation_mailer.invite.signature") %></p></div>
+</div>
