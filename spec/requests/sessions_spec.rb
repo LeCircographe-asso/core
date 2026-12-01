@@ -70,8 +70,7 @@ RSpec.describe 'Sessions', type: :request do
         }
 
         expect(response).to redirect_to(user_path(user))
-        follow_redirect!
-        expect(response.body).to include('réussie')
+        expect(flash[:notice]).to eq(I18n.t('sessions.create.login_success_notice'))
       end
 
       it 'redirects staff to the admin dashboard' do

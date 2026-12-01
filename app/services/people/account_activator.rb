@@ -24,7 +24,7 @@ module People
         now = Time.current
         user = person.build_user(
           email_address: person.email, password: password, password_confirmation: password_confirmation,
-          system_role: "no_role", cgu: terms, privacy_policy: privacy,
+          system_role: "no_role", cgu: terms.to_s, privacy_policy: privacy.to_s, # nil would skip the acceptance check
           terms_accepted_at: now, privacy_accepted_at: now
         )
         return failure(user.errors.full_messages.to_sentence, user.errors.full_messages) unless user.save
