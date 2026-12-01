@@ -7,6 +7,9 @@ class BoardMember < ApplicationRecord
 
   has_one_attached :avatar
 
+  # Un champ vidé dans l'admin arrive en "" : on le stocke nil pour qu'aucune icône vide ne s'affiche.
+  normalizes :instagram_url, :linkedin_url, :behance_url, with: ->(url) { url.strip.presence }
+
   validates :name, :role, presence: true
   validate :validate_avatar
 
@@ -17,7 +20,7 @@ class BoardMember < ApplicationRecord
   # {instagram: url, linkedin: url, behance: url} sans les entrées vides —
   # consommé par la vue publique (icônes réseaux sociaux du CA).
   def socials
-    SOCIAL_PLATFORMS.index_with { |platform| public_send(:"#{platform}_url") }.compact
+    SOCIAL_PLATFORMS.index_with { |platform| public_send(:"#{platform}_url") }.compact_blank
   end
 
   private
