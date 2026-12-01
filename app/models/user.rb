@@ -12,7 +12,6 @@ class User < ApplicationRecord
   attr_accessor :cgu, :privacy_policy
 
   before_validation :ensure_person_for_new_record, on: :create
-  after_create :generate_password_reset_token
 
   # Configuration du token de réinitialisation de mot de passe
   generates_token_for :password_reset, expires_in: 15.minutes do
@@ -165,43 +164,11 @@ class User < ApplicationRecord
     person&.has_active_membership? || false
   end
 
-  def self.find_by_password_reset_token!(token)
-    id = Rails.application.message_verifier(:password_reset).verify(token)
-    find(id)
-  end
-
-  # Method for backward compatibility - now delegated to person
-  def full_name
-    person&.full_name
-  end
-
-  # Méthode pour obtenir le nom de la personne (nouvelle architecture)
-  def person_name
-    person&.full_name
-  end
-
-  def system_role_before_type_cast
-    # Return the raw value from the database
-    self[:system_role]
-  end
-
   # Date scopes (using created_at via Dateable)
   scope :today, -> { where(created_at: Date.current.beginning_of_day...Date.current.end_of_day) }
   scope :this_week, -> { where(created_at: Date.current.beginning_of_week.beginning_of_day..Date.current.end_of_week.end_of_day) }
   scope :this_month, -> { where(created_at: Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day) }
-  scope :with_deleted, -> { all }
   scope :not_deleted, -> { where(deleted: [ false, nil ], deleted_at: nil) }
-
-  # Class method to find or create a user with the same email
-  def self.find_or_create_with_identity(email:, **attributes)
-    existing_user = with_deleted.find_by(email_address: email.strip.downcase)
-    if existing_user&.deleted?
-      existing_user.restore
-      existing_user.update(attributes)
-      return existing_user
-    end
-    create(email_address: email, **attributes)
-  end
 
   def deleted?
     deleted == true || deleted_at.present?
@@ -223,10 +190,6 @@ class User < ApplicationRecord
   # Staff accounts carry audit links (payments recorded, events created…): they are closed by an admin.
   def self_closable?
     !can?("admin_zone.access")
-  end
-
-  def restore
-    update(deleted: false, deleted_at: nil)
   end
 
   def restore!
@@ -289,13 +252,4 @@ class User < ApplicationRecord
     )
     person.skip_membership_validation = true
   end
-
-  def generate_password_reset_token
-    return if Rails.env.test?
-
-    generate_token_for(:password_reset)
-  end
-
-  # Méthodes obsolètes supprimées - les noms sont maintenant gérés par Person
-  # capitalize_names et set_full_name ne sont plus nécessaires
 end
