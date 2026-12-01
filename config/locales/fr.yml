@@ -1,5 +1,13 @@
 ---
 fr:
+  membership_status:
+    ongoing: Adhérent
+    expiring_soon: Expire bientôt
+    expired: Expirée
+    none: Jamais adhéré
+    tooltip:
+      ends_on: "%{name} – se termine le %{date}"
+      ended_on: "%{name} – terminée le %{date}"
   flash:
     generic:
       error_detail: 'Erreur: %{message}'
@@ -794,9 +802,9 @@ fr:
       roles:
         index: Rôles
       members:
-        members_list: Liste d'adhérents
+        members_list: Membres
         create_web_account: Créer un compte web
-        new_member: Nouvel adhérent
+        new_member: Nouveau membre
       memberships:
         management: Gestion des Adhésions
         membership: Adhésion
@@ -967,20 +975,20 @@ fr:
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
-          page_title: Gestion des Adhérents
+          page_title: Membres
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
           basic_memberships: Adhésions Basic
           circus_memberships: Adhésions Circus
-          active_memberships: Adhésions actives
+          active_memberships: Adhérents
           without_account: Sans compte
-          create_member: Créer un Adhérent
+          create_member: Nouveau membre
       members:
         new:
-          page_title: Nouvel adhérent
-          page_subtitle: Ajoutez un nouvel adhérent au système
+          page_title: Nouveau membre
+          page_subtitle: Créez la fiche, puis ajoutez une adhésion si la personne adhère.
           user_information: Informations de l'adhérent
           create_web_account: Créer un compte web
           create_web_account_help: Permettre à cette personne de se connecter et gérer son profil en ligne
@@ -991,16 +999,25 @@ fr:
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
-          page_title: Gestion des Adhérents
+          page_title: Membres
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
           basic_memberships: Adhésions Basic
           circus_memberships: Adhésions Circus
-          active_memberships: Adhésions actives
+          active_memberships: Adhérents
           without_account: Sans compte
-          create_member: Créer un Adhérent
+          create_member: Nouveau membre
+          filters:
+            all: Tous les membres
+            with_active_membership: Adhérents
+            with_expiring_membership: "↳ Adhésion qui expire bientôt"
+            without_active_membership: Non adhérents
+            with_expired_membership: "↳ Adhésion expirée"
+            without_membership: "↳ Jamais adhéré"
+            with_user_account: Avec compte web
+            without_user_account: Sans compte web
     pages:
       about:
         page_title: Le Circographe - À propos

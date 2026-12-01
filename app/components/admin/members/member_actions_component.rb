@@ -51,7 +51,7 @@ module Admin
           # Adhésion active et pas encore proche de l'expiration : rien à faire ici,
           # l'onglet "Adhésion" juste au-dessus donne déjà accès aux détails — pas
           # besoin d'un bouton qui ferait doublon avec ce clic.
-          if current_membership.ended_at < 30.days.from_now
+          if current_membership.expiring_soon?
             link_to "Renouveler l'adhésion", new_admin_membership_path(person_id: person.id, renew: true), class: btn_class
           end
         else

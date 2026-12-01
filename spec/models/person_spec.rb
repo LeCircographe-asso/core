@@ -606,4 +606,48 @@ RSpec.describe Person, type: :model do
       end
     end
   end
+
+  describe 'adherent status (dates, not stored status)' do
+    let(:membership_type) { create(:membership_type) }
+    let!(:adherent) { create(:person) }
+    let!(:expiring) { create(:person) }
+    let!(:lapsed) { create(:person) }
+    let!(:renewed) { create(:person) }
+    let!(:never) { create(:person) }
+
+    before do
+      create(:membership, person: adherent, membership_type:)
+      create(:membership, person: expiring, membership_type:, started_at: 11.months.ago, ended_at: 10.days.from_now)
+      # Still "active" in the database: no job flips it to expired once ended_at is past.
+      create(:membership, person: lapsed, membership_type:, status: :active, started_at: 2.years.ago, ended_at: 1.year.ago)
+      create(:membership, person: renewed, membership_type:, status: :expired, started_at: 2.years.ago, ended_at: 1.year.ago)
+      create(:membership, person: renewed, membership_type:)
+    end
+
+    it 'counts as adherents only people with an ongoing membership' do
+      expect(Person.with_active_membership).to contain_exactly(adherent, expiring, renewed)
+    end
+
+    it 'lists everyone else as non adherents' do
+      expect(Person.without_active_membership).to contain_exactly(lapsed, never)
+    end
+
+    it 'lists as expired only non adherents who already had a membership' do
+      expect(Person.with_expired_membership).to contain_exactly(lapsed)
+    end
+
+    it 'lists expiring memberships among adherents' do
+      expect(Person.with_expiring_membership).to contain_exactly(expiring)
+    end
+
+    it 'returns each person once even with several memberships' do
+      expect(Person.with_active_membership.to_a.count(renewed)).to eq(1)
+    end
+
+    it 'gives each person one of the four badge states' do
+      expect([ adherent, expiring, lapsed, never ].map(&:membership_status))
+        .to eq(%i[ongoing expiring_soon expired none])
+      expect(renewed.membership_status).to eq(:ongoing)
+    end
+  end
 end
