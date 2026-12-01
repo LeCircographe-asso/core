@@ -262,7 +262,7 @@ RSpec.describe 'Admin::Members', type: :request do
     end
   end
 
-  describe 'PATCH /admin/members/:id' do
+  describe 'PATCH /admin/members/:member_id/profile' do
     let(:admin) { create(:user, :admin) }
 
     before { login_as(admin) }
@@ -271,7 +271,7 @@ RSpec.describe 'Admin::Members', type: :request do
       let(:target_person) { create(:person, first_name: 'Lucie', last_name: 'Martin', phone: '0102030405') }
 
       it 'updates person attributes' do
-        patch admin_member_path(target_person), params: {
+        patch admin_member_profile_path(target_person), params: {
           person: {
             first_name: 'Lucile',
             phone: '0606060606',
@@ -285,7 +285,7 @@ RSpec.describe 'Admin::Members', type: :request do
       end
 
       it 'returns validation errors when data invalid' do
-        patch admin_member_path(target_person), params: {
+        patch admin_member_profile_path(target_person), params: {
           person: {
             first_name: '',
             last_name: '',
@@ -304,7 +304,7 @@ RSpec.describe 'Admin::Members', type: :request do
       it "preserves newsletter subscription state" do
         subscriber = create(:newsletter_subscriber, person: target_person, email: target_person.email, subscribed: true)
 
-        patch admin_member_path(target_person), params: { person: { first_name: "Mila-Updated" } }
+        patch admin_member_profile_path(target_person), params: { person: { first_name: "Mila-Updated" } }
 
         expect(response).to redirect_to(admin_member_path(target_person))
         expect(target_person.reload.first_name).to eq("Mila-Updated")
@@ -312,13 +312,20 @@ RSpec.describe 'Admin::Members', type: :request do
       end
     end
 
-    it "no longer accepts web account fields (login email changes elsewhere)" do
+    it "never changes the login email (web account fields are not permitted)" do
       target_user = create(:user, email_address: "kept@example.com")
 
-      patch admin_member_path(target_user.person), params: { member: { email_address: "changed@example.com" } }
+      patch admin_member_profile_path(target_user.person), params: { person: { email_address: "changed@example.com" } }
 
-      expect(response).to have_http_status(:bad_request)
       expect(target_user.reload.email_address).to eq("kept@example.com")
+    end
+
+    it "redirects the former edit_person URL to the profile form" do
+      person = create(:person)
+
+      get "/admin/members/#{person.id}/edit_person"
+
+      expect(response).to redirect_to("/admin/members/#{person.id}/profile/edit")
     end
   end
 

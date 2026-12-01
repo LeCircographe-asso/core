@@ -192,6 +192,9 @@ en:
           email: Email
           role: Role
     members:
+      profiles:
+        update:
+          saved_notice: Record updated.
       attendances:
         already_present: "%{name} is already checked in for today."
         needs_membership: An active Circus membership is required to record attendance.

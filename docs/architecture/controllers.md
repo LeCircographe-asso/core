@@ -61,17 +61,16 @@
 
 *Renommé depuis `Admin::UsersController`, migration namespace `admin/users` → `admin/members` terminée — voir [`development/refactor-admin-members-namespace.md`](../development/refactor-admin-members-namespace.md).*
 
-**Complexité:** ⭐⭐⭐ (Moyenne - 203 lignes, `Person.find(params[:id])` direct, plus de hack `person_route_key`/format `person_123`)
+**Complexité:** ⭐⭐⭐ (Moyenne - 173 lignes, `Person.find(params[:id])` direct, plus de hack `person_route_key`/format `person_123`)
 
 **Actions à tester:**
 - `index` - Liste avec filtres, recherche, pagination (`Admin::Members::IndexQuery`)
 - `show` - Affichage Person/User
 - `new` - Création avec/without `person_id`
 - `create` - Utilise `Admin::MemberCreationForm`
-- `update` - Mise à jour de la fiche (`Person`) uniquement ; le compte web (email de connexion, rôle) a ses propres contrôleurs (`Admin::Members::RolesController`)
 - `destroy` - Suppression via `UserManagement::UserDeleter`
 - `restore` - Restauration User soft-deleted
-- `edit_person` - Édition Person directement
+- Fiche (`Person`) : `Admin::Members::ProfilesController` (`edit`/`update`, `/admin/members/:id/profile`) ; rôle : `Admin::Members::RolesController`. L'ancienne URL `edit_person` redirige vers la fiche.
 - `create_web_account` - Création d'un compte User pour une Person qui n'en a pas (via `People::UserAccountCreator`)
 
 **Invariants métier à tester:**

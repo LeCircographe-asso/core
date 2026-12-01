@@ -15,7 +15,7 @@
       </div>
 
       <div class="p-6">
-        <%= form_with model: @person, url: admin_member_path(@person), method: :patch, local: true, class: "space-y-6", data: { controller: "minor-calculator" } do |form| %>
+        <%= form_with model: @person, url: admin_member_profile_path(@person), method: :patch, local: true, class: "space-y-6", data: { controller: "minor-calculator" } do |form| %>
           <% if @person.errors.any? %>
             <div class="bg-red-50 border border-red-200 rounded-md p-4">
               <div class="flex">
@@ -65,7 +65,7 @@
                 class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
           </div>
 
-          <%= render "address_fields", form: form %>
+          <%= render "admin/members/address_fields", form: form %>
 
           <div>
             <%= form.label :birth_date, "Date de naissance", class: "block text-sm font-medium text-gray-700" %>

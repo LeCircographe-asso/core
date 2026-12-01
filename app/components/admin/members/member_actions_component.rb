@@ -115,7 +115,7 @@ module Admin
 
       def edit_information_action
         link_to "Modifier les informations",
-                edit_person_admin_member_path(person),
+                edit_admin_member_profile_path(person),
                 class: "text-brand-primary hover:text-brand-primary-dark hover:underline"
       end
 
