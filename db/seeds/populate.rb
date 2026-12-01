@@ -21,7 +21,8 @@ def seed_register_person(person_attributes, create_user: false, user_role: "no_r
       system_role: user_role,
       created_by_admin: created_by_admin,
       cgu: true,
-      privacy_policy: true
+      privacy_policy: true,
+      send_welcome_email: false
     } : {},
     create_membership: false
   ).call

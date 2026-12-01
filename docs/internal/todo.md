@@ -89,7 +89,6 @@ Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de
 Audit navigateur réel (Puppeteer headless, session admin, captures desktop 1440px + mobile 390px) sur les ~27 écrans de l'admin. Verdict : desktop cohérent (recherche/filtres/pagination sur les grosses listes, dashboard avec KPIs, bons états vides) ; mobile cassé sur 100% des écrans testés (cause unique, corrigée ci-dessous). Détail des 6 constats et suivi :
 
 ## To verify
-- [ ] Liste d'émargement du lundi : `business_logic.md` dit « hors lundi », `DailyListGenerator` crée la liste tous les jours. Trancher la règle puis aligner code ou doc.
 - [ ] **Redondance de nommage dans les namespaces de services** *(constat 2026-08-19)* : `OpeningHoursManagement::OpeningHoursUpdater`, `AttendanceListManagement::AttendanceListCreator`, `AttendanceListManagement::DailyListGenerator` répètent le nom du domaine déjà porté par le namespace — à comparer avec `People::PaymentRecorder`/`AttendanceManagement::CheckInService` qui n'ont pas ce travers. Convention réelle mais incohérente dans le repo. Pas traité (renommage touche routes/call-sites/specs, mérite une passe dédiée) — nouveau code (`ExceptionalClosure`) écrit sans reproduire le pattern.
 - [ ] Confirmer en production qu’aucune `PaymentLine` legacy de don (`item_type: "Payment"`) ne subsiste après la migration déjà appliquée.
 - [ ] Confirmer en base de production l’absence de `payments.user_id` et la présence de `payments.recorded_by_id`.
@@ -97,8 +96,6 @@ Audit navigateur réel (Puppeteer headless, session admin, captures desktop 1440
 - [ ] Vérifier le comportement clavier / focus / hash navigation de la FAQ à onglets sur mobile et desktop.
 - [ ] Vérifier le rendu réel des horaires compacts sur toutes les vues publiques qui embarquent `shared/_opening_hours` (home, adhésion, autres shells publics).
 
-- [ ] `User` redéfinit des scopes de dates déjà fournis par le concern `Dateable` : unifier.
-- [ ] `welcome_send` détecte les seeds via la pile d'appel (`caller`) : remplacer par un flag explicite (change le comportement, à valider).
 
 ## Mobile first
 - [ ] Feedback : vérifier sur vrai device la lisibilité du menu mobile ouvert/fermé et la hiérarchie des états actifs.

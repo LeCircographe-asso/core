@@ -33,7 +33,8 @@ def seed_system_account!(label:, person_attrs:, system_role:, password: "123456"
       email_address: person_attrs[:email],
       system_role: system_role,
       created_by_admin: true,
-      password: password
+      password: password,
+      send_welcome_email: false
     }
   ).call
 

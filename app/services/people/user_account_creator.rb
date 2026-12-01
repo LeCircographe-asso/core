@@ -16,6 +16,8 @@ module People
     attribute :created_by_admin, :boolean, default: false
     attribute :cgu, :boolean, default: true
     attribute :privacy_policy, :boolean, default: true
+    # Les seeds passent false : pas d'email de bienvenue pour des comptes fictifs.
+    attribute :send_welcome_email, :boolean, default: true
 
     validates :person, presence: true
     validates :system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }, allow_blank: true
@@ -77,7 +79,7 @@ module People
       user.privacy_policy = privacy_policy
 
       user.save!
-      user.welcome_send
+      user.welcome_send if send_welcome_email
 
       success(
         user: user,
