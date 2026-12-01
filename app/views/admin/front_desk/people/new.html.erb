@@ -1,0 +1,52 @@
+<%= turbo_frame_tag "front_desk_search_results" do %>
+  <% scope = "admin.front_desk.people.new" %>
+  <%= form_with model: @form, scope: :quick_person, url: admin_front_desk_people_path,
+                class: "space-y-4 rounded-md border border-gray-200 p-4" do |f| %>
+    <h2 class="text-lg font-semibold text-gray-900"><%= t("#{scope}.title") %></h2>
+    <% if @form.errors.any? %>
+      <ul class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+        <% @form.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <% %i[first_name last_name].each do |field| %>
+        <div>
+          <%= f.label field, t("#{scope}.#{field}"), class: "block text-sm font-medium text-gray-700" %>
+          <%= f.text_field field, required: true, autocomplete: "off", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+        </div>
+      <% end %>
+      <div>
+        <%= f.label :birth_date, t("#{scope}.birth_date"), class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :birth_date, required: true, max: Date.current, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+      </div>
+      <div></div>
+      <div>
+        <%= f.label :email, t("#{scope}.email"), class: "block text-sm font-medium text-gray-700" %>
+        <%= f.email_field :email, autocomplete: "off", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+      </div>
+      <div>
+        <%= f.label :phone, t("#{scope}.phone"), class: "block text-sm font-medium text-gray-700" %>
+        <%= f.telephone_field :phone, autocomplete: "off", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+      </div>
+    </div>
+
+    <fieldset class="grid gap-4 sm:grid-cols-2">
+      <legend class="text-sm font-medium text-gray-700"><%= t("#{scope}.emergency_contact") %></legend>
+      <p class="text-xs text-gray-500 sm:col-span-2"><%= t("#{scope}.emergency_contact_hint") %></p>
+      <%= f.text_field :emergency_contact_name, placeholder: t("#{scope}.emergency_contact_name"),
+            "aria-label": t("#{scope}.emergency_contact_name"), class: "block w-full rounded-md border-gray-300 shadow-sm" %>
+      <%= f.telephone_field :emergency_contact_phone, placeholder: t("#{scope}.emergency_contact_phone"),
+            "aria-label": t("#{scope}.emergency_contact_phone"), class: "block w-full rounded-md border-gray-300 shadow-sm" %>
+    </fieldset>
+
+    <div class="flex flex-wrap gap-3">
+      <%= f.submit t("#{scope}.submit"), data: { turbo_submits_with: t("#{scope}.submitting") },
+            class: "rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-primary-dark" %>
+      <button type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              data-action="front-desk-cart#closeResults"><%= t("#{scope}.cancel") %></button>
+    </div>
+  <% end %>
+<% end %>

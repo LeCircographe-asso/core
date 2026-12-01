@@ -41,6 +41,7 @@ fr:
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
         search_placeholder: "Nom ou prénom (2 lettres minimum)"
+        new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
         payment_method: "Mode de paiement"
         offer_reason: "Motif de la gratuité"
@@ -54,6 +55,24 @@ fr:
           no_results: "Aucune personne trouvée."
           no_membership: "sans adhésion"
           add: "Ajouter"
+          create_person: "Créer une fiche"
+        new:
+          title: "Nouvelle fiche"
+          first_name: "Prénom"
+          last_name: "Nom"
+          birth_date: "Date de naissance"
+          email: "Email"
+          phone: "Téléphone"
+          emergency_contact: "Contact d'urgence"
+          emergency_contact_hint: "Obligatoire pour un mineur. Prérempli avec le payeur du panier."
+          emergency_contact_name: "Nom du contact"
+          emergency_contact_phone: "Téléphone du contact"
+          submit: "Créer et ajouter au panier"
+          submitting: "Création…"
+          cancel: "Annuler"
+      quick_person_form:
+        email_or_phone: "Renseignez un email ou un téléphone."
+        emergency_contact_required: "Un mineur doit avoir un contact d'urgence (nom et téléphone)."
       cart_row:
         minor: "Mineur"
         no_member_number: "Sans numéro"
@@ -740,6 +759,16 @@ fr:
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
+  activemodel:
+    attributes:
+      admin/front_desk/quick_person_form:
+        first_name: "Prénom"
+        last_name: "Nom"
+        birth_date: "Date de naissance"
+        email: "Email"
+        phone: "Téléphone"
+        emergency_contact_name: "Nom du contact d'urgence"
+        emergency_contact_phone: "Téléphone du contact d'urgence"
   payment_methods:
     cash: "Espèces"
     card: "Carte bancaire"

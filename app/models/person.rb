@@ -167,6 +167,11 @@ class Person < ApplicationRecord
     is_minor
   end
 
+  # Moins de 18 ans aujourd'hui : règle unique (fiche, formulaire du comptoir).
+  def self.minor_birth_date?(birth_date)
+    birth_date.present? && birth_date > 18.years.ago.to_date
+  end
+
   def adult?
     !is_minor
   end
@@ -269,7 +274,7 @@ class Person < ApplicationRecord
   def compute_minor_status
     return unless birth_date.present?
 
-    self.is_minor = birth_date > 18.years.ago.to_date
+    self.is_minor = self.class.minor_birth_date?(birth_date)
     sync_reduced_rate_for_minor
   end
 

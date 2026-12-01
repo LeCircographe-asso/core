@@ -70,7 +70,7 @@ Rails.application.routes.draw do
     # Passage au comptoir (docs/domain/happy_path_flows.md §8).
     resource :front_desk, only: :show do
       scope module: :front_desk do
-        resources :people, only: %i[index show]
+        resources :people, only: %i[index show new create]
         resource :checkout, only: :create
       end
     end

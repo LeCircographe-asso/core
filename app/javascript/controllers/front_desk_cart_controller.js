@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // calculé par FrontDesk::Checkout côté serveur.
 export default class extends Controller {
   static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error"]
-  static values = { searchUrl: String, peopleUrl: String, addError: String, debounceMs: { type: Number, default: 250 } }
+  static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, debounceMs: { type: Number, default: 250 } }
 
   disconnect() {
     clearTimeout(this.timeout)
@@ -37,9 +37,22 @@ export default class extends Controller {
 
     this.rowsTarget.insertAdjacentHTML("beforeend", await response.text())
     this.queryTarget.value = ""
+    this.closeResults()
+    this.queryTarget.focus()
+  }
+
+  // Fiche rapide dans la zone de résultats : nom prérempli depuis la recherche, contact d'urgence depuis le payeur.
+  newPerson() {
+    const url = new URL(this.newPersonUrlValue, window.location.origin)
+    url.searchParams.set("q", this.queryTarget.value.trim())
+    const payer = this.payerTargets.find((input) => input.checked)
+    if (payer) url.searchParams.set("payer_id", payer.value)
+    this.resultsTarget.src = url.toString()
+  }
+
+  closeResults() {
     this.resultsTarget.removeAttribute("src")
     this.resultsTarget.innerHTML = ""
-    this.queryTarget.focus()
   }
 
   remove(event) {

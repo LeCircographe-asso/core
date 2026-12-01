@@ -1,7 +1,14 @@
 <%= turbo_frame_tag "front_desk_search_results" do %>
   <% if @query.length >= PersonNameSearch::MIN_QUERY_LENGTH %>
     <% if @people.empty? %>
-      <p class="text-sm text-gray-500"><%= t(".no_results") %></p>
+      <p class="text-sm text-gray-500">
+        <%= t(".no_results") %>
+        <% if current_user.can?("members.create") %>
+          <button type="button" class="ml-1 font-medium text-brand-primary underline" data-action="front-desk-cart#newPerson">
+            <%= t(".create_person") %>
+          </button>
+        <% end %>
+      </p>
     <% else %>
       <ul class="divide-y divide-gray-100">
         <% @people.each do |person| %>
