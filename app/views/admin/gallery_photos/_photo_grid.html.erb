@@ -1,0 +1,29 @@
+<% scope = "admin.gallery_photos.photo_grid" %>
+<% if photos.any? %>
+  <p class="text-xs text-gray-400 mb-2"><%= t("#{scope}.drag_hint") %></p>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+       data-controller="sortable" data-sortable-url-value="<%= reorder_admin_gallery_photos_path %>">
+    <% photos.each do |photo| %>
+      <div class="relative rounded-lg overflow-hidden shadow-sm border border-gray-200 bg-white cursor-grab active:cursor-grabbing"
+           draggable="true" data-sortable-row data-id="<%= photo.id %>"
+           data-action="dragstart->sortable#dragstart dragend->sortable#dragend dragover->sortable#dragover dragleave->sortable#dragleave drop->sortable#drop">
+        <%= image_tag photo.thumb, class: "w-full h-32 object-cover pointer-events-none", alt: photo.alt_text.to_s %>
+        <%= button_to admin_gallery_photo_path(photo), method: :delete,
+              form: { data: { turbo_confirm: t("#{scope}.confirm_delete") }, class: "absolute top-1 right-1" },
+              "aria-label": t("#{scope}.delete"),
+              class: "w-7 h-7 flex items-center justify-center rounded-full bg-red-600/90 hover:bg-red-700 text-white text-xs" do %>
+          ✕
+        <% end %>
+        <%= form_with model: photo, url: admin_gallery_photo_path(photo), method: :patch, class: "space-y-1 p-2 cursor-auto" do |form| %>
+          <%= form.text_field :caption, maxlength: 200, placeholder: t("#{scope}.caption"), "aria-label": t("#{scope}.caption"),
+                class: "block w-full rounded border-gray-300 text-xs" %>
+          <%= form.select :gallery_album_id, options_from_collection_for_select(albums, :id, :title, photo.gallery_album_id),
+                { include_blank: t("#{scope}.no_album") }, "aria-label": t("#{scope}.album"), class: "block w-full rounded border-gray-300 text-xs" %>
+          <%= form.submit t("#{scope}.save"), class: "w-full rounded bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-sm text-gray-500"><%= t("#{scope}.empty") %></p>
+<% end %>

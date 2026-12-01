@@ -1,0 +1,9 @@
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+    <div class="surface-card p-6">
+      <h1 class="text-2xl font-bold text-brand-primary mb-4"><%= t(".title") %></h1>
+      <%= render "form", album: @album, event_options: @event_options %>
+    </div>
+  </div>
+</div>

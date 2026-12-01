@@ -413,10 +413,69 @@ en:
       destroy:
         destroyed: Blog supprimé avec succès
     gallery_photos:
+      index:
+        title: "Photo gallery"
+        intro: "Albums and photos shown on the public page"
+        albums: "Albums"
+        new_album: "New album"
+        no_albums: "No album yet."
+        photos_count:
+          zero: "No photo"
+          one: "1 photo"
+          other: "%{count} photos"
+        without_album: "Photos outside albums"
+      upload_form:
+        title: "Add photos"
+        hint: "JPEG, PNG, WebP or GIF, %{max} MB max per photo. Several files allowed (about twenty per upload). Images are converted to WebP for the site."
+        files: "Files"
+        album: "Album"
+        no_album: "No album"
+        submit: "Upload"
+        submitting: "Uploading…"
+      photo_grid:
+        drag_hint: "Drag a photo to change its order."
+        caption: "Caption (alt text)"
+        album: "Photo album"
+        no_album: "No album"
+        save: "Save"
+        delete: "Delete photo"
+        confirm_delete: "Delete this photo from the gallery?"
+        empty: "No photo yet."
       create:
-        success: Photo added to the gallery
+        success:
+          one: "1 photo added."
+          other: "%{count} photos added."
+        no_file: "No photo added: choose at least one image file."
+      update:
+        success: "Photo updated."
       destroy:
         success: Photo removed from the gallery
+    gallery_albums:
+      statuses:
+        draft: "Draft"
+        published: "Published"
+      new:
+        title: "New album"
+      create:
+        success: "Album created. Add photos to it."
+      edit:
+        delete: "Delete album"
+        confirm_delete: "Delete this album? Its photos stay in the gallery, outside albums."
+        photos: "Album photos"
+      update:
+        success: "Album updated."
+      destroy:
+        success: "Album deleted, its photos are now outside albums."
+      form:
+        title: "Title"
+        description: "Short description"
+        taken_on: "Photo date"
+        event: "Linked event"
+        no_event: "None"
+        status: "Status"
+        status_hint: "A draft does not appear in the public gallery."
+        create: "Create album"
+        update: "Save"
     board_members:
       index:
         new: New member
@@ -1482,6 +1541,13 @@ en:
           residence: Creative hosting (creation time)
   activerecord:
     attributes:
+      gallery_album:
+        title: "Title"
+        description: "Description"
+        slug: "Address"
+      gallery_photo:
+        caption: "Caption"
+        image: "Image"
       event:
         name: "Title"
         summary: "Hook"

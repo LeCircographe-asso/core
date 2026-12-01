@@ -54,6 +54,13 @@ fr:
       success: "Votre espace est activé. Bienvenue !"
   activerecord:
     attributes:
+      gallery_album:
+        title: "Titre"
+        description: "Description"
+        slug: "Adresse"
+      gallery_photo:
+        caption: "Légende"
+        image: "Image"
       event:
         name: "Titre"
         summary: "Accroche"
@@ -327,10 +334,69 @@ fr:
       destroy:
         destroyed: Blog supprimé avec succès
     gallery_photos:
+      index:
+        title: "Galerie photos"
+        intro: "Albums et photos affichés sur la page publique"
+        albums: "Albums"
+        new_album: "Nouvel album"
+        no_albums: "Aucun album pour l'instant."
+        photos_count:
+          zero: "Aucune photo"
+          one: "1 photo"
+          other: "%{count} photos"
+        without_album: "Photos hors album"
+      upload_form:
+        title: "Ajouter des photos"
+        hint: "JPEG, PNG, WebP ou GIF, %{max} Mo maximum par photo. Plusieurs fichiers possibles (une vingtaine par envoi). Les images sont converties en WebP pour le site."
+        files: "Fichiers"
+        album: "Album"
+        no_album: "Hors album"
+        submit: "Envoyer"
+        submitting: "Envoi…"
+      photo_grid:
+        drag_hint: "Glisser une photo pour changer son ordre."
+        caption: "Légende (texte alternatif)"
+        album: "Album de la photo"
+        no_album: "Hors album"
+        save: "Enregistrer"
+        delete: "Supprimer la photo"
+        confirm_delete: "Supprimer cette photo de la galerie ?"
+        empty: "Aucune photo pour le moment."
       create:
-        success: Photo ajoutée à la galerie
+        success:
+          one: "1 photo ajoutée."
+          other: "%{count} photos ajoutées."
+        no_file: "Aucune photo ajoutée : choisissez au moins un fichier image."
+      update:
+        success: "Photo mise à jour."
       destroy:
         success: Photo supprimée de la galerie
+    gallery_albums:
+      statuses:
+        draft: "Brouillon"
+        published: "Publié"
+      new:
+        title: "Nouvel album"
+      create:
+        success: "Album créé. Ajoutez-y des photos."
+      edit:
+        delete: "Supprimer l'album"
+        confirm_delete: "Supprimer cet album ? Ses photos restent dans la galerie, hors album."
+        photos: "Photos de l'album"
+      update:
+        success: "Album mis à jour."
+      destroy:
+        success: "Album supprimé, ses photos sont passées hors album."
+      form:
+        title: "Titre"
+        description: "Description courte"
+        taken_on: "Date des photos"
+        event: "Événement lié"
+        no_event: "Aucun"
+        status: "Statut"
+        status_hint: "Un brouillon n'apparaît pas sur la galerie publique."
+        create: "Créer l'album"
+        update: "Enregistrer"
     board_members:
       index:
         new: Nouveau membre
