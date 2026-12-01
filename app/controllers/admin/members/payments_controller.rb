@@ -112,7 +112,7 @@ module Admin
 
       def payment_params
         params.expect(
-          payment: %i[total_cents payment_method status notes recorded_by_id]
+          payment: %i[total_cents payment_method status notes]
         )
       end
 

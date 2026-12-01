@@ -5,6 +5,7 @@ module Admin
     include NewsletterParamParser
     include Admin::Members::ParameterHandling
     include Admin::Members::UpdateHandling
+    before_action :require_admin_rights, only: %i[edit edit_person update destroy create_web_account]
     before_action :set_person, only: %i[show edit update destroy create_web_account edit_person]
     before_action :set_breadcrumbs
     before_action :check_deletion_permissions, only: [ :destroy ]

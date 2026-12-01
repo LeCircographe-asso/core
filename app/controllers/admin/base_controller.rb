@@ -41,10 +41,11 @@ module Admin
 
     # Guard pour les actions réservées à admin/super_admin (exclut volunteer),
     # ex: exports de données personnelles. Voir docs/domain/role_permissions.md.
+    # 303 : après un PATCH/DELETE refusé, le navigateur suit la redirection en GET.
     def require_admin_rights
       return if Current.user&.can_administer?
 
-      redirect_to admin_dashboard_index_path, alert: I18n.t("admin.base.unauthorized_alert")
+      redirect_to admin_dashboard_index_path, alert: I18n.t("admin.base.unauthorized_alert"), status: :see_other
     end
   end
 end
