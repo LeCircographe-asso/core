@@ -36,6 +36,12 @@ module Admin
         t("#{I18N_SCOPE}.kinds.#{kind}")
       end
 
+      # Même règle que People::ContributionCreator : une cotisation active et utilisable
+      # bloque tout nouvel achat (le passage de formule se fait sur la fiche membre).
+      def contribution_blocked?
+        person.contributions.active.usable.exists?
+      end
+
       def contribution_formulas
         @contribution_formulas ||= ContributionFormula.offered_to(person).to_a
       end

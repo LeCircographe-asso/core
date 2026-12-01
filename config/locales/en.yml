@@ -53,6 +53,7 @@ en:
         none: "None"
         membership_covered: "Membership already ongoing: nothing to buy."
         contribution: "Contribution"
+        contribution_active: "Contribution already active: change formula from the member page."
         needs_circus: "Requires a Circus membership (ongoing or selected above)."
         already_present: "Already checked in today."
         check_in: "Present today"

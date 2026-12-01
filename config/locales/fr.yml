@@ -68,6 +68,7 @@ fr:
         none: "Aucune"
         membership_covered: "Adhésion déjà en cours : rien à acheter."
         contribution: "Cotisation"
+        contribution_active: "Cotisation déjà active : pour changer de formule, passez par la fiche membre."
         needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
         already_present: "Déjà pointé·e aujourd'hui."
         check_in: "Présent aujourd'hui"

@@ -39,6 +39,14 @@ RSpec.describe Admin::FrontDesk::CartRowComponent, type: :component do
     expect(render_row).to include(I18n.t("admin.front_desk.cart_row.membership_covered"))
   end
 
+  it "offers no contribution formula while one is active (upgrade happens on the member page)" do
+    create(:membership, :active, :current, person: person, membership_type: circus)
+    create(:contribution, :active, person: person, sessions_remaining: 5)
+
+    expect(render_row).to include(I18n.t("admin.front_desk.cart_row.contribution_active"))
+    expect(rendered_content).not_to include("[contribution_formula_id]")
+  end
+
   it "replaces the check-in box when the person is already checked in today" do
     create(:attendance, person: person, date: Date.current)
 

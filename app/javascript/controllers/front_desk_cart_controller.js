@@ -58,6 +58,7 @@ export default class extends Controller {
     const membership = row.querySelector("input[name$='[membership_type_id]']:checked")
     const eligible = row.dataset.circusNow === "true" || membership?.dataset.circus === "true"
     const fieldset = row.querySelector("[data-role='contributions']")
+    if (!fieldset) return
 
     fieldset.disabled = !eligible
     fieldset.querySelector("[data-role='needs-circus']").hidden = eligible

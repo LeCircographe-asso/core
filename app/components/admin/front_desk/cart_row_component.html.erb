@@ -55,24 +55,31 @@
     <% end %>
   </fieldset>
 
-  <fieldset data-role="contributions">
-    <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></legend>
-    <p class="mt-1 text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
-    <div class="mt-2 grid gap-2 sm:grid-cols-2">
-      <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
-        <%= radio_button_tag field_name(:contribution_formula_id), "", true, id: nil,
-              data: { price_cents: 0 } %>
-        <%= t("#{I18N_SCOPE}.none") %>
-      </label>
-      <% contribution_formulas.each do |formula| %>
-        <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
-          <%= radio_button_tag field_name(:contribution_formula_id), formula.id, false, id: nil,
-                data: { price_cents: formula.price_cents } %>
-          <%= formula.name %> — <%= price(formula.price_cents) %>
-        </label>
-      <% end %>
+  <% if contribution_blocked? %>
+    <div>
+      <p class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></p>
+      <p class="mt-1 text-sm text-gray-500"><%= t("#{I18N_SCOPE}.contribution_active") %></p>
     </div>
-  </fieldset>
+  <% else %>
+    <fieldset data-role="contributions">
+      <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></legend>
+      <p class="mt-1 text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2">
+        <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
+          <%= radio_button_tag field_name(:contribution_formula_id), "", true, id: nil,
+                data: { price_cents: 0 } %>
+          <%= t("#{I18N_SCOPE}.none") %>
+        </label>
+        <% contribution_formulas.each do |formula| %>
+          <label class="flex items-center gap-2 rounded border border-gray-200 p-2 text-sm">
+            <%= radio_button_tag field_name(:contribution_formula_id), formula.id, false, id: nil,
+                  data: { price_cents: formula.price_cents } %>
+            <%= formula.name %> — <%= price(formula.price_cents) %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+  <% end %>
 
   <% if present_today? %>
     <p class="text-sm text-gray-600"><%= t("#{I18N_SCOPE}.already_present") %></p>
