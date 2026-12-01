@@ -7,6 +7,7 @@ module Admin
     require_permission "sales.record"
 
     def show
+      @initial_person = Person.active.find_by(id: params[:person_id]) if params[:person_id].present?
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_breadcrumb t(".title"), nil
     end

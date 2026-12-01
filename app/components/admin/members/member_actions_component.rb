@@ -21,6 +21,7 @@ module Admin
         return [] if is_deleted
 
         [
+          front_desk_action,
           membership_action,
           contribution_action,
           attendance_action,
@@ -44,18 +45,18 @@ module Admin
         btn_class = "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
 
         if current_membership.nil?
-          link_to "Ajouter une adhésion", new_admin_membership_path(person_id: person.id), class: btn_class
+          link_to "Ajouter une adhésion", new_admin_member_membership_path(person), class: btn_class
         elsif current_membership.membership_type.basic?
-          link_to "Passer en adhésion Cirque", new_admin_membership_path(person_id: person.id, upgrade: true), class: btn_class
+          link_to "Passer en adhésion Cirque", new_admin_member_membership_path(person, upgrade: true), class: btn_class
         elsif current_membership.membership_type.circus?
           # Adhésion active et pas encore proche de l'expiration : rien à faire ici,
           # l'onglet "Adhésion" juste au-dessus donne déjà accès aux détails — pas
           # besoin d'un bouton qui ferait doublon avec ce clic.
           if current_membership.expiring_soon?
-            link_to "Renouveler l'adhésion", new_admin_membership_path(person_id: person.id, renew: true), class: btn_class
+            link_to "Renouveler l'adhésion", new_admin_member_membership_path(person), class: btn_class
           end
         else
-          link_to "Renouveler l'adhésion", new_admin_membership_path(person_id: person.id, renew: true), class: btn_class
+          link_to "Renouveler l'adhésion", new_admin_member_membership_path(person), class: btn_class
         end
       end
 
@@ -84,6 +85,14 @@ module Admin
         else
           content_tag :span, "Non applicable", class: disabled_class
         end
+      end
+
+      # Passage complet (adhésion + cotisation + don + présence, un seul paiement) avec cette personne dans le panier.
+      def front_desk_action
+        return unless current_user.can?("sales.record")
+
+        link_to t("admin.front_desks.show.checkout_member"), helpers.admin_front_desk_path(person_id: person.id),
+                class: "inline-flex items-center px-4 py-2 border border-brand-primary rounded-md shadow-sm text-sm font-semibold text-brand-primary bg-white hover:bg-brand-primary/10"
       end
 
       def attendance_action

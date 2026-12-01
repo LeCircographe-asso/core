@@ -87,7 +87,7 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 
 **Acteur :** admin  
 **Service :** `People::MembershipCreator`  
-**Contrôleur :** `Admin::MembershipsController#create`
+**Contrôleur :** `Admin::MembershipsController#create` (`POST /admin/members/:member_id/membership`)
 
 ### Étapes nominales
 

@@ -50,6 +50,7 @@ Rails.application.routes.draw do
       resource :account, module: :members, only: %i[edit update]
       resources :attendances, module: :members, only: %i[new create]
       resource :role, module: :members, only: %i[update]
+      resource :membership, only: %i[show new create update destroy]
     end
     resources :roles, only: %i[index]
     resources :events, only: %i[new create edit update destroy index]
@@ -82,7 +83,7 @@ Rails.application.routes.draw do
     end
     resources :health_reports, only: %i[index]
     resources :attendances, only: %i[index show new create destroy]
-    resources :memberships, only: %i[index show new create edit update destroy]
+    resources :memberships, only: %i[index]
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member

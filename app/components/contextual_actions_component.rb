@@ -34,7 +34,7 @@ class ContextualActionsComponent < ViewComponent::Base
 
     unless person.has_active_membership?
       actions << { icon: :add_icon,
-                   url: helpers.new_admin_membership_path(person_id: person.id),
+                   url: helpers.new_admin_member_membership_path(person),
                    class: "action-icon text-green-600 hover:text-green-800 mr-2",
                    title: "Ajouter une adhésion" }
     end
