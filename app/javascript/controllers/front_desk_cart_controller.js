@@ -8,8 +8,10 @@ export default class extends Controller {
   static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, initialPersonId: String, debounceMs: { type: Number, default: 250 } }
 
   // Ouvert depuis la fiche membre (?person_id=) : la personne arrive directement dans le panier.
+  // Page restaurée par Turbo (retour arrière) : la ligne est déjà là, avec ses choix, on n'y touche pas.
   connect() {
-    if (this.initialPersonIdValue) this.add({ params: { id: this.initialPersonIdValue } })
+    const id = this.initialPersonIdValue
+    if (id && !this.personIds().includes(id)) this.add({ params: { id } })
   }
 
   disconnect() {
@@ -40,7 +42,14 @@ export default class extends Controller {
       return
     }
 
-    this.rowsTarget.insertAdjacentHTML("beforeend", await response.text())
+    // Une personne déjà dans le panier (double clic, page restaurée par Turbo) est remplacée, jamais dupliquée.
+    const html = await response.text()
+    const existing = this.rowsTarget.querySelector(`#front_desk_cart_row_${CSS.escape(String(id))}`)
+    if (existing) {
+      existing.outerHTML = html
+    } else {
+      this.rowsTarget.insertAdjacentHTML("beforeend", html)
+    }
     this.queryTarget.value = ""
     this.closeResults()
     this.queryTarget.focus()
