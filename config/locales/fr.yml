@@ -15,10 +15,8 @@ fr:
     disabled_notice: La récupération de compte en ligne est indisponible pour le moment.
     create:
       success: Demande de réclamation envoyée. Vérifiez vos emails.
-      rescue_alert: 'Erreur: %{message}'
     confirm:
       success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
-      rescue_alert: 'Erreur lors de la réclamation: %{message}'
   activerecord:
     errors:
       models:
@@ -425,6 +423,7 @@ fr:
       create:
         purchased: Cotisation enregistrée avec succès !
         purchase_failed_alert: 'Erreur lors de l''achat : %{message}'
+        beneficiary_without_person: Un bénéficiaire additionnel n'a pas de personne sélectionnée ; rien n'a été enregistré, merci de réessayer.
         attendance_not_recorded_warning: 'Attention, présence non enregistrée : %{details}'
       upgrade:
         success_notice: Cotisation upgradée avec succès.

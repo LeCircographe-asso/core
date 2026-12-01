@@ -14,11 +14,9 @@ en:
   account_claims:
     disabled_notice: Online account recovery is temporarily unavailable.
     create:
-      rescue_alert: 'Error: %{message}'
       success: Demande de réclamation envoyée. Vérifiez vos emails.
       rate_limited_alert: Trop de demandes de réclamation. Veuillez réessayer dans 1 heure.
     confirm:
-      rescue_alert: 'Error while claiming account: %{message}'
       success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
       rate_limited_alert: Trop de tentatives de confirmation. Veuillez réessayer dans 24 heures.
   admin:
@@ -244,6 +242,7 @@ en:
         needs_circus_membership_alert: This person needs an active Circus membership to buy a contribution formula.
       create:
         purchase_failed_alert: 'Error purchasing contribution formula: %{message}'
+        beneficiary_without_person: An additional beneficiary has no person selected; nothing was recorded, please try again.
         purchased: Contribution recorded successfully!
         attendance_not_recorded_warning: 'Warning, attendance not recorded: %{details}'
       upgrade:

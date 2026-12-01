@@ -63,8 +63,6 @@ module Admin
       else
         redirect_to after_attendance_create_path(attendance_list_id), alert: "Erreur: #{result.message}"
       end
-    rescue StandardError => e
-      redirect_to after_attendance_create_path(attendance_list_id), alert: "Erreur: #{e.message}"
     end
 
     def destroy

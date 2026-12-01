@@ -212,6 +212,8 @@ app/controllers/admin/
 
 Les contrôleurs admin sont **plats** (un fichier par ressource), sauf les sous-ressources d'un membre (`Admin::Members::*`, routes imbriquées sous `members/:member_id`). Les paiements restent plats : `Admin::PaymentsController`, filtré par `person_id`.
 
+**Erreurs** : un contrôleur branche sur le `Result` du service (`success?`) et ne rattrape pas `StandardError` (un bug doit remonter en 500 et dans les logs). Seuls les appels externes (SMTP, import CSV) gardent un `rescue` avec un message générique. Tout tri venant des paramètres passe par une liste blanche (`Admin::PaymentsService::SORTABLE_COLUMNS`).
+
 ```ruby
 module Admin
   class MembersController < BaseController
