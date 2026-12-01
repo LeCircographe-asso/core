@@ -140,7 +140,7 @@ erDiagram
 - **EventInterest** : like `User × Event` (bouton « Je suis intéressé »), unicité `user_id + event_id` (index DB). Indépendant de toute autre logique métier.
 
 #### `GalleryAlbum` & `GalleryPhoto`
-- **GalleryAlbum** : `title`, `slug` (URL stable `/galerie/<slug>`, fixé à la création), `description` (≤ 500), `taken_on`, `status` (`draft` / `published`), `position`, `event_id` optionnel. Couverture = première photo. Supprimer un album remet ses photos hors album (`dependent: :nullify`).
+- **GalleryAlbum** : `title`, `slug` (URL stable `/galerie/<slug>`, fixé à la création), `description` (≤ 500), `taken_on`, `status` (`draft` / `published`), `position`, `event_id` optionnel. Couverture = première photo. Supprimer un album remet ses photos hors album (`dependent: :nullify`). Public : `/galerie` (albums publiés + photos `publicly_visible`) et `/galerie/<slug>` ; un événement publié renvoie vers son album publié.
 - **GalleryPhoto** : `image` (Active Storage, variantes WebP `thumb` / `full`), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
 
 ---

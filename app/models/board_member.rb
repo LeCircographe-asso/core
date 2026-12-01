@@ -17,6 +17,11 @@ class BoardMember < ApplicationRecord
 
   scope :ordered, -> { order(:display_order, :created_at) }
 
+  # Avatar du site public, toujours en WebP comme la galerie.
+  def avatar_thumb
+    avatar.variant(resize_to_fill: [ 256, 256 ], format: :webp, saver: { quality: 80 })
+  end
+
   # {instagram: url, linkedin: url, behance: url} sans les entrées vides —
   # consommé par la vue publique (icônes réseaux sociaux du CA).
   def socials

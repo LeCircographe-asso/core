@@ -1,0 +1,32 @@
+<% content_for :title, "Le Circographe – #{@album.title}" %>
+<% content_for :description, @album.description.presence&.truncate(160) || t(".meta_description", title: @album.title) %>
+<% content_for :og_image, rails_representation_url(@album.cover_photo.full) if @album.cover_photo %>
+
+<div class="page-container mb-16">
+  <div class="mb-5">
+    <%= link_to page_path("gallery"), class: "inline-flex items-center gap-2 text-sm font-medium text-brand-primary/80 hover:text-brand-primary" do %>
+      <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
+      <%= t(".back") %>
+    <% end %>
+  </div>
+
+  <header class="mb-8 space-y-2">
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= @album.title %></h1>
+    <% if @album.taken_on %>
+      <p class="text-sm text-gray-500"><%= l(@album.taken_on, format: :long) %></p>
+    <% end %>
+    <% if @album.description %>
+      <p class="max-w-2xl text-gray-700"><%= @album.description %></p>
+    <% end %>
+    <% if @album.event&.published? %>
+      <p><%= link_to t(".event_link", name: @album.event.name), event_path(@album.event), class: "text-sm font-medium text-brand-primary hover:underline" %></p>
+    <% end %>
+  </header>
+
+  <% if @photos.any? %>
+    <%= render "pages/photo_grid",
+          items: @photos.map { |photo| { thumb: url_for(photo.thumb), full: url_for(photo.full), alt: photo.alt_text } } %>
+  <% else %>
+    <p class="text-gray-500"><%= t(".empty") %></p>
+  <% end %>
+</div>

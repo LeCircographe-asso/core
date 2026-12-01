@@ -12,6 +12,11 @@ class Partner < ApplicationRecord
 
   scope :ordered, -> { order(:display_order, :created_at) }
 
+  # Logo du site public, toujours en WebP comme la galerie (transparence conservée).
+  def logo_thumb
+    logo.variant(resize_to_limit: [ 256, 256 ], format: :webp, saver: { quality: 85 })
+  end
+
   # Repli sans logo : initiales explicites si renseignées, sinon dérivées du nom.
   def initials_label
     (initials.presence || name.to_s.first(2)).to_s.upcase

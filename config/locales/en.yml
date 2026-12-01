@@ -935,6 +935,8 @@ en:
           next: Next partner
       gallery:
         page_title: Le Circographe - Gallery
+        albums: "Albums"
+        all_photos: "All photos"
         eyebrow: The place in pictures
         heading: Photo gallery
         intro: Circus, graphic arts, community life — snapshots of Le Circographe.
@@ -1288,6 +1290,16 @@ en:
       success: Your report was sent successfully.
       rate_limited: Too many reports sent recently. Please try again in a few minutes.
       error: Something went wrong while sending. Please try again in a moment.
+  gallery_albums:
+    card:
+      photos:
+        one: "1 photo"
+        other: "%{count} photos"
+    show:
+      back: "Back to the gallery"
+      event_link: "See the event: %{name}"
+      empty: "No photo in this album yet."
+      meta_description: "Photos from the %{title} album at Le Circographe."
   events:
     categories:
       show: "Show"
@@ -1295,6 +1307,7 @@ en:
       volunteering: "Volunteering"
       other: "Other"
     show:
+      photos: "See the photos"
       back: "Back to events"
       sign_in_for_interest: "Sign in to show your interest"
       until: "until %{time}"

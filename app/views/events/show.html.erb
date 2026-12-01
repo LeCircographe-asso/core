@@ -57,6 +57,11 @@
 
         <%= render "events/booking", event: @event %>
 
+        <% if @album %>
+          <%= link_to t("events.show.photos"), gallery_album_path(@album),
+                class: "inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:underline" %>
+        <% end %>
+
         <% if @event.summary.present? %>
           <p class="text-base font-medium text-gray-800"><%= @event.summary %></p>
         <% end %>
