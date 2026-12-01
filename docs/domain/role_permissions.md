@@ -107,6 +107,7 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
 | Valider un paiement en attente | ✅ | ✅ | ❌ |
 | Créer un paiement "offert" | ✅ | ✅ | ❌ |
+| Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
 
 > Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Réservé à `can_offer_items?` : `People::OfferPolicy` pour les adhésions/cotisations, `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
 >
@@ -119,6 +120,8 @@ Les `web_visitor` sont redirigés vers `/` avec une alerte.
 | Voir le blog / les horaires | ✅ | ✅ | ✅ |
 | Créer / modifier / supprimer un article | ✅ | ✅ | ❌ |
 | Modifier les horaires | ✅ | ✅ | ❌ |
+| Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`) | ✅ | ✅ | ✅ |
+| Modifier la FAQ (`site_pages.manage`) | ✅ | ✅ | ❌ |
 | Écrire dans le bloc-notes | ✅ | ✅ | ✅ |
 
 ### Garde serveur et UI
@@ -140,6 +143,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Exports (`Admin::ExportsController`) | ✅ | ✅ | ❌ |
 | Imports (`Admin::ImportsController`) | ✅ | ✅ | ❌ |
 | Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
+| Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ✅ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 
 ---
