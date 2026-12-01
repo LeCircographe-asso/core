@@ -26,58 +26,29 @@ module People
     def call
       return failure(I18n.t("services.validation.invalid_data"), errors.full_messages) unless valid?
 
-      if person.memberships.active.current.exists?
+      if (existing = overlapping_membership)
         ActiveSupport::Notifications.instrument(
           "membership.skipped",
           person_id: person.id, reason: "already_active", membership_type_id: membership_type_id
         )
-        return Result.new(success?: true, membership: person.memberships.active.current.first, payment: nil, errors: [],
+        return Result.new(success?: true, membership: existing, payment: nil, errors: [],
                            message: I18n.t("services.success.membership_already_active"), already_existed: true,
                            member_number_changed: false, old_member_number: person.member_number, new_member_number: person.member_number)
       end
 
-      membership_type = MembershipType.find(membership_type_id)
-      recorded_by = find_recorded_by
-
       membership_data = nil
       ActiveRecord::Base.transaction do
-        People::OfferPolicy.validate!(
-          recorded_by: recorded_by,
-          person: person,
-          offer_type: "membership",
-          offer_reason: offer_reason
-        ) if payment_method == "offered"
-
-        start_date = started_at || Date.current
-        membership = person.memberships.create!(
-          membership_type: membership_type,
-          started_at: start_date,
-          ended_at: start_date + 1.year,
-          status: :active
+        membership_data = purchase!
+        membership_data[:payment] = record_payment!(
+          line: membership_data[:line],
+          notes: "Paiement pour #{membership_data[:line][:description]}"
         )
-
-        old_member_number = person.member_number
-        new_member_number = assign_or_reissue_member_number!(membership_type, recorded_by)
-
-        amount_cents = amount_for(membership_type.price_cents)
-        payment = record_payment!(
-          item_type: "Membership",
-          item_id: membership.id,
-          amount_cents: amount_cents,
-          description: payment_description(membership_type.name),
-          notes: "Paiement pour #{payment_description(membership_type.name)}"
-        )
-
-        membership_data = {
-          membership: membership, payment: payment,
-          old_member_number: old_member_number, new_member_number: new_member_number
-        }
       end
 
       ActiveSupport::Notifications.instrument(
         "membership.created",
         person_id: person.id, membership_id: membership_data[:membership].id, payment_id: membership_data[:payment].id,
-        membership_type_id: membership_type.id, payment_method: payment_method
+        membership_type_id: membership_data[:membership].membership_type_id, payment_method: payment_method
       )
 
       Result.new(
@@ -104,7 +75,56 @@ module People
       failure(I18n.t("services.errors.unexpected_error", action: "membership creation", message: e.message))
     end
 
+    # Crée l'adhésion et son numéro d'adhérent sans encaisser : renvoie la ligne de paiement à régler.
+    # #call l'encaisse seule ; FrontDesk::Checkout la regroupe avec le reste du passage au comptoir.
+    # Lève une erreur (à appeler dans une transaction).
+    def purchase!
+      validate!
+      raise I18n.t("services.errors.membership_overlap", name: person.full_name) if overlapping_membership
+
+      membership_type = MembershipType.find(membership_type_id)
+      recorded_by = find_recorded_by
+
+      People::OfferPolicy.validate!(
+        recorded_by: recorded_by,
+        person: person,
+        offer_type: "membership",
+        offer_reason: offer_reason
+      ) if payment_method == "offered"
+
+      start_date = started_at || Date.current
+      membership = person.memberships.create!(
+        membership_type: membership_type,
+        started_at: start_date,
+        ended_at: start_date + 1.year,
+        status: :active
+      )
+
+      old_member_number = person.member_number
+      new_member_number = assign_or_reissue_member_number!(membership_type, recorded_by)
+
+      {
+        membership: membership,
+        old_member_number: old_member_number,
+        new_member_number: new_member_number,
+        line: {
+          item_type: "Membership",
+          item_id: membership.id,
+          person_id: person.id,
+          amount_cents: amount_for(membership_type.price_cents),
+          description: payment_description(membership_type.name)
+        }
+      }
+    end
+
     private
+
+    # Une adhésion active couvrant déjà la période demandée : rien à vendre. Une adhésion qui
+    # démarre après la fin de l'actuelle (renouvellement anticipé) n'est pas bloquée.
+    def overlapping_membership
+      start_date = started_at || Date.current
+      person.memberships.active.where("started_at <= ? AND ended_at >= ?", start_date + 1.year, start_date).first
+    end
 
     def find_recorded_by
       return @recorded_by if defined?(@recorded_by)
@@ -126,9 +146,9 @@ module People
       category = membership_type.circus? ? "CIRQUE" : "BASIQUE"
 
       if person.member_number.present?
-        MemberManagementService.reissue_member_number!(person, membership_type: category, recorded_by: recorded_by)
+        MemberNumberManagement.reissue!(person, membership_type: category, recorded_by: recorded_by)
       else
-        MemberManagementService.assign_member_number(person, category) unless Rails.env.test?
+        MemberNumberManagement.assign(person, category) unless Rails.env.test?
         person.member_number
       end
     end
@@ -143,15 +163,8 @@ module People
       PaymentLine.normalize_membership_name(name)
     end
 
-    def record_payment!(item_type:, item_id:, amount_cents:, description:, notes:)
-      lines = [
-        {
-          item_type: item_type,
-          item_id: item_id,
-          amount_cents: amount_cents,
-          description: description
-        }
-      ]
+    def record_payment!(line:, notes:)
+      lines = [ line ]
 
       if normalized_donation_cents.present?
         lines << {
@@ -168,7 +181,7 @@ module People
         status: "success",
         notes: notes,
         offer_reason: offer_reason,
-        total_cents: lines.sum { |line| line[:amount_cents].to_i },
+        total_cents: lines.sum { |entry| entry[:amount_cents].to_i },
         payment_lines: lines
       ).call
 

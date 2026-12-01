@@ -8,7 +8,7 @@ RSpec.describe 'Admin::MemberNumbers', type: :request do
   let(:manual_number) { format('%02dC900', Date.current.year % 100) }
 
   before do
-    MemberManagementService.assign_member_number(person, 'BASIQUE')
+    MemberNumberManagement.assign(person, 'BASIQUE')
     login_as(admin)
   end
 

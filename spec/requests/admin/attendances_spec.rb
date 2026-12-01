@@ -97,6 +97,18 @@ RSpec.describe 'Admin::Attendances', type: :request do
       expect(response.body).to include(admin_member_path(person))
     end
 
+    it "names the contribution formula used for the session (not always a Pack10)" do
+      attendance_list = create(:attendance_list)
+      person = create(:person, :with_circus_membership)
+      annual = create(:contribution, person: person, contribution_formula: create(:contribution_formula, :annual, name: "Annuel"))
+      create(:attendance, person: person, attendance_list: attendance_list, contribution: annual)
+
+      get admin_attendance_list_path(attendance_list)
+
+      expect(response.body).to include("Annuel")
+      expect(response.body).not_to include("Carnet")
+    end
+
     it "links the lender's name when the session was covered by someone else's Pack10" do
       attendance_list = create(:attendance_list)
       recipient = create(:person, :with_circus_membership)

@@ -47,7 +47,7 @@ class Person < ApplicationRecord
   def formatted_member_number
     return "Non assigné" if member_number.blank?
 
-    parsed = MemberManagementService.parse_member_number(member_number)
+    parsed = MemberNumberManagement.parse(member_number)
     return member_number unless parsed
 
     "#{parsed[:year]} - #{parsed[:type]} - ##{parsed[:number]}"
@@ -56,7 +56,7 @@ class Person < ApplicationRecord
   def member_number_details
     return nil if member_number.blank?
 
-    MemberManagementService.parse_member_number(member_number)
+    MemberNumberManagement.parse(member_number)
   end
 
   def member_number_history
@@ -86,7 +86,7 @@ class Person < ApplicationRecord
     current_history = current_member_number_history
     current_history&.mark_as_replaced!
 
-    new_number = MemberManagementService.generate_member_number(new_membership_type)
+    new_number = MemberNumberManagement.generate(new_membership_type)
 
     member_number_histories.create!(
       member_number: new_number,
@@ -146,6 +146,18 @@ class Person < ApplicationRecord
     current_membership.membership_type.circus?
   end
 
+  # Ce qu'achète `membership_type` au comptoir (docs/domain/happy_path_flows.md §8) :
+  # :new (aucune adhésion en cours), :upgrade (Basique → Cirque, immédiat, plein tarif),
+  # :renewal (expire dans les 30 jours : renouvelée à sa date de fin), nil (déjà couverte).
+  def membership_purchase_kind(membership_type)
+    current = current_membership
+    return :new unless current
+    return :upgrade if current.basic? && membership_type.circus?
+    return :renewal if current.expiring_soon?
+
+    nil
+  end
+
   # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche
   # (ex. picker de bénéficiaires) sans devoir charger puis rejeter chaque candidat
   # en Ruby. Garder les deux définitions alignées si la règle change.
@@ -153,6 +165,11 @@ class Person < ApplicationRecord
 
   def minor?
     is_minor
+  end
+
+  # Moins de 18 ans aujourd'hui : règle unique (fiche, formulaire du comptoir).
+  def self.minor_birth_date?(birth_date)
+    birth_date.present? && birth_date > 18.years.ago.to_date
   end
 
   def adult?
@@ -257,7 +274,7 @@ class Person < ApplicationRecord
   def compute_minor_status
     return unless birth_date.present?
 
-    self.is_minor = birth_date > 18.years.ago.to_date
+    self.is_minor = self.class.minor_birth_date?(birth_date)
     sync_reduced_rate_for_minor
   end
 

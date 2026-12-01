@@ -67,6 +67,13 @@ Rails.application.routes.draw do
     resources :attendance_lists do
       resources :attendances, only: %i[new index create show destroy]
     end
+    # Passage au comptoir (docs/domain/happy_path_flows.md §8).
+    resource :front_desk, only: :show do
+      scope module: :front_desk do
+        resources :people, only: %i[index show new create]
+        resource :checkout, only: :create
+      end
+    end
     resources :payments, only: %i[show create edit update index destroy] do
       post :restore, on: :member
       resource :donation_receipt, only: %i[show create], controller: "donation_receipts" do

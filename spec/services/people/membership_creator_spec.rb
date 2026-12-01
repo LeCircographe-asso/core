@@ -36,6 +36,23 @@ RSpec.describe People::MembershipCreator do
       expect(result.payment).to be_nil
     end
 
+    it "creates a renewal starting after the current membership when started_at follows its end" do
+      current = create(:membership, :active, :expiring, person: person, membership_type: membership_type)
+
+      result = described_class.new(
+        person: person,
+        membership_type_id: membership_type.id,
+        payment_method: "cash",
+        recorded_by_id: admin_user.id,
+        started_at: current.ended_at + 1.day
+      ).call
+
+      expect(result.success?).to be(true)
+      expect(result.already_existed).to be(false)
+      expect(result.membership.started_at).to eq(current.ended_at + 1.day)
+      expect(current.reload).to be_active
+    end
+
     context "when the person already has a member number (reprise after expiration)" do
       let(:person) { create(:person, :with_member_number, :with_expired_membership) }
 

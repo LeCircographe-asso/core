@@ -55,7 +55,7 @@ erDiagram
 - **Méthodes métier** :
   - `People::MembershipCreator` — adhésion + paiement + numéro d'adhérent.
   - `People::MembershipUpgrader` — plein tarif du nouveau type.
-  - `MemberManagementService.reissue_member_number!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
+  - `MemberNumberManagement.reissue!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
   - `People::ContributionCreator` — création cotisation + paiement.
   - `People::ContributionUpgrader` — upgrade cotisation + paiement.
   - `Person#archive!` / `Person#restore!`.

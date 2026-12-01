@@ -35,6 +35,73 @@ fr:
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
+    front_desks:
+      show:
+        title: "Accueil"
+        search_label: "Rechercher une personne"
+        add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
+        search_placeholder: "Nom ou prénom (2 lettres minimum)"
+        new_person: "Nouvelle fiche"
+        empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
+        payment_method: "Mode de paiement"
+        offer_reason: "Motif de la gratuité"
+        donation: "Don (€)"
+        total: "Total :"
+        submit: "Encaisser"
+        submitting: "Enregistrement…"
+    front_desk:
+      people:
+        index:
+          no_results: "Aucune personne trouvée."
+          no_membership: "sans adhésion"
+          add: "Ajouter"
+          create_person: "Créer une fiche"
+        new:
+          title: "Nouvelle fiche"
+          first_name: "Prénom"
+          last_name: "Nom"
+          birth_date: "Date de naissance"
+          email: "Email"
+          phone: "Téléphone"
+          emergency_contact: "Contact d'urgence"
+          emergency_contact_hint: "Obligatoire pour un mineur. Prérempli avec le payeur du panier."
+          emergency_contact_name: "Nom du contact"
+          emergency_contact_phone: "Téléphone du contact"
+          submit: "Créer et ajouter au panier"
+          submitting: "Création…"
+          cancel: "Annuler"
+      quick_person_form:
+        email_or_phone: "Renseignez un email ou un téléphone."
+        emergency_contact_required: "Un mineur doit avoir un contact d'urgence (nom et téléphone)."
+      cart_row:
+        minor: "Mineur"
+        no_member_number: "Sans numéro"
+        no_membership: "aucune adhésion en cours"
+        membership_until: "%{name} jusqu'au %{date}"
+        no_usable_contribution: "Aucune cotisation utilisable"
+        sessions_left:
+          one: "%{name} : %{count} séance restante"
+          other: "%{name} : %{count} séances restantes"
+        payer: "Payeur"
+        remove: "Retirer"
+        membership: "Adhésion"
+        none: "Aucune"
+        membership_covered: "Adhésion déjà en cours : rien à acheter."
+        contribution: "Cotisation"
+        contribution_active: "Cotisation déjà active : pour changer de formule, passez par la fiche membre."
+        needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
+        already_present: "Déjà pointé·e aujourd'hui."
+        check_in: "Présent aujourd'hui"
+        kinds:
+          new: "Nouvelle adhésion"
+          upgrade: "Passage en Cirque (plein tarif)"
+          renewal: "Renouvellement à partir du %{date}"
+      checkouts:
+        summary:
+          title: "Passage enregistré"
+          paid_by: "%{name} a réglé %{amount} (%{method})."
+          checked_in: "Présence enregistrée : %{names}."
+          next_visit: "Nouveau passage"
     imports:
       file_required: Choisissez un fichier CSV.
       failed: 'Erreur : %{message}'
@@ -692,6 +759,23 @@ fr:
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
+  activemodel:
+    attributes:
+      admin/front_desk/quick_person_form:
+        first_name: "Prénom"
+        last_name: "Nom"
+        birth_date: "Date de naissance"
+        email: "Email"
+        phone: "Téléphone"
+        emergency_contact_name: "Nom du contact d'urgence"
+        emergency_contact_phone: "Téléphone du contact d'urgence"
+  payment_methods:
+    cash: "Espèces"
+    card: "Carte bancaire"
+    cheque: "Chèque"
+    transfer: "Virement"
+    offered: "Offert"
+    pending: "À payer plus tard"
   services:
     base:
       success_default: "Opération terminée avec succès"
@@ -743,6 +827,15 @@ fr:
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
+      membership_overlap: "%{name} a déjà une adhésion active sur cette période."
+    front_desk_checkout:
+      success: "Passage enregistré."
+      nothing_to_pay: "Le panier est vide : ajoutez une adhésion, une cotisation ou un don."
+      duplicate_person: "Une même personne figure deux fois dans le panier."
+      membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
+      already_present: "%{name} est déjà pointé·e aujourd'hui."
+      no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
+      check_in_failed: "%{name} : %{message}"
   mailers:
     account_claim_mailer:
       confirmation_email:

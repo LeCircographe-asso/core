@@ -20,6 +20,73 @@ en:
       success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
       rate_limited_alert: Trop de tentatives de confirmation. Veuillez réessayer dans 24 heures.
   admin:
+    front_desks:
+      show:
+        title: "Front desk"
+        search_label: "Find a person"
+        add_error: "Could not add this person to the cart. Try again or reload the page."
+        search_placeholder: "First or last name (2 letters minimum)"
+        new_person: "New record"
+        empty_cart: "Empty cart: search for a person to add them."
+        payment_method: "Payment method"
+        offer_reason: "Reason for offering"
+        donation: "Donation (€)"
+        total: "Total:"
+        submit: "Check out"
+        submitting: "Saving…"
+    front_desk:
+      people:
+        index:
+          no_results: "No one found."
+          no_membership: "no membership"
+          add: "Add"
+          create_person: "Create a record"
+        new:
+          title: "New record"
+          first_name: "First name"
+          last_name: "Last name"
+          birth_date: "Date of birth"
+          email: "Email"
+          phone: "Phone"
+          emergency_contact: "Emergency contact"
+          emergency_contact_hint: "Required for a minor. Prefilled with the cart's payer."
+          emergency_contact_name: "Contact name"
+          emergency_contact_phone: "Contact phone"
+          submit: "Create and add to cart"
+          submitting: "Creating…"
+          cancel: "Cancel"
+      quick_person_form:
+        email_or_phone: "Enter an email or a phone number."
+        emergency_contact_required: "A minor needs an emergency contact (name and phone)."
+      cart_row:
+        minor: "Minor"
+        no_member_number: "No number"
+        no_membership: "no ongoing membership"
+        membership_until: "%{name} until %{date}"
+        no_usable_contribution: "No usable contribution"
+        sessions_left:
+          one: "%{name}: %{count} session left"
+          other: "%{name}: %{count} sessions left"
+        payer: "Payer"
+        remove: "Remove"
+        membership: "Membership"
+        none: "None"
+        membership_covered: "Membership already ongoing: nothing to buy."
+        contribution: "Contribution"
+        contribution_active: "Contribution already active: change formula from the member page."
+        needs_circus: "Requires a Circus membership (ongoing or selected above)."
+        already_present: "Already checked in today."
+        check_in: "Present today"
+        kinds:
+          new: "New membership"
+          upgrade: "Upgrade to Circus (full price)"
+          renewal: "Renewal from %{date}"
+      checkouts:
+        summary:
+          title: "Visit recorded"
+          paid_by: "%{name} paid %{amount} (%{method})."
+          checked_in: "Attendance recorded: %{names}."
+          next_visit: "New visit"
     imports:
       file_required: Choose a CSV file.
       failed: 'Error: %{message}'
@@ -959,6 +1026,23 @@ en:
           button: Install the app
           status: Available when your browser allows installation.
           ios_help_html: 'On iPhone: open the Share menu, then choose <strong>Add to Home Screen</strong>.'
+  activemodel:
+    attributes:
+      admin/front_desk/quick_person_form:
+        first_name: "First name"
+        last_name: "Last name"
+        birth_date: "Date of birth"
+        email: "Email"
+        phone: "Phone"
+        emergency_contact_name: "Emergency contact name"
+        emergency_contact_phone: "Emergency contact phone"
+  payment_methods:
+    cash: "Cash"
+    card: "Card"
+    cheque: "Cheque"
+    transfer: "Bank transfer"
+    offered: "Offered"
+    pending: "Pay later"
   services:
     base:
       success_default: "Operation completed successfully"
@@ -1001,6 +1085,15 @@ en:
       user_not_found: "User not found: %{message}"
       register_existing_web_account: "This person already has a web account."
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
+      membership_overlap: "%{name} already has an active membership for this period."
+    front_desk_checkout:
+      success: "Visit recorded."
+      nothing_to_pay: "The cart is empty: add a membership, a contribution or a donation."
+      duplicate_person: "The same person appears twice in the cart."
+      membership_already_covered: "%{name} already has an ongoing membership: nothing to buy."
+      already_present: "%{name} is already checked in today."
+      no_usable_contribution: "%{name} has no usable contribution: attendance not recorded."
+      check_in_failed: "%{name}: %{message}"
     web:
       user_registration:
         accept_cgu: Vous devez accepter les CGU pour continuer.

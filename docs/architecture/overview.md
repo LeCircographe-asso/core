@@ -45,7 +45,7 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 
 > Les contrôleurs doivent rester minces : valider les params, appeler un service, render/redirect.
 >
-> Le renouvellement d'adhésion est passé par `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` ; l'ancien `Person#renew_membership!` (sans appelant) a été supprimé.
+> Le renouvellement d'adhésion est passé par `People::MembershipCreator` + `MemberNumberManagement.reissue!` ; l'ancien `Person#renew_membership!` (sans appelant) a été supprimé.
 
 ---
 

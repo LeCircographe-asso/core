@@ -125,7 +125,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 #### Zone 1 — testés
 
-`MemberManagementService`, `People::PaymentCreator`, `People::MembershipUpgrader`. À maintenir.
+`MemberNumberManagement`, `People::PaymentCreator`, `People::MembershipUpgrader`. À maintenir.
 
 #### Zone 1 — non testés à couvrir
 

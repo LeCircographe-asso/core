@@ -34,11 +34,10 @@ module People
 
       payer = resolve_person
       recorded_by = resolve_recorded_by
-      entries = resolve_beneficiary_entries
 
       result = nil
       ActiveRecord::Base.transaction do
-        created = entries.map { |entry| create_beneficiary_purchase(entry, recorded_by) }
+        created = purchase!(recorded_by)
 
         payment = record_payment!(
           payer: payer,
@@ -71,6 +70,14 @@ module People
       Rails.logger.error("[People::ContributionCreator] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
       ActiveSupport::Notifications.instrument("contribution.failed", error: e.message, reason: "exception")
       failure(I18n.t("services.errors.unexpected_error", action: "contribution creation", message: e.message))
+    end
+
+    # Crée les cotisations (et les présences demandées) sans encaisser : renvoie, par bénéficiaire,
+    # la cotisation et la ligne de paiement à régler. #call l'encaisse seule ; FrontDesk::Checkout
+    # la regroupe avec le reste du passage au comptoir. Lève une erreur (à appeler dans une transaction).
+    def purchase!(recorded_by = resolve_recorded_by)
+      validate!
+      resolve_beneficiary_entries.map { |entry| create_beneficiary_purchase(entry, recorded_by) }
     end
 
     private
