@@ -58,9 +58,5 @@ module Priceable
     def cents_to_euros(cents)
       cents / 100.0
     end
-
-    def euros_to_cents(euros)
-      Priceable.euros_to_cents(euros)
-    end
   end
 end
