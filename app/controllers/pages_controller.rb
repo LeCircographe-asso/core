@@ -60,7 +60,10 @@ class PagesController < ApplicationController
 
     # Mélangé à chaque chargement (comme l'ancien pool statique) — l'admin
     # gère quelles photos existent, pas leur ordre d'affichage.
-    @gallery_photos = GalleryPhoto.publicly_visible.with_attached_image.to_a.sample(18) if params[:id] == "gallery"
+    if params[:id] == "gallery"
+      @gallery_albums = GalleryAlbum.published.ordered.includes(photos: { image_attachment: :blob })
+      @gallery_photos = GalleryPhoto.publicly_visible.with_attached_image.to_a.sample(18)
+    end
 
     page_id = params[:id].to_s
     raise ActiveRecord::RecordNotFound unless ALLOWED_PAGE_IDS.include?(page_id)

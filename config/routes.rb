@@ -117,6 +117,8 @@ Rails.application.routes.draw do
     get :past, on: :collection
   end
 
+  resources :gallery_albums, only: :show, path: "galerie", param: :slug
+
   # Pages publiques — générées depuis PUBLIC_PAGES (une seule source de vérité)
   PUBLIC_PAGES.each do |route_name, (page_id, slug)|
     get "/#{slug}", to: "pages#show", defaults: { id: page_id }, as: route_name

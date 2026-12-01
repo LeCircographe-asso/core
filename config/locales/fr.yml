@@ -786,6 +786,16 @@ fr:
       success: Votre signalement a bien été envoyé.
       rate_limited: Trop de signalements envoyés récemment. Réessayez dans quelques minutes.
       error: Une erreur est survenue lors de l'envoi. Réessayez dans quelques instants.
+  gallery_albums:
+    card:
+      photos:
+        one: "1 photo"
+        other: "%{count} photos"
+    show:
+      back: "Retour à la galerie"
+      event_link: "Voir l'événement : %{name}"
+      empty: "Pas encore de photo dans cet album."
+      meta_description: "Photos de l'album %{title} au Circographe."
   events:
     categories:
       show: "Spectacle"
@@ -793,6 +803,7 @@ fr:
       volunteering: "Bénévolat"
       other: "Autre"
     show:
+      photos: "Voir les photos"
       back: "Retour aux événements"
       sign_in_for_interest: "Se connecter pour marquer son intérêt"
       until: "jusqu’à %{time}"
@@ -1398,6 +1409,8 @@ fr:
           next: Partenaire suivant
       gallery:
         page_title: Le Circographe - Galerie
+        albums: "Albums"
+        all_photos: "Toutes les photos"
         eyebrow: Le lieu en images
         heading: Galerie photos
         intro: Cirque, arts graphiques, vie associative — snapshots du Circographe.
