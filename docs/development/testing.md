@@ -50,7 +50,8 @@ before { login_as(create(:user, :volunteer, person: create(:person))) }
 
 it "records the visit" do
   post admin_front_desk_checkout_path, headers: { "Accept" => "text/vnd.turbo-stream.html" },
-       params: { checkout: { payer_id: person.id, payment_method: "card", items: { person.id.to_s => { person_id: person.id } } } }
+       params: { checkout: { payer_id: person.id, payment_method: "card",
+                             items: { person.id.to_s => { person_id: person.id, membership_type_id: circus.id } } } }
   expect(response.body).to include('action="replace"')
 end
 ```
