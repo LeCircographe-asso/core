@@ -80,65 +80,30 @@ module Dateable
       arel_table[key]
     end
 
+    # Scopes de période. Colonne date : bornes en jours ; colonne datetime : journée entière
+    # incluse (jusqu'à 23:59:59.999…), ce qu'une borne Date (= minuit) ratait sur le dernier jour.
+    # Par défaut : la colonne `date` si le modèle en a une, sinon `created_at`.
     def today(date_attr = nil)
-      # Auto-detect date attribute: prefer :date if it exists, otherwise :created_at
-      if date_attr.nil?
-        # Check if model has a 'date' column and it's a date type (not datetime)
-        date_attr = if columns_hash.key?("date") && columns_hash["date"].type == :date
-                      :date
-        else
-                      :created_at
-        end
-      end
-
-      # For date columns, use simple equality; for datetime columns, use range
-      if date_attr == :date && columns_hash.key?("date") && columns_hash["date"].type == :date
-        where(date: Date.current)
-      else
-        c = dateable_column(date_attr)
-        where(c.gteq(Date.current.beginning_of_day).and(c.lt(Date.current.end_of_day)))
-      end
+      within_period(date_attr, :all_day)
     end
 
     def this_week(date_attr = nil)
-      # Auto-detect date attribute: prefer :date if it exists, otherwise :created_at
-      if date_attr.nil?
-        date_attr = if columns_hash.key?("date") && columns_hash["date"].type == :date
-                      :date
-        else
-                      :created_at
-        end
-      end
-
-      if date_attr == :date && columns_hash.key?("date") && columns_hash["date"].type == :date
-        where(date: Date.current.all_week)
-      else
-        c = dateable_column(date_attr)
-        where(c.gteq(Date.current.beginning_of_week).and(c.lteq(Date.current.end_of_week)))
-      end
+      within_period(date_attr, :all_week)
     end
 
     def this_month(date_attr = nil)
-      # Auto-detect date attribute: prefer :date if it exists, otherwise :created_at
-      if date_attr.nil?
-        date_attr = if columns_hash.key?("date") && columns_hash["date"].type == :date
-                      :date
-        else
-                      :created_at
-        end
-      end
-
-      if date_attr == :date && columns_hash.key?("date") && columns_hash["date"].type == :date
-        where(date: Date.current.all_month)
-      else
-        c = dateable_column(date_attr)
-        where(c.gteq(Date.current.beginning_of_month).and(c.lteq(Date.current.end_of_month)))
-      end
+      within_period(date_attr, :all_month)
     end
 
     def this_year(date_attr = :created_at)
-      c = dateable_column(date_attr)
-      where(c.gteq(Date.current.beginning_of_year).and(c.lteq(Date.current.end_of_year)))
+      within_period(date_attr, :all_year)
+    end
+
+    def within_period(date_attr, period)
+      column = (date_attr || (columns_hash.key?("date") ? "date" : "created_at")).to_s
+      dateable_column(column)
+      clock = columns_hash[column].type == :date ? Date.current : Time.current
+      where(column => clock.public_send(period))
     end
 
     def upcoming(date_attr = :date)

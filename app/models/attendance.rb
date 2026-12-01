@@ -17,9 +17,6 @@ class Attendance < ApplicationRecord
 
   scope :by_person, ->(person) { where(person: person) }
 
-  scope :today, -> { where(date: Date.current) }
-  scope :this_week, -> { where(date: Date.current.all_week) }
-  scope :this_month, -> { where(date: Date.current.all_month) }
 
   private
 
