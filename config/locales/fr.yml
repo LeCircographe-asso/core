@@ -16,6 +16,9 @@ fr:
     invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandez-en un nouveau."
     errors:
       unavailable: "Ce compte est déjà activé ou la fiche n'est plus disponible."
+    inviter:
+      sent: "Lien d'activation envoyé à %{email} (valable 7 jours)."
+      unavailable: "Invitation impossible : la fiche a déjà un compte, n'a pas d'email ou est archivée."
     new:
       title: "Activer mon espace"
       intro: "Adhérent·e du Circographe ? Indiquez l'email donné à l'accueil : vous recevrez un lien pour choisir votre mot de passe."
@@ -38,12 +41,6 @@ fr:
       submit: "Activer mon espace"
     update:
       success: "Votre espace est activé. Bienvenue !"
-  account_claims:
-    disabled_notice: La récupération de compte en ligne est indisponible pour le moment.
-    create:
-      success: Demande de réclamation envoyée. Vérifiez vos emails.
-    confirm:
-      success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
   activerecord:
     errors:
       models:
@@ -115,6 +112,8 @@ fr:
           phone: "Téléphone"
           emergency_contact: "Contact d'urgence"
           emergency_contact_hint: "Obligatoire pour un mineur. Prérempli avec le payeur du panier."
+          invite_account: "Envoyer le lien pour activer son espace en ligne"
+          invite_account_hint: "Adulte avec email uniquement. La personne choisira elle-même son mot de passe."
           emergency_contact_name: "Nom du contact"
           emergency_contact_phone: "Téléphone du contact"
           submit: "Créer et ajouter au panier"
@@ -220,9 +219,6 @@ fr:
           public_registration:
             name: Inscriptions publiques
             description: Création de compte depuis le site.
-          account_claim:
-            name: Revendication de compte
-            description: Lier une fiche adhérent existante à un compte web.
           mailer_deliveries:
             name: Envoi des emails
             description: Les emails partent réellement (sinon construits et journalisés uniquement).
@@ -581,8 +577,10 @@ fr:
         view_contribution_remaining: "Voir cotisation (%{count} restantes)"
         not_applicable: "Non applicable"
         mark_present: "Marquer présent aujourd'hui"
-        create_web_account: "Créer un compte web"
-        create_web_account_confirm: "Créer un compte web dormant pour %{name} (%{email}) ?"
+        invite_account: "Inviter à activer l'espace"
+        reinvite_account: "Renvoyer l'invitation"
+        invite_account_confirm: "Envoyer à %{email} le lien pour que %{name} active son espace ?"
+        invitation_sent_on: "Invitation envoyée le %{date}"
         web_account_email_required: "Compte web (email requis)"
         web_account_email_required_hint: "Renseignez un email dans le profil pour activer cette action"
         edit_information: "Modifier les informations"
@@ -629,10 +627,6 @@ fr:
       restore:
         restored_notice: Compte web restauré avec succès.
         restore_failed_alert: Impossible de restaurer ce compte.
-      create_web_account:
-        web_account_created: Compte web dormant créé. La personne pourra se connecter en utilisant son email.
-        web_account_already_exists: Cette personne a déjà un compte web.
-        email_required_for_web_account: Un email est obligatoire pour créer un compte web. Renseignez-le d'abord dans le profil.
       check_deletion_permissions:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
@@ -698,8 +692,21 @@ fr:
     invalid_token_alert: Le lien de réinitialisation du mot de passe est invalide ou a expiré.
   registrations:
     disabled_notice: Les inscriptions publiques sont temporairement fermées.
+    rate_limited_alert: "Trop d'inscriptions. Réessayez dans une heure."
+    new:
+      title: "S'inscrire au Circographe"
+      intro: "Vous recevrez un lien par email pour choisir votre mot de passe et activer votre espace."
+      first_name: "Prénom"
+      last_name: "Nom"
+      email: "Adresse email"
+      newsletter: "Recevoir la newsletter"
+      submit: "S'inscrire"
+      already_member: "Déjà adhérent·e ?"
+      activate: "Activer mon espace"
+      already_account: "Déjà un compte ?"
+      sign_in: "Se connecter"
     create:
-      success_notice: Inscription réussie !
+      check_your_inbox: "Merci ! Un lien vient d'être envoyé à votre adresse pour choisir votre mot de passe (valable 7 jours). Déjà un compte ? Utilisez « Mot de passe oublié »."
   sessions:
     idle_expired_alert: "Votre session a expiré après une période d'inactivité. Reconnectez-vous pour reprendre où vous en étiez."
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
@@ -708,8 +715,6 @@ fr:
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
       registration_closed_hint: Les inscriptions en ligne sont indisponibles pour le moment. Connectez-vous si vous avez déjà un compte.
-      account_claim_lead: Déjà adhérent du Circographe ?
-      account_claim_recover_link: Récupérer mon compte
     rate_limited_alert: Rééssayez plus tard
     create:
       login_success_notice: Connexion réussie !
@@ -846,6 +851,10 @@ fr:
         phone: "Téléphone"
         emergency_contact_name: "Nom du contact d'urgence"
         emergency_contact_phone: "Téléphone du contact d'urgence"
+      web/signup:
+        first_name: "Prénom"
+        last_name: "Nom"
+        email: "Email"
   payment_methods:
     cash: "Espèces"
     card: "Carte bancaire"
@@ -857,15 +866,6 @@ fr:
     base:
       success_default: "Opération terminée avec succès"
       failure_default: "Échec de l'opération"
-    web:
-      user_registration:
-        accept_cgu: Vous devez accepter les CGU pour continuer.
-        accept_privacy: Vous devez accepter la politique de confidentialité pour continuer.
-        errors:
-          email_in_use_login: Cette adresse email est déjà utilisée. Veuillez utiliser une autre adresse ou vous connecter.
-          email_in_use_orphan_user: Cette adresse est déjà associée à un compte utilisateur.
-          user_email_login_taken: Cette adresse de connexion est déjà utilisée.
-          user_email_person_has_account: Cette adresse email est déjà utilisée pour un compte web.
     validation:
       invalid_data: Données invalides
       invalid_data_with_details: 'Données invalides : %{details}'
@@ -924,9 +924,6 @@ fr:
         validity: "Ce lien est valable 7 jours et ne sert qu'une fois."
         not_you: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
         signature: "L'équipe du Circographe"
-    account_claim_mailer:
-      confirmation_email:
-        subject: Confirmez votre revendication de compte - Le Circographe
     donation_mailer:
       receipt_email:
         subject: 'Votre reçu de don n°%{number} - Le Circographe'

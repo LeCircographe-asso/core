@@ -17,7 +17,7 @@ class AccountActivationsController < ApplicationController
   # Réponse identique que la fiche existe ou non : on ne révèle pas qui est adhérent.
   def create
     person = Person.active.find_by(email: params[:email_address].to_s.strip.downcase)
-    AccountActivationMailer.invite(person).deliver_later if person&.can_activate_account?
+    People::AccountInviter.new(person: person).call if person
 
     redirect_to new_session_path, notice: t(".sent_generic")
   end

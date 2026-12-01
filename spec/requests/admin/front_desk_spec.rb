@@ -85,6 +85,27 @@ RSpec.describe "Admin front desk", type: :request do
         expect(response.body).to include('action="append"', 'target="front_desk_cart_rows"', "Nina Fil")
       end
 
+      it "emails the activation link to an adult with an email when the box stays checked" do
+        expect do
+          post admin_front_desk_people_path, headers: turbo_stream,
+               params: { quick_person: { first_name: "Lou", last_name: "Fil", birth_date: "1990-01-01", email: "lou@example.test",
+                                         invite_account: "1" } }
+        end.to have_enqueued_mail(AccountActivationMailer, :invite)
+
+        expect(Person.find_by!(email: "lou@example.test").account_invitation_sent_at).to be_present
+      end
+
+      it "sends nothing when the box is unchecked or the person is a minor" do
+        expect do
+          post admin_front_desk_people_path, headers: turbo_stream,
+               params: { quick_person: { first_name: "Lou", last_name: "Fil", birth_date: "1990-01-01", email: "lou@example.test",
+                                         invite_account: "0" } }
+          post admin_front_desk_people_path, headers: turbo_stream,
+               params: { quick_person: { first_name: "Zoé", last_name: "Fil", birth_date: 12.years.ago.to_date.iso8601, email: "zoe@example.test",
+                                         emergency_contact_name: "Lou Fil", emergency_contact_phone: "0612345670", invite_account: "1" } }
+        end.not_to have_enqueued_mail(AccountActivationMailer, :invite)
+      end
+
       it "re-renders the form with errors for a minor without emergency contact" do
         expect do
           post admin_front_desk_people_path,

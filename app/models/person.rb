@@ -19,7 +19,6 @@ class Person < ApplicationRecord
   ].freeze
 
   has_one :user, dependent: :restrict_with_error
-  has_many :account_claims, dependent: :restrict_with_error
   has_many :memberships, dependent: :restrict_with_error
   has_many :payments, dependent: :restrict_with_error
   has_many :attendances, dependent: :destroy
@@ -255,14 +254,6 @@ class Person < ApplicationRecord
     return false if id == other_person.id
 
     return false if user.present? && other_person.user.present? && user.id != other_person.user.id
-
-    true
-  end
-
-  def can_be_claimed_by?(email_to_check)
-    return false if user.present?
-    return false if email.blank?
-    return false if email.downcase != email_to_check.downcase
 
     true
   end

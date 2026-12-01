@@ -13,7 +13,7 @@ Référence courte des règles appliquées aux contrôleurs. La logique métier 
 app/controllers/
 ├── application_controller.rb   # Authentication, robots, widgets globaux
 ├── concerns/                   # authentication, newsletter_param_parser, profile_section_turbo_streams
-├── sessions, registrations, passwords, account_claims, settings, users …   # public / espace membre
+├── sessions, registrations, passwords, account_activations, settings, users …   # public / espace membre
 └── admin/
     ├── base_controller.rb      # accès zone admin + require_permission
     ├── members_controller.rb   # liste et fiche membre
@@ -32,7 +32,7 @@ app/controllers/
 | Public | `allow_unauthenticated_access only: …` (sinon `require_authentication` du concern `Authentication`) |
 | Admin | `Admin::BaseController#require_admin_zone_access` (session + `User#can_access_admin_zone?`) |
 | Action admin sensible | `require_permission "domain.action", only: …` : clé du catalogue `Permissions`, vérifiée au chargement de la classe |
-| Formulaires publics exposés | `rate_limit` Rails natif (sessions, registrations, account_claims, bug_reports) |
+| Formulaires publics exposés | `rate_limit` Rails natif (sessions, registrations, passwords, account_activations, bug_reports) |
 
 Matrice rôles → permissions : [`../domain/role_permissions.md`](../domain/role_permissions.md). Pas de test de rôle (`admin?`) dans un contrôleur : passer par `can?`.
 

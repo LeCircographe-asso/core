@@ -29,13 +29,14 @@ module Admin
         @form = QuickPersonForm.new(quick_person_params)
         return render(:new, status: :unprocessable_content) unless @form.save
 
+        People::AccountInviter.new(person: @form.person, invited_by: Current.user).call if @form.invite_account?
         respond_to(&:turbo_stream)
       end
 
       private
 
       def quick_person_params
-        params.expect(quick_person: %i[first_name last_name birth_date email phone emergency_contact_name emergency_contact_phone])
+        params.expect(quick_person: %i[first_name last_name birth_date email phone emergency_contact_name emergency_contact_phone invite_account])
       end
     end
   end

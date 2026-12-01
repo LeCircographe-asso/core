@@ -195,7 +195,7 @@ RSpec.describe 'Admin::Members', type: :request do
         get admin_member_path(person)
         expect(response).to have_http_status(:success)
         expect(response.body).to include('John')
-        expect(response.body).to include("Créer un compte web")
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.members.member_actions.invite_account")))
       end
 
       it "shows recent payments without dead-end 'Voir détails' link" do

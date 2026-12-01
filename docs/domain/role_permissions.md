@@ -63,7 +63,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Créer un membre avec un rôle staff | ✅ (selon `assignable_roles`) | ✅ (selon `assignable_roles`) | ❌ |
 | Modifier la fiche d'un membre (coordonnées, infos personnelles) | ✅ | ✅ | ✅ |
 | Modifier l'email de connexion d'un membre (`Admin::Members::AccountsController`) | ✅ (rang inférieur) | ✅ (rang inférieur) | ❌ |
-| Créer un compte web depuis la fiche membre | ✅ | ✅ | ❌ |
+| Inviter à activer l'espace (lien envoyé à l'email de la fiche, `accounts.invite`) | ✅ | ✅ | ✅ |
 | Supprimer/archiver un membre | ✅ (si rôle inférieur) | ✅ (si rôle inférieur) | ❌ |
 | Restaurer un compte archivé | ✅ | ❌ | ❌ |
 

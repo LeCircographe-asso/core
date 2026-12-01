@@ -11,7 +11,8 @@ require "rails_helper"
 #   - donations: a volunteer may record a donation;
 #   - front desk (2026-12-01): volunteers create members (with no staff
 #     role) and edit their record, sell memberships and contributions, and
-#     use the notepad and announce an exceptional closure. The web account (login email, role),
+#     use the notepad and announce an exceptional closure; they may email the activation
+#     link (the person creates the account). The web account (login email, role),
 #     the FAQ, the data health report and donation receipts stay admin-only.
 #     Offering an item stays admin-only (People::OfferPolicy /
 #     items.offer); blog and opening hours stay admin-only.
@@ -87,12 +88,24 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       expect(person.reload).not_to be_archived
     end
 
-    it "cannot create a web account for a member" do
+    it "can invite a member to activate their space, without creating the account" do
       person = create(:person, email: "no-account@example.test")
 
       expect do
-        post create_web_account_admin_member_path(person)
-      end.not_to change(User, :count)
+        post invite_account_admin_member_path(person)
+      end.to have_enqueued_mail(AccountActivationMailer, :invite).with(person)
+
+      expect(person.reload).to have_attributes(user: nil, account_invitation_sent_at: be_present)
+      expect(response).to redirect_to(admin_member_path(person))
+    end
+
+    it "gets an alert when the member already has an account" do
+      person = create(:person, email: "has-account@example.test")
+      create(:user, person: person, email_address: "has-account@example.test")
+
+      expect { post invite_account_admin_member_path(person) }.not_to have_enqueued_mail(AccountActivationMailer, :invite)
+
+      expect(flash[:alert]).to eq(I18n.t("account_activations.inviter.unavailable"))
     end
   end
 
