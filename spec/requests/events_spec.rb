@@ -27,6 +27,23 @@ RSpec.describe "Events", type: :request do
         get event_path(event)
         expect(response).to have_http_status(:success)
       end
+
+      it "shows prices, capacity and the external booking link" do
+        event.update!(price_cents: 1000, reduced_price_cents: 700, capacity: 40,
+                      ticketing_url: "https://www.helloasso.com/associations/circographe/evenements/gala")
+
+        get event_path(event)
+
+        expect(response.body).to include("10,00 €", "7,00 €", I18n.t("events.booking.capacity", count: 40),
+                                         'href="https://www.helloasso.com/associations/circographe/evenements/gala"')
+      end
+
+      it "says free when no price is set" do
+        get event_path(event)
+
+        expect(response.body).to include(I18n.t("events.booking.free"))
+        expect(response.body).not_to include("#{I18n.t("events.booking.book")}</a>")
+      end
     end
   end
 

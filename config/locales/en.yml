@@ -1234,6 +1234,14 @@ en:
       success: Your report was sent successfully.
       rate_limited: Too many reports sent recently. Please try again in a few minutes.
       error: Something went wrong while sending. Please try again in a moment.
+  events:
+    booking:
+      free: "Free"
+      reduced: "reduced %{price}"
+      capacity:
+        one: "Capacity: %{count} seat"
+        other: "Capacity: %{count} seats"
+      book: "Book"
   event_interests:
     create:
       interest_added: You are now interested in this event!

@@ -723,6 +723,14 @@ fr:
       success: Votre signalement a bien été envoyé.
       rate_limited: Trop de signalements envoyés récemment. Réessayez dans quelques minutes.
       error: Une erreur est survenue lors de l'envoi. Réessayez dans quelques instants.
+  events:
+    booking:
+      free: "Gratuit"
+      reduced: "réduit %{price}"
+      capacity:
+        one: "Jauge : %{count} place"
+        other: "Jauge : %{count} places"
+      book: "Réserver"
   event_interests:
     create:
       interest_added: Vous êtes maintenant intéressé par cet événement !

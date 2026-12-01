@@ -150,6 +150,10 @@ RSpec.describe Event, type: :model do
       expect(event.excerpt).to eq('Short hook')
     end
 
+    it 'is empty without summary nor description' do
+      expect(create(:event, summary: nil, description: nil).excerpt).to eq('')
+    end
+
     it 'falls back to the plain text of the description, truncated' do
       event = create(:event, summary: nil, description: "<p>#{'word ' * 60}</p>")
 

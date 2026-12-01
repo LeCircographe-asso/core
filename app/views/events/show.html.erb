@@ -48,6 +48,8 @@
           <%= render "events/interest_count", event: @event, count: @event.event_interests.size %>
         </div>
 
+        <%= render "events/booking", event: @event %>
+
         <% if @event.summary.present? %>
           <p class="text-base font-medium text-gray-800"><%= @event.summary %></p>
         <% end %>
