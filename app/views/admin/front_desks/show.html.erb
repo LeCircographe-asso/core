@@ -4,15 +4,22 @@
      data-controller="front-desk-cart"
      data-front-desk-cart-search-url-value="<%= admin_front_desk_people_path %>"
      data-front-desk-cart-people-url-value="<%= admin_front_desk_people_path %>"
+     data-front-desk-cart-new-person-url-value="<%= new_admin_front_desk_person_path %>"
      data-front-desk-cart-add-error-value="<%= t(".add_error") %>">
   <%= render "shared/breadcrumbs" %>
   <h1 class="text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
 
   <section class="surface-card space-y-3 p-4">
     <label for="front_desk_query" class="block text-sm font-medium text-gray-700"><%= t(".search_label") %></label>
-    <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
-           class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
-           data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
+    <div class="flex gap-2">
+      <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
+             class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
+             data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
+      <% if current_user.can?("members.create") %>
+        <button type="button" class="shrink-0 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                data-action="front-desk-cart#newPerson"><%= t(".new_person") %></button>
+      <% end %>
+    </div>
     <p class="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800" role="alert" hidden
        data-front-desk-cart-target="error"></p>
     <%= turbo_frame_tag "front_desk_search_results", data: { front_desk_cart_target: "results" } %>

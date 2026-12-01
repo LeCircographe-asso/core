@@ -61,6 +61,34 @@ RSpec.describe "Admin front desk", type: :request do
       expect(response.body).to include(pack10.name)
     end
 
+    describe "quick person record" do
+      it "prefills the form from the search and the payer" do
+        get new_admin_front_desk_person_path(q: "Lola Trapeze", payer_id: person.id)
+
+        expect(response.body).to include('value="Lola"', 'value="Trapeze"', %(value="#{person.full_name}"))
+      end
+
+      it "creates the person and appends them to the cart" do
+        expect do
+          post admin_front_desk_people_path, headers: turbo_stream,
+               params: { quick_person: { first_name: "Nina", last_name: "Fil", birth_date: "1995-03-02", phone: "0612345678" } }
+        end.to change(Person, :count).by(1)
+
+        expect(response.body).to include('action="append"', 'target="front_desk_cart_rows"', "Nina Fil")
+      end
+
+      it "re-renders the form with errors for a minor without emergency contact" do
+        expect do
+          post admin_front_desk_people_path,
+               params: { quick_person: { first_name: "Tom", last_name: "Fil", birth_date: 8.years.ago.to_date.iso8601, phone: "0612345679",
+                                         emergency_contact_name: "", emergency_contact_phone: "" } }
+        end.not_to change(Person, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.front_desk.quick_person_form.emergency_contact_required")))
+      end
+    end
+
     describe "POST /admin/front_desk/checkout" do
       def checkout(items:, **extra)
         post admin_front_desk_checkout_path, headers: turbo_stream,

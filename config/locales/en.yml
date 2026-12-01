@@ -26,6 +26,7 @@ en:
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
         search_placeholder: "First or last name (2 letters minimum)"
+        new_person: "New record"
         empty_cart: "Empty cart: search for a person to add them."
         payment_method: "Payment method"
         offer_reason: "Reason for offering"
@@ -39,6 +40,24 @@ en:
           no_results: "No one found."
           no_membership: "no membership"
           add: "Add"
+          create_person: "Create a record"
+        new:
+          title: "New record"
+          first_name: "First name"
+          last_name: "Last name"
+          birth_date: "Date of birth"
+          email: "Email"
+          phone: "Phone"
+          emergency_contact: "Emergency contact"
+          emergency_contact_hint: "Required for a minor. Prefilled with the cart's payer."
+          emergency_contact_name: "Contact name"
+          emergency_contact_phone: "Contact phone"
+          submit: "Create and add to cart"
+          submitting: "Creating…"
+          cancel: "Cancel"
+      quick_person_form:
+        email_or_phone: "Enter an email or a phone number."
+        emergency_contact_required: "A minor needs an emergency contact (name and phone)."
       cart_row:
         minor: "Minor"
         no_member_number: "No number"
@@ -1007,6 +1026,16 @@ en:
           button: Install the app
           status: Available when your browser allows installation.
           ios_help_html: 'On iPhone: open the Share menu, then choose <strong>Add to Home Screen</strong>.'
+  activemodel:
+    attributes:
+      admin/front_desk/quick_person_form:
+        first_name: "First name"
+        last_name: "Last name"
+        birth_date: "Date of birth"
+        email: "Email"
+        phone: "Phone"
+        emergency_contact_name: "Emergency contact name"
+        emergency_contact_phone: "Emergency contact phone"
   payment_methods:
     cash: "Cash"
     card: "Card"

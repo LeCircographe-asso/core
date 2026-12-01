@@ -1,0 +1,2 @@
+<%= turbo_stream.append "front_desk_cart_rows", Admin::FrontDesk::CartRowComponent.new(person: @form.person) %>
+<%= turbo_stream.update "front_desk_search_results", "" %>
