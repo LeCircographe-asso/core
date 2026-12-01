@@ -84,6 +84,14 @@ RSpec.describe "Account activation (first login)", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
+    it "applies the registration password length" do
+      expect do
+        patch account_activation_path(token), params: valid_params.merge(password: "abc12", password_confirmation: "abc12")
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
     it "rejects mismatching passwords" do
       expect do
         patch account_activation_path(token), params: valid_params.merge(password_confirmation: "autre-chose")

@@ -58,6 +58,8 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :person, presence: true
+  # Same floor as public registration; nil when the password is not being changed.
+  validates :password, length: { minimum: 6 }, allow_nil: true
   validate :email_uniqueness_and_identity_consistency
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
   validates :privacy_policy, acceptance: { message: :must_accept }, unless: :created_by_admin?
