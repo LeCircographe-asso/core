@@ -7,15 +7,16 @@ export default class extends Controller {
     options: Object
   }
 
+  // Pas de surcharge d'`initialize()` : c'est une étape du cycle de vie Stimulus (appelée une fois).
   connect() {
-    this.initialize()
+    this.build()
   }
 
   disconnect() {
     this.destroy()
   }
 
-  initialize() {
+  build() {
     if (this.slider) return
 
     const defaultOptions = {
