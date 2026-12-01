@@ -21,6 +21,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Fermeture de compte** : `User#archive!` (réversible : `deleted`/`deleted_at`, sessions détruites ; restauration super_admin). Interdite au staff. Archivage d'une Person : `UserManagement::UserDeleter`, bloqué s'il existe des données financières (sauf super_admin). Aucune anonymisation des PII aujourd'hui (voir `internal/todo.md`).
 - Rôles : `super_admin`, `admin`, `volunteer`, `no_role` ; ce qu'ils peuvent faire vient du catalogue `Permissions` (`User#can?`).
 - Email de bienvenue : `User#welcome_send` à la création de compte (pas pour `no_role`) ; les seeds passent `send_welcome_email: false`.
+- **Activation du compte** : une fiche sans compte reçoit un lien signé (7 jours, usage unique, invalidé si l'email change) ; le `User` est créé au clic avec l'email de la fiche et le consentement horodaté (`terms_accepted_at`, `privacy_accepted_at`). Flux : [`happy_path_flows.md`](happy_path_flows.md) §9. Lien « mot de passe oublié » : 1 h.
 
 ## 2. Adhésion (Membership)
 

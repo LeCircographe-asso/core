@@ -167,6 +167,17 @@ class Person < ApplicationRecord
     is_minor
   end
 
+  # Lien « Activer mon espace » (docs/domain/happy_path_flows.md §9) : signé pour CETTE fiche,
+  # envoyé à son email. Invalide dès que le compte existe (usage unique) ou que l'email change
+  # (une faute de frappe corrigée tue les liens partis à la mauvaise adresse).
+  generates_token_for :account_activation, expires_in: 7.days do
+    [ email, user&.id ]
+  end
+
+  def can_activate_account?
+    !archived? && user.nil? && email.present?
+  end
+
   # Moins de 18 ans aujourd'hui : règle unique (fiche, formulaire du comptoir).
   def self.minor_birth_date?(birth_date)
     birth_date.present? && birth_date > 18.years.ago.to_date

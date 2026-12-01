@@ -14,7 +14,7 @@ class User < ApplicationRecord
   before_validation :ensure_person_for_new_record, on: :create
 
   # Configuration du token de réinitialisation de mot de passe
-  generates_token_for :password_reset, expires_in: 15.minutes do
+  generates_token_for :password_reset, expires_in: 1.hour do
     # On utilise le salt du mot de passe pour invalider le token si le mot de passe change
     password_salt&.last(10)
   end

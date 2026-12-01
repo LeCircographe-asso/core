@@ -3,7 +3,7 @@
 > **Statut** : stable
 > **Public cible** : contributeur
 > **Dernière vérification** : 2026-12-01
-> **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`.
+> **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`, `app/controllers/account_activations_controller.rb`.
 
 Ce document décrit le flux nominal de chaque opération métier principale — les acteurs, les services impliqués et le résultat attendu en cas de succès. Pour la logique d'erreur et les règles d'intégrité, voir [`data_integrity_rules.md`](data_integrity_rules.md).
 
@@ -196,3 +196,30 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
 - Hors parcours (fiche membre) : upgrade de cotisation, changement de tarif Cirque en cours d'année, prêt de carnet.
 - Annuler le paiement d'un passage ne fait que passer le `Payment` à `cancel` : adhésion, cotisation et présence se corrigent sur la fiche.
+
+---
+
+## 9. Activation du compte (première connexion)
+
+**Acteur :** personne ayant une fiche (adhérent·e, payeur, inscrit·e au comptoir) sans compte web
+**Service :** `People::AccountActivator`
+**Contrôleur :** `AccountActivationsController` (`/account_activations/new`, lien « Première connexion » de la page de connexion)
+
+Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la fiche. Décisions L1–L9 du 2026-12-01.
+
+### Étapes nominales
+
+1. La personne saisit son email ; si une fiche active, sans compte et avec cet email existe, `AccountActivationMailer#invite` lui envoie un lien. La réponse est la même dans tous les cas (pas d'énumération).
+2. Le lien (`Person#generate_token_for(:account_activation)`, 7 jours) ouvre une page qui affiche le prénom et l'email masqué (`l***@exemple.fr`) avec « Ce n'est pas vous ? ».
+3. Elle choisit un mot de passe et accepte CGU et politique de confidentialité.
+4. `People::AccountActivator` crée, sous verrou de la fiche, un `User` `no_role` avec **l'email de la fiche**, `terms_accepted_at` et `privacy_accepted_at`, puis instrumente `account.activated`.
+5. Session ouverte, redirection vers l'espace membre.
+
+### Invariants
+
+- Le lien est lié à **cette** fiche et n'arrive qu'à **son** email : il devient invalide dès qu'un compte existe (usage unique) ou que l'email de la fiche change.
+- Fiche archivée, sans email ou déjà dotée d'un compte → lien refusé.
+- Le compte reprend l'email de la fiche (unique par fiche) : impossible de rattacher un compte à la fiche de quelqu'un d'autre.
+- Consentement horodaté sur le `User`.
+- Après connexion (tous parcours) : staff → tableau de bord admin, membre → son espace, sauf page demandée avant la connexion.
+- Mot de passe oublié : lien valable 1 h, email normalisé, comptes fermés ignorés.

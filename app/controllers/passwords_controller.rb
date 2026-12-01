@@ -13,7 +13,7 @@ class PasswordsController < ApplicationController
   def edit; end
 
   def create
-    if (user = User.find_by(email_address: params[:email_address]))
+    if (user = User.not_deleted.find_by(email_address: params[:email_address].to_s.strip.downcase))
       PasswordsMailer.reset(user).deliver_later
     end
 

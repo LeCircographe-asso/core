@@ -11,6 +11,33 @@ fr:
   flash:
     generic:
       error_detail: 'Erreur: %{message}'
+  account_activations:
+    rate_limited_alert: "Trop de tentatives. Réessayez dans quelques minutes."
+    invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandez-en un nouveau."
+    errors:
+      unavailable: "Ce compte est déjà activé ou la fiche n'est plus disponible."
+    new:
+      title: "Activer mon espace"
+      intro: "Adhérent·e du Circographe ? Indiquez l'email donné à l'accueil : vous recevrez un lien pour choisir votre mot de passe."
+      email: "Adresse email"
+      submit: "Recevoir mon lien d'activation"
+      already_active: "Déjà un compte ?"
+      sign_in: "Se connecter"
+    create:
+      sent_generic: "Si une fiche adhérent correspond à cette adresse, un lien d'activation vient d'y être envoyé (valable 7 jours)."
+    edit:
+      title: "Choisir mon mot de passe"
+      greeting: "Bonjour %{first_name}, vous activez l'espace en ligne lié à %{email}."
+      not_you: "Ce n'est pas vous ? Ne continuez pas et prévenez-nous à contact@lecircographe.fr."
+      password: "Mot de passe"
+      password_confirmation: "Confirmer le mot de passe"
+      accept_terms_html: "J'accepte les %{link}."
+      terms_link: "conditions générales d'utilisation"
+      accept_privacy_html: "J'ai lu la %{link}."
+      privacy_link: "politique de confidentialité"
+      submit: "Activer mon espace"
+    update:
+      success: "Votre espace est activé. Bienvenue !"
   account_claims:
     disabled_notice: La récupération de compte en ligne est indisponible pour le moment.
     create:
@@ -677,6 +704,8 @@ fr:
     idle_expired_alert: "Votre session a expiré après une période d'inactivité. Reconnectez-vous pour reprendre où vous en étiez."
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
     new:
+      first_login: "Première connexion ?"
+      activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
       registration_closed_hint: Les inscriptions en ligne sont indisponibles pour le moment. Connectez-vous si vous avez déjà un compte.
       account_claim_lead: Déjà adhérent du Circographe ?
@@ -885,6 +914,16 @@ fr:
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
       check_in_failed: "%{name} : %{message}"
   mailers:
+    account_activation_mailer:
+      invite:
+        subject: "Activez votre espace en ligne — Le Circographe"
+        heading: "Activez votre espace"
+        greeting: "Bonjour %{first_name},"
+        body: "Votre fiche adhérent est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
+        button: "Activer mon espace"
+        validity: "Ce lien est valable 7 jours et ne sert qu'une fois."
+        not_you: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
+        signature: "L'équipe du Circographe"
     account_claim_mailer:
       confirmation_email:
         subject: Confirmez votre revendication de compte - Le Circographe
