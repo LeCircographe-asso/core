@@ -6,6 +6,7 @@ module Admin
     require_permission "gallery.manage"
     before_action :set_album, only: %i[edit update destroy]
     before_action :set_albums, only: %i[edit update]
+    before_action :set_event_options, only: %i[new create edit update]
     before_action :set_breadcrumbs
 
     def new
@@ -49,6 +50,13 @@ module Admin
     # Liste des albums pour déplacer une photo d'un album à l'autre.
     def set_albums
       @albums = GalleryAlbum.ordered
+    end
+
+    # 100 événements les plus récents, plus celui déjà lié : un lien ancien ne disparaît pas à l'enregistrement.
+    def set_event_options
+      events = Event.order(date: :desc).limit(100).to_a
+      events.push(@album.event) if @album&.event && events.exclude?(@album.event)
+      @event_options = events.map { |event| [ "#{I18n.l(event.date.to_date)} — #{event.name}", event.id ] }
     end
 
     def set_breadcrumbs

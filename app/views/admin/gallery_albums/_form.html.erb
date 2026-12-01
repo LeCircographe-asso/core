@@ -25,7 +25,7 @@
     </div>
     <div>
       <%= form.label :event_id, t("#{scope}.event"), class: label %>
-      <%= form.select :event_id, Event.order(date: :desc).limit(100).map { |event| [ "#{l(event.date.to_date)} — #{event.name}", event.id ] },
+      <%= form.select :event_id, event_options,
             { include_blank: t("#{scope}.no_event") }, class: field %>
     </div>
     <div>

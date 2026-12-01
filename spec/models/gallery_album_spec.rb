@@ -14,6 +14,16 @@ RSpec.describe GalleryAlbum, type: :model do
     expect(first.reload.slug).to eq("gala-d-ete")
   end
 
+  it "keeps photos of draft albums off the public gallery" do
+    image_path = Rails.root.join("app/assets/images/lelieu1.webp")
+    loose = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "a.webp" })
+    published = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "b.webp" },
+                                     gallery_album: described_class.create!(title: "Publié", status: :published))
+    GalleryPhoto.create!(image: { io: File.open(image_path), filename: "c.webp" }, gallery_album: described_class.create!(title: "Brouillon"))
+
+    expect(GalleryPhoto.publicly_visible).to contain_exactly(loose, published)
+  end
+
   it "requires a title" do
     expect(described_class.new(title: " ")).not_to be_valid
   end

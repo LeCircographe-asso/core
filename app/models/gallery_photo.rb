@@ -17,6 +17,8 @@ class GalleryPhoto < ApplicationRecord
 
   scope :ordered, -> { order(:position, :created_at) }
   scope :without_album, -> { where(gallery_album_id: nil) }
+  # Galerie publique : photos hors album ou dans un album publié (un brouillon ne publie rien).
+  scope :publicly_visible, -> { without_album.or(where(gallery_album_id: GalleryAlbum.published.select(:id))) }
 
   # Envoi groupé depuis l'admin : chaque fichier devient une photo ; renvoie [enregistrées, refusées].
   def self.upload_many(images:, album:, uploaded_by:)

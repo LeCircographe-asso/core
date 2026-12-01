@@ -30,6 +30,16 @@ RSpec.describe "Admin::GalleryAlbums", type: :request do
     expect(response.body).to include("Final")
   end
 
+  it "keeps an old linked event selectable on the edit page" do
+    old_event = create(:event, date: 5.years.ago)
+    create_list(:event, 2, date: 1.week.from_now)
+    album = GalleryAlbum.create!(title: "Archive", event: old_event)
+
+    get edit_admin_gallery_album_path(album)
+
+    expect(response.body).to include(%(<option selected="selected" value="#{old_event.id}">))
+  end
+
   it "publishes the album" do
     album = GalleryAlbum.create!(title: "Gala")
 
