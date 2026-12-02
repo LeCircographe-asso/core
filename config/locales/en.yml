@@ -440,6 +440,7 @@ en:
         save: "Save"
         delete: "Delete photo"
         confirm_delete: "Delete this photo from the gallery?"
+        download_original: "HD"
         empty: "No photo yet."
       create:
         success:

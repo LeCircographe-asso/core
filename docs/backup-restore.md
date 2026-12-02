@@ -17,6 +17,12 @@ Deux mécanismes indépendants, pas redondants entre eux :
 |---|---|---|---|
 | **Litestream** (gem `litestream`, plugin Puma) | `storage/production.sqlite3` uniquement | Continu (quasi temps réel) | Scaleway Object Storage (S3-compatible, région `fr-par`) |
 | **`Backups::NightlySnapshotJob`** (SolidQueue recurring) | `production.sqlite3` (copie sûre) + tous les fichiers Active Storage | Nocturne (3h) | pCloud (via `rclone`) |
+| **Bucket `archive`** (service Active Storage) | Originaux HD de la galerie (`GalleryPhoto#original`), hors volume | À l'upload | Bucket S3 privé dédié |
+| **`Backups::NightlySnapshotJob`** (étape `sync_originals`) | Copie du bucket `archive` (sync incrémentale, suppressions gardées 14 j) | Nocturne (3h) | pCloud (`pcloud-crypt:originals`) |
+
+Galerie : à l'upload, `GalleryPhotos::ArchiveOriginalJob` déplace le fichier envoyé vers le
+bucket `archive` et le remplace sur le volume par un master web (WebP 2048 px, EXIF/GPS
+supprimés). Le volume et le snapshot nocturne ne contiennent donc que des images légères.
 
 `production_cache.sqlite3`, `production_queue.sqlite3` et `production_cable.sqlite3` ne
 sont **pas** sauvegardés : cache régénérable, queue de jobs éphémère, pub/sub Action
@@ -112,6 +118,39 @@ le `$HOME` réel de l'utilisateur `rails` dans le container (pas `/rails`, qui e
 `Rails.root` mais pas le home de l'OS) — hors dépôt git, à transmettre via un secret
 Kamal ou un montage de fichier, pas committé en clair.
 
+### 3. Bucket d'archive des originaux HD
+
+**À faire avant le déploiement** : en production, le service `archive` est construit au
+boot ; sans ces credentials l'app ne démarre pas (Kamal garde alors l'ancienne version).
+
+1. Créer un bucket **privé** dédié (pas celui de Litestream), ex. Scaleway `fr-par`
+   `circographe-originals-prod`, classe **Standard**, avec une application IAM et une clé
+   dédiées (même procédure que §1).
+2. Credentials de production :
+
+   ```yaml
+   archive:
+     endpoint: https://s3.fr-par.scw.cloud
+     region: fr-par
+     bucket: circographe-originals-prod
+     access_key_id: <access-key SCW...>
+     secret_access_key: <secret-key>
+   ```
+
+   Tout endpoint S3-compatible fonctionne (path-style forcé). Le remote rclone `archive`
+   utilisé par la sync nocturne est construit depuis ces mêmes credentials : rien à
+   ajouter dans `rclone.conf`.
+3. Rattraper les photos déjà en ligne (une fois, depuis `bin/kamal console`) :
+
+   ```ruby
+   GalleryPhoto.find_each { GalleryPhotos::ArchiveOriginalJob.perform_later(it) }
+   ```
+
+   Pour ces photos, l'« original » archivé est le fichier déjà présent sur le volume.
+
+Téléchargement d'un original : lien **HD** sur chaque vignette de l'admin galerie, servi
+via le proxy Rails (le bucket n'est jamais exposé publiquement).
+
 ## Vérification (à faire avant de considérer le backup opérationnel)
 
 - **Litestream réplique** : après déploiement, `bin/kamal app logs -c config/deploy.production.yml`
@@ -135,6 +174,8 @@ Kamal ou un montage de fichier, pas committé en clair.
   ```
 
   Puis vérifier l'apparition du fichier daté dans le dossier pCloud.
+  Vérifier aussi que `pcloud-crypt:originals` contient les objets du bucket `archive`
+  (`rclone size pcloud-crypt:originals`).
 
 ## Restauration réelle (disaster recovery)
 
@@ -150,6 +191,7 @@ vérifié la copie restaurée d'abord).
 
 ## Hors scope de ce mécanisme
 
-- Pas de bascule d'Active Storage vers un stockage S3-natif pour l'instant (cold start,
-  rien à migrer) — différé à un vrai lancement avec de vraies données membres.
+- Pas de bascule d'Active Storage vers un stockage S3-natif pour les images servies (masters
+  web, logos, avatars) : elles restent sur le volume. Seuls les originaux HD de la galerie
+  vont sur le bucket `archive`.
 - Pas de sauvegarde staging (volatile par design).

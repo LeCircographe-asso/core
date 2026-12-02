@@ -8,7 +8,7 @@ module Admin
 
     def index
       @albums = GalleryAlbum.ordered.includes(photos: { image_attachment: :blob })
-      @gallery_photos = GalleryPhoto.without_album.ordered.with_attached_image
+      @gallery_photos = GalleryPhoto.without_album.ordered.with_attached_image.with_attached_original
       add_breadcrumb I18n.t("breadcrumbs.admin.gallery_photos.gallery"), nil
     end
 

@@ -3,7 +3,11 @@
 class GalleryPhoto < ApplicationRecord
   include AttachedImageValidatable
 
+  WEB_MASTER_SIZE = 2048
+
   has_one_attached :image
+  # HD original as uploaded, kept off the production volume (private bucket, never served publicly).
+  has_one_attached :original, service: :archive
   belongs_to :created_by_user, class_name: "User", optional: true
   belongs_to :gallery_album, optional: true
 
@@ -14,6 +18,7 @@ class GalleryPhoto < ApplicationRecord
   validate :validate_image
 
   before_validation :set_position, on: :create
+  after_create_commit -> { GalleryPhotos::ArchiveOriginalJob.perform_later(self) }
 
   scope :ordered, -> { order(:position, :created_at) }
   scope :without_album, -> { where(gallery_album_id: nil) }
@@ -41,7 +46,29 @@ class GalleryPhoto < ApplicationRecord
     image.variant(resize_to_limit: [ 1600, 1600 ], format: :webp, saver: { quality: 82 })
   end
 
+  # Moves the uploaded file to the HD archive and replaces the served image with a web
+  # master (WebP, max WEB_MASTER_SIZE px, metadata stripped: no GPS location published).
+  # GIFs are left untouched to keep animations.
+  def archive_original!
+    source = image.blob
+    return if original.attached? || source.content_type == "image/gif"
+
+    source.open do |file|
+      self.original = { io: file, filename: source.filename, content_type: source.content_type }
+      self.image = { io: web_master(file), filename: "#{source.filename.base}.webp", content_type: "image/webp" }
+      save!
+    end
+  end
+
   private
+
+  def web_master(file)
+    ImageProcessing::Vips.source(file.path)
+                         .resize_to_limit(WEB_MASTER_SIZE, WEB_MASTER_SIZE)
+                         .convert("webp")
+                         .saver(quality: 85, strip: true)
+                         .call
+  end
 
   def validate_image
     validate_image_attachment(image)

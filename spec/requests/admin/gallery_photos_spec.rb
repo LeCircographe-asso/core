@@ -13,6 +13,15 @@ RSpec.describe "Admin::GalleryPhotos", type: :request do
       get admin_gallery_photos_path
       expect(response).to have_http_status(:success)
     end
+
+    it "links the archived HD original through the Rails proxy (bucket stays private)" do
+      photo = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "gala.webp" })
+      photo.archive_original!
+
+      get admin_gallery_photos_path
+
+      expect(response.body).to include(rails_storage_proxy_path(photo.reload.original, disposition: "attachment"))
+    end
   end
 
   describe "POST /admin/gallery_photos" do

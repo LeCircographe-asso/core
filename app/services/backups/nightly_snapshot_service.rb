@@ -17,6 +17,10 @@ module Backups
 
     RETENTION_DAYS = 14
     RCLONE_REMOTE = "pcloud-crypt:production"
+    # HD originals (GalleryPhoto#original) live in the archive bucket, not in the volume:
+    # synced incrementally instead of being re-archived every night.
+    ORIGINALS_REMOTE = "pcloud-crypt:originals"
+    ORIGINALS_DELETED_REMOTE = "pcloud-crypt:originals-deleted"
 
     def call
       return failure("Only runs in production") unless Rails.env.production?
@@ -30,6 +34,7 @@ module Backups
       end
 
       prune_old_snapshots
+      sync_originals
 
       ActiveSupport::Notifications.instrument("backups.nightly_snapshot_uploaded", remote_path: remote_path)
       success(remote_path: remote_path, message: "Snapshot uploaded to #{remote_path}")
@@ -88,8 +93,42 @@ module Backups
       end
     end
 
-    def run!(*command)
-      output, status = Open3.capture2e(*command)
+    # Deleted originals are kept RETENTION_DAYS (human error), then purged (GDPR erasure).
+    def sync_originals
+      bucket = Rails.application.credentials.dig(:archive, :bucket)
+      run!("rclone", "sync", "archive:#{bucket}", ORIGINALS_REMOTE,
+           "--backup-dir", "#{ORIGINALS_DELETED_REMOTE}/#{Date.current.iso8601}", env: archive_remote_env)
+      prune_deleted_originals
+    end
+
+    # Dated folders, not --min-age: moved files keep their upload date as modtime.
+    def prune_deleted_originals
+      cutoff = Date.current - RETENTION_DAYS
+
+      run!("rclone", "lsf", "--dirs-only", ORIGINALS_DELETED_REMOTE).each_line(chomp: true) do |dirname|
+        next unless dirname.match?(%r{\A\d{4}-\d{2}-\d{2}/\z})
+
+        date = Date.iso8601(dirname.delete_suffix("/"))
+        run!("rclone", "purge", "#{ORIGINALS_DELETED_REMOTE}/#{date.iso8601}") if date < cutoff
+      end
+    end
+
+    # On-the-fly rclone remote built from Rails credentials: a single source of truth
+    # for the archive bucket keys (no copy in rclone.conf).
+    def archive_remote_env
+      archive = Rails.application.credentials.archive || {}
+      {
+        "RCLONE_CONFIG_ARCHIVE_TYPE" => "s3",
+        "RCLONE_CONFIG_ARCHIVE_PROVIDER" => "Other",
+        "RCLONE_CONFIG_ARCHIVE_ENDPOINT" => archive[:endpoint].to_s,
+        "RCLONE_CONFIG_ARCHIVE_REGION" => archive[:region].to_s,
+        "RCLONE_CONFIG_ARCHIVE_ACCESS_KEY_ID" => archive[:access_key_id].to_s,
+        "RCLONE_CONFIG_ARCHIVE_SECRET_ACCESS_KEY" => archive[:secret_access_key].to_s
+      }
+    end
+
+    def run!(*command, env: {})
+      output, status = Open3.capture2e(env, *command)
       raise "#{command.first} failed: #{output}" unless status.success?
 
       output

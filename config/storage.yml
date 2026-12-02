@@ -6,6 +6,23 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
+# HD originals of gallery photos (GalleryPhoto#original): private S3-compatible bucket
+# in production, local disk elsewhere. Setup: docs/backup-restore.md.
+<% if Rails.env.production? %>
+archive:
+  service: S3
+  endpoint: <%= Rails.application.credentials.dig(:archive, :endpoint) %>
+  region: <%= Rails.application.credentials.dig(:archive, :region) %>
+  bucket: <%= Rails.application.credentials.dig(:archive, :bucket) %>
+  access_key_id: <%= Rails.application.credentials.dig(:archive, :access_key_id) %>
+  secret_access_key: <%= Rails.application.credentials.dig(:archive, :secret_access_key) %>
+  force_path_style: true
+<% else %>
+archive:
+  service: Disk
+  root: <%= Rails.root.join(Rails.env.test? ? "tmp/storage_archive" : "storage/archive") %>
+<% end %>
+
 # Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
 # amazon:
 #   service: S3

@@ -141,7 +141,7 @@ erDiagram
 
 #### `GalleryAlbum` & `GalleryPhoto`
 - **GalleryAlbum** : `title`, `slug` (URL stable `/galerie/<slug>`, fixé à la création), `description` (≤ 500), `taken_on`, `status` (`draft` / `published`), `position`, `event_id` optionnel. Couverture = première photo. Supprimer un album remet ses photos hors album (`dependent: :nullify`). Public : `/galerie` (albums publiés + photos `publicly_visible`) et `/galerie/<slug>` ; un événement publié renvoie vers son album publié.
-- **GalleryPhoto** : `image` (Active Storage, variantes WebP `thumb` / `full`), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
+- **GalleryPhoto** : `image` (Active Storage, master web WebP ≤ 2048 px sans EXIF, variantes `thumb` / `full`), `original` (fichier HD envoyé, service `archive` : bucket privé, purgé avec la photo), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
 
 ---
 

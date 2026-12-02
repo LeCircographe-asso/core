@@ -361,6 +361,7 @@ fr:
         save: "Enregistrer"
         delete: "Supprimer la photo"
         confirm_delete: "Supprimer cette photo de la galerie ?"
+        download_original: "HD"
         empty: "Aucune photo pour le moment."
       create:
         success:

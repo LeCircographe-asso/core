@@ -48,4 +48,80 @@ RSpec.describe GalleryPhoto, type: :model do
     expect(photo).not_to be_valid
     expect(photo.errors[:image].join).to include("image")
   end
+
+  describe "#archive_original!" do
+    include ActiveJob::TestHelper
+
+    let(:jpeg_with_exif) do
+      path = Rails.root.join("tmp/exif_source.jpg").to_s
+      Vips::Image.new_from_file(Rails.root.join("app/assets/images/about.jpg").to_s)
+                 .mutate { |image| image.set_type!(GObject::GSTR_TYPE, "exif-ifd0-Artist", "Circographe") }
+                 .jpegsave(path)
+      path
+    end
+
+    def create_photo(path, filename:, content_type:)
+      GalleryPhoto.create!(image: { io: File.open(path), filename: filename, content_type: content_type })
+    end
+
+    it "is enqueued once the photo is created" do
+      expect { create_photo(image_path, filename: "a.webp", content_type: "image/webp") }
+        .to have_enqueued_job(GalleryPhotos::ArchiveOriginalJob)
+    end
+
+    it "keeps the upload untouched in the archive service and serves a stripped WebP master" do
+      photo = create_photo(jpeg_with_exif, filename: "gala.jpg", content_type: "image/jpeg")
+      uploaded_checksum = photo.image.blob.checksum
+
+      photo.archive_original!
+      photo.reload
+
+      expect(photo.original.blob).to have_attributes(service_name: "archive", checksum: uploaded_checksum,
+                                                     content_type: "image/jpeg", filename: ActiveStorage::Filename.new("gala.jpg"))
+      expect(photo.image.blob).to have_attributes(service_name: "test", content_type: "image/webp",
+                                                  filename: ActiveStorage::Filename.new("gala.webp"))
+      photo.image.blob.open do |file|
+        expect(Vips::Image.new_from_file(file.path).get_fields.grep(/exif/)).to be_empty
+      end
+    end
+
+    it "caps the master to WEB_MASTER_SIZE" do
+      stub_const("GalleryPhoto::WEB_MASTER_SIZE", 100)
+      photo = create_photo(jpeg_with_exif, filename: "gala.jpg", content_type: "image/jpeg")
+
+      photo.archive_original!
+
+      photo.reload.image.blob.open do |file|
+        expect([ Vips::Image.new_from_file(file.path).width, Vips::Image.new_from_file(file.path).height ].max).to eq(100)
+      end
+    end
+
+    it "is idempotent" do
+      photo = create_photo(image_path, filename: "a.webp", content_type: "image/webp")
+      photo.archive_original!
+      original_blob = photo.reload.original.blob
+
+      expect { photo.archive_original! }.not_to(change { photo.reload.image.blob.id })
+      expect(photo.original.blob).to eq(original_blob)
+    end
+
+    it "leaves GIFs untouched to keep animations" do
+      photo = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "anim.gif", content_type: "image/gif", identify: false })
+
+      photo.archive_original!
+
+      expect(photo.reload.original).not_to be_attached
+      expect(photo.image.blob.content_type).to eq("image/gif")
+    end
+
+    it "purges the archived original with the photo (GDPR erasure)" do
+      photo = create_photo(image_path, filename: "a.webp", content_type: "image/webp")
+      photo.archive_original!
+      original_blob = photo.reload.original.blob
+
+      perform_enqueued_jobs { photo.destroy }
+
+      expect(ActiveStorage::Blob.exists?(original_blob.id)).to be(false)
+    end
+  end
 end
