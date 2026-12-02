@@ -147,54 +147,77 @@ en:
           checked_in: "Attendance recorded: %{names}."
           next_visit: "New visit"
     imports:
-      file_required: Choose a CSV file.
-      failed: 'Error: %{message}'
       index:
         title: Import/Export
-        subtitle: Manage data in bulk
+        subtitle: Bulk data management
         import:
           title: Member import
-          description: Import a CSV file (comma or tab separated) with circus members, their memberships and payments.
-          columns_title: 'Expected columns:'
+          description: CSV file from the members Google Sheet (commas or tabs). The import runs in the background; every line keeps its result in a report.
+          columns_title: 'Columns, in this order:'
           columns:
-          - 'Member number: optional (traceability)'
-          - 'Last name, First name: required'
-          - 'Email, Phone: used for duplicate detection'
-          - 'Birth date: DD/MM/YYYY'
-          - Address, Zip code, Town, Country
+          - Line number, Member number (e.g. 25C001, optional)
+          - Last name, First name (required), Birth date (DD/MM/YYYY)
+          - Address, Postcode, Town, Phone, Email
           - Occupation, Specialty
-          - 'Image rights: Yes/No'
-          - 'Newsletter: Yes/No'
-          - 'Get involved in the project: Yes/No'
-          - Amount paid, Payment method, Date
-          button: Import a file
+          - Image rights, Newsletter, Get involved (Yes/No)
+          - Amount paid, Payment method, Payment date
+          file: CSV file
+          submit: Start the import
         export:
           title: Data export
-          description: Payments, memberships, contributions, attendances and donations as versioned CSV, for accounting, backups or external analysis.
+          description: Payments, memberships, contributions, attendances and donations as versioned CSV, for accounting, backup or external analysis.
           button: Open exports
+        history: Previous imports
+        empty: No import yet.
         notes:
-          title: Notes
+          title: Import rules
           items:
-          - Duplicates (existing email/phone) are skipped automatically
-          - Each member gets a Circus membership dated on the payment
-          - A detailed report is shown after the import
-          - Try on staging before production
-        modal:
-          title: Member import
-          drop: Drag and drop your CSV file here
-          pick: or click to choose a file
-          format: Comma or tab separated — Google Sheets format accepted
-          loading: Importing...
-          progress: '%{processed} / %{total} rows processed'
-      result_panel:
-        created: Created
-        duplicates: Duplicates
-        errors: Errors
-        line: Line %{number}
-        view_members: View members
-        ok: OK
-      error_panel:
-        retry: Try again
+          - Nothing is merged automatically; a line touching an existing record becomes a conflict to arbitrate.
+          - Same person and same number already stored = duplicate, nothing is written.
+          - Each created line produces a Circus membership dated from the payment and a payment in your name.
+          - Re-importing the same file creates no duplicate.
+          - Test on staging before production.
+      create:
+        file_required: Choose a CSV file.
+    import_runs:
+      statuses:
+        queued: "Queued"
+        running: "Running"
+        completed: "Completed"
+        failed: "Failed"
+      row_statuses:
+        created: "Created"
+        duplicate: "Duplicates"
+        conflict: "Conflicts"
+        error: "Errors"
+        created_without_contact: "Created without contact"
+        attached: "Attached"
+        ignored: "Ignored"
+      show:
+        title: "Import %{filename}"
+        progress: "Processing: %{processed} / %{total} lines. The page updates itself."
+        failed: "The import stopped: %{message}"
+        download_rejected: "Download the lines to fix (CSV)"
+        filter: "Filter lines"
+        filters:
+          rejected: "To handle"
+          all: "All"
+          created: "Created"
+          duplicate: "Duplicates"
+        columns:
+          line: "Line"
+          person: "Person"
+          status: "Result"
+          details: "Details"
+        resolved_by: "Arbitrated by %{name} on %{date}"
+        empty: "No line in this filter."
+      arbitration:
+        existing: "Existing record(s):"
+        attach: "Attach the membership to this record"
+        attach_confirm: "Add this line's membership and payment to %{name}'s record?"
+        create_without_contact: "Create a new record without the email / phone already used"
+        ignore: "Ignore the line"
+        hint: "Parent / child sharing an email: create without contact, then fill in the emergency contact on the record."
     feature_flags:
       index:
         title: Features
@@ -1509,6 +1532,21 @@ en:
       manage_newsletter_notice: Gérez votre newsletter depuis vos paramètres en cochant/décochant la case.
     unsubscribe_by_token:
       invalid_token_alert: Token de désinscription invalide.
+  imports:
+    rows:
+      missing_name: "First or last name missing"
+      duplicate_number: "Member number %{number} already stored"
+      duplicate_person: "Same person already stored (same name, email or phone)"
+      shared_contact: "Email or phone already used by another person"
+      other_number: "Same person already stored with another member number (%{number} in the file): second membership?"
+      no_membership_type: "No current Circus membership type"
+    resolution:
+      not_a_conflict: "This line is not a conflict to arbitrate."
+      unknown_decision: "Unknown decision."
+      done:
+        create_without_contact: "Record created without the contact already in use."
+        attach: "Membership attached to the existing record."
+        ignore: "Line ignored."
   contact_messages:
     categories:
       general: "General question"

@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+
+module Imports
+  # Une ligne du Google Sheet des adhérents, lue par position (COLUMNS) et normalisée.
+  # Les valeurs brutes sont gardées telles quelles dans ImportRow#data pour le rapport et le ré-arbitrage.
+  class MemberRow
+    # Colonnes lues par position, pas par nom : le fichier a deux colonnes « N° adhérent » (numéro de
+    # ligne et vrai numéro « 25C001 ») qui ne diffèrent que par un espace final.
+    COLUMNS = {
+      row_index: 0, member_number: 1, last_name: 2, first_name: 3, birth_date: 4, address: 5,
+      zip_code: 6, town: 7, phone: 8, email: 9, occupation: 10, specialty: 11, image_rights: 12,
+      newsletter: 13, get_involved: 14, amount: 15, payment_method: 16, payment_date: 17
+    }.freeze
+
+    attr_reader :data
+
+    def self.from_csv(csv_row)
+      new(COLUMNS.to_h { |key, index| [ key.to_s, csv_row[index].to_s.strip.presence ] })
+    end
+
+    def initialize(data)
+      @data = data.to_h.stringify_keys
+    end
+
+    %w[member_number first_name last_name address zip_code town occupation specialty].each do |key|
+      define_method(key) { data[key] }
+    end
+
+    def email
+      data["email"]&.downcase
+    end
+
+    def phone
+      data["phone"]
+    end
+
+    def birth_date
+      parse_date(data["birth_date"])
+    end
+
+    def payment_date
+      parse_date(data["payment_date"]) || Date.current
+    end
+
+    def amount_cents
+      Priceable.euros_to_cents(data["amount"])
+    end
+
+    def payment_method
+      case data["payment_method"].to_s.downcase
+      when /chèque|cheque|check/ then "cheque"
+      when /carte|card|cb/ then "card"
+      when /virement|transfer/ then "transfer"
+      else "cash"
+      end
+    end
+
+    %w[image_rights newsletter get_involved].each do |key|
+      define_method(:"#{key}?") { data[key].to_s.downcase.in?(%w[oui yes 1 true x]) }
+    end
+
+    # Comparaison d'identité tolérante (accents, casse, espaces) pour reconnaître la même personne.
+    def same_identity?(person)
+      identity_key(first_name, last_name) == identity_key(person.first_name, person.last_name)
+    end
+
+    private
+
+    def identity_key(first, last)
+      I18n.transliterate("#{first} #{last}").downcase.squish
+    end
+
+    # Regex stricte plutôt que Date.strptime : %y de strptime avale « 2006 » en « 20 » (→ 2020).
+    def parse_date(value)
+      return nil if value.blank?
+
+      day, month, year =
+        case value
+        when %r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z} then [ $1, $2, $3 ].map(&:to_i)
+        when %r{\A(\d{1,2})/(\d{1,2})/(\d{2})\z} then [ $1.to_i, $2.to_i, ($3.to_i >= 30 ? 1900 : 2000) + $3.to_i ]
+        when %r{\A(\d{4})-(\d{1,2})-(\d{1,2})\z} then [ $3, $2, $1 ].map(&:to_i)
+        else return nil
+        end
+      return nil unless (1900..Date.current.year).cover?(year)
+
+      Date.new(year, month, day)
+    rescue Date::Error
+      nil
+    end
+  end
+end

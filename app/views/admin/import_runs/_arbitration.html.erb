@@ -1,0 +1,25 @@
+<% scope = "admin.import_runs.arbitration" %>
+<div class="mt-2 space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3">
+  <p class="text-xs font-medium text-amber-900"><%= t("#{scope}.existing") %></p>
+  <ul class="space-y-1 text-xs">
+    <% row.conflicting_people.each do |person| %>
+      <li class="flex flex-wrap items-center gap-2">
+        <%= link_to person.full_name, admin_member_path(person), class: "text-brand-primary hover:underline", target: "_blank", rel: "noopener" %>
+        <span class="text-gray-500"><%= [ person.member_number, person.email, person.phone, (l(person.birth_date) if person.birth_date) ].compact_blank.join(" · ") %></span>
+        <%= button_to t("#{scope}.attach"), admin_import_row_path(row), method: :patch,
+              params: { decision: "attach", person_id: person.id },
+              form: { data: { turbo_confirm: t("#{scope}.attach_confirm", name: person.full_name) } },
+              class: "rounded border border-gray-300 bg-white px-2 py-0.5 text-gray-700 hover:bg-gray-50" %>
+      </li>
+    <% end %>
+  </ul>
+  <div class="flex flex-wrap gap-2 text-xs">
+    <%= button_to t("#{scope}.create_without_contact"), admin_import_row_path(row), method: :patch,
+          params: { decision: "create_without_contact" },
+          class: "rounded bg-brand-primary px-2 py-1 font-medium text-white hover:bg-brand-primary-dark" %>
+    <%= button_to t("#{scope}.ignore"), admin_import_row_path(row), method: :patch,
+          params: { decision: "ignore" },
+          class: "rounded border border-gray-300 bg-white px-2 py-1 text-gray-700 hover:bg-gray-50" %>
+  </div>
+  <p class="text-xs text-amber-900"><%= t("#{scope}.hint") %></p>
+</div>
