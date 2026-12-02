@@ -12,6 +12,12 @@ module AttendanceListManagement
     validates :attendance_list_id, presence: true
     validates :updated_by_id, presence: true
 
+    # `:datetime` d'ActiveModel lit une heure saisie dans le fuseau de la machine (UTC sur le
+    # serveur) : on la lit comme la colonne, dans le fuseau de l'application.
+    def start_date=(value)
+      super(AttendanceList.type_for_attribute("start_date").cast(value))
+    end
+
     def call
       return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
