@@ -194,8 +194,10 @@ en:
         created_without_contact: "Created without contact"
         attached: "Attached"
         ignored: "Ignored"
+        renewed: "Renewals"
       show:
         title: "Import %{filename}"
+        years: "Years"
         progress: "Processing: %{processed} / %{total} lines. The page updates itself."
         failed: "The import stopped: %{message}"
         download_rejected: "Download the lines to fix (CSV)"
@@ -204,6 +206,7 @@ en:
           rejected: "To handle"
           all: "All"
           created: "Created"
+          renewed: "Renewals"
           duplicate: "Duplicates"
         columns:
           line: "Line"
@@ -340,6 +343,15 @@ en:
           email: Email
           role: Role
     members:
+      membership_timeline:
+        title: "Membership history"
+        kinds:
+          joined: "First membership: %{type} (until %{ended_at})"
+          renewed: "Renewal: %{type} (until %{ended_at})"
+          upgraded: "Moved to %{type} (until %{ended_at})"
+          lapsed: "No membership until %{until}"
+          expired: "Last membership ended"
+          number: "Member number %{number}"
       member_actions:
         add_membership: "Add a membership"
         upgrade_to_circus: "Upgrade to Circus membership"
@@ -1605,7 +1617,11 @@ en:
       duplicate_number: "Member number %{number} already stored"
       duplicate_person: "Same person already stored (same name, email or phone)"
       shared_contact: "Email or phone already used by another person"
-      other_number: "Same person already stored with another member number (%{number} in the file): second membership?"
+      other_number: "Same person already a member that year with another number (%{number} in the file): second membership?"
+      unreadable_number: "Unreadable member number (%{number}): this renewal cannot be dated"
+      several_matches: "Several records match this person"
+      lookalike: "Same name and birth date as an existing record, but a different email and phone: same person?"
+      renewed: "Renewal: %{year} membership added to the record"
       no_membership_type: "No current Circus membership type"
     resolution:
       not_a_conflict: "This line is not a conflict to arbitrate."
