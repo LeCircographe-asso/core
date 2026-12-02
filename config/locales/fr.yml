@@ -1096,6 +1096,10 @@ fr:
       creative_hosting: "Temps d’accueil en création"
       partnership: "Partenariat"
   mailers:
+    security_contact:
+      not_you: "Ce n'est pas vous ?"
+      link: "Écrivez-nous depuis la page contact du site"
+      no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"

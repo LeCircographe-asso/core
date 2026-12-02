@@ -1516,6 +1516,10 @@ en:
       creative_hosting: "Creative hosting"
       partnership: "Partnership"
   mailers:
+    security_contact:
+      not_you: "Not you?"
+      link: "Write to us from the website contact page"
+      no_reply: "Do not reply to this email: it is sent from an unattended address."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"

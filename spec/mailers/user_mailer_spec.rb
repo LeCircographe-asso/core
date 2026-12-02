@@ -83,8 +83,9 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body.decoded).to include("123456")
     end
 
-    it "n'a pas de reply_to (mail de sécurité)" do
+    it "n'a pas de reply_to (mail de sécurité) mais renvoie vers la page contact" do
       expect(mail.reply_to).to be_nil
+      expect(mail.text_part.body.decoded).to include("/contact")
     end
   end
 
