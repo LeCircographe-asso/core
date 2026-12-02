@@ -1538,7 +1538,7 @@ en:
       mailjet_keys: "Mailjet keys for this environment"
       mail_deliveries: "Email delivery enabled"
       contact_inbox: "Contact form inbox (CONTACT_EMAIL_GENERAL)"
-      litestream_replica: "Litestream replication configured (bucket, keys, endpoint)"
+      litestream_replica: "Litestream replication configured (bucket, keys, region, endpoint)"
       nightly_snapshot_schedule: "Nightly snapshot scheduled"
       rclone_remote: "rclone remote for the nightly snapshot"
       umami_website: "Umami website configured"

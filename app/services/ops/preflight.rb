@@ -52,7 +52,7 @@ module Ops
     end
 
     def litestream_replica
-      keys = %i[replica_bucket replica_key_id replica_access_key replica_endpoint].map { |key| credential(:litestream, key) }
+      keys = %i[replica_bucket replica_key_id replica_access_key replica_region replica_endpoint].map { |key| credential(:litestream, key) }
       check(:litestream_replica, keys.all?(&:present?))
     end
 
