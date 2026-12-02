@@ -6,9 +6,10 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
-# HD originals of gallery photos (GalleryPhoto#original): private S3-compatible bucket
-# in production, local disk elsewhere. Setup: docs/backup-restore.md.
-<% if Rails.env.production? %>
+# HD originals of gallery photos (GalleryPhoto#original): private S3-compatible bucket.
+# Required in production (no boot without it); used on staging once its credentials hold
+# an `archive` section; local disk elsewhere. Setup: docs/backup-restore.md.
+<% if Rails.env.production? || (Rails.env.staging? && Rails.application.credentials.archive.present?) %>
 archive:
   service: S3
   endpoint: <%= Rails.application.credentials.dig(:archive, :endpoint) %>
