@@ -45,6 +45,10 @@ env:
     # Mailer branché mais éteint : aucun mail ne part tant que ce flag n'est pas "true"
     # (config/environments/production.rb). Ne passer à true qu'après validation en staging.
     MAILER_DELIVERIES_ENABLED: false
+    # Boîte qui reçoit les messages du formulaire de contact (docs/mailers/mailjet.md). Sans valeur,
+    # les messages restent seulement dans l'admin « Messages reçus ». Optionnel par sujet :
+    # CONTACT_EMAIL_TECHNICAL, CONTACT_EMAIL_PARTNERSHIP, CONTACT_EMAIL_CREATIVE_HOSTING.
+    CONTACT_EMAIL_GENERAL: contact@lecircographe.fr
     RAILS_SERVE_STATIC_FILES: true
     SOLID_QUEUE_IN_PUMA: true
     # Réplication continue SQLite → Scaleway Object Storage (config/initializers/litestream.rb).

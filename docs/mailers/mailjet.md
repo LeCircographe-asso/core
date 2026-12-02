@@ -52,7 +52,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 - **From** : `Le Circographe <no-reply@lecircographe.fr>` (`ApplicationMailer::FROM`) ; staging : `MAILER_FROM` sinon cette valeur.
 - **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) n'en ont volontairement pas. La notification de contact répond au visiteur.
 - **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres).
-- **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
+- **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.production.yml` et `config/deploy.staging.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
 
 ### Filtres Gmail conseillés (boîte de l'association)
 

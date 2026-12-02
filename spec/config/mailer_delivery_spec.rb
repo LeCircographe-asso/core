@@ -34,6 +34,14 @@ RSpec.describe "Mailer delivery configuration by environment" do
 
       expect(source).to include('config.action_mailer.default_options = { from: "Le Circographe <no-reply@lecircographe.fr>" }')
     end
+
+    it "routes contact form notifications to the association inbox in the deployed config" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("PRODUCTION_SERVER_IP").and_return("127.0.0.1")
+      deploy = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.production.yml").read).result, aliases: true)
+
+      expect(deploy.dig("env", "clear")).to include("CONTACT_EMAIL_GENERAL" => "contact@lecircographe.fr")
+    end
   end
 
   describe "development" do

@@ -56,11 +56,6 @@ env:
     RAILS_ENV: production
     RAILS_SERVE_STATIC_FILES: true
 
-    # Boîtes qui reçoivent les messages du formulaire de contact (docs/mailers/mailjet.md).
-    # Sans valeur, les messages restent seulement dans l'admin « Messages reçus ».
-    # Optionnel par sujet : CONTACT_EMAIL_TECHNICAL, CONTACT_EMAIL_PARTNERSHIP, CONTACT_EMAIL_CREATIVE_HOSTING.
-    CONTACT_EMAIL_GENERAL: contact@lecircographe.fr
-
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
 # "bin/kamal logs -r job" will tail logs from the first server in the job section.
 aliases:
