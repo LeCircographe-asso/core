@@ -77,7 +77,8 @@ class OpeningHour < ApplicationRecord
   end
 
   def self.parse_time!(value)
-    Time.zone.parse(value) || raise(ArgumentError, "invalid time")
+    # Heure murale, lue en UTC car les colonnes `time` ne sont pas converties (voir config/application.rb).
+    ActiveSupport::TimeZone["UTC"].parse(value) || raise(ArgumentError, "invalid time")
   end
 
   def formatted_range
