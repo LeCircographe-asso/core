@@ -13,7 +13,7 @@ RSpec.describe Imports::MemberImportService do
   end
 
   it "creates the record, its number history, membership and a payment recorded by the importing admin" do
-    run = run_import(import_csv_line(amount: "19.99"))
+    run = run_import(import_csv_line(amount: "19,99"))
 
     row = run.import_rows.sole
     expect(row).to have_attributes(status: "created", line_number: 2)
