@@ -35,6 +35,9 @@ Rails.application.routes.draw do
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
     resources :bug_reports, only: %i[index update]
+    resources :contact_messages, only: %i[index show] do
+      patch :handle, on: :member
+    end
     resources :feature_flags, only: %i[index]
     resource :bug_report_widget_setting, only: %i[update]
     # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.

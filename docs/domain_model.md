@@ -143,6 +143,9 @@ erDiagram
 - **GalleryAlbum** : `title`, `slug` (URL stable `/galerie/<slug>`, fixé à la création), `description` (≤ 500), `taken_on`, `status` (`draft` / `published`), `position`, `event_id` optionnel. Couverture = première photo. Supprimer un album remet ses photos hors album (`dependent: :nullify`). Public : `/galerie` (albums publiés + photos `publicly_visible`) et `/galerie/<slug>` ; un événement publié renvoie vers son album publié.
 - **GalleryPhoto** : `image` (Active Storage, variantes WebP `thumb` / `full`), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
 
+#### `ContactMessage`
+- Message du formulaire de contact : `name`, `email` (normalisé), `category` (`general`, `technical`, `creative_hosting`, `partnership` ; `residence` legacy → `creative_hosting`), `body` (≤ 5000), `status` (`pending` / `handled`), `handled_by_user`, `handled_at`, `person` rattachée par email. Enregistré avant la notification email : rien n'est perdu si l'envoi échoue ou si aucune adresse n'est configurée. Boîte : `Admin::ContactMessagesController` (`contact_messages.manage`).
+
 ---
 
 ### 2.6 Audit et CRM

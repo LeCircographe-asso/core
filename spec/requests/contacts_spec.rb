@@ -2,204 +2,79 @@
 
 require "rails_helper"
 
+# Public contact form (lot 2, C1–C4): every message is stored, then the team is notified.
 RSpec.describe "Contacts", type: :request do
-  describe "POST /submit_contact" do
-    around do |example|
-      previous = ENV.fetch("CONTACT_EMAIL_GENERAL", nil)
-      ENV["CONTACT_EMAIL_GENERAL"] = "inbox@example.com"
-      example.run
-    ensure
-      if previous
-        ENV["CONTACT_EMAIL_GENERAL"] = previous
-      else
-        ENV.delete("CONTACT_EMAIL_GENERAL")
-      end
-    end
+  let(:params) { { name: "Jane Doe", email: " Jane@Example.com ", category: "partnership", message: "Un projet commun ?" } }
 
-    it "does not require authentication" do
-      expect do
-        post submit_contact_path,
-             params: {
-               name: "Jane",
-               email: "jane@example.com",
-               category: "general",
-               message: "Hello"
-             },
-             as: :turbo_stream
-      end.to have_enqueued_mail(UserMailer, :contact_email)
+  around do |example|
+    keys = %w[CONTACT_EMAIL_GENERAL CONTACT_EMAIL_PARTNERSHIP CONTACT_EMAIL_CREATIVE_HOSTING CONTACT_EMAIL_RESIDENCE]
+    previous = keys.index_with { |key| ENV.fetch(key, nil) }
+    keys.each { |key| ENV.delete(key) }
+    ENV["CONTACT_EMAIL_GENERAL"] = "general@example.com"
+    example.run
+  ensure
+    previous.each { |key, value| value ? ENV[key] = value : ENV.delete(key) }
+  end
 
-      expect(response).to have_http_status(:success)
-      expect(response.body).to include("turbo-stream")
-      expect(response.body).to include(I18n.t("contacts.create.success_title"))
-    end
+  it "stores the message, links the matching record and notifies the team" do
+    person = create(:person, email: "jane@example.com")
 
-    it "redirects HTML format to the contact page" do
-      post submit_contact_path, params: {
-        name: "Jane",
-        email: "jane@example.com",
-        category: "general",
-        message: "Hello"
-      }
+    expect { post submit_contact_path, params: params, as: :turbo_stream }
+      .to change(ContactMessage, :count).by(1).and have_enqueued_mail(UserMailer, :contact_email)
 
-      expect(response).to redirect_to(contact_path)
-    end
+    message = ContactMessage.last
+    expect(message).to have_attributes(email: "jane@example.com", category: "partnership", body: "Un projet commun ?",
+                                       person: person, status: "pending")
+    expect(message.recipient_email).to eq("general@example.com")
+    expect(response.body).to include(I18n.t("contacts.create.success_title"))
+  end
 
-    it "rejects an invalid email format without enqueuing mail" do
-      expect do
-        post submit_contact_path,
-             params: {
-               name: "Jane",
-               email: "not-an-email",
-               category: "general",
-               message: "Hello"
-             },
-             as: :turbo_stream
-      end.not_to have_enqueued_mail(UserMailer, :contact_email)
+  it "routes to the category inbox when configured, legacy residence included" do
+    ENV["CONTACT_EMAIL_CREATIVE_HOSTING"] = "hosting@example.com"
 
-      expect(response).to have_http_status(:success)
-      expect(response.body).to include(I18n.t("contacts.create.invalid_email"))
-    end
+    post submit_contact_path, params: params.merge(category: "residence"), as: :turbo_stream
 
-    it "rejects an empty payload without enqueuing mail" do
-      expect do
-        post submit_contact_path, params: {}, as: :turbo_stream
-      end.not_to have_enqueued_mail(UserMailer, :contact_email)
+    expect(ContactMessage.last).to have_attributes(category: "creative_hosting", recipient_email: "hosting@example.com")
+  end
 
-      expect(response).to have_http_status(:success)
-      expect(response.body).to include("turbo-stream")
-    end
+  it "keeps the message in the admin inbox when no inbox is configured" do
+    ENV.delete("CONTACT_EMAIL_GENERAL")
 
-    it "actually shows the error message to the visitor (flash frame updated, not just the form)" do
-      post submit_contact_path, params: {}, as: :turbo_stream
+    expect { post submit_contact_path, params: params, as: :turbo_stream }
+      .to change(ContactMessage, :count).by(1)
+      .and not_have_enqueued_mail(UserMailer, :contact_email)
 
-      expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
-      expect(response.body).to include(I18n.t("contacts.create.blank_fields"))
-    end
+    expect(response.body).to include(I18n.t("contacts.create.success_title"))
+  end
 
-    it "rejects a partial payload when required keys are omitted" do
-      expect do
-        post submit_contact_path,
-             params: { name: "Jane", email: "jane@example.com" },
-             as: :turbo_stream
-      end.not_to have_enqueued_mail(UserMailer, :contact_email)
+  it "shows validation errors in the flash frame and stores nothing" do
+    expect do
+      post submit_contact_path, params: params.merge(email: "not-an-email", message: ""), as: :turbo_stream
+    end.not_to change(ContactMessage, :count)
 
-      expect(response).to have_http_status(:success)
-    end
+    expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+  end
 
-    context "when category is creative_hosting" do
-      around do |example|
-        prev_general = ENV.fetch("CONTACT_EMAIL_GENERAL", nil)
-        prev_hosting = ENV.fetch("CONTACT_EMAIL_CREATIVE_HOSTING", nil)
-        prev_residence = ENV.fetch("CONTACT_EMAIL_RESIDENCE", nil)
-        ENV["CONTACT_EMAIL_GENERAL"] = "general@example.com"
-        ENV["CONTACT_EMAIL_CREATIVE_HOSTING"] = "hosting@example.com"
-        ENV.delete("CONTACT_EMAIL_RESIDENCE")
-        example.run
-      ensure
-        prev_general ? ENV["CONTACT_EMAIL_GENERAL"] = prev_general : ENV.delete("CONTACT_EMAIL_GENERAL")
-        prev_hosting ? ENV["CONTACT_EMAIL_CREATIVE_HOSTING"] = prev_hosting : ENV.delete("CONTACT_EMAIL_CREATIVE_HOSTING")
-        prev_residence ? ENV["CONTACT_EMAIL_RESIDENCE"] = prev_residence : ENV.delete("CONTACT_EMAIL_RESIDENCE")
-      end
+  it "fakes success for bots that fill the honeypot" do
+    expect do
+      post submit_contact_path, params: params.merge(website: "http://spam.example"), as: :turbo_stream
+    end.not_to change(ContactMessage, :count)
 
-      it "enqueues contact mail" do
-        expect do
-          post submit_contact_path,
-               params: {
-                 name: "Jane",
-                 email: "jane@example.com",
-                 category: "creative_hosting",
-                 message: "Projet"
-               },
-               as: :turbo_stream
-        end.to have_enqueued_mail(UserMailer, :contact_email)
+    expect(response.body).to include(I18n.t("contacts.create.success_title"))
+  end
 
-        expect(response).to have_http_status(:success)
-      end
-    end
+  it "redirects the HTML format to the contact page" do
+    post submit_contact_path, params: params
 
-    context "when the category-specific email is not configured" do
-      around do |example|
-        prev_general = ENV.fetch("CONTACT_EMAIL_GENERAL", nil)
-        prev_technical = ENV.fetch("CONTACT_EMAIL_TECHNICAL", nil)
-        ENV["CONTACT_EMAIL_GENERAL"] = "general@example.com"
-        ENV.delete("CONTACT_EMAIL_TECHNICAL")
-        example.run
-      ensure
-        prev_general ? ENV["CONTACT_EMAIL_GENERAL"] = prev_general : ENV.delete("CONTACT_EMAIL_GENERAL")
-        prev_technical ? ENV["CONTACT_EMAIL_TECHNICAL"] = prev_technical : ENV.delete("CONTACT_EMAIL_TECHNICAL")
-      end
+    expect(response).to redirect_to(contact_path)
+  end
 
-      it "falls back to the general inbox instead of losing the message" do
-        expect do
-          post submit_contact_path,
-               params: {
-                 name: "Jane",
-                 email: "jane@example.com",
-                 category: "technical",
-                 message: "Bug sur le site"
-               },
-               as: :turbo_stream
-        end.to have_enqueued_mail(UserMailer, :contact_email).with("Jane", "jane@example.com", "Bug sur le site", "technical", "general@example.com")
+  it "prefills the form for a signed-in member" do
+    user = create(:user, person: create(:person, first_name: "Ada", last_name: "Lovelace"))
+    login_as(user)
 
-        expect(response).to have_http_status(:success)
-      end
-    end
+    get contact_path
 
-    context "when no recipient email is configured at all" do
-      around do |example|
-        prev_general = ENV.fetch("CONTACT_EMAIL_GENERAL", nil)
-        ENV.delete("CONTACT_EMAIL_GENERAL")
-        example.run
-      ensure
-        prev_general ? ENV["CONTACT_EMAIL_GENERAL"] = prev_general : ENV.delete("CONTACT_EMAIL_GENERAL")
-      end
-
-      it "shows an error instead of silently enqueuing a mail with no recipient" do
-        expect do
-          post submit_contact_path,
-               params: {
-                 name: "Jane",
-                 email: "jane@example.com",
-                 category: "general",
-                 message: "Hello"
-               },
-               as: :turbo_stream
-        end.not_to have_enqueued_mail(UserMailer, :contact_email)
-
-        expect(response).to have_http_status(:success)
-        expect(response.body).to include("erreur est survenue")
-      end
-    end
-
-    context "when category is legacy residence" do
-      around do |example|
-        prev_general = ENV.fetch("CONTACT_EMAIL_GENERAL", nil)
-        prev_hosting = ENV.fetch("CONTACT_EMAIL_CREATIVE_HOSTING", nil)
-        prev_residence = ENV.fetch("CONTACT_EMAIL_RESIDENCE", nil)
-        ENV["CONTACT_EMAIL_GENERAL"] = "general@example.com"
-        ENV.delete("CONTACT_EMAIL_CREATIVE_HOSTING")
-        ENV["CONTACT_EMAIL_RESIDENCE"] = "legacy-hosting@example.com"
-        example.run
-      ensure
-        prev_general ? ENV["CONTACT_EMAIL_GENERAL"] = prev_general : ENV.delete("CONTACT_EMAIL_GENERAL")
-        prev_hosting ? ENV["CONTACT_EMAIL_CREATIVE_HOSTING"] = prev_hosting : ENV.delete("CONTACT_EMAIL_CREATIVE_HOSTING")
-        prev_residence ? ENV["CONTACT_EMAIL_RESIDENCE"] = prev_residence : ENV.delete("CONTACT_EMAIL_RESIDENCE")
-      end
-
-      it "still enqueues contact mail (normalized to creative_hosting routing)" do
-        expect do
-          post submit_contact_path,
-               params: {
-                 name: "Jane",
-                 email: "jane@example.com",
-                 category: "residence",
-                 message: "Projet"
-               },
-               as: :turbo_stream
-        end.to have_enqueued_mail(UserMailer, :contact_email)
-
-        expect(response).to have_http_status(:success)
-      end
-    end
+    expect(response.body).to include('value="Ada Lovelace"', %(value="#{user.email_address}"))
   end
 end

@@ -24,6 +24,7 @@ namespace :db do
         Attendance.where(person_id: person_ids).delete_all
         MemberNumberHistory.where(person_id: person_ids).delete_all
         NewsletterSubscriber.where(email: people.pluck(:email).compact).delete_all
+        ContactMessage.where(person_id: person_ids).update_all(person_id: nil) # rubocop:disable Rails/SkipsModelValidations
         Person.where(id: person_ids).delete_all
       end
     end
