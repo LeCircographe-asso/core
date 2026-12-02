@@ -47,6 +47,14 @@ RSpec.describe "Contacts", type: :request do
     expect(response.body).to include(I18n.t("contacts.create.success_title"))
   end
 
+  it "keeps a single stored message and answers success when the notification cannot be enqueued" do
+    allow(UserMailer).to receive(:contact_email).and_return(instance_double(ActionMailer::MessageDelivery, deliver_later: false))
+
+    expect { post submit_contact_path, params: params, as: :turbo_stream }.to change(ContactMessage, :count).by(1)
+
+    expect(response.body).to include(I18n.t("contacts.create.success_title"))
+  end
+
   it "shows validation errors in the flash frame and stores nothing" do
     expect do
       post submit_contact_path, params: params.merge(email: "not-an-email", message: ""), as: :turbo_stream

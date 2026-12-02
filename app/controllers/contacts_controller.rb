@@ -25,13 +25,17 @@ class ContactsController < ApplicationController
           .then { |attrs| { name: attrs[:name], email: attrs[:email], category: attrs[:category], body: attrs[:message] } }
   end
 
-  # Sans adresse configurée, le message reste dans la boîte admin : on le signale sans échouer.
+  # Sans adresse configurée ou si la mise en file échoue (Active Job renvoie false sur EnqueueError,
+  # sans lever), le message reste dans la boîte admin : on le signale sans échouer ni dupliquer.
   def notify_team
-    if @contact_message.recipient_email
-      UserMailer.contact_email(@contact_message).deliver_later
-    else
-      Rails.logger.error("[ContactsController] No CONTACT_EMAIL_* configured: contact message ##{@contact_message.id} kept in the admin inbox only")
-    end
+    return log_kept_in_inbox("no CONTACT_EMAIL_* configured") unless @contact_message.recipient_email
+    return if UserMailer.contact_email(@contact_message).deliver_later
+
+    log_kept_in_inbox("notification could not be enqueued")
+  end
+
+  def log_kept_in_inbox(reason)
+    Rails.logger.error("[ContactsController] #{reason}: contact message ##{@contact_message.id} kept in the admin inbox only")
   end
 
   def form_values
