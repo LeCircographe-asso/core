@@ -14,13 +14,14 @@ RSpec.describe "Admin::GalleryPhotos", type: :request do
       expect(response).to have_http_status(:success)
     end
 
-    it "links the archived HD original through the Rails proxy (bucket stays private)" do
+    it "links the HD original to the admin download, never to a public Active Storage URL" do
       photo = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "gala.webp" })
       photo.archive_original!
 
       get admin_gallery_photos_path
 
-      expect(response.body).to include(rails_storage_proxy_path(photo.reload.original, disposition: "attachment"))
+      expect(response.body).to include(original_admin_gallery_photo_path(photo))
+      expect(response.body).not_to include("/rails/active_storage/blobs/proxy/#{photo.reload.original.blob.signed_id}")
     end
   end
 
@@ -97,6 +98,45 @@ RSpec.describe "Admin::GalleryPhotos", type: :request do
       patch reorder_admin_gallery_photos_path, params: { ids: [ photo.id ] }
 
       expect(photo.reload.position).to eq(1)
+    end
+  end
+
+  describe "GET /admin/gallery_photos/:id/original" do
+    let(:photo) do
+      GalleryPhoto.create!(image: { io: File.open(image_path), filename: "gala.webp" }).tap(&:archive_original!)
+    end
+
+    it "downloads the HD original for an admin" do
+      get original_admin_gallery_photo_path(photo)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers["Content-Disposition"]).to start_with("attachment").and include("gala.webp")
+      expect(response.body.b).to eq(File.binread(image_path))
+    end
+
+    it "is forbidden without the gallery.manage permission" do
+      login_as(create(:user, :volunteer))
+
+      get original_admin_gallery_photo_path(photo)
+
+      expect(response).to redirect_to(admin_dashboard_index_path)
+    end
+
+    it "requires a session" do
+      logout
+
+      get original_admin_gallery_photo_path(photo)
+
+      expect(response).to have_http_status(:redirect)
+      expect(response.body).not_to include(File.binread(image_path)[0, 64])
+    end
+
+    it "is not found while the original is not archived yet" do
+      pending_photo = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "new.webp" })
+
+      get original_admin_gallery_photo_path(pending_photo)
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 

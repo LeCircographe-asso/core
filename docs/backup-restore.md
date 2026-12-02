@@ -166,8 +166,10 @@ donc le bucket **de staging** : ne pas déployer la prod dans cet état.
 Pas de rattrapage en prod : les photos retenues depuis staging se téléchargent en **HD**
 dans l'admin staging et se renvoient dans l'admin prod, qui les archive à l'upload.
 
-Téléchargement d'un original : lien **HD** sur chaque vignette de l'admin galerie, servi
-via le proxy Rails (le bucket n'est jamais exposé publiquement).
+Téléchargement d'un original : lien **HD** sur chaque vignette de l'admin galerie
+(`GET /admin/gallery_photos/:id/original`, permission `gallery.manage`). L'original garde
+son EXIF (GPS) : jamais d'URL Active Storage publique pour lui (elles n'expirent pas), et
+le bucket n'est jamais exposé.
 
 ## Vérification (à faire avant de considérer le backup opérationnel)
 

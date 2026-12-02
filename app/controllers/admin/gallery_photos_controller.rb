@@ -4,7 +4,7 @@ module Admin
   # Photos de la galerie : envoi groupé (dans un album ou non), légende, déplacement, ordre, suppression.
   class GalleryPhotosController < BaseController
     before_action :set_breadcrumbs
-    require_permission "gallery.manage", only: %i[create update destroy reorder]
+    require_permission "gallery.manage", only: %i[create update destroy reorder original]
 
     def index
       @albums = GalleryAlbum.ordered.includes(photos: { image_attachment: :blob })
@@ -38,6 +38,16 @@ module Admin
       else
         redirect_to back_path(previous_album), alert: photo.errors.full_messages.to_sentence, status: :see_other
       end
+    end
+
+    # HD original still carries its EXIF (GPS): served only to a signed-in admin, never via a
+    # public Active Storage URL (those never expire).
+    def original
+      photo = GalleryPhoto.find(params.expect(:id))
+      return head :not_found unless photo.original.attached?
+
+      send_data photo.original.download, filename: photo.original.filename.to_s,
+                                         type: photo.original.content_type, disposition: :attachment
     end
 
     def destroy

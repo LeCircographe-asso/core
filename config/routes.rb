@@ -22,6 +22,7 @@ Rails.application.routes.draw do
     resources :blogs
     resources :gallery_photos, only: %i[index create update destroy] do
       collection { patch :reorder }
+      member { get :original }
     end
     resources :gallery_albums, only: %i[new create edit update destroy]
     resources :dashboard, only: %i[index], path: "dashboard"

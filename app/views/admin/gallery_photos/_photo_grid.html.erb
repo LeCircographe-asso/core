@@ -8,8 +8,8 @@
            draggable="true" data-sortable-row data-id="<%= photo.id %>"
            data-action="dragstart->sortable#dragstart dragend->sortable#dragend dragover->sortable#dragover dragleave->sortable#dragleave drop->sortable#drop">
         <%= image_tag photo.thumb, class: "w-full h-32 object-cover pointer-events-none", alt: photo.alt_text.to_s %>
-        <% if photo.original.attached? %>
-          <%= link_to t("#{scope}.download_original"), rails_storage_proxy_path(photo.original, disposition: "attachment"),
+        <% if photo.original.attached? && current_user.can?("gallery.manage") %>
+          <%= link_to t("#{scope}.download_original"), original_admin_gallery_photo_path(photo),
                 class: "absolute top-1 left-1 rounded bg-gray-900/70 hover:bg-gray-900 px-1.5 py-0.5 text-[10px] font-semibold text-white",
                 data: { turbo: false } %>
         <% end %>
