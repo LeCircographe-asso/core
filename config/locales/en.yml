@@ -1566,6 +1566,7 @@ en:
       duplicate_person: "Same person already stored (same name, email or phone)"
       shared_contact: "Email or phone already used by another person"
       other_number: "Same person already a member that year with another number (%{number} in the file): second membership?"
+      unreadable_number: "Unreadable member number (%{number}): this renewal cannot be dated"
       several_matches: "Several records match this person"
       lookalike: "Same name and birth date as an existing record, but a different email and phone: same person?"
       renewed: "Renewal: %{year} membership added to the record"

@@ -72,6 +72,24 @@ RSpec.describe Imports::MemberImportService do
     expect(person.payments.order(:created_at).last.created_at.to_date).to eq(Date.new(2026, 7, 1))
   end
 
+  it "keeps an untracked current number when an older year is imported" do
+    person = create(:person, first_name: "Alice", last_name: "Dupont", email: "alice@example.test", phone: "0600000000",
+                             member_number: "26C014")
+
+    run = run_import(import_csv_line(member_number: "25C001"))
+
+    expect(run.import_rows.sole).to be_renewed
+    expect(person.reload.member_number).to eq("26C014")
+    expect(person.member_number_histories.pluck(:member_number)).to contain_exactly("25C001", "26C014")
+  end
+
+  it "leaves an unreadable number on a known person for review" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "C-??"))
+
+    expect(run.import_rows.sole).to have_attributes(status: "conflict", message: include("C-??"))
+  end
+
   it "keeps the most recent number when an older year is imported afterwards" do
     run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
     run = run_import(import_csv_line(member_number: "25C001"))

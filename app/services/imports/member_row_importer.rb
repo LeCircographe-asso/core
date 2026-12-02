@@ -47,6 +47,7 @@ module Imports
     # et le numéro de l'année ; la fiche garde le numéro le plus récent, quel que soit l'ordre des imports.
     def attach_to!(person)
       ActiveRecord::Base.transaction do
+        track_current_number(person)
         record_member_number(person)
         add_membership(person)
         rebuild_number_chain(person)
@@ -69,6 +70,8 @@ module Imports
     # est ambigu (deuxième adhésion la même année ?) ; sinon c'est un renouvellement.
     def classify_known(person)
       return [ :duplicate, I18n.t("imports.rows.duplicate_person"), [ person.id ] ] if row.member_number.blank?
+      # Numéro illisible : impossible de dater le renouvellement, on laisse l'admin trancher.
+      return [ :conflict, I18n.t("imports.rows.unreadable_number", number: row.member_number), [ person.id ] ] unless row.number_year
       return [ :renewal, nil, [ person.id ] ] unless known_years(person).include?(row.number_year)
 
       [ :conflict, I18n.t("imports.rows.other_number", number: row.member_number), [ person.id ] ]
@@ -118,6 +121,21 @@ module Imports
         member_number: row.member_number, membership_type: parsed&.dig(:type) || "Cirque",
         year: parsed&.dig(:year)&.to_i || row.payment_date.year,
         notes: "Numéro d'adhérent initial (import CSV)", assigned_at: row.payment_date
+      )
+    end
+
+    # Numéro courant sans historique (saisie ancienne) : on le trace avant de reconstruire la chaîne, sinon
+    # un import d'une année plus ancienne pourrait le perdre. Daté de la première adhésion de son année.
+    def track_current_number(person)
+      number = person.member_number
+      return if number.blank? || person.member_number_histories.exists?(member_number: number)
+
+      parsed = MemberNumberManagement::Policy.parse(number)
+      year = parsed&.dig(:year)&.to_i || person.created_at.year
+      first_start = person.memberships.where(started_at: Date.new(year).all_year).minimum(:started_at)
+      person.member_number_histories.create!(
+        member_number: number, membership_type: parsed&.dig(:type) || "Cirque", year: year,
+        notes: "Numéro antérieur non tracé — reconstitué lors d'un import", assigned_at: first_start || Date.new(year)
       )
     end
 

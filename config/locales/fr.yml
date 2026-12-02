@@ -1146,6 +1146,7 @@ fr:
       duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
       shared_contact: "Email ou téléphone déjà utilisé par une autre personne"
       other_number: "Même personne déjà adhérente cette année-là avec un autre numéro (%{number} dans le fichier) : deuxième adhésion ?"
+      unreadable_number: "Numéro d'adhérent illisible (%{number}) : impossible de dater ce renouvellement"
       several_matches: "Plusieurs fiches correspondent à cette personne"
       lookalike: "Même nom et même date de naissance qu'une fiche existante, mais email et téléphone différents : même personne ?"
       renewed: "Renouvellement : adhésion %{year} ajoutée à la fiche"
