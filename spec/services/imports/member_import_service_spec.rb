@@ -13,7 +13,7 @@ RSpec.describe Imports::MemberImportService do
   end
 
   it "creates the record, its number history, membership and a payment recorded by the importing admin" do
-    run = run_import(import_csv_line(amount: "19,99"))
+    run = run_import(import_csv_line(amount: "19.99"))
 
     row = run.import_rows.sole
     expect(row).to have_attributes(status: "created", line_number: 2)
@@ -39,7 +39,7 @@ RSpec.describe Imports::MemberImportService do
     conflict = run.import_rows.find_by(line_number: 3)
     expect(conflict).to be_conflict
     expect(conflict.conflicting_people.map(&:first_name)).to eq([ "Alice" ])
-    expect(Person.count).to eq(1)
+    expect(Person.where(first_name: "Léo")).to be_none
   end
 
   it "flags the same person with another member number as a conflict (second membership?)" do

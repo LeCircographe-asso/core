@@ -9,7 +9,7 @@ RSpec.describe Imports::ConflictResolution do
     create_import_run(import_csv(import_csv_line, import_csv_line(member_number: "25C002", first_name: "Léo", phone: "0611111111")),
                       user: admin).tap { |import_run| Imports::MemberImportService.new(import_run: import_run).call }
   end
-  let(:conflict) { run.import_rows.find_by!(line_number: 3) }
+  let!(:conflict) { run.import_rows.find_by!(line_number: 3) }
 
   it "creates the child without the parent's email and records who decided" do
     result = described_class.new(row: conflict, decision: "create_without_contact", by: admin).call
