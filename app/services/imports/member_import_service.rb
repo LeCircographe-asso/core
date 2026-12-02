@@ -22,7 +22,7 @@ module Imports
         run.update!(processed_rows: index + 1) if ((index + 1) % PROGRESS_EVERY).zero?
       end
 
-      run.update!(status: :completed, processed_rows: rows.size, finished_at: Time.current)
+      run.update!(status: :completed, processed_rows: rows.size, finished_at: Time.current, years: years_covered)
     rescue CSV::MalformedCSVError => e
       run.update!(status: :failed, error_message: e.message, finished_at: Time.current)
     rescue StandardError => e
@@ -45,10 +45,21 @@ module Imports
     def import(row, line_number)
       importer = MemberRowImporter.new(row: row, recorded_by: run.user)
       status, message, person_ids = importer.classify
-      person = importer.create_person! if status.nil?
-      store(line_number, row, status || :created, message, person_ids, person)
+      person =
+        case status
+        when nil then importer.create_person!
+        when :renewal then importer.renew!(Person.find(person_ids.first))
+        end
+      status = { nil => :created, renewal: :renewed }.fetch(status, status)
+      message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
+      store(line_number, row, status, message, person_ids, person)
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique, MemberRowImporter::Error => e
       store(line_number, row, :error, e.message, [], nil)
+    end
+
+    # H5 : années des numéros présents dans le fichier (25C… → 2025).
+    def years_covered
+      run.import_rows.filter_map { |import_row| MemberRow.new(import_row.data).number_year }.uniq.sort
     end
 
     def store(line_number, row, status, message, person_ids, person)
