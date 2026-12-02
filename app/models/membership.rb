@@ -127,8 +127,10 @@ class Membership < ApplicationRecord
     errors.add(:ended_at, "must be after start date") if ended_at <= started_at
   end
 
+  # Règle métier : pas deux adhésions *actives* en même temps. Une adhésion passée (expirée, reprise
+  # d'historique) peut chevaucher l'adhésion en cours.
   def no_overlapping_active_memberships
-    return unless person && started_at && ended_at
+    return unless active? && person && started_at && ended_at
 
     overlapping = person.memberships.active.where.not(id: id)
                         .where("started_at <= ? AND ended_at >= ?", ended_at, started_at)
