@@ -20,7 +20,7 @@ RSpec.describe "Contacts", type: :request do
     person = create(:person, email: "jane@example.com")
 
     expect { post submit_contact_path, params: params, as: :turbo_stream }
-      .to change(ContactMessage, :count).by(1).and have_enqueued_mail(UserMailer, :contact_email)
+      .to change(ContactMessage, :count).by(1).and have_enqueued_mail(ContactMailer, :new_message)
 
     message = ContactMessage.last
     expect(message).to have_attributes(email: "jane@example.com", category: "partnership", body: "Un projet commun ?",
@@ -42,13 +42,13 @@ RSpec.describe "Contacts", type: :request do
 
     expect { post submit_contact_path, params: params, as: :turbo_stream }
       .to change(ContactMessage, :count).by(1)
-      .and not_have_enqueued_mail(UserMailer, :contact_email)
+      .and not_have_enqueued_mail(ContactMailer, :new_message)
 
     expect(response.body).to include(I18n.t("contacts.create.success_title"))
   end
 
   it "keeps a single stored message and answers success when the notification cannot be enqueued" do
-    allow(UserMailer).to receive(:contact_email).and_return(instance_double(ActionMailer::MessageDelivery, deliver_later: false))
+    allow(ContactMailer).to receive(:new_message).and_return(instance_double(ActionMailer::MessageDelivery, deliver_later: false))
 
     expect { post submit_contact_path, params: params, as: :turbo_stream }.to change(ContactMessage, :count).by(1)
 

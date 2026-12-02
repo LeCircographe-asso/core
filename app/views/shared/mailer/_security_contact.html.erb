@@ -1,0 +1,6 @@
+<%# Mails de sécurité : expédiés en no-reply, sans Reply-To ; le doute passe par la page contact du site. %>
+<p style="font-size: 13px; color: #555;">
+  <%= t("mailers.security_contact.not_you") %>
+  <%= link_to t("mailers.security_contact.link"), contact_url %>.
+  <%= t("mailers.security_contact.no_reply") %>
+</p>

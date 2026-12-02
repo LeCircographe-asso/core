@@ -31,7 +31,7 @@
                   <p class="mt-1 truncate text-sm text-gray-600"><%= message.body.truncate(140) %></p>
                 </div>
                 <div class="flex shrink-0 flex-col items-end gap-1 text-xs text-gray-500">
-                  <span class="badge-accent"><%= t("mailers.user_mailer.contact_email.category_labels.#{message.category}") %></span>
+                  <span class="badge-accent"><%= t("contact_messages.categories.#{message.category}") %></span>
                   <span><%= l(message.created_at, format: :short) %></span>
                   <% if message.handled? %><span class="text-green-700"><%= t("#{scope}.handled") %></span><% end %>
                 </div>

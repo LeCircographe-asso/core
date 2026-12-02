@@ -53,6 +53,8 @@ env:
     # GitHub STAGING_MAIL_ALLOWLIST / STAGING_MAIL_REDIRECT_TO. Vides : aucun mail ne part.
     MAIL_ALLOWLIST: "<%= ENV.fetch("STAGING_MAIL_ALLOWLIST", "") %>"
     MAIL_REDIRECT_TO: "<%= ENV.fetch("STAGING_MAIL_REDIRECT_TO", "") %>"
+    # Formulaire de contact : passe ensuite par le filtre ci-dessus comme tout mail du staging.
+    CONTACT_EMAIL_GENERAL: contact@lecircographe.fr
     # Cold start staging = cold start prod : db/seeds.rb ne charge que FAQ, conseil d'administration
     # et partenaires (pas de comptes, pas de catalogue). Le jeu de démo est opt-in via l'alias
     # reset_db_demo (SEED_DEMO=true) ; SEED_LEAN / SEED_POPULATION_COUNT ne servent alors qu'à lui.
