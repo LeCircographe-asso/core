@@ -18,9 +18,10 @@ module Backups
     RETENTION_DAYS = 14
     # Scheduled in production only (config/recurring.yml); staging runs it by hand to
     # rehearse the backup, into its own folder.
+    RCLONE_REMOTE_NAME = "pcloud-crypt"
     RCLONE_REMOTES = {
-      "production" => "pcloud-crypt:production",
-      "staging" => "pcloud-crypt:staging-test"
+      "production" => "#{RCLONE_REMOTE_NAME}:production",
+      "staging" => "#{RCLONE_REMOTE_NAME}:staging-test"
     }.freeze
 
     def call
