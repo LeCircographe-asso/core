@@ -73,10 +73,10 @@ class Contribution < ApplicationRecord
     save!
   end
 
-  # In-memory counterpart of the `currently_active` scope. The scope compares
-  # the stored UTC timestamp with today's date, i.e. midnight UTC: mirror it.
+  # In-memory counterpart of the `currently_active` scope: valid until the end
+  # of the expiration day.
   def currently_active?(today = Date.current)
-    active? && (expires_at.nil? || expires_at.utc.to_date >= today)
+    active? && (expires_at.nil? || expires_at.to_date >= today)
   end
 
   def expired?
@@ -84,7 +84,7 @@ class Contribution < ApplicationRecord
 
     return Time.current > expires_at.end_of_day if contribution_formula.duration == "day"
 
-    Date.current > expires_at
+    Date.current > expires_at.to_date
   end
 
   def is_pack10?
@@ -99,8 +99,8 @@ class Contribution < ApplicationRecord
     sessions_remaining
   end
 
-  scope :expired_by_date, -> { where(expires_at: ...Date.current) }
-  scope :not_expired_by_date, -> { where("expires_at IS NULL OR expires_at > ?", Date.current) }
+  scope :expired_by_date, -> { where(expires_at: ...Time.current.beginning_of_day) }
+  scope :not_expired_by_date, -> { where("expires_at IS NULL OR expires_at >= ?", Time.current.beginning_of_day) }
   scope :with_expiration, -> { where.not(expires_at: nil) }
   scope :without_expiration, -> { where(expires_at: nil) }
 
@@ -117,7 +117,7 @@ class Contribution < ApplicationRecord
 
   scope :usable, lambda {
     active
-      .where("expires_at IS NULL OR expires_at > ?", Date.current)
+      .where("expires_at IS NULL OR expires_at >= ?", Time.current.beginning_of_day)
       .where("sessions_remaining IS NULL OR sessions_remaining > 0")
   }
 

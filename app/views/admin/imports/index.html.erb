@@ -71,7 +71,7 @@
                 <span class="font-medium text-gray-900"><%= run.filename %></span>
                 <span class="text-gray-500">
                   <%= l(run.created_at, format: :short) %> · <%= run.user.person&.full_name %> ·
-                  <%= t("admin.import_runs.statuses.#{run.status}") %>
+                  <%= t("admin.import_runs.statuses.#{run.status}") %><% if run.years.any? %> · <%= run.years.join(", ") %><% end %>
                 </span>
               <% end %>
             </li>

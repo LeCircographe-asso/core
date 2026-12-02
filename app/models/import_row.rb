@@ -14,7 +14,8 @@ class ImportRow < ApplicationRecord
     error: 3,       # rejetée (donnée invalide) : à corriger dans le fichier source
     created_without_contact: 4, # arbitrage : créée sans l'email / le téléphone en collision
     attached: 5,    # arbitrage : adhésion ajoutée à une fiche existante
-    ignored: 6      # arbitrage : laissée de côté
+    ignored: 6,     # arbitrage : laissée de côté
+    renewed: 7      # même personne, numéro d'une autre année : adhésion ajoutée à sa fiche
   }
 
   REJECTED = %w[conflict error].freeze
