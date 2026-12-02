@@ -5,7 +5,7 @@ module Admin
   class ImportRunsController < BaseController
     require_permission "imports.run"
 
-    FILTERS = %w[rejected all created duplicate].freeze
+    FILTERS = %w[rejected all created renewed duplicate].freeze
 
     def show
       @run = ImportRun.find(params.expect(:id))

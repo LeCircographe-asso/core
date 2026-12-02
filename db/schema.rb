@@ -317,6 +317,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_230000) do
     t.integer "total_rows", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.json "years", default: [], null: false
     t.index ["user_id"], name: "index_import_runs_on_user_id"
   end
 

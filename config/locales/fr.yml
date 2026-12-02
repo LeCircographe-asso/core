@@ -239,8 +239,10 @@ fr:
         created_without_contact: "Créées sans contact"
         attached: "Rattachées"
         ignored: "Ignorées"
+        renewed: "Renouvellements"
       show:
         title: "Import %{filename}"
+        years: "Années"
         progress: "Traitement en cours : %{processed} / %{total} lignes. La page se met à jour seule."
         failed: "L'import s'est arrêté : %{message}"
         download_rejected: "Télécharger les lignes à reprendre (CSV)"
@@ -249,6 +251,7 @@ fr:
           rejected: "À traiter"
           all: "Toutes"
           created: "Créées"
+          renewed: "Renouvellements"
           duplicate: "Doublons"
         columns:
           line: "Ligne"
@@ -733,6 +736,15 @@ fr:
           email: Email
           role: Rôle
     members:
+      membership_timeline:
+        title: "Parcours d'adhésion"
+        kinds:
+          joined: "Première adhésion : %{type} (jusqu'au %{ended_at})"
+          renewed: "Renouvellement : %{type} (jusqu'au %{ended_at})"
+          upgraded: "Passage en %{type} (jusqu'au %{ended_at})"
+          lapsed: "Sans adhésion jusqu'au %{until}"
+          expired: "Fin de la dernière adhésion"
+          number: "Numéro d'adhérent %{number}"
       member_actions:
         add_membership: "Ajouter une adhésion"
         upgrade_to_circus: "Passer en adhésion Cirque"
@@ -1133,7 +1145,11 @@ fr:
       duplicate_number: "Numéro d'adhérent %{number} déjà en base"
       duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
       shared_contact: "Email ou téléphone déjà utilisé par une autre personne"
-      other_number: "Même personne déjà en base avec un autre numéro d'adhérent (%{number} dans le fichier) : deuxième adhésion ?"
+      other_number: "Même personne déjà adhérente cette année-là avec un autre numéro (%{number} dans le fichier) : deuxième adhésion ?"
+      unreadable_number: "Numéro d'adhérent illisible (%{number}) : impossible de dater ce renouvellement"
+      several_matches: "Plusieurs fiches correspondent à cette personne"
+      lookalike: "Même nom et même date de naissance qu'une fiche existante, mais email et téléphone différents : même personne ?"
+      renewed: "Renouvellement : adhésion %{year} ajoutée à la fiche"
       no_membership_type: "Aucun type d'adhésion Cirque en vigueur"
     resolution:
       not_a_conflict: "Cette ligne n'est pas un conflit à arbitrer."

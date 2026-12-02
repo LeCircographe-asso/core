@@ -48,6 +48,64 @@ RSpec.describe Imports::MemberImportService do
     expect(run.import_rows.find_by(line_number: 3)).to have_attributes(status: "conflict", message: include("25C270"))
   end
 
+  it "adds a renewal from a later year to the same record and moves the current number forward" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
+
+    row = run.import_rows.sole
+    expect(row).to have_attributes(status: "renewed", message: include("2026"))
+    person = row.person
+    expect(person.reload.member_number).to eq("26C014")
+    expect(person.memberships.count).to eq(2)
+    expect(person.member_number_histories.order(:assigned_at).map { |h| [ h.member_number, h.replaced_at.present? ] })
+      .to eq([ [ "25C001", true ], [ "26C014", false ] ])
+    expect(run.years).to eq([ 2026 ])
+  end
+
+  it "starts an early renewal the day after the running membership ends, keeping the real payment date" do
+    run_import(import_csv_line(payment_date: "10/08/2025"))
+    run = run_import(import_csv_line(member_number: "26C014", payment_date: "01/07/2026"))
+
+    person = run.import_rows.sole.person
+    renewal = person.memberships.order(:started_at).last
+    expect(renewal.started_at.to_date).to eq(Date.new(2026, 8, 11))
+    expect(person.payments.order(:created_at).last.created_at.to_date).to eq(Date.new(2026, 7, 1))
+  end
+
+  it "keeps an untracked current number when an older year is imported" do
+    person = create(:person, first_name: "Alice", last_name: "Dupont", email: "alice@example.test", phone: "0600000000",
+                             member_number: "26C014")
+
+    run = run_import(import_csv_line(member_number: "25C001"))
+
+    expect(run.import_rows.sole).to be_renewed
+    expect(person.reload.member_number).to eq("26C014")
+    expect(person.member_number_histories.pluck(:member_number)).to contain_exactly("25C001", "26C014")
+  end
+
+  it "leaves an unreadable number on a known person for review" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "C-??"))
+
+    expect(run.import_rows.sole).to have_attributes(status: "conflict", message: include("C-??"))
+  end
+
+  it "keeps the most recent number when an older year is imported afterwards" do
+    run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
+    run = run_import(import_csv_line(member_number: "25C001"))
+
+    expect(run.import_rows.sole).to be_renewed
+    expect(Person.find_by!(email: "alice@example.test").member_number).to eq("26C014")
+  end
+
+  it "turns a lookalike (same name and birth date, other contacts) into a conflict, never a second record" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "26C020", email: "alice.new@example.test", phone: "0699999999", payment_date: "15/01/2026"))
+
+    expect(run.import_rows.sole).to have_attributes(status: "conflict", message: I18n.t("imports.rows.lookalike"))
+    expect(Person.where(first_name: "Alice").count).to eq(1)
+  end
+
   it "keeps invalid lines as errors with their original data for correction" do
     run = run_import(import_csv_line(email: "32.rue Brasseur 59000 lille"), import_csv_line(member_number: "25C003", first_name: "", email: "b@example.test", phone: "0622222222"))
 
