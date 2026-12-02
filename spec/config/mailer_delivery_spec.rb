@@ -54,12 +54,13 @@ RSpec.describe "Mailer delivery configuration by environment" do
     it "sends from MAILER_FROM (validated on the sandbox account), set via Kamal — not local .env" do
       source = env_file("staging")
 
-      expect(source).to include('config.action_mailer.default_options = { from: ENV.fetch("MAILER_FROM", "no-reply@lecircographe.fr") }')
+      # .presence: Kamal passes MAILER_FROM as "" when the secret is missing, which must not become an empty sender.
+      expect(source).to include('config.action_mailer.default_options = { from: ENV["MAILER_FROM"].presence || "Le Circographe <no-reply@lecircographe.fr>" }')
 
       allow(ENV).to receive(:fetch).and_call_original
       allow(ENV).to receive(:fetch).with("STAGING_SERVER_IP").and_return("127.0.0.1")
       deploy = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.staging.yml").read).result, aliases: true)
-      expect(deploy.dig("env", "clear")).to have_key("MAILER_FROM")
+      expect(deploy.dig("env", "clear")).to include("MAILER_FROM", "CONTACT_EMAIL_GENERAL" => "contact@lecircographe.fr")
     end
   end
 end
