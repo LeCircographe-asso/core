@@ -25,6 +25,8 @@ git push origin staging
 Un push sur `main` ne déploie **pas** la production : seul le promote (ou un
 `gh workflow run deploy-production.yml --ref main` volontaire) la déploie.
 
+Avant d'ouvrir la production : [`production_checklist.md`](production_checklist.md) et `bin/rails ops:preflight` (contrôles en lecture seule, sortie non nulle si un point bloquant échoue).
+
 **Règle d'or — Aucune modification directe sur `staging` ni `main`.**
 Toujours créer une branche dédiée :
 

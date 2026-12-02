@@ -1112,6 +1112,21 @@ fr:
       already_present: "%{name} est déjà pointé·e aujourd'hui."
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
       check_in_failed: "%{name} : %{message}"
+  ops:
+    preflight:
+      credentials_readable: "Credentials déchiffrés par RAILS_MASTER_KEY"
+      mailjet_keys: "Clés Mailjet de l'environnement"
+      mail_deliveries: "Envoi des emails activé"
+      contact_inbox: "Boîte du formulaire de contact (CONTACT_EMAIL_GENERAL)"
+      litestream_replica: "Réplication Litestream configurée (bucket, clés, région, endpoint)"
+      nightly_snapshot_schedule: "Snapshot nocturne planifié"
+      rclone_remote: "Remote rclone du snapshot nocturne"
+      umami_website: "Site Umami configuré"
+      pending_migrations: "Aucune migration en attente"
+      reference_data: "Données de référence (types d'adhésion, formules)"
+      super_admin: "Au moins un super admin actif"
+      maintenance_mode: "Mode maintenance désactivé"
+      seo_indexable: "Indexation Google autorisée"
   imports:
     rows:
       missing_name: "Prénom ou nom manquant"

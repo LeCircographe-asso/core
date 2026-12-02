@@ -1532,6 +1532,21 @@ en:
       manage_newsletter_notice: Gérez votre newsletter depuis vos paramètres en cochant/décochant la case.
     unsubscribe_by_token:
       invalid_token_alert: Token de désinscription invalide.
+  ops:
+    preflight:
+      credentials_readable: "Credentials decrypted by RAILS_MASTER_KEY"
+      mailjet_keys: "Mailjet keys for this environment"
+      mail_deliveries: "Email delivery enabled"
+      contact_inbox: "Contact form inbox (CONTACT_EMAIL_GENERAL)"
+      litestream_replica: "Litestream replication configured (bucket, keys, region, endpoint)"
+      nightly_snapshot_schedule: "Nightly snapshot scheduled"
+      rclone_remote: "rclone remote for the nightly snapshot"
+      umami_website: "Umami website configured"
+      pending_migrations: "No pending migration"
+      reference_data: "Reference data (membership types, formulas)"
+      super_admin: "At least one active super admin"
+      maintenance_mode: "Maintenance mode off"
+      seo_indexable: "Google indexing allowed"
   imports:
     rows:
       missing_name: "First or last name missing"
