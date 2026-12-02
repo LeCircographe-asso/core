@@ -62,6 +62,16 @@ RSpec.describe Imports::MemberImportService do
     expect(run.years).to eq([ 2026 ])
   end
 
+  it "starts an early renewal the day after the running membership ends, keeping the real payment date" do
+    run_import(import_csv_line(payment_date: "10/08/2025"))
+    run = run_import(import_csv_line(member_number: "26C014", payment_date: "01/07/2026"))
+
+    person = run.import_rows.sole.person
+    renewal = person.memberships.order(:started_at).last
+    expect(renewal.started_at.to_date).to eq(Date.new(2026, 8, 11))
+    expect(person.payments.order(:created_at).last.created_at.to_date).to eq(Date.new(2026, 7, 1))
+  end
+
   it "keeps the most recent number when an older year is imported afterwards" do
     run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
     run = run_import(import_csv_line(member_number: "25C001"))

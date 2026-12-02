@@ -138,10 +138,18 @@ module Imports
 
     def add_membership(person)
       type = membership_type
-      ended_at = row.payment_date + 1.year
-      membership = person.memberships.create!(membership_type: type, started_at: row.payment_date, ended_at: ended_at,
+      started_at = membership_start(person)
+      ended_at = started_at + 1.year
+      membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
                                                status: ended_at >= Date.current ? :active : :expired)
       record_payment(person, membership, type) if row.amount_cents.positive?
+    end
+
+    # Comme au comptoir (Person#membership_purchase_kind, :renewal) : payé avant la fin de l'adhésion
+    # précédente, le renouvellement démarre le lendemain de cette fin. Le paiement garde sa vraie date.
+    def membership_start(person)
+      previous_end = person.memberships.where(started_at: ...row.payment_date).where(ended_at: row.payment_date..).maximum(:ended_at)
+      previous_end ? previous_end.to_date + 1 : row.payment_date
     end
 
     def record_payment(person, membership, type)
