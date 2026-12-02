@@ -1,0 +1,59 @@
+<% content_for :title, @room_booking.project_name %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+
+    <article class="surface-card p-6 space-y-5">
+      <header class="flex flex-wrap items-start justify-between gap-3">
+        <h1 class="text-xl font-bold text-gray-900"><%= @room_booking.project_name %></h1>
+        <%= room_booking_status_badge(@room_booking) %>
+      </header>
+
+      <%= render "conflicts", conflicts: @room_booking.conflicts.all if RoomBooking::CLOSED_STATUSES.exclude?(@room_booking.status) %>
+
+      <dl class="grid gap-4 text-sm sm:grid-cols-2">
+        <% room_booking_summary(@room_booking).each do |label, value| %>
+          <div>
+            <dt class="font-medium text-gray-500"><%= label %></dt>
+            <dd class="mt-1 whitespace-pre-line text-gray-900"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <% if @room_booking.description.present? %>
+        <section>
+          <h2 class="text-sm font-medium text-gray-500"><%= RoomBooking.human_attribute_name(:description) %></h2>
+          <div class="mt-1 rounded-lg bg-gray-50 p-4 text-sm text-gray-800"><%= simple_format(@room_booking.description) %></div>
+        </section>
+      <% end %>
+
+      <% if current_user.can?("room_bookings.manage") %>
+        <section class="space-y-3 border-t border-gray-100 pt-5 text-sm">
+          <p>
+            <span class="font-medium text-gray-900"><%= @room_booking.contact_name %></span>
+            · <%= mail_to @room_booking.contact_email, class: "text-brand-primary hover:underline" %>
+          </p>
+          <% if @room_booking.contact_message %>
+            <p><%= link_to t(".contact_message"), admin_contact_message_path(@room_booking.contact_message), class: "text-brand-primary hover:underline" %></p>
+          <% end %>
+          <% if @room_booking.internal_notes.present? %>
+            <h2 class="font-medium text-gray-500"><%= RoomBooking.human_attribute_name(:internal_notes) %></h2>
+            <div class="rounded-lg bg-amber-50 p-4 text-gray-800"><%= simple_format(@room_booking.internal_notes) %></div>
+          <% end %>
+          <% if @room_booking.updated_by_user %>
+            <p class="text-xs text-gray-500">
+              <%= t(".updated_by", name: @room_booking.updated_by_user.person.full_name, date: l(@room_booking.updated_at, format: :short)) %>
+            </p>
+          <% end %>
+        </section>
+
+        <footer class="flex flex-wrap gap-3">
+          <%= link_to t(".edit"), edit_admin_room_booking_path(@room_booking),
+                class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+          <%= mail_to @room_booking.contact_email, t(".reply"), subject: t(".reply_subject", project: @room_booking.project_name),
+                class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+        </footer>
+      <% end %>
+    </article>
+  </div>
+</div>

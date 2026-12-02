@@ -60,7 +60,7 @@ RSpec.describe "Contacts", type: :request do
       post submit_contact_path, params: params.merge(email: "not-an-email", message: ""), as: :turbo_stream
     end.not_to change(ContactMessage, :count)
 
-    expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+    expect(response.body).to include(%(action="update" target="#{ProfileSectionDomIds::FLASH_FRAME}"))
   end
 
   it "fakes success for bots that fill the honeypot" do
@@ -84,5 +84,74 @@ RSpec.describe "Contacts", type: :request do
     get contact_path
 
     expect(response.body).to include('value="Ada Lovelace"', %(value="#{user.email_address}"))
+  end
+
+  describe "room request" do
+    let(:hosting_params) { params.merge(category: "creative_hosting", room_booking: booking_params) }
+    let(:booking_params) do
+      { project_name: "Cie du Vent", starts_on: Date.current + 10, ends_on: Date.current + 12,
+        daily_start_time: "10:00", daily_end_time: "18:00", participants_count: "4", technical_needs: "Trapèze" }
+    end
+
+    it "ignores the details while the feature is disabled" do
+      expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }
+        .to change(ContactMessage, :count).by(1).and not_change(RoomBooking, :count)
+
+      get contact_path
+      expect(response.body).not_to include("room_booking[project_name]")
+    end
+
+    context "when enabled", :room_booking_enabled do
+      it "stores the message and one received request" do
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }
+          .to change(ContactMessage, :count).by(1).and change(RoomBooking, :count).by(1)
+
+        expect(RoomBooking.last).to have_attributes(
+          contact_message: ContactMessage.last, contact_email: "jane@example.com", description: "Un projet commun ?",
+          project_name: "Cie du Vent", participants_count: 4, status: "received"
+        )
+      end
+
+      it "cannot be confirmed by the visitor" do
+        hosting_params[:room_booking] = booking_params.merge(status: "confirmed", internal_notes: "x")
+
+        post submit_contact_path, params: hosting_params, as: :turbo_stream
+
+        expect(RoomBooking.last).to have_attributes(status: "received", internal_notes: nil)
+      end
+
+      it "stores nothing and keeps what was typed when the dates are wrong" do
+        hosting_params[:room_booking] = booking_params.merge(starts_on: Date.yesterday)
+
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }
+          .to not_change(ContactMessage, :count).and not_change(RoomBooking, :count)
+
+        expect(response.body).to include("Cie du Vent", I18n.t("activerecord.errors.models.room_booking.attributes.starts_on.in_past"))
+      end
+
+      it "refuses an endless period" do
+        hosting_params[:room_booking] = booking_params.merge(ends_on: "9999-12-31")
+
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }.not_to change(RoomBooking, :count)
+      end
+
+      it "stores the message alone without details or with a forged value" do
+        [ params.merge(category: "creative_hosting"), hosting_params.merge(room_booking: "x"),
+          hosting_params.merge(category: "general") ].each do |submitted|
+          expect { post submit_contact_path, params: submitted, as: :turbo_stream }
+            .to change(ContactMessage, :count).by(1).and not_change(RoomBooking, :count)
+        end
+      end
+
+      it "shows the fields only for that topic, hidden and disabled at first" do
+        get contact_path
+
+        fieldset = response.parsed_body.at_css("fieldset[data-category-fields-target]")
+        expect(fieldset.attributes).to include("hidden", "disabled")
+        expect(fieldset.css("[name]").pluck("name")).to match_array(
+          ContactsController::ROOM_BOOKING_FIELDS.map { |name| "room_booking[#{name}]" }
+        )
+      end
+    end
   end
 end

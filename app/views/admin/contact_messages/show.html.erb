@@ -24,6 +24,11 @@
       <footer class="flex flex-wrap items-center gap-3">
         <%= mail_to message.email, t("#{scope}.reply"), subject: t("#{scope}.reply_subject"),
               class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+        <% if room_booking_enabled? && (message.room_booking || message.category == "creative_hosting") %>
+          <%= link_to t("#{scope}.#{message.room_booking ? :room_booking : :new_room_booking}"),
+                message.room_booking ? admin_room_booking_path(message.room_booking) : new_admin_room_booking_path(contact_message_id: message.id),
+                class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+        <% end %>
         <% if message.pending? %>
           <%= button_to t("#{scope}.mark_handled"), handle_admin_contact_message_path(message), method: :patch,
                 class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50" %>

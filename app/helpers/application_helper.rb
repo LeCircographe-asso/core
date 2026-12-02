@@ -24,6 +24,10 @@ module ApplicationHelper
     "#{local.first}***@#{domain}"
   end
 
+  def room_booking_enabled?
+    Rails.application.config.x.room_booking_enabled
+  end
+
   def public_registration_enabled?
     Rails.application.config.x.public_registration_enabled
   end

@@ -15,6 +15,7 @@ class ContactMessage < ApplicationRecord
 
   belongs_to :person, optional: true
   belongs_to :handled_by_user, class_name: "User", optional: true
+  has_one :room_booking, dependent: :nullify
 
   enum :status, { pending: 0, handled: 1 }
 

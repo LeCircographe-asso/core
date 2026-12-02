@@ -1,0 +1,84 @@
+# frozen_string_literal: true
+
+module Admin
+  # Demandes de réservation de la salle : l'équipe voit projet, dates et statut ;
+  # coordonnées, notes et modifications sont réservées à room_bookings.manage.
+  class RoomBookingsController < BaseController
+    FILTERS = %w[open confirmed closed all].freeze
+
+    before_action :ensure_room_booking_enabled
+    require_permission "room_bookings.manage", except: %i[index show]
+    before_action :set_room_booking, only: %i[show edit update]
+    before_action :set_breadcrumbs
+
+    def index
+      @filter = FILTERS.include?(params[:filter]) ? params[:filter] : "open"
+      @pagy, @room_bookings = pagy(filtered_bookings)
+    end
+
+    def show; end
+
+    def new
+      contact_message = ContactMessage.find_by(id: params[:contact_message_id])
+      return redirect_to admin_room_booking_path(contact_message.room_booking) if contact_message&.room_booking
+
+      @room_booking = contact_message ? RoomBooking.new_from(contact_message) : RoomBooking.new
+    end
+
+    def edit; end
+
+    def create
+      @room_booking = RoomBooking.new(contact_message_id: params[:contact_message_id])
+
+      if @room_booking.review(room_booking_params, by: Current.user)
+        redirect_to admin_room_booking_path(@room_booking), notice: t(".success")
+      else
+        render :new, status: :unprocessable_content
+      end
+    end
+
+    def update
+      if @room_booking.review(room_booking_params, by: Current.user)
+        redirect_to admin_room_booking_path(@room_booking), notice: t(".success"), status: :see_other
+      else
+        render :edit, status: :unprocessable_content
+      end
+    end
+
+    private
+
+    def ensure_room_booking_enabled
+      return if Rails.application.config.x.room_booking_enabled
+
+      redirect_to admin_dashboard_index_path, alert: t("admin.room_bookings.disabled"), status: :see_other
+    end
+
+    def filtered_bookings
+      scope = RoomBooking.chronological
+      case @filter
+      when "open" then scope.open_requests
+      when "confirmed" then scope.confirmed
+      when "closed" then scope.closed
+      else scope
+      end
+    end
+
+    def set_room_booking
+      @room_booking = RoomBooking.find(params.expect(:id))
+    end
+
+    def set_breadcrumbs
+      add_breadcrumb t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
+      add_breadcrumb t("admin.room_bookings.index.title"), (admin_room_bookings_path unless action_name == "index")
+      add_breadcrumb @room_booking.project_name_was, nil if @room_booking
+    end
+
+    def room_booking_params
+      params.expect(room_booking: [
+        :project_name, :contact_name, :contact_email, :description, :participants_count, :technical_needs,
+        :starts_on, :ends_on, :daily_start_time, :daily_end_time, :status, :internal_notes, :allow_overlap,
+        { days_attributes: [ %i[id date start_time end_time unused _destroy] ] }
+      ])
+    end
+  end
+end

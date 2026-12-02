@@ -145,6 +145,8 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ✅ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
+| Demandes de réservation de la salle : voir projet, dates et statut (`Admin::RoomBookingsController`) | ✅ | ✅ | ✅ |
+| Demandes de réservation : voir les coordonnées et les notes, créer, modifier, valider (`room_bookings.manage`) | ✅ | ✅ | ❌ |
 
 ---
 
@@ -180,5 +182,6 @@ Les feature flags contrôlent *si* la fonctionnalité est disponible dans l'app.
 | Flag | Variable d'env | Défaut |
 |------|----------------|--------|
 | Inscriptions publiques | `PUBLIC_REGISTRATION_ENABLED` | `true` |
+| Réservation de la salle | `ROOM_BOOKING_ENABLED` | `false` |
 
 > Les feature flags sont gérés par des constantes / variables d'env pour l'instant. Une évolution vers un dashboard admin est envisagée (voir [`../internal/todo.md`](../internal/todo.md) §1).

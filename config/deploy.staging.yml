@@ -42,6 +42,7 @@ env:
     STAGING_AUTH: true
     STAGING_PASSWORD: <%= ENV.fetch("STAGING_PASSWORD", "") %>
     PUBLIC_REGISTRATION_ENABLED: false
+    ROOM_BOOKING_ENABLED: false
     # Adresse d'expédition des mails staging : doit être validée sur le compte Mailjet perso
     # utilisé en sandbox (voir config/environments/staging.rb). Pas un secret, juste une adresse
     # email — mais pas de valeur par défaut fiable ici (dépend du compte Mailjet utilisé), à définir

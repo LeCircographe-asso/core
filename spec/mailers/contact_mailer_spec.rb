@@ -18,5 +18,15 @@ RSpec.describe ContactMailer, type: :mailer do
       expect(mail.reply_to).to eq([ "ada@example.com" ])
       expect(mail.html_part.body.decoded).to include("Bonjour", "/admin/contact_messages/#{message.id}")
     end
+
+    it "adds the room request details when there is one" do
+      booking = create(:room_booking, contact_message: message, daily_start_time: "10:00", daily_end_time: "18:00")
+
+      mail = described_class.new_message(message.reload)
+
+      [ mail.html_part, mail.text_part ].each do |part|
+        expect(part.body.decoded.force_encoding("UTF-8")).to include("Cie du Vent", "10:00 – 18:00", "/admin/room_bookings/#{booking.id}")
+      end
+    end
   end
 end

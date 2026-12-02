@@ -513,6 +513,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_230000) do
     t.index ["user_id"], name: "index_price_change_logs_on_user_id"
   end
 
+  create_table "room_booking_days", force: :cascade do |t|
+    t.integer "room_booking_id", null: false
+    t.date "date", null: false
+    t.time "start_time"
+    t.time "end_time"
+    t.boolean "unused", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_booking_id", "date"], name: "index_room_booking_days_on_room_booking_id_and_date", unique: true
+  end
+
+  create_table "room_bookings", force: :cascade do |t|
+    t.integer "contact_message_id"
+    t.integer "updated_by_user_id"
+    t.string "contact_name", null: false
+    t.string "contact_email", null: false
+    t.string "project_name", null: false
+    t.text "description"
+    t.integer "participants_count"
+    t.text "technical_needs"
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.time "daily_start_time"
+    t.time "daily_end_time"
+    t.integer "status", default: 0, null: false
+    t.text "internal_notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_message_id"], name: "index_room_bookings_on_contact_message_id", unique: true
+    t.index ["status", "starts_on"], name: "index_room_bookings_on_status_and_starts_on"
+    t.index ["updated_by_user_id"], name: "index_room_bookings_on_updated_by_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -598,6 +631,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_230000) do
   add_foreign_key "payment_lines", "people"
   add_foreign_key "payments", "people"
   add_foreign_key "payments", "users", column: "recorded_by_id"
+  add_foreign_key "room_booking_days", "room_bookings"
+  add_foreign_key "room_bookings", "contact_messages"
+  add_foreign_key "room_bookings", "users", column: "updated_by_user_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "tag_blogs", "blogs"
   add_foreign_key "tag_blogs", "tags"
