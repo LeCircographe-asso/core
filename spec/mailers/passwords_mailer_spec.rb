@@ -14,7 +14,7 @@ RSpec.describe PasswordsMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq(I18n.t("mailers.passwords_mailer.reset.subject"))
+      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.passwords_mailer.reset.subject")}")
     end
 
     it "n'a pas de reply_to (mail de sécurité)" do
@@ -30,7 +30,7 @@ RSpec.describe PasswordsMailer, type: :mailer do
     it "a un sujet traduit dans chaque langue" do
       I18n.available_locales.each do |locale|
         I18n.with_locale(locale) do
-          expect(described_class.changed(user).subject).to eq(I18n.t("mailers.passwords_mailer.changed.subject", raise: true))
+          expect(described_class.changed(user).subject).to eq("[Le Circographe] #{I18n.t("mailers.passwords_mailer.changed.subject", raise: true)}")
         end
       end
     end

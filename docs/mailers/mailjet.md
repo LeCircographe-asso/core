@@ -45,7 +45,26 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 
 ## Mailers
 
-`UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, confirmation d'événement, contact), `PasswordsMailer` (reset, changed), `AccountActivationMailer` (lien « Activer mon espace »), `DonationMailer` (reçu).
+`UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, changement d'email), `PasswordsMailer` (reset, changed), `AccountActivationMailer` (lien « Activer mon espace »), `DonationMailer` (reçu), `ContactMailer` (notification interne d'un message du formulaire de contact).
+
+## Expéditeur, Reply-To et objets (lot 2, C5–C7)
+
+- **From** : `Le Circographe <no-reply@lecircographe.fr>` (`ApplicationMailer::FROM`) ; staging : `MAILER_FROM` sinon cette valeur.
+- **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) n'en ont volontairement pas. La notification de contact répond au visiteur.
+- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres).
+- **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
+
+### Filtres Gmail conseillés (boîte de l'association)
+
+| Filtre | Critère | Action |
+|---|---|---|
+| Contact (tous) | `subject:"[Contact ·"` | libellé `Contact` |
+| Contact · Partenariat | `subject:"[Contact · Partenariat]"` | libellé `Contact/Partenariat` |
+| Contact · Technique | `subject:"[Contact · Technique"` | libellé `Contact/Technique` |
+| Contact · Accueil en création | `subject:"[Contact · Temps d’accueil"` | libellé `Contact/Création` |
+| Retours de membres | `to:contact@lecircographe.fr subject:"[Le Circographe]"` | libellé `Membres` |
+
+Les alias `contact+partenariat@…` ne sont à utiliser dans `CONTACT_EMAIL_*` qu'après avoir vérifié qu'IONOS les accepte (sinon rebond) : le filtre par objet suffit.
 
 ## Checklist avant d'allumer la production
 

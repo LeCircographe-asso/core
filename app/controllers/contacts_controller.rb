@@ -29,7 +29,7 @@ class ContactsController < ApplicationController
   # sans lever), le message reste dans la boîte admin : on le signale sans échouer ni dupliquer.
   def notify_team
     return log_kept_in_inbox("no CONTACT_EMAIL_* configured") unless @contact_message.recipient_email
-    return if UserMailer.contact_email(@contact_message).deliver_later
+    return if ContactMailer.new_message(@contact_message).deliver_later
 
     log_kept_in_inbox("notification could not be enqueued")
   end

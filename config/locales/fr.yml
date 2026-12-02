@@ -1089,10 +1089,20 @@ fr:
       already_present: "%{name} est déjà pointé·e aujourd'hui."
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
       check_in_failed: "%{name} : %{message}"
+  contact_messages:
+    categories:
+      general: "Question générale"
+      technical: "Technique / accès"
+      creative_hosting: "Temps d’accueil en création"
+      partnership: "Partenariat"
   mailers:
+    contact_mailer:
+      new_message:
+        subject: "[Contact · %{category}] %{name}"
+        admin_link: "Voir et marquer traité dans l'admin"
     account_activation_mailer:
       invite:
-        subject: "Activez votre espace en ligne — Le Circographe"
+        subject: "Activez votre espace en ligne"
         heading: "Activez votre espace"
         greeting: "Bonjour %{first_name},"
         body: "Votre fiche adhérent est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
@@ -1102,7 +1112,7 @@ fr:
         signature: "L'équipe du Circographe"
     donation_mailer:
       receipt_email:
-        subject: 'Votre reçu de don n°%{number} - Le Circographe'
+        subject: 'Votre reçu de don n°%{number}'
         title: Reçu de don
         greeting: Bonjour %{name},
         body: Vous trouverez ci-joint votre reçu de don n°%{number}. Merci pour votre soutien à l'association !
@@ -1113,11 +1123,11 @@ fr:
         subject: Votre mot de passe a été modifié
     user_mailer:
       welcome_by_admin:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Bienvenue au Circographe !'
         intro: "Notre équipe vous a créé un compte. Choisissez votre mot de passe pour vous connecter :"
         cta: Choisir mon mot de passe
       welcome_email:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Bienvenue au Circographe !'
         title: Bienvenue au Circographe !
         greeting: Bonjour %{name},
         fallback_name: nouveau membre
@@ -1142,14 +1152,6 @@ fr:
         not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
-      contact_email:
-        subject: "Nouveau message : %{category_label}"
-        category_labels:
-          general: Question générale
-          technical: Technique / accès
-          creative_hosting: Temps d’accueil en création
-          partnership: Partenariat
-          residence: Temps d’accueil en création
   breadcrumbs:
     admin:
       common:

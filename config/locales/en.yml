@@ -1509,10 +1509,20 @@ en:
       manage_newsletter_notice: Gérez votre newsletter depuis vos paramètres en cochant/décochant la case.
     unsubscribe_by_token:
       invalid_token_alert: Token de désinscription invalide.
+  contact_messages:
+    categories:
+      general: "General question"
+      technical: "Technical / access"
+      creative_hosting: "Creative hosting"
+      partnership: "Partnership"
   mailers:
+    contact_mailer:
+      new_message:
+        subject: "[Contact · %{category}] %{name}"
+        admin_link: "View and mark as handled in the admin"
     account_activation_mailer:
       invite:
-        subject: "Activate your online account — Le Circographe"
+        subject: "Activate your online account"
         heading: "Activate your account"
         greeting: "Hello %{first_name},"
         body: "Your member record is ready. Click below to choose your password and access your online account:"
@@ -1522,7 +1532,7 @@ en:
         signature: "The Le Circographe team"
     donation_mailer:
       receipt_email:
-        subject: 'Your donation receipt #%{number} - Le Circographe'
+        subject: 'Your donation receipt #%{number}'
         title: Donation receipt
         greeting: Hello %{name},
         body: Please find attached your donation receipt #%{number}. Thank you for supporting the association!
@@ -1533,11 +1543,11 @@ en:
         subject: Your password has been changed
     user_mailer:
       welcome_by_admin:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Welcome to Le Circographe!'
         intro: "Our team created an account for you. Choose your password to sign in:"
         cta: Choose my password
       welcome_email:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Welcome to Le Circographe!'
         title: Welcome to Le Circographe!
         greeting: Hello %{name},
         fallback_name: new member
@@ -1561,15 +1571,7 @@ en:
         body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same."
         not_you: If you did not ask for this, reply to this email or contact the association.
       membership_expiration_reminder:
-        subject: Votre adhésion arrive à expiration !
-      contact_email:
-        subject: "New message: %{category_label}"
-        category_labels:
-          general: General question
-          technical: Technical / access
-          creative_hosting: Creative hosting (creation time)
-          partnership: Partnership
-          residence: Creative hosting (creation time)
+        subject: Your membership is about to expire!
   activerecord:
     attributes:
       contact_message:

@@ -13,7 +13,7 @@ class DonationMailer < ApplicationMailer
     mail(
       to: recipient,
       subject: I18n.t("mailers.donation_mailer.receipt_email.subject", number: donation_receipt.number),
-      reply_to: "contact@lecircographe.fr"
+      reply_to: REPLY_TO
     )
   end
 end

@@ -14,7 +14,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq(I18n.t("mailers.user_mailer.welcome_email.subject"))
+      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.welcome_email.subject")}")
     end
 
     it "répond vers contact@lecircographe.fr" do
@@ -55,7 +55,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq(I18n.t("mailers.user_mailer.welcome_by_admin.subject"))
+      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.welcome_by_admin.subject")}")
     end
 
     it "inclut l'url de reset dans le corps" do
@@ -76,7 +76,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq(I18n.t("mailers.user_mailer.email_change_verification.subject"))
+      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.email_change_verification.subject")}")
     end
 
     it "inclut le code de vérification dans le corps" do
@@ -88,20 +88,15 @@ RSpec.describe UserMailer, type: :mailer do
     end
   end
 
-  describe "#contact_email" do
-    it "uses translated category label and exposes sender address to templates" do
-      message = ContactMessage.create!(name: "Ada", email: "ada@example.com", body: "Hello", category: "creative_hosting")
-      allow(message).to receive(:recipient_email).and_return("team@example.com")
-      mail = described_class.contact_email(message)
+  describe "#login_email_changed" do
+    it "lets the previous address reply to the team, as its text invites" do
+      user = create(:user, email_address: "new@example.com")
 
-      label = I18n.t("mailers.user_mailer.contact_email.category_labels.creative_hosting")
-      expect(mail.subject).to eq("[contact-creative_hosting] #{I18n.t("mailers.user_mailer.contact_email.subject", category_label: label)}")
-      expect(mail.reply_to).to eq([ "ada@example.com" ])
-      expect(mail.to).to eq([ "team@example.com" ])
+      mail = described_class.login_email_changed(user, "old@example.com")
 
-      body = mail.html_part.body.decoded
-      expect(body).to include(label)
-      expect(body).to include("ada@example.com")
+      expect(mail.to).to eq([ "old@example.com" ])
+      expect(mail.reply_to).to eq([ "contact@lecircographe.fr" ])
+      expect(mail.from).to eq([ "no-reply@lecircographe.fr" ])
     end
   end
 
@@ -114,7 +109,7 @@ RSpec.describe UserMailer, type: :mailer do
       mail = described_class.membership_expiration_reminder(membership)
 
       expect(mail.to).to eq([ person.email ])
-      expect(mail.subject).to eq(I18n.t("mailers.user_mailer.membership_expiration_reminder.subject"))
+      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.membership_expiration_reminder.subject")}")
       expect(mail.body.encoded).to include("Ada Lovelace")
       expect(mail.body.encoded).to include("02/11/2026")
     end

@@ -14,7 +14,7 @@
           <% end %>
         </div>
         <div class="text-right text-sm text-gray-500">
-          <p class="badge-accent"><%= t("mailers.user_mailer.contact_email.category_labels.#{message.category}") %></p>
+          <p class="badge-accent"><%= t("contact_messages.categories.#{message.category}") %></p>
           <p class="mt-1"><%= l(message.created_at, format: :long) %></p>
         </div>
       </header>
