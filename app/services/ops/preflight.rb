@@ -57,8 +57,9 @@ module Ops
     end
 
     def nightly_snapshot_schedule
-      tasks = Rails.application.config_for(:recurring) || {}
-      check(:nightly_snapshot_schedule, tasks.key?(:nightly_snapshot))
+      task = (Rails.application.config_for(:recurring) || {})[:nightly_snapshot] || {}
+      ok = task[:class] == Backups::NightlySnapshotJob.name && task[:schedule].present?
+      check(:nightly_snapshot_schedule, ok, detail: task[:schedule].presence)
     rescue RuntimeError
       check(:nightly_snapshot_schedule, false, detail: "config/recurring.yml has no #{Rails.env} section")
     end
@@ -80,7 +81,8 @@ module Ops
     end
 
     def reference_data
-      ok = MembershipType.circus_types.current_versions.exists? && ContributionFormula.exists?
+      # Versions en vigueur seulement : des formules toutes archivées ne laissent rien à vendre.
+      ok = MembershipType.circus_types.current_versions.exists? && ContributionFormula.current_versions.exists?
       check(:reference_data, ok, detail: "membership types and contribution formulas")
     end
 

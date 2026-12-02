@@ -30,6 +30,20 @@ RSpec.describe Ops::Preflight do
     expect(result(:reference_data)).to be_ok
   end
 
+  it "does not count archived formulas as reference data" do
+    create(:membership_type, category: :circus, effective_until: nil)
+    create(:contribution_formula, effective_until: 1.day.ago)
+
+    expect(result(:reference_data)).not_to be_ok
+  end
+
+  it "requires the nightly snapshot entry to name the job and a schedule" do
+    allow(Rails.application).to receive(:config_for).and_call_original
+    allow(Rails.application).to receive(:config_for).with(:recurring).and_return({ nightly_snapshot: { class: "Backups::NightlySnapshotJob" } })
+
+    expect(result(:nightly_snapshot_schedule)).not_to be_ok
+  end
+
   it "only warns about maintenance mode, which is the last switch before opening" do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("MAINTENANCE_MODE").and_return("true")
