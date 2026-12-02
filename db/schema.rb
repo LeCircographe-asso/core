@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -126,6 +126,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.index ["person_id"], name: "index_bug_reports_on_person_id"
     t.index ["status"], name: "index_bug_reports_on_status"
     t.index ["updated_by_user_id"], name: "index_bug_reports_on_updated_by_user_id"
+  end
+
+  create_table "contact_messages", force: :cascade do |t|
+    t.text "body", null: false
+    t.string "category", null: false
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "handled_at"
+    t.integer "handled_by_user_id"
+    t.string "name", null: false
+    t.integer "person_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_contact_messages_on_created_at"
+    t.index ["email"], name: "index_contact_messages_on_email"
+    t.index ["handled_by_user_id"], name: "index_contact_messages_on_handled_by_user_id"
+    t.index ["person_id"], name: "index_contact_messages_on_person_id"
+    t.index ["status"], name: "index_contact_messages_on_status"
   end
 
   create_table "contribution_formulas", force: :cascade do |t|
@@ -267,6 +285,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.index ["created_by_user_id"], name: "index_gallery_photos_on_created_by_user_id"
     t.index ["gallery_album_id"], name: "index_gallery_photos_on_gallery_album_id"
     t.index ["position"], name: "index_gallery_photos_on_position"
+  end
+
+  create_table "import_rows", force: :cascade do |t|
+    t.json "conflicting_person_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.json "data", default: {}, null: false
+    t.integer "import_run_id", null: false
+    t.integer "line_number", null: false
+    t.string "message"
+    t.integer "person_id"
+    t.datetime "resolved_at"
+    t.integer "resolved_by_user_id"
+    t.integer "status", null: false
+    t.datetime "updated_at", null: false
+    t.index ["import_run_id", "line_number"], name: "index_import_rows_on_import_run_id_and_line_number", unique: true
+    t.index ["import_run_id", "status"], name: "index_import_rows_on_import_run_id_and_status"
+    t.index ["import_run_id"], name: "index_import_rows_on_import_run_id"
+    t.index ["person_id"], name: "index_import_rows_on_person_id"
+    t.index ["resolved_by_user_id"], name: "index_import_rows_on_resolved_by_user_id"
+  end
+
+  create_table "import_runs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "error_message"
+    t.string "filename", null: false
+    t.datetime "finished_at"
+    t.integer "processed_rows", default: 0, null: false
+    t.datetime "started_at"
+    t.integer "status", default: 0, null: false
+    t.integer "total_rows", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_import_runs_on_user_id"
   end
 
   create_table "member_number_histories", force: :cascade do |t|
@@ -517,6 +568,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   add_foreign_key "bug_report_widget_settings", "users", column: "updated_by_user_id"
   add_foreign_key "bug_reports", "people"
   add_foreign_key "bug_reports", "users", column: "updated_by_user_id"
+  add_foreign_key "contact_messages", "people"
+  add_foreign_key "contact_messages", "users", column: "handled_by_user_id"
   add_foreign_key "contribution_formulas", "membership_types"
   add_foreign_key "contribution_formulas", "users", column: "created_by_user_id"
   add_foreign_key "contributions", "contribution_formulas"
@@ -529,6 +582,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"
+  add_foreign_key "import_rows", "import_runs"
+  add_foreign_key "import_rows", "people"
+  add_foreign_key "import_rows", "users", column: "resolved_by_user_id"
+  add_foreign_key "import_runs", "users"
   add_foreign_key "member_number_histories", "people"
   add_foreign_key "membership_types", "users", column: "created_by_user_id"
   add_foreign_key "memberships", "membership_types"

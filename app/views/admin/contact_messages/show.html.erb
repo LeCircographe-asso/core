@@ -1,0 +1,38 @@
+<% scope = "admin.contact_messages.show" %>
+<% message = @contact_message %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+
+    <article class="surface-card p-6 space-y-4">
+      <header class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-bold text-gray-900"><%= message.name %></h1>
+          <p class="text-sm text-gray-600"><%= mail_to message.email %></p>
+          <% if message.person %>
+            <p class="text-sm"><%= link_to t("#{scope}.person", name: message.person.full_name), admin_member_path(message.person), class: "text-brand-primary hover:underline" %></p>
+          <% end %>
+        </div>
+        <div class="text-right text-sm text-gray-500">
+          <p class="badge-accent"><%= t("contact_messages.categories.#{message.category}") %></p>
+          <p class="mt-1"><%= l(message.created_at, format: :long) %></p>
+        </div>
+      </header>
+
+      <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-800"><%= simple_format(message.body) %></div>
+
+      <footer class="flex flex-wrap items-center gap-3">
+        <%= mail_to message.email, t("#{scope}.reply"), subject: t("#{scope}.reply_subject"),
+              class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+        <% if message.pending? %>
+          <%= button_to t("#{scope}.mark_handled"), handle_admin_contact_message_path(message), method: :patch,
+                class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+        <% else %>
+          <p class="text-sm text-green-700">
+            <%= t("#{scope}.handled_by", name: message.handled_by_user&.person&.full_name || "—", date: l(message.handled_at, format: :short)) %>
+          </p>
+        <% end %>
+      </footer>
+    </article>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+# frozen_string_literal: true
+
+# Message du formulaire de contact (lot 2, C1–C3) : conservé avant toute notification, pour qu'un
+# email qui échoue ou une adresse non configurée ne perde jamais une demande. Traité depuis l'admin.
+class ContactMessage < ApplicationRecord
+  CATEGORIES = %w[general technical creative_hosting partnership].freeze
+  LEGACY_CATEGORIES = { "residence" => "creative_hosting" }.freeze
+  BODY_MAX_LENGTH = 5000
+  # Boîte de réception par catégorie, repli sur l'adresse générale (docs/operations : CONTACT_EMAIL_*).
+  RECIPIENT_ENV_KEYS = {
+    "technical" => %w[CONTACT_EMAIL_TECHNICAL],
+    "creative_hosting" => %w[CONTACT_EMAIL_CREATIVE_HOSTING CONTACT_EMAIL_RESIDENCE],
+    "partnership" => %w[CONTACT_EMAIL_PARTNERSHIP]
+  }.freeze
+
+  belongs_to :person, optional: true
+  belongs_to :handled_by_user, class_name: "User", optional: true
+
+  enum :status, { pending: 0, handled: 1 }
+
+  normalizes :name, with: ->(value) { value.squish }
+  normalizes :email, with: ->(value) { value.strip.downcase }
+  normalizes :category, with: ->(value) { LEGACY_CATEGORIES.fetch(value.to_s, value.to_s) }
+
+  validates :name, presence: true, length: { maximum: 120 }
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :category, inclusion: { in: CATEGORIES }
+  validates :body, presence: true, length: { maximum: BODY_MAX_LENGTH }
+
+  before_create :link_person
+
+  scope :recent, -> { order(created_at: :desc) }
+
+  def recipient_email
+    keys = RECIPIENT_ENV_KEYS.fetch(category, []) + %w[CONTACT_EMAIL_GENERAL]
+    keys.lazy.filter_map { |key| ENV[key].presence }.first
+  end
+
+  def mark_handled!(by:)
+    update!(status: :handled, handled_by_user: by, handled_at: Time.current)
+  end
+
+  private
+
+  # Rattache la fiche de même email : l'historique des demandes apparaît côté CRM.
+  def link_person
+    self.person ||= Person.active.find_by(email: email)
+  end
+end

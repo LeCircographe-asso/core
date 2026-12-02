@@ -9,7 +9,7 @@ RSpec.describe Permissions do
     sales.record attendances.manage events.manage notepad.write exceptional_closures.manage
   ]
   admin_only = %w[
-    members.archive accounts.manage roles.assign
+    members.archive accounts.manage roles.assign contact_messages.manage
     payments.correct memberships.correct items.offer member_numbers.edit pricing.manage
     site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue

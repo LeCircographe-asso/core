@@ -67,6 +67,7 @@ en:
       blog: "Blog / News"
       public_content: "Public content"
       gallery: "Photo gallery"
+      contact_messages: "Messages received"
       static_pages: "Static pages"
       tools: "Tools"
       notepad: "Notepad"
@@ -146,54 +147,77 @@ en:
           checked_in: "Attendance recorded: %{names}."
           next_visit: "New visit"
     imports:
-      file_required: Choose a CSV file.
-      failed: 'Error: %{message}'
       index:
         title: Import/Export
-        subtitle: Manage data in bulk
+        subtitle: Bulk data management
         import:
           title: Member import
-          description: Import a CSV file (comma or tab separated) with circus members, their memberships and payments.
-          columns_title: 'Expected columns:'
+          description: CSV file from the members Google Sheet (commas or tabs). The import runs in the background; every line keeps its result in a report.
+          columns_title: 'Columns, in this order:'
           columns:
-          - 'Member number: optional (traceability)'
-          - 'Last name, First name: required'
-          - 'Email, Phone: used for duplicate detection'
-          - 'Birth date: DD/MM/YYYY'
-          - Address, Zip code, Town, Country
+          - Line number, Member number (e.g. 25C001, optional)
+          - Last name, First name (required), Birth date (DD/MM/YYYY)
+          - Address, Postcode, Town, Phone, Email
           - Occupation, Specialty
-          - 'Image rights: Yes/No'
-          - 'Newsletter: Yes/No'
-          - 'Get involved in the project: Yes/No'
-          - Amount paid, Payment method, Date
-          button: Import a file
+          - Image rights, Newsletter, Get involved (Yes/No)
+          - Amount paid, Payment method, Payment date
+          file: CSV file
+          submit: Start the import
         export:
           title: Data export
-          description: Payments, memberships, contributions, attendances and donations as versioned CSV, for accounting, backups or external analysis.
+          description: Payments, memberships, contributions, attendances and donations as versioned CSV, for accounting, backup or external analysis.
           button: Open exports
+        history: Previous imports
+        empty: No import yet.
         notes:
-          title: Notes
+          title: Import rules
           items:
-          - Duplicates (existing email/phone) are skipped automatically
-          - Each member gets a Circus membership dated on the payment
-          - A detailed report is shown after the import
-          - Try on staging before production
-        modal:
-          title: Member import
-          drop: Drag and drop your CSV file here
-          pick: or click to choose a file
-          format: Comma or tab separated — Google Sheets format accepted
-          loading: Importing...
-          progress: '%{processed} / %{total} rows processed'
-      result_panel:
-        created: Created
-        duplicates: Duplicates
-        errors: Errors
-        line: Line %{number}
-        view_members: View members
-        ok: OK
-      error_panel:
-        retry: Try again
+          - Nothing is merged automatically; a line touching an existing record becomes a conflict to arbitrate.
+          - Same person and same number already stored = duplicate, nothing is written.
+          - Each created line produces a Circus membership dated from the payment and a payment in your name.
+          - Re-importing the same file creates no duplicate.
+          - Test on staging before production.
+      create:
+        file_required: Choose a CSV file.
+    import_runs:
+      statuses:
+        queued: "Queued"
+        running: "Running"
+        completed: "Completed"
+        failed: "Failed"
+      row_statuses:
+        created: "Created"
+        duplicate: "Duplicates"
+        conflict: "Conflicts"
+        error: "Errors"
+        created_without_contact: "Created without contact"
+        attached: "Attached"
+        ignored: "Ignored"
+      show:
+        title: "Import %{filename}"
+        progress: "Processing: %{processed} / %{total} lines. The page updates itself."
+        failed: "The import stopped: %{message}"
+        download_rejected: "Download the lines to fix (CSV)"
+        filter: "Filter lines"
+        filters:
+          rejected: "To handle"
+          all: "All"
+          created: "Created"
+          duplicate: "Duplicates"
+        columns:
+          line: "Line"
+          person: "Person"
+          status: "Result"
+          details: "Details"
+        resolved_by: "Arbitrated by %{name} on %{date}"
+        empty: "No line in this filter."
+      arbitration:
+        existing: "Existing record(s):"
+        attach: "Attach the membership to this record"
+        attach_confirm: "Add this line's membership and payment to %{name}'s record?"
+        create_without_contact: "Create a new record without the email / phone already used"
+        ignore: "Ignore the line"
+        hint: "Parent / child sharing an email: create without contact, then fill in the emergency contact on the record."
     feature_flags:
       index:
         title: Features
@@ -451,6 +475,24 @@ en:
         success: "Photo updated."
       destroy:
         success: Photo removed from the gallery
+    contact_messages:
+      index:
+        title: "Messages received"
+        intro: "Website contact form. Reply by email, then mark the message as handled."
+        filter: "Filter messages"
+        filters:
+          pending: "To handle"
+          all: "All"
+        handled: "Handled"
+        empty: "No message to show."
+      show:
+        person: "Record: %{name}"
+        reply: "Reply by email"
+        reply_subject: "Your message to Le Circographe"
+        mark_handled: "Mark as handled"
+        handled_by: "Handled by %{name} on %{date}"
+      handle:
+        success: "Message marked as handled."
     gallery_albums:
       statuses:
         draft: "Draft"
@@ -1001,6 +1043,7 @@ en:
             partnership: Partnership
           message_label: Message
           message_placeholder: Tell us about your project, your question or what you need…
+          honeypot_label: "Leave this field empty"
           submit: Send the message
       association:
         page_title: Le Circographe - The association
@@ -1269,11 +1312,9 @@ en:
       check_in_failed: "%{name}: %{message}"
   contacts:
     create:
-      blank_fields: Please fill in all form fields.
-      invalid_email: Please enter a valid email address.
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
-      send_error: Something went wrong while sending. Please try again in a moment.
+      rate_limited: "Too many messages sent. Try again in an hour."
   bug_reports:
     widget:
       button_title: Report a problem
@@ -1492,10 +1533,39 @@ en:
       manage_newsletter_notice: Gérez votre newsletter depuis vos paramètres en cochant/décochant la case.
     unsubscribe_by_token:
       invalid_token_alert: Token de désinscription invalide.
+  imports:
+    rows:
+      missing_name: "First or last name missing"
+      duplicate_number: "Member number %{number} already stored"
+      duplicate_person: "Same person already stored (same name, email or phone)"
+      shared_contact: "Email or phone already used by another person"
+      other_number: "Same person already stored with another member number (%{number} in the file): second membership?"
+      no_membership_type: "No current Circus membership type"
+    resolution:
+      not_a_conflict: "This line is not a conflict to arbitrate."
+      unknown_decision: "Unknown decision."
+      done:
+        create_without_contact: "Record created without the contact already in use."
+        attach: "Membership attached to the existing record."
+        ignore: "Line ignored."
+  contact_messages:
+    categories:
+      general: "General question"
+      technical: "Technical / access"
+      creative_hosting: "Creative hosting"
+      partnership: "Partnership"
   mailers:
+    security_contact:
+      not_you: "Not you?"
+      link: "Write to us from the website contact page"
+      no_reply: "Do not reply to this email: it is sent from an unattended address."
+    contact_mailer:
+      new_message:
+        subject: "[Contact · %{category}] %{name}"
+        admin_link: "View and mark as handled in the admin"
     account_activation_mailer:
       invite:
-        subject: "Activate your online account — Le Circographe"
+        subject: "Activate your online account"
         heading: "Activate your account"
         greeting: "Hello %{first_name},"
         body: "Your member record is ready. Click below to choose your password and access your online account:"
@@ -1505,7 +1575,7 @@ en:
         signature: "The Le Circographe team"
     donation_mailer:
       receipt_email:
-        subject: 'Your donation receipt #%{number} - Le Circographe'
+        subject: 'Your donation receipt #%{number}'
         title: Donation receipt
         greeting: Hello %{name},
         body: Please find attached your donation receipt #%{number}. Thank you for supporting the association!
@@ -1516,11 +1586,11 @@ en:
         subject: Your password has been changed
     user_mailer:
       welcome_by_admin:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Welcome to Le Circographe!'
         intro: "Our team created an account for you. Choose your password to sign in:"
         cta: Choose my password
       welcome_email:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Welcome to Le Circographe!'
         title: Welcome to Le Circographe!
         greeting: Hello %{name},
         fallback_name: new member
@@ -1544,17 +1614,14 @@ en:
         body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same."
         not_you: If you did not ask for this, reply to this email or contact the association.
       membership_expiration_reminder:
-        subject: Votre adhésion arrive à expiration !
-      contact_email:
-        subject: "New message: %{category_label}"
-        category_labels:
-          general: General question
-          technical: Technical / access
-          creative_hosting: Creative hosting (creation time)
-          partnership: Partnership
-          residence: Creative hosting (creation time)
+        subject: Your membership is about to expire!
   activerecord:
     attributes:
+      contact_message:
+        name: "Name"
+        email: "Email"
+        category: "Subject"
+        body: "Message"
       gallery_album:
         title: "Title"
         description: "Description"

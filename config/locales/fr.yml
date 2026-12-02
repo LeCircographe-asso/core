@@ -54,6 +54,11 @@ fr:
       success: "Votre espace est activé. Bienvenue !"
   activerecord:
     attributes:
+      contact_message:
+        name: "Nom"
+        email: "Email"
+        category: "Sujet"
+        body: "Message"
       gallery_album:
         title: "Titre"
         description: "Description"
@@ -108,6 +113,7 @@ fr:
       blog: "Blog / Actualités"
       public_content: "Contenu Public"
       gallery: "Galerie photos"
+      contact_messages: "Messages reçus"
       static_pages: "Pages statiques"
       tools: "Outils"
       notepad: "Bloc notes"
@@ -187,54 +193,77 @@ fr:
           checked_in: "Présence enregistrée : %{names}."
           next_visit: "Nouveau passage"
     imports:
-      file_required: Choisissez un fichier CSV.
-      failed: 'Erreur : %{message}'
       index:
         title: Import/Export
         subtitle: Gérer les données en masse
         import:
           title: Import adhérents
-          description: Importez un fichier CSV (virgules ou tabulations) avec les adhérents cirque, leurs adhésions et paiements.
-          columns_title: 'Colonnes attendues :'
+          description: Fichier CSV du Google Sheet des adhérents (virgules ou tabulations). L'import tourne en arrière-plan ; chaque ligne garde son résultat dans un rapport.
+          columns_title: 'Colonnes, dans cet ordre :'
           columns:
-          - 'N° adhérent : optionnel (pour traçabilité)'
-          - 'Nom, Prénom : obligatoires'
-          - 'Email, Téléphone : pour détection doublons'
-          - 'Date de naissance : format JJ/MM/AAAA'
-          - Adresse, Code postal, Ville, Pays
+          - N° de ligne, N° adhérent (ex. 25C001, optionnel)
+          - Nom, Prénom (obligatoires), Date de naissance (JJ/MM/AAAA)
+          - Adresse, Code postal, Ville, Téléphone, Email
           - Profession, Spécialité
-          - 'Autorisation droit à l''image : Oui/Non'
-          - 'Newsletter : Oui/Non'
-          - 'S''investir dans le projet : Oui/Non'
-          - Montant payé, Type de paiement, Date
-          button: Importer un fichier
+          - Droit à l'image, Newsletter, S'investir (Oui/Non)
+          - Montant payé, Mode de paiement, Date du paiement
+          file: Fichier CSV
+          submit: Lancer l'import
         export:
           title: Export données
           description: Paiements, adhésions, cotisations, présences et dons en CSV versionné, pour la compta, une sauvegarde ou une analyse externe.
           button: Ouvrir les exports
+        history: Imports précédents
+        empty: Aucun import pour l'instant.
         notes:
-          title: Notes
+          title: Règles de l'import
           items:
-          - Les doublons (email/téléphone existants) sont automatiquement ignorés
-          - Chaque adhérent crée une adhésion Cirque avec la date du paiement
-          - Un rapport détaillé s'affiche après l'import
-          - Tester d'abord en staging avant la production
-        modal:
-          title: Import adhérents
-          drop: Glissez-déposez votre fichier CSV ici
-          pick: ou cliquez pour choisir un fichier
-          format: Virgules ou tabulations — format Google Sheets accepté
-          loading: Import en cours...
-          progress: '%{processed} / %{total} lignes traitées'
-      result_panel:
-        created: Créés
-        duplicates: Doublons
-        errors: Erreurs
-        line: Ligne %{number}
-        view_members: Voir les adhérents
-        ok: OK
-      error_panel:
-        retry: Réessayer
+          - Rien n'est fusionné automatiquement : une ligne qui touche une fiche existante devient un conflit à arbitrer.
+          - Même personne et même numéro déjà en base = doublon, rien n'est écrit.
+          - Chaque ligne créée produit une adhésion Cirque datée du paiement et un paiement à votre nom.
+          - Ré-importer le même fichier ne crée pas de doublon.
+          - Tester d'abord en staging avant la production.
+      create:
+        file_required: Choisissez un fichier CSV.
+    import_runs:
+      statuses:
+        queued: "En attente"
+        running: "En cours"
+        completed: "Terminé"
+        failed: "Échoué"
+      row_statuses:
+        created: "Créées"
+        duplicate: "Doublons"
+        conflict: "Conflits"
+        error: "Erreurs"
+        created_without_contact: "Créées sans contact"
+        attached: "Rattachées"
+        ignored: "Ignorées"
+      show:
+        title: "Import %{filename}"
+        progress: "Traitement en cours : %{processed} / %{total} lignes. La page se met à jour seule."
+        failed: "L'import s'est arrêté : %{message}"
+        download_rejected: "Télécharger les lignes à reprendre (CSV)"
+        filter: "Filtrer les lignes"
+        filters:
+          rejected: "À traiter"
+          all: "Toutes"
+          created: "Créées"
+          duplicate: "Doublons"
+        columns:
+          line: "Ligne"
+          person: "Personne"
+          status: "Résultat"
+          details: "Détail"
+        resolved_by: "Arbitré par %{name} le %{date}"
+        empty: "Aucune ligne dans ce filtre."
+      arbitration:
+        existing: "Fiche(s) déjà en base :"
+        attach: "Rattacher l'adhésion à cette fiche"
+        attach_confirm: "Ajouter l'adhésion et le paiement de cette ligne à la fiche de %{name} ?"
+        create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
+        ignore: "Ignorer la ligne"
+        hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
     feature_flags:
       index:
         title: Fonctionnalités
@@ -372,6 +401,24 @@ fr:
         success: "Photo mise à jour."
       destroy:
         success: Photo supprimée de la galerie
+    contact_messages:
+      index:
+        title: "Messages reçus"
+        intro: "Formulaire de contact du site. Répondez par email puis marquez le message traité."
+        filter: "Filtrer les messages"
+        filters:
+          pending: "À traiter"
+          all: "Tous"
+        handled: "Traité"
+        empty: "Aucun message à afficher."
+      show:
+        person: "Fiche : %{name}"
+        reply: "Répondre par email"
+        reply_subject: "Votre message au Circographe"
+        mark_handled: "Marquer traité"
+        handled_by: "Traité par %{name} le %{date}"
+      handle:
+        success: "Message marqué traité."
     gallery_albums:
       statuses:
         draft: "Brouillon"
@@ -765,11 +812,9 @@ fr:
         lent_by: "Séance empruntée au carnet de %{name}."
   contacts:
     create:
-      blank_fields: Veuillez remplir tous les champs du formulaire.
-      invalid_email: Merci de renseigner une adresse email valide.
       success_title: Merci !
       sent_notice: Votre message a été envoyé avec succès ! Nous revenons vers vous rapidement.
-      send_error: Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants.
+      rate_limited: "Trop de messages envoyés. Réessayez dans une heure."
   bug_reports:
     widget:
       button_title: Signaler un problème
@@ -1068,10 +1113,39 @@ fr:
       already_present: "%{name} est déjà pointé·e aujourd'hui."
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
       check_in_failed: "%{name} : %{message}"
+  imports:
+    rows:
+      missing_name: "Prénom ou nom manquant"
+      duplicate_number: "Numéro d'adhérent %{number} déjà en base"
+      duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
+      shared_contact: "Email ou téléphone déjà utilisé par une autre personne"
+      other_number: "Même personne déjà en base avec un autre numéro d'adhérent (%{number} dans le fichier) : deuxième adhésion ?"
+      no_membership_type: "Aucun type d'adhésion Cirque en vigueur"
+    resolution:
+      not_a_conflict: "Cette ligne n'est pas un conflit à arbitrer."
+      unknown_decision: "Décision inconnue."
+      done:
+        create_without_contact: "Fiche créée sans le contact déjà utilisé."
+        attach: "Adhésion rattachée à la fiche existante."
+        ignore: "Ligne ignorée."
+  contact_messages:
+    categories:
+      general: "Question générale"
+      technical: "Technique / accès"
+      creative_hosting: "Temps d’accueil en création"
+      partnership: "Partenariat"
   mailers:
+    security_contact:
+      not_you: "Ce n'est pas vous ?"
+      link: "Écrivez-nous depuis la page contact du site"
+      no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
+    contact_mailer:
+      new_message:
+        subject: "[Contact · %{category}] %{name}"
+        admin_link: "Voir et marquer traité dans l'admin"
     account_activation_mailer:
       invite:
-        subject: "Activez votre espace en ligne — Le Circographe"
+        subject: "Activez votre espace en ligne"
         heading: "Activez votre espace"
         greeting: "Bonjour %{first_name},"
         body: "Votre fiche adhérent est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
@@ -1081,7 +1155,7 @@ fr:
         signature: "L'équipe du Circographe"
     donation_mailer:
       receipt_email:
-        subject: 'Votre reçu de don n°%{number} - Le Circographe'
+        subject: 'Votre reçu de don n°%{number}'
         title: Reçu de don
         greeting: Bonjour %{name},
         body: Vous trouverez ci-joint votre reçu de don n°%{number}. Merci pour votre soutien à l'association !
@@ -1092,11 +1166,11 @@ fr:
         subject: Votre mot de passe a été modifié
     user_mailer:
       welcome_by_admin:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Bienvenue au Circographe !'
         intro: "Notre équipe vous a créé un compte. Choisissez votre mot de passe pour vous connecter :"
         cta: Choisir mon mot de passe
       welcome_email:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Bienvenue au Circographe !'
         title: Bienvenue au Circographe !
         greeting: Bonjour %{name},
         fallback_name: nouveau membre
@@ -1121,14 +1195,6 @@ fr:
         not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
-      contact_email:
-        subject: "Nouveau message : %{category_label}"
-        category_labels:
-          general: Question générale
-          technical: Technique / accès
-          creative_hosting: Temps d’accueil en création
-          partnership: Partenariat
-          residence: Temps d’accueil en création
   breadcrumbs:
     admin:
       common:
@@ -1475,6 +1541,7 @@ fr:
             partnership: Partenariat
           message_label: Message
           message_placeholder: Parle-nous de ton projet, de ta question ou de ton besoin…
+          honeypot_label: "Ne pas remplir ce champ"
           submit: Envoyer le message
       association:
         page_title: Le Circographe - L'association
