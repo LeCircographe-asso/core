@@ -5,7 +5,7 @@ FactoryBot.define do
     association :creator, factory: :user
     name { Faker::Lorem.words(number: 3).join(' ').titleize }
     category { %i[show workshop volunteering other].sample }
-    date { Faker::Date.forward(days: 30) }
+    date { Faker::Date.forward(from: Date.current, days: 30) }
     description { Faker::Lorem.paragraph }
 
     trait :show do
@@ -29,7 +29,7 @@ FactoryBot.define do
     end
 
     trait :upcoming do
-      date { Faker::Date.forward(days: 30) }
+      date { Faker::Date.forward(from: Date.current, days: 30) }
     end
 
     trait :past do
