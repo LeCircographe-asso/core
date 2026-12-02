@@ -3,7 +3,7 @@ namespace :db do
   task cleanup_imports: :environment do
     puts "🗑️  Suppression des adhérents créés aujourd'hui..."
 
-    people = Person.where("DATE(created_at) = ?", Date.current)
+    people = Person.where(created_at: Date.current.all_day)
     count = people.count
     person_ids = people.pluck(:id)
 

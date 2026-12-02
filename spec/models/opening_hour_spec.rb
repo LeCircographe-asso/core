@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe OpeningHour, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe ".schedule_hash" do
     it "returns all weekdays and marks missing rows as closed" do
       create(:opening_hour, day: :mardi, open_at: "14:00", close_at: "22:00")
@@ -36,6 +38,16 @@ RSpec.describe OpeningHour, type: :model do
       expect(described_class.find_by(day: :lundi)).to be_closed
       expect(described_class.find_by(day: :samedi).formatted_range).to eq("10:00 - 18:00")
       expect(described_class.latest_update_entry.updated_by_user).to eq(admin)
+    end
+
+    [ "2026-01-15 12:00", "2026-07-15 12:00" ].each do |now|
+      it "keeps the typed hours whatever the season (#{now})" do
+        travel_to Time.zone.parse(now) do
+          described_class.replace_schedule!(schedule_hash: { "lundi" => "14:00 - 22:00" }, updated_by_user: admin)
+        end
+
+        expect(described_class.find_by(day: :lundi).formatted_range).to eq("14:00 - 22:00")
+      end
     end
   end
 end

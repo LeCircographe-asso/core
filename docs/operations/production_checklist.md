@@ -8,6 +8,7 @@ Ordre à suivre. Une case = une action vérifiable ; ne pas passer à l'étape s
 ## 1. Staging avec les vraies données
 
 - [ ] Snapshot de la base staging, puis promotion `dev` → `staging` (GitHub → Actions → `deploy-promote-staging` → `PROMOTE`). Les migrations des lots 4 et 5 suppriment des tables et colonnes : sans snapshot, pas de retour arrière (voir [`../development/testing.md`](../development/testing.md#7-migrations-règle-s8-2026-12-02)).
+- [ ] Passage à l'heure de Paris (`20261202230000_convert_wall_clock_times_to_paris`) : déployer quand personne ne saisit (une ligne écrite par l'ancienne image après la migration serait décalée de 1 ou 2 h). Retour à l'image précédente : annuler aussi cette migration **avant** (`bin/rails db:migrate:down VERSION=20261202230000`), sinon les heures affichées sont fausses.
 - [ ] Import du CSV de l'année complète, puis lecture du rapport (`/admin/imports`).
 - [ ] Erreurs corrigées dans le Google Sheet (export « lignes à reprendre »), conflits arbitrés, ré-import sans nouveau doublon.
 - [ ] Parcours réels testés sur staging : comptoir, activation de compte, contact, galerie, événement.
