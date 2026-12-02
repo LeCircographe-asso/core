@@ -144,6 +144,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
 | Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ✅ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
+| Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 
 ---
 

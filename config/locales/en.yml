@@ -67,6 +67,7 @@ en:
       blog: "Blog / News"
       public_content: "Public content"
       gallery: "Photo gallery"
+      contact_messages: "Messages received"
       static_pages: "Static pages"
       tools: "Tools"
       notepad: "Notepad"
@@ -450,6 +451,24 @@ en:
         success: "Photo updated."
       destroy:
         success: Photo removed from the gallery
+    contact_messages:
+      index:
+        title: "Messages received"
+        intro: "Website contact form. Reply by email, then mark the message as handled."
+        filter: "Filter messages"
+        filters:
+          pending: "To handle"
+          all: "All"
+        handled: "Handled"
+        empty: "No message to show."
+      show:
+        person: "Record: %{name}"
+        reply: "Reply by email"
+        reply_subject: "Your message to Le Circographe"
+        mark_handled: "Mark as handled"
+        handled_by: "Handled by %{name} on %{date}"
+      handle:
+        success: "Message marked as handled."
     gallery_albums:
       statuses:
         draft: "Draft"
@@ -1000,6 +1019,7 @@ en:
             partnership: Partnership
           message_label: Message
           message_placeholder: Tell us about your project, your question or what you need…
+          honeypot_label: "Leave this field empty"
           submit: Send the message
       association:
         page_title: Le Circographe - The association
@@ -1268,11 +1288,9 @@ en:
       check_in_failed: "%{name}: %{message}"
   contacts:
     create:
-      blank_fields: Please fill in all form fields.
-      invalid_email: Please enter a valid email address.
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
-      send_error: Something went wrong while sending. Please try again in a moment.
+      rate_limited: "Too many messages sent. Try again in an hour."
   bug_reports:
     widget:
       button_title: Report a problem
@@ -1554,6 +1572,11 @@ en:
           residence: Creative hosting (creation time)
   activerecord:
     attributes:
+      contact_message:
+        name: "Name"
+        email: "Email"
+        category: "Subject"
+        body: "Message"
       gallery_album:
         title: "Title"
         description: "Description"

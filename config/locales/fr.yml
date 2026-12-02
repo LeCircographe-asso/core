@@ -54,6 +54,11 @@ fr:
       success: "Votre espace est activé. Bienvenue !"
   activerecord:
     attributes:
+      contact_message:
+        name: "Nom"
+        email: "Email"
+        category: "Sujet"
+        body: "Message"
       gallery_album:
         title: "Titre"
         description: "Description"
@@ -108,6 +113,7 @@ fr:
       blog: "Blog / Actualités"
       public_content: "Contenu Public"
       gallery: "Galerie photos"
+      contact_messages: "Messages reçus"
       static_pages: "Pages statiques"
       tools: "Outils"
       notepad: "Bloc notes"
@@ -371,6 +377,24 @@ fr:
         success: "Photo mise à jour."
       destroy:
         success: Photo supprimée de la galerie
+    contact_messages:
+      index:
+        title: "Messages reçus"
+        intro: "Formulaire de contact du site. Répondez par email puis marquez le message traité."
+        filter: "Filtrer les messages"
+        filters:
+          pending: "À traiter"
+          all: "Tous"
+        handled: "Traité"
+        empty: "Aucun message à afficher."
+      show:
+        person: "Fiche : %{name}"
+        reply: "Répondre par email"
+        reply_subject: "Votre message au Circographe"
+        mark_handled: "Marquer traité"
+        handled_by: "Traité par %{name} le %{date}"
+      handle:
+        success: "Message marqué traité."
     gallery_albums:
       statuses:
         draft: "Brouillon"
@@ -764,11 +788,9 @@ fr:
         lent_by: "Séance empruntée au carnet de %{name}."
   contacts:
     create:
-      blank_fields: Veuillez remplir tous les champs du formulaire.
-      invalid_email: Merci de renseigner une adresse email valide.
       success_title: Merci !
       sent_notice: Votre message a été envoyé avec succès ! Nous revenons vers vous rapidement.
-      send_error: Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants.
+      rate_limited: "Trop de messages envoyés. Réessayez dans une heure."
   bug_reports:
     widget:
       button_title: Signaler un problème
@@ -1474,6 +1496,7 @@ fr:
             partnership: Partenariat
           message_label: Message
           message_placeholder: Parle-nous de ton projet, de ta question ou de ton besoin…
+          honeypot_label: "Ne pas remplir ce champ"
           submit: Envoyer le message
       association:
         page_title: Le Circographe - L'association

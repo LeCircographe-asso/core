@@ -90,11 +90,14 @@ RSpec.describe UserMailer, type: :mailer do
 
   describe "#contact_email" do
     it "uses translated category label and exposes sender address to templates" do
-      mail = described_class.contact_email("Ada", "ada@example.com", "Hello", "creative_hosting", "team@example.com")
+      message = ContactMessage.create!(name: "Ada", email: "ada@example.com", body: "Hello", category: "creative_hosting")
+      allow(message).to receive(:recipient_email).and_return("team@example.com")
+      mail = described_class.contact_email(message)
 
       label = I18n.t("mailers.user_mailer.contact_email.category_labels.creative_hosting")
       expect(mail.subject).to eq("[contact-creative_hosting] #{I18n.t("mailers.user_mailer.contact_email.subject", category_label: label)}")
       expect(mail.reply_to).to eq([ "ada@example.com" ])
+      expect(mail.to).to eq([ "team@example.com" ])
 
       body = mail.html_part.body.decoded
       expect(body).to include(label)

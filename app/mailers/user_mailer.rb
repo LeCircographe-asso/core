@@ -38,17 +38,18 @@ class UserMailer < ApplicationMailer
     )
   end
 
-  def contact_email(name, email, message, category, recipient_email)
-    @name = name
-    @email = email
-    @message = message
-    @category = category
-    @category_label = contact_category_label(category)
-    @submitted_at = Time.zone.now
+  # Notification à l'équipe d'un message déjà enregistré (ContactMessage) ; « répondre » écrit au visiteur.
+  def contact_email(contact_message)
+    @name = contact_message.name
+    @email = contact_message.email
+    @message = contact_message.body
+    @category = contact_message.category
+    @category_label = contact_category_label(@category)
+    @submitted_at = contact_message.created_at
     mail(
-      to: recipient_email,
-      subject: "#{contact_filter_tag(category)} #{I18n.t("mailers.user_mailer.contact_email.subject", category_label: @category_label)}",
-      reply_to: email
+      to: contact_message.recipient_email,
+      subject: "#{contact_filter_tag(@category)} #{I18n.t("mailers.user_mailer.contact_email.subject", category_label: @category_label)}",
+      reply_to: @email
     )
   end
 

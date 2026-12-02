@@ -1,0 +1,49 @@
+<% scope = "admin.contact_messages.index" %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="admin-page-header">
+      <div class="px-6 py-4">
+        <h1 class="text-2xl font-bold text-white"><%= t("#{scope}.title") %></h1>
+        <p class="text-green-100 mt-1"><%= t("#{scope}.intro") %></p>
+      </div>
+    </div>
+
+    <nav class="mb-4 flex gap-2 text-sm" aria-label="<%= t("#{scope}.filter") %>">
+      <% %w[pending all].each do |status| %>
+        <%= link_to t("#{scope}.filters.#{status}"), admin_contact_messages_path(status: status),
+              class: "rounded-full px-3 py-1 #{@status == status ? 'bg-brand-primary text-white' : 'bg-white text-gray-700 border border-gray-200'}",
+              aria: { current: (@status == status ? "page" : nil) } %>
+      <% end %>
+    </nav>
+
+    <div class="surface-card overflow-hidden">
+      <% if @contact_messages.any? %>
+        <ul class="divide-y divide-gray-100">
+          <% @contact_messages.each do |message| %>
+            <li>
+              <%= link_to admin_contact_message_path(message), class: "flex flex-wrap items-start justify-between gap-2 px-6 py-4 hover:bg-gray-50" do %>
+                <div class="min-w-0">
+                  <p class="font-medium text-gray-900">
+                    <%= message.name %> <span class="text-sm font-normal text-gray-500">&lt;<%= message.email %>&gt;</span>
+                  </p>
+                  <p class="mt-1 truncate text-sm text-gray-600"><%= message.body.truncate(140) %></p>
+                </div>
+                <div class="flex shrink-0 flex-col items-end gap-1 text-xs text-gray-500">
+                  <span class="badge-accent"><%= t("mailers.user_mailer.contact_email.category_labels.#{message.category}") %></span>
+                  <span><%= l(message.created_at, format: :short) %></span>
+                  <% if message.handled? %><span class="text-green-700"><%= t("#{scope}.handled") %></span><% end %>
+                </div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="px-6 py-8 text-sm text-gray-500"><%= t("#{scope}.empty") %></p>
+      <% end %>
+    </div>
+
+    <div class="mt-4"><%== pagy_nav(@pagy) if @pagy.pages > 1 %></div>
+  </div>
+</div>
