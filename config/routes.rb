@@ -25,9 +25,9 @@ Rails.application.routes.draw do
     end
     resources :gallery_albums, only: %i[new create edit update destroy]
     resources :dashboard, only: %i[index], path: "dashboard"
-    resources :imports, only: %i[index create] do
-      get :progress, on: :collection
-    end
+    resources :imports, only: %i[index create]
+    resources :import_runs, only: :show
+    resources :import_rows, only: :update
     namespace :hubs do
       get :memberships
       get :pages

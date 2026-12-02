@@ -193,54 +193,77 @@ fr:
           checked_in: "Présence enregistrée : %{names}."
           next_visit: "Nouveau passage"
     imports:
-      file_required: Choisissez un fichier CSV.
-      failed: 'Erreur : %{message}'
       index:
         title: Import/Export
         subtitle: Gérer les données en masse
         import:
           title: Import adhérents
-          description: Importez un fichier CSV (virgules ou tabulations) avec les adhérents cirque, leurs adhésions et paiements.
-          columns_title: 'Colonnes attendues :'
+          description: Fichier CSV du Google Sheet des adhérents (virgules ou tabulations). L'import tourne en arrière-plan ; chaque ligne garde son résultat dans un rapport.
+          columns_title: 'Colonnes, dans cet ordre :'
           columns:
-          - 'N° adhérent : optionnel (pour traçabilité)'
-          - 'Nom, Prénom : obligatoires'
-          - 'Email, Téléphone : pour détection doublons'
-          - 'Date de naissance : format JJ/MM/AAAA'
-          - Adresse, Code postal, Ville, Pays
+          - N° de ligne, N° adhérent (ex. 25C001, optionnel)
+          - Nom, Prénom (obligatoires), Date de naissance (JJ/MM/AAAA)
+          - Adresse, Code postal, Ville, Téléphone, Email
           - Profession, Spécialité
-          - 'Autorisation droit à l''image : Oui/Non'
-          - 'Newsletter : Oui/Non'
-          - 'S''investir dans le projet : Oui/Non'
-          - Montant payé, Type de paiement, Date
-          button: Importer un fichier
+          - Droit à l'image, Newsletter, S'investir (Oui/Non)
+          - Montant payé, Mode de paiement, Date du paiement
+          file: Fichier CSV
+          submit: Lancer l'import
         export:
           title: Export données
           description: Paiements, adhésions, cotisations, présences et dons en CSV versionné, pour la compta, une sauvegarde ou une analyse externe.
           button: Ouvrir les exports
+        history: Imports précédents
+        empty: Aucun import pour l'instant.
         notes:
-          title: Notes
+          title: Règles de l'import
           items:
-          - Les doublons (email/téléphone existants) sont automatiquement ignorés
-          - Chaque adhérent crée une adhésion Cirque avec la date du paiement
-          - Un rapport détaillé s'affiche après l'import
-          - Tester d'abord en staging avant la production
-        modal:
-          title: Import adhérents
-          drop: Glissez-déposez votre fichier CSV ici
-          pick: ou cliquez pour choisir un fichier
-          format: Virgules ou tabulations — format Google Sheets accepté
-          loading: Import en cours...
-          progress: '%{processed} / %{total} lignes traitées'
-      result_panel:
-        created: Créés
-        duplicates: Doublons
-        errors: Erreurs
-        line: Ligne %{number}
-        view_members: Voir les adhérents
-        ok: OK
-      error_panel:
-        retry: Réessayer
+          - Rien n'est fusionné automatiquement : une ligne qui touche une fiche existante devient un conflit à arbitrer.
+          - Même personne et même numéro déjà en base = doublon, rien n'est écrit.
+          - Chaque ligne créée produit une adhésion Cirque datée du paiement et un paiement à votre nom.
+          - Ré-importer le même fichier ne crée pas de doublon.
+          - Tester d'abord en staging avant la production.
+      create:
+        file_required: Choisissez un fichier CSV.
+    import_runs:
+      statuses:
+        queued: "En attente"
+        running: "En cours"
+        completed: "Terminé"
+        failed: "Échoué"
+      row_statuses:
+        created: "Créées"
+        duplicate: "Doublons"
+        conflict: "Conflits"
+        error: "Erreurs"
+        created_without_contact: "Créées sans contact"
+        attached: "Rattachées"
+        ignored: "Ignorées"
+      show:
+        title: "Import %{filename}"
+        progress: "Traitement en cours : %{processed} / %{total} lignes. La page se met à jour seule."
+        failed: "L'import s'est arrêté : %{message}"
+        download_rejected: "Télécharger les lignes à reprendre (CSV)"
+        filter: "Filtrer les lignes"
+        filters:
+          rejected: "À traiter"
+          all: "Toutes"
+          created: "Créées"
+          duplicate: "Doublons"
+        columns:
+          line: "Ligne"
+          person: "Personne"
+          status: "Résultat"
+          details: "Détail"
+        resolved_by: "Arbitré par %{name} le %{date}"
+        empty: "Aucune ligne dans ce filtre."
+      arbitration:
+        existing: "Fiche(s) déjà en base :"
+        attach: "Rattacher l'adhésion à cette fiche"
+        attach_confirm: "Ajouter l'adhésion et le paiement de cette ligne à la fiche de %{name} ?"
+        create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
+        ignore: "Ignorer la ligne"
+        hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
     feature_flags:
       index:
         title: Fonctionnalités
@@ -1089,6 +1112,21 @@ fr:
       already_present: "%{name} est déjà pointé·e aujourd'hui."
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
       check_in_failed: "%{name} : %{message}"
+  imports:
+    rows:
+      missing_name: "Prénom ou nom manquant"
+      duplicate_number: "Numéro d'adhérent %{number} déjà en base"
+      duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
+      shared_contact: "Email ou téléphone déjà utilisé par une autre personne"
+      other_number: "Même personne déjà en base avec un autre numéro d'adhérent (%{number} dans le fichier) : deuxième adhésion ?"
+      no_membership_type: "Aucun type d'adhésion Cirque en vigueur"
+    resolution:
+      not_a_conflict: "Cette ligne n'est pas un conflit à arbitrer."
+      unknown_decision: "Décision inconnue."
+      done:
+        create_without_contact: "Fiche créée sans le contact déjà utilisé."
+        attach: "Adhésion rattachée à la fiche existante."
+        ignore: "Ligne ignorée."
   contact_messages:
     categories:
       general: "Question générale"

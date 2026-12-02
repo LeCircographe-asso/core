@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -287,6 +287,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.index ["position"], name: "index_gallery_photos_on_position"
   end
 
+  create_table "import_rows", force: :cascade do |t|
+    t.json "conflicting_person_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.json "data", default: {}, null: false
+    t.integer "import_run_id", null: false
+    t.integer "line_number", null: false
+    t.string "message"
+    t.integer "person_id"
+    t.datetime "resolved_at"
+    t.integer "resolved_by_user_id"
+    t.integer "status", null: false
+    t.datetime "updated_at", null: false
+    t.index ["import_run_id", "line_number"], name: "index_import_rows_on_import_run_id_and_line_number", unique: true
+    t.index ["import_run_id", "status"], name: "index_import_rows_on_import_run_id_and_status"
+    t.index ["import_run_id"], name: "index_import_rows_on_import_run_id"
+    t.index ["person_id"], name: "index_import_rows_on_person_id"
+    t.index ["resolved_by_user_id"], name: "index_import_rows_on_resolved_by_user_id"
+  end
+
+  create_table "import_runs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "error_message"
+    t.string "filename", null: false
+    t.datetime "finished_at"
+    t.integer "processed_rows", default: 0, null: false
+    t.datetime "started_at"
+    t.integer "status", default: 0, null: false
+    t.integer "total_rows", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_import_runs_on_user_id"
+  end
+
   create_table "member_number_histories", force: :cascade do |t|
     t.datetime "assigned_at", null: false
     t.datetime "created_at", null: false
@@ -549,6 +582,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"
+  add_foreign_key "import_rows", "import_runs"
+  add_foreign_key "import_rows", "people"
+  add_foreign_key "import_rows", "users", column: "resolved_by_user_id"
+  add_foreign_key "import_runs", "users"
   add_foreign_key "member_number_histories", "people"
   add_foreign_key "membership_types", "users", column: "created_by_user_id"
   add_foreign_key "memberships", "membership_types"
