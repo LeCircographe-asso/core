@@ -1,7 +1,8 @@
 <div class="w-full rounded-2xl bg-white shadow-md overflow-hidden flex flex-col">
   <div class="aspect-[3/2] overflow-hidden bg-gray-100 shrink-0">
-    <%= image_tag(
+    <%= responsive_image_tag(
           event_image_source(event, :card),
+          sizes: "(min-width: 768px) 400px, 100vw",
           alt: event.title,
           class: "w-full h-full object-cover transition-transform duration-300 hover:scale-105",
           loading: "lazy",

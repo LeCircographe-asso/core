@@ -8,8 +8,9 @@
     <% event_time = upcoming_event.date&.in_time_zone(Time.zone) %>
 
     <div class="relative aspect-[16/7] overflow-hidden bg-gray-100">
-      <%= image_tag(
+      <%= responsive_image_tag(
             event_image_source(upcoming_event, :card),
+            sizes: "(min-width: 768px) 400px, 100vw",
             alt: upcoming_event.title,
             class: "w-full h-full object-cover",
             loading: "eager",

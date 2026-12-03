@@ -1,7 +1,7 @@
 <% content_for :title, t("views.pages.news.page_title") %>
 
 <section class="public-hero-shell mb-14">
-  <%= image_tag hero_image(:news_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+  <%= responsive_image_tag hero_image(:news_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
   <div class="hero-overlay"></div>
   <div class="hero-panel public-hero-panel-centered">
     <p class="public-hero-eyebrow"><%= t("views.pages.news.eyebrow") %></p>
@@ -32,7 +32,7 @@
   <div class="public-surface max-w-5xl mx-auto overflow-hidden">
     <div class="flex flex-col lg:flex-row">
       <div class="lg:w-2/5 h-60 lg:h-auto">
-        <%= image_tag hero_image(:association_graphics_card), class: "w-full h-full object-cover", alt: t("views.pages.news.graphics.image_alt") %>
+        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: "(min-width: 768px) 50vw, 100vw", class: "w-full h-full object-cover", alt: t("views.pages.news.graphics.image_alt") %>
       </div>
       <div class="lg:w-3/5 p-6 sm:p-8 space-y-4">
         <p id="pratiques-visuelles" class="section-eyebrow"><%= t("views.pages.news.graphics.eyebrow") %></p>
@@ -218,7 +218,7 @@
           <% news_carousel_image_sources(limit: 12).each_with_index do |filename, index| %>
             <div class="swiper-slide">
               <div class="public-carousel-media rounded-2xl flex justify-center items-center overflow-hidden bg-gray-100 select-none">
-                <%= image_tag filename,
+                <%= responsive_image_tag filename, sizes: "(min-width: 768px) 50vw, 100vw",
                               alt: t("views.pages.news.photos.alt", position: index + 1),
                               draggable: false,
                               class: "object-cover w-full h-full",

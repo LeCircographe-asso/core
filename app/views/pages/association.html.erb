@@ -1,7 +1,7 @@
 <% content_for :title, t("views.pages.association.page_title") %>
 
 <section class="public-hero-shell mb-8 sm:mb-10 lg:mb-12">
-  <%= image_tag hero_image(:association_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+  <%= responsive_image_tag hero_image(:association_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
   <div class="hero-overlay"></div>
   <div class="hero-panel public-hero-panel-centered py-6 sm:py-8 sm:space-y-6">
     <p class="public-hero-eyebrow"><%= t("views.pages.association.eyebrow") %></p>
@@ -23,7 +23,7 @@
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
     <article class="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary/10 via-white to-white border border-brand-primary/20 shadow-md" data-gsap-reveal-item>
       <div class="relative h-44 sm:h-56 lg:h-64">
-        <%= image_tag hero_image(:association_circus_card), class: "w-full h-full object-cover", alt: t("views.pages.association.poles.circus.image_alt") %>
+        <%= responsive_image_tag hero_image(:association_circus_card), sizes: "(min-width: 768px) 50vw, 100vw", class: "w-full h-full object-cover", alt: t("views.pages.association.poles.circus.image_alt") %>
       </div>
       <div class="mt-3 flex justify-center">
         <span class="inline-flex items-center bg-brand-primary text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-md"><%= t("views.pages.association.poles.circus.badge") %></span>
@@ -42,7 +42,7 @@
 
     <article id="les-arts-graphiques" class="public-anchor-section overflow-hidden rounded-3xl bg-slate-50 border border-slate-200 shadow-sm" data-gsap-reveal-item>
       <div class="relative h-44 sm:h-56 lg:h-64">
-        <%= image_tag hero_image(:association_graphics_card), class: "w-full h-full object-cover", alt: t("views.pages.association.poles.graphics.image_alt") %>
+        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: "(min-width: 768px) 50vw, 100vw", class: "w-full h-full object-cover", alt: t("views.pages.association.poles.graphics.image_alt") %>
       </div>
       <div class="mt-3 flex justify-center">
         <span class="inline-flex items-center bg-slate-700 text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-md"><%= t("views.pages.association.poles.graphics.badge") %></span>

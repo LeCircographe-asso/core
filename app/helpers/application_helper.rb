@@ -111,6 +111,15 @@ module ApplicationHelper
     assignments[identifier] = (fixed if fixed && images.include?(fixed)) || images.sample || fallback
   end
 
+  # image_tag with the 800px copy from app/assets/images/small, when there is one, so that phones
+  # do not download the 1800px original. `sizes` is the displayed width (HTML syntax).
+  def responsive_image_tag(source, sizes: "100vw", **options)
+    small = "small/#{source}"
+    return image_tag(source, **options) unless source.is_a?(String) && source.start_with?("hero_") && asset_available?(small)
+
+    image_tag(source, srcset: { small => "800w", source => "1800w" }, sizes: sizes, **options)
+  end
+
   def available_hero_images(except: [])
     exclusions = Array(except).map(&:to_s)
     pool = hero_image_pool.reject { |image| exclusions.include?(image.to_s) }

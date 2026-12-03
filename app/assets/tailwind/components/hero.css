@@ -1,6 +1,6 @@
 @layer components {
   .hero-overlay {
-    @apply absolute inset-0 bg-gradient-to-br from-[#0B1220]/80 via-[#4C2D8A]/55 to-transparent mix-blend-multiply;
+    @apply absolute inset-0 bg-gradient-to-br from-[#0B1220]/80 via-brand-accent-dark/55 to-transparent mix-blend-multiply;
   }
 
   .hero-panel {
