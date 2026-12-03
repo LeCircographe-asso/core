@@ -26,7 +26,7 @@ Les services suivent le pattern **Service Object avec ActiveModel::Model** :
 - **User = Account** : accès web (email, mot de passe, rôle) qui délègue tous ses attributs de profil à `Person` via `delegate`. **Données : tout `User` a une `Person`** (`belongs_to :person`, NOT NULL) ; à la création web sans fiche existante, une `Person` minimale est créée par callback sur `User`.
 - **Règles clés** :
   - Créer/éditer la fiche métier via `People::Register` / `People::PersonCreator` ; le compte web est créé via `People::UserAccountCreator` si besoin.
-  - Rattacher un compte existant à une fiche CRM : **`People::AttachUserToPerson`** (nominal) ; **`People::AccountLinker`** encapsule attach + nettoyage éventuel (`People::AccountMerger`).
+  - Donner un compte à une fiche : lien d'activation (`People::AccountInviter`, `People::AccountActivator`) ; fusionner deux fiches : `People::AccountMerger`.
   - Supprimer un `User` ne détruit pas la `Person`. Côté `Person`, `has_one :user, dependent: :restrict_with_error` empêche une suppression de fiche incompatible tant qu’un `User` existe — passer par archive / RGPD.
   - Supprimer une `Person` passe par `SoftDeletable` (`Person#archive!`) avec garde-fous financiers (`has_financial_data?`).
   - Toutes les opérations financières (`People::Payment*`, `People::Contribution*`, `People::Register`) travaillent **exclusivement** sur `Person`.
@@ -34,7 +34,7 @@ Les services suivent le pattern **Service Object avec ActiveModel::Model** :
 Cette séparation “Entity / Account” garantit :
 - pas de perte d’historique quand un utilisateur supprime son compte web,
 - la possibilité de gérer des personnes sans compte web (inscriptions papier, mineurs, bénévoles),
-- une liaison explicite et auditée (`AttachUserToPerson` / `AccountLinker`) quand un compte web doit être relié à une fiche existante.
+- un compte web créé seulement par la personne qui lit la boîte email de la fiche (lien d'activation).
 
 ## Organisation par Domaine
 
@@ -76,13 +76,8 @@ Cette séparation “Entity / Account” garantit :
 - **Historique sur plusieurs années (H1, H3, H5)** : le numéro change à chaque année civile d'adhésion (`25C…` puis `26C…`). Même personne avec un numéro d'une autre année → **renouvellement** (`renewed`) : adhésion, paiement et numéro ajoutés, la fiche garde le numéro le plus récent quel que soit l'ordre des imports (chaîne `member_number_histories` reconstruite). Même nom et même date de naissance avec d'autres contacts → conflit « même personne ? », jamais un second enregistrement. `ImportRun#years` liste les années du fichier. `People::MembershipTimeline` reconstitue le parcours (admin : onglet Adhésion de la fiche).
 - Rien n'est résolu automatiquement : un conflit (email / téléphone d'une autre personne, ou même personne avec un autre numéro) s'arbitre ligne par ligne via `Imports::ConflictResolution` (créer sans le contact pris, rattacher à la fiche existante, ignorer).
 
-### ✅ People::AttachUserToPerson & People::AccountLinker (liaison CRM)
-- **`People::AttachUserToPerson`** : rattache un `User` à une `Person` cible (refuse si la cible a déjà un autre `User`), instrumentation `people.user_attached`.
-- **`People::AccountLinker`** : orchestration (attach via `AttachUserToPerson`, merge optionnel de l’ancienne fiche avec `People::AccountMerger`). Événement `people.account_linked`.
-- Utilisé aussi par des scripts (`scripts/fix_person_user_merge.rb`).
-
 ### ✅ PersonManagement — supprimé
-- ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Fusions / liaisons passent par `People::AttachUserToPerson`, `People::AccountLinker` ou `People::AccountMerger`.
+- ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Les fusions passent par `People::AccountMerger`.
 
 ### ✅ UserManagement (Stable)
 - `UserDeleter` - Suppression d'utilisateurs (Person)

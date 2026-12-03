@@ -849,7 +849,6 @@ fr:
         edit_information: "Modifier les informations"
         payment_history: "Voir les paiements"
         make_donation: "Enregistrer un don"
-        new_email_placeholder: "Nouvel email"
         restore_user: "Restaurer l'utilisateur"
         delete_blocked: "Suppression impossible (données financières)"
         delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."
@@ -1068,6 +1067,7 @@ fr:
       email_change_error_no_request: "Aucune demande de changement d'email en attente."
       email_change_error_expired: "Le code de verification a expire. Demandez-en un nouveau."
       email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
+      email_change_error_too_many: "Trop d'essais. Attendez 15 minutes avant de recommencer."
       email_change_error_invalid_code: "Code de verification invalide."
   users:
     welcome_banner:

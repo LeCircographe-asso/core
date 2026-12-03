@@ -372,7 +372,6 @@ en:
         edit_information: "Edit details"
         payment_history: "View payments"
         make_donation: "Record a donation"
-        new_email_placeholder: "New email"
         restore_user: "Restore user"
         delete_blocked: "Cannot delete (financial records)"
         delete_blocked_hint: "This person has active memberships or payments. Cancel the memberships first to delete them."
@@ -1543,6 +1542,7 @@ en:
       email_change_error_no_request: "No pending email change request was found."
       email_change_error_expired: "This verification code has expired. Request a new one."
       email_change_error_pending_mismatch: "This email does not match the pending request."
+      email_change_error_too_many: "Too many attempts. Wait 15 minutes before trying again."
       email_change_error_invalid_code: "Invalid verification code."
   users:
     welcome_banner:
