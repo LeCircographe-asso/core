@@ -25,9 +25,9 @@
                 confirm_delete_text: t("admin.board_members.index.confirm_delete") do %>
               <div class="shrink-0 w-10 h-10 rounded-full overflow-hidden bg-gray-100">
                 <% if member.avatar.attached? %>
-                  <%= image_tag member.avatar.variant(resize_to_fill: [ 80, 80 ]), class: "w-full h-full object-cover" %>
+                  <%= image_tag member.avatar.variant(resize_to_fill: [ 80, 80 ]), alt: "", class: "w-full h-full object-cover" %>
                 <% else %>
-                  <%= image_tag "placeholder_avatar.webp", class: "w-full h-full object-cover" %>
+                  <%= image_tag "placeholder_avatar.webp", alt: "", class: "w-full h-full object-cover" %>
                 <% end %>
               </div>
               <div class="flex-1 min-w-0">

@@ -85,6 +85,7 @@
 @import "./components/admin_table.css";
 @import "./components/actiontext.css";
 @import "./components/swiper_overrides.css";
+@import "./components/touch.css";
 
 @layer base {
   /*

@@ -13,7 +13,7 @@
   <% end %>
 
   <div class="space-y-6">
-    <fieldset class="space-y-4">
+    <fieldset class="min-w-0 space-y-4">
       <legend class="text-lg font-semibold text-gray-900"><%= t("#{scope}.content") %></legend>
       <div>
         <%= form.label :name, t("#{scope}.name"), class: label %>
@@ -43,7 +43,7 @@
       </div>
     </fieldset>
 
-    <fieldset class="grid gap-4 sm:grid-cols-2">
+    <fieldset class="min-w-0 grid gap-4 sm:grid-cols-2">
       <legend class="text-lg font-semibold text-gray-900 sm:col-span-2"><%= t("#{scope}.when_where") %></legend>
       <div>
         <%= form.label :date, t("#{scope}.starts_at"), class: label %>
@@ -59,7 +59,7 @@
       </div>
     </fieldset>
 
-    <fieldset class="grid gap-4 sm:grid-cols-3">
+    <fieldset class="min-w-0 grid gap-4 sm:grid-cols-3">
       <legend class="text-lg font-semibold text-gray-900 sm:col-span-3"><%= t("#{scope}.tickets") %></legend>
       <div>
         <%= form.label :price_euros, t("#{scope}.price"), class: label %>

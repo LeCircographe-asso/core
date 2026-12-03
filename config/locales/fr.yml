@@ -144,6 +144,7 @@ fr:
       index:
         clear_search: Effacer la recherche
     sidebar:
+      dashboard: "Tableau de bord"
       menu: "Menu"
       view_site: "Voir le site"
       management: "Gestion"
