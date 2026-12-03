@@ -37,6 +37,10 @@ module Circographe
     # config.eager_load_paths << Rails.root.join("extras")
     # config.action_mailer.default_url_options = { host: "circographe.com" }
 
+    # Sender of every email. Staging and production set their own; never read from a local .env file
+    # (dev machines carry a personal Gmail there for SMTP testing).
+    config.action_mailer.default_options = { from: "Le Circographe <no-reply@lecircographe.fr>" }
+
     config.generators do |g|
       g.test_framework :rspec
       g.fixture_replacement :factory_bot, dir: "spec/factories"

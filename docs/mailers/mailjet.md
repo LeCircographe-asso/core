@@ -41,7 +41,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 - Domaine `lecircographe.fr` validé chez Mailjet via le lien IONOS : SPF unique (`include:spf.mailjet.com` + `include:_spf-eu.ionos…`), DKIM `mailjet._domainkey`, DKIM IONOS, DMARC géré par IONOS (CNAME). Un seul SPF dans la zone, à ne jamais dupliquer.
 - Les mails automatiques partent de `no-reply@lecircographe.fr` (aucune boîte nécessaire : l'envoi est autorisé par la validation du domaine).
 - `contact@lecircographe.fr` : boîte IONOS Email Basic avec redirection vers le Gmail de l'association ; Gmail « Envoyer en tant que » via `smtp.ionos.fr:587` pour répondre depuis cette adresse.
-- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM`.
+- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM` (variable GitHub `STAGING_MAILER_FROM`, à créer avant le déploiement ; absente, staging utilise `no-reply@lecircographe.fr`).
 
 ## Mailers
 
@@ -49,7 +49,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 
 ## Expéditeur, Reply-To et objets (lot 2, C5–C7)
 
-- **From** : `Le Circographe <no-reply@lecircographe.fr>` (`ApplicationMailer::FROM`) ; staging : `MAILER_FROM` sinon cette valeur.
+- **From** : `Le Circographe <no-reply@lecircographe.fr>` (`config.action_mailer.default_options` : `config/application.rb`, `production.rb`) ; staging : `MAILER_FROM` sinon cette valeur.
 - **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) restent en no-reply sans Reply-To (décision du 2026-12-02) : ils renvoient vers la page contact du site (« Ce n'est pas vous ? », partial `shared/mailer/security_contact`). La notification de contact répond au visiteur.
 - **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres).
 - **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.production.yml` et `config/deploy.staging.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
