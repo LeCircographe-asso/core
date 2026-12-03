@@ -14,7 +14,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 1. Person / User
 
 - **Person** = fiche CRM (identité, historique financier, soft delete `SoftDeletable`). **User** = compte web, toujours lié à une Person (`belongs_to :person`, NOT NULL). Une Person peut exister sans User, jamais l'inverse.
-- Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Rattachement / fusion : `People::AttachUserToPerson`, `People::AccountLinker`, `People::AccountMerger`.
+- Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Fusion : `People::AccountMerger`.
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
 - **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.

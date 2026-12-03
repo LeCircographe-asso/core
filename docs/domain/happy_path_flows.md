@@ -55,28 +55,7 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 
 ## 3. Liaison User ↔ Person (Account linking)
 
-**Acteur :** admin ou system  
-**Services :** `People::AttachUserToPerson` (nominal) / `People::AccountLinker` (avec fusion)  
-**Contrôleur :** via les services, pas d'action dédiée dans l'UI pour l'instant
-
-### Étapes nominales (attach simple)
-
-1. Admin identifie un `User` sans `Person` complète et une `Person` sans `User`.
-2. `People::AttachUserToPerson.new(user:, target_person:).call`.
-3. Le `User.person_id` est mis à jour → `Person` cible devient la fiche du compte.
-4. Instrumentation `people.user_attached`.
-
-### Étapes nominales (avec merge)
-
-1. Si la `Person` source du `User` (stub minimal) a des données à fusionner.
-2. `People::AccountLinker` appelle `AttachUserToPerson` puis `People::AccountMerger`.
-3. Les données de la fiche source sont transférées vers la fiche cible.
-4. La fiche source est archivée (`Person#archive!`).
-
-### Invariants
-
-- `AttachUserToPerson` refuse si la `Person` cible a déjà un autre `User`.
-- Un `User` ne peut pas être rattaché à deux `Person` simultanément.
+Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la même personne se fusionnent avec `People::AccountMerger` (admin, écran des doublons). Une `Person` a au plus un `User`.
 
 ---
 

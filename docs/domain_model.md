@@ -66,7 +66,7 @@ erDiagram
 - **Authentification** : email, password, sessions, password_reset_token.
 - **Rôle** : fonction staff, `system_role` enum `:super_admin | :admin | :volunteer | :no_role`. « Aucun rôle » (`no_role`, ex-`web_visitor`) pour tous les comptes sans fonction.
 - **Délégation** : `delegate :full_name, :phone, ... to: :person`.
-- **Liaison / fusion** : rattachement nominal `People::AttachUserToPerson` ; orchestration admin/scripts `People::AccountLinker` ; fusion de fiches `People::AccountMerger`.
+- **Liaison / fusion** : compte créé par le lien d'activation (`People::AccountActivator`) ; fusion de fiches `People::AccountMerger`.
 - **Soft delete** : `User#archive!` (admin uniquement).
 
 ---
@@ -245,4 +245,4 @@ sequenceDiagram
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation.
 - [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier complètes.
-- [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AttachUserToPerson`, `AccountLinker`, paiements).
+- [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AccountActivator`, paiements).
