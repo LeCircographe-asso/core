@@ -11,14 +11,16 @@ module People
 
     attribute :person
     attribute :email_address, :string
-    attribute :system_role, :string, default: "web_visitor"
+    attribute :system_role, :string, default: "no_role"
     attribute :password, :string
     attribute :created_by_admin, :boolean, default: false
     attribute :cgu, :boolean, default: true
     attribute :privacy_policy, :boolean, default: true
+    # Les seeds passent false : pas d'email de bienvenue pour des comptes fictifs.
+    attribute :send_welcome_email, :boolean, default: true
 
     validates :person, presence: true
-    validates :system_role, inclusion: { in: %w[super_admin admin volunteer web_visitor] }, allow_blank: true
+    validates :system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }, allow_blank: true
 
     def call
       return failure(I18n.t("services.validation.invalid_data"), errors.full_messages) unless valid?
@@ -69,7 +71,7 @@ module People
         email_address: final_email,
         password: generated_password,
         password_confirmation: generated_password,
-        system_role: system_role.presence || "web_visitor",
+        system_role: system_role.presence || "no_role",
         created_by_admin: created_by_admin
       )
 
@@ -77,7 +79,7 @@ module People
       user.privacy_policy = privacy_policy
 
       user.save!
-      user.welcome_send
+      user.welcome_send if send_welcome_email
 
       success(
         user: user,

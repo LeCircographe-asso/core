@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module UserManagement
+  # Login email is never changed here: self-service goes through the verification-code flow
+  # (SettingsController), staff through LoginEmailChanger.
   class UserUpdater < BaseService
     attribute :user_id, :integer
-    attribute :email_address, :string
     attribute :system_role, :string
     attribute :person_attributes, hash: true
     attribute :newsletter_subscribed, :boolean
@@ -24,12 +25,7 @@ module UserManagement
         return failure(I18n.t("services.errors.insufficient_permissions.role_assignment")) unless role_change_allowed?(user, updated_by)
 
         ActiveRecord::Base.transaction do
-          # Mettre à jour User (seulement si des attributs sont fournis)
-          user_attrs = {}
-          user_attrs[:email_address] = email_address if email_address.present?
-          user_attrs[:system_role] = system_role if system_role.present?
-
-          user_updated = user_attrs.empty? || user.update(user_attrs)
+          user_updated = system_role.blank? || user.update(system_role:)
 
           # Mettre à jour Person si présente (tester person_attributes en premier pour éviter un load Person inutile)
           person_updated = true
@@ -77,7 +73,7 @@ module UserManagement
       return true if updated_by.id == user.id
 
       # Un admin/super_admin peut mettre à jour n'importe quel compte
-      updated_by.can_administer?
+      updated_by.can?("accounts.manage")
     end
 
     # Un changement RÉEL de system_role exige que l'éditeur soit de rang supérieur

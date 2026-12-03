@@ -2,6 +2,7 @@
 
 class PasswordsController < ApplicationController
   allow_unauthenticated_access
+  skip_consent_check
   rate_limit to: 5, within: 15.minutes, only: :create,
               with: -> { redirect_to new_password_path, alert: I18n.t("passwords.rate_limited_alert") }
   rate_limit to: 10, within: 1.hour, only: :update,
@@ -13,8 +14,12 @@ class PasswordsController < ApplicationController
   def edit; end
 
   def create
-    if (user = User.find_by(email_address: params[:email_address]))
+    email = params[:email_address].to_s.strip.downcase
+    if (user = User.not_deleted.find_by(email_address: email))
       PasswordsMailer.reset(user).deliver_later
+    elsif (person = Person.active.find_by(email: email))
+      # No account yet: the activation link, which sets a first password. Sends nothing to a closed account.
+      People::AccountInviter.new(person: person).call
     end
 
     redirect_to new_session_path, notice: t(".reset_instructions_sent_generic")

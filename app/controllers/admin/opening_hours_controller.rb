@@ -2,7 +2,9 @@
 
 module Admin
   class OpeningHoursController < BaseController
+    require_permission "opening_hours.manage", only: %i[edit update]
     before_action :set_opening_hours, only: %i[show edit]
+    before_action :set_exceptional_closure, only: %i[show edit update]
     before_action :set_breadcrumbs
     include OpeningHoursHelper
 
@@ -21,7 +23,7 @@ module Admin
       redirect_to admin_opening_hours_path, notice: t(".success")
     rescue ActiveRecord::RecordInvalid, ArgumentError => e
       @opening_hours = updated_hours || current_opening_hours
-      @error_message = e.record&.errors&.full_messages&.to_sentence || e.message
+      @error_message = e.respond_to?(:record) ? e.record.errors.full_messages.to_sentence : e.message
       render :edit, status: :unprocessable_content
     end
 
@@ -29,6 +31,10 @@ module Admin
 
     def set_opening_hours
       @opening_hours = current_opening_hours
+    end
+
+    # Aussi pour update : le formulaire réaffiché en cas d'erreur en a besoin.
+    def set_exceptional_closure
       @exceptional_closure = ExceptionalClosure.current
     end
 

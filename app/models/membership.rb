@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Membership < ApplicationRecord
+  EXPIRING_WINDOW = 30.days
+
   include Statusable
   include Dateable
   include BroadcastsDashboardStats
@@ -43,6 +45,11 @@ class Membership < ApplicationRecord
 
   def expired_by_date?
     Date.current > ended_at
+  end
+
+  # En cours mais se termine dans la fenêtre de relance (cf. MembershipExpirationReminderJob).
+  def expiring_soon?(today = Date.current)
+    currently_valid?(today) && ended_at <= today + EXPIRING_WINDOW
   end
 
   def can_upgrade_to?(membership_type)
@@ -90,6 +97,9 @@ class Membership < ApplicationRecord
 
   # Scopes
   scope :current, -> { where("started_at <= ? AND ended_at >= ?", Date.current, Date.current) }
+  # Adhésion en cours : statut actif ET dates couvrant aujourd'hui. Le statut seul ne suffit pas :
+  # aucun job ne repasse une adhésion à `expired` quand sa date de fin est dépassée.
+  scope :ongoing, -> { active.current }
   scope :active, -> { where(status: :active) }
   scope :expired, -> { where(status: :expired) }
   scope :expired_by_date, -> { where(ended_at: ...Date.current) }
@@ -117,8 +127,10 @@ class Membership < ApplicationRecord
     errors.add(:ended_at, "must be after start date") if ended_at <= started_at
   end
 
+  # Règle métier : pas deux adhésions *actives* en même temps. Une adhésion passée (expirée, reprise
+  # d'historique) peut chevaucher l'adhésion en cours.
   def no_overlapping_active_memberships
-    return unless person && started_at && ended_at
+    return unless active? && person && started_at && ended_at
 
     overlapping = person.memberships.active.where.not(id: id)
                         .where("started_at <= ? AND ended_at >= ?", ended_at, started_at)

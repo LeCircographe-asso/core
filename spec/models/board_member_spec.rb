@@ -55,6 +55,15 @@ RSpec.describe BoardMember, type: :model do
       expect(member.socials).to eq(instagram: "https://instagram.com/lea")
     end
 
+    it "ignores a field emptied in the admin form (stored as nil, no blank icon)" do
+      member = create(:board_member, instagram_url: "https://instagram.com/lea", linkedin_url: "https://linkedin.com/in/lea")
+
+      member.update!(linkedin_url: "", behance_url: "   ")
+
+      expect(member.reload.linkedin_url).to be_nil
+      expect(member.socials).to eq(instagram: "https://instagram.com/lea")
+    end
+
     it "is empty when no social URL is set" do
       member = build(:board_member)
 

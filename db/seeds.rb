@@ -196,7 +196,7 @@ current_year = Date.current.year.to_s.last(2)
 puts "\nPret pour dev/test:"
 puts "  Catalogue: #{MembershipType.count} types, #{ContributionFormula.count} formules, #{Event.count} evenements"
 puts "  Donnees: #{Person.count} personnes, #{User.count} comptes, #{Membership.count} adhesions, #{Payment.count} paiements"
-puts "  Cotisations: #{Contribution.count}, Presences: #{Attendance.count}, Revendications: #{AccountClaim.count}"
+puts "  Cotisations: #{Contribution.count}, Presences: #{Attendance.count}"
 puts "  Numeros: #{Person.where("member_number LIKE ?", "#{current_year}U%").count} basic, #{Person.where("member_number LIKE ?", "#{current_year}C%").count} cirque"
 puts "  Duree totale: #{format('%.1fs', total_duration)}"
 

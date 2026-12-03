@@ -247,7 +247,7 @@ RSpec.describe Person, type: :model do
 
     it 'formats member number when present' do
       person = Person.new(member_number: '25U001')
-      allow(MemberManagementService).to receive(:parse_member_number).with('25U001').and_return({
+      allow(MemberNumberManagement).to receive(:parse).with('25U001').and_return({
                                                                                                   year: '2025', type: 'Basique', number: 1
                                                                                                 })
 
@@ -264,7 +264,7 @@ RSpec.describe Person, type: :model do
     it 'returns parsed member number details' do
       person = Person.new(member_number: '25U001')
       parsed_details = { year: '2025', type: 'Basique', number: 1 }
-      allow(MemberManagementService).to receive(:parse_member_number).with('25U001').and_return(parsed_details)
+      allow(MemberNumberManagement).to receive(:parse).with('25U001').and_return(parsed_details)
 
       expect(person.member_number_details).to eq(parsed_details)
     end
@@ -360,7 +360,7 @@ RSpec.describe Person, type: :model do
     let(:person) { create(:person, member_number: '25U001') }
 
     before do
-      allow(MemberManagementService).to receive(:generate_member_number).and_return('25C001')
+      allow(MemberNumberManagement).to receive(:generate).and_return('25C001')
     end
 
     it 'changes member number for circus type' do
@@ -471,32 +471,6 @@ RSpec.describe Person, type: :model do
     end
   end
 
-  describe '#can_be_claimed_by?' do
-    let(:person) { create(:person, email: 'test@example.com') }
-
-    it 'returns false when person has a user' do
-      create(:user, person: person)
-      expect(person.can_be_claimed_by?('test@example.com')).to be false
-    end
-
-    it 'returns false when email is blank' do
-      person.update(email: nil)
-      expect(person.can_be_claimed_by?('test@example.com')).to be false
-    end
-
-    it "returns false when email doesn't match" do
-      expect(person.can_be_claimed_by?('different@example.com')).to be false
-    end
-
-    it 'returns true when conditions are met' do
-      expect(person.can_be_claimed_by?('test@example.com')).to be true
-    end
-
-    it 'handles case-insensitive email matching' do
-      expect(person.can_be_claimed_by?('TEST@EXAMPLE.COM')).to be true
-    end
-  end
-
   describe '#has_financial_data?' do
     it 'returns false when no payments and no active memberships' do
       person = create(:person)
@@ -604,6 +578,81 @@ RSpec.describe Person, type: :model do
         expect(Person.without_membership).to include(person_without)
         expect(Person.without_membership).not_to include(person_with)
       end
+    end
+  end
+
+  describe 'adherent status (dates, not stored status)' do
+    let(:membership_type) { create(:membership_type) }
+    let!(:adherent) { create(:person) }
+    let!(:expiring) { create(:person) }
+    let!(:lapsed) { create(:person) }
+    let!(:renewed) { create(:person) }
+    let!(:never) { create(:person) }
+
+    before do
+      create(:membership, person: adherent, membership_type:)
+      create(:membership, person: expiring, membership_type:, started_at: 11.months.ago, ended_at: 10.days.from_now)
+      # Still "active" in the database: no job flips it to expired once ended_at is past.
+      create(:membership, person: lapsed, membership_type:, status: :active, started_at: 2.years.ago, ended_at: 1.year.ago)
+      create(:membership, person: renewed, membership_type:, status: :expired, started_at: 2.years.ago, ended_at: 1.year.ago)
+      create(:membership, person: renewed, membership_type:)
+    end
+
+    it 'counts as adherents only people with an ongoing membership' do
+      expect(Person.with_active_membership).to contain_exactly(adherent, expiring, renewed)
+    end
+
+    it 'lists everyone else as non adherents' do
+      expect(Person.without_active_membership).to contain_exactly(lapsed, never)
+    end
+
+    it 'lists as expired only non adherents who already had a membership' do
+      expect(Person.with_expired_membership).to contain_exactly(lapsed)
+    end
+
+    it 'lists expiring memberships among adherents' do
+      expect(Person.with_expiring_membership).to contain_exactly(expiring)
+    end
+
+    it 'returns each person once even with several memberships' do
+      expect(Person.with_active_membership.to_a.count(renewed)).to eq(1)
+    end
+
+    it 'gives each person one of the four badge states' do
+      expect([ adherent, expiring, lapsed, never ].map(&:membership_status))
+        .to eq(%i[ongoing expiring_soon expired none])
+      expect(renewed.membership_status).to eq(:ongoing)
+    end
+  end
+
+  describe '#membership_purchase_kind' do
+    let(:basic) { create(:membership_type, :basic) }
+    let(:circus) { create(:membership_type, :circus) }
+    let(:person) { create(:person) }
+
+    it 'is :new without an ongoing membership' do
+      create(:membership, :expired, :past, person: person, membership_type: circus)
+
+      expect(person.membership_purchase_kind(circus)).to eq(:new)
+    end
+
+    it 'is :upgrade from an ongoing Basic membership to Circus' do
+      create(:membership, :active, :current, person: person, membership_type: basic)
+
+      expect(person.membership_purchase_kind(circus)).to eq(:upgrade)
+    end
+
+    it 'is :renewal when the ongoing membership expires within 30 days' do
+      create(:membership, :active, person: person, membership_type: circus, started_at: 11.months.ago, ended_at: 10.days.from_now)
+
+      expect(person.membership_purchase_kind(circus)).to eq(:renewal)
+    end
+
+    it 'is nil when the ongoing membership already covers the purchase' do
+      create(:membership, :active, :current, person: person, membership_type: circus)
+
+      expect(person.membership_purchase_kind(circus)).to be_nil
+      expect(person.membership_purchase_kind(basic)).to be_nil
     end
   end
 end

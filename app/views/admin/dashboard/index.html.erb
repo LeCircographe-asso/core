@@ -18,20 +18,27 @@
         </div>
         
         <!-- Action Button - Top Right -->
-        <div class="mt-4 flex justify-center sm:mt-0 sm:absolute sm:top-4 sm:left-4">
+        <div class="mt-4 flex justify-center gap-2 sm:mt-0 sm:absolute sm:top-4 sm:left-4">
+          <% if current_user.can?("sales.record") %>
+            <%= link_to admin_front_desk_path, class: "bg-white text-brand-primary px-4 py-2 rounded-lg shadow-lg font-semibold text-sm flex items-center" do %>
+              <i class="fas fa-cash-register mr-2" aria-hidden="true"></i><%= t("admin.front_desks.show.title") %>
+            <% end %>
+          <% end %>
           <%= link_to new_admin_member_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m-3 0h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
-            <span class="text-sm font-medium">Nouvel adhérent</span>
+            <span class="text-sm font-medium"><%= t("breadcrumbs.admin.members.new_member") %></span>
           <% end %>
         </div>
         <div class="mt-2 flex justify-center items-center space-x-2 sm:mt-0 sm:absolute sm:top-4 sm:right-4">
-          <%= link_to admin_health_reports_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5l5 5v11a2 2 0 01-2 2z"></path>
-            </svg>
-            <span class="text-sm font-medium">Rapport intégrité</span>
+          <% if current_user.can?("data_health.review") %>
+            <%= link_to admin_health_reports_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5l5 5v11a2 2 0 01-2 2z"></path>
+              </svg>
+              <span class="text-sm font-medium">Rapport intégrité</span>
+            <% end %>
           <% end %>
         </div>
       </div>
@@ -55,7 +62,7 @@
                     </svg>
                     Horaires d'ouverture
                 </h3>
-                <% if current_user.can_administer? %>
+                <% if current_user.can?("opening_hours.manage") %>
                     <%= link_to edit_admin_opening_hours_path, class: "text-white/80 hover:text-white transition-colors" do %>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -111,7 +118,7 @@
                             </div>
                             <div class="ml-3">
                                 <p class="text-sm font-medium text-gray-900">
-                                    Nouvel adhérent : <%= person.full_name %>
+                                    <%= t("breadcrumbs.admin.members.new_member") %> : <%= person.full_name %>
                                 </p>
                                 <p class="text-xs text-gray-500"><%= time_ago_in_words(person.created_at) %></p>
                             </div>

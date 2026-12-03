@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Run the whole suite in several groups at once (CI), then check their merged coverage.
+# Each group has its own copy of the app: the test database and the files in tmp/ are not shared.
+set -uo pipefail
+
+groups=${CI_TEST_GROUPS:-4}
+
+cd "$(dirname "$0")/.."
+root=$PWD
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p tmp coverage
+
+# Deal the files from largest to smallest, back and forth (1 2 3 4 4 3 2 1...), so that the groups
+# get a similar load.
+find spec -name '*_spec.rb' -not -path 'spec/disabled/*' -printf '%s %p\n' | sort -rn | cut -d' ' -f2 |
+  awk -v n="$groups" -v dir="$work" '{ i = (NR - 1) % (2 * n); g = i < n ? i + 1 : 2 * n - i; print > (dir "/specs" g) }'
+
+pids=()
+for group in $(seq "$groups"); do
+  copy=$work/app$group
+  mkdir "$copy"
+  tar -c --exclude=./.git --exclude=./.claude --exclude=./storage --exclude=./vendor/bundle --exclude=./coverage --exclude=./log --exclude=./tmp . | tar -x -C "$copy" || exit 1
+  mkdir -p "$copy/tmp" "$copy/log"
+  if [ -d vendor/bundle ]; then ln -s "$root/vendor/bundle" "$copy/vendor/bundle"; fi
+  (
+    cd "$copy" || exit 1
+    RAILS_ENV=test bin/rails db:prepare || exit 1
+    # shellcheck disable=SC2046
+    SIMPLECOV_PARTIAL=1 bin/rspec --format progress --format json --out "$root/tmp/rspec-$group.json" \
+      $(cat "$work/specs$group")
+  ) > "$work/log$group" 2>&1 &
+  pids+=($!)
+done
+
+status=0
+for group in $(seq "$groups"); do
+  wait "${pids[$((group - 1))]}" || status=1
+  echo "::group::Group $group"
+  cat "$work/log$group"
+  echo "::endgroup::"
+  sed -i "s#$work/app$group/#$root/#g" "$work/app$group/coverage/.resultset.json" || status=1
+done
+grep -hE '^[0-9]+ examples?,|^rspec ' "$work"/log*
+
+bundle exec ruby -e '
+  require "simplecov"
+  SimpleCov.collate(ARGV, "rails") do
+    %w[/spec/ /config/ /vendor/ /lib/tasks/ /db/ /coverage/].each { |path| skip path }
+    minimum_coverage 58
+  end
+' "$work"/app*/coverage/.resultset.json || status=1
+
+exit $status

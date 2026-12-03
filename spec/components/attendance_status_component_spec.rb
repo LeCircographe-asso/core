@@ -25,8 +25,7 @@ RSpec.describe AttendanceStatusComponent, type: :component do
 
     render_inline(described_class.new(person: person, date: Date.current))
 
-    expect(rendered_content).to include("data-controller=\"tooltip\"")
-    expect(rendered_content).to include("Aucune présence enregistrée pour")
+    expect(page).to have_css("span[title^='Aucune présence enregistrée pour']")
   end
 
   it "shows the check-in time in the tooltip when present" do

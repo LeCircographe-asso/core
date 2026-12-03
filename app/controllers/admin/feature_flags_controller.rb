@@ -2,7 +2,7 @@
 
 module Admin
   class FeatureFlagsController < BaseController
-    before_action :require_super_admin
+    require_permission "feature_flags.manage"
 
     def index
       @flags = FeatureFlag.all

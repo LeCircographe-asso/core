@@ -4,7 +4,7 @@ module Admin
   class ContributionFormulasController < BaseController
     before_action :set_contribution_formula, only: %i[show edit update destroy change_price archive unarchive]
     before_action :set_breadcrumbs
-    before_action :require_admin_rights, only: %i[new create edit update destroy change_price archive unarchive]
+    require_permission "pricing.manage", only: %i[new create edit update destroy change_price archive unarchive]
 
     def index
       @contribution_formulas = ContributionFormula.current_versions.includes(:membership_type).order(:duration, :price_cents)
@@ -55,7 +55,7 @@ module Admin
     end
 
     def change_price
-      new_price_cents = (params[:price].to_f * 100).round
+      new_price_cents = Priceable.euros_to_cents(params[:price])
 
       @contribution_formula.create_price_change!(new_price_cents, reason: params[:reason], user: Current.user)
       redirect_to admin_contribution_formulas_path, notice: t(".success")

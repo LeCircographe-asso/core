@@ -24,10 +24,8 @@ module Admin
       if params[:month].present?
         begin
           month = Date.parse("#{params[:month]}-01")
-          month_start = month.beginning_of_month
-          month_end = month.end_of_month
-          scope = scope.where(start_date: month_start..month_end)
-        rescue StandardError
+          scope = scope.where(start_date: month.in_time_zone.all_month)
+        rescue Date::Error
           # Invalid month format, skip filter
         end
       end

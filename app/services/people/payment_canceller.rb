@@ -25,7 +25,7 @@ module People
       target_payment = resolve_payment
       deleter = resolve_deleter
 
-      return failure("Insufficient permissions to delete payment") unless deleter.can_administer?
+      return failure("Insufficient permissions to delete payment") unless deleter.can?("payments.correct")
 
       return failure("Payment is already cancelled") if target_payment.status == "cancel"
 

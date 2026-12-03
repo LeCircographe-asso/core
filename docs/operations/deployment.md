@@ -25,6 +25,8 @@ git push origin staging
 Un push sur `main` ne déploie **pas** la production : seul le promote (ou un
 `gh workflow run deploy-production.yml --ref main` volontaire) la déploie.
 
+Avant d'ouvrir la production : [`production_checklist.md`](production_checklist.md) et `bin/rails ops:preflight` (contrôles en lecture seule, sortie non nulle si un point bloquant échoue).
+
 **Règle d'or — Aucune modification directe sur `staging` ni `main`.**
 Toujours créer une branche dédiée :
 
@@ -99,7 +101,7 @@ SECRET_KEY_BASE=${SECRET_KEY_BASE:-}              # optionnel locally
 
 | Règle | Raison | Fix |
 |-------|--------|-----|
-| `/up` toujours accessible (no auth, no redirects) | Kamal teste `/up` pour santé. 401/301 = down = rollback. | `return @app.call(env) if request.path == "/up"` |
+| `/up` toujours accessible (no auth, no redirects) | Kamal teste `/up` pour santé. 401/301 = down = la nouvelle image n'est pas mise en ligne. | `return @app.call(env) if request.path == "/up"` |
 | `config.hosts.clear` en staging/prod | Container ID Docker est hostname pour healthcheck | Ajout dans `config/environments/{staging,production}.rb` |
 | `SSL exclude /up` | Force SSL redirige /up en 301 = healthcheck fail | `config.ssl_options = { redirect: { exclude: ->(req) { req.path == "/up" } } }` |
 | Assets precompiled + `public/assets` in Docker | Missing assets = crash | `SECRET_KEY_BASE=dummy RAILS_ENV=staging bundle exec rails assets:precompile` |
@@ -135,6 +137,12 @@ Déployer malgré une copie impossible (incident, disque plein) : `kamal deploy 
 
 ### Restaurer une copie (migration qui a abîmé les données)
 
+Aucun retour arrière automatique. Deux pannes possibles :
+
+- **La nouvelle image ne démarre pas** : Kamal garde l'ancienne, mais des migrations ont pu passer. L'ancien code tourne alors sur la base migrée : restaurer la copie.
+- **Elle démarre, puis le contrôle `/up` de GitHub échoue** : la nouvelle image reste en ligne. Corriger, ou revenir en arrière à la main.
+
+
 Procédure répétée en local sur un volume jetable ; à faire calmement, une étape à la fois.
 
 ```bash
@@ -160,7 +168,7 @@ Staging : même chose avec `staging`. En production, Litestream repart sur une n
 
 ### Rapport des données après chaque déploiement
 
-Dernière étape des workflows `deploy-staging` / `deploy-production` : [`ops/vps/data-report`](../../ops/vps/data-report) lance [`ops/data_report.rb`](../../ops/data_report.rb) dans le conteneur déployé (lecture seule) et le résumé du run affiche lignes par table et règles d'intégrité ([`domain/data_integrity_rules.md`](../domain/data_integrity_rules.md)). Chaque anomalie devient une annotation ⚠️ du run ; l'étape n'échoue jamais (le déploiement est fait, et un échec déclencherait le rollback). Une anomalie en production : regarder la donnée réelle avant tout correctif, en se demandant si `bin/docker-local upgrade` aurait pu l'attraper (et enrichir les seeds de démo si oui).
+Dernière étape des workflows `deploy-staging` / `deploy-production` : [`ops/vps/data-report`](../../ops/vps/data-report) lance [`ops/data_report.rb`](../../ops/data_report.rb) dans le conteneur déployé (lecture seule) et le résumé du run affiche lignes par table et règles d'intégrité ([`domain/data_integrity_rules.md`](../domain/data_integrity_rules.md)). Chaque anomalie devient une annotation ⚠️ du run ; l'étape n'échoue jamais (le déploiement est déjà fait). Une anomalie en production : regarder la donnée réelle avant tout correctif, en se demandant si `bin/docker-local upgrade` aurait pu l'attraper (et enrichir les seeds de démo si oui).
 
 ## 6. Architecture Kamal
 
@@ -298,7 +306,7 @@ gh run view <run-id> --log
 gh run watch
 
 # Kamal
-kamal rollback -c config/deploy.staging.yml
+kamal rollback <version_précédente> -c config/deploy.staging.yml   # version obligatoire
 ```
 
 ---

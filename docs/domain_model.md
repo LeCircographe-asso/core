@@ -55,7 +55,7 @@ erDiagram
 - **Méthodes métier** :
   - `People::MembershipCreator` — adhésion + paiement + numéro d'adhérent.
   - `People::MembershipUpgrader` — plein tarif du nouveau type.
-  - `MemberManagementService.reissue_member_number!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
+  - `MemberNumberManagement.reissue!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
   - `People::ContributionCreator` — création cotisation + paiement.
   - `People::ContributionUpgrader` — upgrade cotisation + paiement.
   - `Person#archive!` / `Person#restore!`.
@@ -64,9 +64,9 @@ erDiagram
 #### `User` — Compte web
 - **Invariant** : `belongs_to :person` **obligatoire** en base (`users.person_id` NOT NULL). À la création sans `person` explicite, le modèle attache une `Person` minimale (prénom/nom stub + email aligné sur le compte).
 - **Authentification** : email, password, sessions, password_reset_token.
-- **Rôle** : fonction staff, `system_role` enum `:super_admin | :admin | :volunteer | :web_visitor`. « Aucun rôle » (code actuel : `web_visitor`) pour tous les comptes sans fonction.
+- **Rôle** : fonction staff, `system_role` enum `:super_admin | :admin | :volunteer | :no_role`. « Aucun rôle » (`no_role`, ex-`web_visitor`) pour tous les comptes sans fonction.
 - **Délégation** : `delegate :full_name, :phone, ... to: :person`.
-- **Liaison / fusion** : rattachement nominal `People::AttachUserToPerson` ; orchestration admin/scripts `People::AccountLinker` ; fusion de fiches `People::AccountMerger`.
+- **Liaison / fusion** : compte créé par le lien d'activation (`People::AccountActivator`) ; fusion de fiches `People::AccountMerger`.
 - **Soft delete** : `User#archive!` (admin uniquement).
 
 ---
@@ -133,12 +133,26 @@ erDiagram
 
 #### `AttendanceList`
 - **Statuts** : `:open | :close | :archived`.
-- **Génération quotidienne** : `AttendanceListManagement::DailyListGenerator` (skip lundi).
+- **Génération quotidienne** : `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
 
-#### `Event`, `EventInterest` & `EventAttendee`
-- **Event** : `name`, `event_date`, `category` (default: `:circus`).
+#### `Event` & `EventInterest`
+- **Event** : `name`, `summary` (≤ 160), `description` (ActionText), `image` (Active Storage, variantes WebP), `date` (début) / `ends_at`, `location`, `category` (`show`, `workshop`, `volunteering`, `other`), `price_cents` / `reduced_price_cents` (nil = gratuit), `capacity`, `ticketing_url` (https), `status` (`draft` / `published`).
 - **EventInterest** : like `User × Event` (bouton « Je suis intéressé »), unicité `user_id + event_id` (index DB). Indépendant de toute autre logique métier.
-- **EventAttendee** : inscriptions à venir (via HelloAsso), non implémentées — table non utilisée.
+
+#### `GalleryAlbum` & `GalleryPhoto`
+- **GalleryAlbum** : `title`, `slug` (URL stable `/galerie/<slug>`, fixé à la création), `description` (≤ 500), `taken_on`, `status` (`draft` / `published`), `position`, `event_id` optionnel. Couverture = première photo. Supprimer un album remet ses photos hors album (`dependent: :nullify`). Public : `/galerie` (albums publiés + photos `publicly_visible`) et `/galerie/<slug>` ; un événement publié renvoie vers son album publié.
+- **GalleryPhoto** : `image` (Active Storage, master web WebP ≤ 2048 px sans EXIF, variantes `thumb` / `full`), `original` (fichier HD envoyé, service `archive` : bucket privé, purgé avec la photo), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
+
+#### `ContactMessage`
+- Message du formulaire de contact : `name`, `email` (normalisé), `category` (`general`, `technical`, `creative_hosting`, `partnership` ; `residence` legacy → `creative_hosting`), `body` (≤ 5000), `status` (`pending` / `handled`), `handled_by_user`, `handled_at`, `person` rattachée par email. Enregistré avant la notification email : rien n'est perdu si l'envoi échoue ou si aucune adresse n'est configurée. Boîte : `Admin::ContactMessagesController` (`contact_messages.manage`).
+
+#### `RoomBooking`
+- Demande de réservation de la salle (temps d'accueil en création) : `contact_name`, `contact_email`, `project_name`, `description`, `participants_count`, `technical_needs`, `starts_on` / `ends_on` (plage de jours), `daily_start_time` / `daily_end_time` (heures habituelles), `internal_notes` (admins seulement), `contact_message` optionnel (une demande par message), `updated_by_user`.
+- **Statuts** : `received`, `in_discussion`, `option`, `confirmed`, `declined`, `cancelled`. `option` et `confirmed` exigent les heures. Dès qu'une demande quitte `received`, son message de contact passe `handled`.
+- **Création** : formulaire de contact (sujet `creative_hosting`) ou saisie admin (`Admin::RoomBookingsController`). Derrière `ROOM_BOOKING_ENABLED`, désactivé par défaut.
+- **Jours particuliers** : `RoomBookingDay` (`date`, `start_time` / `end_time`, ou `unused`) remplace les heures habituelles d'un jour. Un jour par date, dans la période, au moins un jour utilisé. Période de 366 jours au plus.
+- **Conflits** (`RoomBookingConflicts`) : une réservation `option` ou `confirmed` qui chevauche une autre est refusée, sauf case « Garder ce créneau » (`allow_overlap`, redemandée si le créneau change). Les événements (brouillons compris) et les horaires d'ouverture actuels avertissent sans bloquer. Sans heures, une demande compte pour la journée entière.
+- **Pas encore fait** : email de confirmation, Google Agenda.
 
 ---
 
@@ -149,9 +163,6 @@ erDiagram
 
 #### `PaymentAuditLog`
 - Trace toute opération sur `Payment` (création, annulation, restauration, anonymisation).
-
-#### `AccountClaim`
-- Workflow de réclamation de compte : `:pending → :confirmed | :rejected | :expired` avec token sécurisé.
 
 #### `NewsletterSubscriber`
 - Table indépendante de `Person`. Lien automatique si l'email correspond.
@@ -234,4 +245,4 @@ sequenceDiagram
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation.
 - [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier complètes.
-- [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AttachUserToPerson`, `AccountLinker`, paiements).
+- [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AccountActivator`, paiements).

@@ -12,7 +12,7 @@
   }
 
   .admin-page-header {
-    @apply mb-6 rounded-lg bg-gradient-to-r from-[#1F5C55] to-[#194A45] shadow-lg;
+    @apply mb-6 rounded-lg bg-gradient-to-r from-brand-primary to-brand-primary-dark shadow-lg;
   }
 
   .admin-metric-card {

@@ -4,7 +4,7 @@ module Admin
   class ExportsController < BaseController
     require "csv"
 
-    before_action :require_admin_rights
+    require_permission "exports.run"
 
     def index
       @exports = Exports::Catalog::ALL

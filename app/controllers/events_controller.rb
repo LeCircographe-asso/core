@@ -10,6 +10,8 @@ class EventsController < ApplicationController
   def show
     @event = Event.find params.expect(:id)
     raise ActiveRecord::RecordNotFound if @event.draft? && !current_user&.can_access_admin_zone?
+
+    @album = @event.gallery_albums.published.ordered.first
   end
 
   def upcoming

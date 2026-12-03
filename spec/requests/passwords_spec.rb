@@ -22,6 +22,33 @@ RSpec.describe "Passwords", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
 
+    it "finds the account whatever the case or spacing of the typed email" do
+      user = create(:user, email_address: "lea@example.com")
+
+      expect do
+        post passwords_path, params: { email_address: "  Lea@Example.com " }
+      end.to have_enqueued_mail(PasswordsMailer, :reset).with(user)
+    end
+
+    it "sends nothing for a closed account" do
+      user = create(:user)
+      user.archive!
+
+      expect do
+        post passwords_path, params: { email_address: user.email_address }
+      end.not_to have_enqueued_mail
+    end
+
+    it "sends the activation link to a member without an account, with the same answer" do
+      person = create(:person, email: "sans-compte@example.com")
+
+      expect do
+        post passwords_path, params: { email_address: person.email }
+      end.to have_enqueued_mail(AccountActivationMailer, :invite).with(person)
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
     it "does not reveal unknown email addresses" do
       expect do
         post passwords_path, params: { email_address: "missing@example.com" }

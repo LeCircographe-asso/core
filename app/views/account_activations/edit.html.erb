@@ -1,0 +1,28 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-8">
+  <div class="page-container max-w-md">
+    <div class="public-surface-bordered p-6 sm:p-8">
+      <h1 class="text-center text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
+      <p class="mt-3 text-sm text-gray-700">
+        <%= t(".greeting", first_name: @person.first_name, email: mask_email(@person.email)) %>
+      </p>
+      <p class="mt-1 text-xs text-gray-500"><%= t(".not_you") %></p>
+
+      <%= form_with url: account_activation_path(params[:token]), method: :patch, local: true, class: "mt-6 space-y-4" do |form| %>
+        <div>
+          <%= form.label :password, t(".password"), class: "block text-sm font-medium text-gray-700" %>
+          <%= form.password_field :password, required: true, minlength: User::MIN_PASSWORD_LENGTH, autofocus: true, autocomplete: "new-password", class: "auth-field mt-1" %>
+        </div>
+        <div>
+          <%= form.label :password_confirmation, t(".password_confirmation"), class: "block text-sm font-medium text-gray-700" %>
+          <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "auth-field mt-1" %>
+        </div>
+
+        <%= render "shared/consent_checkboxes", form: form %>
+
+        <%= form.submit t(".submit"), class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
+      <% end %>
+    </div>
+  </div>
+</div>

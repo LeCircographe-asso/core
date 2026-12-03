@@ -64,40 +64,8 @@ RSpec.describe Event, type: :model do
   end
 
   describe 'scopes' do
-    let!(:show_event) { create(:event, :show) }
-    let!(:workshop_event) { create(:event, :workshop) }
-    let!(:volunteering_event) { create(:event, :volunteering) }
-    let!(:other_event) { create(:event, :other) }
     let!(:upcoming_event) { create(:event, :upcoming) }
     let!(:past_event) { create(:event, :past) }
-
-    describe '.shows' do
-      it 'returns only show events' do
-        expect(Event.shows).to include(show_event)
-        expect(Event.shows).not_to include(workshop_event, volunteering_event, other_event)
-      end
-    end
-
-    describe '.workshops' do
-      it 'returns only workshop events' do
-        expect(Event.workshops).to include(workshop_event)
-        expect(Event.workshops).not_to include(show_event, volunteering_event, other_event)
-      end
-    end
-
-    describe '.volunteering' do
-      it 'returns only volunteering events' do
-        expect(Event.volunteering).to include(volunteering_event)
-        expect(Event.volunteering).not_to include(show_event, workshop_event, other_event)
-      end
-    end
-
-    describe '.others' do
-      it 'returns only other events' do
-        expect(Event.others).to include(other_event)
-        expect(Event.others).not_to include(show_event, workshop_event, volunteering_event)
-      end
-    end
 
     describe '.upcoming' do
       it 'returns only future events' do
@@ -169,50 +137,62 @@ RSpec.describe Event, type: :model do
     end
   end
 
-  describe '#title and #title=' do
-    it 'aliases name to title' do
-      event = create(:event, name: 'Test Event')
-      expect(event.title).to eq('Test Event')
-    end
-
-    it 'allows setting name via title=' do
-      event = create(:event)
-      event.title = 'New Title'
-      expect(event.name).to eq('New Title')
+  describe '#title' do
+    it 'aliases name' do
+      expect(build(:event, name: 'Test Event').title).to eq('Test Event')
     end
   end
 
-  describe '#full_description' do
-    context 'with description present' do
-      it 'returns description' do
-        event = create(:event, description: 'Main description')
-        expect(event.full_description).to eq('Main description')
-      end
+  describe '#excerpt' do
+    it 'prefers the summary' do
+      event = build(:event, summary: 'Short hook', description: 'Long text')
+
+      expect(event.excerpt).to eq('Short hook')
     end
 
-    context 'without description but with upper/middle/bottom' do
-      it 'joins all description parts' do
-        event = create(:event,
-                       description: nil,
-                       upper_description: 'Upper',
-                       middle_description: 'Middle',
-                       bottom_description: 'Bottom')
-        result = event.full_description
-        expect(result).to include('Upper')
-        expect(result).to include('Middle')
-        expect(result).to include('Bottom')
-      end
+    it 'is empty without summary nor description' do
+      expect(create(:event, summary: nil, description: nil).excerpt).to eq('')
     end
 
-    context 'with no description at all' do
-      it 'returns empty string' do
-        event = create(:event,
-                       description: nil,
-                       upper_description: nil,
-                       middle_description: nil,
-                       bottom_description: nil)
-        expect(event.full_description).to eq('')
-      end
+    it 'falls back to the plain text of the description, truncated' do
+      event = create(:event, summary: nil, description: "<p>#{'word ' * 60}</p>")
+
+      expect(event.excerpt.length).to be <= Event::SUMMARY_MAX_LENGTH
+      expect(event.excerpt).to start_with('word word')
+    end
+  end
+
+  describe 'prices' do
+    it 'reads blank euros as free and converts amounts to cents' do
+      event = build(:event, price_euros: '12,50', reduced_price_euros: '')
+
+      expect(event).to have_attributes(price_cents: 1250, reduced_price_cents: nil, price_euros: '12.50')
+      expect(build(:event, price_euros: '')).to be_free
+    end
+  end
+
+  describe 'event details validations' do
+    it 'requires a full price above the reduced one' do
+      expect(build(:event, price_cents: nil, reduced_price_cents: 500)).not_to be_valid
+      expect(build(:event, price_cents: 500, reduced_price_cents: 700)).not_to be_valid
+      expect(build(:event, price_cents: 1000, reduced_price_cents: 700)).to be_valid
+    end
+
+    it 'requires the end after the start' do
+      event = build(:event, date: 2.days.from_now, ends_at: 1.day.from_now)
+
+      expect(event).not_to be_valid
+      expect(event.errors).to include(:ends_at)
+    end
+
+    it 'only accepts an https ticketing link' do
+      expect(build(:event, ticketing_url: 'http://example.org/billets')).not_to be_valid
+      expect(build(:event, ticketing_url: ' https://www.helloasso.com/associations/x/evenements/y ')).to be_valid
+    end
+
+    it 'requires a positive capacity and a summary of at most 160 characters' do
+      expect(build(:event, capacity: 0)).not_to be_valid
+      expect(build(:event, summary: 'a' * 161)).not_to be_valid
     end
   end
 end

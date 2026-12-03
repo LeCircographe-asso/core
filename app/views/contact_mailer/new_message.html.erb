@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1F5C55;
+        }
+
+        .category {
+            display: inline-block;
+            background-color: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 3px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .footer {
+            font-size: 12px;
+            color: #777;
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Nouveau message de contact</h1>
+        <p><strong>Catégorie :</strong> <span class="category"><%= @category_label %></span></p>
+        <p><strong>De :</strong> <%= @contact_message.name %> (<%= @contact_message.email %>)</p>
+        <p><strong>Envoyé le :</strong> <%= @contact_message.created_at.strftime("%d/%m/%Y à %H:%M") %></p>
+
+        <div class="message">
+            <p><strong>Message :</strong></p>
+            <p><%= simple_format(@contact_message.body) %></p>
+        </div>
+
+        <% if (booking = @contact_message.room_booking) %>
+        <p><strong>Demande de salle :</strong> <%= booking.project_name %></p>
+        <ul>
+            <% room_booking_summary(booking).each do |label, value| %>
+            <li><%= label %> : <%= value %></li>
+            <% end %>
+        </ul>
+        <p><%= link_to t("mailers.contact_mailer.new_message.room_booking_link"), admin_room_booking_url(booking) %></p>
+        <% end %>
+
+        <p>Vous pouvez répondre directement à ce message en utilisant la fonction "répondre" de votre client mail.</p>
+        <p><%= link_to t("mailers.contact_mailer.new_message.admin_link"), admin_contact_message_url(@contact_message) %></p>
+
+        <div class="footer">
+            <p>Ce message a été envoyé depuis le formulaire de contact du site Le Circographe.</p>
+        </div>
+    </div>
+</body>
+
+</html>

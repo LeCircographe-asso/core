@@ -1,107 +1,52 @@
+<% content_for :title, t(".title") %>
 <div class="relative min-h-screen overflow-hidden bg-white lg:flex">
-    <!-- background image in mobile version -->
-    <div class="lg:hidden absolute inset-0 z-0 opacity-20">
-        <%= image_tag("about.jpg", alt: "", class: "w-full h-full object-cover") %>
-    </div>
-    
-    <!-- Image section (left) - visible only on desktop -->
-    <div class="hidden overflow-hidden lg:block lg:w-1/2">
-        <div class="h-full w-full">
-            <%= image_tag("about.jpg", alt: "Circographe Image", class: "w-full h-full object-cover") %>
+  <div class="lg:hidden absolute inset-0 z-0 opacity-20">
+    <%= image_tag("about.jpg", alt: "", class: "w-full h-full object-cover") %>
+  </div>
+
+  <div class="hidden overflow-hidden lg:block lg:w-1/2">
+    <%= image_tag("about.jpg", alt: "", class: "w-full h-full object-cover") %>
+  </div>
+
+  <div class="relative z-10 flex w-full items-center justify-center px-4 py-8 lg:w-1/2 lg:px-6">
+    <div class="public-surface-bordered w-full max-w-md p-5 sm:p-6">
+      <h1 class="mb-2 text-center text-2xl font-bold text-gray-700"><%= t(".title") %></h1>
+      <p class="mb-4 text-center text-sm text-gray-600"><%= t(".intro") %></p>
+
+      <% if @signup.errors.any? %>
+        <ul class="mb-4 rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700" role="alert">
+          <% @signup.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <%= form_with model: @signup, scope: :signup, url: registration_path, class: "space-y-3" do |form| %>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <%= form.label :first_name, t(".first_name"), class: "block mb-1 text-sm text-gray-800" %>
+            <%= form.text_field :first_name, required: true, maxlength: 100, autocomplete: "given-name", class: "auth-field" %>
+          </div>
+          <div>
+            <%= form.label :last_name, t(".last_name"), class: "block mb-1 text-sm text-gray-800" %>
+            <%= form.text_field :last_name, required: true, maxlength: 100, autocomplete: "family-name", class: "auth-field" %>
+          </div>
         </div>
-    </div>
-
-    <!-- Form section (right) -->
-    <div class="relative z-10 flex w-full items-center justify-center px-4 py-8 lg:w-1/2 lg:px-6">
-        <div class="public-surface-bordered w-full max-w-md p-5 sm:p-6">
-            <div class="text-center mb-4">
-                <h1 class="text-2xl font-bold text-gray-700">S'inscrire au Circographe</h1>
-            </div>
-
-            <!-- Messages d'erreur -->
-            <% if flash[:alert] %>
-                <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded relative" role="alert">
-                    <p class="font-bold">Erreur :</p>
-                    <p><%= flash[:alert] %></p>
-                    
-                    <!-- Lien d'aide dynamique -->
-                    <% if flash[:help_link] %>
-                        <div class="mt-2 text-center">
-                            <%= link_to flash[:help_link][:text], 
-                                        flash[:help_link][:url], 
-                                        class: "text-brand-primary hover:underline font-semibold text-sm" %>
-                        </div>
-                    <% end %>
-                </div>
-            <% end %>
-
-            <%= form_with model: @user, url: registration_path, method: "post", class: "signup-form space-y-3" do |form| %>
-            <!-- Email field -->
-            <div>
-                <label for="signup_email_address" class="block mb-1 text-sm text-gray-800">Adresse Email</label>
-                <%= form.email_field :email_address, required: true, placeholder: "example@example.com", maxlength: 72, id: "signup_email_address", class: "auth-field" %>
-            </div>
-
-            <!-- Password Field -->
-            <div class="relative" data-controller="password">
-                <label for="password" class="block mb-1 text-sm text-gray-800">Mot de passe</label>
-                <%= form.password_field :password, required: true, placeholder: "Votre mot de passe", maxlength: 72, id: "password", class: "auth-field password-field" %>
-                <span class="toggle-password absolute inset-y-0 right-0 flex items-center pr-3 mt-7" data-action="click->password#toggle">
-                    <i class="fa fa-eye text-gray-500" id="password-icon"></i>
-                </span>
-            </div>
-
-            <!-- Password Confirmation -->
-            <div class="relative" data-controller="password">
-                <label for="password_confirmation" class="block mb-1 text-sm text-gray-800">Confirmer votre mot de passe</label>
-                <%= form.password_field :password_confirmation, required: true, placeholder: "Confirmer votre mot de passe", maxlength: 72, id: "password_confirmation", class: "auth-field password-field" %>
-                <span class="toggle-password absolute inset-y-0 right-0 flex items-center pr-3 mt-7" data-action="click->password#toggle">
-                    <i class="fa fa-eye text-gray-500" id="password_confirmation-icon"></i>
-                </span>
-            </div>
-
-            <div class="space-y-3 mt-2">
-                <!--Combined Checkbox Terms of Service and Privacy Policy -->
-                <div class="flex items-start">
-                    <div class="flex items-center h-5">
-                        <%= form.check_box :cgu, id: "cgu", class: "h-4 w-4 text-brand-accent border-gray-300 rounded focus:ring-brand-accent focus:ring-offset-0" %>
-                        <%= form.hidden_field :privacy_policy, value: '1' %>
-                    </div>
-                    <div class="ml-2 text-sm">
-                        <label for="cgu" class="text-sm text-gray-800">J'accepte les <a href="<%= page_path('terms') %>" class="text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" target="_blank">Conditions Générales d'Utilisation</a> et la <a href="<%= page_path('privacy_policy') %>" class="text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" target="_blank">Politique de Confidentialité</a></label>
-                        <% if @user.errors[:cgu].any? || @user.errors[:privacy_policy].any? %>
-                        <p class="text-red-500 text-xs"><%= @user.errors[:cgu].first || @user.errors[:privacy_policy].first %></p>
-                        <% end %>
-                    </div>
-                </div>
-
-                <!-- Newsletter -->
-                <div class="flex items-start">
-                    <div class="flex items-center h-5">
-                        <%= form.check_box :newsletter_subscribed, class: "h-4 w-4 text-brand-accent border-gray-300 rounded focus:ring-brand-accent focus:ring-offset-0" %>
-                    </div>
-                    <div class="ml-2 text-sm">
-                        <%= form.label :newsletter_subscribed, "S'inscrire à la newsletter", class: "text-sm text-gray-800" %>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Submit button -->
-            <div class="mt-4">
-                <%= form.submit "S'inscrire", class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
-            </div>
-            
-            <% if account_claim_enabled? %>
-            <!-- Lien revendication de compte -->
-            <div class="mt-3 text-center">
-                  <p class="text-sm text-gray-600">
-                    <%= t("sessions.new.account_claim_lead") %>
-                    <%= link_to t("sessions.new.account_claim_recover_link"), new_account_claim_path,
-                                class: "text-brand-primary hover:underline font-medium" %>
-                  </p>
-            </div>
-            <% end %>
-            <% end %>
+        <div>
+          <%= form.label :email, t(".email"), class: "block mb-1 text-sm text-gray-800" %>
+          <%= form.email_field :email, required: true, autocomplete: "email", class: "auth-field" %>
         </div>
+        <label class="flex items-start gap-2 text-sm text-gray-800">
+          <%= form.check_box :newsletter_subscribed, class: "mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-accent focus:ring-brand-accent" %>
+          <%= t(".newsletter") %>
+        </label>
+        <%= form.submit t(".submit"), class: "mt-2 w-full btn-primary justify-center rounded-lg shadow-lg" %>
+      <% end %>
+
+      <div class="mt-4 space-y-1 text-center text-sm text-gray-600">
+        <p><%= t(".already_member") %> <%= link_to t(".activate"), new_account_activation_path, class: "font-medium text-brand-primary hover:underline" %></p>
+        <p><%= t(".already_account") %> <%= link_to t(".sign_in"), new_session_path, class: "font-medium text-brand-primary hover:underline" %></p>
+      </div>
     </div>
+  </div>
 </div>

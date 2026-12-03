@@ -64,9 +64,20 @@
     </h3>
     <div class="space-y-2">
       <div class="flex justify-between items-center py-0.5">
-        <span class="text-sm font-medium text-gray-600">Email</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(user&.email_address || person.email) %></span>
+        <span class="text-sm font-medium text-gray-600"><%= t("admin.members.member_info.contact_email") %></span>
+        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.email) %></span>
       </div>
+      <% if user %>
+        <div class="flex justify-between items-center gap-2 py-0.5">
+          <span class="text-sm font-medium text-gray-600"><%= t("admin.members.member_info.login_email") %></span>
+          <span class="text-sm font-semibold text-gray-900 text-right">
+            <%= user.email_address %>
+            <% if current_user&.can_manage_account_of?(user) %>
+              <%= link_to t("admin.members.member_info.edit_login_email"), edit_admin_member_account_path(person), class: "ml-2 text-xs font-medium text-brand-primary hover:underline" %>
+            <% end %>
+          </span>
+        </div>
+      <% end %>
       <div class="flex justify-between items-center py-0.5">
         <span class="text-sm font-medium text-gray-600">Téléphone</span>
         <span class="text-sm font-semibold text-gray-900"><%= display_value(person.phone) %></span>

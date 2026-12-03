@@ -26,6 +26,7 @@ module People
     validate :total_matches_lines
     validate :total_allowed_for_payment_method
     validate :offer_reason_required_for_offered
+    validate :offer_allowed_for_recorder
 
     def call
       return failure("Invalid payment data: #{errors.full_messages.join(', ')}") unless valid?
@@ -171,6 +172,16 @@ module People
       return if normalized_offer_reason.present?
 
       errors.add(:offer_reason, "must be provided for an offered payment")
+    end
+
+    # Same rule as People::OfferPolicy for memberships and contributions: only admins offer items.
+    def offer_allowed_for_recorder
+      return unless payment_method == "offered"
+      return if resolve_recorded_by.can?("items.offer")
+
+      errors.add(:payment_method, "offered is restricted to admins")
+    rescue ActiveRecord::RecordNotFound
+      nil # reported by recorded_by_present
     end
 
     def success(payment:, payment_lines:)

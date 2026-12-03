@@ -5,52 +5,42 @@ class MembershipStatusBadgeComponent < ViewComponent::Base
     @person = person
   end
 
+  BADGE_BASE = "status-badge px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+  BADGE_COLORS = {
+    ongoing: "bg-green-100 text-green-800 cursor-help",
+    expiring_soon: "bg-amber-100 text-amber-800 cursor-help",
+    expired: "bg-red-100 text-red-800 cursor-help",
+    none: "bg-gray-100 text-gray-800"
+  }.freeze
+
   def badge_class
-    if person.has_active_membership?
-      "status-badge px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 cursor-help"
-    elsif person.memberships.any?
-      "status-badge px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 cursor-help"
-    else
-      "status-badge px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800"
-    end
+    "#{BADGE_BASE} #{BADGE_COLORS.fetch(status)}"
   end
 
   def status_text
-    if person.has_active_membership?
-      "✓ Actif"
-    elsif person.memberships.any?
-      "⚠ Expiré"
-    else
-      "✗ Aucune"
-    end
+    t("membership_status.#{status}")
   end
 
   def tooltip_text
-    if person.has_active_membership?
-      current_membership = person.current_membership
-      "#{simplified_membership_name(current_membership.membership_type.name)} - Expire le #{current_membership.ended_at.strftime('%d/%m/%Y')}"
-    elsif person.memberships.any?
-      last_membership = person.memberships.max_by(&:created_at)
-      "#{simplified_membership_name(last_membership.membership_type.name)} expirée le #{last_membership.ended_at.strftime('%d/%m/%Y')}"
-    else
-      "Aucune adhésion"
-    end
-  end
-
-  def tooltip_data
-    if person.has_active_membership? || person.memberships.any?
-      {
-        controller: "tooltip",
-        'tooltip-content-value': tooltip_text
-      }
-    else
-      {}
+    case status
+    when :ongoing, :expiring_soon
+      membership = person.current_membership
+      t("membership_status.tooltip.ends_on", name: simplified_membership_name(membership.membership_type.name),
+                                            date: l(membership.ended_at))
+    when :expired
+      membership = person.memberships.max_by(&:ended_at) # preloaded on list pages
+      t("membership_status.tooltip.ended_on", name: simplified_membership_name(membership.membership_type.name),
+                                             date: l(membership.ended_at))
     end
   end
 
   private
 
   attr_reader :person
+
+  def status
+    @status ||= person.membership_status
+  end
 
   # Simplified membership name for tooltip - just the base type
   def simplified_membership_name(raw_name)

@@ -95,7 +95,6 @@
           </div>
 
           <%= form.hidden_field :version, value: 1 %>
-          <%= form.hidden_field :created_by_user_id, value: Current.user&.id %>
 
           <div class="flex justify-end space-x-3">
             <%= link_to "Annuler", admin_membership_types_path,

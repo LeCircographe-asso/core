@@ -2,8 +2,8 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-05-01
-> **Sources de vérité** : `app/services/people/`, `app/controllers/admin/`, `app/services/web/`.
+> **Dernière vérification** : 2026-12-01
+> **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`, `app/controllers/account_activations_controller.rb`.
 
 Ce document décrit le flux nominal de chaque opération métier principale — les acteurs, les services impliqués et le résultat attendu en cas de succès. Pour la logique d'erreur et les règles d'intégrité, voir [`data_integrity_rules.md`](data_integrity_rules.md).
 
@@ -35,51 +35,27 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 ## 2. Inscription web (Web signup)
 
 **Acteur :** visiteur public  
-**Service :** `Web::UserRegistration`  
+**Service :** `Web::Signup`  
 **Contrôleur :** `RegistrationsController#create`
 
 ### Étapes nominales
 
-1. Visiteur remplit le formulaire d'inscription (email, mot de passe, CGU).
-2. `Web::UserRegistration#call` orchestre la création.
-3. Une `Person` minimale est créée (nom déduit de l'email si absent).
-4. Le `User` est créé et lié à cette `Person`.
-5. Si la `Person` existait déjà sans `User` → l'`User` est rattaché à la fiche existante.
-6. Email de bienvenue envoyé (`People::UserAccountCreator`).
-7. Session créée et l'utilisateur est connecté.
+1. Le visiteur saisit prénom, nom, email et, s'il le souhaite, la newsletter.
+2. Aucune fiche active avec cet email → `People::PersonCreator` crée la `Person` (email normalisé, abonnement newsletter source `web`).
+3. `People::AccountInviter` envoie le lien d'activation ; mot de passe et consentement se donnent ensuite au §9 (l'email est ainsi vérifié).
+4. Redirection vers la page de connexion avec « vérifiez votre boîte mail ».
 
 ### Invariants
 
-- Email existant avec `User` existant → message d'erreur « lien mot de passe oublié ».
-- `Person` existante sans `User` → invitation à utiliser « Récupérer mon compte ».
-- CGU + Privacy Policy obligatoires (skip si `created_by_admin`).
+- Réponse identique que l'email soit nouveau, déjà sur une fiche ou déjà doté d'un compte (pas d'énumération).
+- Une fiche existante n'est **jamais** modifiée depuis ce formulaire anonyme : elle reçoit seulement le lien (si elle n'a pas de compte).
+- Aucun `User` n'est créé ici.
 
 ---
 
 ## 3. Liaison User ↔ Person (Account linking)
 
-**Acteur :** admin ou system  
-**Services :** `People::AttachUserToPerson` (nominal) / `People::AccountLinker` (avec fusion)  
-**Contrôleur :** via les services, pas d'action dédiée dans l'UI pour l'instant
-
-### Étapes nominales (attach simple)
-
-1. Admin identifie un `User` sans `Person` complète et une `Person` sans `User`.
-2. `People::AttachUserToPerson.new(user:, target_person:).call`.
-3. Le `User.person_id` est mis à jour → `Person` cible devient la fiche du compte.
-4. Instrumentation `people.user_attached`.
-
-### Étapes nominales (avec merge)
-
-1. Si la `Person` source du `User` (stub minimal) a des données à fusionner.
-2. `People::AccountLinker` appelle `AttachUserToPerson` puis `People::AccountMerger`.
-3. Les données de la fiche source sont transférées vers la fiche cible.
-4. La fiche source est archivée (`Person#archive!`).
-
-### Invariants
-
-- `AttachUserToPerson` refuse si la `Person` cible a déjà un autre `User`.
-- Un `User` ne peut pas être rattaché à deux `Person` simultanément.
+Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la même personne se fusionnent avec `People::AccountMerger` (admin, écran des doublons). Une `Person` a au plus un `User`.
 
 ---
 
@@ -87,7 +63,7 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 
 **Acteur :** admin  
 **Service :** `People::MembershipCreator`  
-**Contrôleur :** `Admin::MembershipsController#create`
+**Contrôleur :** `Admin::MembershipsController#create` (`POST /admin/members/:member_id/membership`)
 
 ### Étapes nominales
 
@@ -134,16 +110,15 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 **Service :** `People::ContributionUpgrader`  
 **Contrôleur :** `Admin::ContributionsController#upgrade`
 
-### Étapes nominales (Pack 10 → Trimestre/Annuel)
+### Étapes nominales (Pack 10 → Trimestre/Annuel, Trimestre → Annuel)
 
-1. Admin sélectionne la cotisation source (Pack 10) et la formule cible.
+1. Admin sélectionne la cotisation source et la formule cible.
 2. `People::ContributionUpgrader.new(person:, from_contribution_id:, to_formula_id:, payment_method:).call`.
-3. `Person#upgrade_contribution!` suspend le Pack 10 (sessions conservées), crée la nouvelle `Contribution` + `Payment`.
-4. Prorata calculé si Trimestre → Annuel (crédit temporel).
-5. Notice indiquant le crédit appliqué si > 0.
+3. La cotisation source est suspendue (séances d'un Pack 10 conservées), la nouvelle `Contribution` créée et payée **plein tarif** (`Payment` + `PaymentLine`).
 
 ### Invariants
 
+- Pas de prorata ni de crédit sur le temps restant (décision 2026-08-19).
 - Day → autre : interdit.
 - Le Pack 10 suspendu est réactivé automatiquement à l'expiration du Trimestre/Annuel.
 
@@ -167,3 +142,65 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 - Le don n'affecte pas le statut d'adhésion.
 - `item_type: "Payment"` est obsolète pour les dons — utiliser `"Donation"`.
 - `recorded_by_id` toujours requis (audit trail).
+
+---
+
+## 8. Passage au comptoir (Front desk checkout)
+
+**Acteur :** bénévole ou admin (`sales.record`)
+**Service :** `FrontDesk::Checkout`
+**Écran :** `/admin/front_desk` (`Admin::FrontDesksController`, `Admin::FrontDesk::PeopleController` pour la recherche et les lignes de panier, `Admin::FrontDesk::CheckoutsController` pour l'encaissement) ; lien « Accueil » dans la barre latérale et sur le tableau de bord
+
+Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article** portant son bénéficiaire (`person_id`), puis le pointage du jour. Comportement validé le 2026-12-01 (décisions D1–D10).
+
+### Étapes nominales
+
+1. Le bénévole recherche la ou les personnes, ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom, date de naissance, email **ou** téléphone ; contact d'urgence obligatoire pour un mineur, prérempli avec le payeur). La fiche créée rejoint directement le panier.
+2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur.
+3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, offer_reason:).call`, dans une transaction :
+   - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
+   - cotisation via `People::ContributionCreator#purchase!` (adhésion Cirque active requise, une cotisation active au plus) ;
+   - un seul `People::PaymentRecorder` avec toutes les lignes (don compris).
+4. Après validation de la vente : pointage via `AttendanceManagement::CheckInService` sur la cotisation utilisable de chaque personne cochée.
+
+### Invariants
+
+- Tout ou rien : un article refusé annule tout le panier (aucun paiement, adhésion ni cotisation créés).
+- Un seul mode de paiement par passage (pas de partage espèces + carte). « Offert » réservé aux admins (`items.offer`) avec motif, appliqué à tout le panier.
+- Le payeur est une fiche (adhérente ou non) ; une même personne n'apparaît qu'une fois dans le panier.
+- Le pointage n'annule jamais la vente : déjà pointé, sans cotisation utilisable ou en échec → avertissement.
+- Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
+- Hors parcours (fiche membre) : upgrade de cotisation, changement de tarif Cirque en cours d'année, prêt de carnet.
+- Annuler le paiement d'un passage ne fait que passer le `Payment` à `cancel` : adhésion, cotisation et présence se corrigent sur la fiche.
+
+---
+
+## 9. Activation du compte (première connexion)
+
+**Acteur :** personne ayant une fiche (adhérent·e, payeur, inscrit·e au comptoir) sans compte web
+**Service :** `People::AccountActivator`
+**Contrôleur :** `AccountActivationsController` (`/account_activations/new`, lien « Première connexion » de la page de connexion)
+
+Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la fiche. Décisions L1–L9 du 2026-12-01.
+
+### Étapes nominales
+
+1. Le lien part par `People::AccountInviter` (envoi horodaté dans `account_invitation_sent_at`), depuis :
+   - la fiche membre : « Inviter à activer l'espace » / « Renvoyer l'invitation » (`accounts.invite`, bénévoles compris) ;
+   - le comptoir : case cochée par défaut dans la fiche rapide (adultes avec email ; un mineur s'invite depuis sa fiche) ;
+   - l'inscription publique (§2) ;
+   - la page « Activer mon espace » où la personne saisit son email (réponse identique dans tous les cas).
+2. Le lien (`Person#generate_token_for(:account_activation)`, 7 jours) ouvre une page qui affiche le prénom et l'email masqué (`l***@exemple.fr`) avec « Ce n'est pas vous ? ».
+3. Elle choisit un mot de passe et accepte CGU et politique de confidentialité.
+4. `People::AccountActivator` crée, sous verrou de la fiche, un `User` `no_role` avec **l'email de la fiche**, `terms_accepted_at` et `privacy_accepted_at`, puis instrumente `account.activated`.
+5. Session ouverte, redirection vers l'espace membre.
+
+### Invariants
+
+- Le lien est lié à **cette** fiche et n'arrive qu'à **son** email : il devient invalide dès qu'un compte existe (usage unique) ou que l'email de la fiche change.
+- Fiche archivée, sans email ou déjà dotée d'un compte → lien refusé.
+- Le compte reprend l'email de la fiche (unique par fiche) : impossible de rattacher un compte à la fiche de quelqu'un d'autre.
+- Consentement horodaté sur le `User`. Un compte sans horodatage (antérieur à l'activation par lien, ou créé par le staff) passe par `/consent` à sa page suivante (GET HTML, staff compris) ; connexion, mot de passe, activation et pages légales restent accessibles. Refus : déconnexion + demande de fermeture par email.
+- Espace membre : bannière « Bienvenue » listant les premiers pas manquants (coordonnées, adhésion, `User#welcome_steps`) jusqu'à ce qu'ils soient faits ou qu'elle soit masquée (`welcome_dismissed_at`).
+- Après connexion (tous parcours) : staff → tableau de bord admin, membre → son espace, sauf page demandée avant la connexion.
+- Mot de passe oublié : lien valable 1 h, email normalisé, comptes fermés ignorés.

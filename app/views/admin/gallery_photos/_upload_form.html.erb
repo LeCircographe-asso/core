@@ -1,0 +1,24 @@
+<% scope = "admin.gallery_photos.upload_form" %>
+<div class="surface-card p-6 mb-6">
+  <h2 class="text-lg font-semibold text-gray-900 mb-1"><%= t("#{scope}.title") %></h2>
+  <p class="text-sm text-gray-500 mb-4"><%= t("#{scope}.hint", max: GalleryPhoto::MAX_UPLOAD_SIZE / 1.megabyte) %></p>
+  <%= form_with url: admin_gallery_photos_path, method: :post, multipart: true, class: "flex flex-wrap items-end gap-4" do |form| %>
+    <div>
+      <%= form.label "gallery_photo[images]", t("#{scope}.files"), class: "block text-sm font-medium text-gray-700" %>
+      <%# multiple: true ajoute déjà « [] » au nom (gallery_photo[images][]) et un champ caché vide. %>
+      <%= form.file_field "gallery_photo[images]", multiple: true, required: true,
+            accept: AttachedImageValidatable::ALLOWED_CONTENT_TYPES.join(","), class: "mt-1 block text-sm text-gray-700" %>
+    </div>
+    <% if album %>
+      <%= form.hidden_field "gallery_photo[gallery_album_id]", value: album.id %>
+    <% else %>
+      <div>
+        <%= form.label "gallery_photo[gallery_album_id]", t("#{scope}.album"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.select "gallery_photo[gallery_album_id]", options_from_collection_for_select(albums, :id, :title),
+              { include_blank: t("#{scope}.no_album") }, class: "mt-1 block rounded-md border-gray-300 text-sm" %>
+      </div>
+    <% end %>
+    <%= form.submit t("#{scope}.submit"), data: { turbo_submits_with: t("#{scope}.submitting") },
+          class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+  <% end %>
+</div>

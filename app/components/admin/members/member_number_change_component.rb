@@ -13,7 +13,7 @@ module Admin
       attr_reader :person, :current_user
 
       def can_edit?
-        current_user&.can_edit_member_numbers?
+        current_user&.can?("member_numbers.edit")
       end
 
       def current_member_number
@@ -28,7 +28,7 @@ module Admin
       end
 
       def suggested_member_number(membership_type)
-        MemberManagementService.generate_member_number(membership_type)
+        MemberNumberManagement.generate(membership_type)
       end
 
       def current_membership_type

@@ -28,7 +28,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
     end
   end
 
-  describe 'GET /admin/memberships/:id' do
+  describe 'GET /admin/members/:member_id/membership' do
     context 'when authenticated as admin' do
       let(:admin) { create(:user, :admin) }
       let(:person) { create(:person) }
@@ -38,18 +38,18 @@ RSpec.describe 'Admin::Memberships', type: :request do
       before { login_as(admin) }
 
       it 'returns http success' do
-        get admin_membership_path(person)
+        get admin_member_membership_path(person)
         expect(response).to have_http_status(:success)
       end
 
       it 'displays current membership' do
-        get admin_membership_path(person)
+        get admin_member_membership_path(person)
         expect(response.body).to include(CGI.escapeHTML(person.full_name))
       end
     end
   end
 
-  describe 'GET /admin/memberships/new' do
+  describe 'GET /admin/members/:member_id/membership/new' do
     context 'when authenticated as admin' do
       let(:admin) { create(:user, :admin) }
       let(:person) { create(:person) }
@@ -57,7 +57,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
       before { login_as(admin) }
 
       it 'returns http success' do
-        get new_admin_membership_path(person_id: person.id)
+        get new_admin_member_membership_path(person)
         expect(response).to have_http_status(:success)
       end
 
@@ -66,7 +66,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
         create(:membership_type, :circus, rate_kind: 'standard')
         create(:membership_type, :circus_reduced, rate_kind: 'reduced')
 
-        get new_admin_membership_path(person_id: person.id)
+        get new_admin_member_membership_path(person)
 
         doc = Nokogiri::HTML5.fragment(response.body)
         details = doc.at_css('[data-reduced-rate-target="details"]')
@@ -77,7 +77,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
         create(:membership_type, :circus, rate_kind: 'standard')
         create(:membership_type, :circus_reduced, rate_kind: 'reduced')
 
-        get new_admin_membership_path(person_id: person.id)
+        get new_admin_member_membership_path(person)
 
         doc = Nokogiri::HTML5.fragment(response.body)
         details = doc.at_css('[data-reduced-rate-target="details"]')
@@ -95,7 +95,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
           circus_type
           circus_reduced_type
 
-          get new_admin_membership_path(person_id: person.id, upgrade: 'true')
+          get new_admin_member_membership_path(person, upgrade: 'true')
           expect(response).to have_http_status(:success)
           expect(response.body).to include("Passage en adhésion Cirque")
           expect(response.body).to include("Règle d'upgrade")
@@ -111,7 +111,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
           circus_reduced_type
           misleading_standard_type
 
-          get new_admin_membership_path(person_id: person.id, upgrade: 'true')
+          get new_admin_member_membership_path(person, upgrade: 'true')
 
           expect(response.body).to include("Adhésion Cirque Complète")
           expect(response.body).to include("Adhésion Cirque Réduite de Test")
@@ -123,7 +123,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
           circus_type
           circus_reduced_type
 
-          get new_admin_membership_path(person_id: person.id, upgrade: 'true')
+          get new_admin_member_membership_path(person, upgrade: 'true')
 
           expect(response.body).to include("Tarif réduit éligible")
           expect(response.body).to include("Étudiant")
@@ -132,7 +132,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
     end
   end
 
-  describe 'POST /admin/memberships' do
+  describe 'POST /admin/members/:member_id/membership' do
     context 'when authenticated as admin' do
       let(:admin) { create(:user, :admin) }
       let(:person) { create(:person) }
@@ -143,9 +143,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
       context 'with valid params' do
         it 'creates a membership' do
           expect do
-            post admin_memberships_path, params: {
+            post admin_member_membership_path(person), params: {
               membership: {
-                person_id: person.id,
                 membership_type_id: membership_type.id,
                 payment_method: 'cash'
               }
@@ -155,9 +154,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
         it 'creates a payment' do
           expect do
-            post admin_memberships_path, params: {
+            post admin_member_membership_path(person), params: {
               membership: {
-                person_id: person.id,
                 membership_type_id: membership_type.id,
                 payment_method: 'cash'
               }
@@ -166,9 +164,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         end
 
         it 'redirects with success notice' do
-          post admin_memberships_path, params: {
+          post admin_member_membership_path(person), params: {
             membership: {
-              person_id: person.id,
               membership_type_id: membership_type.id,
               payment_method: 'cash'
             }
@@ -178,9 +175,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         end
 
         it 'persists offer_reason for an offered membership' do
-          post admin_memberships_path, params: {
+          post admin_member_membership_path(person), params: {
             membership: {
-              person_id: person.id,
               membership_type_id: membership_type.id,
               payment_method: 'offered',
               offer_reason: 'Solidarity'
@@ -195,9 +191,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         end
 
         it 'adds a donation line when donation amount is provided' do
-          post admin_memberships_path, params: {
+          post admin_member_membership_path(person), params: {
             membership: {
-              person_id: person.id,
               membership_type_id: membership_type.id,
               payment_method: 'cash',
               donation_amount: '5.50'
@@ -218,8 +213,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         it 'declares the person reduced-rate eligible with the given reason' do
           expect(person.reduced_rate_eligible?).to be(false)
 
-          post admin_memberships_path, params: {
-            membership: { person_id: person.id, membership_type_id: circus_reduced_type.id, payment_method: 'cash' },
+          post admin_member_membership_path(person), params: {
+            membership: { membership_type_id: circus_reduced_type.id, payment_method: 'cash' },
             reduced_rate_reason: 'Étudiant'
           }
 
@@ -229,8 +224,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         end
 
         it 'creates the membership at the reduced price' do
-          post admin_memberships_path, params: {
-            membership: { person_id: person.id, membership_type_id: circus_reduced_type.id, payment_method: 'cash' },
+          post admin_member_membership_path(person), params: {
+            membership: { membership_type_id: circus_reduced_type.id, payment_method: 'cash' },
             reduced_rate_reason: 'RSA'
           }
 
@@ -239,31 +234,31 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
         it 'rejects the request when no reason is given' do
           expect do
-            post admin_memberships_path, params: {
-              membership: { person_id: person.id, membership_type_id: circus_reduced_type.id, payment_method: 'cash' }
+            post admin_member_membership_path(person), params: {
+              membership: { membership_type_id: circus_reduced_type.id, payment_method: 'cash' }
             }
           end.not_to change(Membership, :count)
 
           expect(person.reload.reduced_rate_eligible?).to be(false)
-          expect(response).to redirect_to(new_admin_membership_path(person_id: person.id))
+          expect(response).to redirect_to(new_admin_member_membership_path(person))
         end
 
         it 'requires the proof field when the reason is "Autre"' do
           expect do
-            post admin_memberships_path, params: {
-              membership: { person_id: person.id, membership_type_id: circus_reduced_type.id, payment_method: 'cash' },
+            post admin_member_membership_path(person), params: {
+              membership: { membership_type_id: circus_reduced_type.id, payment_method: 'cash' },
               reduced_rate_reason: 'Autre'
             }
           end.not_to change(Membership, :count)
 
-          expect(response).to redirect_to(new_admin_membership_path(person_id: person.id))
+          expect(response).to redirect_to(new_admin_member_membership_path(person))
         end
 
         it 'does not touch reduced-rate fields when a standard type is chosen' do
           standard_type = create(:membership_type, :circus)
 
-          post admin_memberships_path, params: {
-            membership: { person_id: person.id, membership_type_id: standard_type.id, payment_method: 'cash' }
+          post admin_member_membership_path(person), params: {
+            membership: { membership_type_id: standard_type.id, payment_method: 'cash' }
           }
 
           expect(person.reload.reduced_rate_eligible?).to be(false)
@@ -273,9 +268,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
       context 'with invalid offered params' do
         it 'rejects an offered membership without offer_reason' do
           expect do
-            post admin_memberships_path, params: {
+            post admin_member_membership_path(person), params: {
               membership: {
-                person_id: person.id,
                 membership_type_id: membership_type.id,
                 payment_method: 'offered',
                 offer_reason: ''
@@ -283,7 +277,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
             }
           end.not_to change(Payment, :count)
 
-          expect(response).to redirect_to(new_admin_membership_path(person_id: person.id))
+          expect(response).to redirect_to(new_admin_member_membership_path(person))
           follow_redirect!
           expect(response.body).to include('Une raison doit être fournie')
         end
@@ -296,9 +290,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
         it 'upgrades membership' do
           expect do
-            post admin_memberships_path, params: {
+            post admin_member_membership_path(person), params: {
               membership: {
-                person_id: person.id,
                 membership_type_id: circus_type.id,
                 payment_method: 'cash',
                 upgrade: 'true'
@@ -309,9 +302,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
         it 'creates payment for full price of new type' do
           expect do
-            post admin_memberships_path, params: {
+            post admin_member_membership_path(person), params: {
               membership: {
-                person_id: person.id,
                 membership_type_id: circus_type.id,
                 payment_method: 'cash',
                 upgrade: 'true'
@@ -321,9 +313,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         end
 
         it 'records a full-price membership payment line for the upgraded membership' do
-          post admin_memberships_path, params: {
+          post admin_member_membership_path(person), params: {
             membership: {
-              person_id: person.id,
               membership_type_id: circus_type.id,
               payment_method: 'cash',
               upgrade: 'true'
@@ -341,9 +332,8 @@ RSpec.describe 'Admin::Memberships', type: :request do
         end
 
         it 'persists offer_reason and donation for an offered upgrade' do
-          post admin_memberships_path, params: {
+          post admin_member_membership_path(person), params: {
             membership: {
-              person_id: person.id,
               membership_type_id: circus_type.id,
               payment_method: 'offered',
               offer_reason: 'Solidarity',
@@ -364,7 +354,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
     end
   end
 
-  describe 'PATCH /admin/memberships/:id' do
+  describe 'PATCH /admin/members/:member_id/membership' do
     context 'when authenticated as admin' do
       let(:admin) { create(:user, :admin) }
       let(:person) { create(:person) }
@@ -377,7 +367,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
         it 'updates the membership' do
           new_type = create(:membership_type)
 
-          patch admin_membership_path(person), params: {
+          patch admin_member_membership_path(person), params: {
             membership: {
               membership_type_id: new_type.id
             }
@@ -390,7 +380,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
         it 'redirects with success notice' do
           new_type = create(:membership_type)
 
-          patch admin_membership_path(person), params: {
+          patch admin_member_membership_path(person), params: {
             membership: {
               membership_type_id: new_type.id
             }
@@ -399,10 +389,35 @@ RSpec.describe 'Admin::Memberships', type: :request do
           expect(response).to redirect_to(admin_member_path(person))
         end
       end
+
+      context 'with invalid params' do
+        it 'redirects back to the edit page of the same person' do
+          # The route carries the member id. Give the person a second, newer
+          # membership so a membership id can never be mistaken for it.
+          membership.update!(status: :expired)
+          current = create(:membership, person: person, membership_type: membership_type, status: :active)
+          expect(current.id).not_to eq(person.id)
+
+          patch admin_member_membership_path(person), params: { membership: { membership_type_id: '' } }
+
+          expect(response).to redirect_to(admin_member_path(person))
+        end
+      end
+
+      context 'without an ongoing membership' do
+        let(:person_without_membership) { create(:person, :without_membership) }
+
+        it 'redirects to the member page instead of crashing' do
+          patch admin_member_membership_path(person_without_membership), params: { membership: { membership_type_id: membership_type.id } }
+
+          expect(response).to redirect_to(admin_member_path(person_without_membership))
+          expect(flash[:alert]).to eq(I18n.t("admin.memberships.no_current_membership_alert"))
+        end
+      end
     end
   end
 
-  describe 'DELETE /admin/memberships/:id' do
+  describe 'DELETE /admin/members/:member_id/membership' do
     context 'when authenticated as admin' do
       let(:admin) { create(:user, :admin) }
       let(:person) { create(:person) }
@@ -413,19 +428,19 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
       it 'marks membership as inactive' do
         expect do
-          delete admin_membership_path(person)
+          delete admin_member_membership_path(person)
         end.to change { membership.reload.status }.from('active').to('inactive')
       end
 
       it 'does not delete the membership' do
         expect do
-          delete admin_membership_path(person)
+          delete admin_member_membership_path(person)
         end.not_to(change { Membership.count })
       end
 
       it 'redirects with success notice' do
-        delete admin_membership_path(person)
-        expect(response).to redirect_to(admin_memberships_path)
+        delete admin_member_membership_path(person)
+        expect(response).to redirect_to(admin_member_path(person))
       end
     end
   end

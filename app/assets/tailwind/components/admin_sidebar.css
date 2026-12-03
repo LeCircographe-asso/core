@@ -77,7 +77,7 @@
   }
 
   .sidebar-link:hover {
-    background-color: #1F5C55;
+    background-color: var(--color-brand-primary);
     color: #fff;
   }
 
@@ -143,7 +143,7 @@
     padding-top: 0.4rem;
     padding-bottom: 0.15rem;
     border-top: 2px solid transparent;
-    border-image: linear-gradient(90deg, #1F5C55, #f0f0f0) 1;
+    border-image: linear-gradient(90deg, var(--color-brand-primary), #f0f0f0) 1;
     position: relative;
     animation: fadeIn 0.4s ease-out;
   }
@@ -166,7 +166,7 @@
 
   .sidebar-section > .text-sm {
     font-weight: 700;
-    background: linear-gradient(90deg, #1F5C55, #2a7570);
+    background: linear-gradient(90deg, var(--color-brand-primary), #2a7570);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -246,7 +246,7 @@
   }
 
   .sidebar-menu button[data-action*="toggleSubmenu"]:hover {
-    background-color: #1F5C55;
+    background-color: var(--color-brand-primary);
     color: #fff;
   }
 
@@ -297,7 +297,7 @@
       height: 2.75rem;
       border-radius: 0.75rem;
       background: #fff;
-      color: #1F5C55;
+      color: var(--color-brand-primary);
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
 

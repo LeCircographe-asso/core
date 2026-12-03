@@ -71,7 +71,7 @@ module MemberNumberManagement
     private
 
     def valid_member_number_format
-      return if MemberManagementService.valid_member_number_format?(new_member_number)
+      return if MemberNumberManagement.valid_format?(new_member_number)
 
       errors.add(:new_member_number, "Format invalide. Utilisez le format YYTNNN (ex: 25C001)")
     end
@@ -85,7 +85,7 @@ module MemberNumberManagement
 
     def can_change_member_number?(_person, changed_by)
       # Un admin/super_admin peut changer n'importe quel numéro
-      changed_by.can_administer?
+      changed_by.can?("member_numbers.edit")
     end
 
     # success et failure hérités de BaseService

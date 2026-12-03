@@ -1,0 +1,27 @@
+<% payment = result.payment %>
+<div id="front_desk_cart_form" class="surface-card space-y-4 p-4" role="status">
+  <h2 class="text-xl font-semibold text-green-800"><%= t("admin.front_desk.checkouts.summary.title") %></h2>
+  <p class="text-gray-800">
+    <%= t("admin.front_desk.checkouts.summary.paid_by", name: payment.person.full_name,
+          amount: number_to_currency(payment.total_cents / 100.0, unit: "€", separator: ",", delimiter: " "),
+          method: t("payment_methods.#{payment.payment_method}", default: payment.payment_method)) %>
+  </p>
+  <ul class="list-disc space-y-1 pl-5 text-sm text-gray-700">
+    <% payment.payment_lines.includes(:person).each do |line| %>
+      <li>
+        <%= line.description %> — <%= line.person&.full_name %> :
+        <%= number_to_currency(line.amount_cents / 100.0, unit: "€", separator: ",", delimiter: " ") %>
+      </li>
+    <% end %>
+  </ul>
+  <% if result.attendances.any? %>
+    <p class="text-sm text-green-800">
+      <%= t("admin.front_desk.checkouts.summary.checked_in", names: result.attendances.map { |attendance| attendance.person.full_name }.to_sentence) %>
+    </p>
+  <% end %>
+  <% result.warnings.each do |warning| %>
+    <p class="rounded-md border border-amber-200 bg-amber-50 p-2 text-sm text-amber-800"><%= warning %></p>
+  <% end %>
+  <%= link_to t("admin.front_desk.checkouts.summary.next_visit"), admin_front_desk_path,
+        class: "inline-flex rounded-md bg-brand-primary px-5 py-3 text-base font-semibold text-white hover:bg-brand-primary-dark" %>
+</div>

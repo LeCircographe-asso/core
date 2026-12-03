@@ -11,17 +11,25 @@ module ApplicationHelper
       [ t("payment_methods.cheque", default: "Chèque"), "cheque" ],
       [ t("payment_methods.transfer", default: "Virement"), "transfer" ]
     ]
-    options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can_offer_items?
+    options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can?("items.offer")
     options << [ t("payment_methods.pending", default: "À payer plus tard"), "pending" ] if include_pending
     options
   end
 
-  def public_registration_enabled?
-    Rails.application.config.x.public_registration_enabled
+  # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
+  def mask_email(email)
+    local, domain = email.to_s.split("@", 2)
+    return email.to_s if local.blank? || domain.blank?
+
+    "#{local.first}***@#{domain}"
   end
 
-  def account_claim_enabled?
-    Rails.application.config.x.account_claim_enabled
+  def room_booking_enabled?
+    Rails.application.config.x.room_booking_enabled
+  end
+
+  def public_registration_enabled?
+    Rails.application.config.x.public_registration_enabled
   end
 
   HERO_IMAGE_ASSIGNMENTS_REQUEST_KEY = "_circographe.hero_image_assignments"
@@ -101,6 +109,15 @@ module ApplicationHelper
     fallback = fallback_hero_image(images)
     fixed = FIXED_HERO_IMAGES[identifier]
     assignments[identifier] = (fixed if fixed && images.include?(fixed)) || images.sample || fallback
+  end
+
+  # image_tag with the 800px copy from app/assets/images/small, when there is one, so that phones
+  # do not download the 1800px original. `sizes` is the displayed width (HTML syntax).
+  def responsive_image_tag(source, sizes: "100vw", **options)
+    small = "small/#{source}"
+    return image_tag(source, **options) unless source.is_a?(String) && source.start_with?("hero_") && asset_available?(small)
+
+    image_tag(source, srcset: { small => "800w", source => "1800w" }, sizes: sizes, **options)
   end
 
   def available_hero_images(except: [])

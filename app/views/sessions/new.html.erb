@@ -31,12 +31,12 @@
 
             <!-- Password Field -->
             <div class="relative" data-controller="password">
-                <div class="flex justify-between mb-2">
+                <div class="flex items-center justify-between mb-2">
                     <label for="password" class="text-sm text-gray-800">Mot de passe</label>
-                    <%= link_to "Mot de passe oublié ?", new_password_path, class: "text-sm text-gray-400 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
+                    <%= link_to "Mot de passe oublié ?", new_password_path, class: "touch-target text-sm text-gray-400 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
                 </div>
                 <%= form.password_field :password, required: true, placeholder: "Mot de passe", maxlength: 72, id: "password", class: "auth-field password-field" %>
-                <span class="toggle-password absolute inset-y-0 right-0 flex items-center pr-3 mt-7" data-action="click->password#toggle">
+                <span class="toggle-password absolute bottom-0 right-0 flex h-11 items-center pr-3" data-action="click->password#toggle">
                     <i class="fa fa-eye text-gray-500" id="password-icon"></i>
                 </span>
             </div>
@@ -46,25 +46,21 @@
                 <%= form.submit "Se connecter", class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
             </div>
 
+            <!-- First login: account activation -->
+            <div class="rounded-lg border border-brand-primary/30 bg-brand-primary/5 p-3 text-center text-sm text-gray-700">
+                <%= t("sessions.new.first_login") %>
+                <%= link_to t("sessions.new.activate_account"), new_account_activation_path, class: "touch-target font-semibold text-brand-primary hover:underline" %>
+            </div>
+
             <!-- Register Link -->
             <div class="text-center">
                 <% if public_registration_enabled? %>
-                  <%= link_to t("sessions.new.sign_up_prompt"), new_registration_path, class: "text-sm text-gray-400 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
+                  <%= link_to t("sessions.new.sign_up_prompt"), new_registration_path, class: "touch-target text-sm text-gray-400 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
                 <% else %>
                   <p class="text-sm text-gray-500"><%= t("sessions.new.registration_closed_hint") %></p>
                 <% end %>
             </div>
-            
-            <% if account_claim_enabled? %>
-            <!-- Lien revendication de compte -->
-            <div class="text-center mt-2">
-                  <p class="text-sm text-gray-600">
-                    <%= t("sessions.new.account_claim_lead") %>
-                    <%= link_to t("sessions.new.account_claim_recover_link"), new_account_claim_path,
-                                class: "text-brand-primary hover:underline font-medium" %>
-                  </p>
-            </div>
-            <% end %>
+
             <% end %>
         </div>
     </div>

@@ -2,6 +2,7 @@
 
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
+  skip_consent_check
   rate_limit to: 10, within: 3.minutes, only: :create,
               with: -> { redirect_to new_session_url, alert: I18n.t("sessions.rate_limited_alert") }
 
@@ -21,7 +22,7 @@ class SessionsController < ApplicationController
     email_address = params[:email_address].to_s
     password = params[:password].to_s
 
-    if email_address.present? && password.present? && (user = User.authenticate_by(email_address:, password:))
+    if email_address.present? && password.present? && (user = User.not_deleted.authenticate_by(email_address:, password:))
       start_new_session_for(user)
       # 303 + Turbo : évite les redirections POST ignorées ou sans cookie ; même comportement qu’un POST HTML classique.
       redirect_to after_authentication_url, notice: t(".login_success_notice"), status: :see_other

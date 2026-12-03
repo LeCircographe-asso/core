@@ -1,115 +1,102 @@
 # frozen_string_literal: true
 
+# Formulaire de contact public (lot 2, C1–C4) : le message est enregistré, puis l'équipe est notifiée.
 class ContactsController < ApplicationController
   allow_unauthenticated_access only: :create
+  rate_limit to: 5, within: 1.hour, only: :create, with: -> { respond_with_error(t("contacts.create.rate_limited")) }
 
-  CONTACT_SUBMISSION_KEYS = %i[name email message category].freeze
-  LEGACY_CONTACT_CATEGORY_TO_CANONICAL = {
-    "residence" => "creative_hosting"
-  }.freeze
+  # Champ invisible : seul un robot le remplit.
+  HONEYPOT_FIELD = :website
+  ROOM_BOOKING_FIELDS = %i[
+    project_name starts_on ends_on daily_start_time daily_end_time participants_count technical_needs
+  ].freeze
 
   def create
-    @contact = contact_submission_params
+    return respond_with_success if params[HONEYPOT_FIELD].present?
 
-    unless contact_submission_complete?
-      respond_with_error(t(".blank_fields"))
-      return
-    end
+    @contact_message = ContactMessage.new(contact_params)
+    @room_booking = build_room_booking
+    errors = submission_errors
+    return respond_with_error(errors.to_sentence) if errors.any?
 
-    unless @contact[:email].match?(URI::MailTo::EMAIL_REGEXP)
-      respond_with_error(t(".invalid_email"))
-      return
-    end
-
-    category = canonical_contact_category(@contact[:category])
-    recipient_email = recipient_email_for(category)
-
-    if recipient_email.blank?
-      Rails.logger.error(
-        "[ContactsController] Aucune adresse configurée pour category=#{category.inspect} " \
-        "— message de #{@contact[:email]} non envoyé"
-      )
-      respond_with_error(t(".send_error"))
-      return
-    end
-
-    begin
-      UserMailer.contact_email(
-        @contact[:name],
-        @contact[:email],
-        @contact[:message],
-        category,
-        recipient_email
-      ).deliver_later
-
-      respond_to do |format|
-        format.turbo_stream do
-          render turbo_stream: turbo_stream.update("contact_form", partial: "pages/contact/form_inner", locals: { contact: {}, status: :success })
-        end
-        format.html do
-          flash[:notice] = t(".sent_notice")
-          redirect_to page_path("contact_us")
-        end
-      end
-    rescue StandardError => e
-      Rails.logger.error("Échec d'envoi d'email: #{e.message}")
-      respond_with_error(t(".send_error"))
-    end
+    save_submission
+    notify_team
+    respond_with_success
   end
 
   private
 
-  def canonical_contact_category(raw)
-    key = raw.to_s
-    LEGACY_CONTACT_CATEGORY_TO_CANONICAL.fetch(key, key)
+  def contact_params
+    params.permit(:name, :email, :category, :message).to_h.symbolize_keys
+          .then { |attrs| { name: attrs[:name], email: attrs[:email], category: attrs[:category], body: attrs[:message] } }
   end
 
-  # Retombe toujours sur CONTACT_EMAIL_GENERAL si l'adresse spécifique à la
-  # catégorie n'est pas configurée, pour ne jamais perdre un message silencieusement
-  # (avant ce correctif : un ENV manquant enqueue un job de mail avec to: nil,
-  # qui échoue en arrière-plan sans que le visiteur ni l'admin ne le sachent).
-  def recipient_email_for(category)
-    specific =
-      case category
-      when "technical"
-        ENV.fetch("CONTACT_EMAIL_TECHNICAL", nil)
-      when "creative_hosting"
-        ENV.fetch("CONTACT_EMAIL_CREATIVE_HOSTING", nil) || ENV.fetch("CONTACT_EMAIL_RESIDENCE", nil)
-      when "partnership"
-        ENV.fetch("CONTACT_EMAIL_PARTNERSHIP", nil)
+  # Détails d'une demande de salle. Sans eux (ancienne page, sans JavaScript), le message seul suffit.
+  def build_room_booking
+    return unless Rails.application.config.x.room_booking_enabled
+    return unless @contact_message.category == "creative_hosting"
+
+    attributes = params.permit(room_booking: ROOM_BOOKING_FIELDS)[:room_booking]
+    RoomBooking.new_from(@contact_message, **attributes.to_h.symbolize_keys) if attributes
+  end
+
+  # Le message et sa demande de salle sont enregistrés ensemble, ou pas du tout.
+  def save_submission
+    ContactMessage.transaction do
+      @contact_message.save!
+      @room_booking&.save!(context: :public_request)
+    end
+  end
+
+  # Nom, email et texte viennent du message : leurs erreurs ne sont montrées qu'une fois.
+  def submission_errors
+    @contact_message.validate
+    @room_booking&.validate(:public_request)
+    booking_errors = @room_booking ? @room_booking.errors.select { |error| ROOM_BOOKING_FIELDS.include?(error.attribute) } : []
+    @contact_message.errors.full_messages + booking_errors.map(&:full_message)
+  end
+
+  # Sans adresse configurée ou si la mise en file échoue (Active Job renvoie false sur EnqueueError,
+  # sans lever), le message reste dans la boîte admin : on le signale sans échouer ni dupliquer.
+  def notify_team
+    return log_kept_in_inbox("no CONTACT_EMAIL_* configured") unless @contact_message.recipient_email
+    return if ContactMailer.new_message(@contact_message).deliver_later
+
+    log_kept_in_inbox("notification could not be enqueued")
+  end
+
+  def log_kept_in_inbox(reason)
+    Rails.logger.error("[ContactsController] #{reason}: contact message ##{@contact_message.id} kept in the admin inbox only")
+  end
+
+  def form_values
+    return {} unless @contact_message
+
+    { name: @contact_message.name, email: @contact_message.email, category: @contact_message.category, message: @contact_message.body,
+      room_booking: @room_booking }
+  end
+
+  def respond_with_success
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update("contact_form", partial: "pages/contact/form_inner", locals: { contact: {}, status: :success })
       end
-
-    specific.presence || ENV.fetch("CONTACT_EMAIL_GENERAL", nil)
-  end
-
-  # Formulaire public : champs à la racine (`name`, `email`, …), pas `contact[...]`.
-  # Toujours inclure les clés requises : `permit` seul omet les paramètres absents, ce qui faisait
-  # passer des requêtes incomplètes jusqu’au mailer.
-  def contact_submission_params
-    permitted = params.permit(*CONTACT_SUBMISSION_KEYS).to_h.symbolize_keys
-    CONTACT_SUBMISSION_KEYS.index_with { |key| permitted[key] }
-  end
-
-  def contact_submission_complete?
-    CONTACT_SUBMISSION_KEYS.all? { |key| @contact[key].present? }
+      format.html { redirect_to page_path("contact_us"), notice: t("contacts.create.sent_notice") }
+    end
   end
 
   def respond_with_error(message)
     respond_to do |format|
       format.turbo_stream do
         flash.now[:alert] = message
-        # Le formulaire seul (turbo_stream.update("contact_form", ...)) ne suffit pas :
-        # flash.now n'apparaît nulle part tant que le frame #flash n'est pas aussi mis à
-        # jour dans la même réponse — sinon le visiteur ne voit jamais le message d'erreur.
+        # Le flash vit hors du frame du formulaire : les deux sont mis à jour dans la même réponse.
+        # update garde le frame en place : avec replace, une deuxième erreur ne s'affichait plus.
         render turbo_stream: [
-          turbo_stream.update("contact_form", partial: "pages/contact/form_inner", locals: { contact: @contact, status: :error }),
-          turbo_stream.replace(ProfileSectionDomIds::FLASH_FRAME, partial: "shared/flash")
+          turbo_stream.update("contact_form", partial: "pages/contact/form_inner", locals: { contact: form_values, status: :error }),
+          turbo_stream.update(ProfileSectionDomIds::FLASH_FRAME, partial: "shared/flash")
         ]
       end
-      format.html do
-        flash[:alert] = message
-        redirect_to page_path("contact_us")
-      end
+      format.html { redirect_to page_path("contact_us"), alert: message }
     end
   end
 end

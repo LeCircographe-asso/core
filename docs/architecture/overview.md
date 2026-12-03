@@ -28,8 +28,8 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 - **Cas supportés** :
   - Person sans User (inscription IRL d'abord).
   - Inscription web : création d’un **couple User + Person** (personne minimale puis enrichissement / rattachement à une fiche existante).
-- **Lien / rattachement explicite** : `People::AttachUserToPerson` (nominal), `People::AccountLinker` (orchestration), jamais d’assign direct dans un controller.
-- **Pas de reliaison implicite** si une Person a déjà un User lié (garde-fous dans `AttachUserToPerson`).
+- **Lien User ↔ Person** : le lien d'activation crée le compte sur la fiche (`People::AccountActivator`) ; jamais d'assign direct dans un controller.
+- **Pas de reliaison implicite** : une Person qui a déjà un User ne peut pas être activée.
 - **Pas d'orphelins financiers** : paiements et adhésions restent rattachés à la Person.
 
 ---
@@ -37,7 +37,8 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 ## 🧭 Service Entry Points (Flux Unifiés)
 
 - **Création Person / User / Membership** : `People::Register`
-- **Rattachement User ↔ Person** : `People::AttachUserToPerson` ; **orchestration** : `People::AccountLinker`
+- **Compte web d'une fiche** : `People::AccountInviter` (lien) puis `People::AccountActivator` (compte)
+- **Fusion de fiches** : `People::AccountMerger`
 - **Achat adhésion** : `People::MembershipCreator`
 - **Achat cotisation** : `People::ContributionCreator`
 - **Mise à jour User + Person** : `UserManagement::UserUpdater`
@@ -45,14 +46,15 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 
 > Les contrôleurs doivent rester minces : valider les params, appeler un service, render/redirect.
 >
-> Le renouvellement d'adhésion est passé par `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` ; l'ancien `Person#renew_membership!` (sans appelant) a été supprimé.
+> Le renouvellement d'adhésion est passé par `People::MembershipCreator` + `MemberNumberManagement.reissue!` ; l'ancien `Person#renew_membership!` (sans appelant) a été supprimé.
 
 ---
 
 ## 🧾 RGPD / Suppression et Anonymisation
 
 - **Pas de suppression hard** pour les Person/Users avec historique financier.
-- **Archivage + anonymisation** des données personnelles.
+- **Fermeture de compte web** (« Fermer mon compte », `User#archive!`) : réversible (super_admin, `members#restore`), connexion refusée, fiche membre et historique conservés. Interdite aux comptes d'équipe (fermés par un admin).
+- **Anonymisation** : étape RGPD distincte et volontaire (`Payment#anonymize!`), jamais déclenchée par la fermeture du compte.
 - **Traçabilité** : raison + acteur pour chaque action de suppression/annulation.
 - **Pas d'orphelins** : paiements et adhésions conservent leurs liens.
 
@@ -134,92 +136,15 @@ end
 
 ---
 
-## 🎮 Architecture Hotwire/Stimulus
+## 🎮 Hotwire et Stimulus
 
-### Bonnes Pratiques Hotwire
-
-#### 1. Turbo Frames
-```erb
-<%= turbo_frame_tag "user_#{user.id}" do %>
-  <!-- Contenu mis à jour via Turbo -->
-<% end %>
-```
-
-#### 2. Turbo Streams
-```ruby
-def update
-  if @user.update(user_params)
-    render turbo_stream: turbo_stream.replace("user_#{@user.id}", 
-                                             partial: "user", 
-                                             locals: { user: @user })
-  end
-end
-```
-
-### Bonnes Pratiques Stimulus
-
-#### 1. Controllers Stimulus
-```javascript
-// app/javascript/controllers/tooltip_controller.js
-import { Controller } from "@hotwired/stimulus"
-
-export default class extends Controller {
-  static targets = ["content"]
-  static values = { text: String }
-
-  connect() {
-    this.showTooltip()
-  }
-
-  showTooltip() {
-    // Logique du tooltip
-  }
-}
-```
-
-#### 2. Data Attributes
-```erb
-<div data-controller="tooltip" 
-     data-tooltip-text-value="<%= tooltip_text %>">
-  <!-- Contenu -->
-</div>
-```
-
-#### 3. Compatibilité avec View Components
-- Les View Components peuvent utiliser des data attributes Stimulus
-- Éviter les conflits de noms entre composants
-- Utiliser des namespaces pour les controllers Stimulus
+Voir [`../development/turbo.md`](../development/turbo.md).
 
 ---
 
-## 🎛️ Contrôleurs Admin
+## 🎛️ Contrôleurs
 
-### Structure réelle
-
-```
-app/controllers/admin/
-├── members_controller.rb           # CRUD membres (Person/User)
-├── members/payments_controller.rb  # Paiements imbriqués sous un membre (seule exception au flat)
-├── payments_controller.rb          # Paiements admin, vue globale
-├── memberships_controller.rb
-├── contribution_formulas_controller.rb
-├── contributions_controller.rb
-├── events_controller.rb
-├── base_controller.rb              # Permissions communes
-└── ... (un contrôleur plat par ressource, CRUD inline)
-```
-
-Les contrôleurs admin sont **plats** (un fichier par ressource, pas de sous-namespace), à une exception près : `Admin::Members::PaymentsController`, imbriqué car les paiements y sont toujours scopés à un membre.
-
-```ruby
-module Admin
-  class MembersController < BaseController
-    # Hérite de BaseController pour les permissions (require_admin_zone_access)
-  end
-end
-```
-
-> Note : la route `resources :duplicates` (`config/routes.rb`) est déclarée sans contrôleur `Admin::DuplicatesController` correspondant — fonctionnalité de détection/fusion de doublons en réflexion (import Excel de membres à venir), pas encore décidée. Voir [`internal/todo.md`](../internal/todo.md).
+Contrôleurs minces : paramètres → service/modèle → redirection ou rendu. Organisation, garde d'accès (`require_permission`), paramètres, règle d'erreurs et réponses : [`controllers.md`](controllers.md).
 
 ---
 
@@ -231,7 +156,7 @@ Rails 8 / RSpec : **request specs**, pas de controller specs classiques.
 spec/
 ├── requests/admin/
 │   ├── members_spec.rb
-│   ├── member_payments_spec.rb
+│   ├── members/ (accounts, roles, attendances)
 │   └── ... (un spec par ressource)
 ├── components/
 │   ├── admin/payments/  (payment_display, payment_summary)

@@ -8,10 +8,9 @@ RSpec.describe UserManagement::UserUpdater do
   let(:user) { create(:user, person: person, system_role: :volunteer) }
 
   describe '#call' do
-    it 'updates user email and person attributes with instrumentation' do
+    it 'updates person attributes with instrumentation' do
       updater = described_class.new(
         user_id: user.id,
-        email_address: 'new.email@example.com',
         person_attributes: { phone: '0711111111' },
         updated_by_id: admin.id
       )
@@ -21,8 +20,11 @@ RSpec.describe UserManagement::UserUpdater do
         expect(result.success?).to be(true)
       end.to instrument('user.updated')
 
-      expect(user.reload.email_address).to eq('new.email@example.com')
       expect(person.reload.phone).to eq('0711111111')
+    end
+
+    it 'has no login email attribute (verified flows only)' do
+      expect(described_class.attribute_names).not_to include('email_address')
     end
 
     it 'updates newsletter subscription when requested' do
@@ -86,7 +88,7 @@ RSpec.describe UserManagement::UserUpdater do
 
       updater = described_class.new(
         user_id: user.id,
-        email_address: 'unauthorized@example.com',
+        person_attributes: { phone: '0799999999' },
         updated_by_id: other_user.id
       )
 
@@ -94,20 +96,20 @@ RSpec.describe UserManagement::UserUpdater do
 
       expect(result.success?).to be(false)
       expect(result.message).to include(I18n.t("services.errors.insufficient_permissions.user_update"))
-      expect(user.reload.email_address).not_to eq('unauthorized@example.com')
+      expect(person.reload.phone).to eq('0700000000')
     end
 
     it 'allows an admin to assign a role within their assignable_roles' do
       updater = described_class.new(
         user_id: user.id, # volunteer
-        system_role: 'web_visitor',
+        system_role: 'no_role',
         updated_by_id: admin.id
       )
 
       result = updater.call
 
       expect(result.success?).to be(true)
-      expect(user.reload.system_role).to eq('web_visitor')
+      expect(user.reload.system_role).to eq('no_role')
     end
 
     it 'rejects an admin promoting a user to super_admin (not in assignable_roles)' do
@@ -144,14 +146,14 @@ RSpec.describe UserManagement::UserUpdater do
       updater = described_class.new(
         user_id: admin_target.id,
         system_role: 'admin', # inchangé — un admin (non super_admin) ne pourrait pas l'assigner à nouveau
-        email_address: 'still.admin@example.com',
+        person_attributes: { phone: '0744444444' },
         updated_by_id: admin.id
       )
 
       result = updater.call
 
       expect(result.success?).to be(true)
-      expect(admin_target.reload.email_address).to eq('still.admin@example.com')
+      expect(admin_target.person.reload.phone).to eq('0744444444')
     end
 
     it 'prevents an admin from demoting another admin' do
@@ -167,7 +169,7 @@ RSpec.describe UserManagement::UserUpdater do
     it 'prevents an admin from demoting a super_admin' do
       super_admin = create(:user, :super_admin)
 
-      result = described_class.new(user_id: super_admin.id, system_role: 'web_visitor', updated_by_id: admin.id).call
+      result = described_class.new(user_id: super_admin.id, system_role: 'no_role', updated_by_id: admin.id).call
 
       expect(result.success?).to be(false)
       expect(super_admin.reload.system_role).to eq('super_admin')

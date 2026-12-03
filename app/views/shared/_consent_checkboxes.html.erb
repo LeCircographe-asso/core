@@ -1,0 +1,10 @@
+<%# CGU + politique de confidentialité, envoyées en params[:terms] / params[:privacy] (« 1 » si cochées). %>
+<% link_class = "text-brand-accent hover:underline" %>
+<label class="flex items-start gap-2 text-sm text-gray-800">
+  <%= form.check_box :terms, { required: true }, "1", nil %>
+  <span><%= t("consents.checkboxes.accept_terms_html", link: link_to(t("consents.checkboxes.terms_link"), page_path("terms"), target: "_blank", rel: "noopener", class: link_class)) %></span>
+</label>
+<label class="flex items-start gap-2 text-sm text-gray-800">
+  <%= form.check_box :privacy, { required: true }, "1", nil %>
+  <span><%= t("consents.checkboxes.accept_privacy_html", link: link_to(t("consents.checkboxes.privacy_link"), page_path("privacy_policy"), target: "_blank", rel: "noopener", class: link_class)) %></span>
+</label>

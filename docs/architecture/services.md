@@ -26,7 +26,7 @@ Les services suivent le pattern **Service Object avec ActiveModel::Model** :
 - **User = Account** : accès web (email, mot de passe, rôle) qui délègue tous ses attributs de profil à `Person` via `delegate`. **Données : tout `User` a une `Person`** (`belongs_to :person`, NOT NULL) ; à la création web sans fiche existante, une `Person` minimale est créée par callback sur `User`.
 - **Règles clés** :
   - Créer/éditer la fiche métier via `People::Register` / `People::PersonCreator` ; le compte web est créé via `People::UserAccountCreator` si besoin.
-  - Rattacher un compte existant à une fiche CRM : **`People::AttachUserToPerson`** (nominal) ; **`People::AccountLinker`** encapsule attach + nettoyage éventuel (`People::AccountMerger`).
+  - Donner un compte à une fiche : lien d'activation (`People::AccountInviter`, `People::AccountActivator`) ; fusionner deux fiches : `People::AccountMerger`.
   - Supprimer un `User` ne détruit pas la `Person`. Côté `Person`, `has_one :user, dependent: :restrict_with_error` empêche une suppression de fiche incompatible tant qu’un `User` existe — passer par archive / RGPD.
   - Supprimer une `Person` passe par `SoftDeletable` (`Person#archive!`) avec garde-fous financiers (`has_financial_data?`).
   - Toutes les opérations financières (`People::Payment*`, `People::Contribution*`, `People::Register`) travaillent **exclusivement** sur `Person`.
@@ -34,7 +34,7 @@ Les services suivent le pattern **Service Object avec ActiveModel::Model** :
 Cette séparation “Entity / Account” garantit :
 - pas de perte d’historique quand un utilisateur supprime son compte web,
 - la possibilité de gérer des personnes sans compte web (inscriptions papier, mineurs, bénévoles),
-- une liaison explicite et auditée (`AttachUserToPerson` / `AccountLinker`) quand un compte web doit être relié à une fiche existante.
+- un compte web créé seulement par la personne qui lit la boîte email de la fiche (lien d'activation).
 
 ## Organisation par Domaine
 
@@ -62,7 +62,6 @@ Cette séparation “Entity / Account” garantit :
 **Utilisé dans :**
 - `Admin::PaymentsController` (create, update, destroy)
 - `Admin::DonationsController` (create)
-- `Admin::Members::PaymentsController` (create, update, destroy via `People::PaymentCreator` multi-lignes)
 
 **Donations — état actuel et cible**
 - **Cible** : une donation est une `PaymentLine` avec `item_type: "Donation"` et `item_id` adapté (souvent `payment.id` pour les dons « libres »). Aucune nouvelle ligne ne doit utiliser `item_type: "Payment"` pour un don.
@@ -70,19 +69,15 @@ Cette séparation “Entity / Account” garantit :
 - **Comportement attendu côté appelant** : passer `item_type: "Donation"` (ou laisser le défaut du service) ; fournir montants cohérents avec `total_cents`.
 - **Validation** : la somme des `payment_lines` doit égaler `total_cents` ; sinon, `failure`.
 
-### ✅ Imports::MemberImportService (v1, 2026-08-18)
-- Import CSV en masse (`Person` + `Membership` Cirque + `Payment` via `People::PaymentRecorder`) depuis un export Google Sheets. Colonnes lues **par position**, pas par nom (fichier source à deux colonnes homonymes) — voir `COLUMNS` dans le service.
-- Statut `Membership` calculé à l'import (`:active`/`:expired` selon `ended_at`), tarif sélectionné par montant payé.
-- **Limite connue** : doublons cross-personnes (même email légitimement partagé, ré-adhésion ambiguë) non arbitrés automatiquement — voir `docs/internal/todo.md` § Import membres.
-- **Utilisé dans :** `Admin::ImportsController#create`, UI modal Stimulus (`import_modal_controller.js`).
-
-### ✅ People::AttachUserToPerson & People::AccountLinker (liaison CRM)
-- **`People::AttachUserToPerson`** : rattache un `User` à une `Person` cible (refuse si la cible a déjà un autre `User`), instrumentation `people.user_attached`.
-- **`People::AccountLinker`** : orchestration (attach via `AttachUserToPerson`, merge optionnel de l’ancienne fiche avec `People::AccountMerger`). Événement `people.account_linked`.
-- Utilisé aussi par `AccountClaimManagement::AccountClaimConfirmer` (attach direct possible) et scripts (`scripts/fix_person_user_merge.rb`).
+### ✅ Imports (v2, 2026-12-02, lot 1 S1–S4)
+- `ImportRun` (fichier, auteur, statut, avancement) et `ImportRow` (donnée d'origine, résultat, fiche liée, arbitrage) : rapport persistant, page `/admin/import_runs/:id`, export CSV des lignes à reprendre (`Imports::RejectedRowsCsv`).
+- `Imports::MemberImportJob` → `Imports::MemberImportService` : traitement en arrière-plan, ligne par ligne ; la page du rapport se rafraîchit seule (`broadcasts_refreshes`).
+- `Imports::MemberRow` lit une ligne par position (`COLUMNS`) ; `Imports::MemberRowImporter` classe (doublon, conflit, erreur) puis crée fiche + historique de numéro + adhésion Cirque + paiement daté, enregistré au nom de l'admin qui importe.
+- **Historique sur plusieurs années (H1, H3, H5)** : le numéro change à chaque année civile d'adhésion (`25C…` puis `26C…`). Même personne avec un numéro d'une autre année → **renouvellement** (`renewed`) : adhésion, paiement et numéro ajoutés, la fiche garde le numéro le plus récent quel que soit l'ordre des imports (chaîne `member_number_histories` reconstruite). Même nom et même date de naissance avec d'autres contacts → conflit « même personne ? », jamais un second enregistrement. `ImportRun#years` liste les années du fichier. `People::MembershipTimeline` reconstitue le parcours (admin : onglet Adhésion de la fiche).
+- Rien n'est résolu automatiquement : un conflit (email / téléphone d'une autre personne, ou même personne avec un autre numéro) s'arbitre ligne par ligne via `Imports::ConflictResolution` (créer sans le contact pris, rattacher à la fiche existante, ignorer).
 
 ### ✅ PersonManagement — supprimé
-- ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Fusions / liaisons passent par `People::AttachUserToPerson`, `People::AccountLinker` ou `People::AccountMerger`.
+- ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Les fusions passent par `People::AccountMerger`.
 
 ### ✅ UserManagement (Stable)
 - `UserDeleter` - Suppression d'utilisateurs (Person)
@@ -91,9 +86,9 @@ Cette séparation “Entity / Account” garantit :
 ### ❌ EventManagement (Retiré côté admin)
 - Flux admin géré en CRUD inline par `Admin::EventsController` (validation au modèle, `Event#title` virtuel)
 
-### ✅ AccountClaimManagement (Stable)
-- `AccountClaimManagement::AccountClaimCreator` - Création de demandes de réclamation
-- `AccountClaimManagement::AccountClaimConfirmer` - Confirmation et fusion de comptes
+### ✅ Activation du compte (Stable)
+- `People::AccountInviter` - Envoie le lien « Activer mon espace » et horodate l'envoi (fiche membre, comptoir, inscription, page de connexion)
+- `People::AccountActivator` - Crée le `User` au clic sur le lien (email de la fiche, consentement horodaté). Voir `domain/happy_path_flows.md` §9
 
 ### ✅ AttendanceManagement (Stable)
 - `AttendanceCreator` - Création de présences
@@ -139,14 +134,15 @@ Cette séparation “Entity / Account” garantit :
 **Services non-standard (pas dans *Management):**
 - `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
 - `Admin::DashboardStatisticsService` - Service pour calculer les statistiques du dashboard admin (utilisé dans `Admin::MembersController#index`)
-- `MemberManagementService` - Service legacy pour génération numéros d'adhérent (utilisé par `MemberNumberManagement::*`)
+- `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). Voir `domain/happy_path_flows.md` §8
+- `MemberNumberManagement` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
-- `Web::UserRegistration` - Service pour inscription web (utilisé dans `RegistrationsController`)
+- `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)
 
 **Note:** Ces services ne suivent pas le pattern DomainManagement standard mais sont acceptables car:
 - Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::DashboardStatisticsService)
 - Services legacy maintenus pour compatibilité
-- Services web spécifiques (Web::UserRegistration)
+- Services web spécifiques (Web::Signup)
 
 ## View Components & Helpers
 

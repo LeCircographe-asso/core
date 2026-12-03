@@ -1,0 +1,8 @@
+<% if @result.success? %>
+  <%= turbo_stream.replace "front_desk_cart_form", partial: "admin/front_desk/checkouts/summary", locals: { result: @result } %>
+  <%= turbo_stream.update "front_desk_search_results", "" %>
+<% else %>
+  <%= turbo_stream.update "front_desk_errors" do %>
+    <p class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"><%= @result.message %></p>
+  <% end %>
+<% end %>

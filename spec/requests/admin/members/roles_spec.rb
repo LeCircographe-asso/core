@@ -23,7 +23,7 @@ RSpec.describe "Admin::Members::Roles", type: :request do
       patch admin_member_role_path(target.person), params: { role: { system_role: "admin" } }
 
       expect(flash[:alert]).to eq(I18n.t("services.errors.insufficient_permissions.role_assignment"))
-      expect(target.reload).to be_web_visitor
+      expect(target.reload).to be_no_role
     end
 
     it "keeps volunteers out" do
@@ -32,7 +32,7 @@ RSpec.describe "Admin::Members::Roles", type: :request do
       patch admin_member_role_path(target.person), params: { role: { system_role: "volunteer" } }
 
       expect(response).to redirect_to(admin_dashboard_index_path)
-      expect(target.reload).to be_web_visitor
+      expect(target.reload).to be_no_role
     end
 
     it "explains when the person has no web account" do

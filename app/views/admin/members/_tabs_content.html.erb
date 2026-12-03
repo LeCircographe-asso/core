@@ -10,6 +10,7 @@
 
   <div class="tab-content hidden" id="membership-tab" data-tabs-target="panel" data-tabs-name-value="membership">
     <%= render Admin::Members::MembershipDisplayComponent.new(person: person) %>
+    <%= render Admin::Members::MembershipTimelineComponent.new(person: person) %>
 
     <div class="mt-4" data-controller="member-number-change">
       <%= render Admin::Members::MemberNumberHistoryComponent.new(person: person, current_user: current_user) %>

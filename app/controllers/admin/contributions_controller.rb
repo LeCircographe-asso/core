@@ -23,14 +23,23 @@ module Admin
 
       unless @person.can_buy_contribution_formulas?
         flash[:alert] = t(".needs_circus_membership_alert")
-        redirect_to admin_person_path(@person)
+        redirect_to admin_member_path(@person)
         return
       end
 
       @contribution_formulas = ContributionFormula.available_for(@person)
+      requested_id = params[:contribution_formula_id].to_i
+      @selected_formula = @contribution_formulas.find { |formula| formula.id == requested_id } || @contribution_formulas.first
     end
 
     def create
+      # A submitted beneficiary row without a person is never normal (cf. incident where a payment
+      # was taken while the beneficiary received nothing): refuse before recording anything.
+      if raw_beneficiary_params.any? { |beneficiary| beneficiary[:person_id].blank? }
+        return redirect_to new_admin_contribution_path(person_id: @person.id),
+                           alert: t(".purchase_failed_alert", message: t(".beneficiary_without_person"))
+      end
+
       custom_amount = (contribution_purchase_params[:custom_amount_cents].to_i if contribution_purchase_params[:payment_method] == "offered")
       donation_cents = donation_cents_from(contribution_purchase_params)
 
@@ -47,14 +56,11 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_person_path(@person), notice: purchase_notice_with_warnings(result)
+        redirect_to admin_member_path(@person), notice: purchase_notice_with_warnings(result)
       else
         redirect_to new_admin_contribution_path(person_id: @person.id),
                     alert: t(".purchase_failed_alert", message: result.message)
       end
-    rescue StandardError => e
-      flash[:alert] = t(".purchase_failed_alert", message: e.message)
-      redirect_to new_admin_contribution_path(person_id: @person.id)
     end
 
     def beneficiary_search
@@ -73,12 +79,10 @@ module Admin
       result = build_contribution_upgrader.call
 
       if result.success?
-        redirect_to admin_person_path(@person), notice: t(".success_notice")
+        redirect_to admin_member_path(@person), notice: t(".success_notice")
       else
-        redirect_to admin_person_path(@person), alert: upgrade_failure_message(result.message)
+        redirect_to admin_member_path(@person), alert: upgrade_failure_message(result.message)
       end
-    rescue StandardError => e
-      redirect_to admin_person_path(@person), alert: upgrade_failure_message(e.message)
     end
 
     private
@@ -94,10 +98,6 @@ module Admin
     def set_breadcrumbs
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.contributions.new_contribution")) if @person.present?
-    end
-
-    def admin_person_path(person)
-      admin_member_path(person)
     end
 
     # La présence est enregistrée en best-effort (cf. People::ContributionCreator) : la
@@ -132,17 +132,10 @@ module Admin
 
     # nil si aucun bénéficiaire additionnel n'a été soumis : People::ContributionCreator
     # retombe alors sur son chemin single-bénéficiaire historique (achat pour @person
-    # uniquement). Une ligne bénéficiaire soumise SANS person_id est en revanche une
-    # anomalie (jamais un cas normal, cf. incident où une personne payait sans que le
-    # bénéficiaire ne reçoive rien, silencieusement) : on échoue bruyamment plutôt que
-    # de l'ignorer et de facturer un montant différent de ce que l'admin avait sous les yeux.
+    # uniquement). Les lignes sans personne sont refusées en amont (#create).
     def build_beneficiary_entries
       raw = raw_beneficiary_params
       return nil if raw.blank?
-
-      if raw.any? { |beneficiary| beneficiary[:person_id].blank? }
-        raise "Un bénéficiaire additionnel n'a pas de personne sélectionnée dans le formulaire — rien n'a été enregistré, merci de réessayer."
-      end
 
       payer_entry = {
         person: @person,
@@ -162,7 +155,7 @@ module Admin
     def donation_cents_from(params_hash)
       return nil if params_hash[:donation_amount].blank?
 
-      cents = (params_hash[:donation_amount].to_f * 100).to_i
+      cents = Priceable.euros_to_cents(params_hash[:donation_amount])
       cents.positive? ? cents : nil
     end
 

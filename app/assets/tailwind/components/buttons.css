@@ -160,7 +160,7 @@
   }
 
   .admin-btn-primary:hover {
-    background-color: #194A45;
+    background-color: var(--color-brand-primary-dark);
   }
 
   .admin-btn-primary:focus-visible {

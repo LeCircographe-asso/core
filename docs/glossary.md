@@ -2,7 +2,7 @@
 
 > **Statut** : stable (canonique)
 > **Public cible** : contributeur, métier
-> **Dernière vérification** : 2026-05-01
+> **Dernière vérification** : 2026-12-01
 > **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`, [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md).
 
 > **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue. Utilisé pendant la migration `phase0` → `phase4`.
@@ -25,7 +25,7 @@
 
 #### Compte web — `User`
 - **Définition** : compte d'authentification web (email, mot de passe, rôle système). **Chaque `User` est obligatoirement relié à une `Person`** (`belongs_to :person`, `person_id` NOT NULL) ; une `Person` peut exister **sans** `User` (adhésion papier, mineurs, etc.). Tous les attributs de profil (`full_name`, `phone`…) sont délégués vers `Person`.
-- **Cycle de vie** : créé via `People::UserAccountCreator` ou callback sur `User` (personne minimale) puis enrichissement CRM ; rattachement explicite via `People::AttachUserToPerson` / `People::AccountLinker`. La suppression du compte (`User#destroy`) coupe l'accès web mais laisse intact le `Person` et son historique (tant que les flux RGPD ne désactivent pas autrement).
+- **Cycle de vie** : créé via `People::UserAccountCreator` ou callback sur `User` (personne minimale) puis enrichissement CRM ; compte d'une fiche existante via `People::AccountActivator`. La suppression du compte (`User#destroy`) coupe l'accès web mais laisse intact le `Person` et son historique (tant que les flux RGPD ne désactivent pas autrement).
 - **Usage correct** :
   - « Cette personne n'a pas encore de compte web ».
   - « Le compte web a été archivé, la fiche personne reste active ».
@@ -33,13 +33,30 @@
   - « Utilisateur » employé pour désigner la fiche métier (utiliser « personne »).
   - Considérer `User` comme la source de vérité.
 
+#### Membre, adhérent, non adhérent
+- **Membre** : toute personne qui a une fiche au Circo (`Person`), adhérente ou non. C'est le sens de la page « Membres » de l'administration et du bouton « Nouveau membre ».
+- **Adhérent** : membre dont l'adhésion est **en cours** : statut `active` **et** aujourd'hui entre `started_at` et `ended_at` (`Membership.ongoing`, `Person.with_active_membership`, `Person#has_active_membership?`). C'est le sens juridique (loi 1901) : base des stats d'adhérents et de l'AG.
+- **Non adhérent** : tout autre membre (`Person.without_active_membership`).
+- **Statut d'adhésion** (`Person#membership_status`, badge) :
+
+  | Statut | Code | Condition |
+  | --- | --- | --- |
+  | Adhérent | `:ongoing` | adhésion en cours |
+  | Expire bientôt | `:expiring_soon` | en cours, se termine dans `Membership::EXPIRING_WINDOW` (30 jours) |
+  | Expirée | `:expired` | non adhérent ayant déjà eu une adhésion (`Person.with_expired_membership`) |
+  | Jamais adhéré | `:none` | aucune adhésion (`Person.without_membership`) |
+
+- **À éviter** :
+  - Déduire « adhérent » du seul statut `active` en base : aucun job ne le repasse à `expired` à la date de fin. Toujours passer par `Membership.ongoing`.
+  - « Adhérent » pour parler de n'importe quelle fiche (« Nouvel adhérent » pour une création de fiche).
+
 ---
 
 ### 1.2 Adhésion
 
 #### Adhésion — `Membership`
 - **Définition** : contrat annuel donnant à une `Person` le statut de membre de l'association, lié à un `MembershipType` (Basic / Cirque Plein / Cirque Réduit). Statuts : `pending → active → inactive → expired`. Une seule adhésion active par personne (validation d'overlap).
-- **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `People::MembershipCreator` + `MemberManagementService.reissue_member_number!` (nouveau numéro d'adhérent annuel).
+- **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `People::MembershipCreator` + `MemberNumberManagement.reissue!` (nouveau numéro d'adhérent annuel).
 - **Usage correct** :
   - « Adhésion Cirque Tarif Réduit active jusqu'au 31/12/2026 ».
   - « Upgrade Basic → Circus : 7 € (plein tarif Cirque Réduit) ».
@@ -77,7 +94,7 @@
 - **Cycle de vie** : créée via `People::ContributionCreator`. Suspension automatique si l'adhésion Cirque expire ; réactivation à la souscription d'une nouvelle adhésion active.
 - **Règles d'upgrade** :
   - Pack 10 → Trimestre / Annuel : Pack 10 suspendu (sessions conservées), nouvelle cotisation au plein tarif, **pas de prorata**.
-  - Trimestre → Annuel : prorata temporel actuel, à confirmer métier.
+  - Trimestre → Annuel : nouvelle cotisation au plein tarif, **pas de prorata** (décision 2026-08-19).
   - Day non upgradable.
 - **Usage correct** :
   - « La cotisation Pack 10 d'Alice a 7 séances restantes ».
@@ -136,11 +153,11 @@
   - Pas de lien direct vers `Event`.
 
 #### Liste de présence — `AttendanceList`
-- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator` (skip lundi).
+- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
 
 #### Événement — `Event`
-- **Définition** : événement organisé (cours, stage, performance), avec date, catégorie.
-- **Inscriptions** : à venir (via HelloAsso), non implémentées. La table `EventAttendee` existe mais n'est pas utilisée.
+- **Définition** : événement organisé (spectacle, atelier, bénévolat, autre) : accroche, description riche, image, début/fin, lieu, tarifs (plein, réduit ; vide = gratuit), jauge indicative.
+- **Réservation** : externe, via `ticketing_url` (HelloAsso ou autre) ; aucune inscription stockée chez nous.
 
 #### Intérêt pour un événement — `EventInterest`
 - **Définition** : « like » posé par un compte web (`User`) via le bouton « Je suis intéressé ». Simple compteur affiché sur l'événement, unique par `user_id + event_id`.
@@ -188,6 +205,8 @@
 | --- | --- | --- | --- |
 | Personne | `Person` | canonique | source de vérité CRM |
 | Compte web | `User` | canonique | optionnel **pour une Person** (pas toujours de compte) ; **obligatoire pour un User** (toujours une Person liée) |
+| Membre | `Person` | canonique | toute fiche, adhérente ou non |
+| Adhérent / non adhérent | `Person.with_active_membership` / `.without_active_membership` | canonique | d'après `Membership.ongoing` (statut **et** dates) |
 | Adhésion | `Membership` | canonique | annuel |
 | Type d'adhésion | `MembershipType` | canonique | catalogue versionné |
 | Cotisation | `Contribution` | canonique | instance achetée |
@@ -199,8 +218,9 @@
 | Liste de présence | `AttendanceList` | canonique | quotidienne ou événement |
 | Événement | `Event` | canonique | likes via `EventInterest` |
 | Temps d’accueil en création | formulaire contact : `creative_hosting` (`residence` legacy) | canonique (UI FR) | env : `CONTACT_EMAIL_CREATIVE_HOSTING` (+ fallback `CONTACT_EMAIL_RESIDENCE`) |
+| Réservation de la salle | `RoomBooking` | canonique | demande suivie en backoffice, derrière `ROOM_BOOKING_ENABLED` |
 | Intérêt pour un événement | `EventInterest` | canonique | like d'un compte web, `User × Event` unique |
-| Inscription événement | `EventAttendee` | à venir | via HelloAsso, non implémenté |
+| Réservation événement | `Event#ticketing_url` | canonique | lien externe (HelloAsso), pas de table d'inscription |
 | Numéro d'adhérent | `member_number` | canonique | format `25U001` / `25C001` |
 | Newsletter | `NewsletterSubscriber` | canonique | table indépendante |
 
@@ -211,7 +231,7 @@
 1. **Adhésion ≠ cotisation.** L'adhésion est annuelle, donne un statut. La cotisation est un droit d'accès cirque payé séparément (Pack 10, Trimestre, Annuel, Journée).
 2. **Une cotisation ne peut exister sans adhésion Cirque active.**
 3. **Un don n'est ni une adhésion, ni une cotisation.** C'est une `PaymentLine` à part entière.
-4. **`Person` et `User` ne fusionnent jamais implicitement.** Toute liaison passe par `People::AccountLinker`.
+4. **`Person` et `User` ne fusionnent jamais implicitement.** Le compte d'une fiche naît du lien d'activation ; toute fusion passe par `People::AccountMerger`.
 5. **Newsletter ≠ cotisation.** Le mot anglais « subscription » dans ce contexte est autorisé.
 6. **Les anciens noms `SubscriptionPlan` et `BookOfEntry` ne restent utiles que pour lire l'historique de migration.**
 

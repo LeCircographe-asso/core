@@ -4,7 +4,7 @@ module Admin
   class MembershipTypesController < BaseController
     before_action :set_membership_type, only: %i[show edit update destroy change_price archive unarchive]
     before_action :set_breadcrumbs
-    before_action :require_admin_rights, only: %i[new create edit update destroy change_price archive unarchive]
+    require_permission "pricing.manage", only: %i[new create edit update destroy change_price archive unarchive]
 
     def index
       @membership_types = MembershipType.current_versions.order(:category, :price_cents)
@@ -61,7 +61,7 @@ module Admin
     end
 
     def change_price
-      new_price_cents = (params[:price].to_f * 100).round
+      new_price_cents = Priceable.euros_to_cents(params[:price])
 
       @membership_type.create_price_change!(new_price_cents, reason: params[:reason], user: Current.user)
       redirect_to admin_membership_types_path, notice: t(".success")
@@ -103,7 +103,7 @@ module Admin
     end
 
     def membership_type_params
-      params.expect(membership_type: %i[name category rate_kind price_euros description effective_from version created_by_user_id])
+      params.expect(membership_type: %i[name category rate_kind price_euros description effective_from version])
     end
 
     # Édition classique : nom/description seulement. category/rate_kind

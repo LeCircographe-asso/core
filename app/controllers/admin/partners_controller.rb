@@ -3,7 +3,7 @@
 module Admin
   class PartnersController < BaseController
     before_action :set_breadcrumbs
-    before_action :require_admin_rights, only: %i[create update destroy reorder]
+    require_permission "partners.manage"
     before_action :set_partner, only: %i[edit update destroy]
 
     def index

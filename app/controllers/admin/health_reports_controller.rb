@@ -2,6 +2,7 @@
 
 module Admin
   class HealthReportsController < BaseController
+    require_permission "data_health.review"
     before_action :set_breadcrumbs
 
     def index

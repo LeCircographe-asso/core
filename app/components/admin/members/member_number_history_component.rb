@@ -13,7 +13,7 @@ module Admin
       attr_reader :person, :current_user
 
       def can_edit?
-        current_user&.can_edit_member_numbers?
+        current_user&.can?("member_numbers.edit")
       end
 
       def member_number_history

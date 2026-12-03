@@ -1,0 +1,81 @@
+<%# Grille masonry + lightbox. items : [{ thumb:, full:, alt: }] %>
+<section class="mb-12 fade-in" data-controller="lightbox">
+
+  <%# ── Grille masonry CSS columns ── %>
+  <div class="columns-2 md:columns-3 gap-3">
+    <% items.each_with_index do |item, index| %>
+      <button type="button"
+         class="block w-full text-left break-inside-avoid mb-3 group relative overflow-hidden rounded-xl shadow-sm cursor-zoom-in"
+         data-action="lightbox#open"
+         data-lightbox-index-param="<%= index %>"
+         data-lightbox-src-param="<%= item[:full] %>"
+         data-lightbox-alt-param="<%= item[:alt].presence || t("views.pages.gallery.enlarged_alt") %>"
+         aria-label="<%= t("views.pages.gallery.enlarge", position: index + 1, total: items.size) %>">
+        <%= image_tag item[:thumb],
+                      alt: item[:alt].presence || t("views.pages.gallery.photo_alt"),
+                      class: "w-full h-auto block object-cover transition-transform duration-500 group-hover:scale-[1.025]",
+                      loading: (index < 6 ? "eager" : "lazy"),
+                      decoding: "async" %>
+        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 rounded-xl">
+          <div class="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.197 5.197a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m-3-3h6"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </button>
+    <% end %>
+  </div>
+
+  <%# ── Lightbox unique, piloté par Stimulus (remplace l'ancien :target CSS) ── %>
+  <div data-lightbox-target="dialog"
+       class="hidden fixed inset-0 z-[200] transition-opacity duration-200 lightbox-backdrop"
+       role="dialog"
+       aria-modal="true"
+       aria-label="<%= t("views.pages.gallery.lightbox_label") %>">
+
+    <%# Fond — clic partout ferme la lightbox %>
+    <button type="button" class="absolute inset-0 cursor-default" data-action="lightbox#close" aria-label="<%= t("views.pages.gallery.close_lightbox") %>"></button>
+
+    <%# Image centrée — pointer-events-none sur wrapper pour que les clics autour de l'image atteignent le fond %>
+    <div class="absolute inset-0 flex items-center justify-center p-4 sm:p-12 pointer-events-none">
+      <%= tag.img data: { lightbox_target: "image" },
+                  class: "max-w-full max-h-[88vh] object-contain rounded-lg shadow-2xl pointer-events-auto",
+                  alt: "" %>
+    </div>
+
+    <%# Précédent / suivant %>
+    <button type="button"
+       data-action="lightbox#prev"
+       class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/30 text-white transition-colors"
+       aria-label="<%= t("views.pages.gallery.previous") %>">
+      <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <button type="button"
+       data-action="lightbox#next"
+       class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/30 text-white transition-colors"
+       aria-label="<%= t("views.pages.gallery.next") %>">
+      <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+    <%# Bouton fermer ─ au-dessus du fond via z-10 %>
+    <button type="button"
+       data-action="lightbox#close"
+       class="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/30 text-white transition-colors"
+       aria-label="<%= t("views.pages.gallery.close") %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <%# Compteur %>
+    <p data-lightbox-target="counter" class="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/50 tabular-nums pointer-events-none"></p>
+  </div>
+
+</section>

@@ -9,9 +9,9 @@
 | development | `:letter_opener_web` ([development.rb](../../config/environments/development.rb)) | aucune | **Non** — consultation sur `http://localhost:3000/letter_opener` |
 | test | `:test` | aucune | Non |
 | staging | SMTP `in-v3.mailjet.com:587` ([staging.rb](../../config/environments/staging.rb)) | `credentials.yml.enc` → `mailjet.sandbox` (compte **perso**) | **Seulement à l'équipe** : filtre `StagingMailGuard` (voir ci-dessous) |
-| production | SMTP `in-v3.mailjet.com:587` ([production.rb](../../config/environments/production.rb)) | `config/credentials/production.yml.enc` → `mailjet.production` (compte **Circographe**) | **Non tant que `MAILER_DELIVERIES_ENABLED` ≠ `true`** |
+| production | SMTP `in-v3.mailjet.com:587` ([production.rb](../../config/environments/production.rb)) | `credentials.yml.enc` → `mailjet.production` (compte **Circographe**) | **Non tant que `MAILER_DELIVERIES_ENABLED` ≠ `true`** |
 
-Jamais de clé de production hors de la production : staging ne doit pas pouvoir déchiffrer `mailjet.production` (voir [plan de réconciliation §5.0](../migrations/main_reconciliation_plan.md)).
+Staging et production partagent `credentials.yml.enc` et sa clé (décision S5–S7, voir [checklist de production §0](../operations/production_checklist.md#0-accès-comptes-et-clés)) : chaque environnement ne lit que sa section, mais le conteneur staging peut déchiffrer `mailjet.production`. Risque assumé jusqu'à une éventuelle séparation dans `production.yml.enc`.
 
 ## Staging : testable, sans jamais écrire à un adhérent
 
@@ -32,7 +32,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 `production.rb` fixe `perform_deliveries` à `ENV["MAILER_DELIVERIES_ENABLED"] == "true"` (défaut : faux). Le flag est posé à `false` dans `config/deploy.production.yml`. Éteint, les mails sont construits et journalisés mais jamais transmis à Mailjet : aucune erreur, aucun envoi. `spec/config/mailer_delivery_spec.rb` verrouille ce comportement.
 
 **Allumer** (uniquement après validation du parcours en staging) :
-1. Clés `mailjet.production.api_key` / `secret_key` présentes dans `production.yml.enc`.
+1. Clés `mailjet.production.api_key` / `secret_key` présentes dans `credentials.yml.enc`.
 2. `MAILER_DELIVERIES_ENABLED: true` dans `config/deploy.production.yml`, PR, promotion, redeploy.
 3. Envoyer **un seul** mail de test (mot de passe oublié) à une adresse de l'équipe, vérifier SPF/DKIM dans les en-têtes.
 
@@ -41,11 +41,30 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 - Domaine `lecircographe.fr` validé chez Mailjet via le lien IONOS : SPF unique (`include:spf.mailjet.com` + `include:_spf-eu.ionos…`), DKIM `mailjet._domainkey`, DKIM IONOS, DMARC géré par IONOS (CNAME). Un seul SPF dans la zone, à ne jamais dupliquer.
 - Les mails automatiques partent de `no-reply@lecircographe.fr` (aucune boîte nécessaire : l'envoi est autorisé par la validation du domaine).
 - `contact@lecircographe.fr` : boîte IONOS Email Basic avec redirection vers le Gmail de l'association ; Gmail « Envoyer en tant que » via `smtp.ionos.fr:587` pour répondre depuis cette adresse.
-- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM`.
+- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM` (variable GitHub `STAGING_MAILER_FROM`, à créer avant le déploiement ; absente, staging utilise `no-reply@lecircographe.fr`).
 
 ## Mailers
 
-`UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, confirmation d'événement, contact), `PasswordsMailer` (reset, changed), `AccountClaimMailer`, `DonationMailer` (reçu).
+`UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, changement d'email), `PasswordsMailer` (reset, changed), `AccountActivationMailer` (lien « Activer mon espace »), `DonationMailer` (reçu), `ContactMailer` (notification interne d'un message du formulaire de contact).
+
+## Expéditeur, Reply-To et objets (lot 2, C5–C7)
+
+- **From** : `Le Circographe <no-reply@lecircographe.fr>` (`config.action_mailer.default_options` : `config/application.rb`, `production.rb`) ; staging : `MAILER_FROM` sinon cette valeur.
+- **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) restent en no-reply sans Reply-To (décision du 2026-12-02) : ils renvoient vers la page contact du site (« Ce n'est pas vous ? », partial `shared/mailer/security_contact`). La notification de contact répond au visiteur.
+- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres).
+- **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.production.yml` et `config/deploy.staging.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
+
+### Filtres Gmail conseillés (boîte de l'association)
+
+| Filtre | Critère | Action |
+|---|---|---|
+| Contact (tous) | `subject:"[Contact ·"` | libellé `Contact` |
+| Contact · Partenariat | `subject:"[Contact · Partenariat]"` | libellé `Contact/Partenariat` |
+| Contact · Technique | `subject:"[Contact · Technique"` | libellé `Contact/Technique` |
+| Contact · Accueil en création | `subject:"[Contact · Temps d’accueil"` | libellé `Contact/Création` |
+| Retours de membres | `to:contact@lecircographe.fr subject:"[Le Circographe]"` | libellé `Membres` |
+
+Les alias `contact+partenariat@…` ne sont à utiliser dans `CONTACT_EMAIL_*` qu'après avoir vérifié qu'IONOS les accepte (sinon rebond) : le filtre par objet suffit.
 
 ## Checklist avant d'allumer la production
 

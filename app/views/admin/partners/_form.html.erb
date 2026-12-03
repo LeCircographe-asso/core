@@ -15,9 +15,10 @@
       <% end %>
 
       <%= form_with model: [ :admin, partner ], data: { turbo_frame: "_top" }, class: "space-y-4" do |f| %>
-        <% if partner.logo.attached? %>
+        <%# A rejected upload is not saved yet: it has no URL to preview. %>
+        <% if partner.logo.attached? && partner.logo.blob.persisted? %>
           <div class="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
-            <%= image_tag partner.logo.variant(resize_to_limit: [ 128, 128 ]), class: "max-w-full max-h-full object-contain" %>
+            <%= image_tag partner.logo.variant(resize_to_limit: [ 128, 128 ]), alt: "", class: "max-w-full max-h-full object-contain" %>
           </div>
         <% end %>
 

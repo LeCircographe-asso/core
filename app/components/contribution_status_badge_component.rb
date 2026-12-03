@@ -55,17 +55,6 @@ class ContributionStatusBadgeComponent < ViewComponent::Base
     end
   end
 
-  def tooltip_data
-    if has_active_contributions?
-      {
-        controller: "tooltip",
-        'tooltip-content-value': tooltip_text
-      }
-    else
-      {}
-    end
-  end
-
   def has_active_contributions?
     person.currently_active_contributions.any?
   end

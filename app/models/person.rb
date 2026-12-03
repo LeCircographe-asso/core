@@ -19,12 +19,12 @@ class Person < ApplicationRecord
   ].freeze
 
   has_one :user, dependent: :restrict_with_error
-  has_many :account_claims, dependent: :restrict_with_error
   has_many :memberships, dependent: :restrict_with_error
   has_many :payments, dependent: :restrict_with_error
   has_many :attendances, dependent: :destroy
   has_many :contributions, dependent: :destroy
   has_many :member_number_histories, dependent: :destroy
+  has_many :contact_messages, dependent: :nullify
   has_one :newsletter_subscriber, dependent: :destroy
 
   attr_accessor :skip_membership_validation
@@ -47,7 +47,7 @@ class Person < ApplicationRecord
   def formatted_member_number
     return "Non assigné" if member_number.blank?
 
-    parsed = MemberManagementService.parse_member_number(member_number)
+    parsed = MemberNumberManagement.parse(member_number)
     return member_number unless parsed
 
     "#{parsed[:year]} - #{parsed[:type]} - ##{parsed[:number]}"
@@ -56,7 +56,7 @@ class Person < ApplicationRecord
   def member_number_details
     return nil if member_number.blank?
 
-    MemberManagementService.parse_member_number(member_number)
+    MemberNumberManagement.parse(member_number)
   end
 
   def member_number_history
@@ -86,7 +86,7 @@ class Person < ApplicationRecord
     current_history = current_member_number_history
     current_history&.mark_as_replaced!
 
-    new_number = MemberManagementService.generate_member_number(new_membership_type)
+    new_number = MemberNumberManagement.generate(new_membership_type)
 
     member_number_histories.create!(
       member_number: new_number,
@@ -131,10 +131,31 @@ class Person < ApplicationRecord
     current_membership.present?
   end
 
+  # :ongoing, :expiring_soon, :expired (a déjà adhéré) ou :none (jamais adhéré).
+  def membership_status
+    if (membership = current_membership)
+      membership.expiring_soon? ? :expiring_soon : :ongoing
+    else
+      memberships.any? ? :expired : :none
+    end
+  end
+
   def can_buy_contribution_formulas?
     return false unless current_membership
 
     current_membership.membership_type.circus?
+  end
+
+  # Ce qu'achète `membership_type` au comptoir (docs/domain/happy_path_flows.md §8) :
+  # :new (aucune adhésion en cours), :upgrade (Basique → Cirque, immédiat, plein tarif),
+  # :renewal (expire dans les 30 jours : renouvelée à sa date de fin), nil (déjà couverte).
+  def membership_purchase_kind(membership_type)
+    current = current_membership
+    return :new unless current
+    return :upgrade if current.basic? && membership_type.circus?
+    return :renewal if current.expiring_soon?
+
+    nil
   end
 
   # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche
@@ -144,6 +165,22 @@ class Person < ApplicationRecord
 
   def minor?
     is_minor
+  end
+
+  # Lien « Activer mon espace » (docs/domain/happy_path_flows.md §9) : signé pour CETTE fiche,
+  # envoyé à son email. Invalide dès que le compte existe (usage unique) ou que l'email change
+  # (une faute de frappe corrigée tue les liens partis à la mauvaise adresse).
+  generates_token_for :account_activation, expires_in: 7.days do
+    [ email, user&.id ]
+  end
+
+  def can_activate_account?
+    !archived? && user.nil? && email.present?
+  end
+
+  # Moins de 18 ans aujourd'hui : règle unique (fiche, formulaire du comptoir).
+  def self.minor_birth_date?(birth_date)
+    birth_date.present? && birth_date > 18.years.ago.to_date
   end
 
   def adult?
@@ -171,7 +208,9 @@ class Person < ApplicationRecord
   scope :minors, -> { where(is_minor: true) }
   scope :adults, -> { where(is_minor: false) }
 
-  scope :with_active_membership, -> { joins(:memberships).where(memberships: { status: :active }) }
+  # Adhérent / non adhérent (docs/glossary.md) : toujours d'après Membership.ongoing.
+  scope :with_active_membership, -> { where(id: Membership.ongoing.select(:person_id)) }
+  scope :without_active_membership, -> { where.not(id: Membership.ongoing.select(:person_id)) }
 
   scope :main_people, lambda {
     where(
@@ -186,14 +225,10 @@ class Person < ApplicationRecord
   }
 
   scope :with_expiring_membership, lambda {
-    joins(:memberships)
-      .where(memberships: { status: :active })
-      .where("memberships.ended_at BETWEEN ? AND ?", Date.current, 30.days.from_now)
+    where(id: Membership.ongoing.where(ended_at: ..Membership::EXPIRING_WINDOW.from_now.to_date).select(:person_id))
   }
-  scope :with_expired_membership, lambda {
-    joins(:memberships)
-      .where(memberships: { status: :expired })
-  }
+  # Non adhérent qui a déjà eu une adhésion (« Expirée »), par opposition à « Jamais adhéré ».
+  scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
   scope :search_by_contact, lambda { |query|
     where("first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ?",
@@ -224,14 +259,6 @@ class Person < ApplicationRecord
     true
   end
 
-  def can_be_claimed_by?(email_to_check)
-    return false if user.present?
-    return false if email.blank?
-    return false if email.downcase != email_to_check.downcase
-
-    true
-  end
-
   private
 
   def must_have_active_membership
@@ -250,7 +277,7 @@ class Person < ApplicationRecord
   def compute_minor_status
     return unless birth_date.present?
 
-    self.is_minor = birth_date > 18.years.ago.to_date
+    self.is_minor = self.class.minor_birth_date?(birth_date)
     sync_reduced_rate_for_minor
   end
 

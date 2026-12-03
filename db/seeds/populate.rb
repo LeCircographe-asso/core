@@ -6,7 +6,7 @@ puts "\n🎲 Population aléatoire (adhésions + cotisations + volume)..."
 
 SEED_DEFAULT_PASSWORD = "password123".freeze unless defined?(SEED_DEFAULT_PASSWORD)
 
-def seed_register_person(person_attributes, create_user: false, user_role: "web_visitor", created_by_admin: true)
+def seed_register_person(person_attributes, create_user: false, user_role: "no_role", created_by_admin: true)
   attrs = person_attributes.dup
   newsletter_flag = attrs.delete(:newsletter_subscribed)
 
@@ -21,7 +21,8 @@ def seed_register_person(person_attributes, create_user: false, user_role: "web_
       system_role: user_role,
       created_by_admin: created_by_admin,
       cgu: true,
-      privacy_policy: true
+      privacy_policy: true,
+      send_welcome_email: false
     } : {},
     create_membership: false
   ).call
@@ -120,9 +121,9 @@ POPULATION.times do |i|
 
   create_web = RNG.rand < 0.72
   role = case RNG.rand
-         when 0..0.92 then "web_visitor"
+         when 0..0.92 then "no_role"
          when 0.92..0.97 then "volunteer"
-         else "web_visitor"
+         else "no_role"
          end
 
   person = seed_register_person(
@@ -225,21 +226,6 @@ POPULATION.times do |i|
   end
 end
 
-# --- Revendications de compte (quelques dossiers) ---
-claim_n = 0
-claim_scope = Person.without_user_account
-if claim_scope.exists?
-  claim_n = [ (POPULATION / 25).clamp(2, 80), claim_scope.count ].min
-  claim_scope.order(Arel.sql("RANDOM()")).limit(claim_n).each do |p|
-    AccountClaim.where(person_id: p.id).delete_all
-    AccountClaim.create!(
-      person: p,
-      expires_at: RNG.rand(1..20).days.from_now,
-      status: :pending
-    )
-  end
-end
-
 # --- Listes de présence + présences (volume) ---
 list_types = AttendanceList.list_types.keys
 statuses = AttendanceList.statuses.keys
@@ -289,5 +275,5 @@ Event.published.find_each do |event|
   end
 end
 
-puts "  ✅ Grain RNG=#{SEED_RANDOM_SEED} — #{POPULATION} profils, présences listes=#{created_pres}, revendications=#{claim_n}"
+puts "  ✅ Grain RNG=#{SEED_RANDOM_SEED} — #{POPULATION} profils, présences listes=#{created_pres}"
 puts "     Comptes web seed : mot de passe #{SEED_DEFAULT_PASSWORD} pour *@seed.example.com"

@@ -55,12 +55,10 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div class="flex flex-wrap gap-2">
                     <% if membership %>
-                      <%= link_to "Voir", admin_membership_path(person),
+                      <%= link_to "Voir", admin_member_membership_path(person),
                           class: "inline-flex items-center rounded-md bg-brand-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-primary-dark" %>
-                      <%= link_to "Modifier", edit_admin_membership_path(person),
-                          class: "inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50" %>
                     <% else %>
-                      <%= link_to "Créer", new_admin_membership_path(person_id: person.id),
+                      <%= link_to "Créer", new_admin_member_membership_path(person),
                           class: "inline-flex items-center rounded-md bg-brand-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-primary-dark" %>
                     <% end %>
                   </div>

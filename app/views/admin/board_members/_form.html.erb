@@ -15,9 +15,10 @@
       <% end %>
 
       <%= form_with model: [ :admin, board_member ], data: { turbo_frame: "_top" }, class: "space-y-4" do |f| %>
-        <% if board_member.avatar.attached? %>
+        <%# A rejected upload is not saved yet: it has no URL to preview. %>
+        <% if board_member.avatar.attached? && board_member.avatar.blob.persisted? %>
           <div class="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
-            <%= image_tag board_member.avatar.variant(resize_to_fill: [ 128, 128 ]), class: "w-full h-full object-cover" %>
+            <%= image_tag board_member.avatar.variant(resize_to_fill: [ 128, 128 ]), alt: "", class: "w-full h-full object-cover" %>
           </div>
         <% end %>
 

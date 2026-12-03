@@ -2,8 +2,10 @@
 
 module Admin
   class MembershipsController < BaseController
-    before_action :set_person, only: %i[show edit update destroy]
-    before_action :set_person_for_create, only: [ :create ]
+    # Liste globale (index) + adhésion d'un membre, ressource singulière imbriquée :
+    # /admin/members/:member_id/membership (show new create update destroy).
+    before_action :set_person, except: :index
+    before_action :set_current_membership, only: %i[update destroy]
     before_action :set_breadcrumbs
 
     def index
@@ -20,13 +22,7 @@ module Admin
     end
 
     def new
-      unless params[:person_id].present?
-        redirect_to admin_members_path, alert: t(".person_required_alert") and return
-      end
-
-      @person = Person.find(params.expect(:person_id))
-
-      if params[:upgrade] == "true" && @person&.current_membership&.basic?
+      if params[:upgrade] == "true" && @person.current_membership&.basic?
         # Les deux tarifs (standard/réduit) sont toujours proposés : l'éligibilité au
         # tarif réduit se déclare au moment du choix, pas comme pré-requis (cf. reason_for_reduced_rate).
         @membership_types = MembershipType.circus_types.current_versions.order(:price_cents)
@@ -36,15 +32,8 @@ module Admin
       else
         @membership_types = MembershipType.current_versions.order(:price_cents)
         @is_upgrade = false
-        add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.new_membership")) if @person.present?
-        add_breadcrumb I18n.t("breadcrumbs.admin.memberships.new_membership"), nil unless @person.present?
+        add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.new_membership"))
       end
-    end
-
-    def edit
-      @membership = @person.current_membership
-      @membership_types = MembershipType.all
-      add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.edit_membership"))
     end
 
     def create
@@ -61,8 +50,6 @@ module Admin
     end
 
     def update
-      @membership = @person.current_membership
-
       result = People::MembershipUpdater.new(
         membership_id: @membership.id,
         membership_type_id: membership_params[:membership_type_id],
@@ -72,16 +59,13 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_person_path(@person), notice: t(".success")
+        redirect_to admin_member_path(@person), notice: t(".success")
       else
-        flash[:alert] = result.message
-        redirect_to edit_admin_membership_path(@membership)
+        redirect_to admin_member_path(@person), alert: result.message, status: :see_other
       end
     end
 
     def destroy
-      @membership = @person.current_membership
-
       result = People::MembershipDeactivator.new(
         membership_id: @membership.id,
         deactivated_by_id: Current.user.id,
@@ -89,20 +73,23 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_memberships_path, notice: t(".deactivated")
+        redirect_to admin_member_path(@person), notice: t(".deactivated"), status: :see_other
       else
-        redirect_to admin_memberships_path, alert: result.message
+        redirect_to admin_member_path(@person), alert: result.message, status: :see_other
       end
     end
 
     private
 
     def set_person
-      @person = Person.find(params.expect(:id))
+      @person = Person.find(params.expect(:member_id))
     end
 
-    def set_person_for_create
-      @person = Person.find(membership_purchase_params[:person_id])
+    def set_current_membership
+      @membership = @person.current_membership
+      return if @membership
+
+      redirect_to admin_member_path(@person), alert: t("admin.memberships.no_current_membership_alert"), status: :see_other
     end
 
     def set_breadcrumbs
@@ -110,11 +97,11 @@ module Admin
     end
 
     def membership_params
-      params.expect(membership: %i[person_id membership_type_id payment_method started_at ended_at])
+      params.expect(membership: %i[membership_type_id payment_method started_at ended_at])
     end
 
     def membership_purchase_params
-      params.expect(membership: %i[person_id membership_type_id payment_method custom_amount_cents offer_reason upgrade donation_amount])
+      params.expect(membership: %i[membership_type_id payment_method custom_amount_cents offer_reason upgrade donation_amount])
     end
 
     def payment_method_from(params_hash)
@@ -130,7 +117,7 @@ module Admin
     def donation_cents_from(params_hash)
       return nil if params_hash[:donation_amount].blank?
 
-      cents = (params_hash[:donation_amount].to_f * 100).to_i
+      cents = Priceable.euros_to_cents(params_hash[:donation_amount])
       cents.positive? ? cents : nil
     end
 
@@ -146,9 +133,9 @@ module Admin
       ).call
 
       if result.success?
-        redirect_to admin_person_path(person), notice: build_upgrade_notice(membership_type, result, payment_method_from(params_hash))
+        redirect_to admin_member_path(person), notice: build_upgrade_notice(membership_type, result, payment_method_from(params_hash))
       else
-        redirect_to new_admin_membership_path(person_id: person.id, upgrade: params_hash[:upgrade]),
+        redirect_to new_admin_member_membership_path(person, upgrade: params_hash[:upgrade]),
                     alert: t("admin.memberships.create.upgrade_failed_alert", message: result.message)
       end
     end
@@ -166,14 +153,14 @@ module Admin
 
       if result.success?
         if result.already_existed
-          redirect_to new_admin_membership_path(person_id: person.id),
+          redirect_to new_admin_member_membership_path(person),
                       alert: t(".duplicate_active")
         else
-          redirect_to admin_person_path(person),
+          redirect_to admin_member_path(person),
                       notice: t(".success_with_contribution_hint") + member_number_change_suffix(result)
         end
       else
-        redirect_to new_admin_membership_path(person_id: person.id),
+        redirect_to new_admin_member_membership_path(person),
                     alert: t("admin.memberships.create.membership_creation_failed_alert", message: result.message)
       end
     end
@@ -192,7 +179,7 @@ module Admin
 
       return true if @person.save
 
-      redirect_to new_admin_membership_path(person_id: @person.id, upgrade: params_hash[:upgrade]),
+      redirect_to new_admin_member_membership_path(@person, upgrade: params_hash[:upgrade]),
                   alert: @person.errors.full_messages.to_sentence
       false
     end

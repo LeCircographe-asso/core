@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur, équipe
-> **Dernière vérification** : 2026-08-10
+> **Dernière vérification** : 2026-12-01
 > **Sources de vérité** : structure réelle du dossier `docs/`.
 
 Index de la documentation Markdown du projet. Pour le démarrage et le déploiement, voir le [`README.md`](../README.md) à la racine.
@@ -88,7 +88,7 @@ Chaque document Markdown déclare un statut dans son header :
 - [`architecture/overview.md`](architecture/overview.md) — Person/User, RGPD, ViewComponents.
 - [`architecture/services.md`](architecture/services.md) — catalogue des services `People::*`.
 - [`architecture/models.md`](architecture/models.md) — modèles, concerns, zones de stabilité, dettes techniques.
-- [`architecture/controllers.md`](architecture/controllers.md) — état des contrôleurs.
+- [`architecture/controllers.md`](architecture/controllers.md) — conventions des contrôleurs (accès, paramètres, erreurs, tests).
 
 ## Tests
 
@@ -99,14 +99,19 @@ Chaque document Markdown déclare un statut dans son header :
 ## Frontend, UX et design
 
 - [`development/turbo.md`](development/turbo.md) — diagnostic Turbo / Frames / Streams / Importmap.
-- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Flowbite.
-- [`design/color_system.md`](design/color_system.md) — palette, tokens, accessibilité.
+- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Importmap.
+- [`design/color_system.md`](design/color_system.md) — couleurs, règles de design, mobile.
 
 ## Operations
 
+- [`operations/production_checklist.md`](operations/production_checklist.md) — **document unique jusqu'à l'ouverture** : accès, comptes et clés à préparer (GitHub, VPS, Scaleway, pCloud, Mailjet, DNS, Umami, Google, Tailscale…), puis étapes dans l'ordre.
 - [`operations/deployment.md`](operations/deployment.md) — workflow Kamal dev → staging → prod + règles d'or et troubleshooting (source de vérité).
 - [`operations/logs.md`](operations/logs.md) — diagnostic staging/prod : Rapports de bug (requêtes + jobs), compte SSH `logs` en lecture seule, logs persistants dans journald.
 - [`operations/cold_start.md`](operations/cold_start.md) — cold start dev/staging/prod, profils de seeds, premier super-admin, structure des bases Solid*.
+- [`operations/analytics.md`](operations/analytics.md) — Umami self-hosted (validé en staging, prod à activer).
+- [`operations/data_exports.md`](operations/data_exports.md) — exports CSV CRM (lignes de paiement, adhésions, cotisations, présences, dons), permission `exports.run`.
+- [`backup-restore.md`](backup-restore.md) — sauvegarde/restauration (Litestream → Scaleway, snapshot nocturne rclone → pCloud, originaux HD de la galerie dans un bucket par environnement).
+- [`mailers/mailjet.md`](mailers/mailjet.md) — livraison des emails par environnement (Letter Opener / Mailjet sandbox / Mailjet prod).
 
 ## Migrations et legacy
 
@@ -114,13 +119,11 @@ Chaque document Markdown déclare un statut dans son header :
 - [`legacy/README.md`](legacy/README.md) — documents historiques non normatifs.
 - [`legacy/incidents/oct_2025_lessons.md`](legacy/incidents/oct_2025_lessons.md) — synthèse des incidents staging/production d'oct. 2025.
 - [`legacy/production_deployment_plan.md`](legacy/production_deployment_plan.md) — snapshot du plan de mise en prod « mode maintenance ».
+- [`legacy/main_reconciliation_plan.md`](legacy/main_reconciliation_plan.md) — plan de réconciliation `main` ← `staging` (archivé le 2026-12-03, fait par #671 ; la suite est dans `operations/production_checklist.md`).
 
 ## Documentation interne (équipe)
 
 > Vivant, en évolution. Versionné dans `dev` mais hors de la doc publique. Voir [`internal/README.md`](internal/README.md).
 
 - [`internal/todo.md`](internal/todo.md) — backlog produit + dette technique.
-- [`internal/optimizations_backlog.md`](internal/optimizations_backlog.md) — backlog optimisations infra/UX.
-- [`internal/refonte.md`](internal/refonte.md) — feuille de route refonte UX/UI (working document).
-- [`internal/css_migration.md`](internal/css_migration.md) — plan de migration CSS.
 - [`internal/sqlite_deployment.md`](internal/sqlite_deployment.md) — alternative bare-metal au flux Kamal.

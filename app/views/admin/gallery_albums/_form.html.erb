@@ -1,0 +1,40 @@
+<% scope = "admin.gallery_albums.form" %>
+<% field = "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+<% label = "block text-sm font-medium text-gray-700" %>
+<%= form_with model: album, url: album.persisted? ? admin_gallery_album_path(album) : admin_gallery_albums_path, class: "space-y-4" do |form| %>
+  <% if album.errors.any? %>
+    <ul class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+      <% album.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <%= form.label :title, t("#{scope}.title"), class: label %>
+      <%= form.text_field :title, required: true, maxlength: 120, class: field %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= form.label :description, t("#{scope}.description"), class: label %>
+      <%= form.text_area :description, rows: 3, maxlength: 500, class: field %>
+    </div>
+    <div>
+      <%= form.label :taken_on, t("#{scope}.taken_on"), class: label %>
+      <%= form.date_field :taken_on, class: field %>
+    </div>
+    <div>
+      <%= form.label :event_id, t("#{scope}.event"), class: label %>
+      <%= form.select :event_id, event_options,
+            { include_blank: t("#{scope}.no_event") }, class: field %>
+    </div>
+    <div>
+      <%= form.label :status, t("#{scope}.status"), class: label %>
+      <%= form.select :status, GalleryAlbum.statuses.keys.map { |status| [ t("admin.gallery_albums.statuses.#{status}"), status ] }, {}, class: field %>
+      <p class="mt-1 text-xs text-gray-500"><%= t("#{scope}.status_hint") %></p>
+    </div>
+  </div>
+
+  <%= form.submit t("#{scope}.#{album.persisted? ? :update : :create}"),
+        class: "inline-flex items-center px-6 py-3 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+<% end %>

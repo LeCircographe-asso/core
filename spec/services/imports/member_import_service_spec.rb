@@ -6,51 +6,119 @@ RSpec.describe Imports::MemberImportService do
   let!(:admin) { create(:user, :admin) }
   let!(:membership_type) { create(:membership_type, category: :circus, price_cents: 1000, effective_until: nil) }
 
-  let(:header) { "N°,N° adhérent,Nom,Prénom,Naissance,Adresse,CP,Ville,Téléphone,Email,Profession,Spécialité,Droit image,Newsletter,Implication,Montant,Méthode,Date paiement" }
-
-  def csv_row(member_number: "25C001", last_name: "Dupont", first_name: "Alice", amount: "10")
-    [
-      "1", member_number, last_name, first_name, "01/01/1990", "1 rue Test", "31000", "Toulouse",
-      "0600000000", "alice@example.test", "", "", "non", "non", "non", amount, "Espèces", "10/08/2025"
-    ].join(",")
+  def run_import(*lines)
+    run = create_import_run(import_csv(*lines), user: admin)
+    described_class.new(import_run: run).call
+    run.reload
   end
 
-  it "creates an initial member_number_histories entry so imported members are traceable from the start" do
-    csv = "#{header}\n#{csv_row}"
+  it "creates the record, its number history, membership and a payment recorded by the importing admin" do
+    run = run_import(import_csv_line(amount: "19,99"))
 
-    result = described_class.new(csv_content: csv).call
-
-    expect(result.success?).to be(true)
-    expect(result.created_count).to eq(1)
-
-    person = Person.find_by(member_number: "25C001")
-    expect(person).to be_present
-
-    history = person.member_number_histories.sole
-    expect(history.member_number).to eq("25C001")
-    expect(history.membership_type).to eq("Cirque")
-    expect(history.year).to eq(2025)
-    expect(history.notes).to include("import CSV")
-    expect(history.replaced_at).to be_nil
+    row = run.import_rows.sole
+    expect(row).to have_attributes(status: "created", line_number: 2)
+    person = row.person
+    expect(person.member_number_histories.sole.member_number).to eq("25C001")
+    expect(person.memberships.sole.membership_type).to eq(membership_type)
+    payment = person.payments.sole
+    expect(payment).to have_attributes(total_cents: 1999, recorded_by_id: admin.id)
+    expect(payment.created_at.to_date).to eq(Date.new(2025, 8, 10))
+    expect(run).to have_attributes(status: "completed", total_rows: 1, processed_rows: 1)
   end
 
-  it "does not create a history entry when the row has no member_number" do
-    csv = "#{header}\n#{csv_row(member_number: '')}"
+  it "keeps a re-import idempotent: same number is a duplicate, nothing is written" do
+    run_import(import_csv_line)
 
-    result = described_class.new(csv_content: csv).call
-
-    expect(result.success?).to be(true)
-    person = Person.find_by(first_name: "Alice", last_name: "Dupont")
-    expect(person.member_number).to be_blank
-    expect(person.member_number_histories).to be_empty
+    expect { run_import(import_csv_line) }.not_to change(Person, :count)
+    expect(ImportRun.last.import_rows.sole).to be_duplicate
   end
 
-  it "reports progress after each row" do
-    csv = "#{header}\n#{csv_row}\n#{csv_row(member_number: '25C002', last_name: 'Martin', first_name: 'Bob').sub('alice@', 'bob@')}"
-    calls = []
+  it "raises a conflict, not a silent failure, when a parent and child share an email" do
+    run = run_import(import_csv_line, import_csv_line(member_number: "25C002", first_name: "Léo", phone: "0611111111"))
 
-    described_class.new(csv_content: csv, on_progress: ->(processed, total) { calls << [ processed, total ] }).call
+    conflict = run.import_rows.find_by(line_number: 3)
+    expect(conflict).to be_conflict
+    expect(conflict.conflicting_people.map(&:first_name)).to eq([ "Alice" ])
+    expect(Person.where(first_name: "Léo")).to be_none
+  end
 
-    expect(calls).to eq([ [ 1, 2 ], [ 2, 2 ] ])
+  it "flags the same person with another member number as a conflict (second membership?)" do
+    run = run_import(import_csv_line, import_csv_line(member_number: "25C270"))
+
+    expect(run.import_rows.find_by(line_number: 3)).to have_attributes(status: "conflict", message: include("25C270"))
+  end
+
+  it "adds a renewal from a later year to the same record and moves the current number forward" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
+
+    row = run.import_rows.sole
+    expect(row).to have_attributes(status: "renewed", message: include("2026"))
+    person = row.person
+    expect(person.reload.member_number).to eq("26C014")
+    expect(person.memberships.count).to eq(2)
+    expect(person.member_number_histories.order(:assigned_at).map { |h| [ h.member_number, h.replaced_at.present? ] })
+      .to eq([ [ "25C001", true ], [ "26C014", false ] ])
+    expect(run.years).to eq([ 2026 ])
+  end
+
+  it "starts an early renewal the day after the running membership ends, keeping the real payment date" do
+    run_import(import_csv_line(payment_date: "10/08/2025"))
+    run = run_import(import_csv_line(member_number: "26C014", payment_date: "01/07/2026"))
+
+    person = run.import_rows.sole.person
+    renewal = person.memberships.order(:started_at).last
+    expect(renewal.started_at.to_date).to eq(Date.new(2026, 8, 11))
+    expect(person.payments.order(:created_at).last.created_at.to_date).to eq(Date.new(2026, 7, 1))
+  end
+
+  it "keeps an untracked current number when an older year is imported" do
+    person = create(:person, first_name: "Alice", last_name: "Dupont", email: "alice@example.test", phone: "0600000000",
+                             member_number: "26C014")
+
+    run = run_import(import_csv_line(member_number: "25C001"))
+
+    expect(run.import_rows.sole).to be_renewed
+    expect(person.reload.member_number).to eq("26C014")
+    expect(person.member_number_histories.pluck(:member_number)).to contain_exactly("25C001", "26C014")
+  end
+
+  it "leaves an unreadable number on a known person for review" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "C-??"))
+
+    expect(run.import_rows.sole).to have_attributes(status: "conflict", message: include("C-??"))
+  end
+
+  it "keeps the most recent number when an older year is imported afterwards" do
+    run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
+    run = run_import(import_csv_line(member_number: "25C001"))
+
+    expect(run.import_rows.sole).to be_renewed
+    expect(Person.find_by!(email: "alice@example.test").member_number).to eq("26C014")
+  end
+
+  it "turns a lookalike (same name and birth date, other contacts) into a conflict, never a second record" do
+    run_import(import_csv_line)
+    run = run_import(import_csv_line(member_number: "26C020", email: "alice.new@example.test", phone: "0699999999", payment_date: "15/01/2026"))
+
+    expect(run.import_rows.sole).to have_attributes(status: "conflict", message: I18n.t("imports.rows.lookalike"))
+    expect(Person.where(first_name: "Alice").count).to eq(1)
+  end
+
+  it "keeps invalid lines as errors with their original data for correction" do
+    run = run_import(import_csv_line(email: "32.rue Brasseur 59000 lille"), import_csv_line(member_number: "25C003", first_name: "", email: "b@example.test", phone: "0622222222"))
+
+    expect(run.import_rows.map(&:status)).to eq(%w[error error])
+    expect(run.import_rows.first.data["email"]).to eq("32.rue Brasseur 59000 lille")
+  end
+
+  it "marks the run failed instead of leaving it running on malformed CSV" do
+    run = create_import_run(%(#{ImportCsvHelpers::IMPORT_CSV_HEADER}\n1,"unclosed), user: admin)
+    allow(CSV).to receive(:parse).and_raise(CSV::MalformedCSVError.new("Unclosed quoted field", 2))
+
+    described_class.new(import_run: run).call
+
+    expect(run.reload).to have_attributes(status: "failed", error_message: include("Unclosed"))
   end
 end

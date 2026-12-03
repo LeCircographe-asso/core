@@ -7,6 +7,22 @@ require "rails_helper"
 RSpec.describe "Mailer delivery configuration by environment" do
   def env_file(name) = Rails.root.join("config/environments/#{name}.rb").read
 
+  describe "sender" do
+    around do |example|
+      original = ActionMailer::Base.default_params
+      example.run
+    ensure
+      ActionMailer::Base.default_params = original
+    end
+
+    it "comes from the environment configuration, for every mailer" do
+      ActionMailer::Base.default_options = { from: "sender@example.org" }
+      mailers = [ UserMailer, PasswordsMailer, AccountActivationMailer, DonationMailer, ContactMailer ]
+
+      expect(mailers.map { |mailer| mailer.default_params[:from] }).to all(eq("sender@example.org"))
+    end
+  end
+
   describe "production" do
     it "sends nothing unless MAILER_DELIVERIES_ENABLED is explicitly \"true\"" do
       expect(env_file("production")).to include(
@@ -34,6 +50,14 @@ RSpec.describe "Mailer delivery configuration by environment" do
 
       expect(source).to include('config.action_mailer.default_options = { from: "Le Circographe <no-reply@lecircographe.fr>" }')
     end
+
+    it "routes contact form notifications to the association inbox in the deployed config" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("PRODUCTION_SERVER_IP").and_return("127.0.0.1")
+      deploy = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.production.yml").read).result, aliases: true)
+
+      expect(deploy.dig("env", "clear")).to include("CONTACT_EMAIL_GENERAL" => "contact@lecircographe.fr")
+    end
   end
 
   describe "development" do
@@ -54,12 +78,13 @@ RSpec.describe "Mailer delivery configuration by environment" do
     it "sends from MAILER_FROM (validated on the sandbox account), set via Kamal — not local .env" do
       source = env_file("staging")
 
-      expect(source).to include('config.action_mailer.default_options = { from: ENV.fetch("MAILER_FROM", "no-reply@lecircographe.fr") }')
+      # .presence: Kamal passes MAILER_FROM as "" when the secret is missing, which must not become an empty sender.
+      expect(source).to include('config.action_mailer.default_options = { from: ENV["MAILER_FROM"].presence || "Le Circographe <no-reply@lecircographe.fr>" }')
 
       allow(ENV).to receive(:fetch).and_call_original
       allow(ENV).to receive(:fetch).with("STAGING_SERVER_IP").and_return("127.0.0.1")
       deploy = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.staging.yml").read).result, aliases: true)
-      expect(deploy.dig("env", "clear")).to have_key("MAILER_FROM")
+      expect(deploy.dig("env", "clear")).to include("MAILER_FROM", "CONTACT_EMAIL_GENERAL" => "contact@lecircographe.fr")
     end
   end
 end

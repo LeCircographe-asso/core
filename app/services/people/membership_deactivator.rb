@@ -60,7 +60,7 @@ module People
     end
 
     def can_deactivate?(user)
-      user.can_administer?
+      user.can?("memberships.correct")
     end
 
     def membership_presence

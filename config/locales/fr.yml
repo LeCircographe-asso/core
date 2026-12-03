@@ -1,19 +1,130 @@
 ---
 fr:
+  membership_status:
+    ongoing: Adhérent
+    expiring_soon: Expire bientôt
+    expired: Expirée
+    none: Jamais adhéré
+    tooltip:
+      ends_on: "%{name} – se termine le %{date}"
+      ended_on: "%{name} – terminée le %{date}"
   flash:
     generic:
       error_detail: 'Erreur: %{message}'
-  account_claims:
-    disabled_notice: La récupération de compte en ligne est indisponible pour le moment.
+  consents:
+    checkboxes:
+      accept_terms_html: "J'accepte les %{link}."
+      terms_link: "conditions générales d'utilisation"
+      accept_privacy_html: "J'ai lu la %{link}."
+      privacy_link: "politique de confidentialité"
+    edit:
+      title: "Avant de continuer"
+      intro: "Pour utiliser votre espace, merci d'accepter nos conditions générales d'utilisation et de confirmer avoir lu notre politique de confidentialité."
+      submit: "J'accepte et je continue"
+      required: "Merci de cocher les deux cases pour continuer."
+      decline: "Vous ne souhaitez pas accepter ? Déconnectez-vous et écrivez-nous à contact@lecircographe.fr pour fermer votre compte."
+      sign_out: "Se déconnecter"
+    update:
+      success: "Merci, c'est enregistré."
+  account_activations:
+    rate_limited_alert: "Trop de tentatives. Réessayez dans quelques minutes."
+    invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandez-en un nouveau."
+    errors:
+      unavailable: "Ce compte est déjà activé ou la fiche n'est plus disponible."
+    inviter:
+      sent: "Lien d'activation envoyé à %{email} (valable 7 jours)."
+      unavailable: "Invitation impossible : la fiche a déjà un compte, n'a pas d'email ou est archivée."
+    new:
+      title: "Activer mon espace"
+      intro: "Adhérent·e du Circographe ? Indiquez l'email donné à l'accueil : vous recevrez un lien pour choisir votre mot de passe."
+      email: "Adresse email"
+      submit: "Recevoir mon lien d'activation"
+      already_active: "Déjà un compte ?"
+      sign_in: "Se connecter"
     create:
-      success: Demande de réclamation envoyée. Vérifiez vos emails.
-      rescue_alert: 'Erreur: %{message}'
-    confirm:
-      success: "✅ Compte revendiqué ! Votre historique est maintenant disponible."
-      rescue_alert: 'Erreur lors de la réclamation: %{message}'
+      sent_generic: "Si une fiche adhérent correspond à cette adresse, un lien d'activation vient d'y être envoyé (valable 7 jours)."
+    edit:
+      title: "Choisir mon mot de passe"
+      greeting: "Bonjour %{first_name}, vous activez l'espace en ligne lié à %{email}."
+      not_you: "Ce n'est pas vous ? Ne continuez pas et prévenez-nous à contact@lecircographe.fr."
+      password: "Mot de passe"
+      password_confirmation: "Confirmer le mot de passe"
+      submit: "Activer mon espace"
+    update:
+      success: "Votre espace est activé. Bienvenue !"
   activerecord:
+    attributes:
+      room_booking_day:
+        date: "Jour"
+        start_time: "Heure de début"
+        end_time: "Heure de fin"
+        unused: "Salle non utilisée"
+      room_booking:
+        days: "Jours particuliers"
+        allow_overlap: "Garder malgré le conflit"
+        project_name: "Projet"
+        contact_name: "Nom du contact"
+        contact_email: "Email du contact"
+        description: "Description"
+        participants_count: "Nombre de personnes"
+        technical_needs: "Besoins techniques"
+        starts_on: "Premier jour"
+        ends_on: "Dernier jour"
+        daily_start_time: "Heure de début"
+        daily_end_time: "Heure de fin"
+        dates: "Dates"
+        hours: "Heures"
+        status: "Statut"
+        internal_notes: "Notes internes"
+      contact_message:
+        name: "Nom"
+        email: "Email"
+        category: "Sujet"
+        body: "Message"
+      gallery_album:
+        title: "Titre"
+        description: "Description"
+        slug: "Adresse"
+      gallery_photo:
+        caption: "Légende"
+        image: "Image"
+      event:
+        name: "Titre"
+        summary: "Accroche"
+        date: "Début"
+        ends_at: "Fin"
+        price_cents: "Prix"
+        reduced_price_cents: "Prix réduit"
+        capacity: "Jauge"
+        ticketing_url: "Lien de réservation"
+        image: "Image"
     errors:
       models:
+        room_booking_day:
+          attributes:
+            end_time:
+              before_start: "doit être après l'heure de début"
+        room_booking:
+          attributes:
+            base:
+              slot_taken: "Ce créneau est déjà pris par une autre réservation"
+            days:
+              duplicated: "contiennent deux fois le même jour"
+              outside_period: "doivent être entre le premier et le dernier jour"
+              all_unused: "laissent la salle inutilisée toute la période"
+            ends_on:
+              period_too_long: "doit être à moins de %{count} jours du premier jour"
+              before_start: "doit être le premier jour ou après"
+            daily_end_time:
+              before_start: "doit être après l'heure de début"
+            starts_on:
+              in_past: "ne peut pas être dans le passé"
+        event:
+          attributes:
+            reduced_price_cents:
+              below_price: doit être inférieur ou égal au prix, qui doit être renseigné
+            ends_at:
+              after_start: doit être après le début
         attendance:
           attributes:
             person_id:
@@ -29,56 +140,179 @@ fr:
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
+    attendance_lists:
+      index:
+        clear_search: Effacer la recherche
+    sidebar:
+      dashboard: "Tableau de bord"
+      menu: "Menu"
+      view_site: "Voir le site"
+      management: "Gestion"
+      members: "Liste d'adhérents"
+      payments: "Paiements"
+      attendance: "Registre de présence"
+      memberships_hub: "Adhésions & Cotisations"
+      duplicates: "Doublons"
+      events_news: "Événements & Actualités"
+      events: "Événements"
+      room_bookings: "Réservations"
+      blog: "Blog / Actualités"
+      public_content: "Contenu Public"
+      gallery: "Galerie photos"
+      contact_messages: "Messages reçus"
+      static_pages: "Pages statiques"
+      tools: "Outils"
+      notepad: "Bloc notes"
+      import_export: "Import/Export"
+      bug_reports: "Rapports de bug"
+      navigation: "Navigation"
+      profile: "Votre Profil"
+      sign_out: "Se déconnecter"
+    front_desks:
+      show:
+        title: "Accueil"
+        search_label: "Rechercher une personne"
+        add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
+        search_placeholder: "Nom ou prénom (2 lettres minimum)"
+        checkout_member: "Encaisser à l'accueil"
+        new_person: "Nouvelle fiche"
+        empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
+        payment_method: "Mode de paiement"
+        offer_reason: "Motif de la gratuité"
+        donation: "Don (€)"
+        total: "Total :"
+        submit: "Encaisser"
+        submitting: "Enregistrement…"
+    front_desk:
+      people:
+        index:
+          no_results: "Aucune personne trouvée."
+          no_membership: "sans adhésion"
+          add: "Ajouter"
+          create_person: "Créer une fiche"
+        new:
+          title: "Nouvelle fiche"
+          first_name: "Prénom"
+          last_name: "Nom"
+          birth_date: "Date de naissance"
+          email: "Email"
+          phone: "Téléphone"
+          emergency_contact: "Contact d'urgence"
+          emergency_contact_hint: "Obligatoire pour un mineur. Prérempli avec le payeur du panier."
+          invite_account: "Envoyer le lien pour activer son espace en ligne"
+          invite_account_hint: "Adulte avec email uniquement. La personne choisira elle-même son mot de passe."
+          emergency_contact_name: "Nom du contact"
+          emergency_contact_phone: "Téléphone du contact"
+          submit: "Créer et ajouter au panier"
+          submitting: "Création…"
+          cancel: "Annuler"
+      quick_person_form:
+        email_or_phone: "Renseignez un email ou un téléphone."
+        emergency_contact_required: "Un mineur doit avoir un contact d'urgence (nom et téléphone)."
+      cart_row:
+        minor: "Mineur"
+        no_member_number: "Sans numéro"
+        no_membership: "aucune adhésion en cours"
+        membership_until: "%{name} jusqu'au %{date}"
+        no_usable_contribution: "Aucune cotisation utilisable"
+        sessions_left:
+          one: "%{name} : %{count} séance restante"
+          other: "%{name} : %{count} séances restantes"
+        payer: "Payeur"
+        remove: "Retirer"
+        membership: "Adhésion"
+        none: "Aucune"
+        membership_covered: "Adhésion déjà en cours : rien à acheter."
+        contribution: "Cotisation"
+        contribution_active: "Cotisation déjà active : pour changer de formule, passez par la fiche membre."
+        needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
+        already_present: "Déjà pointé·e aujourd'hui."
+        check_in: "Présent aujourd'hui"
+        kinds:
+          new: "Nouvelle adhésion"
+          upgrade: "Passage en Cirque (plein tarif)"
+          renewal: "Renouvellement à partir du %{date}"
+      checkouts:
+        summary:
+          title: "Passage enregistré"
+          paid_by: "%{name} a réglé %{amount} (%{method})."
+          checked_in: "Présence enregistrée : %{names}."
+          next_visit: "Nouveau passage"
     imports:
-      access_denied: Accès réservé aux administrateurs.
-      file_required: Choisissez un fichier CSV.
-      failed: 'Erreur : %{message}'
       index:
         title: Import/Export
         subtitle: Gérer les données en masse
         import:
           title: Import adhérents
-          description: Importez un fichier CSV (virgules ou tabulations) avec les adhérents cirque, leurs adhésions et paiements.
-          columns_title: 'Colonnes attendues :'
+          description: Fichier CSV du Google Sheet des adhérents (virgules ou tabulations). L'import tourne en arrière-plan ; chaque ligne garde son résultat dans un rapport.
+          columns_title: 'Colonnes, dans cet ordre :'
           columns:
-          - 'N° adhérent : optionnel (pour traçabilité)'
-          - 'Nom, Prénom : obligatoires'
-          - 'Email, Téléphone : pour détection doublons'
-          - 'Date de naissance : format JJ/MM/AAAA'
-          - Adresse, Code postal, Ville, Pays
+          - N° de ligne, N° adhérent (ex. 25C001, optionnel)
+          - Nom, Prénom (obligatoires), Date de naissance (JJ/MM/AAAA)
+          - Adresse, Code postal, Ville, Téléphone, Email
           - Profession, Spécialité
-          - 'Autorisation droit à l''image : Oui/Non'
-          - 'Newsletter : Oui/Non'
-          - 'S''investir dans le projet : Oui/Non'
-          - Montant payé, Type de paiement, Date
-          button: Importer un fichier
+          - Droit à l'image, Newsletter, S'investir (Oui/Non)
+          - Montant payé, Mode de paiement, Date du paiement
+          file: Fichier CSV
+          submit: Lancer l'import
         export:
           title: Export données
           description: Paiements, adhésions, cotisations, présences et dons en CSV versionné, pour la compta, une sauvegarde ou une analyse externe.
           button: Ouvrir les exports
+        history: Imports précédents
+        empty: Aucun import pour l'instant.
         notes:
-          title: Notes
+          title: Règles de l'import
           items:
-          - Les doublons (email/téléphone existants) sont automatiquement ignorés
-          - Chaque adhérent crée une adhésion Cirque avec la date du paiement
-          - Un rapport détaillé s'affiche après l'import
-          - Tester d'abord en staging avant la production
-        modal:
-          title: Import adhérents
-          drop: Glissez-déposez votre fichier CSV ici
-          pick: ou cliquez pour choisir un fichier
-          format: Virgules ou tabulations — format Google Sheets accepté
-          loading: Import en cours...
-          progress: '%{processed} / %{total} lignes traitées'
-      result_panel:
-        created: Créés
-        duplicates: Doublons
-        errors: Erreurs
-        line: Ligne %{number}
-        view_members: Voir les adhérents
-        ok: OK
-      error_panel:
-        retry: Réessayer
+          - Rien n'est fusionné automatiquement : une ligne qui touche une fiche existante devient un conflit à arbitrer.
+          - Même personne et même numéro déjà en base = doublon, rien n'est écrit.
+          - Chaque ligne créée produit une adhésion Cirque datée du paiement et un paiement à votre nom.
+          - Ré-importer le même fichier ne crée pas de doublon.
+          - Tester d'abord en staging avant la production.
+      create:
+        file_required: Choisissez un fichier CSV.
+    import_runs:
+      statuses:
+        queued: "En attente"
+        running: "En cours"
+        completed: "Terminé"
+        failed: "Échoué"
+      row_statuses:
+        created: "Créées"
+        duplicate: "Doublons"
+        conflict: "Conflits"
+        error: "Erreurs"
+        created_without_contact: "Créées sans contact"
+        attached: "Rattachées"
+        ignored: "Ignorées"
+        renewed: "Renouvellements"
+      show:
+        title: "Import %{filename}"
+        years: "Années"
+        progress: "Traitement en cours : %{processed} / %{total} lignes. La page se met à jour seule."
+        failed: "L'import s'est arrêté : %{message}"
+        download_rejected: "Télécharger les lignes à reprendre (CSV)"
+        filter: "Filtrer les lignes"
+        filters:
+          rejected: "À traiter"
+          all: "Toutes"
+          created: "Créées"
+          renewed: "Renouvellements"
+          duplicate: "Doublons"
+        columns:
+          line: "Ligne"
+          person: "Personne"
+          status: "Résultat"
+          details: "Détail"
+        resolved_by: "Arbitré par %{name} le %{date}"
+        empty: "Aucune ligne dans ce filtre."
+      arbitration:
+        existing: "Fiche(s) déjà en base :"
+        attach: "Rattacher l'adhésion à cette fiche"
+        attach_confirm: "Ajouter l'adhésion et le paiement de cette ligne à la fiche de %{name} ?"
+        create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
+        ignore: "Ignorer la ligne"
+        hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
     feature_flags:
       index:
         title: Fonctionnalités
@@ -95,12 +329,12 @@ fr:
           database: Réglage en base (%{setting}), modifiable immédiatement.
           environment: Fixé par l'environnement (actif uniquement en %{setting}).
         flags:
+          room_booking:
+            name: "Réservation de la salle"
+            description: "Demandes de salle depuis le formulaire de contact et suivi dans l'admin."
           public_registration:
             name: Inscriptions publiques
             description: Création de compte depuis le site.
-          account_claim:
-            name: Revendication de compte
-            description: Lier une fiche adhérent existante à un compte web.
           mailer_deliveries:
             name: Envoi des emails
             description: Les emails partent réellement (sinon construits et journalisés uniquement).
@@ -181,10 +415,126 @@ fr:
       destroy:
         destroyed: Blog supprimé avec succès
     gallery_photos:
+      index:
+        title: "Galerie photos"
+        intro: "Albums et photos affichés sur la page publique"
+        albums: "Albums"
+        new_album: "Nouvel album"
+        no_albums: "Aucun album pour l'instant."
+        photos_count:
+          zero: "Aucune photo"
+          one: "1 photo"
+          other: "%{count} photos"
+        without_album: "Photos hors album"
+      upload_form:
+        title: "Ajouter des photos"
+        hint: "JPEG, PNG, WebP ou GIF, %{max} Mo maximum par photo. Plusieurs fichiers possibles (une vingtaine par envoi). Les images sont converties en WebP pour le site."
+        files: "Fichiers"
+        album: "Album"
+        no_album: "Hors album"
+        submit: "Envoyer"
+        submitting: "Envoi…"
+      photo_grid:
+        drag_hint: "Glisser une photo pour changer son ordre."
+        caption: "Légende (texte alternatif)"
+        album: "Album de la photo"
+        no_album: "Hors album"
+        save: "Enregistrer"
+        delete: "Supprimer la photo"
+        confirm_delete: "Supprimer cette photo de la galerie ?"
+        download_original: "HD"
+        empty: "Aucune photo pour le moment."
       create:
-        success: Photo ajoutée à la galerie
+        success:
+          one: "1 photo ajoutée."
+          other: "%{count} photos ajoutées."
+        no_file: "Aucune photo ajoutée : choisissez au moins un fichier image."
+      update:
+        success: "Photo mise à jour."
       destroy:
         success: Photo supprimée de la galerie
+    room_bookings:
+      disabled: "La réservation de la salle n'est pas activée."
+      index:
+        title: "Réservations de salle"
+        intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."
+        filter: "Filtrer les demandes"
+        filters:
+          open: "En cours"
+          confirmed: "Confirmées"
+          closed: "Terminées"
+          all: "Toutes"
+        new: "Nouvelle demande"
+        empty: "Aucune demande à afficher."
+      show:
+        contact_message: "Voir le message d'origine"
+        updated_by: "Modifiée par %{name} le %{date}"
+        edit: "Modifier"
+        reply: "Écrire un email"
+        reply_subject: "Votre demande de salle : %{project}"
+      new:
+        title: "Nouvelle demande de salle"
+      edit:
+        title: "Modifier la demande de salle"
+      create:
+        success: "Demande enregistrée."
+      update:
+        success: "Demande mise à jour."
+      form:
+        status_hint: "« Option » et « Confirmée » demandent les heures. Aucun email n'est envoyé au contact."
+        internal_notes_hint: "Visibles par les admins seulement."
+        days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
+        add_day: "+ Ajouter un jour"
+        remove_day: "Retirer ce jour"
+        allow_overlap: "Garder ce créneau malgré l'autre réservation"
+        create: "Enregistrer la demande"
+        update: "Enregistrer"
+    contact_messages:
+      index:
+        title: "Messages reçus"
+        intro: "Formulaire de contact du site. Répondez par email puis marquez le message traité."
+        filter: "Filtrer les messages"
+        filters:
+          pending: "À traiter"
+          all: "Tous"
+        handled: "Traité"
+        empty: "Aucun message à afficher."
+      show:
+        person: "Fiche : %{name}"
+        reply: "Répondre par email"
+        reply_subject: "Votre message au Circographe"
+        mark_handled: "Marquer traité"
+        room_booking: "Voir la demande de salle"
+        new_room_booking: "Créer une demande de salle"
+        handled_by: "Traité par %{name} le %{date}"
+      handle:
+        success: "Message marqué traité."
+    gallery_albums:
+      statuses:
+        draft: "Brouillon"
+        published: "Publié"
+      new:
+        title: "Nouvel album"
+      create:
+        success: "Album créé. Ajoutez-y des photos."
+      edit:
+        delete: "Supprimer l'album"
+        confirm_delete: "Supprimer cet album ? Ses photos restent dans la galerie, hors album."
+        photos: "Photos de l'album"
+      update:
+        success: "Album mis à jour."
+      destroy:
+        success: "Album supprimé, ses photos sont passées hors album."
+      form:
+        title: "Titre"
+        description: "Description courte"
+        taken_on: "Date des photos"
+        event: "Événement lié"
+        no_event: "Aucun"
+        status: "Statut"
+        status_hint: "Un brouillon n'apparaît pas sur la galerie publique."
+        create: "Créer l'album"
+        update: "Enregistrer"
     board_members:
       index:
         new: Nouveau membre
@@ -275,7 +625,7 @@ fr:
         super_admin: super admin
         admin: admin
         volunteer: bénévole
-        web_visitor: aucun rôle
+        no_role: aucun rôle
       widget_toggle:
         label: Bouton "Signaler un problème" visible sur le site
         submit: Enregistrer
@@ -326,7 +676,32 @@ fr:
           draft: Brouillon
           published: Publié
         status_hint: Un brouillon n'apparaît jamais sur les pages publiques.
-        is_demo_label: Événement de test (badge « démo » visible publiquement)
+      new:
+        title: "Créer un événement"
+      edit:
+        title: "Modifier l'événement"
+      form:
+        content: "Contenu"
+        name: "Titre"
+        category: "Catégorie"
+        summary: "Accroche"
+        summary_hint: "%{max} caractères maximum. Affichée sur les cartes et dans les résultats Google."
+        description: "Description"
+        image: "Image"
+        image_hint: "JPEG, PNG, WebP ou GIF, %{max} Mo maximum. Servie en WebP sur le site."
+        when_where: "Date et lieu"
+        starts_at: "Début"
+        ends_at: "Fin (optionnelle)"
+        location: "Lieu"
+        tickets: "Tarifs et réservation"
+        price: "Prix (€)"
+        price_hint: "Vide = gratuit."
+        reduced_price: "Prix réduit (€)"
+        capacity: "Jauge (places)"
+        ticketing_url: "Lien de réservation"
+        ticketing_url_hint: "Billetterie HelloAsso ou autre, en https. Affiche un bouton « Réserver »."
+        create: "Créer l'événement"
+        update: "Enregistrer"
     membership_types:
       create:
         html_notice: Type d'adhésion créé avec succès !
@@ -346,8 +721,7 @@ fr:
       destroy:
         destroyed: Type d'adhésion supprimé avec succès !
     memberships:
-      new:
-        person_required_alert: Sélectionnez une personne avant de créer une adhésion.
+      no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
       update:
         success: Adhésion mise à jour avec succès.
       destroy:
@@ -372,6 +746,15 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      columns:
+        date: Date
+        person: Personne
+        status: Statut
+        method: Méthode
+        details: Détails
+        amount: Montant
+        recorded_by: Enregistré par
+        actions: Actions
       show:
         use_inline_notice: Utilisez l'édition inline pour modifier les paiements
       not_found_alert: Paiement introuvable.
@@ -417,6 +800,7 @@ fr:
       create:
         purchased: Cotisation enregistrée avec succès !
         purchase_failed_alert: 'Erreur lors de l''achat : %{message}'
+        beneficiary_without_person: Un bénéficiaire additionnel n'a pas de personne sélectionnée ; rien n'a été enregistré, merci de réessayer.
         attendance_not_recorded_warning: 'Attention, présence non enregistrée : %{details}'
       upgrade:
         success_notice: Cotisation upgradée avec succès.
@@ -427,7 +811,7 @@ fr:
         super_admin: Super administrateur
         admin: Administrateur
         volunteer: Bénévole
-        web_visitor: Aucun rôle
+        no_role: Aucun rôle
       assignment:
         label: Rôle
         submit: Changer
@@ -449,6 +833,59 @@ fr:
           email: Email
           role: Rôle
     members:
+      membership_timeline:
+        title: "Parcours d'adhésion"
+        kinds:
+          joined: "Première adhésion : %{type} (jusqu'au %{ended_at})"
+          renewed: "Renouvellement : %{type} (jusqu'au %{ended_at})"
+          upgraded: "Passage en %{type} (jusqu'au %{ended_at})"
+          lapsed: "Sans adhésion jusqu'au %{until}"
+          expired: "Fin de la dernière adhésion"
+          number: "Numéro d'adhérent %{number}"
+      member_actions:
+        add_membership: "Ajouter une adhésion"
+        upgrade_to_circus: "Passer en adhésion Cirque"
+        renew_membership: "Renouveler l'adhésion"
+        membership_required: "Adhésion requise"
+        basic_membership: "Adhésion Basique"
+        view_contribution: "Voir cotisation"
+        view_contribution_remaining: "Voir cotisation (%{count} restantes)"
+        not_applicable: "Non applicable"
+        mark_present: "Marquer présent aujourd'hui"
+        invite_account: "Inviter à activer l'espace"
+        reinvite_account: "Renvoyer l'invitation"
+        invite_account_confirm: "Envoyer à %{email} le lien pour que %{name} active son espace ?"
+        invitation_sent_on: "Invitation envoyée le %{date}"
+        web_account_email_required: "Compte web (email requis)"
+        web_account_email_required_hint: "Renseignez un email dans le profil pour activer cette action"
+        edit_information: "Modifier les informations"
+        payment_history: "Voir les paiements"
+        make_donation: "Enregistrer un don"
+        restore_user: "Restaurer l'utilisateur"
+        delete_blocked: "Suppression impossible (données financières)"
+        delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."
+        delete: "Supprimer"
+        delete_confirm: "Êtes-vous sûr de vouloir supprimer cette personne ?"
+        buy_contribution: "Acheter une cotisation"
+        manage_contributions: "Gérer les cotisations"
+        manage_contributions_remaining: "Gérer les cotisations (%{count} restantes)"
+        back_to_list: "Retour à la liste"
+      profiles:
+        update:
+          saved_notice: Fiche mise à jour.
+      accounts:
+        edit:
+          title: Email de connexion
+          current_email: "Email de connexion actuel : %{email}"
+          new_email: Nouvel email de connexion
+          hint: L'ancienne adresse recevra un email l'informant du changement. Le mot de passe ne change pas.
+          submit: Changer l'email
+          cancel: Annuler
+          confirm: "Changer l'email de connexion de %{name} ?"
+      member_info:
+        contact_email: Email
+        login_email: Email de connexion
+        edit_login_email: Modifier
       create:
         invalid_data_alert: 'Données invalides : %{details}'
         success_person_user_membership: Personne, compte web et adhésion créés avec succès !
@@ -457,11 +894,6 @@ fr:
         success_person_only: Personne créée avec succès !
         error_existing_web_account: Cette personne a déjà un compte web.
         error_email_required: Un email est obligatoire pour créer un compte web.
-      update:
-        person_saved_notice: Informations mises à jour avec succès.
-        ajax_success_json_message: Informations mises à jour avec succès.
-        html_updated: Membre mis à jour avec succès.
-        turbo_notice: Membre mis à jour avec succès.
       destroy:
         person_not_found_alert: Personne non trouvée.
         person_deleted_notice: Personne supprimée avec succès.
@@ -469,26 +901,8 @@ fr:
       restore:
         restored_notice: Compte web restauré avec succès.
         restore_failed_alert: Impossible de restaurer ce compte.
-      create_web_account:
-        web_account_created: Compte web dormant créé. La personne pourra se connecter en utilisant son email.
-        web_account_already_exists: Cette personne a déjà un compte web.
-        email_required_for_web_account: Un email est obligatoire pour créer un compte web. Renseignez-le d'abord dans le profil.
       check_deletion_permissions:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
-      payments:
-        create:
-          success: Paiement créé avec succès
-          failure_alert: 'Erreur lors de la création du paiement: %{message}'
-        update:
-          success: Paiement mis à jour avec succès
-          failure_alert: 'Erreur lors de la mise à jour: %{message}'
-        destroy:
-          destroyed: Paiement supprimé avec succès
-          failure_alert: 'Erreur lors de la suppression: %{message}'
-        process_payment:
-          processed: Paiement traité avec succès
-          already_processed: Paiement déjà traité
-          failure_alert: 'Erreur lors du traitement: %{message}'
       attendances:
         already_present: "%{name} est déjà enregistré·e comme présent·e aujourd'hui."
         needs_membership: Une adhésion Cirque active est nécessaire pour enregistrer une présence.
@@ -505,11 +919,9 @@ fr:
         lent_by: "Séance empruntée au carnet de %{name}."
   contacts:
     create:
-      blank_fields: Veuillez remplir tous les champs du formulaire.
-      invalid_email: Merci de renseigner une adresse email valide.
       success_title: Merci !
       sent_notice: Votre message a été envoyé avec succès ! Nous revenons vers vous rapidement.
-      send_error: Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants.
+      rate_limited: "Trop de messages envoyés. Réessayez dans une heure."
   bug_reports:
     widget:
       button_title: Signaler un problème
@@ -527,6 +939,34 @@ fr:
       success: Votre signalement a bien été envoyé.
       rate_limited: Trop de signalements envoyés récemment. Réessayez dans quelques minutes.
       error: Une erreur est survenue lors de l'envoi. Réessayez dans quelques instants.
+  gallery_albums:
+    card:
+      photos:
+        one: "1 photo"
+        other: "%{count} photos"
+    show:
+      back: "Retour à la galerie"
+      event_link: "Voir l'événement : %{name}"
+      empty: "Pas encore de photo dans cet album."
+      meta_description: "Photos de l'album %{title} au Circographe."
+  events:
+    categories:
+      show: "Spectacle"
+      workshop: "Atelier"
+      volunteering: "Bénévolat"
+      other: "Autre"
+    show:
+      photos: "Voir les photos"
+      back: "Retour aux événements"
+      sign_in_for_interest: "Se connecter pour marquer son intérêt"
+      until: "jusqu’à %{time}"
+    booking:
+      free: "Gratuit"
+      reduced: "réduit %{price}"
+      capacity:
+        one: "Jauge : %{count} place"
+        other: "Jauge : %{count} places"
+      book: "Réserver"
   event_interests:
     create:
       interest_added: Vous êtes maintenant intéressé par cet événement !
@@ -552,16 +992,29 @@ fr:
     invalid_token_alert: Le lien de réinitialisation du mot de passe est invalide ou a expiré.
   registrations:
     disabled_notice: Les inscriptions publiques sont temporairement fermées.
+    rate_limited_alert: "Trop d'inscriptions. Réessayez dans une heure."
+    new:
+      title: "S'inscrire au Circographe"
+      intro: "Vous recevrez un lien par email pour choisir votre mot de passe et activer votre espace."
+      first_name: "Prénom"
+      last_name: "Nom"
+      email: "Adresse email"
+      newsletter: "Recevoir la newsletter"
+      submit: "S'inscrire"
+      already_member: "Déjà adhérent·e ?"
+      activate: "Activer mon espace"
+      already_account: "Déjà un compte ?"
+      sign_in: "Se connecter"
     create:
-      success_notice: Inscription réussie !
+      check_your_inbox: "Merci ! Un lien vient d'être envoyé à votre adresse pour choisir votre mot de passe (valable 7 jours). Déjà un compte ? Utilisez « Mot de passe oublié »."
   sessions:
     idle_expired_alert: "Votre session a expiré après une période d'inactivité. Reconnectez-vous pour reprendre où vous en étiez."
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
     new:
+      first_login: "Première connexion ?"
+      activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
       registration_closed_hint: Les inscriptions en ligne sont indisponibles pour le moment. Connectez-vous si vous avez déjà un compte.
-      account_claim_lead: Déjà adhérent du Circographe ?
-      account_claim_recover_link: Récupérer mon compte
     rate_limited_alert: Rééssayez plus tard
     create:
       login_success_notice: Connexion réussie !
@@ -608,8 +1061,9 @@ fr:
       submit: Enregistrer les modifications
       password_reset_cta: Modifier le mot de passe
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
-      destroy_account_cta: Supprimer mon compte
-      destroy_confirm: Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.
+      destroy_account_cta: Fermer mon compte
+      destroy_confirm: Votre compte web sera fermé et vous ne pourrez plus vous connecter. Votre fiche membre et votre historique sont conservés ; contactez l'association pour le rouvrir. Continuer ?
+      staff_account_hint: Un compte d'équipe est fermé par un administrateur.
       validation_errors_intro:
         one: "%{count} erreur à corriger :"
         other: "%{count} erreurs à corriger :"
@@ -625,9 +1079,16 @@ fr:
       email_change_error_no_request: "Aucune demande de changement d'email en attente."
       email_change_error_expired: "Le code de verification a expire. Demandez-en un nouveau."
       email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
+      email_change_error_too_many: "Trop d'essais. Attendez 15 minutes avant de recommencer."
       email_change_error_invalid_code: "Code de verification invalide."
-      email_change_error_confirm_failed: "Impossible de confirmer le changement d'email."
   users:
+    welcome_banner:
+      title: "Bienvenue %{first_name} !"
+      intro: "Votre espace est prêt. Pour bien commencer :"
+      dismiss: "Masquer"
+      steps:
+        coordinates: "Compléter mes coordonnées (téléphone, adresse)"
+        membership: "Adhérer au Circographe"
     space:
       page_title: Mon espace
       newsletter_row_label: Newsletter
@@ -669,10 +1130,9 @@ fr:
     update:
       coordinates_updated: Coordonnées enregistrées.
     destroy:
-      deleted_notice: Votre compte a été supprimé avec succès.
-      destroy_failed_alert: Impossible de supprimer votre compte. Veuillez contacter l'assistance.
-    change_newsletter_status:
-      redirect_manage_in_settings_alert: Gérez votre newsletter depuis vos paramètres.
+      deleted_notice: Votre compte a été fermé.
+      destroy_failed_alert: Impossible de fermer votre compte. Contactez l'association.
+      staff_account_alert: Un compte d'équipe est fermé par un administrateur.
     newsletter_signup:
       honeypot_thanks_notice: Merci pour votre inscription!
       email_blank_alert: Veuillez entrer une adresse email valide.
@@ -684,29 +1144,47 @@ fr:
       membership_fallback: Adhésion
       membership_type_fallback: Type d'adhésion
       contribution_fallback: Cotisation
-      donation_fallback: Donation
+      donation_fallback: Don
     descriptions:
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
+  activemodel:
+    attributes:
+      admin/front_desk/quick_person_form:
+        first_name: "Prénom"
+        last_name: "Nom"
+        birth_date: "Date de naissance"
+        email: "Email"
+        phone: "Téléphone"
+        emergency_contact_name: "Nom du contact d'urgence"
+        emergency_contact_phone: "Téléphone du contact d'urgence"
+      web/signup:
+        first_name: "Prénom"
+        last_name: "Nom"
+        email: "Email"
+  payment_statuses:
+    success: "Réussi"
+    pending: "En attente"
+    cancel: "Annulé"
+  payment_methods:
+    cash: "Espèces"
+    card: "Carte bancaire"
+    cheque: "Chèque"
+    transfer: "Virement"
+    offered: "Offert"
+    pending: "À payer plus tard"
   services:
     base:
       success_default: "Opération terminée avec succès"
       failure_default: "Échec de l'opération"
-    web:
-      user_registration:
-        accept_cgu: Vous devez accepter les CGU pour continuer.
-        accept_privacy: Vous devez accepter la politique de confidentialité pour continuer.
-        errors:
-          email_in_use_login: Cette adresse email est déjà utilisée. Veuillez utiliser une autre adresse ou vous connecter.
-          email_in_use_orphan_user: Cette adresse est déjà associée à un compte utilisateur.
-          user_email_login_taken: Cette adresse de connexion est déjà utilisée.
-          user_email_person_has_account: Cette adresse email est déjà utilisée pour un compte web.
     validation:
       invalid_data: Données invalides
       invalid_data_with_details: 'Données invalides : %{details}'
     success:
       role_changed: "Rôle de %{name} mis à jour : %{role}."
+      login_email_changed: "Email de connexion de %{name} mis à jour."
+      login_email_unchanged: "Email de connexion inchangé."
       role_unchanged: "Rôle inchangé."
       user_updated: "Utilisateur mis à jour avec succès"
       newsletter_update_skipped_no_email: "Mise à jour newsletter ignorée (email absent)"
@@ -733,17 +1211,100 @@ fr:
         membership_deactivate: "Permissions insuffisantes pour désactiver cette adhésion"
         role_assignment: "Vous n'avez pas le droit d'attribuer ce rôle"
         role_change: "Vous n'avez pas le droit de modifier le rôle de ce compte"
+        login_email_change: "Vous n'avez pas le droit de modifier l'email de connexion de ce compte"
       newsletter_update_failed: "Erreur lors de la mise à jour newsletter : %{message}"
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
+      membership_overlap: "%{name} a déjà une adhésion active sur cette période."
+    front_desk_checkout:
+      success: "Passage enregistré."
+      nothing_to_pay: "Le panier est vide : ajoutez une adhésion, une cotisation ou un don."
+      duplicate_person: "Une même personne figure deux fois dans le panier."
+      membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
+      already_present: "%{name} est déjà pointé·e aujourd'hui."
+      no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
+      check_in_failed: "%{name} : %{message}"
+  ops:
+    preflight:
+      credentials_readable: "Credentials déchiffrés par RAILS_MASTER_KEY"
+      mailjet_keys: "Clés Mailjet de l'environnement"
+      mail_deliveries: "Envoi des emails activé"
+      contact_inbox: "Boîte du formulaire de contact (CONTACT_EMAIL_GENERAL)"
+      litestream_replica: "Réplication Litestream configurée (bucket, clés, région, endpoint)"
+      nightly_snapshot_schedule: "Snapshot nocturne planifié"
+      rclone_remote: "Remote rclone du snapshot nocturne"
+      umami_website: "Site Umami configuré"
+      pending_migrations: "Aucune migration en attente"
+      reference_data: "Données de référence (types d'adhésion, formules)"
+      super_admin: "Au moins un super admin actif"
+      maintenance_mode: "Mode maintenance désactivé"
+      seo_indexable: "Indexation Google autorisée"
+  imports:
+    rows:
+      missing_name: "Prénom ou nom manquant"
+      duplicate_number: "Numéro d'adhérent %{number} déjà en base"
+      duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
+      shared_contact: "Email ou téléphone déjà utilisé par une autre personne"
+      other_number: "Même personne déjà adhérente cette année-là avec un autre numéro (%{number} dans le fichier) : deuxième adhésion ?"
+      unreadable_number: "Numéro d'adhérent illisible (%{number}) : impossible de dater ce renouvellement"
+      several_matches: "Plusieurs fiches correspondent à cette personne"
+      lookalike: "Même nom et même date de naissance qu'une fiche existante, mais email et téléphone différents : même personne ?"
+      renewed: "Renouvellement : adhésion %{year} ajoutée à la fiche"
+      no_membership_type: "Aucun type d'adhésion Cirque en vigueur"
+    resolution:
+      not_a_conflict: "Cette ligne n'est pas un conflit à arbitrer."
+      unknown_decision: "Décision inconnue."
+      done:
+        create_without_contact: "Fiche créée sans le contact déjà utilisé."
+        attach: "Adhésion rattachée à la fiche existante."
+        ignore: "Ligne ignorée."
+  room_bookings:
+    statuses:
+      received: "Reçue"
+      in_discussion: "En discussion"
+      option: "Option"
+      confirmed: "Confirmée"
+      declined: "Refusée"
+      cancelled: "Annulée"
+    date_range: "Du %{from} au %{to}"
+    hours_unknown: "heures à préciser"
+    day_unused: "salle non utilisée"
+    conflicts:
+      title: "À vérifier sur ces dates"
+      booking: "Autre réservation : %{name}, le %{dates}"
+      event: "Événement : %{name}, le %{dates}"
+      opening_hours: "Salle ouverte au public d'après les horaires actuels, le %{dates}"
+      more_dates: "%{dates} et %{count} autres"
+  contact_messages:
+    categories:
+      general: "Question générale"
+      technical: "Technique / accès"
+      creative_hosting: "Temps d’accueil en création"
+      partnership: "Partenariat"
   mailers:
-    account_claim_mailer:
-      confirmation_email:
-        subject: Confirmez votre revendication de compte - Le Circographe
+    security_contact:
+      not_you: "Ce n'est pas vous ?"
+      link: "Écrivez-nous depuis la page contact du site"
+      no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
+    contact_mailer:
+      new_message:
+        subject: "[Contact · %{category}] %{name}"
+        admin_link: "Voir et marquer traité dans l'admin"
+        room_booking_link: "Ouvrir la demande de salle dans l'admin"
+    account_activation_mailer:
+      invite:
+        subject: "Activez votre espace en ligne"
+        heading: "Activez votre espace"
+        greeting: "Bonjour %{first_name},"
+        body: "Votre fiche adhérent est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
+        button: "Activer mon espace"
+        validity: "Ce lien est valable 7 jours et ne sert qu'une fois."
+        not_you: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
+        signature: "L'équipe du Circographe"
     donation_mailer:
       receipt_email:
-        subject: 'Votre reçu de don n°%{number} - Le Circographe'
+        subject: 'Votre reçu de don n°%{number}'
         title: Reçu de don
         greeting: Bonjour %{name},
         body: Vous trouverez ci-joint votre reçu de don n°%{number}. Merci pour votre soutien à l'association !
@@ -754,11 +1315,11 @@ fr:
         subject: Votre mot de passe a été modifié
     user_mailer:
       welcome_by_admin:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Bienvenue au Circographe !'
         intro: "Notre équipe vous a créé un compte. Choisissez votre mot de passe pour vous connecter :"
         cta: Choisir mon mot de passe
       welcome_email:
-        subject: 'Bienvenue au Circographe ! '
+        subject: 'Bienvenue au Circographe !'
         title: Bienvenue au Circographe !
         greeting: Bonjour %{name},
         fallback_name: nouveau membre
@@ -775,16 +1336,14 @@ fr:
       signature: À bientôt, l'équipe du Circographe
       email_change_verification:
         subject: "Code de verification d'adresse email"
+      login_email_changed:
+        subject: Votre email de connexion a été modifié
+        greeting: "Bonjour %{name},"
+        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas."
+        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas."
+        not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
-      contact_email:
-        subject: "Nouveau message : %{category_label}"
-        category_labels:
-          general: Question générale
-          technical: Technique / accès
-          creative_hosting: Temps d’accueil en création
-          partnership: Partenariat
-          residence: Temps d’accueil en création
   breadcrumbs:
     admin:
       common:
@@ -794,9 +1353,9 @@ fr:
       roles:
         index: Rôles
       members:
-        members_list: Liste d'adhérents
+        members_list: Membres
         create_web_account: Créer un compte web
-        new_member: Nouvel adhérent
+        new_member: Nouveau membre
       memberships:
         management: Gestion des Adhésions
         membership: Adhésion
@@ -962,45 +1521,63 @@ fr:
           create_web_account_help: Permettre à cette personne de se connecter et gérer son profil en ligne
           system_role: Rôle système
           roles:
-            web_visitor: Aucun rôle
+            no_role: Aucun rôle
             volunteer: Bénévole
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
-          page_title: Gestion des Adhérents
+          page_title: Membres
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
           basic_memberships: Adhésions Basic
           circus_memberships: Adhésions Circus
-          active_memberships: Adhésions actives
+          active_memberships: Adhérents
           without_account: Sans compte
-          create_member: Créer un Adhérent
+          create_member: Nouveau membre
       members:
         new:
-          page_title: Nouvel adhérent
-          page_subtitle: Ajoutez un nouvel adhérent au système
+          page_title: Nouveau membre
+          page_subtitle: Créez la fiche, puis ajoutez une adhésion si la personne adhère.
           user_information: Informations de l'adhérent
           create_web_account: Créer un compte web
           create_web_account_help: Permettre à cette personne de se connecter et gérer son profil en ligne
           system_role: Rôle système
           roles:
-            web_visitor: Aucun rôle
+            no_role: Aucun rôle
             volunteer: Bénévole
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
-          page_title: Gestion des Adhérents
+          columns:
+            id: ID
+            number: Numéro
+            name: Nom
+            contact: Contact
+            membership: Statut Adhésion
+            contributions: Cotisations
+            account: Compte
+            actions: Actions
+          page_title: Membres
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
           basic_memberships: Adhésions Basic
           circus_memberships: Adhésions Circus
-          active_memberships: Adhésions actives
+          active_memberships: Adhérents
           without_account: Sans compte
-          create_member: Créer un Adhérent
+          create_member: Nouveau membre
+          filters:
+            all: Tous les membres
+            with_active_membership: Adhérents
+            with_expiring_membership: "↳ Adhésion qui expire bientôt"
+            without_active_membership: Non adhérents
+            with_expired_membership: "↳ Adhésion expirée"
+            without_membership: "↳ Jamais adhéré"
+            with_user_account: Avec compte web
+            without_user_account: Sans compte web
     pages:
       about:
         page_title: Le Circographe - À propos
@@ -1057,6 +1634,8 @@ fr:
           next: Partenaire suivant
       gallery:
         page_title: Le Circographe - Galerie
+        albums: "Albums"
+        all_photos: "Toutes les photos"
         eyebrow: Le lieu en images
         heading: Galerie photos
         intro: Cirque, arts graphiques, vie associative — snapshots du Circographe.
@@ -1120,7 +1699,19 @@ fr:
             partnership: Partenariat
           message_label: Message
           message_placeholder: Parle-nous de ton projet, de ta question ou de ton besoin…
+          honeypot_label: "Ne pas remplir ce champ"
+          submitting: Envoi…
           submit: Envoyer le message
+        room_booking:
+          legend: "Ta demande de salle"
+          project_name: "Nom du projet"
+          starts_on: "Premier jour souhaité"
+          ends_on: "Dernier jour souhaité"
+          dates_hint: "Des dates approximatives suffisent : on les ajuste ensemble par email. Ta demande n'est pas encore une réservation."
+          daily_start_time: "Arrivée vers"
+          daily_end_time: "Départ vers"
+          participants_count: "Nombre de personnes"
+          technical_needs: "Besoins techniques (accroches, sol, son…)"
       association:
         page_title: Le Circographe - L'association
         eyebrow: Créer, pratiquer, partager — en autogestion
@@ -1285,8 +1876,6 @@ fr:
       upcoming_events:
         heading: Prochains événements
         badge: Prochain événement
-        demo_badge: Démo UX/UI
-        demo_notice: Contenu fictif présenté pour la démonstration de l'interface.
         discover: Découvrir l'événement
         date_tbd_line_1: Date
         date_tbd_line_2: à venir

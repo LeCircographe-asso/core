@@ -13,15 +13,10 @@ class UsersController < ApplicationController
   # - UsersController: Managing existing accounts
   # - SessionsController: Handling login/logout
   before_action :require_authentication, except: %i[newsletter_signup unsubscribe_by_token]
-  before_action :set_user, only: %i[show edit update change_newsletter_status destroy]
+  before_action :set_user, only: %i[show update destroy]
 
   # User profile view
   def show; end
-
-  # User profile edit form — unified on users#show (#contact)
-  def edit
-    redirect_to user_path(@user, anchor: "contact"), status: :see_other
-  end
 
   # User profile update (postal / phone coordinates only; account email & prefs → Settings)
   def update
@@ -56,21 +51,19 @@ class UsersController < ApplicationController
     end
   end
 
-  # Account deletion
+  # Closes the web account (reversible); the member record and its history are kept.
   def destroy
-    # Delete the user and transfer payments to admin
-    if @user.destroy
-      # End the user's session
-      reset_session
-      redirect_to root_path, notice: t(".deleted_notice")
-    else
-      redirect_to user_path(@user, anchor: "account"), alert: t(".destroy_failed_alert")
+    unless @user.self_closable?
+      return redirect_to settings_path, alert: t(".staff_account_alert"), status: :see_other
     end
-  end
 
-  # Newsletter subscription management (legacy, redirect to settings)
-  def change_newsletter_status
-      redirect_to user_path(Current.user, anchor: "account"), alert: t(".redirect_manage_in_settings_alert")
+    if @user.archive!
+      terminate_session
+      reset_session
+      redirect_to root_path, notice: t(".deleted_notice"), status: :see_other
+    else
+      redirect_to settings_path, alert: t(".destroy_failed_alert"), status: :see_other
+    end
   end
 
   # Handle newsletter signup from footer

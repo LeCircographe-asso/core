@@ -10,8 +10,10 @@ updates:
     open-pull-requests-limit: 5
     rebase-strategy: auto
     groups:
+      # Majors stay out of the group: each one gets its own PR (breaking changes, e.g. pagy).
       ruby-deps:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: github-actions
     directory: "/"

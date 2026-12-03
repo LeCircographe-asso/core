@@ -2,6 +2,7 @@
 
 class PagesController < ApplicationController
   skip_before_action :require_authentication
+  skip_consent_check
   include NotepadHelper
   include OpeningHoursHelper
 
@@ -59,7 +60,15 @@ class PagesController < ApplicationController
 
     # Mélangé à chaque chargement (comme l'ancien pool statique) — l'admin
     # gère quelles photos existent, pas leur ordre d'affichage.
-    @gallery_photos = GalleryPhoto.all.to_a.sample(18) if params[:id] == "gallery"
+    # Formulaire de contact pré-rempli pour un compte connecté (C8).
+    if params[:id] == "contact_us" && authenticated?
+      @contact = { name: Current.user.person.full_name, email: Current.user.email_address }
+    end
+
+    if params[:id] == "gallery"
+      @gallery_albums = GalleryAlbum.published.ordered.includes(photos: { image_attachment: :blob })
+      @gallery_photos = GalleryPhoto.publicly_visible.with_attached_image.to_a.sample(18)
+    end
 
     page_id = params[:id].to_s
     raise ActiveRecord::RecordNotFound unless ALLOWED_PAGE_IDS.include?(page_id)

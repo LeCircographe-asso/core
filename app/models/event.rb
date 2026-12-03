@@ -1,58 +1,100 @@
 # frozen_string_literal: true
 
+# Événement public (spectacle, atelier, bénévolat…). Visible du public une fois publié ; la
+# billetterie éventuelle est externe (`ticketing_url`, HelloAsso ou autre). Décisions E1–E9 du lot 5.
 class Event < ApplicationRecord
   include Categorizable
   include Dateable
+  include AttachedImageValidatable
 
-  # Relations — voir docs/domain_model.md.
+  SUMMARY_MAX_LENGTH = 160
+
   belongs_to :creator, class_name: "User"
   has_many :event_interests, dependent: :destroy
-  # `event_attendees` reste réservé à une future billetterie en ligne (non
-  # implémentée) — voir docs/glossary.md. Les présences "registre" passent
-  # par `attendances`.
-  has_many :event_attendees, dependent: :destroy
-  # Validations
-  validates :name, :date, presence: true
-  validates :category, presence: true
-  # Catégories — voir docs/glossary.md.
-  enum :category, {
-    show: 0,
-    workshop: 1,
-    volunteering: 2,
-    other: 3
-  }
+  has_many :gallery_albums, dependent: :nullify
+  has_one_attached :image
+  has_rich_text :description
 
-  # Brouillon tant qu'un admin ne l'a pas publié explicitement — voir
-  # events_controller#show et les scopes publics (home, /actualites).
+  # Catégories — voir docs/glossary.md.
+  enum :category, { show: 0, workshop: 1, volunteering: 2, other: 3 }
+  # Brouillon tant qu'un admin ne l'a pas publié : invisible du public (events_controller#show, home, /actualites).
   enum :status, { draft: 0, published: 1 }
 
-  # Scopes
-  scope :shows, -> { where(category: :show) }
-  scope :workshops, -> { where(category: :workshop) }
-  scope :volunteering, -> { where(category: :volunteering) }
-  scope :others, -> { where(category: :other) }
+  normalizes :summary, :location, :ticketing_url, with: ->(value) { value.strip.presence }
 
-  # Date scopes (using explicit :date column - datetime type)
+  validates :name, :date, :category, presence: true
+  validates :summary, length: { maximum: SUMMARY_MAX_LENGTH }
+  validates :price_cents, :reduced_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :capacity, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validates :ticketing_url, format: { with: %r{\Ahttps://\S+\z} }, allow_nil: true
+  validate :ends_after_start
+  validate :reduced_price_below_price
+  validate -> { validate_image_attachment(image) }
+
   scope :upcoming, -> { where(date: Time.zone.now..) }
   scope :past, -> { where(date: ...Time.zone.now) }
-  scope :today, -> { where(date: Date.current.beginning_of_day...Date.current.end_of_day) }
-  scope :this_week, -> { where(date: Date.current.beginning_of_week.beginning_of_day..Date.current.end_of_week.end_of_day) }
-  scope :this_month, -> { where(date: Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day) }
   scope :by_date, -> { order(:date) }
 
-  # Méthodes
-
-  # Méthode pour obtenir le nom (compatibilité)
   def title
     name
   end
 
-  def title=(value)
-    self.name = value
+  # Accroche des cartes et de la description SEO ; à défaut, début de la description.
+  def excerpt
+    summary.presence || description.to_plain_text.squish.truncate(SUMMARY_MAX_LENGTH)
   end
 
-  # Méthode pour obtenir la description unifiée
-  def full_description
-    description.presence || [ upper_description, middle_description, bottom_description ].compact.join("\n\n")
+  # Prix saisis en euros ; vide = gratuit (nil).
+  def price_euros
+    cents_to_euros(price_cents)
+  end
+
+  def price_euros=(value)
+    self.price_cents = euros_to_cents_or_nil(value)
+  end
+
+  def reduced_price_euros
+    cents_to_euros(reduced_price_cents)
+  end
+
+  def reduced_price_euros=(value)
+    self.reduced_price_cents = euros_to_cents_or_nil(value)
+  end
+
+  def free?
+    price_cents.to_i.zero?
+  end
+
+  # Toujours servies en WebP, comme la galerie.
+  def card_image
+    image.variant(resize_to_fill: [ 800, 600 ], format: :webp, saver: { quality: 78 })
+  end
+
+  def cover_image
+    image.variant(resize_to_limit: [ 1600, 1600 ], format: :webp, saver: { quality: 82 })
+  end
+
+  private
+
+  def cents_to_euros(cents)
+    cents && format("%.2f", cents / 100.0)
+  end
+
+  def euros_to_cents_or_nil(value)
+    Priceable.euros_to_cents(value) if value.to_s.strip.present?
+  end
+
+  # Un tarif réduit suppose un plein tarif (sinon l'événement est affiché gratuit) et ne le dépasse pas.
+  def reduced_price_below_price
+    return if reduced_price_cents.nil?
+    return if price_cents.to_i.positive? && reduced_price_cents <= price_cents
+
+    errors.add(:reduced_price_cents, :below_price)
+  end
+
+  def ends_after_start
+    return if ends_at.blank? || date.blank? || ends_at > date
+
+    errors.add(:ends_at, :after_start)
   end
 end

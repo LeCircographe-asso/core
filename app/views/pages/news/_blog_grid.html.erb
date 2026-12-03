@@ -5,7 +5,7 @@
     <article class="group flex flex-col h-full bg-white/95 border border-gray-200 hover:border-transparent hover:shadow-lg transition duration-300 rounded-2xl p-5">
       <% if blog.cover_image.attached? %>
         <div class="aspect-w-16 aspect-h-11 mb-4 overflow-hidden rounded-xl">
-          <%= image_tag blog.cover_image,
+          <%= image_tag (blog.cover_image.variable? ? blog.cover_image.variant(resize_to_limit: [ 800, 800 ], format: :webp) : blog.cover_image),
                         alt: blog.title,
                         class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500",
                         loading: "lazy",

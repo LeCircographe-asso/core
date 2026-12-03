@@ -2,6 +2,7 @@
 
 module Admin
   class FaqsController < BaseController
+    require_permission "site_pages.manage"
     before_action :set_faq, only: %i[edit update destroy]
 
     def index

@@ -70,7 +70,6 @@ Douze concerns en place (`app/models/concerns/`) :
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Contribution | oui | oui | - | - | - | - | - | - | - |
 | AttendanceList | oui | oui | - | - | - | - | - | - | - |
-| AccountClaim | oui | oui | - | - | - | - | - | - | - |
 | Person | - | oui | - | - | oui | - | - | oui | oui |
 | NewsletterSubscriber | - | oui | - | - | - | - | - | - | oui |
 | User | - | oui | - | - | - | oui | - | - | - |
@@ -106,7 +105,6 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 - `ContributionFormula` — spec dédiée existe (`spec/models/contribution_formula_spec.rb`), critique pour le pricing.
 - `Event` — partiel, ajouter edge cases.
-- `AccountClaim` — workflow à couvrir.
 - `Attendance` — logique quotidienne à couvrir.
 
 #### Zone 1 — support
@@ -119,13 +117,13 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 #### Zone 3
 
-`Blog`, `Tag`, `TagBlog` (CMS basique), `PriceCatalog`, `PriceEntry` (tarification, non urgent), `EventAttendee` (legacy), `Session` (Rails system).
+`Blog`, `Tag`, `TagBlog` (CMS basique), `PriceCatalog`, `PriceEntry` (tarification, non urgent), `Session` (Rails system).
 
 ### Services
 
 #### Zone 1 — testés
 
-`MemberManagementService`, `People::PaymentCreator`, `People::MembershipUpgrader`. À maintenir.
+`MemberNumberManagement`, `People::PaymentCreator`, `People::MembershipUpgrader`. À maintenir.
 
 #### Zone 1 — non testés à couvrir
 
@@ -133,7 +131,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 #### Zone 2 — fonctionnels mais à stabiliser
 
-`Web::UserRegistration`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `People::AttachUserToPerson`, `People::AccountLinker`, `UserManagement::UserDeleter`, `People::AccountMerger`.
+`Web::Signup`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `UserManagement::UserDeleter`, `People::AccountMerger`.
 
 > ✅ `app/services/event_management/` et `app/services/admin/operations/` (mentionnés comme orphelins/non-utilisés dans une version antérieure de ce document) ont depuis été supprimés — CRUD inline confirmé dans `Admin::EventsController`.
 
@@ -143,11 +141,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 ### Contrôleurs
 
-Voir [`controllers.md`](controllers.md) pour le détail. Résumé :
-
-- **Zone 1** — admin CRUD critiques (`Admin::Members`, `Admin::Memberships`, `Admin::Payments`, `Admin::Events`, `Admin::Dashboard`) et auth/checkout publics (`Sessions`, `Registrations`, `Checkout`).
-- **Zone 2** — `AccountClaims`, `Passwords`, `Admin::ContributionFormulas`, `Admin::MemberNumbers`, autres admin CRUD standards.
-- **Zone 3** — `Home`, `Pages`, `Events` public, `Blogs`, `Contacts`, `Admin::Blogs`, `Admin::Attendances`, `Admin::AttendanceLists`.
+Conventions (accès, paramètres, erreurs, tests) : [`controllers.md`](controllers.md).
 
 ## 4. Dettes techniques identifiées
 
@@ -210,6 +204,6 @@ La colonne `people.newsletter_subscribed` a été supprimée (absente de `db/sch
 
 - [`overview.md`](overview.md) — architecture générale Person/User, RGPD, ViewComponents.
 - [`services.md`](services.md) — catalogue des services `People::*`.
-- [`controllers.md`](controllers.md) — état des contrôleurs.
+- [`controllers.md`](controllers.md) — conventions des contrôleurs.
 - [`../domain/business_logic.md`](../domain/business_logic.md) — règles métier.
 - [`../development/testing.md`](../development/testing.md) — guide tests.

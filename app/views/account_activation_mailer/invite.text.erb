@@ -1,0 +1,9 @@
+<%= t("mailers.account_activation_mailer.invite.greeting", first_name: @person.first_name) %>
+
+<%= t("mailers.account_activation_mailer.invite.body") %>
+<%= @activation_url %>
+
+<%= t("mailers.account_activation_mailer.invite.validity") %>
+<%= t("mailers.account_activation_mailer.invite.not_you") %>
+
+<%= t("mailers.account_activation_mailer.invite.signature") %>

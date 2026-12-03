@@ -10,7 +10,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
   let(:manual_number) { format('%02dC900', Date.current.year % 100) }
 
   before do
-    MemberManagementService.assign_member_number(person, 'BASIQUE')
+    MemberNumberManagement.assign(person, 'BASIQUE')
   end
 
   describe '#call' do
@@ -26,8 +26,8 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
       end
 
       before do
-        allow(MemberManagementService).to receive(:generate_member_number).and_call_original
-        allow(MemberManagementService).to receive(:generate_member_number).with('CIRQUE').and_return(generated_number)
+        allow(MemberNumberManagement).to receive(:generate).and_call_original
+        allow(MemberNumberManagement).to receive(:generate).with('CIRQUE').and_return(generated_number)
       end
 
       it 'changes the member number and updates history' do
@@ -65,7 +65,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
 
       it 'fails when new number is already taken' do
         existing_person = create(:person)
-        existing_number = MemberManagementService.assign_member_number(existing_person, 'CIRQUE')
+        existing_number = MemberNumberManagement.assign(existing_person, 'CIRQUE')
 
         result = described_class.new(
           person_id: person.id,

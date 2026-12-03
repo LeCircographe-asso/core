@@ -3,6 +3,19 @@
 require "rails_helper"
 
 RSpec.describe ApplicationHelper, type: :helper do
+  describe "#responsive_image_tag" do
+    it "offers the small copy of a hero photo" do
+      html = helper.responsive_image_tag("hero_01.webp", sizes: "50vw", alt: "")
+
+      expect(html).to match(/srcset="[^"]*small\/hero_01[^"]* 800w,[^"]*hero_01[^"]* 1800w"/)
+      expect(html).to include('sizes="50vw"')
+    end
+
+    it "leaves other images unchanged" do
+      expect(helper.responsive_image_tag("logo.webp", alt: "")).not_to include("srcset")
+    end
+  end
+
   describe "#news_carousel_image_sources" do
     it "returns sorted unique filenames capped by limit" do
       allow(helper).to receive(:hero_image_pool).and_return(%w[hero_03.webp hero_01.webp hero_02.webp hero_01.webp])

@@ -27,9 +27,8 @@
       <%= f.text_field :address,
           data: { section_edit_target: "field", "address-autocomplete-target": "query", action: "input->address-autocomplete#search" },
           class: "block w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-brand-accent focus:ring-brand-accent" %>
-      <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg"
-           data-address-autocomplete-target="results"
-           style="display: none; top: 100%; left: 0;">
+      <div class="hidden absolute top-full left-0 z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg"
+           data-address-autocomplete-target="results">
       </div>
     </div>
     <div>

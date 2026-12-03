@@ -8,21 +8,21 @@ class User < ApplicationRecord
   after_create_commit :broadcast_dashboard_stats
 
   EMAIL_CHANGE_CODE_TTL = 15.minutes
+  MIN_PASSWORD_LENGTH = 10
 
   attr_accessor :cgu, :privacy_policy
 
   before_validation :ensure_person_for_new_record, on: :create
-  after_create :generate_password_reset_token
 
   # Configuration du token de réinitialisation de mot de passe
-  generates_token_for :password_reset, expires_in: 15.minutes do
+  generates_token_for :password_reset, expires_in: 1.hour do
     # On utilise le salt du mot de passe pour invalider le token si le mot de passe change
     password_salt&.last(10)
   end
 
   has_secure_password
 
-  enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, web_visitor: 3 }
+  enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, no_role: 3 }
 
   alias_attribute :email, :email_address
 
@@ -31,8 +31,6 @@ class User < ApplicationRecord
 
   # Relations Person-Based Architecture
   has_many :sessions, dependent: :destroy
-  has_many :event_attendees, dependent: :destroy
-  has_many :events, through: :event_attendees
   has_many :event_interests, dependent: :destroy
 
   # Relations via Person (nouvelles)
@@ -59,40 +57,16 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :person, presence: true
+  # nil when the password is not being changed: older, shorter passwords still sign in.
+  validates :password, length: { minimum: MIN_PASSWORD_LENGTH }, allow_nil: true
   validate :email_uniqueness_and_identity_consistency
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
   validates :privacy_policy, acceptance: { message: :must_accept }, unless: :created_by_admin?
 
-  # (can_edit_member_numbers? maintenant dans le module Roleable)
-
-  # Anonymize personal data after soft deletion
-  def anonymize_personal_data
-    update!(
-      email_address: "deleted_#{id}@example.com"
-    )
-
-    # Anonymiser les données de la Person liée
-    person&.update!(
-      first_name: "Deleted",
-      last_name: "User",
-      address: nil,
-      phone: nil,
-      email: "deleted_#{id}@example.com"
-    )
-
-    # Deactivate any active memberships
-    memberships.where(status: "active").find_each do |membership|
-      membership.update!(status: "inactive")
-    end
-  end
-
   def welcome_send
-    return if web_visitor?
+    return if no_role?
     return if Rails.env.test?
     return if email_address.blank? # Don't send email if no email address
-
-    # Skip email sending in seeds
-    return if caller.any? { |line| line.include?("db/seeds") }
 
     if created_by_admin?
       # Generate password reset URL for admin-created users
@@ -106,8 +80,7 @@ class User < ApplicationRecord
     end
   end
 
-  # Accès à la zone /admin (super_admin, admin, volunteer). Pour "peut administrer"
-  # (super_admin/admin uniquement), voir Roleable#can_administer?.
+  # Accès à la zone /admin (super_admin, admin, volunteer) ; les droits fins passent par #can?.
   # Forced re-authentication after inactivity on shared front-desk computers.
   # nil means no idle timeout (public visitors).
   IDLE_TIMEOUTS = { "super_admin" => 15.minutes, "admin" => 15.minutes, "volunteer" => 30.minutes }.freeze
@@ -116,18 +89,50 @@ class User < ApplicationRecord
     IDLE_TIMEOUTS[system_role]
   end
 
+  # CGU et politique de confidentialité acceptées (horodatées) : sinon la prochaine page demande
+  # le consentement (ConsentsController). Comptes créés avant l'activation par lien, ou par le staff.
+  def consent_required?
+    terms_accepted_at.nil? || privacy_accepted_at.nil?
+  end
+
+  def accept_terms_and_privacy(terms:, privacy:)
+    unless terms.to_s == "1" && privacy.to_s == "1"
+      errors.add(:base, I18n.t("consents.edit.required"))
+      return false
+    end
+
+    now = Time.current
+    # Horodatage seul : un compte ancien aux données imparfaites ne doit pas bloquer le consentement.
+    update_columns(terms_accepted_at: now, privacy_accepted_at: now, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+    ActiveSupport::Notifications.instrument("account.consent_recorded", user_id: id)
+    true
+  end
+
+  # Premiers pas de l'espace membre (happy_path_flows.md §9) : la bannière d'accueil reste
+  # tant qu'il en manque un et qu'elle n'a pas été masquée.
+  def welcome_steps
+    {
+      coordinates: person.phone.present? && person.address.present?,
+      membership: person.memberships.exists?
+    }
+  end
+
+  def show_welcome?
+    welcome_dismissed_at.nil? && !welcome_steps.values.all?
+  end
+
   def can_access_admin_zone?
-    %w[admin super_admin volunteer].include?(system_role)
+    can?("admin_zone.access")
   end
 
   # Rôles que cet utilisateur a le droit d'attribuer à un autre compte.
   # super_admin peut distribuer tout sauf super_admin ; admin peut distribuer
-  # volunteer/web_visitor uniquement ; les autres rôles ne peuvent rien assigner.
+  # volunteer/no_role uniquement ; les autres rôles ne peuvent rien assigner.
   # Seule source de vérité : utilisée à la fois pour peupler un <select> et pour
   # valider côté serveur (Admin::MemberCreationForm, UserManagement::UserUpdater).
   def assignable_roles
     return User.system_roles.keys - %w[super_admin] if super_admin?
-    return %w[volunteer web_visitor] if admin?
+    return %w[volunteer no_role] if admin?
 
     []
   end
@@ -146,6 +151,15 @@ class User < ApplicationRecord
     return false if assignable_roles.empty?
 
     has_higher_permissions?(other_user)
+  end
+
+  # Gérer le compte web d'un autre (email de connexion) : admin/super_admin, rang strictement
+  # supérieur, jamais le sien (Mon espace, avec code). Même règle de rang que les rôles :
+  # empêche un admin de prendre le compte d'un pair ou d'un super_admin.
+  def can_manage_account_of?(other_user)
+    return false if other_user.nil? || other_user == self
+
+    can?("accounts.manage") && has_higher_permissions?(other_user)
   end
 
   def created_by_admin?
@@ -180,58 +194,28 @@ class User < ApplicationRecord
     person&.has_active_membership? || false
   end
 
-  def self.find_by_password_reset_token!(token)
-    id = Rails.application.message_verifier(:password_reset).verify(token)
-    find(id)
-  end
-
-  # Method for backward compatibility - now delegated to person
-  def full_name
-    person&.full_name
-  end
-
-  # Méthode pour obtenir le nom de la personne (nouvelle architecture)
-  def person_name
-    person&.full_name
-  end
-
-  def system_role_before_type_cast
-    # Return the raw value from the database
-    self[:system_role]
-  end
-
-  # Date scopes (using created_at via Dateable)
-  scope :today, -> { where(created_at: Date.current.beginning_of_day...Date.current.end_of_day) }
-  scope :this_week, -> { where(created_at: Date.current.beginning_of_week.beginning_of_day..Date.current.end_of_week.end_of_day) }
-  scope :this_month, -> { where(created_at: Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day) }
-  scope :with_deleted, -> { all }
-
-  # Class method to find or create a user with the same email
-  def self.find_or_create_with_identity(email:, **attributes)
-    existing_user = with_deleted.find_by(email_address: email.strip.downcase)
-    if existing_user&.deleted?
-      existing_user.restore
-      existing_user.update(attributes)
-      return existing_user
-    end
-    create(email_address: email, **attributes)
-  end
+  scope :not_deleted, -> { where(deleted: [ false, nil ], deleted_at: nil) }
 
   def deleted?
     deleted == true || deleted_at.present?
   end
 
+  # Closes the web account only: sign-in is refused and every session ends, but the Person record
+  # (contact, memberships, payments, attendances) stays intact, so a super_admin can reopen it
+  # (Admin::MembersController#restore). Erasing personal data is a separate, deliberate GDPR step.
   def archive!
     return false if deleted?
 
-    sessions.destroy_all
-    update!(deleted: true, deleted_at: Time.current)
-    anonymize_personal_data
+    transaction do
+      sessions.destroy_all
+      update!(deleted: true, deleted_at: Time.current)
+    end
     true
   end
 
-  def restore
-    update(deleted: false, deleted_at: nil)
+  # Staff accounts carry audit links (payments recorded, events created…): they are closed by an admin.
+  def self_closable?
+    !can?("admin_zone.access")
   end
 
   def restore!
@@ -294,13 +278,4 @@ class User < ApplicationRecord
     )
     person.skip_membership_validation = true
   end
-
-  def generate_password_reset_token
-    return if Rails.env.test?
-
-    generate_token_for(:password_reset)
-  end
-
-  # Méthodes obsolètes supprimées - les noms sont maintenant gérés par Person
-  # capitalize_names et set_full_name ne sont plus nécessaires
 end

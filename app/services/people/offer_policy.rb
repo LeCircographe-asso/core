@@ -33,7 +33,7 @@ module People
     attr_reader :recorded_by, :person, :offer_type, :offer_reason, :contribution_formula
 
     def allowed_actor?
-      recorded_by.can_offer_items?
+      recorded_by.can?("items.offer")
     end
 
     def audit!

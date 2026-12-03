@@ -6,6 +6,10 @@ class SettingsController < ApplicationController
 
   before_action :require_authentication
 
+  # A 6-digit code must not be guessable: 5 tries per account, new codes included.
+  rate_limit to: 5, within: User::EMAIL_CHANGE_CODE_TTL, only: :update, by: -> { Current.user.id },
+             if: -> { params[:email_verification_code].present? }, with: -> { too_many_email_code_attempts }
+
   def show
     @user = current_user
   end
@@ -18,16 +22,11 @@ class SettingsController < ApplicationController
       return handle_email_change(profile_context)
     end
 
-    user_only_params = user_params.slice(:email_address)
-    person_params = user_params.except(:email_address)
-    newsletter_subscribed_value = extract_newsletter_subscribed!(
-      source_params: user_params,
-      person_params: person_params
-    )
+    person_params = user_params
+    newsletter_subscribed_value = extract_newsletter_subscribed!(source_params: person_params, person_params:)
 
     updater = UserManagement::UserUpdater.new(
       user_id: @user.id,
-      email_address: user_only_params[:email_address],
       person_attributes: person_params,
       newsletter_subscribed: newsletter_subscribed_value,
       updated_by_id: @user.id
@@ -44,10 +43,13 @@ class SettingsController < ApplicationController
 
   def user_params
     params.expect(
-      user: %i[email_address image_rights
-               newsletter_subscribed get_involved
-               dyslexic_font]
+      user: %i[image_rights newsletter_subscribed get_involved dyslexic_font]
     )
+  end
+
+  def too_many_email_code_attempts
+    @user = current_user
+    render_email_change_error(t("settings.update.email_change_error_too_many"), params[:ui_context] == "profile")
   end
 
   def email_change_flow?
@@ -92,15 +94,14 @@ class SettingsController < ApplicationController
     return render_email_change_error(t("settings.update.email_change_error_pending_mismatch"), profile_context) if @user.pending_email_address != new_email
     return render_email_change_error(t("settings.update.email_change_error_invalid_code"), profile_context) unless @user.email_change_code_valid?(verification_code)
 
-    @user.update!(email_address: @user.pending_email_address)
-    @user.clear_email_change_request!
+    @user.transaction do
+      @user.update!(email_address: @user.pending_email_address)
+      @user.clear_email_change_request!
+    end
 
     render_email_change_success(t("settings.update.email_change_success_notice"), profile_context)
   rescue ActiveRecord::RecordInvalid => e
     render_email_change_error(e.record.errors.full_messages.to_sentence, profile_context)
-  rescue StandardError => e
-    Rails.logger.error("[SettingsController] email change confirmation failed: #{e.message}")
-    render_email_change_error(t("settings.update.email_change_error_confirm_failed"), profile_context)
   end
 
   def render_email_change_success(message, profile_context)

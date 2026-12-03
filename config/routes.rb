@@ -20,13 +20,15 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "dashboard#index"
     resources :blogs
-    resources :gallery_photos, only: %i[index create destroy] do
+    resources :gallery_photos, only: %i[index create update destroy] do
       collection { patch :reorder }
+      member { get :original }
     end
+    resources :gallery_albums, only: %i[new create edit update destroy]
     resources :dashboard, only: %i[index], path: "dashboard"
-    resources :imports, only: %i[index create] do
-      get :progress, on: :collection
-    end
+    resources :imports, only: %i[index create]
+    resources :import_runs, only: :show
+    resources :import_rows, only: :update
     namespace :hubs do
       get :memberships
       get :pages
@@ -34,6 +36,10 @@ Rails.application.routes.draw do
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
     resources :bug_reports, only: %i[index update]
+    resources :contact_messages, only: %i[index show] do
+      patch :handle, on: :member
+    end
+    resources :room_bookings, except: %i[destroy]
     resources :feature_flags, only: %i[index]
     resource :bug_report_widget_setting, only: %i[update]
     # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.
@@ -42,15 +48,15 @@ Rails.application.routes.draw do
       query.present? ? "/admin/donations/new?#{query}" : "/admin/donations/new"
     }
     resources :donations, only: %i[new create]
-    resources :members, controller: "members" do
+    get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
+    resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
-      post :create_web_account, on: :member
-      get :edit_person, on: :member
-      resources :payments, module: :members, only: %i[index new create show update destroy] do
-        post :process_payment, on: :member
-      end
+      post :invite_account, on: :member
+      resource :profile, module: :members, only: %i[edit update]
+      resource :account, module: :members, only: %i[edit update]
       resources :attendances, module: :members, only: %i[new create]
       resource :role, module: :members, only: %i[update]
+      resource :membership, only: %i[show new create update destroy]
     end
     resources :roles, only: %i[index]
     resources :events, only: %i[new create edit update destroy index]
@@ -68,6 +74,13 @@ Rails.application.routes.draw do
     resources :attendance_lists do
       resources :attendances, only: %i[new index create show destroy]
     end
+    # Passage au comptoir (docs/domain/happy_path_flows.md §8).
+    resource :front_desk, only: :show do
+      scope module: :front_desk do
+        resources :people, only: %i[index show new create]
+        resource :checkout, only: :create
+      end
+    end
     resources :payments, only: %i[show create edit update index destroy] do
       post :restore, on: :member
       resource :donation_receipt, only: %i[show create], controller: "donation_receipts" do
@@ -76,7 +89,7 @@ Rails.application.routes.draw do
     end
     resources :health_reports, only: %i[index]
     resources :attendances, only: %i[index show new create destroy]
-    resources :memberships, only: %i[index show new create edit update destroy]
+    resources :memberships, only: %i[index]
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member
@@ -109,6 +122,8 @@ Rails.application.routes.draw do
     get :past, on: :collection
   end
 
+  resources :gallery_albums, only: :show, path: "galerie", param: :slug
+
   # Pages publiques — générées depuis PUBLIC_PAGES (une seule source de vérité)
   PUBLIC_PAGES.each do |route_name, (page_id, slug)|
     get "/#{slug}", to: "pages#show", defaults: { id: page_id }, as: route_name
@@ -139,21 +154,17 @@ Rails.application.routes.draw do
     get :request_reset, on: :collection
   end
   resource :registration, only: %i[new create]
+  # Première connexion : demander le lien (new/create), puis choisir son mot de passe (edit/update).
+  resources :account_activations, only: %i[new create edit update], param: :token
+  resource :consent, only: %i[edit update]
+  resource :welcome_banner, only: :destroy
   resources :event_interests, only: %i[create destroy]
   resources :blogs, only: %i[show] do
     get :latest, on: :collection
     get :index, on: :collection, as: :newsletter
   end
   resources :partners, only: %i[index]
-  resources :users, only: %i[show edit update destroy] do
-    post "change_newsletter_status", on: :member
-    get "change_newsletter_status", on: :member
-  end
-
-  # Routes pour revendication de compte
-  resources :account_claims, only: %i[new create] do
-    get :confirm, on: :collection
-  end
+  resources :users, only: %i[show update destroy]
 
   # Route for newsletter signup from footer
   post "/newsletter_signup", to: "users#newsletter_signup", as: "newsletter_signup"
@@ -162,8 +173,11 @@ Rails.application.routes.draw do
   get "/newsletter/unsubscribe/:token", to: "users#unsubscribe_by_token", as: "newsletter_unsubscribe"
 
   root "home#index"
-  get "fonts", to: "home#font_examples", as: "font_examples"
-  get "/white-page", to: "pages#show", defaults: { id: "white_page" }, as: :white_page
+  # Pages de démonstration (polices, terrain de jeu graffiti) : développement uniquement.
+  if Rails.env.development?
+    get "fonts", to: "home#font_examples", as: "font_examples"
+    get "/white-page", to: "pages#show", defaults: { id: "white_page" }, as: :white_page
+  end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
@@ -188,5 +202,8 @@ Rails.application.routes.draw do
   # Doit rester la toute dernière route : capture tout ce qui ne matche rien au-dessus,
   # pour faire remonter les 404 de routage dans le reporting automatique de bugs (sinon
   # servi directement par Rails via public/404.html, sans jamais passer par un contrôleur).
-  match "*unmatched", to: "application#url_not_found", via: :all
+  # Les routes des moteurs Rails (/rails/active_storage, /rails/action_mailbox...) sont tracées
+  # après celles de l'app : sans cette exclusion, chaque image Active Storage tombe en 404.
+  match "*unmatched", to: "application#url_not_found", via: :all,
+        constraints: ->(request) { !request.path.start_with?("/rails/") }
 end

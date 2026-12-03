@@ -11,8 +11,8 @@ RSpec.describe 'Admin::Events', type: :request do
       end
     end
 
-    context 'when authenticated as web_visitor' do
-      let(:user) { create(:user, system_role: :web_visitor) }
+    context 'when authenticated as no_role' do
+      let(:user) { create(:user, system_role: :no_role) }
 
       before { login_as(user) }
 
@@ -75,12 +75,16 @@ RSpec.describe 'Admin::Events', type: :request do
         expect do
           post admin_events_path, params: {
             event: {
-              title: 'Test Event',
+              name: 'Test Event',
               date: Date.tomorrow,
               location: 'Test Location',
-              upper_description: 'Upper',
-              middle_description: 'Middle',
-              bottom_description: 'Bottom'
+              category: 'workshop',
+              summary: 'Short hook',
+              description: '<p>Full programme</p>',
+              price_euros: '10',
+              reduced_price_euros: '7,50',
+              capacity: '30',
+              ticketing_url: 'https://www.helloasso.com/associations/circographe/evenements/test'
             }
           }
         end.to change { Event.count }.by(1)
@@ -89,7 +93,7 @@ RSpec.describe 'Admin::Events', type: :request do
       it 'sets creator_id to current user' do
         post admin_events_path, params: {
           event: {
-            title: 'Test Event',
+            name: 'Test Event',
             date: Date.tomorrow,
             location: 'Test Location'
           }
@@ -102,7 +106,7 @@ RSpec.describe 'Admin::Events', type: :request do
       it 'redirects to events index with success notice' do
         post admin_events_path, params: {
           event: {
-            title: 'Test Event',
+            name: 'Test Event',
             date: Date.tomorrow,
             location: 'Test Location'
           }
@@ -111,12 +115,26 @@ RSpec.describe 'Admin::Events', type: :request do
         expect(response).to redirect_to(admin_events_path)
       end
 
-      it 'creates a draft demo event by default' do
+      it 'stores the structured details and keeps the event as a draft' do
         post admin_events_path, params: {
-          event: { title: 'Test Event', date: Date.tomorrow, location: 'Test Location' }
+          event: { name: 'Test Event', date: 1.day.from_now.change(hour: 20), category: 'workshop', summary: 'Short hook',
+                   description: '<p>Full programme</p>', price_euros: '10', reduced_price_euros: '7,50', capacity: '30',
+                   ticketing_url: 'https://www.helloasso.com/associations/circographe/evenements/test',
+                   image: Rack::Test::UploadedFile.new(Rails.root.join('app/assets/images/lelieu1.webp'), 'image/webp') }
         }
 
-        expect(Event.last).to have_attributes(status: 'draft', is_demo: true)
+        expect(Event.last).to have_attributes(status: 'draft', category: 'workshop', summary: 'Short hook', price_cents: 1000,
+                                              reduced_price_cents: 750, capacity: 30, creator: admin)
+        expect(Event.last.description.to_plain_text).to eq('Full programme')
+        expect(Event.last.image).to be_attached
+      end
+
+      it 're-renders the form for an http ticketing link' do
+        expect do
+          post admin_events_path, params: { event: { name: 'Test Event', date: Date.tomorrow, ticketing_url: 'http://example.org' } }
+        end.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end
@@ -143,7 +161,7 @@ RSpec.describe 'Admin::Events', type: :request do
       it 'updates the event' do
         patch admin_event_path(event), params: {
           event: {
-            title: 'Updated Name',
+            name: 'Updated Name',
             location: 'New Location'
           }
         }
@@ -155,19 +173,19 @@ RSpec.describe 'Admin::Events', type: :request do
       it 'redirects to event show page with success notice' do
         patch admin_event_path(event), params: {
           event: {
-            title: 'Updated Name'
+            name: 'Updated Name'
           }
         }
 
         expect(response).to redirect_to(event_path(event))
       end
 
-      it 'publishes the event and clears the demo flag' do
+      it 'publishes the event' do
         patch admin_event_path(event), params: {
-          event: { status: 'published', is_demo: '0' }
+          event: { status: 'published' }
         }
 
-        expect(event.reload).to have_attributes(status: 'published', is_demo: false)
+        expect(event.reload).to have_attributes(status: 'published')
       end
     end
   end

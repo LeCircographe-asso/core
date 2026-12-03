@@ -41,11 +41,7 @@ module Admin
         if history_count > 1
           history_badge = content_tag :span,
                                       class: "member-number-history px-1 inline-flex text-xs leading-4 font-medium rounded bg-gray-100 text-gray-600 ml-1",
-                                      title: "Historique: #{history_count} numéro(s)",
-                                      data: {
-                                        controller: "tooltip",
-                                        tooltip_content: "Historique: #{history_count} numéro(s)"
-                                      } do
+                                      title: "Historique: #{history_count} numéro(s)" do
             "+#{history_count - 1}"
           end
           current_number + history_badge
@@ -78,8 +74,7 @@ module Admin
         end
       end.join.html_safe
 
-      content_tag :div, class: "member-history-details max-h-40 overflow-y-auto",
-                        data: { controller: "tooltip" } do
+      content_tag :div, class: "member-history-details max-h-40 overflow-y-auto" do
         history_items
       end
     end

@@ -5,12 +5,18 @@ module Authentication
 
   included do
     before_action :require_authentication
+    before_action :require_current_consent
     helper_method :authenticated?
   end
 
   class_methods do
     def allow_unauthenticated_access(**)
       skip_before_action(:require_authentication, **)
+    end
+
+    # Pages lisibles sans avoir accepté CGU / confidentialité (connexion, consentement, textes légaux).
+    def skip_consent_check(**)
+      skip_before_action(:require_current_consent, **)
     end
   end
 
@@ -82,6 +88,15 @@ module Authentication
     nil
   end
 
+  # Compte connecté sans consentement horodaté : la page demandée attend l'acceptation.
+  def require_current_consent
+    return unless request.get? && request.format.html? && !turbo_frame_request?
+    return unless authenticated? && Current.user.consent_required?
+
+    store_return_location
+    redirect_to edit_consent_path
+  end
+
   def request_authentication(alert: nil)
     store_return_location
     redirect_to new_session_path, alert: sign_in_alert(alert)
@@ -111,21 +126,30 @@ module Authentication
   end
 
   def safe_url_after_authentication(stored)
-    return root_path if stored.blank?
+    return default_url_after_authentication if stored.blank?
 
     uri = URI.parse(stored.to_s.strip)
 
     if uri.host.present?
-      return root_path unless uri.host == request.host && uri.port == request.port
+      return default_url_after_authentication unless uri.host == request.host && uri.port == request.port
     end
 
     path = uri.path.to_s
     path = "/" if path.blank?
-    return root_path if non_gettable_redirect_path?(path)
+    return default_url_after_authentication if non_gettable_redirect_path?(path)
 
     stored.to_s
   rescue URI::InvalidURIError
-    root_path
+    default_url_after_authentication
+  end
+
+  # Sans page demandée : le staff arrive sur l'accueil admin, un membre sur son espace.
+  def default_url_after_authentication
+    user = Current.user
+    return root_path unless user
+    return admin_dashboard_index_path if user.can_access_admin_zone?
+
+    user_path(user)
   end
 
   def non_gettable_redirect_path?(path)

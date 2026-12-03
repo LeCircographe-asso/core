@@ -38,19 +38,19 @@
 
   .white-page-control__slider {
     @apply h-1 w-full cursor-pointer appearance-none rounded-full bg-slate-200;
-    accent-color: #5836A5;
+    accent-color: var(--color-brand-accent);
   }
 
   .white-page-control__value {
     @apply min-w-[4.5rem] text-right text-sm font-semibold;
-    color: #5836A5;
+    color: var(--color-brand-accent);
   }
 
   .white-page-clear-button {
     @apply inline-flex items-center justify-center rounded-full border px-5 py-3 text-sm font-semibold text-white shadow-md transition-colors duration-200 hover:bg-[#492d8e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4;
-    background-color: #5836A5;
+    background-color: var(--color-brand-accent);
     border-color: rgba(88, 54, 165, 0.2);
-    outline-color: #5836A5;
+    outline-color: var(--color-brand-accent);
   }
 
   .white-page-board {

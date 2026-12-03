@@ -1,0 +1,86 @@
+# Checklist d'ouverture de la production
+
+> **Statut** : stable | **Dernière vérification** : 2026-12-03 (décisions S5–S7, réconciliation #671)
+> **Sources de vérité** : `app/services/ops/preflight.rb`, `lib/tasks/ops.rake`, `config/deploy.production.yml`, `config/recurring.yml`, `config/storage.yml`, [`../backup-restore.md`](../backup-restore.md).
+> **Remplace** : [`../legacy/main_reconciliation_plan.md`](../legacy/main_reconciliation_plan.md) (archivé le 2026-12-03 : historique de la réconciliation, détails de procédure).
+
+Document unique pour aller jusqu'à l'ouverture : les accès à préparer (§0), puis les étapes dans l'ordre. Une case = une action vérifiable ; ne pas passer à l'étape suivante tant qu'une case reste ouverte.
+
+## 0. Accès, comptes et clés
+
+**Règle des credentials (S5–S7)** : un seul `config/credentials.yml.enc`, déchiffré par la même `RAILS_MASTER_KEY` en staging et en production ; chaque secret propre à un environnement vit sous une clé par environnement (`mailjet.sandbox` / `mailjet.production`, `umami.<env>`, `archive.<env>`). Conséquence assumée : le conteneur staging peut lire les secrets de prod. Séparer plus tard dans `config/credentials/production.yml.enc` reste possible (il faudra alors y recopier **toutes** les sections de prod).
+
+Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret exposé = révoqué et régénéré.
+
+| Service | Staging | Production | Où vit le secret |
+| --- | --- | --- | --- |
+| **GitHub** (org `LeCircographe-asso`) | en place | en place ; à faire : protéger `staging` (push réservé au promote) et `main` (checks `lint`/`test`/`security` requis), supprimer les branches mortes d'oct. 2025 | secrets `RAILS_MASTER_KEY`, `KAMAL_REGISTRY_PASSWORD`, `SSH_PRIVATE_KEY`, `SECRET_KEY_BASE`, `STAGING_PASSWORD` ; variables `STAGING_SERVER_IP`, `PRODUCTION_SERVER_IP`, `STAGING_MAIL_*` |
+| **VPS IONOS** (prod et staging sur le même serveur) | SSH `deploy` | idem | clé SSH (GitHub + postes de l'équipe) |
+| **Tailscale** | — | **à cadrer** : rien n'est en place ni documenté (accès SSH au VPS par le tailnet, fermeture du port 22 public ?) | — |
+| **Rails** | `credentials.yml.enc` | même fichier ; vérifier que la clé de prod le déchiffre (§2) | `config/master.key` (gestionnaire de mots de passe) |
+| **Scaleway** — originaux HD | bucket `circographe-originals-staging`, projet `lecircographe-staging`, application IAM dédiée : fait. Clé régénérée après son exposition : à confirmer | bucket `circographe-originals-prod` dans le projet de prod, application IAM dédiée, condition IP du VPS : **à faire** | `archive.staging` / `archive.production` |
+| **Scaleway** — Litestream | — (pas de Litestream en staging) | bucket `circographe-litestream-prod`, application IAM dédiée : **à faire** | `litestream` |
+| **pCloud** (snapshot nocturne, `rclone`) | `rclone.conf` monté (`/srv/www/lecircographe_staging/rclone`), dossier `staging-test` | `rclone.conf` déployé (`/srv/www/lecircographe_production/rclone`) : **à vérifier** | `rclone.conf` sur le serveur (hors dépôt) ; mots de passe `crypt` dans le gestionnaire (sans eux, sauvegardes illisibles) |
+| **Mailjet** | compte perso, `mailjet.sandbox`, `StagingMailGuard` | compte Circographe, `mailjet.production` : **à faire** ; envoi éteint tant que `MAILER_DELIVERIES_ENABLED` ≠ `true` | `mailjet.<compte>` |
+| **DNS** `lecircographe.fr` | sous-domaine `staging` | SPF / DKIM Mailjet : **à vérifier** (en-têtes `pass`) | registrar |
+| **Umami** | site staging | site `lecircographe.fr` + `umami.production.website_id` : **à faire** ; changer le mot de passe admin par défaut | `umami.<env>` (pas un secret) |
+| **Google** | — | Gmail : filtres de la boîte contact ([`../mailers/mailjet.md`](../mailers/mailjet.md)) ; Search Console : soumettre le sitemap (§5) ; Agenda : compte technique pour la réservation de salle, accès **à tester** (étape 3 de la feuille de route) | compte Google de l'asso |
+| **HelloAsso** | — | plus tard (billetterie API, voir [`../internal/todo.md`](../internal/todo.md) *Later*) : compte sandbox à créer pour tester | — |
+
+## 1. Staging avec les vraies données
+
+- [ ] Snapshot de la base staging, puis promotion `dev` → `staging` (GitHub → Actions → `deploy-promote-staging` → `PROMOTE`). Les migrations des lots 4 et 5 suppriment des tables et colonnes : sans snapshot, pas de retour arrière (voir [`../development/testing.md`](../development/testing.md#7-migrations-règle-s8-2026-12-02)).
+- [ ] Passage à l'heure de Paris (`20261202230000_convert_wall_clock_times_to_paris`) : déployer quand personne ne saisit (une ligne écrite par l'ancienne image après la migration serait décalée de 1 ou 2 h). Retour à l'image précédente : annuler aussi cette migration **avant** (`bin/rails db:migrate:down VERSION=20261202230000`), sinon les heures affichées sont fausses.
+- [ ] Import du CSV de l'année complète, puis lecture du rapport (`/admin/imports`).
+- [ ] Erreurs corrigées dans le Google Sheet (export « lignes à reprendre »), conflits arbitrés, ré-import sans nouveau doublon.
+- [ ] Originaux HD de la galerie : répétition de [`../backup-restore.md`](../backup-restore.md) §3 (bucket, rattrapage, lien HD, sauvegarde manuelle vers `staging-test`).
+- [ ] Parcours réels testés sur staging : comptoir, activation de compte, contact, galerie, événement.
+
+## 2. Credentials et clé de production
+
+- [ ] `RAILS_MASTER_KEY` de production déchiffre le `config/credentials.yml.enc` de `staging` (c'est ce fichier qui partira en production) :
+  ```bash
+  git checkout staging && RAILS_MASTER_KEY=<clé de prod> bin/rails runner 'puts Rails.application.credentials.config.keys.sort'
+  ```
+  Une erreur `InvalidMessage` = la clé ne correspond pas : recréer les credentials avant la promotion.
+- [ ] Renseignés : `mailjet.production` (`api_key`, `secret_key`), `litestream` (bucket, clés, endpoint, région), `archive.production` (bucket des originaux HD : **sans elle la production ne démarre pas**), `umami.production.website_id`, `secret_key_base`.
+- [ ] `rclone.conf` déployé sur le serveur avec le remote `pcloud-crypt` (voir [`../backup-restore.md`](../backup-restore.md)).
+
+## 3. Sauvegardes
+
+- [ ] Réplication Litestream active (`LITESTREAM_REPLICATE_IN_PUMA: true`, dashboard Litestream accessible).
+- [ ] Snapshot nocturne présent dans `config/recurring.yml` et premier fichier visible sur pCloud le lendemain (`pcloud-crypt:production`, originaux HD dans `production/originals`).
+- [ ] **Restauration testée** : section « Restauration testée réellement » de [`../backup-restore.md`](../backup-restore.md), résultat noté ici avec la date.
+
+## 4. Code en production
+
+- [ ] État du volume de prod (image d'octobre 2025) avant le premier déploiement, sur le VPS (`docker volume inspect` ne fait que confirmer que le volume existe) :
+  ```bash
+  V=/var/lib/docker/volumes/circographe_production_storage/_data
+  ls -la $V
+  sqlite3 $V/production.sqlite3 "SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 3;"
+  sqlite3 $V/production.sqlite3 "SELECT count(*) FROM users;"
+  ```
+  Fichier absent ou 0 utilisateur = cas nominal. Versions de l'ancienne lignée `main` (antérieures aux migrations de `dev`) = sauvegarder le fichier puis repartir d'une base fraîche (cold start, aucune donnée à conserver) ; ne jamais laisser `db:prepare` migrer cette base. Supprimer les `production_{cache,queue,cable}.sqlite3` d'oct. 2025 (schéma incompatible avec solid_cache 1.0).
+- [ ] Catalogue (types d'adhésion, formules) : décider comment le saisir alors que `/admin` répond 503 en maintenance — `kamal console`, bypass admin du middleware, ou ouverture avec inscription publique désactivée (`PUBLIC_REGISTRATION_ENABLED`).
+- Réconciliation faite : PR #671 (`merge -s ours`, décision S6) mergée dans `staging` le 2026-12-02 ; `main` est désormais ancêtre de `staging`, sans conflit à la promotion.
+- [ ] Promotion `staging` → `main` (Actions → `deploy-promote-main` → `PROMOTE`), déploiement `deploy-production` vert. Le bot doit pouvoir pousser sur `main` (restriction de push) : sinon le promote échoue.
+- [ ] Après déploiement : `curl -fsS https://lecircographe.fr/up` → 200 ; `curl -I https://lecircographe.fr` → 503 (maintenance) ; logs sans erreur `secret_key_base`, `Blocked hosts`, `Propshaft::MissingAssetError` ; 4 fichiers `production*.sqlite3` ; `bundle exec kamal create_super_admin -c config/deploy.production.yml`.
+- [ ] Pré-vol sur le serveur :
+  ```bash
+  bin/kamal app exec -c config/deploy.production.yml "bin/rails ops:preflight"
+  ```
+  Attendu à ce stade : aucun `FAIL` sauf `Envoi des emails activé` ; `WARN` sur le mode maintenance.
+
+Échec : rien n'est automatique. Revenir en arrière à la main : `bundle exec kamal rollback <version_précédente> -c config/deploy.production.yml` (le numéro de version est obligatoire). Le rollback ne défait pas le schéma : si une migration est passée, restaurer aussi la base ([`deployment.md`](deployment.md), §5bis).
+
+## 5. Ouverture
+
+- [ ] `sitemap.xml` créé et référencé dans `robots.txt` (aucun n'existe), soumis à Search Console.
+- [ ] `config/deploy.production.yml` : `MAILER_DELIVERIES_ENABLED: true`, `MAINTENANCE_MODE: false` (`SEO_INDEXABLE` est déjà à `true`), puis redéploiement complet (le drapeau `tmp/maintenance.flag` ne peut qu'ajouter de la maintenance).
+- [ ] Pré-vol : « Ready. » sans `WARN` restant non assumé.
+- [ ] Email de test reçu hors spam (SPF/DKIM `pass`), filtres Gmail créés ([`../mailers/mailjet.md`](../mailers/mailjet.md)).
+- [ ] Message de test via `/contact` reçu et visible dans « Messages reçus ».
+- [ ] `curl -I https://lecircographe.fr` → 200, sans `x-robots-tag` ; parcours adhésion + paiement + présence de bout en bout.
+
+Ne pas laisser la maintenance durer des semaines une fois le site connu des moteurs (un 503 prolongé fait perdre des URL).

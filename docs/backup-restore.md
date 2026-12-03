@@ -17,6 +17,12 @@ Deux mécanismes indépendants, pas redondants entre eux :
 |---|---|---|---|
 | **Litestream** (gem `litestream`, plugin Puma) | `storage/production.sqlite3` uniquement | Continu (quasi temps réel) | Scaleway Object Storage (S3-compatible, région `fr-par`) |
 | **`Backups::NightlySnapshotJob`** (SolidQueue recurring) | `production.sqlite3` (copie sûre) + tous les fichiers Active Storage | Nocturne (3h) | pCloud (via `rclone`) |
+| **Bucket `archive`** (service Active Storage) | Originaux HD de la galerie (`GalleryPhoto#original`), hors volume | À l'upload | Bucket S3 privé dédié |
+| **`Backups::NightlySnapshotJob`** (étape `sync_originals`) | Copie du bucket `archive` (sync incrémentale, suppressions gardées 14 j) | Nocturne (3h) | pCloud (`pcloud-crypt:production/originals`) |
+
+Galerie : à l'upload, `GalleryPhotos::ArchiveOriginalJob` déplace le fichier envoyé vers le
+bucket `archive` et le remplace sur le volume par un master web (WebP 2048 px, EXIF/GPS
+supprimés). Le volume et le snapshot nocturne ne contiennent donc que des images légères.
 
 `production_cache.sqlite3`, `production_queue.sqlite3` et `production_cable.sqlite3` ne
 sont **pas** sauvegardés : cache régénérable, queue de jobs éphémère, pub/sub Action
@@ -39,11 +45,11 @@ Choisi le 2026-09-23 à la place d'IONOS Object Storage (le VPS, lui, reste chez
 3. Sur cette application → **API keys** → générer une clé, en choisissant le projet du bucket
    comme *Preferred Project for Object Storage*. Noter l'**access key** (`SCW…`) et la
    **secret key**, affichée une seule fois.
-4. Remplir les credentials Rails **de production** (voir
-   `docs/migrations/main_reconciliation_plan.md` §5.0 : credentials séparés de staging) :
+4. Remplir la section `litestream:` de `credentials.yml.enc` (fichier unique staging +
+   production, décision S5–S7 ; Litestream ne tourne qu'en production) :
 
    ```
-   bin/rails credentials:edit --environment production
+   bin/rails credentials:edit
    ```
 
    ```yaml
@@ -79,9 +85,9 @@ Créer l'arborescence sur pCloud avant le premier run :
 rclone mkdir "pcloud:DevOps/circographe-backups/production"
 rclone mkdir "pcloud:DevOps/circographe-backups/staging-test"
 ```
-`staging-test` sert uniquement aux tests manuels `rclone` sur staging (NightlySnapshotJob
-ne tourne jamais sur staging — voir la garde `production?` dans le service) — à ne pas
-confondre avec `production`, géré automatiquement (upload + purge des fichiers > 14 jours).
+`staging-test` reçoit les répétitions manuelles sur staging (`NightlySnapshotJob` n'y est
+pas planifié, seulement lancé à la main, cf. §3) — à ne pas confondre avec `production`,
+géré automatiquement (upload + purge des fichiers > 14 jours).
 
 #### Chiffrement au repos (`crypt`)
 
@@ -102,7 +108,7 @@ rclone config
 Les deux mots de passe générés sont affichés **une seule fois** — à stocker immédiatement
 dans un gestionnaire de mots de passe. Sans eux, le contenu chiffré sur pCloud est
 définitivement irrécupérable (c'est le but). Le service `Backups::NightlySnapshotService`
-pousse vers `pcloud-crypt:production` (voir `RCLONE_REMOTE`) ; les noms de fichiers et
+pousse vers `pcloud-crypt:production` (voir `RCLONE_REMOTES`) ; les noms de fichiers et
 dossiers réels sur pCloud sont illisibles sans passer par le remote `pcloud-crypt`.
 
 Le `rclone.conf` final contient donc deux sections (`[pcloud]` avec le token OAuth et
@@ -111,6 +117,67 @@ déployé sur le serveur à `/home/rails/.config/rclone/rclone.conf` côté cont
 le `$HOME` réel de l'utilisateur `rails` dans le container (pas `/rails`, qui est
 `Rails.root` mais pas le home de l'OS) — hors dépôt git, à transmettre via un secret
 Kamal ou un montage de fichier, pas committé en clair.
+
+### 3. Bucket d'archive des originaux HD
+
+Un bucket **privé** par environnement, jamais partagé (le `reset_db` de staging ne doit
+pas toucher aux originaux de la prod). Ex. Scaleway `fr-par`, classe **Standard**,
+`circographe-originals-staging` et `circographe-originals-prod`, chacun avec son application
+IAM et sa clé (même procédure que §1). Tout endpoint S3-compatible fonctionne (path-style
+forcé). Le remote rclone `archive` de la sync nocturne est construit depuis ces mêmes
+credentials : rien à ajouter dans `rclone.conf`.
+
+Staging et production partagent `credentials.yml.enc` (décision S5–S7) : une sous-section par
+environnement, chacun ne lit que la sienne (`bin/rails credentials:edit`).
+
+```yaml
+archive:
+  staging:
+    endpoint: https://s3.fr-par.scw.cloud
+    region: fr-par
+    bucket: circographe-originals-staging
+    access_key_id: <access-key SCW...>
+    secret_access_key: <secret-key>
+  production:
+    endpoint: https://s3.fr-par.scw.cloud
+    region: fr-par
+    bucket: circographe-originals-prod
+    access_key_id: <access-key SCW...>
+    secret_access_key: <secret-key>
+```
+
+**Staging d'abord (répétition)** — sous-section `archive.staging`. Sans elle, staging garde
+les originaux sur son volume (`storage/archive`).
+
+1. Déployer, puis rattraper les photos déjà présentes (`kamal console -c config/deploy.staging.yml`) :
+
+   ```ruby
+   GalleryPhoto.find_each { GalleryPhotos::ArchiveOriginalJob.perform_later(it) }
+   ```
+
+2. Vérifier : objets dans le bucket, lien **HD** de l'admin galerie, photo publique en WebP.
+3. Répéter la sauvegarde à la main (non planifiée sur staging) vers `pcloud-crypt:staging-test` :
+
+   ```
+   bundle exec kamal app exec -c config/deploy.staging.yml --reuse \
+     "bin/rails runner 'puts Backups::NightlySnapshotJob.perform_now.inspect'"
+   ```
+
+   puis `rclone size pcloud-crypt:staging-test/originals` en local.
+
+Un `reset_db` staging ne vide pas le bucket : les originaux deviennent orphelins. Vider
+le bucket staging en même temps (console Scaleway) si besoin.
+
+**Production (cold start)** — sous-section `archive.production`, **avant** le premier
+déploiement portant ce code : en production le service est construit au boot et l'app ne
+démarre pas sans elle (voir [checklist de production](operations/production_checklist.md) §2).
+Pas de rattrapage en prod : les photos retenues depuis staging se téléchargent en **HD**
+dans l'admin staging et se renvoient dans l'admin prod, qui les archive à l'upload.
+
+Téléchargement d'un original : lien **HD** sur chaque vignette de l'admin galerie
+(`GET /admin/gallery_photos/:id/original`, permission `gallery.manage`). L'original garde
+son EXIF (GPS) : jamais d'URL Active Storage publique pour lui (elles n'expirent pas), et
+le bucket n'est jamais exposé.
 
 ## Vérification (à faire avant de considérer le backup opérationnel)
 
@@ -135,6 +202,8 @@ Kamal ou un montage de fichier, pas committé en clair.
   ```
 
   Puis vérifier l'apparition du fichier daté dans le dossier pCloud.
+  Vérifier aussi que `pcloud-crypt:production/originals` contient les objets du bucket
+  `archive` (`rclone size pcloud-crypt:production/originals`).
 
 ## Restauration réelle (disaster recovery)
 
@@ -150,6 +219,7 @@ vérifié la copie restaurée d'abord).
 
 ## Hors scope de ce mécanisme
 
-- Pas de bascule d'Active Storage vers un stockage S3-natif pour l'instant (cold start,
-  rien à migrer) — différé à un vrai lancement avec de vraies données membres.
+- Pas de bascule d'Active Storage vers un stockage S3-natif pour les images servies (masters
+  web, logos, avatars) : elles restent sur le volume. Seuls les originaux HD de la galerie
+  vont sur le bucket `archive`.
 - Pas de sauvegarde staging (volatile par design).

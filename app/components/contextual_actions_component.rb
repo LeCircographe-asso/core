@@ -16,12 +16,13 @@ class ContextualActionsComponent < ViewComponent::Base
   def build_actions
     actions = []
 
-    unless person.user
+    if person.can_activate_account?
       actions << { icon: :create_user_icon,
-                   url: helpers.create_web_account_admin_member_path(person),
+                   url: helpers.invite_account_admin_member_path(person),
                    class: "action-icon text-green-600 hover:text-green-800 mr-2",
-                   title: "Créer un compte web",
-                   data: { turbo_method: :post, turbo_confirm: "Créer un compte web pour #{person.full_name} ?" } }
+                   title: t("admin.members.member_actions.invite_account"),
+                   data: { turbo_method: :post,
+                           turbo_confirm: t("admin.members.member_actions.invite_account_confirm", name: person.full_name, email: person.email) } }
     end
 
     actions.concat(membership_actions_data)
@@ -34,7 +35,7 @@ class ContextualActionsComponent < ViewComponent::Base
 
     unless person.has_active_membership?
       actions << { icon: :add_icon,
-                   url: helpers.new_admin_membership_path(person_id: person.id),
+                   url: helpers.new_admin_member_membership_path(person),
                    class: "action-icon text-green-600 hover:text-green-800 mr-2",
                    title: "Ajouter une adhésion" }
     end

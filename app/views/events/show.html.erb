@@ -1,13 +1,14 @@
 <% content_for :title, "Le Circographe – #{@event.title}" %>
-<% content_for :description, @event.full_description.presence&.truncate(160) || "Événement au Circographe : #{@event.title}." %>
-<% content_for :og_image, @event.picture_url if @event.picture_url.present? %>
+<% content_for :description, @event.excerpt.presence || "Événement au Circographe : #{@event.title}." %>
+<% content_for :og_image, rails_representation_url(@event.cover_image) if @event.image.attached? %>
+<% content_for :head, event_structured_data(@event) %>
 
 <div class="page-container mb-16 fade-in">
   <div class="mb-5">
     <%= link_to page_path("news", anchor: "evenements"),
           class: "inline-flex items-center gap-2 text-sm font-medium text-brand-primary/80 hover:text-brand-primary transition-colors" do %>
       <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
-      Retour aux événements
+      <%= t("events.show.back") %>
     <% end %>
   </div>
 
@@ -18,8 +19,9 @@
     <div class="grid grid-cols-1 md:grid-cols-[2fr_3fr]">
 
       <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-gray-100 md:min-h-[28rem]">
-        <%= image_tag(
-              @event.picture_url.presence || hero_image("event_show_#{@event.id}".to_sym),
+        <%= responsive_image_tag(
+              event_image_source(@event, :cover),
+              sizes: "(min-width: 768px) 50vw, 100vw",
               alt: @event.title,
               class: "w-full h-full object-cover"
             ) %>
@@ -28,11 +30,7 @@
       <div class="flex flex-col gap-5 p-6 sm:p-8">
 
         <div class="space-y-2">
-          <% if @event.is_demo? %>
-            <span class="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-800">
-              Démo UX/UI · événement fictif
-            </span>
-          <% end %>
+          <span class="badge-accent"><%= t("events.categories.#{@event.category}") %></span>
           <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-snug"><%= @event.title %></h1>
         </div>
 
@@ -41,7 +39,12 @@
           <% if event_time.present? %>
             <div class="inline-flex items-center gap-2.5">
               <i class="far fa-clock w-4 text-center text-brand-primary" aria-hidden="true"></i>
-              <span><%= l(event_time, format: "%A %d %B %Y à %H:%M") %></span>
+              <span>
+                <%= l(event_time, format: "%A %d %B %Y à %H:%M") %>
+                <% if @event.ends_at %>
+                  <%= t("events.show.until", time: l(@event.ends_at.in_time_zone(Time.zone), format: @event.ends_at.to_date == event_time.to_date ? "%H:%M" : "%A %d %B %H:%M")) %>
+                <% end %>
+              </span>
             </div>
           <% end %>
           <% if @event.location.present? %>
@@ -53,13 +56,18 @@
           <%= render "events/interest_count", event: @event, count: @event.event_interests.size %>
         </div>
 
-        <% descriptions = [@event.upper_description, @event.middle_description, @event.bottom_description, @event.description].compact_blank %>
-        <% if descriptions.any? %>
-          <div class="flex-1 space-y-3 text-sm text-gray-700 leading-relaxed">
-            <% descriptions.each do |desc| %>
-              <p><%= desc %></p>
-            <% end %>
-          </div>
+        <%= render "events/booking", event: @event %>
+
+        <% if @album %>
+          <%= link_to t("events.show.photos"), gallery_album_path(@album),
+                class: "inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:underline" %>
+        <% end %>
+
+        <% if @event.summary.present? %>
+          <p class="text-base font-medium text-gray-800"><%= @event.summary %></p>
+        <% end %>
+        <% if @event.description.present? %>
+          <div class="flex-1 space-y-3 text-sm leading-relaxed text-gray-700"><%= @event.description %></div>
         <% end %>
 
         <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 mt-auto">
@@ -69,7 +77,7 @@
             <% else %>
               <%= link_to new_session_path, class: "public-cta block w-full text-center" do %>
                 <i class="fas fa-heart mr-2" aria-hidden="true"></i>
-                Se connecter pour marquer son intérêt
+                <%= t("events.show.sign_in_for_interest") %>
               <% end %>
             <% end %>
           </div>

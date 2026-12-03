@@ -1,0 +1,99 @@
+<% scope = "admin.import_runs.show" %>
+<% content_for :title, t("#{scope}.title", filename: @run.filename) %>
+<%# Rafraîchi automatiquement pendant le traitement (ImportRun broadcasts_refreshes). %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<%= turbo_stream_from @run %>
+
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="admin-page-header">
+      <div class="px-6 py-4">
+        <h1 class="text-2xl font-bold text-white"><%= @run.filename %></h1>
+        <p class="text-green-100 mt-1">
+          <%= l(@run.created_at, format: :long) %> · <%= @run.user.person&.full_name %> ·
+          <%= t("admin.import_runs.statuses.#{@run.status}") %>
+          <% if @run.years.any? %> · <%= t("#{scope}.years") %> : <%= @run.years.join(", ") %><% end %>
+        </p>
+      </div>
+    </div>
+
+    <section class="surface-card p-6 mb-6 space-y-3">
+      <% if @run.in_progress? %>
+        <p class="text-sm text-gray-700" role="status">
+          <%= t("#{scope}.progress", processed: @run.processed_rows, total: @run.total_rows.nonzero? || "…") %>
+        </p>
+      <% elsif @run.failed? %>
+        <p class="rounded-md bg-red-50 p-3 text-sm text-red-800" role="alert"><%= t("#{scope}.failed", message: @run.error_message) %></p>
+      <% end %>
+
+      <% counts = @run.counts %>
+      <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4 lg:grid-cols-7">
+        <% ImportRow.statuses.each_key do |status| %>
+          <div class="rounded-lg border border-gray-200 bg-white p-3">
+            <dt class="text-gray-500"><%= t("admin.import_runs.row_statuses.#{status}") %></dt>
+            <dd class="text-xl font-semibold text-gray-900"><%= counts.fetch(status, 0) %></dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <% if counts.slice(*ImportRow::REJECTED).values.sum.positive? %>
+        <%= link_to t("#{scope}.download_rejected"), admin_import_run_path(@run, format: :csv),
+              class: "inline-flex items-center gap-2 text-sm font-medium text-brand-primary hover:underline", data: { turbo: false } %>
+      <% end %>
+    </section>
+
+    <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="<%= t("#{scope}.filter") %>">
+      <% Admin::ImportRunsController::FILTERS.each do |filter| %>
+        <%= link_to t("#{scope}.filters.#{filter}"), admin_import_run_path(@run, filter: filter),
+              class: "rounded-full px-3 py-1 #{@filter == filter ? 'bg-brand-primary text-white' : 'bg-white text-gray-700 border border-gray-200'}",
+              aria: { current: (@filter == filter ? "page" : nil) } %>
+      <% end %>
+    </nav>
+
+    <div class="surface-card overflow-x-auto">
+      <% if @rows.any? %>
+        <table class="min-w-full divide-y divide-gray-100 text-sm">
+          <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
+            <tr>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.line") %></th>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.person") %></th>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.status") %></th>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.details") %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <% @rows.each do |row| %>
+              <tr id="<%= dom_id(row) %>" class="align-top">
+                <td class="px-4 py-3 tabular-nums text-gray-500"><%= row.line_number %></td>
+                <td class="px-4 py-3">
+                  <% if row.person %>
+                    <%= link_to row.display_name, admin_member_path(row.person), class: "font-medium text-brand-primary hover:underline" %>
+                  <% else %>
+                    <span class="font-medium text-gray-900"><%= row.display_name %></span>
+                  <% end %>
+                  <p class="text-xs text-gray-500"><%= [ row.data["member_number"], row.data["email"], row.data["phone"] ].compact_blank.join(" · ") %></p>
+                </td>
+                <td class="px-4 py-3"><%= t("admin.import_runs.row_statuses.#{row.status}") %></td>
+                <td class="px-4 py-3">
+                  <% if row.message %><p class="text-gray-700"><%= row.message %></p><% end %>
+                  <% if row.resolved_by_user %>
+                    <p class="text-xs text-gray-500"><%= t("#{scope}.resolved_by", name: row.resolved_by_user.person&.full_name, date: l(row.resolved_at, format: :short)) %></p>
+                  <% end %>
+                  <% if row.conflict? %>
+                    <%= render "admin/import_runs/arbitration", row: row %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="px-6 py-8 text-sm text-gray-500"><%= t("#{scope}.empty") %></p>
+      <% end %>
+    </div>
+
+    <div class="mt-4"><%== pagy_nav(@pagy) if @pagy.pages > 1 %></div>
+  </div>
+</div>

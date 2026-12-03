@@ -9,7 +9,7 @@ class FeatureFlag
   def self.all
     [
       Entry.new(:public_registration, Rails.application.config.x.public_registration_enabled, :env, "PUBLIC_REGISTRATION_ENABLED"),
-      Entry.new(:account_claim, Rails.application.config.x.account_claim_enabled, :env, "ACCOUNT_CLAIM_ENABLED"),
+      Entry.new(:room_booking, Rails.application.config.x.room_booking_enabled, :env, "ROOM_BOOKING_ENABLED"),
       Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED"),
       Entry.new(:bug_report_widget, BugReportWidgetSetting.current.enabled?, :database, "BugReportWidgetSetting"),
       Entry.new(:umami_session_replay, Rails.env.staging?, :environment, "staging")

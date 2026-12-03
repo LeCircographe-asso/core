@@ -25,7 +25,7 @@ module People
       target_payment = resolve_payment
       restorer = resolve_restorer
 
-      return failure("Insufficient permissions to restore payment") unless restorer.can_administer?
+      return failure("Insufficient permissions to restore payment") unless restorer.can?("payments.correct")
 
       return failure("Payment is not cancelled and cannot be restored") unless target_payment.status == "cancel"
 

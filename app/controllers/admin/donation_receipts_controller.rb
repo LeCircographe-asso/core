@@ -4,6 +4,8 @@ module Admin
   # PDF jamais stocké : régénéré à chaque #show/#resend depuis les métadonnées
   # de DonationReceipt (voir People::DonationReceiptGenerator).
   class DonationReceiptsController < BaseController
+    require_permission "donation_receipts.issue"
+
     def show
       payment = find_payment
       receipt = find_donation_line(payment)&.donation_receipt

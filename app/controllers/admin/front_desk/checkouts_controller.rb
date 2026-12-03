@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+module Admin
+  module FrontDesk
+    class CheckoutsController < BaseController
+      require_permission "sales.record"
+
+      def create
+        @result = ::FrontDesk::Checkout.new(recorded_by: current_user, **checkout_params).call
+
+        respond_to do |format|
+          format.turbo_stream { render status: (@result.success? ? :ok : :unprocessable_content) }
+        end
+      end
+
+      private
+
+      def checkout_params
+        permitted = params.expect(checkout: [ :payer_id, :payment_method, :offer_reason, :donation_euros,
+                                              { items: [ %i[person_id membership_type_id contribution_formula_id check_in] ] } ])
+        {
+          payer_id: permitted[:payer_id],
+          payment_method: permitted[:payment_method],
+          offer_reason: permitted[:offer_reason],
+          donation_cents: Priceable.euros_to_cents(permitted[:donation_euros]),
+          items: cart_items(permitted[:items])
+        }
+      end
+
+      # Les lignes arrivent indexées par personne (checkout[items][<id>][…]) : on garde les valeurs.
+      def cart_items(items)
+        items = items.values unless items.nil? || items.is_a?(Array)
+        Array(items).map(&:to_h)
+      end
+    end
+  end
+end
