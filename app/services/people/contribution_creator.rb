@@ -65,11 +65,11 @@ module People
       )
     rescue ActiveRecord::RecordNotFound => e
       ActiveSupport::Notifications.instrument("contribution.failed", error: e.message, reason: "record_not_found")
-      failure(I18n.t("services.errors.record_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::ContributionCreator] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
       ActiveSupport::Notifications.instrument("contribution.failed", error: e.message, reason: "exception")
-      failure(I18n.t("services.errors.unexpected_error", action: "contribution creation", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     # Crée les cotisations (et les présences demandées) sans encaisser : renvoie, par bénéficiaire,
@@ -266,13 +266,13 @@ module People
     def person_present
       return if person.present? || person_id.present?
 
-      errors.add(:person, "must be provided")
+      errors.add(:person, :blank)
     end
 
     def recorded_by_present
       return if recorded_by_id.present? || (Current.respond_to?(:user) && Current.user.present?)
 
-      errors.add(:recorded_by_id, "must be provided")
+      errors.add(:recorded_by_id, :blank)
     end
   end
 end

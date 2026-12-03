@@ -166,7 +166,7 @@ RSpec.describe People::PaymentRecorder do
       ).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("Offer reason")
+      expect(result.message).to include("La raison de l'offre")
     end
 
     it "rejects an offered payment recorded by a volunteer" do

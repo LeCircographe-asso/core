@@ -1451,10 +1451,21 @@ en:
       register_parts_joiner: " and "
       register_processed: "Successfully processed %{parts}"
     errors:
-      record_not_found: "Record not found: %{message}"
-      validation_error: "Validation error: %{message}"
-      unexpected_error: "Error during %{action}: %{message}"
+      same_person: "Both records are the same person."
+      not_a_donation: "This line is not a donation."
+      payment_not_successful: "This payment is not confirmed."
+      offered_donation_no_receipt: "An offered donation has no receipt: no money was received."
+      receipt_already_exists: "This donation already has a receipt."
+      payment_already_cancelled: "This payment is already cancelled."
+      payment_not_cancelled: "This payment is not cancelled: there is nothing to restore."
+      person_not_archived: "This record could not be archived."
+      person_has_financial_data: "This person cannot be deleted: they have memberships, contributions or payments."
+      offered_restricted: "\"offered\" is for admins only"
+      attendance_list_exists: "There is already an attendance list on %{date}."
+      record_not_found: "Not found: it may have been deleted."
+      unexpected_error: "An unexpected error happened. Check before trying again, then tell an admin if it continues."
       insufficient_permissions:
+        generic: "You are not allowed to do this."
         user_update: "Insufficient permissions to update this user"
         membership_update: "Insufficient permissions to update this membership"
         membership_deactivate: "Insufficient permissions to deactivate this membership"
@@ -1462,7 +1473,6 @@ en:
         role_change: "You are not allowed to change the role of this account"
         login_email_change: "You are not allowed to change the login email of this account"
       newsletter_update_failed: "Error updating newsletter: %{message}"
-      user_not_found: "User not found: %{message}"
       register_existing_web_account: "This person already has a web account."
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
       no_usable_contribution: "This person has no usable contribution (none, used up, suspended or expired): the attendance is not recorded."
@@ -1823,8 +1833,29 @@ en:
         not_you: If you did not ask for this, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Your membership is about to expire!
+  # Field names in error messages, for every model and service without its own.
+  attributes:
+    person: "The person"
+    payment: "The payment"
+    payment_line: "The payment line"
+    payment_lines: "The payment lines"
+    payment_method: "The payment method"
+    total_cents: "The total amount"
+    amount_cents: "The amount"
+    offer_reason: "The reason for the offer"
+    recorded_by: "The person recording"
+    item_type: "The type of item"
   activerecord:
     attributes:
+      attendance:
+        person: "This person"
+        person_id: "This person"
+        date: "The date"
+      attendance_list:
+        list_type: "The type of list"
+        name: "The name"
+        start_date: "The start date"
+        end_date: "The end date"
       room_booking_day:
         date: "Day"
         start_time: "Start time"

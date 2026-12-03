@@ -32,7 +32,7 @@ module People
     validates :request_uuid, format: { with: /\A\h{8}(-\h{4}){3}-\h{12}\z/ }, allow_blank: true
 
     def call
-      return failure("Invalid payment data: #{errors.full_messages.join(', ')}") unless valid?
+      return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
       target_person = resolve_person
       recorder = resolve_recorded_by
@@ -68,16 +68,16 @@ module People
 
       success(payment: payment, payment_lines: created_lines)
     rescue ActiveRecord::RecordNotFound => e
-      failure("Record not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordNotUnique
       raise unless request_uuid.present? && Payment.exists?(uuid: request_uuid)
 
       failure(I18n.t("services.errors.payment_already_recorded"))
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::PaymentRecorder] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error creating payment: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -149,17 +149,17 @@ module People
     def person_present
       return if person.present? || person_id.present?
 
-      errors.add(:person, "must be provided")
+      errors.add(:person, :blank)
     end
 
     def recorded_by_present
       return if recorded_by.present? || recorded_by_id.present? || (Current.respond_to?(:user) && Current.user.present?)
 
-      errors.add(:recorded_by_id, "must be provided")
+      errors.add(:recorded_by_id, :blank)
     end
 
     def payment_lines_present
-      errors.add(:payment_lines, "must include at least one line") if normalize_payment_lines.empty?
+      errors.add(:payment_lines, :blank) if normalize_payment_lines.empty?
     end
 
     def total_matches_lines
@@ -176,14 +176,14 @@ module People
       return if total_cents.present? && total_cents.to_i.positive?
       return if payment_method == "offered" && total_cents.to_i >= 0
 
-      errors.add(:total_cents, "must be greater than zero")
+      errors.add(:total_cents, :greater_than, count: 0)
     end
 
     def offer_reason_required_for_offered
       return unless payment_method == "offered"
       return if normalized_offer_reason.present?
 
-      errors.add(:offer_reason, "must be provided for an offered payment")
+      errors.add(:offer_reason, :blank)
     end
 
     # Same rule as People::OfferPolicy for memberships and contributions: only admins offer items.
@@ -191,7 +191,7 @@ module People
       return unless payment_method == "offered"
       return if resolve_recorded_by.can?("items.offer")
 
-      errors.add(:payment_method, "offered is restricted to admins")
+      errors.add(:payment_method, I18n.t("services.errors.offered_restricted"))
     rescue ActiveRecord::RecordNotFound
       nil # reported by recorded_by_present
     end

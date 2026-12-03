@@ -67,7 +67,7 @@ RSpec.describe AttendanceManagement::AttendanceRemover do
         result = described_class.new(attendance_id: 999_999).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('Attendance not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
   end

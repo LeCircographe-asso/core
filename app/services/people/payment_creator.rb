@@ -31,7 +31,7 @@ module People
     validate :validate_payment_lines_sum
 
     def call
-      return failure("Invalid payment data: #{errors.full_messages.join(', ')}") unless valid?
+      return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
       normalized_lines = normalize_payment_lines
       total = determine_total(normalized_lines)
@@ -49,12 +49,12 @@ module People
         payment_lines: lines
       ).call
     rescue ActiveRecord::RecordNotFound => e
-      failure("Record not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::PaymentCreator] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error creating payment: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -112,25 +112,25 @@ module People
     def person_present
       return if person.present? || person_id.present?
 
-      errors.add(:person, "must be provided")
+      errors.add(:person, :blank)
     end
 
     def recorded_by_present
       return if recorded_by_id.present? || (Current.respond_to?(:user) && Current.user.present?)
 
-      errors.add(:recorded_by_id, "must be provided")
+      errors.add(:recorded_by_id, :blank)
     end
 
     def validate_amount_requirements
       if Array(payment_lines).any?
         return if payment_method == "offered" && total_cents.to_i >= 0
 
-        errors.add(:total_cents, "must be greater than zero when payment lines are provided") if total_cents.blank? || total_cents.to_i <= 0
+        errors.add(:total_cents, :greater_than, count: 0) if total_cents.blank? || total_cents.to_i <= 0
       else
         unless payment_method == "offered" && amount_cents.to_i >= 0
-          errors.add(:amount_cents, "must be greater than zero") if amount_cents.blank? || amount_cents.to_i <= 0
+          errors.add(:amount_cents, :greater_than, count: 0) if amount_cents.blank? || amount_cents.to_i <= 0
         end
-        errors.add(:item_type, "cannot be blank when no payment lines provided") if item_type.blank? && description.blank?
+        errors.add(:item_type, :blank) if item_type.blank? && description.blank?
       end
     end
 

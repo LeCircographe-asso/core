@@ -62,10 +62,10 @@ module People
         )
       end
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::PersonCreator] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error creating or updating person: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private

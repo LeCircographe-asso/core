@@ -44,12 +44,12 @@ module People
         )
       end
     rescue ActiveRecord::RecordNotFound => e
-      failure(I18n.t("services.errors.record_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordInvalid => e
-      failure(I18n.t("services.errors.validation_error", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::MembershipUpdater] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure(I18n.t("services.errors.unexpected_error", action: "membership update", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -71,7 +71,7 @@ module People
     end
 
     def membership_presence
-      errors.add(:membership_id, "must be provided") if membership.nil? && membership_id.blank?
+      errors.add(:membership_id, :blank) if membership.nil? && membership_id.blank?
     end
 
     def failure(message, error_list = nil)

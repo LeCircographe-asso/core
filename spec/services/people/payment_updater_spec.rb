@@ -85,7 +85,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Invalid payment data')
+        expect(result.message).to include("Données invalides")
       end
 
       it 'fails when updated_by missing' do
@@ -102,7 +102,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Invalid payment data')
+        expect(result.message).to include("Données invalides")
       end
 
       it 'fails when offered payment has no reason' do
@@ -113,7 +113,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Offer reason')
+        expect(result.message).to include("La raison de l'offre")
       end
 
       it 'rejects a total_cents change that would desync from existing payment_lines' do
@@ -155,7 +155,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Insufficient permissions')
+        expect(result.message).to include(I18n.t("services.errors.insufficient_permissions.generic"))
       end
     end
 
@@ -167,7 +167,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Record not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
 
       it 'fails when updater not found' do
@@ -177,7 +177,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Record not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
   end

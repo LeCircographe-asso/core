@@ -89,7 +89,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
         ).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('Insufficient permissions')
+        expect(result.message).to include(I18n.t("services.errors.insufficient_permissions.generic"))
       end
     end
 
@@ -103,7 +103,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
         ).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
 
       it 'fails when user does not exist' do
@@ -115,7 +115,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
         ).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
   end

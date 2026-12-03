@@ -29,10 +29,10 @@ module AttendanceManagement
 
       creator.call
     rescue ActiveRecord::RecordNotFound => e
-      failure("Record not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error "[CheckInService] Error: #{e.message}"
-      failure("Error during check-in: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private
