@@ -27,6 +27,10 @@ class Attendance < ApplicationRecord
   def decrement_contribution
     return unless contribution
 
-    contribution.use_session!
+    # Reads the latest count under the write lock, so that two check-ins never use the same session.
+    return if contribution.reload.use_session!(person)
+
+    errors.add(:base, :contribution_unusable)
+    raise ActiveRecord::RecordInvalid, self
   end
 end

@@ -42,8 +42,9 @@ class Contribution < ApplicationRecord
     true
   end
 
-  def use_session!
-    return false unless can_use?
+  # `attendee`: someone else when a Pack10 is lent.
+  def use_session!(attendee = person)
+    return false unless attendee == person ? can_use? : lendable_to?(attendee)
 
     if has_session_limit?
       self.sessions_remaining -= 1
@@ -69,7 +70,8 @@ class Contribution < ApplicationRecord
 
     self.sessions_remaining ||= 0
     self.sessions_remaining = [ sessions_remaining + 1, max_sessions ].min
-    self.status = :active if sessions_remaining.positive?
+    # Only an exhausted contribution opens again: a suspended or cancelled one stays stopped.
+    self.status = :active if consumed? && sessions_remaining.positive?
     save!
   end
 
