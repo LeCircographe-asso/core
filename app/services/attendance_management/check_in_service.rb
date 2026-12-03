@@ -13,7 +13,7 @@ module AttendanceManagement
       person = Person.find(person_id)
       contribution = find_contribution(person)
 
-      return failure(I18n.t("services.errors.no_usable_contribution")) if contribution.nil? && !person.basic_visitor? && person.contributions.exists?
+      return failure(I18n.t("services.errors.no_usable_contribution")) if contribution.nil? && needs_contribution?(person)
 
       if contribution && contribution.person_id != person.id && !contribution.lendable_to?(person)
         return failure("Ce carnet ne peut pas être prêté à cette personne : Pack10 actif requis avec des séances restantes, et le bénéficiaire doit avoir une adhésion Cirque active.")
@@ -36,6 +36,14 @@ module AttendanceManagement
     end
 
     private
+
+    # Training with a Circus membership needs a usable contribution. A Basic visitor does not; someone
+    # without any membership is refused by AttendanceCreator.
+    def needs_contribution?(person)
+      return false if person.basic_visitor?
+
+      person.can_buy_contribution_formulas? || person.contributions.exists?
+    end
 
     def find_contribution(person)
       return Contribution.find(contribution_id) if contribution_id.present?

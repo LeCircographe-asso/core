@@ -88,10 +88,10 @@ RSpec.describe AttendanceManagement::CheckInService do
       end
     end
 
-    it 'still records someone who never had a contribution' do
+    it 'blocks a Circus member who never had a contribution' do
       pack.destroy!
 
-      expect(check_in.success?).to be(true)
+      expect { expect(check_in.success?).to be(false) }.not_to change(Attendance, :count)
     end
 
     it 'never uses the last session twice, even read at the same moment' do
