@@ -8,14 +8,18 @@
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché.*
 
 ## Now
+- [ ] **Scaleway, photos HD (staging)** : le bucket répond `Forbidden` à l'envoi et à la suppression. Tester la clé de l'application, puis la bucket policy. Pas de vraies photos avant.
+- [ ] **`GalleryPhoto#discard_blobs`** : si le bucket refuse, la suppression bloque un thread de jobs 60 s par essai. À passer en tâche de fond.
+- [ ] **Avant la production** : accès Scaleway (photos, Litestream). Depuis le retrait de `config/puma/<env>.rb` (#700), Litestream et le snapshot de nuit démarrent vraiment ; si Litestream s'arrête, Puma s'arrête aussi.
+- [ ] **Solid Queue** : migrations en attente (avertissement au démarrage), à ajouter à `db/queue_schema.rb`.
+- [ ] **Déploiement production** : même accélération que staging (`--skip-push` + label `service`).
+- [ ] **Staging** : nettoyer les données TEST (personne + paiement, événement brouillon, photo, message).
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Hors périmètre, laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro), suppression du code mort `Person#renew_membership!` (**fait 2026-11-27**), rattrapage des numéros déjà désynchronisés (~184/314 personnes avec adhésion active constaté en dev le 19/08 — chiffre à revérifier, dry-run nécessaire avant toute correction de masse).
 
 ## Feuille de route (ordre décidé le 2026-12-01)
-1. **Correctifs visibles** : réseaux du CA, fond de l'espace membre (fait) ; Swiper en un seul fichier ESM (`Failed to register controller: slider` sans `assets:precompile` : imports relatifs `./_/*.js` + empreintes Propshaft ; même remède que GSAP) ; pages démo `/fonts`, `/white-page` limitées au développement (fait).
-2. **Connexion / première connexion** (L1–L9) : activation par lien, invitations, consentement et bannière d'accueil (PR 3 en cours). Reste : version des CGU (redemander le consentement quand le texte change).
-3. **Événements** (E1–E9, 2026-12-01) : fait (image, texte riche, horaires, tarifs, jauge, réservation, cartes, JSON-LD `Event`). Reste : suppression de `picture_url` au lot 1 ; API HelloAsso (voir Later).
-4. **Galerie** (G1–G8, 2026-12-01) : fait (albums, légendes, envoi groupé, `/galerie` + `/galerie/:slug`, lien événement ↔ album, avatars CA et logos partenaires en WebP).
+2. **Connexion / première connexion** : reste la version des CGU (redemander le consentement quand le texte change).
+3. **Événements** : reste la suppression de `picture_url` et l'API HelloAsso (voir Later).
 5. **Contact & emails** (C1–C8, 2026-12-02) : PR A faite (messages conservés, boîte admin, anti-spam) ; PR B en cours (objets `[Le Circographe]` / `[Contact · Sujet]`, From / Reply-To, `CONTACT_EMAIL_GENERAL` dans le déploiement, filtres Gmail documentés).
 6. **Staging avec vraies données → prod** (S1–S8 validées le 2026-12-02) : ordre S7 = promotion dev → staging + snapshot staging (toi) ; PR import fiable (S1–S4, fait) ; import réel des CSV 2025/2026 sur staging ; PR pré-vol + checklist prod (S5, fait) ; réconciliation `main` (S6, #671 mergée dans `staging`, #560 fermée) ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** (2026-12-02) : étape 1 faite (`RoomBooking`, formulaire, écran admin, derrière `ROOM_BOOKING_ENABLED`). Alertes de conflit et jours particuliers faits. Reste : vue planning ; email de confirmation ; 3. envoi vers Google Agenda (accès du compte technique à tester) ; 4. disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
@@ -28,23 +32,17 @@ RGPD (en pause, décisions proposées R1–R10 le 2026-12-01, non validées) : a
 Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de staging. Restent ouverts :
 - [ ] **Colonnes sensibles visibles sur `/admin/payments`/`/admin/members`** (retour utilisateur) : accès bénévole documenté comme intentionnel (`docs/domain/role_permissions.md`), pas un bug de permission — mais possible sur-affichage d'infos sur un écran d'accueil partagé. **Discussion différée** : l'utilisateur signale que le dashboard admin dans son ensemble mérite une repasse UI/UX plus large, à cadrer avant de retoucher ces colonnes isolément.
 - [ ] **"Content is missing" Turbo Frame par intermittence** (retour utilisateur) : un cas déjà documenté (`users/_coordinates_form.html.erb`, voir section Turbo Streams plus bas), le reste nécessite un audit dédié — pas encore cerné, gros chantier potentiel.
-- [ ] **Import CSV corrompu constaté a posteriori** (retour utilisateur) : voir section Import ci-dessous pour le détail.
 
 ## Sécurité (2026-08-17)
 - [ ] **Audit sécurité complet (prod + staging + code)** (2026-08-18) : passe dédiée au-delà des points déjà listés ci-dessous — revue systématique code (Brakeman approfondi, dépendances, gestion des secrets, mass assignment, validations upload ActiveStorage), configuration prod (`config/environments/production.rb`, `config/deploy.yml`, headers de sécurité, TLS/HSTS réel), et staging (`StagingAuth` middleware, `config.hosts.clear` en `staging.rb` mérite un second regard). Sert de filet avant la mise en place de CSP/Permissions-Policy déjà trackées ci-dessous.
 - [ ] **Vérifier la conformité des flux sensibles d'authentification** (2026-08-18) : reset password (`PasswordsController`), changement d'email, création de session — contre les pratiques 2026 (expiration de token, protection contre l'énumération d'email, invalidation de session à la modification de mot de passe/email, notification email du changement, normes OWASP ASVS niveau applicable à une asso). Lié à l'item rate limiting déjà présent ci-dessous — à traiter ensemble plutôt qu'en doublon.
-- [ ] *(lien, déjà trackée en `Later`)* RGPD anonymisation `Person`/`User` — item conformité/sécurité, pas dupliqué ici.
 
 ## Accès, sauvegardes et mise en production
 Tout ce qui reste à faire avant l'ouverture (comptes et clés : GitHub, VPS, Tailscale, Scaleway, pCloud, Mailjet, DNS, Umami, Google ; sauvegardes et test de restauration ; promotion et ouverture) est dans **[`../operations/production_checklist.md`](../operations/production_checklist.md)**, document unique. Ne pas le dupliquer ici.
 - [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews (détail : [`../operations/analytics.md`](../operations/analytics.md)).
 
-## Performance (2026-08-18)
-- [ ] **Passe de performance** — Rails 8.1 stack (SolidCache, Propshaft, SQLite). Priorités:
-  - [ ] **SolidCache**: `config.cache_store` actuellement ? Vérifier prod config. Ref: `Rails.cache.write/read` dans services.
-  - [ ] **Assets**: Propshaft + Tailwind → `app/assets/builds/` size. DevTools → Network → CSS/JS bytes.
-  - [ ] **Public pages latency**: `/home`, `/become_member` → benchmark baseline (New Relic ou simple `curl -w @timer.txt`).
-  - **Next**: profile en prod avec `rack-mini-profiler` (require opt-in).
+## Performance
+- [ ] **Passe de performance** : poids CSS/JS, latence des pages publiques, requêtes lentes.
 
 ## Next safe steps
 - **✨ Consolidation DRY des shells / layouts Tailwind (chantier continu 2026-08-18 → ongoing)** — effort de maintenabilité/SOLID réconduit à chaque intervention future sur l'admin ou les pages publiques. Ne cocher jamais de façon définitive ; c'est un espace vivant où chaque nouvelle passe ajoute les items découverts. Six patterns refactorisés en passe initiale (A–F) ; voir suivi ci-dessous.

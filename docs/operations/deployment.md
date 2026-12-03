@@ -123,6 +123,12 @@ SECRET_KEY_BASE=${SECRET_KEY_BASE:-}              # optionnel locally
 
 Trois filets, du moins cher au plus tardif : répétition locale avant de pousser (`bin/docker-local upgrade`, voir [`development/docker_local.md`](../development/docker_local.md)), copie de la base avant chaque déploiement, rapport des données réelles après.
 
+### Image et démarrage
+
+- Staging : GitHub construit l'image une fois (label `service`, exigé par Kamal), puis `kamal deploy --skip-push` la réutilise. La production construit encore deux fois.
+- Puma lit `config/puma/<env>.rb` **à la place de** `config/puma.rb`. Ne pas en créer : cela masque Solid Queue et Litestream (`spec/config/puma_config_spec.rb`).
+- L'image n'embarque ni les gems de test ni le compilateur Tailwind.
+
 ### Copie de la base avant chaque déploiement
 
 `.kamal/hooks/pre-deploy` tourne avant **chaque** `kamal deploy`, `redeploy` et `rollback` (staging et production, depuis GitHub Actions ou un poste). Il envoie [`ops/vps/db-snapshot`](../../ops/vps/db-snapshot) au VPS par `ssh deploy@<hôte> sh -s` (rien à installer sur le serveur), qui :
