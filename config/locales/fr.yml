@@ -848,7 +848,6 @@ fr:
         edit_information: "Modifier les informations"
         payment_history: "Voir les paiements"
         make_donation: "Enregistrer un don"
-        new_email_placeholder: "Nouvel email"
         restore_user: "Restaurer l'utilisateur"
         delete_blocked: "Suppression impossible (données financières)"
         delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."

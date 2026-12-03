@@ -371,7 +371,6 @@ en:
         edit_information: "Edit details"
         payment_history: "View payments"
         make_donation: "Record a donation"
-        new_email_placeholder: "New email"
         restore_user: "Restore user"
         delete_blocked: "Cannot delete (financial records)"
         delete_blocked_hint: "This person has active memberships or payments. Cancel the memberships first to delete them."
