@@ -96,7 +96,7 @@ Rapport de couverture : `coverage/index.html` (un run ciblé ne vérifie pas le 
 
 - `lint` : `bin/rubocop --format github --force-exclusion` (baseline `rubocop-rails-omakase`, cops activés par petits lots) ;
 - `security` : Brakeman + bundler-audit ;
-- `test` : suite RSpec complète en deux groupes simultanés, chacun dans sa copie de l'app (`bin/ci_test`) + seuil SimpleCov ;
+- `test` : suite RSpec complète en quatre groupes simultanés, chacun dans sa copie de l'app (`bin/ci_test`) + seuil SimpleCov ;
 - `docker-cache-warm` : build de l'image (attrape un démarrage Rails cassé, ex. option de gem renommée).
 
 Autres workflows : `ci-auto-lint.yml` (autocorrect), `ci-docker-cache.yml`, `deploy-promote-staging.yml` / `deploy-staging.yml` (dev → staging), `deploy-promote-main.yml` / `deploy-production.yml` (staging → main, déclenché à la main). Détail : [`../operations/deployment.md`](../operations/deployment.md).
