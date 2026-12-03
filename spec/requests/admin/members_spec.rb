@@ -342,6 +342,18 @@ RSpec.describe 'Admin::Members', type: :request do
   end
 
   describe 'POST /admin/users/:id/restore' do
+    it 'shows the restore form to a super admin only' do
+      closed = create(:user, deleted_at: 1.day.ago, deleted: true)
+
+      login_as(create(:user, :admin))
+      get admin_member_path(closed.person)
+      expect(response.body).not_to include(restore_admin_member_path(closed.person))
+
+      login_as(create(:user, :super_admin))
+      get admin_member_path(closed.person)
+      expect(response.body).to include(restore_admin_member_path(closed.person))
+    end
+
     context 'when authenticated as super_admin' do
       let(:super_admin) { create(:user, :super_admin) }
       let(:deleted_user) { create(:user, deleted_at: 1.day.ago, deleted: true) }

@@ -1131,7 +1131,7 @@ fr:
       membership_fallback: Adhésion
       membership_type_fallback: Type d'adhésion
       contribution_fallback: Cotisation
-      donation_fallback: Donation
+      donation_fallback: Don
     descriptions:
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"

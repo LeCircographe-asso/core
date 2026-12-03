@@ -72,7 +72,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
   ```
   Attendu à ce stade : aucun `FAIL` sauf `Envoi des emails activé` ; `WARN` sur le mode maintenance.
 
-Échec : `bundle exec kamal rollback -c config/deploy.production.yml` (automatique si le health-check échoue). Le rollback ne défait pas le schéma.
+Échec : rien n'est automatique. Revenir en arrière à la main : `bundle exec kamal rollback <version_précédente> -c config/deploy.production.yml` (le numéro de version est obligatoire). Le rollback ne défait pas le schéma : si une migration est passée, restaurer aussi la base ([`deployment.md`](deployment.md), §5bis).
 
 ## 5. Ouverture
 

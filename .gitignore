@@ -106,3 +106,7 @@ SCRATCH.md
 bin/*.bak
 /CLAUDE.md
 /docker/local/caddy-local-root.crt
+
+# Member exports (personal data)
+/*.csv
+*:Zone.Identifier
