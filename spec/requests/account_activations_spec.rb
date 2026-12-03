@@ -84,9 +84,9 @@ RSpec.describe "Account activation (first login)", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "applies the registration password length" do
+    it "refuses a password under 10 characters" do
       expect do
-        patch account_activation_path(token), params: valid_params.merge(password: "abc12", password_confirmation: "abc12")
+        patch account_activation_path(token), params: valid_params.merge(password: "abcdefgh9", password_confirmation: "abcdefgh9")
       end.not_to change(User, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
