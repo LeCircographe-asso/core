@@ -136,13 +136,14 @@ module FrontDesk
           next
         end
 
-        contribution = person.contributions.usable.detect(&:can_use?)
-        unless contribution
+        visitor = person.basic_visitor?
+        contribution = person.contributions.usable.detect(&:can_use?) unless visitor
+        unless contribution || visitor
           warnings << I18n.t("services.front_desk_checkout.no_usable_contribution", name: person.full_name)
           next
         end
 
-        result = AttendanceManagement::CheckInService.new(person_id: person.id, contribution_id: contribution.id).call
+        result = AttendanceManagement::CheckInService.new(person_id: person.id, contribution_id: contribution&.id).call
         if result.success?
           attendances << result.attendance
         else

@@ -16,12 +16,21 @@ RSpec.describe "Admin::Members::Attendances", type: :request do
   after { travel_back }
 
   describe "GET /admin/members/:member_id/attendances/new" do
-    it "requires an active circus membership" do
+    it "requires an active membership" do
+      get new_admin_member_attendance_path(create(:person))
+
+      expect(response.body).to include(I18n.t("admin.members.attendances.needs_membership"))
+    end
+
+    it "lets a visitor with a Basic membership in, without a contribution" do
       person = create(:person, :with_basic_membership)
 
       get new_admin_member_attendance_path(person)
+      text = Nokogiri::HTML.parse(response.body).text
+      expect(text).to include(I18n.t("admin.members.attendances.basic_visitor"))
 
-      expect(response.body).to include(I18n.t("admin.members.attendances.needs_membership"))
+      expect { post admin_member_attendances_path(person), as: :turbo_stream }.to change(person.attendances, :count).by(1)
+      expect(person.attendances.sole.contribution).to be_nil
     end
 
     it "offers to confirm when a usable contribution exists" do

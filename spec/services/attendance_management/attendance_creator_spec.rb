@@ -3,9 +3,38 @@
 require 'rails_helper'
 
 RSpec.describe AttendanceManagement::AttendanceCreator do
-  let(:person) { create(:person) }
+  let(:person) { create(:person, :with_basic_membership) }
 
   describe '#call' do
+    context 'without a valid membership' do
+      def record(someone, date = nil)
+        described_class.new(person_id: someone.id, date: date).call
+      end
+
+      it 'refuses someone who never had one' do
+        stranger = create(:person)
+
+        expect { expect(record(stranger).success?).to be(false) }.not_to change(Attendance, :count)
+      end
+
+      it 'refuses an ended, cancelled or future membership today' do
+        [ { started_at: 2.years.ago, ended_at: 1.day.ago }, { status: :inactive }, { started_at: 1.day.from_now } ].each do |state|
+          former = create(:person)
+          create(:membership, { person: former, status: :active }.merge(state))
+
+          expect(record(former).success?).to be(false)
+        end
+      end
+
+      it 'accepts a past day that the membership covered, not one outside it' do
+        former = create(:person)
+        create(:membership, person: former, status: :expired, started_at: 1.year.ago, ended_at: 10.days.ago)
+
+        expect(record(former, 20.days.ago.to_date).success?).to be(true)
+        expect(record(former, 5.days.ago.to_date).success?).to be(false)
+      end
+    end
+
     context 'with valid attributes' do
       it 'creates attendance successfully' do
         creator = described_class.new(
@@ -31,6 +60,7 @@ RSpec.describe AttendanceManagement::AttendanceCreator do
 
       it 'uses provided date' do
         custom_date = Date.current - 1.day
+        person.memberships.sole.update!(started_at: 1.month.ago)
 
         creator = described_class.new(
           person_id: person.id,
@@ -78,6 +108,7 @@ RSpec.describe AttendanceManagement::AttendanceCreator do
     end
 
     context 'with contribution' do
+      let(:person) { create(:person) }
       let(:circus_membership_type) { create(:membership_type, category: :circus) }
       let(:pack10_plan) { create(:contribution_formula, :pack10) }
       let(:attendance_list) { create(:attendance_list) }

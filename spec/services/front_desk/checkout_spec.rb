@@ -36,6 +36,13 @@ RSpec.describe FrontDesk::Checkout do
     end
   end
 
+  it "records the visit of someone who buys a Basic membership" do
+    result = checkout(items: [ { person_id: person.id, membership_type_id: basic.id, check_in: "1" } ])
+
+    expect(result.warnings).to be_empty
+    expect(result.attendances.sole).to have_attributes(person: person, contribution: nil)
+  end
+
   it "records a donation once when the same form is sent twice" do
     uuid = SecureRandom.uuid
     results = nil

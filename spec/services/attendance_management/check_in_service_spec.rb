@@ -50,6 +50,27 @@ RSpec.describe AttendanceManagement::CheckInService do
     end
   end
 
+  describe 'a visitor with a Basic membership' do
+    let(:visitor) { create(:person, :with_basic_membership) }
+
+    def check_in(**options)
+      described_class.new(person_id: visitor.id, attendance_list_id: attendance_list.id, **options).call
+    end
+
+    it 'is recorded without a contribution' do
+      expect(check_in.attendance).to have_attributes(person: visitor, contribution: nil)
+    end
+
+    it 'is recorded without touching an old pack, used up or not' do
+      used_up = create(:contribution, person: visitor, contribution_formula: pack_plan, sessions_remaining: 0, status: :consumed)
+      left = create(:contribution, person: visitor, contribution_formula: pack_plan, sessions_remaining: 5)
+
+      expect(check_in.attendance).to have_attributes(contribution: nil)
+      expect(used_up.reload.sessions_remaining).to eq(0)
+      expect(left.reload.sessions_remaining).to eq(5)
+    end
+  end
+
   describe 'a contribution that cannot be used' do
     let(:member) { create(:person, :with_circus_membership) }
     let!(:pack) { create(:contribution, person: member, contribution_formula: pack_plan, sessions_remaining: 4) }
@@ -67,10 +88,10 @@ RSpec.describe AttendanceManagement::CheckInService do
       end
     end
 
-    it 'still records someone who never had a contribution' do
+    it 'blocks a Circus member who never had a contribution' do
       pack.destroy!
 
-      expect(check_in.success?).to be(true)
+      expect { expect(check_in.success?).to be(false) }.not_to change(Attendance, :count)
     end
 
     it 'never uses the last session twice, even read at the same moment' do

@@ -913,7 +913,8 @@ fr:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
         already_present: "%{name} est déjà enregistré·e comme présent·e aujourd'hui."
-        needs_membership: Une adhésion Cirque active est nécessaire pour enregistrer une présence.
+        basic_visitor: "Visite du jour avec une adhésion Basique : aucune cotisation n'est utilisée."
+        needs_membership: "Une adhésion Basique ou Cirque en cours est nécessaire pour enregistrer une présence."
         confirm_title: Enregistrer la présence ?
         confirm_button: Enregistrer la présence
         no_usable_contribution: Aucune cotisation utilisable pour aujourd'hui.
@@ -1231,6 +1232,7 @@ fr:
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
+      attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       success: "Passage enregistré."
