@@ -19,7 +19,8 @@ RSpec.describe AttendanceManagement::DailyFreeTrainingPresenter do
       let!(:day_attendance) do
         person = create(:person, :with_circus_membership)
         book = create(:contribution, person: person, contribution_formula: day_plan, sessions_remaining: 0, status: :consumed, purchased_at: date, expires_at: date.end_of_day)
-        create(:attendance, person: person, attendance_list: training_list, contribution: book, date: date)
+        # Recorded on the day itself: the pass was still valid then.
+        create(:attendance, person: person, attendance_list: training_list, date: date).tap { |attendance| attendance.update!(contribution: book) }
       end
 
       it 'returns attendance metrics for the training day' do

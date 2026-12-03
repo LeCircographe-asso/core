@@ -127,6 +127,8 @@ fr:
               after_start: doit être après le début
         attendance:
           attributes:
+            base:
+              contribution_unusable: "Cotisation épuisée, suspendue ou expirée, ou adhésion Cirque terminée : la présence n'est pas enregistrée."
             person_id:
               daily_presence_taken: est déjà marqué présent aujourd'hui
         payment_line:
@@ -1218,6 +1220,7 @@ fr:
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
+      no_usable_contribution: "Cette personne n'a plus de cotisation utilisable (épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       success: "Passage enregistré."
