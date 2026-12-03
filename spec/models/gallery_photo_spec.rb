@@ -105,6 +105,33 @@ RSpec.describe GalleryPhoto, type: :model do
       expect(photo.original.blob).to eq(original_blob)
     end
 
+    it "changes nothing when the archive refuses the upload, then succeeds on retry" do
+      photo = create_photo(jpeg_with_exif, filename: "gala.jpg", content_type: "image/jpeg")
+      uploaded_blob = photo.image.blob
+      archive = ActiveStorage::Blob.services.fetch(:archive)
+      allow(archive).to receive(:upload).and_raise(StandardError, "Forbidden")
+
+      expect { photo.archive_original! }.to raise_error("Forbidden")
+      expect(ActiveStorage::Blob.where(service_name: "archive")).to be_empty
+      photo = GalleryPhoto.find(photo.id)
+      expect(photo.original).not_to be_attached
+      expect(photo.image.blob).to eq(uploaded_blob)
+      expect(photo.image.blob.service.exist?(uploaded_blob.key)).to be(true)
+
+      allow(archive).to receive(:upload).and_call_original
+      photo.archive_original!
+      expect(photo.reload.original.blob.service.exist?(photo.original.blob.key)).to be(true)
+    end
+
+    it "discards the archived copy when the web master cannot be made" do
+      photo = create_photo(jpeg_with_exif, filename: "gala.jpg", content_type: "image/jpeg")
+      allow(photo).to receive(:web_master).and_raise(StandardError, "vips")
+
+      expect { photo.archive_original! }.to raise_error("vips")
+      expect(GalleryPhoto.find(photo.id).original).not_to be_attached
+      expect(ActiveStorage::Blob.where(service_name: "archive")).to be_empty
+    end
+
     it "leaves GIFs untouched to keep animations" do
       photo = GalleryPhoto.create!(image: { io: File.open(image_path), filename: "anim.gif", content_type: "image/gif", identify: false })
 
