@@ -1,4 +1,5 @@
 <% content_for :title, @room_booking.project_name %>
+<% can_manage = current_user.can?("room_bookings.manage") %>
 <div class="min-h-screen bg-gray-50 py-6">
   <div class="page-container max-w-3xl">
     <%= render "shared/breadcrumbs" %>
@@ -12,7 +13,7 @@
       <%= render "conflicts", conflicts: @room_booking.conflicts.all if RoomBooking::CLOSED_STATUSES.exclude?(@room_booking.status) %>
 
       <dl class="grid gap-4 text-sm sm:grid-cols-2">
-        <% room_booking_summary(@room_booking).each do |label, value| %>
+        <% (can_manage ? room_booking_summary(@room_booking) : room_booking_schedule(@room_booking)).each do |label, value| %>
           <div>
             <dt class="font-medium text-gray-500"><%= label %></dt>
             <dd class="mt-1 whitespace-pre-line text-gray-900"><%= value %></dd>
@@ -20,14 +21,15 @@
         <% end %>
       </dl>
 
-      <% if @room_booking.description.present? %>
+      <%# Le message peut contenir des données personnelles (téléphone…). %>
+      <% if can_manage && @room_booking.description.present? %>
         <section>
           <h2 class="text-sm font-medium text-gray-500"><%= RoomBooking.human_attribute_name(:description) %></h2>
           <div class="mt-1 rounded-lg bg-gray-50 p-4 text-sm text-gray-800"><%= simple_format(@room_booking.description) %></div>
         </section>
       <% end %>
 
-      <% if current_user.can?("room_bookings.manage") %>
+      <% if can_manage %>
         <section class="space-y-3 border-t border-gray-100 pt-5 text-sm">
           <p>
             <span class="font-medium text-gray-900"><%= @room_booking.contact_name %></span>

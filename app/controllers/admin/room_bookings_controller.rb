@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Admin
-  # Demandes de réservation de la salle : l'équipe voit projet, dates et statut ;
-  # coordonnées, notes et modifications sont réservées à room_bookings.manage.
+  # Demandes de réservation de la salle : l'équipe voit projet, dates, heures et statut ;
+  # message, besoins, coordonnées, notes et modifications sont réservées à room_bookings.manage.
   class RoomBookingsController < BaseController
     FILTERS = %w[open confirmed closed all].freeze
 

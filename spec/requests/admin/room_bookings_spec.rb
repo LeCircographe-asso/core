@@ -58,6 +58,15 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       expect(booking.daily_end_time.strftime("%H:%M")).to eq("17:30")
     end
 
+    it "shows the message and the needs to an admin" do
+      booking.update!(description: "Un duo", technical_needs: "Trapèze fixe", participants_count: 4)
+      login_as(admin)
+
+      get admin_room_booking_path(booking)
+
+      expect(response.body).to include("Un duo", "Trapèze fixe", booking.contact_email, "Note secrète")
+    end
+
     it "shows the errors when confirming without hours" do
       login_as(admin)
 
@@ -126,14 +135,18 @@ RSpec.describe "Admin::RoomBookings", type: :request do
     describe "for a volunteer" do
       before { login_as(create(:user, :volunteer)) }
 
-      it "shows the project without contact details or notes" do
+      it "shows the project and schedule, without the message, needs, contact details or notes" do
+        booking.update!(description: "Mon numéro : 0600000000", technical_needs: "Trapèze fixe", participants_count: 47,
+                        daily_start_time: "10:00", daily_end_time: "18:00")
+        booking.days.create!(date: booking.starts_on, unused: true)
+
         get admin_room_bookings_path
         expect(response).to have_http_status(:success)
 
         get admin_room_booking_path(booking)
-        expect(response.body).to include(booking.project_name)
-        expect(response.body).not_to include(booking.contact_email)
-        expect(response.body).not_to include("Note secrète")
+        expect(response.body).to include(booking.project_name, "10:00 – 18:00", I18n.t("room_bookings.day_unused"))
+        [ booking.contact_name, booking.contact_email, "Note secrète", "0600000000", "Trapèze fixe",
+          RoomBooking.human_attribute_name(:participants_count) ].each { |hidden| expect(response.body).not_to include(hidden) }
       end
 
       it "refuses every write" do

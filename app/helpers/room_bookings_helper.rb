@@ -49,12 +49,18 @@ module RoomBookingsHelper
 
   # Paires libellé / valeur partagées par l'email à l'équipe et la fiche admin.
   def room_booking_summary(booking)
+    room_booking_schedule(booking).merge(
+      RoomBooking.human_attribute_name(:participants_count) => booking.participants_count,
+      RoomBooking.human_attribute_name(:technical_needs) => booking.technical_needs.presence
+    ).compact
+  end
+
+  # Quand la salle est prise : la seule partie visible des bénévoles.
+  def room_booking_schedule(booking)
     {
       RoomBooking.human_attribute_name(:dates) => room_booking_dates(booking),
       RoomBooking.human_attribute_name(:hours) => room_booking_hours(booking),
-      RoomBooking.human_attribute_name(:days) => room_booking_special_days(booking),
-      RoomBooking.human_attribute_name(:participants_count) => booking.participants_count,
-      RoomBooking.human_attribute_name(:technical_needs) => booking.technical_needs.presence
+      RoomBooking.human_attribute_name(:days) => room_booking_special_days(booking)
     }.compact
   end
 end
