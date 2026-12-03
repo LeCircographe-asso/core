@@ -66,7 +66,7 @@
                   {},
                   { 
                     class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm",
-                    onchange: "this.form.submit()"
+                    data: { controller: "auto-submit", action: "change->auto-submit#submit" }
                   } %>
             </div>
 
@@ -98,14 +98,14 @@
                   {},
                   {
                     class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm",
-                    onchange: "this.form.submit()"
+                    data: { controller: "auto-submit", action: "change->auto-submit#submit" }
                   } %>
             </div>
 
             <div class="flex items-end pb-2">
               <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <%= form.check_box :donations_only,
-                    { checked: ActiveModel::Type::Boolean.new.cast(params[:donations_only]), onchange: "this.form.submit()" },
+                    { checked: ActiveModel::Type::Boolean.new.cast(params[:donations_only]), data: { controller: "auto-submit", action: "change->auto-submit#submit" } },
                     "true", "false" %>
                 Dons uniquement
               </label>
