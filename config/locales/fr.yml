@@ -140,6 +140,9 @@ fr:
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
+    attendance_lists:
+      index:
+        clear_search: Effacer la recherche
     sidebar:
       dashboard: "Tableau de bord"
       menu: "Menu"

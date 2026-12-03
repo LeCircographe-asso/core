@@ -17,4 +17,22 @@ RSpec.describe "Admin attendance lists", type: :request do
     expect(response.body).not_to include("Avant")
     expect(response.body).not_to include("Apres")
   end
+
+  it "clears the search and keeps the other filters" do
+    get admin_attendance_lists_path(search: "abc", month: "2026-12")
+
+    link = response.parsed_body.at_css("a[aria-label='#{I18n.t("admin.attendance_lists.index.clear_search")}']")
+    expect(link["href"]).to eq(admin_attendance_lists_path(month: "2026-12"))
+  end
+
+  it "has no inline event handler, blocked by the CSP" do
+    create(:bug_report)
+    [ admin_attendance_lists_path(search: "abc"), admin_payments_path, admin_members_path, admin_bug_reports_path ].each do |path|
+      get path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.css("[onchange], [onclick]")).to be_empty, path
+      expect(response.parsed_body.css("[data-action~='change->auto-submit#submit']")).to be_present, path
+    end
+  end
 end
