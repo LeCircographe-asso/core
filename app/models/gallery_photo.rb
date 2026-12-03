@@ -50,18 +50,43 @@ class GalleryPhoto < ApplicationRecord
   # Moves the uploaded file to the HD archive and replaces the served image with a web
   # master (WebP, max WEB_MASTER_SIZE px, metadata stripped: no GPS location published).
   # GIFs are left untouched to keep animations.
+  # Both files are stored before the photo points to them: a failed upload changes nothing,
+  # so the job can retry and the uploaded file stays in place.
   def archive_original!
     source = image.blob
     return if original.attached? || source.content_type == "image/gif"
 
+    stored = []
     source.open do |file|
-      self.original = { io: file, filename: source.filename, content_type: source.content_type }
-      self.image = { io: web_master(file), filename: "#{source.filename.base}.webp", content_type: "image/webp" }
-      save!
+      store_blob(stored, file, source.filename.to_s, source.content_type, service_name: "archive")
+      store_blob(stored, web_master(file), "#{source.filename.base}.webp", "image/webp")
     end
+    update!(original: stored.first, image: stored.last)
+  rescue StandardError
+    discard_blobs(stored) if stored
+    raise
   end
 
   private
+
+  # Records the blob before its upload, so that a failed upload can be cleaned up too.
+  def store_blob(stored, io, filename, content_type, service_name: nil)
+    io.rewind
+    blob = ActiveStorage::Blob.create_before_direct_upload!(
+      filename: filename, byte_size: io.size, checksum: OpenSSL::Digest::MD5.file(io.path).base64digest,
+      content_type: content_type, service_name: service_name, metadata: { identified: true }
+    )
+    stored << blob
+    blob.upload_without_unfurling(io)
+  end
+
+  def discard_blobs(blobs)
+    blobs.each do |blob|
+      blob.reload.purge unless blob.attachments.exists?
+    rescue StandardError => e
+      Rails.logger.warn("[GalleryPhoto] could not discard blob #{blob.id}: #{e.class}")
+    end
+  end
 
   def web_master(file)
     ImageProcessing::Vips.source(file.path)
