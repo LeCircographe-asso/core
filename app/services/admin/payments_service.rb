@@ -78,16 +78,18 @@ module Admin
       nil
     end
 
+    # The filtered relation joins payment_lines (includes, donations_only): summing on it would count
+    # a payment once per line, or drop equal amounts (distinct). Totals start from the ids instead.
+    def successful_payments
+      Payment.success.where(id: @filtered_payments.except(:includes).select(:id))
+    end
+
     def calculate_total_amount
-      @filtered_payments.where(status: :success).sum(:total_cents)
+      successful_payments.sum(:total_cents)
     end
 
     def calculate_total_donation
-      @filtered_payments
-        .where(status: :success)
-        .joins(:payment_lines)
-        .where(payment_lines: { item_type: "Donation" })
-        .sum("payment_lines.amount_cents")
+      PaymentLine.where(payment_id: successful_payments.select(:id), item_type: "Donation").sum(:amount_cents)
     end
   end
 end

@@ -21,6 +21,39 @@ RSpec.describe Admin::PaymentsService do
       expect(result[:total_donation]).to eq(5_000)
     end
 
+    it 'counts each payment once whatever its number of lines' do
+      payment = create(:payment, :success, person: person_two, total_cents: 600, recorded_by: admin_user)
+      create(:payment_line, payment: payment, item_type: 'Donation', item_id: payment.id, amount_cents: 200, description: 'Don')
+      [ 100, 300 ].each do |cents|
+        create(:payment_line, payment: payment, item: create(:membership_type), amount_cents: cents, description: 'Adhésion')
+      end
+
+      result = described_class.new(person_id: person_two.id).call
+
+      expect(result[:total_amount]).to eq(600)
+      expect(result[:total_donation]).to eq(200)
+    end
+
+    it 'adds payments and donations of the same amount with donations_only' do
+      2.times do
+        payment = create(:payment, :success, person: person_two, total_cents: 5_000, recorded_by: admin_user)
+        create(:payment_line, payment: payment, item_type: 'Donation', item_id: payment.id, amount_cents: 5_000, description: 'Don')
+      end
+
+      result = described_class.new(donations_only: 'true').call
+
+      expect(result[:total_amount]).to eq(15_000)
+      expect(result[:total_donation]).to eq(15_000)
+    end
+
+    it 'keeps the totals right with a search' do
+      payment = create(:payment, :success, person: person_two, total_cents: 300, recorded_by: admin_user)
+      create(:payment_line, payment: payment, item_type: 'Donation', item_id: payment.id, amount_cents: 200, description: 'Don')
+      create(:payment_line, payment: payment, item: create(:membership_type), amount_cents: 100, description: 'Adhésion')
+
+      expect(described_class.new(search: 'bob@').call).to include(total_amount: 300, total_donation: 200)
+    end
+
     it 'filters payments by person_id' do
       result = described_class.new(person_id: person_two.id).call
 
