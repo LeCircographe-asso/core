@@ -4,8 +4,9 @@
   <p class="text-sm text-gray-500 mb-4"><%= t("#{scope}.hint", max: GalleryPhoto::MAX_UPLOAD_SIZE / 1.megabyte) %></p>
   <%= form_with url: admin_gallery_photos_path, method: :post, multipart: true, class: "flex flex-wrap items-end gap-4" do |form| %>
     <div>
-      <%= form.label "gallery_photo[images][]", t("#{scope}.files"), class: "block text-sm font-medium text-gray-700" %>
-      <%= form.file_field "gallery_photo[images][]", multiple: true, required: true,
+      <%= form.label "gallery_photo[images]", t("#{scope}.files"), class: "block text-sm font-medium text-gray-700" %>
+      <%# multiple: true ajoute déjà « [] » au nom (gallery_photo[images][]) et un champ caché vide. %>
+      <%= form.file_field "gallery_photo[images]", multiple: true, required: true,
             accept: AttachedImageValidatable::ALLOWED_CONTENT_TYPES.join(","), class: "mt-1 block text-sm text-gray-700" %>
     </div>
     <% if album %>
