@@ -52,8 +52,29 @@ fr:
       submit: "Activer mon espace"
     update:
       success: "Votre espace est activé. Bienvenue !"
+  # Field names in error messages, for every model and service without its own.
+  attributes:
+    person: "La personne"
+    payment: "Le paiement"
+    payment_line: "La ligne de paiement"
+    payment_lines: "Les lignes de paiement"
+    payment_method: "Le moyen de paiement"
+    total_cents: "Le montant total"
+    amount_cents: "Le montant"
+    offer_reason: "La raison de l'offre"
+    recorded_by: "La personne qui enregistre"
+    item_type: "Le type d'article"
   activerecord:
     attributes:
+      attendance:
+        person: "Cette personne"
+        person_id: "Cette personne"
+        date: "La date"
+      attendance_list:
+        list_type: "Le type de registre"
+        name: "Le nom"
+        start_date: "La date de début"
+        end_date: "La date de fin"
       room_booking_day:
         date: "Jour"
         start_time: "Heure de début"
@@ -1217,10 +1238,21 @@ fr:
       register_parts_joiner: " et "
       register_processed: "Traitement réussi : %{parts}"
     errors:
-      record_not_found: "Ressource introuvable : %{message}"
-      validation_error: "Erreur de validation : %{message}"
-      unexpected_error: "Erreur pendant %{action} : %{message}"
+      same_person: "Les deux fiches sont la même personne."
+      not_a_donation: "Cette ligne n'est pas un don."
+      payment_not_successful: "Ce paiement n'est pas validé."
+      offered_donation_no_receipt: "Un don offert ne donne pas de reçu : aucun argent n'a été reçu."
+      receipt_already_exists: "Ce don a déjà un reçu."
+      payment_already_cancelled: "Ce paiement est déjà annulé."
+      payment_not_cancelled: "Ce paiement n'est pas annulé : il n'y a rien à restaurer."
+      person_not_archived: "Cette fiche n'a pas pu être archivée."
+      person_has_financial_data: "Impossible de supprimer cette personne : elle a des adhésions, des cotisations ou des paiements."
+      offered_restricted: "« offert » est réservé aux admins"
+      attendance_list_exists: "Il y a déjà un registre le %{date}."
+      record_not_found: "Élément introuvable : il a peut-être été supprimé."
+      unexpected_error: "Une erreur inattendue est survenue. Vérifiez avant de recommencer, puis prévenez un admin si cela continue."
       insufficient_permissions:
+        generic: "Vous n'avez pas le droit de faire cette action."
         user_update: "Permissions insuffisantes pour mettre à jour cet utilisateur"
         membership_update: "Permissions insuffisantes pour mettre à jour cette adhésion"
         membership_deactivate: "Permissions insuffisantes pour désactiver cette adhésion"
@@ -1228,7 +1260,6 @@ fr:
         role_change: "Vous n'avez pas le droit de modifier le rôle de ce compte"
         login_email_change: "Vous n'avez pas le droit de modifier l'email de connexion de ce compte"
       newsletter_update_failed: "Erreur lors de la mise à jour newsletter : %{message}"
-      user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
       no_usable_contribution: "Cette personne n'a pas de cotisation utilisable (aucune, épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."

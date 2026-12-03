@@ -54,7 +54,7 @@ module Admin
       if result.success?
         redirect_to after_attendance_create_path(attendance_list_id, result.attendance), notice: t(".success")
       else
-        redirect_to after_attendance_create_path(attendance_list_id), alert: "Erreur: #{result.message}"
+        redirect_to after_attendance_create_path(attendance_list_id), alert: result.message
       end
     end
 

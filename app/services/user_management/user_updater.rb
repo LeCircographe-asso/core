@@ -59,10 +59,10 @@ module UserManagement
           end
         end
       rescue ActiveRecord::RecordNotFound => e
-        failure(I18n.t("services.errors.user_not_found", message: e.message))
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[UserUpdater] Error: #{e.message}"
-        failure(I18n.t("services.errors.unexpected_error", action: "user update", message: e.message))
+        failure(ErrorMessage.for(e))
       end
     end
 

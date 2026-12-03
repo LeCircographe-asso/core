@@ -48,12 +48,12 @@ module AttendanceListManagement
 
         success(attendance_list: attendance_list, message: "Liste de présence créée avec succès !")
       rescue ActiveRecord::RecordNotFound => e
-        failure("User not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue ActiveRecord::RecordInvalid => e
-        failure("Validation error: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[AttendanceListCreator] Error: #{e.message}"
-        failure("Error creating attendance list: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
 

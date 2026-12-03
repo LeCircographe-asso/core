@@ -85,10 +85,10 @@ module People
         message: I18n.t("services.success.contribution_upgraded")
       )
     rescue ActiveRecord::RecordNotFound => e
-      failure(I18n.t("services.errors.record_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::ContributionUpgrader] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure(I18n.t("services.errors.unexpected_error", action: "contribution upgrade", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -153,7 +153,7 @@ module People
     end
 
     def person_identifier_present
-      errors.add(:person_id, "must be provided") if person.blank? && person_id.blank?
+      errors.add(:person_id, :blank) if person.blank? && person_id.blank?
     end
 
     def success(old_contribution:, new_contribution:, payment:, message:)

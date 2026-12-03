@@ -48,7 +48,7 @@ module FrontDesk
     # Erreurs métier levées par les services d'achat (raise "…"), validations et enregistrements
     # introuvables : la transaction est annulée, rien n'est vendu. Un bug (NoMethodError…) remonte.
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound, ActiveModel::ValidationError, RuntimeError => e
-      failure(e.message)
+      failure(ErrorMessage.for(e))
     end
 
     private

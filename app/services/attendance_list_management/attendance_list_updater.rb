@@ -44,12 +44,12 @@ module AttendanceListManagement
           success(attendance_list: attendance_list, message: "Liste de présence mise à jour avec succès !")
         end
       rescue ActiveRecord::RecordNotFound => e
-        failure("Attendance list or User not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue ActiveRecord::RecordInvalid => e
-        failure("Validation error: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[AttendanceListUpdater] Error: #{e.message}"
-        failure("Error updating attendance list: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
 

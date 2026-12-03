@@ -26,16 +26,16 @@ module People
     validate :payment_line_identifier_present
 
     def call
-      return failure("Invalid receipt data: #{errors.full_messages.join(', ')}") unless valid?
+      return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
       target_line = resolve_payment_line
-      return failure("Payment line not found") if target_line.blank?
-      return failure("Payment line is not a donation") unless target_line.item_type == "Donation"
-      return failure("Payment is not successful") unless target_line.payment.status == "success"
-      return failure("Payment method does not represent a real monetary flow") if target_line.payment.payment_method == "offered"
+      return failure(I18n.t("services.errors.record_not_found")) if target_line.blank?
+      return failure(I18n.t("services.errors.not_a_donation")) unless target_line.item_type == "Donation"
+      return failure(I18n.t("services.errors.payment_not_successful")) unless target_line.payment.status == "success"
+      return failure(I18n.t("services.errors.offered_donation_no_receipt")) if target_line.payment.payment_method == "offered"
 
       existing = target_line.donation_receipt
-      return failure("A receipt already exists for this donation", donation_receipt: existing) if existing.present?
+      return failure(I18n.t("services.errors.receipt_already_exists"), donation_receipt: existing) if existing.present?
 
       donation_receipt = create_receipt(target_line)
 
@@ -47,7 +47,7 @@ module People
 
       success(donation_receipt: donation_receipt, message: "Receipt issued successfully")
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -100,7 +100,7 @@ module People
     end
 
     def payment_line_identifier_present
-      errors.add(:payment_line_id, "must be provided") if payment_line.blank? && payment_line_id.blank?
+      errors.add(:payment_line_id, :blank) if payment_line.blank? && payment_line_id.blank?
     end
 
     def success(donation_receipt:, message:)
