@@ -1,6 +1,8 @@
 name: ci-docker-cache-warm
 
 # Build Docker complet sans push pour vérifier le container et alimenter le cache GHA.
+# Sur une PR : seulement si Docker, les gems ou la configuration changent, et sans écrire dans le cache
+# (limité à 10 Go par dépôt). Sur dev : toujours, et le cache est enregistré.
 # Ce workflow ne produit pas d'artefact promu vers staging.
 
 on:
@@ -21,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      docker: ${{ steps.filter.outputs.docker }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -48,10 +51,19 @@ jobs:
               - 'config.ru'
               - 'Rakefile'
               - '.github/workflows/**'
+            docker:
+              - 'Dockerfile*'
+              - '.dockerignore'
+              - 'Gemfile'
+              - 'Gemfile.lock'
+              - '.ruby-version'
+              - 'bin/docker*'
+              - 'config/**'
+              - '.github/workflows/ci-docker-cache.yml'
 
   docker-cache-warm:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.docker == 'true' || (github.event_name == 'push' && needs.changes.outputs.code == 'true')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -63,4 +75,4 @@ jobs:
           push: false
           build-args: RUBY_VERSION=4.0.10
           cache-from: type=gha,scope=docker-${{ hashFiles('Gemfile.lock') }}
-          cache-to: type=gha,mode=max,scope=docker-${{ hashFiles('Gemfile.lock') }}
+          cache-to: ${{ github.event_name == 'push' && format('type=gha,mode=max,scope=docker-{0}', hashFiles('Gemfile.lock')) || '' }}
