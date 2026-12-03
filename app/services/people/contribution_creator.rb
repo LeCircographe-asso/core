@@ -117,7 +117,8 @@ module People
     end
 
     def create_beneficiary_purchase(entry, recorded_by)
-      beneficiary = entry[:person]
+      # Takes the write lock and drops cached reads, so that two sales at once cannot both pass the check.
+      beneficiary = entry[:person].reload
       contribution_formula = entry[:contribution_formula]
 
       People::OfferPolicy.validate!(

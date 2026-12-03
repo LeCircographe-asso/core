@@ -54,6 +54,13 @@ RSpec.describe Admin::PaymentsService do
       expect(described_class.new(search: 'bob@').call).to include(total_amount: 300, total_donation: 200)
     end
 
+    it 'keeps offered payments out of the money received' do
+      offered = create(:payment, :success, person: person_two, total_cents: 900, payment_method: :offered, offer_reason: 'Solidarité', recorded_by: admin_user)
+      create(:payment_line, payment: offered, item_type: 'Donation', item_id: offered.id, amount_cents: 900, description: 'Don')
+
+      expect(described_class.new.call).to include(total_amount: 7_500, total_donation: 5_000, total_offered: 900)
+    end
+
     it 'filters payments by person_id' do
       result = described_class.new(person_id: person_two.id).call
 

@@ -640,6 +640,7 @@ fr:
       new:
         title: Enregistrer un don
         heading: Nouveau don
+        submitting: "Envoi…"
         donor_label: Bénéficiaire (fiche personne)
         amount_label: Montant (€)
         amount_placeholder: "0.00"
@@ -749,6 +750,8 @@ fr:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
       cancel_confirm: "Annuler ce paiement ? L'adhésion ou la cotisation payée s'arrête aussi."
+      summary:
+        offered: "Offert, non encaissé : %{amount}"
       columns:
         date: Date
         person: Personne
@@ -1223,6 +1226,8 @@ fr:
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
       restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
+      contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
+      payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       success: "Passage enregistré."

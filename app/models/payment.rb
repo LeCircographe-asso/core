@@ -34,20 +34,22 @@ class Payment < ApplicationRecord
 
   # Scope to get active (non-cancelled) payments
   scope :active, -> { where.not(status: :cancel) }
+  # Money actually received: an offered payment has a value but brings nothing in.
+  scope :received, -> { success.where.not(payment_method: :offered) }
 
 
   # Class method to get total successful payments amount
   def self.total_successful_amount
     Rails.cache.fetch("total_successful_payments", expires_in: 1.hour) do
-      where(status: :success).sum(:total_cents)
+      received.sum(:total_cents)
     end
   end
 
   # Class method to get total donations
   def self.total_donations
     Rails.cache.fetch("total_donations", expires_in: 1.hour) do
-      joins(:payment_lines)
-        .where(status: :success)
+      received
+        .joins(:payment_lines)
         .where(payment_lines: { item_type: "Donation" })
         .sum("payment_lines.amount_cents")
     end
@@ -109,7 +111,7 @@ class Payment < ApplicationRecord
 
   # Generate a UUID for the payment
   def generate_uuid
-    self.uuid = SecureRandom.uuid
+    self.uuid ||= SecureRandom.uuid
   end
 
   # Log status changes

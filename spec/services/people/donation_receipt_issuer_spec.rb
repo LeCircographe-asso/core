@@ -28,6 +28,29 @@ RSpec.describe People::DonationReceiptIssuer do
       expect(result.donation_receipt.number).to eq("2026-002")
     end
 
+    it "keeps counting after the second receipt of the year" do
+      numbers = Array.new(4) do
+        other_payment = create(:payment, status: :success)
+        other_line = create(:payment_line, payment: other_payment, item_type: "Donation", item_id: other_payment.id)
+        described_class.new(payment_line: other_line, issued_at: Time.zone.local(2026, 1, 5)).call.donation_receipt&.number
+      end
+
+      expect(numbers).to eq(%w[2026-001 2026-002 2026-003 2026-004])
+    end
+
+    it "keeps counting after 999" do
+      numbers = %w[2026-999 2026-1000].map do |number|
+        other_payment = create(:payment, status: :success)
+        other_line = create(:payment_line, payment: other_payment, item_type: "Donation", item_id: other_payment.id)
+        DonationReceipt.create!(payment_line: other_line, number: number, issued_at: Time.current, issuer: "x", donor_name: "x").number
+      end
+      expect(numbers.size).to eq(2)
+
+      result = described_class.new(payment_line: donation_line, issued_at: Time.zone.local(2026, 6, 1)).call
+
+      expect(result.donation_receipt.number).to eq("2026-1001")
+    end
+
     it "restarts the sequence on a new calendar year" do
       other_payment = create(:payment, status: :success)
       other_line = create(:payment_line, payment: other_payment, item_type: "Donation", item_id: other_payment.id)

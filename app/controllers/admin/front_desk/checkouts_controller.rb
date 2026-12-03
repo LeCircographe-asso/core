@@ -16,12 +16,13 @@ module Admin
       private
 
       def checkout_params
-        permitted = params.expect(checkout: [ :payer_id, :payment_method, :offer_reason, :donation_euros,
+        permitted = params.expect(checkout: [ :payer_id, :payment_method, :offer_reason, :donation_euros, :request_uuid,
                                               { items: [ %i[person_id membership_type_id contribution_formula_id check_in] ] } ])
         {
           payer_id: permitted[:payer_id],
           payment_method: permitted[:payment_method],
           offer_reason: permitted[:offer_reason],
+          request_uuid: permitted[:request_uuid],
           donation_cents: Priceable.euros_to_cents(permitted[:donation_euros]),
           items: cart_items(permitted[:items])
         }
