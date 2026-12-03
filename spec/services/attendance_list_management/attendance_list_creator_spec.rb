@@ -45,6 +45,12 @@ RSpec.describe AttendanceListManagement::AttendanceListCreator do
         expect(result.message).to include(I18n.t('services.validation.invalid_data'))
       end
 
+      it 'names the missing field in French' do
+        result = described_class.new(name: '', start_date: Time.current, created_by_id: create(:user).id).call
+
+        expect(result.message).to eq('Données invalides : Nom doit être rempli(e)')
+      end
+
       it 'fails when created_by user does not exist' do
         result = described_class.new(name: 'Test', start_date: Time.current, created_by_id: 999_999).call
 
