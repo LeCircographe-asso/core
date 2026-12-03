@@ -26,7 +26,7 @@ RSpec.describe Attendance, type: :model do
         duplicate = build(:attendance, person: person, date: Date.current)
 
         expect(duplicate).not_to be_valid
-        expect(duplicate.errors[:person_id]).to include("est déjà marqué présent aujourd'hui")
+        expect(duplicate.errors[:person_id]).to include(I18n.t('activerecord.errors.models.attendance.attributes.person_id.daily_presence_taken'))
       end
 
       it 'allows same person on different dates' do
