@@ -25,7 +25,7 @@
 
 #### Compte web — `User`
 - **Définition** : compte d'authentification web (email, mot de passe, rôle système). **Chaque `User` est obligatoirement relié à une `Person`** (`belongs_to :person`, `person_id` NOT NULL) ; une `Person` peut exister **sans** `User` (adhésion papier, mineurs, etc.). Tous les attributs de profil (`full_name`, `phone`…) sont délégués vers `Person`.
-- **Cycle de vie** : créé via `People::UserAccountCreator` ou callback sur `User` (personne minimale) puis enrichissement CRM ; rattachement explicite via `People::AttachUserToPerson` / `People::AccountLinker`. La suppression du compte (`User#destroy`) coupe l'accès web mais laisse intact le `Person` et son historique (tant que les flux RGPD ne désactivent pas autrement).
+- **Cycle de vie** : créé via `People::UserAccountCreator` ou callback sur `User` (personne minimale) puis enrichissement CRM ; compte d'une fiche existante via `People::AccountActivator`. La suppression du compte (`User#destroy`) coupe l'accès web mais laisse intact le `Person` et son historique (tant que les flux RGPD ne désactivent pas autrement).
 - **Usage correct** :
   - « Cette personne n'a pas encore de compte web ».
   - « Le compte web a été archivé, la fiche personne reste active ».
@@ -231,7 +231,7 @@
 1. **Adhésion ≠ cotisation.** L'adhésion est annuelle, donne un statut. La cotisation est un droit d'accès cirque payé séparément (Pack 10, Trimestre, Annuel, Journée).
 2. **Une cotisation ne peut exister sans adhésion Cirque active.**
 3. **Un don n'est ni une adhésion, ni une cotisation.** C'est une `PaymentLine` à part entière.
-4. **`Person` et `User` ne fusionnent jamais implicitement.** Toute liaison passe par `People::AccountLinker`.
+4. **`Person` et `User` ne fusionnent jamais implicitement.** Le compte d'une fiche naît du lien d'activation ; toute fusion passe par `People::AccountMerger`.
 5. **Newsletter ≠ cotisation.** Le mot anglais « subscription » dans ce contexte est autorisé.
 6. **Les anciens noms `SubscriptionPlan` et `BookOfEntry` ne restent utiles que pour lire l'historique de migration.**
 

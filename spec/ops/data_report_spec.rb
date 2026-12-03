@@ -52,6 +52,13 @@ RSpec.describe DataReport do
   end
 
   describe ".problems" do
+    it "accepts the planned drop of account_claims, and only that one" do
+      before = { "foreign_key_violations" => 0, "tables" => { "account_claims" => 5, "people" => 5 } }
+      after = { "sqlite_integrity" => "ok", "foreign_key_violations" => 0, "tables" => {}, "checks" => {} }
+
+      expect(described_class.problems(before, after)).to eq([ "table people disappeared (5 rows)" ])
+    end
+
     let(:before) do
       {
         "sqlite_integrity" => "ok", "foreign_key_violations" => 0,
