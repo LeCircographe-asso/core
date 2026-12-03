@@ -12,9 +12,9 @@
 
 Y vont :
 
-- TODO et backlogs détaillés (`todo.md`, `optimizations_backlog.md`).
+- TODO et backlogs détaillés (`todo.md`).
 - Audits et diagnostics datés (`ux_audit_2025_01.md`).
-- Plans de refonte ou de migration en cours, encore instables (`refonte.md`, `css_migration.md`).
+- Plans de refonte ou de migration en cours, encore instables.
 - Procédures alternatives non testées en CI (`sqlite_deployment.md`).
 
 N'y vont **pas** :
@@ -47,7 +47,4 @@ Voir le template global dans [`../README.md`](../README.md) section « Gouvernan
 ## Index
 
 - `todo.md` — backlog produit et dette technique (fusion de `to-do.md` racine et `docs/TODO.md`).
-- `optimizations_backlog.md` — backlog optimisations infra/UX.
-- `refonte.md` — feuille de route refonte UX/UI (working document).
-- `css_migration.md` — plan de migration CSS.
 - `sqlite_deployment.md` — alternative bare-metal au flux Kamal (non testée en CI).

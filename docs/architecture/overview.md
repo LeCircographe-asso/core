@@ -136,61 +136,9 @@ end
 
 ---
 
-## 🎮 Architecture Hotwire/Stimulus
+## 🎮 Hotwire et Stimulus
 
-### Bonnes Pratiques Hotwire
-
-#### 1. Turbo Frames
-```erb
-<%= turbo_frame_tag "user_#{user.id}" do %>
-  <!-- Contenu mis à jour via Turbo -->
-<% end %>
-```
-
-#### 2. Turbo Streams
-```ruby
-def update
-  if @user.update(user_params)
-    render turbo_stream: turbo_stream.replace("user_#{@user.id}", 
-                                             partial: "user", 
-                                             locals: { user: @user })
-  end
-end
-```
-
-### Bonnes Pratiques Stimulus
-
-#### 1. Controllers Stimulus
-```javascript
-// app/javascript/controllers/tooltip_controller.js
-import { Controller } from "@hotwired/stimulus"
-
-export default class extends Controller {
-  static targets = ["content"]
-  static values = { text: String }
-
-  connect() {
-    this.showTooltip()
-  }
-
-  showTooltip() {
-    // Logique du tooltip
-  }
-}
-```
-
-#### 2. Data Attributes
-```erb
-<div data-controller="tooltip" 
-     data-tooltip-text-value="<%= tooltip_text %>">
-  <!-- Contenu -->
-</div>
-```
-
-#### 3. Compatibilité avec View Components
-- Les View Components peuvent utiliser des data attributes Stimulus
-- Éviter les conflits de noms entre composants
-- Utiliser des namespaces pour les controllers Stimulus
+Voir [`../development/turbo.md`](../development/turbo.md).
 
 ---
 
