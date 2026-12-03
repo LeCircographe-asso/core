@@ -41,7 +41,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 - Domaine `lecircographe.fr` validé chez Mailjet via le lien IONOS : SPF unique (`include:spf.mailjet.com` + `include:_spf-eu.ionos…`), DKIM `mailjet._domainkey`, DKIM IONOS, DMARC géré par IONOS (CNAME). Un seul SPF dans la zone, à ne jamais dupliquer.
 - Les mails automatiques partent de `no-reply@lecircographe.fr` (aucune boîte nécessaire : l'envoi est autorisé par la validation du domaine).
 - `contact@lecircographe.fr` : boîte IONOS Email Basic avec redirection vers le Gmail de l'association ; Gmail « Envoyer en tant que » via `smtp.ionos.fr:587` pour répondre depuis cette adresse.
-- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM`.
+- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM` (variable GitHub `STAGING_MAILER_FROM`, à créer avant le déploiement ; absente, staging utilise `no-reply@lecircographe.fr`).
 
 ## Mailers
 
