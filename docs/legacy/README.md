@@ -22,6 +22,9 @@ Ce dossier regroupe des documents historiques qui ne sont **plus la source de v�
   des sessions de debug staging/production du 11–12 octobre 2025
   (`Propshaft::MissingAssetError`, `/up`, host authorization, optimisations
   Docker, mode maintenance).
+- [`main_reconciliation_plan.md`](main_reconciliation_plan.md) — plan de
+  réconciliation `main` ← `staging` (sept. 2026), réalisé par la PR #671. La
+  suite jusqu'à l'ouverture : [`../operations/production_checklist.md`](../operations/production_checklist.md).
 
 ## Pour la documentation vivante
 

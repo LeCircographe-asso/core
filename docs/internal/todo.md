@@ -2,7 +2,7 @@
 
 > **Statut** : internal
 > **Public cible** : équipe dev
-> **Dernière vérification** : 2026-12-01 (purge : éléments faits retirés, voir l'historique git de ce fichier)
+> **Dernière vérification** : 2026-12-03 (accès / sauvegardes / prod déplacés dans `operations/production_checklist.md`)
 > **Sources de vérité** : `app/`, historique git, `docs/`.
 
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché.*
@@ -17,7 +17,7 @@
 3. **Événements** (E1–E9, 2026-12-01) : fait (image, texte riche, horaires, tarifs, jauge, réservation, cartes, JSON-LD `Event`). Reste : suppression de `picture_url` au lot 1 ; API HelloAsso (voir Later).
 4. **Galerie** (G1–G8, 2026-12-01) : fait (albums, légendes, envoi groupé, `/galerie` + `/galerie/:slug`, lien événement ↔ album, avatars CA et logos partenaires en WebP).
 5. **Contact & emails** (C1–C8, 2026-12-02) : PR A faite (messages conservés, boîte admin, anti-spam) ; PR B en cours (objets `[Le Circographe]` / `[Contact · Sujet]`, From / Reply-To, `CONTACT_EMAIL_GENERAL` dans le déploiement, filtres Gmail documentés).
-6. **Staging avec vraies données → prod** (S1–S8 validées le 2026-12-02) : ordre S7 = promotion dev → staging + snapshot staging (toi) ; PR import fiable (S1–S4, fait) ; import réel des CSV 2025/2026 sur staging ; PR pré-vol + checklist prod (S5, fait) ; réconciliation `main` (S6, #671 vers `staging`, fermer #560 après fusion) ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; vérifier que la `RAILS_MASTER_KEY` de prod déchiffre `credentials.yml.enc` de staging avant la promotion. Sauvegarde : snapshot nocturne + test de restauration ; bucket Litestream dès les vraies ventes.
+6. **Staging avec vraies données → prod** (S1–S8 validées le 2026-12-02) : ordre S7 = promotion dev → staging + snapshot staging (toi) ; PR import fiable (S1–S4, fait) ; import réel des CSV 2025/2026 sur staging ; PR pré-vol + checklist prod (S5, fait) ; réconciliation `main` (S6, #671 mergée dans `staging`, #560 fermée) ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** (2026-12-02) : étape 1 faite (`RoomBooking`, formulaire, écran admin, derrière `ROOM_BOOKING_ENABLED`). Alertes de conflit et jours particuliers faits. Reste : vue planning ; email de confirmation ; 3. envoi vers Google Agenda (accès du compte technique à tester) ; 4. disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
 Audit du site public (2026-12-01), reste à faire : `content_for :description` par page, `<h1>` des pages légales, `rel="noopener"` sur les liens CGU/confidentialité de l'inscription, titres de `/events/upcoming` et de la désinscription newsletter ; `PagesController#show` charge horaires/bloc-notes/`@blogs` (inutilisé) pour toutes les pages ; CSS Leaflet chargée partout (seule la page contact l'utilise) ; `gsap-bootstrap.js` non minifié (491 Ko) ; code mort : contrôleurs Stimulus `checklist`, `product_container`, `search`, `membership-container` appelé mais absent, `blogs/save/`, vues JSON blogs, `pages/blog_newsletter`, `app/assets/images/archived/`, polices `.woff2`/`.otf` inutilisées.
@@ -35,18 +35,9 @@ Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de
 - [ ] **Vérifier la conformité des flux sensibles d'authentification** (2026-08-18) : reset password (`PasswordsController`), changement d'email, création de session — contre les pratiques 2026 (expiration de token, protection contre l'énumération d'email, invalidation de session à la modification de mot de passe/email, notification email du changement, normes OWASP ASVS niveau applicable à une asso). Lié à l'item rate limiting déjà présent ci-dessous — à traiter ensemble plutôt qu'en doublon.
 - [ ] *(lien, déjà trackée en `Later`)* RGPD anonymisation `Person`/`User` — item conformité/sécurité, pas dupliqué ici.
 
-## Backup base de données prod (2026-08-17)
-- [ ] **Volume Kamal** `circographe_storage` (SQLite + Active Storage) — code en place (2026-08-18), **manuel + test réel restants avant de cocher**.
-  - Architecture retenue : gem `litestream` officielle (Puma plugin, in-process — pas d'accessory Kamal séparé) → **Scaleway Object Storage** (choisi le 2026-09-23, à la place d'IONOS) pour `production.sqlite3` en continu ; `Backups::NightlySnapshotJob` (SolidQueue recurring, 3h) → `rclone` → **Google Drive** pour les fichiers Active Storage + une 2e copie indépendante de la BDD. Détail complet : `docs/backup-restore.md`.
-  - [ ] **Manuel utilisateur** : créer le bucket/clé Scaleway, remplir `bin/rails credentials:edit --environment production` (bloc `litestream:`), lancer `rclone config` en local pour Google Drive, déployer le `rclone.conf` sur le serveur (hors dépôt git).
-  - [ ] **Test restauration réel** : `litestream:restore` en prod vers un fichier temporaire + vérification du contenu (prod jamais testé = cassé — ne pas cocher l'item parent avant ce test).
-  - [ ] Vérifier le déclenchement manuel du snapshot nocturne (`Backups::NightlySnapshotJob.perform_now`) et l'apparition du fichier sur Google Drive.
-
-## Analytics Umami + fix infra Kamal secrets (2026-10-03)
-- [ ] Site prod Umami + `umami.production.website_id` en credentials — après quelques jours de validation staging.
-- [ ] Revue vie privée avant d'activer le recorder en prod.
-- [ ] **Propager le fix vers `main`** avant tout prochain déploiement prod via CI — sinon même bug côté prod.
-- [ ] **Réconciliation `staging` → `main` à préparer (2026-10-03, pas commencée)** : `main` figé depuis 2025-10-13 (dernier commit = celui qui tourne en prod, déployé à la main, jamais via CI). Écart réel : **1131 fichiers diffèrent** entre les deux branches (ajouts vendor JS massifs type GSAP, refonte specs, config Tailwind, etc.) — pas un simple fast-forward. Clone local était shallow, dé-shallowé pour avoir l'historique complet (`git fetch --unshallow`) ; merge-base retrouvé : `21894e1848e7e18d44ee80e919935e111434a912`. **À faire avant toute tentative de merge réel** : passer par une PR GitHub (pas un merge local à la main vu l'ampleur) pour profiter du diff visuel + CI, prévoir une session dédiée (pas une fin de soirée). **Prérequis avant mise en prod**, indépendamment du merge : bucket Scaleway Litestream à provisionner (voir section Backup ci-dessus) + mailer transactionnel à finir (voir section ci-dessous).
+## Accès, sauvegardes et mise en production
+Tout ce qui reste à faire avant l'ouverture (comptes et clés : GitHub, VPS, Tailscale, Scaleway, pCloud, Mailjet, DNS, Umami, Google ; sauvegardes et test de restauration ; promotion et ouverture) est dans **[`../operations/production_checklist.md`](../operations/production_checklist.md)**, document unique. Ne pas le dupliquer ici.
+- [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews (détail : [`../operations/analytics.md`](../operations/analytics.md)).
 
 ## Performance (2026-08-18)
 - [ ] **Passe de performance** — Rails 8.1 stack (SolidCache, Propshaft, SQLite). Priorités:

@@ -9,9 +9,9 @@
 | development | `:letter_opener_web` ([development.rb](../../config/environments/development.rb)) | aucune | **Non** — consultation sur `http://localhost:3000/letter_opener` |
 | test | `:test` | aucune | Non |
 | staging | SMTP `in-v3.mailjet.com:587` ([staging.rb](../../config/environments/staging.rb)) | `credentials.yml.enc` → `mailjet.sandbox` (compte **perso**) | **Seulement à l'équipe** : filtre `StagingMailGuard` (voir ci-dessous) |
-| production | SMTP `in-v3.mailjet.com:587` ([production.rb](../../config/environments/production.rb)) | `config/credentials/production.yml.enc` → `mailjet.production` (compte **Circographe**) | **Non tant que `MAILER_DELIVERIES_ENABLED` ≠ `true`** |
+| production | SMTP `in-v3.mailjet.com:587` ([production.rb](../../config/environments/production.rb)) | `credentials.yml.enc` → `mailjet.production` (compte **Circographe**) | **Non tant que `MAILER_DELIVERIES_ENABLED` ≠ `true`** |
 
-Jamais de clé de production hors de la production : staging ne doit pas pouvoir déchiffrer `mailjet.production` (voir [plan de réconciliation §5.0](../migrations/main_reconciliation_plan.md)).
+Staging et production partagent `credentials.yml.enc` et sa clé (décision S5–S7, voir [checklist de production §0](../operations/production_checklist.md#0-accès-comptes-et-clés)) : chaque environnement ne lit que sa section, mais le conteneur staging peut déchiffrer `mailjet.production`. Risque assumé jusqu'à une éventuelle séparation dans `production.yml.enc`.
 
 ## Staging : testable, sans jamais écrire à un adhérent
 
@@ -32,7 +32,7 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 `production.rb` fixe `perform_deliveries` à `ENV["MAILER_DELIVERIES_ENABLED"] == "true"` (défaut : faux). Le flag est posé à `false` dans `config/deploy.production.yml`. Éteint, les mails sont construits et journalisés mais jamais transmis à Mailjet : aucune erreur, aucun envoi. `spec/config/mailer_delivery_spec.rb` verrouille ce comportement.
 
 **Allumer** (uniquement après validation du parcours en staging) :
-1. Clés `mailjet.production.api_key` / `secret_key` présentes dans `production.yml.enc`.
+1. Clés `mailjet.production.api_key` / `secret_key` présentes dans `credentials.yml.enc`.
 2. `MAILER_DELIVERIES_ENABLED: true` dans `config/deploy.production.yml`, PR, promotion, redeploy.
 3. Envoyer **un seul** mail de test (mot de passe oublié) à une adresse de l'équipe, vérifier SPF/DKIM dans les en-têtes.
 
