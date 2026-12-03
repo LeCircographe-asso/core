@@ -329,6 +329,18 @@ RSpec.describe 'Admin::Members', type: :request do
     end
   end
 
+  describe 'GET /admin/members/:id' do
+    it 'shows the payment status in French' do
+      payment = create(:payment, :with_membership_line, status: 'success')
+      login_as(create(:user, :admin))
+
+      get admin_member_path(payment.person)
+
+      expect(response.body).to include('Réussi')
+      expect(response.body).not_to include('Success')
+    end
+  end
+
   describe 'POST /admin/users/:id/restore' do
     context 'when authenticated as super_admin' do
       let(:super_admin) { create(:user, :super_admin) }
