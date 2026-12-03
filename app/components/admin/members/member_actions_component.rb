@@ -137,19 +137,19 @@ module Admin
       def edit_information_action
         link_to i18n(:edit_information),
                 edit_admin_member_profile_path(person),
-                class: "text-brand-primary hover:text-brand-primary-dark hover:underline"
+                class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
       end
 
       def payment_history_action
         link_to i18n(:payment_history),
                 admin_payments_path(person_id: person.id),
-                class: "text-brand-primary hover:text-brand-primary-dark hover:underline"
+                class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
       end
 
       def make_donation_action
         link_to i18n(:make_donation),
                 new_admin_donation_path(person_id: person.id),
-                class: "text-brand-primary hover:text-brand-primary-dark hover:underline"
+                class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
       end
 
       def restore_user_form

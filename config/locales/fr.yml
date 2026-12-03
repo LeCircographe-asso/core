@@ -141,6 +141,7 @@ fr:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
   admin:
     sidebar:
+      dashboard: "Tableau de bord"
       menu: "Menu"
       view_site: "Voir le site"
       management: "Gestion"

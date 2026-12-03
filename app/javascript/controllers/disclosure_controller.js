@@ -16,10 +16,8 @@ export default class extends Controller {
       this.close()
       this.buttonTarget.focus()
     }
-    if (this.closeOutsideValue) {
-      document.addEventListener("click", this.onDocumentClick)
-      document.addEventListener("keydown", this.onKeydown)
-    }
+    document.addEventListener("keydown", this.onKeydown)
+    if (this.closeOutsideValue) document.addEventListener("click", this.onDocumentClick)
   }
 
   disconnect () {

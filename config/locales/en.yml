@@ -54,6 +54,7 @@ en:
       success: "Your account is active. Welcome!"
   admin:
     sidebar:
+      dashboard: "Dashboard"
       menu: "Menu"
       view_site: "View site"
       management: "Management"
