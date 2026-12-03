@@ -414,7 +414,8 @@ en:
         edit_login_email: Edit
       attendances:
         already_present: "%{name} is already checked in for today."
-        needs_membership: An active Circus membership is required to record attendance.
+        basic_visitor: "Day visit with a Basic membership: no contribution is used."
+        needs_membership: "An active Basic or Circus membership is required to record attendance."
         confirm_title: Record attendance?
         confirm_button: Record attendance
         no_usable_contribution: No usable contribution for today.

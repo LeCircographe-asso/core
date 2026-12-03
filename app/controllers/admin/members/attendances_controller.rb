@@ -31,7 +31,8 @@ module Admin
 
       def load_state
         @already_present_today = @person.attendances.where(date: Date.current).exists?
-        @needs_membership = !@person.can_buy_contribution_formulas?
+        @basic_visitor = @person.basic_visitor?
+        @needs_membership = !@basic_visitor && !@person.can_buy_contribution_formulas?
         @usable_contribution = @person.contributions.usable.detect(&:can_use?)
         @lender_query = params[:q].to_s.strip
         @lenders = lender_candidates
