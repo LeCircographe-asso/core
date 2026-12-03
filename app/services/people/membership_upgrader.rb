@@ -49,11 +49,11 @@ module People
       )
     rescue ActiveRecord::RecordNotFound => e
       ActiveSupport::Notifications.instrument("membership.upgrade_failed", error: e.message, reason: "record_not_found")
-      failure(I18n.t("services.errors.record_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::MembershipUpgrader] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
       ActiveSupport::Notifications.instrument("membership.upgrade_failed", error: e.message, reason: "exception")
-      failure(I18n.t("services.errors.unexpected_error", action: "membership upgrade", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     # Passe l'adhésion en cours au nouveau type sans encaisser : renvoie la ligne de paiement à régler.

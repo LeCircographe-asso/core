@@ -437,7 +437,7 @@ RSpec.describe 'Admin::Members', type: :request do
       end.not_to(change { person.reload.deleted_at })
 
       follow_redirect!
-      expect(response.body).to include('Cannot delete person')
+      expect(response.body).to include('Impossible de supprimer cette personne')
     end
   end
 end

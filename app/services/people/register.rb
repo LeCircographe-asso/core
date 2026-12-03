@@ -72,7 +72,7 @@ module People
       end
     rescue StandardError => e
       Rails.logger.error("[People::Register] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure(I18n.t("services.errors.unexpected_error", action: "registration", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     private

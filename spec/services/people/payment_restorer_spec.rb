@@ -43,7 +43,7 @@ RSpec.describe People::PaymentRestorer do
         result = described_class.new(restored_by_id: admin_user.id, reason: 'Test').call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Invalid restoration data')
+        expect(result.message).to include("Données invalides")
       end
 
       it 'fails when restored_by missing' do
@@ -68,7 +68,7 @@ RSpec.describe People::PaymentRestorer do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Insufficient permissions')
+        expect(result.message).to include(I18n.t("services.errors.insufficient_permissions.generic"))
       end
     end
 
@@ -82,7 +82,7 @@ RSpec.describe People::PaymentRestorer do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('cannot be restored')
+        expect(result.message).to include(I18n.t("services.errors.payment_not_cancelled"))
       end
     end
 
@@ -95,7 +95,7 @@ RSpec.describe People::PaymentRestorer do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Record not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
 
       it 'fails when user not found' do
@@ -106,7 +106,7 @@ RSpec.describe People::PaymentRestorer do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Record not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
   end

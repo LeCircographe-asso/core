@@ -46,7 +46,7 @@ RSpec.describe AttendanceManagement::CheckInService do
       result = described_class.new(person_id: 999_999).call
 
       expect(result.success?).to be false
-      expect(result.message).to include('Record not found')
+      expect(result.message).to include(I18n.t("services.errors.record_not_found"))
     end
   end
 
