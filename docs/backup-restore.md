@@ -146,7 +146,7 @@ archive:
     secret_access_key: <secret-key>
 ```
 
-**Staging d'abord (répétition)** — sous-section `archive.staging`. Sans elle, staging garde
+**Staging d'abord (répétition)** — sous-section `archive.staging` et `ARCHIVE_BUCKET_ENABLED: true` (`config/deploy.staging.yml`). Sans les deux, staging garde
 les originaux sur son volume (`storage/archive`).
 
 1. Déployer, puis rattraper les photos déjà présentes (`kamal console -c config/deploy.staging.yml`) :

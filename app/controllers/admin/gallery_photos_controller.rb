@@ -42,6 +42,7 @@ module Admin
 
     # HD original still carries its EXIF (GPS): served only to a signed-in admin, never via a
     # public Active Storage URL (those never expire).
+    # TODO: show a message when the archive cannot be reached (it is a 500 page today).
     def original
       photo = GalleryPhoto.find(params.expect(:id))
       return head :not_found unless photo.original.attached?

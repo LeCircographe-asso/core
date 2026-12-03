@@ -163,6 +163,8 @@ module Admin
       ).call
     end
 
+    # TODO: unfinished. The button is disabled, but the route still answers: the whole amount is recorded
+    # as a donation, and no permission specific to this action is checked here. Left as is on 2026-12-03.
     def direct_payment_lines(total_cents)
       [
         {

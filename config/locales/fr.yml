@@ -982,6 +982,8 @@ fr:
       one: "%{count} intéressé"
       other: "%{count} intéressés"
   passwords:
+    rate_limited_alert: Trop de tentatives de réinitialisation. Veuillez réessayer dans 15 minutes.
+    reset_rate_limited_alert: Trop de changements de mot de passe. Veuillez réessayer plus tard.
     create:
       reset_instructions_sent_generic: Instructions de réinitialisation du mot de passe envoyées (si un utilisateur avec cette adresse e-mail existe).
     update:
