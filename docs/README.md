@@ -104,21 +104,22 @@ Chaque document Markdown déclare un statut dans son header :
 
 ## Operations
 
+- [`operations/production_checklist.md`](operations/production_checklist.md) — **document unique jusqu'à l'ouverture** : accès, comptes et clés à préparer (GitHub, VPS, Scaleway, pCloud, Mailjet, DNS, Umami, Google, Tailscale…), puis étapes dans l'ordre.
 - [`operations/deployment.md`](operations/deployment.md) — workflow Kamal dev → staging → prod + règles d'or et troubleshooting (source de vérité).
 - [`operations/logs.md`](operations/logs.md) — diagnostic staging/prod : Rapports de bug (requêtes + jobs), compte SSH `logs` en lecture seule, logs persistants dans journald.
 - [`operations/cold_start.md`](operations/cold_start.md) — cold start dev/staging/prod, profils de seeds, premier super-admin, structure des bases Solid*.
 - [`operations/analytics.md`](operations/analytics.md) — Umami self-hosted (validé en staging, prod à activer).
 - [`operations/data_exports.md`](operations/data_exports.md) — exports CSV CRM (lignes de paiement, adhésions, cotisations, présences, dons), permission `exports.run`.
-- [`backup-restore.md`](backup-restore.md) — sauvegarde/restauration prod (Litestream → Scaleway, snapshot nocturne rclone → Google Drive).
+- [`backup-restore.md`](backup-restore.md) — sauvegarde/restauration (Litestream → Scaleway, snapshot nocturne rclone → pCloud, originaux HD de la galerie dans un bucket par environnement).
 - [`mailers/mailjet.md`](mailers/mailjet.md) — livraison des emails par environnement (Letter Opener / Mailjet sandbox / Mailjet prod).
 
 ## Migrations et legacy
 
 - [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md) — plan de renommage DDD-light, phases 0 → 4.
-- [`migrations/main_reconciliation_plan.md`](migrations/main_reconciliation_plan.md) — réconciliation `main` (prod) ← `staging`, prérequis et procédure de merge.
 - [`legacy/README.md`](legacy/README.md) — documents historiques non normatifs.
 - [`legacy/incidents/oct_2025_lessons.md`](legacy/incidents/oct_2025_lessons.md) — synthèse des incidents staging/production d'oct. 2025.
 - [`legacy/production_deployment_plan.md`](legacy/production_deployment_plan.md) — snapshot du plan de mise en prod « mode maintenance ».
+- [`legacy/main_reconciliation_plan.md`](legacy/main_reconciliation_plan.md) — plan de réconciliation `main` ← `staging` (archivé le 2026-12-03, fait par #671 ; la suite est dans `operations/production_checklist.md`).
 
 ## Documentation interne (équipe)
 

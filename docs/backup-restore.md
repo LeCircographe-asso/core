@@ -45,11 +45,11 @@ Choisi le 2026-09-23 à la place d'IONOS Object Storage (le VPS, lui, reste chez
 3. Sur cette application → **API keys** → générer une clé, en choisissant le projet du bucket
    comme *Preferred Project for Object Storage*. Noter l'**access key** (`SCW…`) et la
    **secret key**, affichée une seule fois.
-4. Remplir les credentials Rails **de production** (voir
-   `docs/migrations/main_reconciliation_plan.md` §5.0 : credentials séparés de staging) :
+4. Remplir la section `litestream:` de `credentials.yml.enc` (fichier unique staging +
+   production, décision S5–S7 ; Litestream ne tourne qu'en production) :
 
    ```
-   bin/rails credentials:edit --environment production
+   bin/rails credentials:edit
    ```
 
    ```yaml
@@ -127,17 +127,27 @@ IAM et sa clé (même procédure que §1). Tout endpoint S3-compatible fonctionn
 forcé). Le remote rclone `archive` de la sync nocturne est construit depuis ces mêmes
 credentials : rien à ajouter dans `rclone.conf`.
 
+Staging et production partagent `credentials.yml.enc` (décision S5–S7) : une sous-section par
+environnement, chacun ne lit que la sienne (`bin/rails credentials:edit`).
+
 ```yaml
 archive:
-  endpoint: https://s3.fr-par.scw.cloud
-  region: fr-par
-  bucket: circographe-originals-<env>
-  access_key_id: <access-key SCW...>
-  secret_access_key: <secret-key>
+  staging:
+    endpoint: https://s3.fr-par.scw.cloud
+    region: fr-par
+    bucket: circographe-originals-staging
+    access_key_id: <access-key SCW...>
+    secret_access_key: <secret-key>
+  production:
+    endpoint: https://s3.fr-par.scw.cloud
+    region: fr-par
+    bucket: circographe-originals-prod
+    access_key_id: <access-key SCW...>
+    secret_access_key: <secret-key>
 ```
 
-**Staging d'abord (répétition)** — section `archive:` dans `credentials.yml.enc` (celui que
-lit staging). Sans elle, staging garde les originaux sur son volume (`storage/archive`).
+**Staging d'abord (répétition)** — sous-section `archive.staging`. Sans elle, staging garde
+les originaux sur son volume (`storage/archive`).
 
 1. Déployer, puis rattraper les photos déjà présentes (`kamal console -c config/deploy.staging.yml`) :
 
@@ -158,11 +168,9 @@ lit staging). Sans elle, staging garde les originaux sur son volume (`storage/ar
 Un `reset_db` staging ne vide pas le bucket : les originaux deviennent orphelins. Vider
 le bucket staging en même temps (console Scaleway) si besoin.
 
-**Production (cold start)** — section `archive:` dans `config/credentials/production.yml.enc`
-(§5.0 de `docs/migrations/main_reconciliation_plan.md`), **avant** le premier déploiement
-portant ce code : en production le service est construit au boot et l'app ne démarre pas
-sans lui. Tant que `production.yml.enc` n'existe pas, la prod lirait `credentials.yml.enc`,
-donc le bucket **de staging** : ne pas déployer la prod dans cet état.
+**Production (cold start)** — sous-section `archive.production`, **avant** le premier
+déploiement portant ce code : en production le service est construit au boot et l'app ne
+démarre pas sans elle (voir [checklist de production](operations/production_checklist.md) §2).
 Pas de rattrapage en prod : les photos retenues depuis staging se téléchargent en **HD**
 dans l'admin staging et se renvoient dans l'admin prod, qui les archive à l'upload.
 
