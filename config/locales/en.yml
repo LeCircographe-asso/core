@@ -53,6 +53,9 @@ en:
     update:
       success: "Your account is active. Welcome!"
   admin:
+    attendance_lists:
+      index:
+        clear_search: Clear search
     sidebar:
       menu: "Menu"
       view_site: "View site"
