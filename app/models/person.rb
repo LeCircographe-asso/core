@@ -140,6 +140,11 @@ class Person < ApplicationRecord
     end
   end
 
+  # A parent or visitor: a Basic membership lets them in for the day, without any contribution.
+  def basic_visitor?
+    current_membership&.membership_type&.basic? || false
+  end
+
   def can_buy_contribution_formulas?
     return false unless current_membership
 

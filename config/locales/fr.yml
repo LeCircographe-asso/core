@@ -913,7 +913,8 @@ fr:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
         already_present: "%{name} est déjà enregistré·e comme présent·e aujourd'hui."
-        needs_membership: Une adhésion Cirque active est nécessaire pour enregistrer une présence.
+        basic_visitor: "Visite du jour avec une adhésion Basique : aucune cotisation n'est utilisée."
+        needs_membership: "Une adhésion Basique ou Cirque en cours est nécessaire pour enregistrer une présence."
         confirm_title: Enregistrer la présence ?
         confirm_button: Enregistrer la présence
         no_usable_contribution: Aucune cotisation utilisable pour aujourd'hui.
