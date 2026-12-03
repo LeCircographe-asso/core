@@ -226,21 +226,6 @@ POPULATION.times do |i|
   end
 end
 
-# --- Revendications de compte (quelques dossiers) ---
-claim_n = 0
-claim_scope = Person.without_user_account
-if claim_scope.exists?
-  claim_n = [ (POPULATION / 25).clamp(2, 80), claim_scope.count ].min
-  claim_scope.order(Arel.sql("RANDOM()")).limit(claim_n).each do |p|
-    AccountClaim.where(person_id: p.id).delete_all
-    AccountClaim.create!(
-      person: p,
-      expires_at: RNG.rand(1..20).days.from_now,
-      status: :pending
-    )
-  end
-end
-
 # --- Listes de présence + présences (volume) ---
 list_types = AttendanceList.list_types.keys
 statuses = AttendanceList.statuses.keys
@@ -290,5 +275,5 @@ Event.published.find_each do |event|
   end
 end
 
-puts "  ✅ Grain RNG=#{SEED_RANDOM_SEED} — #{POPULATION} profils, présences listes=#{created_pres}, revendications=#{claim_n}"
+puts "  ✅ Grain RNG=#{SEED_RANDOM_SEED} — #{POPULATION} profils, présences listes=#{created_pres}"
 puts "     Comptes web seed : mot de passe #{SEED_DEFAULT_PASSWORD} pour *@seed.example.com"

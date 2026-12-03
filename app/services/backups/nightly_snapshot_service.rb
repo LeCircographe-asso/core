@@ -18,9 +18,10 @@ module Backups
     RETENTION_DAYS = 14
     # Scheduled in production only (config/recurring.yml); staging runs it by hand to
     # rehearse the backup, into its own folder.
+    RCLONE_REMOTE_NAME = "pcloud-crypt"
     RCLONE_REMOTES = {
-      "production" => "pcloud-crypt:production",
-      "staging" => "pcloud-crypt:staging-test"
+      "production" => "#{RCLONE_REMOTE_NAME}:production",
+      "staging" => "#{RCLONE_REMOTE_NAME}:staging-test"
     }.freeze
 
     def call
@@ -102,7 +103,7 @@ module Backups
     # synced incrementally instead of being re-archived every night. Deleted originals are
     # kept RETENTION_DAYS (human error), then purged (GDPR erasure).
     def sync_originals
-      bucket = Rails.application.credentials.dig(:archive, :bucket)
+      bucket = archive_credentials[:bucket]
       return if bucket.blank? && !Rails.env.production?
 
       run!("rclone", "sync", "archive:#{bucket}", "#{rclone_remote}/originals",
@@ -130,7 +131,7 @@ module Backups
     # On-the-fly rclone remote built from Rails credentials: a single source of truth
     # for the archive bucket keys (no copy in rclone.conf).
     def archive_remote_env
-      archive = Rails.application.credentials.archive || {}
+      archive = archive_credentials
       {
         "RCLONE_CONFIG_ARCHIVE_TYPE" => "s3",
         "RCLONE_CONFIG_ARCHIVE_PROVIDER" => "Other",
@@ -139,6 +140,11 @@ module Backups
         "RCLONE_CONFIG_ARCHIVE_ACCESS_KEY_ID" => archive[:access_key_id].to_s,
         "RCLONE_CONFIG_ARCHIVE_SECRET_ACCESS_KEY" => archive[:secret_access_key].to_s
       }
+    end
+
+    # Same file for staging and production: one section per environment.
+    def archive_credentials
+      Rails.application.credentials.dig(:archive, Rails.env.to_sym) || {}
     end
 
     def run!(*command, env: {})

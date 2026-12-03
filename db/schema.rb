@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_230000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -126,6 +126,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.index ["person_id"], name: "index_bug_reports_on_person_id"
     t.index ["status"], name: "index_bug_reports_on_status"
     t.index ["updated_by_user_id"], name: "index_bug_reports_on_updated_by_user_id"
+  end
+
+  create_table "contact_messages", force: :cascade do |t|
+    t.text "body", null: false
+    t.string "category", null: false
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "handled_at"
+    t.integer "handled_by_user_id"
+    t.string "name", null: false
+    t.integer "person_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_contact_messages_on_created_at"
+    t.index ["email"], name: "index_contact_messages_on_email"
+    t.index ["handled_by_user_id"], name: "index_contact_messages_on_handled_by_user_id"
+    t.index ["person_id"], name: "index_contact_messages_on_person_id"
+    t.index ["status"], name: "index_contact_messages_on_status"
   end
 
   create_table "contribution_formulas", force: :cascade do |t|
@@ -267,6 +285,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.index ["created_by_user_id"], name: "index_gallery_photos_on_created_by_user_id"
     t.index ["gallery_album_id"], name: "index_gallery_photos_on_gallery_album_id"
     t.index ["position"], name: "index_gallery_photos_on_position"
+  end
+
+  create_table "import_rows", force: :cascade do |t|
+    t.json "conflicting_person_ids", default: [], null: false
+    t.datetime "created_at", null: false
+    t.json "data", default: {}, null: false
+    t.integer "import_run_id", null: false
+    t.integer "line_number", null: false
+    t.string "message"
+    t.integer "person_id"
+    t.datetime "resolved_at"
+    t.integer "resolved_by_user_id"
+    t.integer "status", null: false
+    t.datetime "updated_at", null: false
+    t.index ["import_run_id", "line_number"], name: "index_import_rows_on_import_run_id_and_line_number", unique: true
+    t.index ["import_run_id", "status"], name: "index_import_rows_on_import_run_id_and_status"
+    t.index ["import_run_id"], name: "index_import_rows_on_import_run_id"
+    t.index ["person_id"], name: "index_import_rows_on_person_id"
+    t.index ["resolved_by_user_id"], name: "index_import_rows_on_resolved_by_user_id"
+  end
+
+  create_table "import_runs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "error_message"
+    t.string "filename", null: false
+    t.datetime "finished_at"
+    t.integer "processed_rows", default: 0, null: false
+    t.datetime "started_at"
+    t.integer "status", default: 0, null: false
+    t.integer "total_rows", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.json "years", default: [], null: false
+    t.index ["user_id"], name: "index_import_runs_on_user_id"
   end
 
   create_table "member_number_histories", force: :cascade do |t|
@@ -462,6 +514,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
     t.index ["user_id"], name: "index_price_change_logs_on_user_id"
   end
 
+  create_table "room_booking_days", force: :cascade do |t|
+    t.integer "room_booking_id", null: false
+    t.date "date", null: false
+    t.time "start_time"
+    t.time "end_time"
+    t.boolean "unused", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_booking_id", "date"], name: "index_room_booking_days_on_room_booking_id_and_date", unique: true
+  end
+
+  create_table "room_bookings", force: :cascade do |t|
+    t.integer "contact_message_id"
+    t.integer "updated_by_user_id"
+    t.string "contact_name", null: false
+    t.string "contact_email", null: false
+    t.string "project_name", null: false
+    t.text "description"
+    t.integer "participants_count"
+    t.text "technical_needs"
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.time "daily_start_time"
+    t.time "daily_end_time"
+    t.integer "status", default: 0, null: false
+    t.text "internal_notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_message_id"], name: "index_room_bookings_on_contact_message_id", unique: true
+    t.index ["status", "starts_on"], name: "index_room_bookings_on_status_and_starts_on"
+    t.index ["updated_by_user_id"], name: "index_room_bookings_on_updated_by_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -517,6 +602,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   add_foreign_key "bug_report_widget_settings", "users", column: "updated_by_user_id"
   add_foreign_key "bug_reports", "people"
   add_foreign_key "bug_reports", "users", column: "updated_by_user_id"
+  add_foreign_key "contact_messages", "people"
+  add_foreign_key "contact_messages", "users", column: "handled_by_user_id"
   add_foreign_key "contribution_formulas", "membership_types"
   add_foreign_key "contribution_formulas", "users", column: "created_by_user_id"
   add_foreign_key "contributions", "contribution_formulas"
@@ -529,6 +616,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"
+  add_foreign_key "import_rows", "import_runs"
+  add_foreign_key "import_rows", "people"
+  add_foreign_key "import_rows", "users", column: "resolved_by_user_id"
+  add_foreign_key "import_runs", "users"
   add_foreign_key "member_number_histories", "people"
   add_foreign_key "membership_types", "users", column: "created_by_user_id"
   add_foreign_key "memberships", "membership_types"
@@ -541,6 +632,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_170000) do
   add_foreign_key "payment_lines", "people"
   add_foreign_key "payments", "people"
   add_foreign_key "payments", "users", column: "recorded_by_id"
+  add_foreign_key "room_booking_days", "room_bookings"
+  add_foreign_key "room_bookings", "contact_messages"
+  add_foreign_key "room_bookings", "users", column: "updated_by_user_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "tag_blogs", "blogs"
   add_foreign_key "tag_blogs", "tags"

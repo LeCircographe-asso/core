@@ -1,0 +1,11 @@
+<% content_for :title, t(".title") %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="surface-card p-6">
+      <h1 class="mb-4 text-2xl font-bold text-brand-primary"><%= t(".title") %></h1>
+      <%= render "form", room_booking: @room_booking %>
+    </div>
+  </div>
+</div>

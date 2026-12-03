@@ -78,6 +78,15 @@
             <% end %>
         </li>
         <% end %>
+        <% if room_booking_enabled? %>
+        <li><%= link_to admin_room_bookings_path, class: "sidebar-link flex items-center" do %>
+              <i class="fas fa-door-open mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.room_bookings") %></span>
+              <% if (received = RoomBooking.received.count).positive? %>
+                <span class="ml-auto rounded-full bg-brand-accent px-2 text-xs font-semibold text-white sidebar-text"><%= received %></span>
+              <% end %>
+            <% end %>
+        </li>
+        <% end %>
         <% if current_user.can?("blog.manage") %>
         <li><%= link_to admin_blogs_path, class: "sidebar-link flex items-center" do %>
               <i class="fas fa-blog mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.blog") %></span>
@@ -91,6 +100,15 @@
     <div class="px-4 py-2 sidebar-section">
       <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.public_content") %></div>
       <ul class="sidebar-menu">
+        <% if current_user.can?("contact_messages.manage") %>
+        <li><%= link_to admin_contact_messages_path, class: "sidebar-link flex items-center" do %>
+              <i class="fas fa-envelope mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.contact_messages") %></span>
+              <% if (pending = ContactMessage.pending.count).positive? %>
+                <span class="ml-auto rounded-full bg-brand-accent px-2 text-xs font-semibold text-white sidebar-text"><%= pending %></span>
+              <% end %>
+            <% end %>
+        </li>
+        <% end %>
         <% if current_user.can?("gallery.manage") %>
         <li><%= link_to admin_gallery_photos_path, class: "sidebar-link flex items-center" do %>
               <i class="fas fa-images mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.gallery") %></span>

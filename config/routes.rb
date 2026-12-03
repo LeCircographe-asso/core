@@ -26,9 +26,9 @@ Rails.application.routes.draw do
     end
     resources :gallery_albums, only: %i[new create edit update destroy]
     resources :dashboard, only: %i[index], path: "dashboard"
-    resources :imports, only: %i[index create] do
-      get :progress, on: :collection
-    end
+    resources :imports, only: %i[index create]
+    resources :import_runs, only: :show
+    resources :import_rows, only: :update
     namespace :hubs do
       get :memberships
       get :pages
@@ -36,6 +36,10 @@ Rails.application.routes.draw do
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
     resources :bug_reports, only: %i[index update]
+    resources :contact_messages, only: %i[index show] do
+      patch :handle, on: :member
+    end
+    resources :room_bookings, except: %i[destroy]
     resources :feature_flags, only: %i[index]
     resource :bug_report_widget_setting, only: %i[update]
     # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.

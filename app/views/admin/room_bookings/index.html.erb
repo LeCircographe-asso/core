@@ -1,0 +1,49 @@
+<% content_for :title, t(".title") %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="admin-page-header">
+      <div class="px-6 py-4">
+        <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
+        <p class="text-green-100 mt-1"><%= t(".intro") %></p>
+      </div>
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <nav class="flex flex-wrap gap-2 text-sm" aria-label="<%= t(".filter") %>">
+        <% Admin::RoomBookingsController::FILTERS.each do |filter| %>
+          <%= link_to t(".filters.#{filter}"), admin_room_bookings_path(filter: filter),
+                class: "rounded-full px-3 py-1 #{@filter == filter ? 'bg-brand-primary text-white' : 'bg-white text-gray-700 border border-gray-200'}",
+                aria: { current: (@filter == filter ? "page" : nil) } %>
+        <% end %>
+      </nav>
+      <% if current_user.can?("room_bookings.manage") %>
+        <%= link_to t(".new"), new_admin_room_booking_path,
+              class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+      <% end %>
+    </div>
+
+    <div class="surface-card overflow-hidden">
+      <% if @room_bookings.any? %>
+        <ul class="divide-y divide-gray-100">
+          <% @room_bookings.each do |booking| %>
+            <li>
+              <%= link_to admin_room_booking_path(booking), class: "flex flex-wrap items-start justify-between gap-2 px-6 py-4 hover:bg-gray-50" do %>
+                <div class="min-w-0">
+                  <p class="font-medium text-gray-900"><%= booking.project_name %></p>
+                  <p class="mt-1 text-sm text-gray-600"><%= room_booking_dates(booking) %> · <%= room_booking_hours(booking) %></p>
+                </div>
+                <%= room_booking_status_badge(booking) %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="px-6 py-8 text-sm text-gray-500"><%= t(".empty") %></p>
+      <% end %>
+    </div>
+
+    <div class="mt-4"><%== pagy_nav(@pagy) if @pagy.pages > 1 %></div>
+  </div>
+</div>

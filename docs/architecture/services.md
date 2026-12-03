@@ -69,11 +69,12 @@ Cette séparation “Entity / Account” garantit :
 - **Comportement attendu côté appelant** : passer `item_type: "Donation"` (ou laisser le défaut du service) ; fournir montants cohérents avec `total_cents`.
 - **Validation** : la somme des `payment_lines` doit égaler `total_cents` ; sinon, `failure`.
 
-### ✅ Imports::MemberImportService (v1, 2026-08-18)
-- Import CSV en masse (`Person` + `Membership` Cirque + `Payment` via `People::PaymentRecorder`) depuis un export Google Sheets. Colonnes lues **par position**, pas par nom (fichier source à deux colonnes homonymes) — voir `COLUMNS` dans le service.
-- Statut `Membership` calculé à l'import (`:active`/`:expired` selon `ended_at`), tarif sélectionné par montant payé.
-- **Limite connue** : doublons cross-personnes (même email légitimement partagé, ré-adhésion ambiguë) non arbitrés automatiquement — voir `docs/internal/todo.md` § Import membres.
-- **Utilisé dans :** `Admin::ImportsController#create`, UI modal Stimulus (`import_modal_controller.js`).
+### ✅ Imports (v2, 2026-12-02, lot 1 S1–S4)
+- `ImportRun` (fichier, auteur, statut, avancement) et `ImportRow` (donnée d'origine, résultat, fiche liée, arbitrage) : rapport persistant, page `/admin/import_runs/:id`, export CSV des lignes à reprendre (`Imports::RejectedRowsCsv`).
+- `Imports::MemberImportJob` → `Imports::MemberImportService` : traitement en arrière-plan, ligne par ligne ; la page du rapport se rafraîchit seule (`broadcasts_refreshes`).
+- `Imports::MemberRow` lit une ligne par position (`COLUMNS`) ; `Imports::MemberRowImporter` classe (doublon, conflit, erreur) puis crée fiche + historique de numéro + adhésion Cirque + paiement daté, enregistré au nom de l'admin qui importe.
+- **Historique sur plusieurs années (H1, H3, H5)** : le numéro change à chaque année civile d'adhésion (`25C…` puis `26C…`). Même personne avec un numéro d'une autre année → **renouvellement** (`renewed`) : adhésion, paiement et numéro ajoutés, la fiche garde le numéro le plus récent quel que soit l'ordre des imports (chaîne `member_number_histories` reconstruite). Même nom et même date de naissance avec d'autres contacts → conflit « même personne ? », jamais un second enregistrement. `ImportRun#years` liste les années du fichier. `People::MembershipTimeline` reconstitue le parcours (admin : onglet Adhésion de la fiche).
+- Rien n'est résolu automatiquement : un conflit (email / téléphone d'une autre personne, ou même personne avec un autre numéro) s'arbitre ligne par ligne via `Imports::ConflictResolution` (créer sans le contact pris, rattacher à la fiche existante, ignorer).
 
 ### ✅ People::AttachUserToPerson & People::AccountLinker (liaison CRM)
 - **`People::AttachUserToPerson`** : rattache un `User` à une `Person` cible (refuse si la cible a déjà un autre `User`), instrumentation `people.user_attached`.

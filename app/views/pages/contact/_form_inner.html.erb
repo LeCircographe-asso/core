@@ -5,7 +5,9 @@
     <p class="text-sm text-gray-700 leading-relaxed"><%= t("contacts.create.sent_notice") %></p>
   </div>
 <% else %>
-  <%= form_with url: submit_contact_path, method: :post, data: { turbo_stream: true }, class: "space-y-5 mt-5 sm:mt-6" do |form| %>
+  <% form_data = { turbo_stream: true } %>
+  <% form_data.merge!(controller: "category-fields", category_fields_show_value: "creative_hosting") if room_booking_enabled? %>
+  <%= form_with url: submit_contact_path, method: :post, data: form_data, class: "space-y-5 mt-5 sm:mt-6" do |form| %>
     <div>
       <%= form.label :name, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
         <%= t("views.pages.contact.form.name_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
@@ -30,12 +32,27 @@
             [t("views.pages.contact.form.categories.partnership"), "partnership"]
           ], contact[:category]),
           { include_blank: t("views.pages.contact.form.category_prompt") },
+          required: true,
+          data: { category_fields_target: "select", action: "category-fields#refresh" },
           class: "block w-full min-h-[2.75rem] px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation" %>
     </div>
 
+    <% if room_booking_enabled? %>
+      <%= render "pages/contact/room_booking_fields", category: contact[:category],
+                 room_booking: contact[:room_booking] || RoomBooking.new %>
+    <% end %>
+
     <div>
-      <%= form.label :message, t("views.pages.contact.form.message_label"), class: "block mb-1.5 text-sm font-medium text-gray-700" %>
-      <%= form.text_area :message, value: contact[:message], rows: 5, placeholder: t("views.pages.contact.form.message_placeholder"), class: "block w-full px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation resize-y min-h-[8rem]" %>
+      <%= form.label :message, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
+        <%= t("views.pages.contact.form.message_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
+      <% end %>
+      <%= form.text_area :message, value: contact[:message], rows: 5, required: true, maxlength: ContactMessage::BODY_MAX_LENGTH, placeholder: t("views.pages.contact.form.message_placeholder"), class: "block w-full px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation resize-y min-h-[8rem]" %>
+    </div>
+
+    <%# Piège à robots : invisible et hors tabulation, un humain le laisse vide. %>
+    <div class="hidden" aria-hidden="true">
+      <%= form.label ContactsController::HONEYPOT_FIELD, t("views.pages.contact.form.honeypot_label") %>
+      <%= form.text_field ContactsController::HONEYPOT_FIELD, tabindex: -1, autocomplete: "off" %>
     </div>
 
     <div class="flex flex-col gap-2 pt-1">

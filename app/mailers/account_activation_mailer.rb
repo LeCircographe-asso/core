@@ -6,6 +6,6 @@ class AccountActivationMailer < ApplicationMailer
     @person = person
     @activation_url = edit_account_activation_url(token: person.generate_token_for(:account_activation))
     mail to: person.email, subject: I18n.t("mailers.account_activation_mailer.invite.subject"),
-         reply_to: "contact@lecircographe.fr"
+         reply_to: REPLY_TO
   end
 end

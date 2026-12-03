@@ -1,0 +1,12 @@
+<section class="mt-4 bg-white rounded-lg border border-gray-200 p-4" aria-labelledby="membership-timeline-heading">
+  <h3 id="membership-timeline-heading" class="mb-3 text-lg font-semibold text-gray-900"><%= t("admin.members.membership_timeline.title") %></h3>
+  <ol class="relative space-y-3 border-l border-gray-200 pl-4">
+    <% events.each do |event| %>
+      <li class="text-sm">
+        <span class="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full <%= event.kind.in?(%i[lapsed expired]) ? 'bg-gray-300' : 'bg-brand-primary' %>" aria-hidden="true"></span>
+        <time datetime="<%= event.date.iso8601 %>" class="block text-xs text-gray-500"><%= l(event.date, format: :long) %></time>
+        <span class="text-gray-800"><%= label(event) %></span>
+      </li>
+    <% end %>
+  </ol>
+</section>

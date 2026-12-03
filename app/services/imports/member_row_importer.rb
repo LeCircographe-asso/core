@@ -1,0 +1,185 @@
+# frozen_string_literal: true
+
+module Imports
+  # Classe puis écrit une ligne d'import (lot 1, S2–S4). Le classement ne touche pas la base ; la création
+  # (fiche + historique de numéro + newsletter + adhésion + paiement daté) se fait en une transaction.
+  class MemberRowImporter
+    class Error < StandardError; end
+
+    def initialize(row:, recorded_by:)
+      @row = row
+      @recorded_by = recorded_by
+    end
+
+    # nil si la ligne peut être créée, sinon [statut, message, ids des fiches concernées]. Statut :renewal :
+    # même personne et numéro d'une autre année, l'adhésion s'ajoute à sa fiche (renew!). Rien n'est fusionné
+    # sur une simple ressemblance : un doute devient un conflit à arbitrer.
+    def classify
+      return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
+
+      if row.member_number && (owner = number_owner)
+        return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ]
+      end
+
+      matches = contact_matches.to_a
+      same, others = matches.partition { |person| row.same_identity?(person) }
+      return [ :conflict, I18n.t("imports.rows.shared_contact"), matches.map(&:id) ] if others.any?
+      return [ :conflict, I18n.t("imports.rows.several_matches"), same.map(&:id) ] if same.many?
+      return classify_known(same.first) if same.one?
+
+      lookalikes = lookalike_people
+      [ :conflict, I18n.t("imports.rows.lookalike"), lookalikes.map(&:id) ] if lookalikes.any?
+    end
+
+    # drop_conflicting_contacts : arbitrage « créer sans l'email / le téléphone déjà pris » (ex. enfant inscrit
+    # avec l'email du parent) ; le numéro d'adhérent reste celui du fichier.
+    def create_person!(drop_conflicting_contacts: false)
+      ActiveRecord::Base.transaction do
+        person = Person.create!(person_attributes(drop_conflicting_contacts))
+        record_member_number(person)
+        NewsletterSubscriber.find_or_create_by(email: person.email) if row.newsletter? && person.email
+        add_membership(person)
+        person
+      end
+    end
+
+    # Renouvellement ou arbitrage « rattacher » : la personne existe déjà. On ajoute l'adhésion, son paiement
+    # et le numéro de l'année ; la fiche garde le numéro le plus récent, quel que soit l'ordre des imports.
+    def attach_to!(person)
+      ActiveRecord::Base.transaction do
+        track_current_number(person)
+        record_member_number(person)
+        add_membership(person)
+        rebuild_number_chain(person)
+      end
+      person
+    end
+    alias renew! attach_to!
+
+    private
+
+    attr_reader :row, :recorded_by
+
+    # Le numéro est déjà connu, sur une fiche ou dans un historique : la ligne a déjà été importée.
+    def number_owner
+      Person.find_by(member_number: row.member_number) ||
+        MemberNumberHistory.find_by(member_number: row.member_number)&.person
+    end
+
+    # Même personne : sans numéro on ne peut pas trancher (doublon) ; un numéro d'une année déjà couverte
+    # est ambigu (deuxième adhésion la même année ?) ; sinon c'est un renouvellement.
+    def classify_known(person)
+      return [ :duplicate, I18n.t("imports.rows.duplicate_person"), [ person.id ] ] if row.member_number.blank?
+      # Numéro illisible : impossible de dater le renouvellement, on laisse l'admin trancher.
+      return [ :conflict, I18n.t("imports.rows.unreadable_number", number: row.member_number), [ person.id ] ] unless row.number_year
+      return [ :renewal, nil, [ person.id ] ] unless known_years(person).include?(row.number_year)
+
+      [ :conflict, I18n.t("imports.rows.other_number", number: row.member_number), [ person.id ] ]
+    end
+
+    def known_years(person)
+      numbers = person.member_number_histories.pluck(:member_number) << person.member_number
+      numbers.compact.filter_map { |number| MemberNumberManagement::Policy.parse(number)&.dig(:year)&.to_i }
+    end
+
+    # Même nom et même date de naissance, contacts différents (email ou téléphone changé) : à arbitrer.
+    def lookalike_people
+      return [] unless row.birth_date
+
+      Person.where(birth_date: row.birth_date).select { |person| row.same_identity?(person) }
+    end
+
+    def contact_matches
+      scope = Person.none
+      scope = scope.or(Person.where(email: row.email)) if row.email
+      scope = scope.or(Person.where(phone: row.phone)) if row.phone
+      scope
+    end
+
+    def person_attributes(drop_conflicting_contacts)
+      email = row.email
+      phone = row.phone
+      if drop_conflicting_contacts
+        email = nil if email && Person.exists?(email: email)
+        phone = nil if phone && Person.exists?(phone: phone)
+      end
+
+      {
+        first_name: row.first_name, last_name: row.last_name, email: email, phone: phone, birth_date: row.birth_date,
+        address: row.address, zip_code: row.zip_code, town: row.town, occupation: row.occupation,
+        specialty: row.specialty, image_rights: row.image_rights?, get_involved: row.get_involved?,
+        member_number: row.member_number
+      }
+    end
+
+    # Trace du numéro dès l'import (sinon la fiche a un numéro sans historique).
+    def record_member_number(person)
+      return if row.member_number.blank? || person.member_number_histories.exists?(member_number: row.member_number)
+
+      parsed = MemberNumberManagement::Policy.parse(row.member_number)
+      person.member_number_histories.create!(
+        member_number: row.member_number, membership_type: parsed&.dig(:type) || "Cirque",
+        year: parsed&.dig(:year)&.to_i || row.payment_date.year,
+        notes: "Numéro d'adhérent initial (import CSV)", assigned_at: row.payment_date
+      )
+    end
+
+    # Numéro courant sans historique (saisie ancienne) : on le trace avant de reconstruire la chaîne, sinon
+    # un import d'une année plus ancienne pourrait le perdre. Daté de la première adhésion de son année.
+    def track_current_number(person)
+      number = person.member_number
+      return if number.blank? || person.member_number_histories.exists?(member_number: number)
+
+      parsed = MemberNumberManagement::Policy.parse(number)
+      year = parsed&.dig(:year)&.to_i || person.created_at.year
+      first_start = person.memberships.where(started_at: Date.new(year).all_year).minimum(:started_at)
+      person.member_number_histories.create!(
+        member_number: number, membership_type: parsed&.dig(:type) || "Cirque", year: year,
+        notes: "Numéro antérieur non tracé — reconstitué lors d'un import", assigned_at: first_start || Date.new(year)
+      )
+    end
+
+    # Chaîne des numéros dans l'ordre des dates : chaque numéro est « remplacé » à l'arrivée du suivant,
+    # le plus récent reste le numéro courant de la fiche.
+    def rebuild_number_chain(person)
+      chain = person.member_number_histories.order(:assigned_at).to_a
+      chain.each_with_index { |entry, index| entry.update!(replaced_at: chain[index + 1]&.assigned_at) }
+      person.update!(member_number: chain.last.member_number) if chain.any?
+    end
+
+    # Le montant payé (7 € / 10 €) désigne le tarif Cirque ; à défaut, le moins cher.
+    def membership_type
+      types = MembershipType.circus_types.current_versions
+      types.find_by(price_cents: row.amount_cents) || types.order(:price_cents).first ||
+        raise(Error, I18n.t("imports.rows.no_membership_type"))
+    end
+
+    def add_membership(person)
+      type = membership_type
+      started_at = membership_start(person)
+      ended_at = started_at + 1.year
+      membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
+                                               status: ended_at >= Date.current ? :active : :expired)
+      record_payment(person, membership, type) if row.amount_cents.positive?
+    end
+
+    # Comme au comptoir (Person#membership_purchase_kind, :renewal) : payé avant la fin de l'adhésion
+    # précédente, le renouvellement démarre le lendemain de cette fin. Le paiement garde sa vraie date.
+    def membership_start(person)
+      previous_end = person.memberships.where(started_at: ...row.payment_date).where(ended_at: row.payment_date..).maximum(:ended_at)
+      previous_end ? previous_end.to_date + 1 : row.payment_date
+    end
+
+    def record_payment(person, membership, type)
+      result = People::PaymentRecorder.new(
+        person: person, recorded_by_id: recorded_by.id, payment_method: row.payment_method, status: "success",
+        total_cents: row.amount_cents, notes: "Import CSV",
+        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: row.amount_cents, description: type.name } ]
+      ).call
+      raise Error, result.message unless result.success?
+
+      # Pas de champ « date de paiement » : created_at porte la date réelle du fichier, pas celle de l'import.
+      result.payment.update_column(:created_at, row.payment_date) # rubocop:disable Rails/SkipsModelValidations
+    end
+  end
+end

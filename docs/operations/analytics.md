@@ -188,8 +188,7 @@ umami:
 
 Le `website_id` n'est pas un secret (il figure en clair dans le HTML de chaque page) :
 le garder dans `credentials.yml.enc` ne pose pas de problème d'exposition au conteneur
-staging. Quand `config/credentials/production.yml.enc` sera créé (réconciliation, §5.0),
-y recopier `umami.production.website_id` : la production ne lira plus que ce fichier.
+staging. Le même fichier part en production (décision S5–S7) : rien à recopier.
 
 ### Une instance, deux sites, domaines verrouillés
 
@@ -233,6 +232,6 @@ y referait surface.
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
 - [ ] Revue vie privée avant d'envisager le recorder en prod
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
-- [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` aux credentials (puis à `production.yml.enc`, §5.0 de la réconciliation)
+- [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
 - [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/backup-restore.md`)
 - [ ] Définir une politique de rétention des pageviews dans l'admin Umami

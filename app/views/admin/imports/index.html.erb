@@ -1,6 +1,6 @@
 <% content_for :title, t(".title") %>
 
-<div class="min-h-screen py-4" data-controller="import-modal" data-import-modal-url-value="<%= admin_imports_path %>" data-import-modal-progress-url-value="<%= progress_admin_imports_path %>" data-import-modal-progress-template-value="<%= t(".modal.progress") %>">
+<div class="min-h-screen py-4">
   <div class="page-container">
     <%= render 'shared/breadcrumbs' %>
 
@@ -33,9 +33,12 @@
             </ul>
           </div>
 
-          <button type="button" class="w-full bg-brand-primary hover:bg-brand-primary-dark text-white font-medium py-2 rounded-lg transition-colors cursor-pointer" data-action="click->import-modal#open">
-            <i class="fas fa-upload mr-2"></i> <%= t(".import.button") %>
-          </button>
+          <%= form_with url: admin_imports_path, multipart: true, class: "space-y-3" do |form| %>
+            <%= form.label :csv_file, t(".import.file"), class: "block text-sm font-medium text-gray-700" %>
+            <%= form.file_field :csv_file, accept: ".csv,text/csv,text/tab-separated-values", required: true, class: "block w-full text-sm" %>
+            <%= form.submit t(".import.submit"), data: { turbo_submits_with: t(".import.submit") },
+                  class: "w-full bg-brand-primary hover:bg-brand-primary-dark text-white font-medium py-2 rounded-lg transition-colors cursor-pointer" %>
+          <% end %>
         </div>
       </div>
 
@@ -58,6 +61,27 @@
       </div>
     </div>
 
+    <section class="mt-6 surface-card p-6">
+      <h2 class="mb-3 text-base font-semibold text-gray-900"><%= t(".history") %></h2>
+      <% if @import_runs.any? %>
+        <ul class="divide-y divide-gray-100 text-sm">
+          <% @import_runs.each do |run| %>
+            <li>
+              <%= link_to admin_import_run_path(run), class: "flex flex-wrap items-center justify-between gap-2 py-2 hover:bg-gray-50" do %>
+                <span class="font-medium text-gray-900"><%= run.filename %></span>
+                <span class="text-gray-500">
+                  <%= l(run.created_at, format: :short) %> · <%= run.user.person&.full_name %> ·
+                  <%= t("admin.import_runs.statuses.#{run.status}") %><% if run.years.any? %> · <%= run.years.join(", ") %><% end %>
+                </span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-sm text-gray-500"><%= t(".empty") %></p>
+      <% end %>
+    </section>
+
     <!-- Info Box -->
     <div class="mt-6 surface-card border-l-4 border-l-brand-primary">
       <div class="p-4">
@@ -69,50 +93,6 @@
             <li>• <%= note %></li>
           <% end %>
         </ul>
-      </div>
-    </div>
-  </div>
-
-  <!-- Import Modal -->
-  <div
-    class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4"
-    data-import-modal-target="modal"
-    data-action="click->import-modal#handleBackdropClick"
-  >
-    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col">
-      <!-- Header -->
-      <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-6 py-4 flex items-center justify-between flex-shrink-0">
-        <h2 class="text-lg font-bold text-white"><%= t(".modal.title") %></h2>
-        <button type="button" class="text-white/80 hover:text-white" data-action="click->import-modal#close">
-          <i class="fas fa-times text-xl"></i>
-        </button>
-      </div>
-
-      <!-- Dropzone state -->
-      <div data-import-modal-target="dropzone" class="p-8">
-        <div
-          class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center transition-colors cursor-pointer"
-          data-action="dragover->import-modal#dragOver dragleave->import-modal#dragLeave drop->import-modal#drop click->import-modal#triggerFilePicker"
-        >
-          <i class="fas fa-file-csv text-4xl text-gray-400 mb-4"></i>
-          <p class="text-gray-700 font-medium mb-1"><%= t(".modal.drop") %></p>
-          <p class="text-gray-500 text-sm"><%= t(".modal.pick") %></p>
-          <p class="text-gray-400 text-xs mt-3"><%= t(".modal.format") %></p>
-        </div>
-        <input type="file" accept=".csv,.txt" class="hidden" data-import-modal-target="fileInput" data-action="change->import-modal#onFileSelected">
-      </div>
-
-      <!-- Loading state -->
-      <div data-import-modal-target="loading" class="hidden p-12 text-center">
-        <i class="fas fa-circle-notch fa-spin text-4xl text-brand-primary mb-4"></i>
-        <p class="text-gray-700 font-medium"><%= t(".modal.loading") %></p>
-        <p class="text-gray-500 text-sm mt-1" data-import-modal-target="fileName"></p>
-        <p class="text-brand-primary text-sm font-medium mt-3 tabular-nums" data-import-modal-target="progress" aria-live="polite"></p>
-      </div>
-
-      <!-- Result state -->
-      <div data-import-modal-target="result" class="hidden flex-1 overflow-y-auto flex flex-col">
-        <div data-import-modal-target="resultContent"></div>
       </div>
     </div>
   </div>

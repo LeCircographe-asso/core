@@ -42,6 +42,7 @@ env:
     STAGING_AUTH: true
     STAGING_PASSWORD: <%= ENV.fetch("STAGING_PASSWORD", "") %>
     PUBLIC_REGISTRATION_ENABLED: false
+    ROOM_BOOKING_ENABLED: false
     # Adresse d'expédition des mails staging : doit être validée sur le compte Mailjet perso
     # utilisé en sandbox (voir config/environments/staging.rb). Pas un secret, juste une adresse
     # email — mais pas de valeur par défaut fiable ici (dépend du compte Mailjet utilisé), à définir
@@ -53,6 +54,8 @@ env:
     # GitHub STAGING_MAIL_ALLOWLIST / STAGING_MAIL_REDIRECT_TO. Vides : aucun mail ne part.
     MAIL_ALLOWLIST: "<%= ENV.fetch("STAGING_MAIL_ALLOWLIST", "") %>"
     MAIL_REDIRECT_TO: "<%= ENV.fetch("STAGING_MAIL_REDIRECT_TO", "") %>"
+    # Formulaire de contact : passe ensuite par le filtre ci-dessus comme tout mail du staging.
+    CONTACT_EMAIL_GENERAL: contact@lecircographe.fr
     # Cold start staging = cold start prod : db/seeds.rb ne charge que FAQ, conseil d'administration
     # et partenaires (pas de comptes, pas de catalogue). Le jeu de démo est opt-in via l'alias
     # reset_db_demo (SEED_DEMO=true) ; SEED_LEAN / SEED_POPULATION_COUNT ne servent alors qu'à lui.

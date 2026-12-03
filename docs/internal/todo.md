@@ -2,7 +2,7 @@
 
 > **Statut** : internal
 > **Public cible** : équipe dev
-> **Dernière vérification** : 2026-12-01 (purge : éléments faits retirés, voir l'historique git de ce fichier)
+> **Dernière vérification** : 2026-12-03 (accès / sauvegardes / prod déplacés dans `operations/production_checklist.md`)
 > **Sources de vérité** : `app/`, historique git, `docs/`.
 
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché.*
@@ -16,12 +16,13 @@
 2. **Connexion / première connexion** (L1–L9) : activation par lien, invitations, consentement et bannière d'accueil (PR 3 en cours). Reste : version des CGU (redemander le consentement quand le texte change).
 3. **Événements** (E1–E9, 2026-12-01) : fait (image, texte riche, horaires, tarifs, jauge, réservation, cartes, JSON-LD `Event`). Reste : suppression de `picture_url` au lot 1 ; API HelloAsso (voir Later).
 4. **Galerie** (G1–G8, 2026-12-01) : fait (albums, légendes, envoi groupé, `/galerie` + `/galerie/:slug`, lien événement ↔ album, avatars CA et logos partenaires en WebP).
-5. **Contact & emails** : page contact, `from`/`reply_to`, objets normalisés pour les filtres Gmail.
-6. **Staging avec vraies données → prod** : import CSV fiabilisé (rapport persistant, doublons à arbitrer), checklist prod (credentials, test de restauration, Mailjet prod, Umami), réconciliation `main` (#560). Sauvegarde : snapshot nocturne obligatoire + test de restauration ; bucket Litestream fortement conseillé dès les vraies ventes.
+5. **Contact & emails** (C1–C8, 2026-12-02) : PR A faite (messages conservés, boîte admin, anti-spam) ; PR B en cours (objets `[Le Circographe]` / `[Contact · Sujet]`, From / Reply-To, `CONTACT_EMAIL_GENERAL` dans le déploiement, filtres Gmail documentés).
+6. **Staging avec vraies données → prod** (S1–S8 validées le 2026-12-02) : ordre S7 = promotion dev → staging + snapshot staging (toi) ; PR import fiable (S1–S4, fait) ; import réel des CSV 2025/2026 sur staging ; PR pré-vol + checklist prod (S5, fait) ; réconciliation `main` (S6, #671 mergée dans `staging`, #560 fermée) ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
+7. **Réservation de la salle** (2026-12-02) : étape 1 faite (`RoomBooking`, formulaire, écran admin, derrière `ROOM_BOOKING_ENABLED`). Alertes de conflit et jours particuliers faits. Reste : vue planning ; email de confirmation ; 3. envoi vers Google Agenda (accès du compte technique à tester) ; 4. disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
 Audit du site public (2026-12-01), reste à faire : `content_for :description` par page, `<h1>` des pages légales, `rel="noopener"` sur les liens CGU/confidentialité de l'inscription, titres de `/events/upcoming` et de la désinscription newsletter ; `PagesController#show` charge horaires/bloc-notes/`@blogs` (inutilisé) pour toutes les pages ; CSS Leaflet chargée partout (seule la page contact l'utilise) ; `gsap-bootstrap.js` non minifié (491 Ko) ; code mort : contrôleurs Stimulus `checklist`, `product_container`, `search`, `membership-container` appelé mais absent, `blogs/save/`, vues JSON blogs, `pages/blog_newsletter`, `app/assets/images/archived/`, polices `.woff2`/`.otf` inutilisées.
 
-RGPD (en pause, décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ?
+RGPD (en pause, décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ? durée de conservation des messages de contact (proposé : 2 ans) ?
 
 ## Retours utilisateurs réels (2026-08-19)
 Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de staging. Restent ouverts :
@@ -34,18 +35,9 @@ Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de
 - [ ] **Vérifier la conformité des flux sensibles d'authentification** (2026-08-18) : reset password (`PasswordsController`), changement d'email, création de session — contre les pratiques 2026 (expiration de token, protection contre l'énumération d'email, invalidation de session à la modification de mot de passe/email, notification email du changement, normes OWASP ASVS niveau applicable à une asso). Lié à l'item rate limiting déjà présent ci-dessous — à traiter ensemble plutôt qu'en doublon.
 - [ ] *(lien, déjà trackée en `Later`)* RGPD anonymisation `Person`/`User` — item conformité/sécurité, pas dupliqué ici.
 
-## Backup base de données prod (2026-08-17)
-- [ ] **Volume Kamal** `circographe_storage` (SQLite + Active Storage) — code en place (2026-08-18), **manuel + test réel restants avant de cocher**.
-  - Architecture retenue : gem `litestream` officielle (Puma plugin, in-process — pas d'accessory Kamal séparé) → **Scaleway Object Storage** (choisi le 2026-09-23, à la place d'IONOS) pour `production.sqlite3` en continu ; `Backups::NightlySnapshotJob` (SolidQueue recurring, 3h) → `rclone` → **Google Drive** pour les fichiers Active Storage + une 2e copie indépendante de la BDD. Détail complet : `docs/backup-restore.md`.
-  - [ ] **Manuel utilisateur** : créer le bucket/clé Scaleway, remplir `bin/rails credentials:edit --environment production` (bloc `litestream:`), lancer `rclone config` en local pour Google Drive, déployer le `rclone.conf` sur le serveur (hors dépôt git).
-  - [ ] **Test restauration réel** : `litestream:restore` en prod vers un fichier temporaire + vérification du contenu (prod jamais testé = cassé — ne pas cocher l'item parent avant ce test).
-  - [ ] Vérifier le déclenchement manuel du snapshot nocturne (`Backups::NightlySnapshotJob.perform_now`) et l'apparition du fichier sur Google Drive.
-
-## Analytics Umami + fix infra Kamal secrets (2026-10-03)
-- [ ] Site prod Umami + `umami.production.website_id` en credentials — après quelques jours de validation staging.
-- [ ] Revue vie privée avant d'activer le recorder en prod.
-- [ ] **Propager le fix vers `main`** avant tout prochain déploiement prod via CI — sinon même bug côté prod.
-- [ ] **Réconciliation `staging` → `main` à préparer (2026-10-03, pas commencée)** : `main` figé depuis 2025-10-13 (dernier commit = celui qui tourne en prod, déployé à la main, jamais via CI). Écart réel : **1131 fichiers diffèrent** entre les deux branches (ajouts vendor JS massifs type GSAP, refonte specs, config Tailwind, etc.) — pas un simple fast-forward. Clone local était shallow, dé-shallowé pour avoir l'historique complet (`git fetch --unshallow`) ; merge-base retrouvé : `21894e1848e7e18d44ee80e919935e111434a912`. **À faire avant toute tentative de merge réel** : passer par une PR GitHub (pas un merge local à la main vu l'ampleur) pour profiter du diff visuel + CI, prévoir une session dédiée (pas une fin de soirée). **Prérequis avant mise en prod**, indépendamment du merge : bucket Scaleway Litestream à provisionner (voir section Backup ci-dessus) + mailer transactionnel à finir (voir section ci-dessous).
+## Accès, sauvegardes et mise en production
+Tout ce qui reste à faire avant l'ouverture (comptes et clés : GitHub, VPS, Tailscale, Scaleway, pCloud, Mailjet, DNS, Umami, Google ; sauvegardes et test de restauration ; promotion et ouverture) est dans **[`../operations/production_checklist.md`](../operations/production_checklist.md)**, document unique. Ne pas le dupliquer ici.
+- [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews (détail : [`../operations/analytics.md`](../operations/analytics.md)).
 
 ## Performance (2026-08-18)
 - [ ] **Passe de performance** — Rails 8.1 stack (SolidCache, Propshaft, SQLite). Priorités:
@@ -80,7 +72,7 @@ Lot de petits bugs remontés par de vrais utilisateurs après la mise à jour de
 - [ ] **PWA — Investigations fonctionnalités avancées** *(idée 2026-08-18)* : cadrer et implémenter progressivement les capacités PWA pour améliorer l'expérience mobile et desktop. Points d'investigation : (1) notifications natives (téléphone + desktop) via Web Push API + Service Worker ; (2) mode hors-ligne (cache Strategy, sync en arrière-plan via Background Sync API) ; (3) installation native (manifest.json amélioré, splashscreen, icônes multiples, theme colors) ; (4) partage natif (Web Share API) ; (5) actions de notification cliquables (action buttons, badges compteurs). Stack actuelle : `app/javascript/service_worker.js` existe mais est minimal. Pistes : `importmap` actuels (pas de Node → choix de libs avec soin), Service Worker Workbox vs. homemade, Firebase Cloud Messaging vs. VAPID keys custom Rails + Solid stack (SolidCable podrait servir de base pour push temps réel). À cadrer avant implémentation : priorités utilisateur, support navigateur cible, coûts d'infrastructure (APNS/FCM vs. custom), impact perf Service Worker.
 
 ## Import membres & historique — Google Sheet (2026-08-18)
-- [ ] **Doublons cross-personnes non gérés — décision manuelle requise** *(constat 2026-08-18, import réel)* :
+- [ ] **Doublons cross-personnes — arbitrage livré dans la PR import (S2), à valider sur les vrais fichiers** *(constat 2026-08-18, import réel)* :
   - Cas observé « email déjà utilisé, personne pas créée du tout » (ex. JB Herault) : deux `Person` distinctes (parent + enfant mineur, prénoms/dates de naissance différents) partagent le même email dans le fichier source → la contrainte unique `people.email` fait échouer `Person.create!`, la ligne entière (personne + historique) est perdue silencieusement dans le rapport (juste listée en erreur). Pas de perte de données partielles (transaction OK), mais la personne n'existe nulle part.
   - Cas observé « deux adhésions Cirque la même année » (ex. Camille Martin, deux lignes même nom/email/téléphone/naissance, deux `N° adhérent` différents, deux paiements 10€ à ~1 semaine d'écart) : ambigu — vraie ré-adhésion la même année, doublon de saisie côté association, ou erreur de export ? Pas identifiable automatiquement.
   - **Décision actée avec l'utilisateur** : ces cas doivent être **remontés pour arbitrage manuel**, pas résolus automatiquement (ni auto-skip, ni auto-fusion, ni auto-création). Prochaine passe : étendre `MemberImportService` pour classer une ligne "conflit" à part (ni créé, ni doublon simple, ni erreur technique) avec le détail des `Person` existantes en collision, affiché dans la modal pour que l'admin choisisse ligne par ligne (créer quand même / fusionner / ignorer).

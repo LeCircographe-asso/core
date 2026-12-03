@@ -12,9 +12,8 @@ RSpec.describe Backups::NightlySnapshotService do
 
   before do
     allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new(rails_env))
-    allow(Rails.application.credentials).to receive(:archive).and_return(archive_credentials)
     allow(Rails.application.credentials).to receive(:dig).and_call_original
-    allow(Rails.application.credentials).to receive(:dig).with(:archive, :bucket).and_return("circographe-originals")
+    allow(Rails.application.credentials).to receive(:dig).with(:archive, rails_env.to_sym).and_return(archive_credentials)
     allow(Open3).to receive(:capture2e) do |env, *command|
       commands << [ env, command ]
       output = command[0..1] == %w[rclone lsf] && command.include?("--dirs-only") ? "2020-01-01/\n#{Date.current.iso8601}/\n" : ""
@@ -50,8 +49,16 @@ RSpec.describe Backups::NightlySnapshotService do
       expect(commands.map(&:last)).to include(a_collection_including("rclone", "sync", "pcloud-crypt:staging-test/originals"))
     end
 
+    it "reads the staging section of the shared credentials" do
+      described_class.new.call
+
+      env, = commands.find { |_env, cmd| cmd[0..1] == %w[rclone sync] }
+      expect(Rails.application.credentials).to have_received(:dig).with(:archive, :staging).at_least(:once)
+      expect(env).to include("RCLONE_CONFIG_ARCHIVE_ACCESS_KEY_ID" => "SCWKEY")
+    end
+
     it "skips the originals sync while staging has no archive bucket" do
-      allow(Rails.application.credentials).to receive(:dig).with(:archive, :bucket).and_return(nil)
+      allow(Rails.application.credentials).to receive(:dig).with(:archive, :staging).and_return(nil)
 
       expect(described_class.new.call).to be_success
       expect(commands.map(&:last)).not_to include(a_collection_including("sync"))

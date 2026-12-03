@@ -110,7 +110,11 @@ Une PR n'est fusionnée qu'avec la CI verte ; un test n'est jamais désactivé p
 - **Échec qui ne passe qu'en CI** : relancer avec la même graine (`--seed`, affichée en fin de run).
 - **Tests lents** : `bin/test_fast` pendant l'itération ; `build` / `build_stubbed` quand la persistance est inutile.
 
-## 7. Contournements de validations (`Rails/SkipsModelValidations`)
+## 7. Migrations (règle S8, 2026-12-02)
+
+Une migration qui supprime une table ou une colonne (ou réécrit des données) part **dans la version suivante** de celle qui arrête de s'en servir : l'image précédente doit pouvoir tourner sur la base migrée (détail : [`../operations/deployment.md`](../operations/deployment.md#migrations-et-donnees)). Exceptions passées à connaître : `account_claims`, `event_attendees` et les anciennes colonnes d'`events` ont été supprimées dans la même version (lots 4 et 5) : faire un snapshot de la base avant de les déployer.
+
+## 8. Contournements de validations (`Rails/SkipsModelValidations`)
 
 - `intentional_batch` (sous transaction, commenté) : `People::AccountMerger` (transfert des relations), `Versionable` (clôture des versions), `Payment#handle_user_deletion`, `Imports::MemberImportService` (date de paiement historique), `People::AccountInviter` (horodatage de l'invitation).
 - Toute fusion de fiches passe par `People::AccountMerger`.

@@ -29,7 +29,7 @@ Types d'adhésion (`MembershipType`) et formules de cotisation (`ContributionFor
 2. `db:prepare` crée `primary` + `cache` + `queue` + `cable` depuis `db/*schema.rb` puis lance le seed de contenu.
 3. `bundle exec kamal create_super_admin -c config/deploy.production.yml` (voir §3).
 
-**Pré-requis** : un bucket Scaleway Object Storage et une section `litestream:` dans les credentials (`bin/rails credentials:edit`) avant le premier déploiement.
+**Pré-requis** : les buckets Scaleway et les sections `litestream:` et `archive.production` dans `credentials.yml.enc` (`bin/rails credentials:edit`) avant le premier déploiement : voir [`production_checklist.md`](production_checklist.md) §0 et §2.
 
 ## 3. Créer le premier super-admin (SSH)
 
@@ -49,7 +49,7 @@ En structure plate (`production_cache:` au premier niveau), Rails prend ces clé
 
 **Volume existant** : la base principale garde son chemin (`storage/staging.sqlite3`, `storage/production.sqlite3`), donc ses données sont conservées ; `db:prepare` crée les trois autres au boot suivant, sans reseed. Si un volume contient déjà des `*_cache/queue/cable.sqlite3` d'une ancienne image (ex. octobre 2025), les supprimer : ils sont régénérables et leur schéma est incompatible avec solid_cache 1.0.
 
-Différences volontaires staging / production : Basic Auth (`StagingAuth`), mails (staging : Mailjet, clés `mailjet.sandbox` du compte perso ; production : Mailjet branché mais **éteint** tant que `MAILER_DELIVERIES_ENABLED` n'est pas `true`, voir [../mailers/mailjet.md](../mailers/mailjet.md)), pas de Litestream ni de snapshot nocturne (`Backups::NightlySnapshotService` ne tourne qu'en production).
+Différences volontaires staging / production : Basic Auth (`StagingAuth`), mails (staging : Mailjet, clés `mailjet.sandbox` du compte perso ; production : Mailjet branché mais **éteint** tant que `MAILER_DELIVERIES_ENABLED` n'est pas `true`, voir [../mailers/mailjet.md](../mailers/mailjet.md)), pas de Litestream ; snapshot nocturne planifié en production seulement (lancé à la main sur staging pour répéter, vers `pcloud-crypt:staging-test`).
 
 ## 5. Répétition sur staging
 

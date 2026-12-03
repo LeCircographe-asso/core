@@ -1,5 +1,7 @@
 # Plan de réconciliation `main` ← arbre validé en staging
 
+> **Archivé le 2026-12-03** — non normatif. La réconciliation a été faite par la PR #671 (`merge -s ours`, décision S6). Ce qui reste à faire avant l'ouverture est dans [`../operations/production_checklist.md`](../operations/production_checklist.md). La décision S5–S7 remplace §5.0 : un seul `credentials.yml.enc` pour staging et production, sections par environnement (pas de `production.yml.enc`).
+
 > **Statut** : révisé | **Rédigé le** : 2026-09-03 | **Révisé le** : 2026-09-23 | **Cible** : aligner `main` (prod) sur l'arbre validé en staging, en gardant la prod en maintenance jusqu'à l'ouverture
 > **Pré-requis de lecture** : [docs/operations/deployment.md](../operations/deployment.md), [docs/operations/cold_start.md](../operations/cold_start.md)
 

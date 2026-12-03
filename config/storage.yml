@@ -6,17 +6,19 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
-# HD originals of gallery photos (GalleryPhoto#original): private S3-compatible bucket.
-# Required in production (no boot without it); used on staging once its credentials hold
-# an `archive` section; local disk elsewhere. Setup: docs/backup-restore.md.
-<% if Rails.env.production? || (Rails.env.staging? && Rails.application.credentials.archive.present?) %>
+# HD originals of gallery photos (GalleryPhoto#original): private S3-compatible bucket, one per
+# environment, under `archive.<env>` in credentials.yml.enc (shared by staging and production).
+# Required in production (no boot without it); used on staging once `archive.staging` exists;
+# local disk elsewhere. Setup: docs/backup-restore.md.
+<% archive = Rails.application.credentials.dig(:archive, Rails.env.to_sym) || {} %>
+<% if Rails.env.production? || (Rails.env.staging? && archive.present?) %>
 archive:
   service: S3
-  endpoint: <%= Rails.application.credentials.dig(:archive, :endpoint) %>
-  region: <%= Rails.application.credentials.dig(:archive, :region) %>
-  bucket: <%= Rails.application.credentials.dig(:archive, :bucket) %>
-  access_key_id: <%= Rails.application.credentials.dig(:archive, :access_key_id) %>
-  secret_access_key: <%= Rails.application.credentials.dig(:archive, :secret_access_key) %>
+  endpoint: <%= archive[:endpoint] %>
+  region: <%= archive[:region] %>
+  bucket: <%= archive[:bucket] %>
+  access_key_id: <%= archive[:access_key_id] %>
+  secret_access_key: <%= archive[:secret_access_key] %>
   force_path_style: true
 <% else %>
 archive:

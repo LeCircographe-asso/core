@@ -218,6 +218,7 @@
 | Liste de présence | `AttendanceList` | canonique | quotidienne ou événement |
 | Événement | `Event` | canonique | likes via `EventInterest` |
 | Temps d’accueil en création | formulaire contact : `creative_hosting` (`residence` legacy) | canonique (UI FR) | env : `CONTACT_EMAIL_CREATIVE_HOSTING` (+ fallback `CONTACT_EMAIL_RESIDENCE`) |
+| Réservation de la salle | `RoomBooking` | canonique | demande suivie en backoffice, derrière `ROOM_BOOKING_ENABLED` |
 | Intérêt pour un événement | `EventInterest` | canonique | like d'un compte web, `User × Event` unique |
 | Réservation événement | `Event#ticketing_url` | canonique | lien externe (HelloAsso), pas de table d'inscription |
 | Numéro d'adhérent | `member_number` | canonique | format `25U001` / `25C001` |

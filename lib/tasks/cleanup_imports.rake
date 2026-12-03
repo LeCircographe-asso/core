@@ -3,7 +3,7 @@ namespace :db do
   task cleanup_imports: :environment do
     puts "🗑️  Suppression des adhérents créés aujourd'hui..."
 
-    people = Person.where("DATE(created_at) = ?", Date.current)
+    people = Person.where(created_at: Date.current.all_day)
     count = people.count
     person_ids = people.pluck(:id)
 
@@ -24,6 +24,7 @@ namespace :db do
         Attendance.where(person_id: person_ids).delete_all
         MemberNumberHistory.where(person_id: person_ids).delete_all
         NewsletterSubscriber.where(email: people.pluck(:email).compact).delete_all
+        ContactMessage.where(person_id: person_ids).update_all(person_id: nil) # rubocop:disable Rails/SkipsModelValidations
         Person.where(id: person_ids).delete_all
       end
     end

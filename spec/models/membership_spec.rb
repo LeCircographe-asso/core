@@ -84,6 +84,18 @@ RSpec.describe Membership, type: :model do
       expect(overlapping_membership.errors[:base]).to include('Person already has an active membership during this period')
     end
 
+    it 'allows recording a past (expired) membership that overlaps the active one' do
+      person = create(:person)
+      membership_type = create(:membership_type)
+      create(:membership, person: person, membership_type: membership_type, status: :active,
+                          started_at: 1.month.ago, ended_at: 11.months.from_now)
+
+      past = Membership.new(person: person, membership_type: membership_type, status: :expired,
+                            started_at: 6.months.ago, ended_at: 6.months.from_now)
+
+      expect(past).to be_valid
+    end
+
     it 'allows overlapping memberships with different statuses' do
       person = create(:person)
       membership_type = create(:membership_type)
