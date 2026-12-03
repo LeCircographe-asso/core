@@ -38,6 +38,7 @@ Rails.application.routes.draw do
     resources :contact_messages, only: %i[index show] do
       patch :handle, on: :member
     end
+    resources :room_bookings, except: %i[destroy]
     resources :feature_flags, only: %i[index]
     resource :bug_report_widget_setting, only: %i[update]
     # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.

@@ -9,6 +9,13 @@ MESSAGE :
 ---------
 <%= @contact_message.body %>
 
+<% if (booking = @contact_message.room_booking) %>
+DEMANDE DE SALLE : <%= booking.project_name %>
+<% room_booking_summary(booking).each do |label, value| %>
+- <%= label %> : <%= value %>
+<% end %>
+<%= t("mailers.contact_mailer.new_message.room_booking_link") %> : <%= admin_room_booking_url(booking) %>
+<% end %>
 --
 Ce message a été envoyé depuis le formulaire de contact du site Le Circographe.
 Vous pouvez répondre directement à ce message en utilisant la fonction "répondre" de votre client mail. 

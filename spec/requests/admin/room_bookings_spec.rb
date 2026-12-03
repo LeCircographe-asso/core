@@ -1,0 +1,160 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Admin::RoomBookings", type: :request do
+  let(:admin) { create(:user, :admin) }
+  let(:booking) { create(:room_booking, internal_notes: "Note secrète") }
+  let(:message) { ContactMessage.create!(name: "Grace", email: "grace@example.com", category: "creative_hosting", body: "Un projet") }
+  let(:valid_params) do
+    { project_name: "Duo", contact_name: "Grace", contact_email: "grace@example.com",
+      starts_on: Date.current + 3, ends_on: Date.current + 4, status: "in_discussion" }
+  end
+
+  it "is closed and hidden from the sidebar while the feature is disabled" do
+    login_as(admin)
+
+    get admin_room_bookings_path
+    expect(response).to redirect_to(admin_dashboard_index_path)
+
+    get admin_dashboard_index_path
+    expect(response.body).not_to include(admin_room_bookings_path)
+  end
+
+  describe "when enabled", :room_booking_enabled do
+    it "filters requests by progress" do
+      create(:room_booking, project_name: "Projet ouvert")
+      create(:room_booking, project_name: "Projet refusé", status: :declined)
+      create(:room_booking, project_name: "Projet validé", status: :confirmed, daily_start_time: "10:00", daily_end_time: "18:00")
+      login_as(admin)
+
+      { "open" => "Projet ouvert", "closed" => "Projet refusé", "confirmed" => "Projet validé" }.each do |filter, name|
+        get admin_room_bookings_path(filter: filter)
+        expect(response.body.scan(/Projet (?:ouvert|refusé|validé)/).uniq).to eq([ name ])
+      end
+    end
+
+    it "renders every page without missing translations" do
+      booking.update!(contact_message: message)
+      login_as(admin)
+
+      [ admin_room_bookings_path, admin_room_booking_path(booking), edit_admin_room_booking_path(booking),
+        new_admin_room_booking_path, admin_contact_message_path(message), contact_path ].each do |path|
+        get path
+        expect(response).to have_http_status(:success)
+        expect(response.body).not_to match(/translation missing/i), path
+      end
+    end
+
+    it "lets an admin adjust the dates and confirm" do
+      login_as(admin)
+
+      patch admin_room_booking_path(booking), params: {
+        room_booking: { status: "confirmed", starts_on: Date.current + 20, ends_on: Date.current + 21,
+                        daily_start_time: "09:00", daily_end_time: "17:30" }
+      }
+
+      expect(booking.reload).to have_attributes(status: "confirmed", starts_on: Date.current + 20, updated_by_user: admin)
+      expect(booking.daily_end_time.strftime("%H:%M")).to eq("17:30")
+    end
+
+    it "shows the message and the needs to an admin" do
+      booking.update!(description: "Un duo", technical_needs: "Trapèze fixe", participants_count: 4)
+      login_as(admin)
+
+      get admin_room_booking_path(booking)
+
+      expect(response.body).to include("Un duo", "Trapèze fixe", booking.contact_email, "Note secrète")
+    end
+
+    it "shows the errors when confirming without hours" do
+      login_as(admin)
+
+      patch admin_room_booking_path(booking), params: { room_booking: { status: "confirmed" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(booking.reload).to be_received
+    end
+
+    it "adds, changes and removes special days" do
+      login_as(admin)
+      day = booking.days.create!(date: booking.starts_on, unused: true)
+
+      patch admin_room_booking_path(booking), params: { room_booking: { days_attributes: {
+        "0" => { id: day.id, date: day.date, unused: "0", start_time: "09:00", end_time: "11:00", _destroy: "" },
+        "1" => { date: booking.ends_on, unused: "1", start_time: "", end_time: "", _destroy: "" },
+        "2" => { date: "", unused: "0", start_time: "", end_time: "", _destroy: "" }
+      } } }
+      expect(booking.reload.days.map { |d| [ d.date, d.unused ] }).to eq([ [ booking.starts_on, false ], [ booking.ends_on, true ] ])
+
+      patch admin_room_booking_path(booking), params: { room_booking: { days_attributes: { "0" => { id: day.id, _destroy: "1" } } } }
+      expect(booking.reload.days.map(&:date)).to eq([ booking.ends_on ])
+
+      get admin_room_booking_path(booking)
+      expect(response.body).to include(I18n.t("room_bookings.day_unused"))
+    end
+
+    it "warns about conflicts, then offers to keep the slot anyway" do
+      hours = { daily_start_time: "15:00", daily_end_time: "18:00" }
+      create(:room_booking, project_name: "Déjà là", status: :confirmed, **hours)
+      create(:event, name: "Grand spectacle", date: booking.starts_on.in_time_zone.change(hour: 16))
+      login_as(admin)
+
+      patch admin_room_booking_path(booking), params: { room_booking: { status: "confirmed", **hours } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Déjà là", "Grand spectacle", "room_booking[allow_overlap]")
+      expect(response.body).not_to match(/translation missing/i)
+
+      patch admin_room_booking_path(booking), params: { room_booking: { status: "confirmed", allow_overlap: "1", **hours } }
+      expect(booking.reload).to be_confirmed
+
+      get admin_room_booking_path(booking)
+      expect(response.body).to include("Déjà là")
+    end
+
+    it "creates a request from a contact message, once" do
+      login_as(admin)
+
+      get new_admin_room_booking_path(contact_message_id: message.id)
+      expect(response.body).to include("grace@example.com", "Un projet")
+
+      post admin_room_bookings_path, params: { contact_message_id: message.id, room_booking: valid_params }
+      expect(message.reload.room_booking).to have_attributes(project_name: "Duo")
+      expect(message).to be_handled
+
+      get new_admin_room_booking_path(contact_message_id: message.id)
+      expect(response).to redirect_to(admin_room_booking_path(message.room_booking))
+    end
+
+    it "creates a request by hand" do
+      login_as(admin)
+
+      expect { post admin_room_bookings_path, params: { room_booking: valid_params } }.to change(RoomBooking, :count).by(1)
+    end
+
+    describe "for a volunteer" do
+      before { login_as(create(:user, :volunteer)) }
+
+      it "shows the project and schedule, without the message, needs, contact details or notes" do
+        booking.update!(description: "Mon numéro : 0600000000", technical_needs: "Trapèze fixe", participants_count: 47,
+                        daily_start_time: "10:00", daily_end_time: "18:00")
+        booking.days.create!(date: booking.starts_on, unused: true)
+
+        get admin_room_bookings_path
+        expect(response).to have_http_status(:success)
+
+        get admin_room_booking_path(booking)
+        expect(response.body).to include(booking.project_name, "10:00 – 18:00", I18n.t("room_bookings.day_unused"))
+        [ booking.contact_name, booking.contact_email, "Note secrète", "0600000000", "Trapèze fixe",
+          RoomBooking.human_attribute_name(:participants_count) ].each { |hidden| expect(response.body).not_to include(hidden) }
+      end
+
+      it "refuses every write" do
+        patch admin_room_booking_path(booking), params: { room_booking: { status: "declined" } }
+        expect(booking.reload).to be_received
+
+        expect { post admin_room_bookings_path, params: { room_booking: valid_params } }.not_to change(RoomBooking, :count)
+      end
+    end
+  end
+end
