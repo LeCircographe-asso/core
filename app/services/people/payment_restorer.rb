@@ -27,9 +27,13 @@ module People
 
       return failure("Insufficient permissions to restore payment") unless restorer.can?("payments.correct")
 
-      return failure("Payment is not cancelled and cannot be restored") unless target_payment.status == "cancel"
-
       ActiveRecord::Base.transaction do
+        # Reads the latest status under the write lock: a colleague may have just changed it.
+        target_payment.reload
+        return failure("Payment is not cancelled and cannot be restored") unless target_payment.status == "cancel"
+
+        target_payment.audit_actor = restorer
+        People::PaymentCoverage.new(target_payment).resume!
         target_payment.update!(status: :success, notes: append_note(target_payment.notes, "Restored: #{reason}"))
 
         ActiveSupport::Notifications.instrument(

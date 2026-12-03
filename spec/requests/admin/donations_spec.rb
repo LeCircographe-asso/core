@@ -54,6 +54,21 @@ RSpec.describe 'Admin::Donations', type: :request do
       expect(response).to redirect_to(admin_payments_path(person_id: person.id))
     end
 
+    it 'records the same form once, even sent twice' do
+      form = { person_id: person.id, payment: { payment_amount: 5, request_uuid: SecureRandom.uuid } }
+
+      expect { 2.times { post admin_donations_path, params: form } }.to change(Payment, :count).by(1)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(form[:payment][:request_uuid])
+    end
+
+    it 'refuses a malformed request uuid' do
+      expect do
+        post admin_donations_path, params: { person_id: person.id, payment: { payment_amount: 5, request_uuid: "x" } }
+      end.not_to change(Payment, :count)
+    end
+
     it 'creates a donation payment with legacy user_id' do
       user = create(:user, :admin, person: person)
 

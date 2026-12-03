@@ -13,6 +13,8 @@ module AttendanceManagement
       person = Person.find(person_id)
       contribution = find_contribution(person)
 
+      return failure(I18n.t("services.errors.no_usable_contribution")) if contribution.nil? && person.contributions.exists?
+
       if contribution && contribution.person_id != person.id && !contribution.lendable_to?(person)
         return failure("Ce carnet ne peut pas être prêté à cette personne : Pack10 actif requis avec des séances restantes, et le bénéficiaire doit avoir une adhésion Cirque active.")
       end

@@ -32,11 +32,13 @@ RSpec.describe AttendanceManagement::AttendanceRemover do
       let(:person) { create(:person, :with_circus_membership) }
       let(:day_plan) { create(:contribution_formula, :day) }
       let!(:contribution) do
-        create(:contribution, person: person, contribution_formula: day_plan, sessions_remaining: 0, status: :consumed, expires_at: Date.current.end_of_day)
+        create(:contribution, person: person, contribution_formula: day_plan, sessions_remaining: 1, expires_at: Date.current.end_of_day)
       end
       let!(:attendance) { create(:attendance, person: person, attendance_list: attendance_list, contribution: contribution) }
 
       it 'reactivates the day pass on refund' do
+        expect(contribution.reload).to have_attributes(sessions_remaining: 0, status: 'consumed')
+
         described_class.new(attendance_id: attendance.id).call
 
         expect(contribution.reload.sessions_remaining).to eq(1)

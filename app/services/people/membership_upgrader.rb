@@ -61,6 +61,8 @@ module People
     # Lève une erreur (à appeler dans une transaction).
     def purchase!
       validate!
+      # Takes the write lock and drops cached reads, so that two sales at once cannot both pass the check.
+      person.reload
       new_membership_type = MembershipType.find(new_membership_type_id)
       recorded_by = resolve_recorded_by
 
@@ -86,6 +88,7 @@ module People
         line: {
           item_type: "Membership",
           item_id: new_membership.id,
+          replaces_id: current_membership.id,
           person_id: person.id,
           amount_cents: amount_for(new_membership_type.price_cents),
           description: upgrade_payment_description(old_membership_type, new_membership_type)

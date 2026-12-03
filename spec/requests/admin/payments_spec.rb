@@ -367,10 +367,10 @@ RSpec.describe 'Admin::Payments', type: :request do
       expect(payment.cancelled?).to be_truthy
     end
 
-    it 'creates audit log entry' do
+    it 'logs the cancellation and what it stopped' do
       expect do
         delete admin_payment_path(payment)
-      end.to change { PaymentAuditLog.count }.by(1)
+      end.to change { PaymentAuditLog.count }.by(2)
 
       audit_log = PaymentAuditLog.last
       expect(audit_log.payment_id).to eq(payment.id)

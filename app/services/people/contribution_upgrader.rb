@@ -32,10 +32,14 @@ module People
 
       result = nil
       ActiveRecord::Base.transaction do
+        # Takes the write lock and drops cached reads: a second click sees what the first one did.
+        target_person.reload
         raise "Adhésion Cirque active requise" unless target_person.can_buy_contribution_formulas?
 
         from_contribution = target_person.contributions.find(from_contribution_id)
         to_formula = ContributionFormula.find(to_formula_id)
+
+        raise I18n.t("services.errors.contribution_not_upgradable") unless from_contribution.active?
 
         validate_contribution_upgrade!(from_contribution, to_formula)
 
@@ -60,6 +64,7 @@ module People
           person: target_person,
           recorded_by: recorded_by,
           contribution: new_contribution,
+          replaced: from_contribution,
           amount_cents: to_formula.price_cents,
           notes: "Upgrade cotisation: #{from_contribution.contribution_formula.name} → #{to_formula.name}"
         )
@@ -110,7 +115,7 @@ module People
       )
     end
 
-    def record_payment!(person:, recorded_by:, contribution:, amount_cents:, notes:)
+    def record_payment!(person:, recorded_by:, contribution:, replaced:, amount_cents:, notes:)
       payment_result = People::PaymentRecorder.new(
         person: person,
         recorded_by: recorded_by,
@@ -123,6 +128,7 @@ module People
           {
             item_type: "Contribution",
             item_id: contribution.id,
+            replaces_id: replaced.id,
             amount_cents: amount_cents,
             description: "Upgrade cotisation"
           }

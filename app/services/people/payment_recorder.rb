@@ -17,6 +17,8 @@ module People
     attribute :notes, :string
     attribute :offer_reason, :string
     attribute :payment_lines, default: []
+    # Sent by the form: the same form sent twice gives the same uuid, so one payment only (unique index).
+    attribute :request_uuid, :string
 
     validates :payment_method, presence: true, inclusion: { in: %w[cash card cheque transfer offered] }
     validates :status, presence: true, inclusion: { in: %w[pending success cancel] }
@@ -27,6 +29,7 @@ module People
     validate :total_allowed_for_payment_method
     validate :offer_reason_required_for_offered
     validate :offer_allowed_for_recorder
+    validates :request_uuid, format: { with: /\A\h{8}(-\h{4}){3}-\h{12}\z/ }, allow_blank: true
 
     def call
       return failure("Invalid payment data: #{errors.full_messages.join(', ')}") unless valid?
@@ -45,7 +48,8 @@ module People
           status: status,
           recorded_by: recorder,
           notes: notes,
-          offer_reason: normalized_offer_reason
+          offer_reason: normalized_offer_reason,
+          uuid: request_uuid.presence
         )
 
         created_lines = normalized_lines.map do |line|
@@ -58,13 +62,17 @@ module People
           )
         end
 
-        log_audit_create(payment, recorder, created_lines)
+        log_audit_create(payment, recorder, created_lines, normalized_lines)
         instrument_payment_created(payment, created_lines.length)
       end
 
       success(payment: payment, payment_lines: created_lines)
     rescue ActiveRecord::RecordNotFound => e
       failure("Record not found: #{e.message}")
+    rescue ActiveRecord::RecordNotUnique
+      raise unless request_uuid.present? && Payment.exists?(uuid: request_uuid)
+
+      failure(I18n.t("services.errors.payment_already_recorded"))
     rescue ActiveRecord::RecordInvalid => e
       failure("Validation error: #{e.message}")
     rescue StandardError => e
@@ -109,9 +117,13 @@ module People
 
     # Le log de création vit ici (pas dans un callback `Payment#after_create`) car
     # `payment_lines` n'existe qu'une fois cette méthode passée — voir plan Phase 2.B.
-    def log_audit_create(payment, recorder, created_lines)
+    # `replaces`: the membership or contribution an upgrade stopped (see People::PaymentCoverage).
+    def log_audit_create(payment, recorder, created_lines, given_lines)
       change_data = {
-        lines: created_lines.map { |line| { item_type: line.item_type, item_id: line.item_id, person_id: line.person_id, amount_cents: line.amount_cents } }
+        lines: created_lines.zip(given_lines).map do |line, given|
+          { item_type: line.item_type, item_id: line.item_id, person_id: line.person_id, amount_cents: line.amount_cents,
+            replaces_id: given[:replaces_id] }.compact
+        end
       }
       PaymentAuditLog.log(payment, recorder, "create", change_data)
     end

@@ -27,9 +27,13 @@ module People
 
       return failure("Insufficient permissions to delete payment") unless deleter.can?("payments.correct")
 
-      return failure("Payment is already cancelled") if target_payment.status == "cancel"
-
       ActiveRecord::Base.transaction do
+        # Reads the latest status under the write lock: a colleague may have just changed it.
+        target_payment.reload
+        return failure("Payment is already cancelled") if target_payment.status == "cancel"
+
+        target_payment.audit_actor = deleter
+        People::PaymentCoverage.new(target_payment).stop!(actor: deleter)
         target_payment.update!(status: :cancel, notes: append_note(target_payment.notes, "Cancelled: #{reason}"))
 
         ActiveSupport::Notifications.instrument(

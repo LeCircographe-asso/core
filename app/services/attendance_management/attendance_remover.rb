@@ -12,7 +12,9 @@ module AttendanceManagement
 
       attendance = Attendance.find(attendance_id)
       Attendance.transaction do
-        contribution = attendance.contribution
+        # Latest state under the write lock: removing the same attendance twice refunds it once.
+        attendance.reload
+        contribution = attendance.contribution&.reload
         attendance.destroy!
 
         contribution.refund_session! if contribution&.has_session_limit?

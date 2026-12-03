@@ -127,6 +127,8 @@ fr:
               after_start: doit être après le début
         attendance:
           attributes:
+            base:
+              contribution_unusable: "Cotisation épuisée, suspendue ou expirée, ou adhésion Cirque terminée : la présence n'est pas enregistrée."
             person_id:
               daily_presence_taken: est déjà marqué présent aujourd'hui
         payment_line:
@@ -640,6 +642,7 @@ fr:
       new:
         title: Enregistrer un don
         heading: Nouveau don
+        submitting: "Envoi…"
         donor_label: Bénéficiaire (fiche personne)
         amount_label: Montant (€)
         amount_placeholder: "0.00"
@@ -650,11 +653,13 @@ fr:
         recorded: Donation prise en compte
     donation_receipts:
       show:
+        cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
       create:
         issued: Reçu de don émis avec succès.
         not_a_donation: Ce paiement ne comporte pas de ligne de don.
       resend:
+        cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
     duplicates:
@@ -746,6 +751,9 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      cancel_confirm: "Annuler ce paiement ? L'adhésion ou la cotisation payée s'arrête aussi."
+      summary:
+        offered: "Offert, non encaissé : %{amount}"
       columns:
         date: Date
         person: Personne
@@ -1218,6 +1226,11 @@ fr:
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
+      no_usable_contribution: "Cette personne n'a plus de cotisation utilisable (épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."
+      restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
+      use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
+      contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
+      payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       success: "Passage enregistré."

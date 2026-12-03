@@ -36,11 +36,17 @@ module People
 
       update_attrs = build_update_attributes
 
-      mismatch = total_cents_mismatch_message(target_payment, update_attrs)
-      return failure(mismatch) if mismatch
-
       ActiveRecord::Base.transaction do
-        target_payment.update!(update_attrs) if update_attrs.any?
+        # Reads the latest status under the write lock: a colleague may have just changed it.
+        target_payment.reload
+        problem = cancellation_message(target_payment) || total_cents_mismatch_message(target_payment, update_attrs)
+        return failure(problem) if problem
+
+        if update_attrs.any?
+          target_payment.audit_actor = updater
+          target_payment.update!(update_attrs)
+          log_changes(target_payment, updater)
+        end
 
         ActiveSupport::Notifications.instrument(
           "payment.updated",
@@ -93,6 +99,21 @@ module People
       return nil if update_attrs[:total_cents].to_i == lines_sum
 
       "La somme des lignes (#{lines_sum} cents) ne correspond pas au total (#{update_attrs[:total_cents]} cents)"
+    end
+
+    # Cancelling and restoring also stop or give back what was bought: each has its own service.
+    def cancellation_message(target_payment)
+      return if status.blank? || status == target_payment.status
+      return unless [ status, target_payment.status ].include?("cancel")
+
+      I18n.t("services.errors.use_cancel_or_restore")
+    end
+
+    def log_changes(target_payment, updater)
+      changes = target_payment.saved_changes.except("updated_at", "status")
+      return if changes.empty?
+
+      PaymentAuditLog.log(target_payment, updater, "update", changes)
     end
 
     def payment_identifier_present
