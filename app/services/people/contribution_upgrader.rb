@@ -32,10 +32,14 @@ module People
 
       result = nil
       ActiveRecord::Base.transaction do
+        # Takes the write lock and drops cached reads: a second click sees what the first one did.
+        target_person.reload
         raise "Adhésion Cirque active requise" unless target_person.can_buy_contribution_formulas?
 
         from_contribution = target_person.contributions.find(from_contribution_id)
         to_formula = ContributionFormula.find(to_formula_id)
+
+        raise I18n.t("services.errors.contribution_not_upgradable") unless from_contribution.active?
 
         validate_contribution_upgrade!(from_contribution, to_formula)
 

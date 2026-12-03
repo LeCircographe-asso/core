@@ -36,6 +36,16 @@ RSpec.describe FrontDesk::Checkout do
     end
   end
 
+  it "records a donation once when the same form is sent twice" do
+    uuid = SecureRandom.uuid
+    results = nil
+
+    expect { results = Array.new(2) { checkout(items: [], donation_cents: 500, request_uuid: uuid) } }.to change(Payment, :count).by(1)
+
+    expect(results.map(&:success?)).to eq([ true, false ])
+    expect(results.last.message).to eq(I18n.t("services.errors.payment_already_recorded"))
+  end
+
   context "with a family paid by one parent" do
     let(:child) { create(:person) }
 
