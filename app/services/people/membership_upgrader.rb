@@ -88,6 +88,7 @@ module People
         line: {
           item_type: "Membership",
           item_id: new_membership.id,
+          replaces_id: current_membership.id,
           person_id: person.id,
           amount_cents: amount_for(new_membership_type.price_cents),
           description: upgrade_payment_description(old_membership_type, new_membership_type)
