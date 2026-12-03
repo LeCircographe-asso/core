@@ -65,7 +65,7 @@ module Ops
     end
 
     def rclone_remote
-      remote = Backups::NightlySnapshotService::RCLONE_REMOTE.split(":").first
+      remote = Backups::NightlySnapshotService::RCLONE_REMOTE_NAME
       output, status = Open3.capture2("rclone", "listremotes")
       check(:rclone_remote, status.success? && output.lines.map(&:strip).include?("#{remote}:"), detail: remote)
     rescue Errno::ENOENT
