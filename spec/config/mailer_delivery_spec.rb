@@ -7,6 +7,22 @@ require "rails_helper"
 RSpec.describe "Mailer delivery configuration by environment" do
   def env_file(name) = Rails.root.join("config/environments/#{name}.rb").read
 
+  describe "sender" do
+    around do |example|
+      original = ActionMailer::Base.default_params
+      example.run
+    ensure
+      ActionMailer::Base.default_params = original
+    end
+
+    it "comes from the environment configuration, for every mailer" do
+      ActionMailer::Base.default_options = { from: "sender@example.org" }
+      mailers = [ UserMailer, PasswordsMailer, AccountActivationMailer, DonationMailer, ContactMailer ]
+
+      expect(mailers.map { |mailer| mailer.default_params[:from] }).to all(eq("sender@example.org"))
+    end
+  end
+
   describe "production" do
     it "sends nothing unless MAILER_DELIVERIES_ENABLED is explicitly \"true\"" do
       expect(env_file("production")).to include(
