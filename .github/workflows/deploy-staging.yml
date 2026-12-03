@@ -100,11 +100,14 @@ jobs:
           done
           echo "Staging health check failed after 5 attempts"
           exit 1
-      - name: Rollback staging on failure
+      # No automatic rollback: the migrations have already run, and the previous image may not
+      # work on the migrated database. A human decides (docs/operations/deployment.md).
+      - name: Explain the manual rollback
         if: failure()
-        run: bundle exec kamal rollback -c config/deploy.staging.yml
+        run: |
+          echo "::error title=Health check failed (staging)::The new image is still live. Manual rollback: docs/operations/deployment.md, section 5bis."
       # Read-only report of the deployed data (ops/data_report.rb): run summary + warnings,
-      # never a failure: the deploy is done, and a failure must not trigger the rollback above.
+      # never a failure: the deploy is already done.
       - name: Data report
         if: success()
         continue-on-error: true

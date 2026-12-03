@@ -51,3 +51,7 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Member exports (personal data): never copied into an image
+/*.csv
+/*:Zone.Identifier

@@ -84,6 +84,7 @@ RSpec.describe FrontDesk::Checkout do
 
     expect(result.success?).to be(true)
     expect(result.payment.payment_lines.pluck(:item_type, :amount_cents)).to eq([ [ "Donation", 1500 ] ])
+    expect(result.payment.payment_lines.first.description).to eq("Don")
   end
 
   describe "rollback" do
