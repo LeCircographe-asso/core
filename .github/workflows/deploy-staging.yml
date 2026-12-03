@@ -35,6 +35,8 @@ jobs:
             ghcr.io/lecircographe-asso/circographe-staging:${{ github.sha }}
             ghcr.io/lecircographe-asso/circographe-staging:latest
           build-args: RUBY_VERSION=4.0.10
+          # Kamal refuses an image without its service label (it adds it only when it builds).
+          labels: service=circographe-staging
           cache-from: type=gha,scope=docker-${{ hashFiles('Gemfile.lock') }}
           cache-to: type=gha,mode=max,scope=docker-${{ hashFiles('Gemfile.lock') }}
 
@@ -64,8 +66,9 @@ jobs:
       # production, staging and analytics at once. `kamal deploy` already boots the
       # proxy if it is missing and fails loudly if its version is too old; upgrade
       # it by hand in a maintenance window (docs/operations/deployment.md).
+      # --skip-push: use the image built by build-push instead of building it again.
       - name: Deploy staging with Kamal
-        run: bundle exec kamal deploy -c config/deploy.staging.yml --version="$GITHUB_SHA"
+        run: bundle exec kamal deploy --skip-push -c config/deploy.staging.yml --version="$GITHUB_SHA"
 
   health-check:
     runs-on: ubuntu-latest
