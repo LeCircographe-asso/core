@@ -8,9 +8,14 @@ class Attendance < ApplicationRecord
   belongs_to :contribution, optional: true
 
   validates :date, presence: true
-  # Une présence par personne et par jour. Le « like » d'un événement n'est pas
-  # une présence : il vit dans `EventInterest`.
-  validates :person_id, uniqueness: { scope: :date, message: :daily_presence_taken }
+  # Copie du type de la liste, pour que la base garantisse un seul entraînement par jour.
+  enum :list_type, AttendanceList.list_types, default: :training, prefix: :at
+
+  # Un entraînement par personne et par jour ; un événement ou une réunion le même jour est possible.
+  # Le « like » d'un événement n'est pas une présence : il vit dans `EventInterest`.
+  before_validation :copy_list_type
+  validates :person_id, uniqueness: { scope: :date, conditions: -> { at_training }, message: :daily_presence_taken }, if: :at_training?
+  validates :person_id, uniqueness: { scope: %i[date attendance_list_id], message: :daily_presence_taken }, unless: :at_training?
 
   before_create :set_date_if_missing
   after_create :decrement_contribution, if: -> { attendance_list_id.present? }
@@ -19,6 +24,10 @@ class Attendance < ApplicationRecord
 
 
   private
+
+  def copy_list_type
+    self.list_type = attendance_list.list_type if attendance_list
+  end
 
   def set_date_if_missing
     self.date ||= Date.current

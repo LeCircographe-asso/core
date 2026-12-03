@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -69,9 +69,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_230000) do
     t.bigint "person_id", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.integer "list_type", default: 0, null: false
     t.index ["attendance_list_id"], name: "index_attendances_on_attendance_list_id"
     t.index ["contribution_id"], name: "index_attendances_on_contribution_id"
-    t.index ["person_id", "date"], name: "index_attendances_on_person_id_and_date", unique: true
+    t.index ["person_id", "date", "attendance_list_id"], name: "index_attendances_once_per_list_and_day", unique: true
+    t.index ["person_id", "date"], name: "index_attendances_one_training_per_day", unique: true, where: "list_type = 0"
     t.index ["person_id"], name: "index_attendances_on_person_id"
   end
 
