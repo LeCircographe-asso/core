@@ -20,7 +20,7 @@ pids=()
 for group in $(seq "$groups"); do
   copy=$work/app$group
   mkdir "$copy"
-  tar -c --exclude=./.git --exclude=./vendor/bundle --exclude=./coverage --exclude=./log --exclude=./tmp . | tar -x -C "$copy" || exit 1
+  tar -c --exclude=./.git --exclude=./.claude --exclude=./storage --exclude=./vendor/bundle --exclude=./coverage --exclude=./log --exclude=./tmp . | tar -x -C "$copy" || exit 1
   mkdir -p "$copy/tmp" "$copy/log"
   if [ -d vendor/bundle ]; then ln -s "$root/vendor/bundle" "$copy/vendor/bundle"; fi
   (
