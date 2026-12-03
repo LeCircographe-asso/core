@@ -57,7 +57,7 @@
                               else "bg-gray-100 text-gray-800"
                               end %>
               <span class="px-2 py-1 text-xs font-semibold rounded-full <%= status_class %>">
-                <%= payment.status.humanize %>
+                <%= t("payment_statuses.#{payment.status}") %>
               </span>
             </div>
           </div>

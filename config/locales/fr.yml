@@ -1150,6 +1150,10 @@ fr:
         first_name: "Prénom"
         last_name: "Nom"
         email: "Email"
+  payment_statuses:
+    success: "Réussi"
+    pending: "En attente"
+    cancel: "Annulé"
   payment_methods:
     cash: "Espèces"
     card: "Carte bancaire"
