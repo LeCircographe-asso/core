@@ -19,8 +19,9 @@
     <div class="grid grid-cols-1 md:grid-cols-[2fr_3fr]">
 
       <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-gray-100 md:min-h-[28rem]">
-        <%= image_tag(
+        <%= responsive_image_tag(
               event_image_source(@event, :cover),
+              sizes: "(min-width: 768px) 50vw, 100vw",
               alt: @event.title,
               class: "w-full h-full object-cover"
             ) %>

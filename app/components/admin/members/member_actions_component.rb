@@ -120,7 +120,7 @@ module Admin
             helpers.invite_account_admin_member_path(person),
             method: :post,
             form: { data: { turbo_confirm: i18n(:invite_account_confirm, name: person.full_name, email: person.email) } },
-            class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-accent hover:bg-[#4c2d8a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
+            class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-accent hover:bg-brand-accent-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
           )
           return button unless sent_at
 

@@ -19,6 +19,7 @@
   --color-brand-primary: #1F5C55;
   --color-brand-accent: #5836A5;
   --color-brand-primary-dark: #194A45; /* survol des boutons verts */
+  --color-brand-accent-dark: #4C2D8A;
 }
 
 /*
@@ -49,7 +50,7 @@
 }
 
 .leaflet-map-shell-inner.leaflet-container:focus-visible {
-  outline: 3px solid #1F5C55;
+  outline: 3px solid var(--color-brand-primary);
   outline-offset: 2px;
 }
 
@@ -166,8 +167,8 @@
   }
 
   :root {
-    --brand-primary: #1F5C55;
-    --brand-accent: #5836A5;
+    --brand-primary: var(--color-brand-primary);
+    --brand-accent: var(--color-brand-accent);
   }
 
   body {
@@ -186,7 +187,7 @@
   }
 
   html::-webkit-scrollbar-thumb {
-    background: #1f5c55;
+    background: var(--color-brand-primary);
     border-radius: 9999px;
   }
 
@@ -213,6 +214,6 @@
      focus/hover) viennent du @theme en haut de ce fichier : ne pas les réécrire ici. */
 
   /* Styles inline autrefois bloqués par la CSP style-src-attr sans nonce */
-  .tarif-divider-gradient { background: linear-gradient(to right, #1F5C55, #5836A5, transparent); }
+  .tarif-divider-gradient { background: linear-gradient(to right, var(--color-brand-primary), var(--color-brand-accent), transparent); }
   .lightbox-backdrop { background: rgba(0, 0, 0, 0.92); }
 }
