@@ -40,7 +40,8 @@ env:
     PORT: 80  # ← FORCER Puma à écouter sur port 80
     STAGING_MODE: true
     STAGING_AUTH: true
-    STAGING_PASSWORD: <%= ENV.fetch("STAGING_PASSWORD", "") %>
+    # YAML entre apostrophes : aucune séquence d'échappement, seule l'apostrophe se double.
+    STAGING_PASSWORD: '<%= ENV.fetch("STAGING_PASSWORD", "").gsub("'", "''") %>'
     PUBLIC_REGISTRATION_ENABLED: false
     ROOM_BOOKING_ENABLED: false
     # Adresse d'expédition des mails staging : doit être validée sur le compte Mailjet perso

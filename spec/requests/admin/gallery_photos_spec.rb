@@ -50,6 +50,21 @@ RSpec.describe "Admin::GalleryPhotos", type: :request do
       expect(response).to redirect_to(edit_admin_gallery_album_path(album))
     end
 
+    it "renders a file field that posts a flat images array" do
+      get admin_gallery_photos_path
+
+      field = Nokogiri::HTML(response.body).at_css('input[type="file"][multiple]')
+      expect(field["name"]).to eq("gallery_photo[images][]")
+    end
+
+    it "ignores the empty hidden value sent with the files, even nested" do
+      file = Rack::Test::UploadedFile.new(image_path, "image/webp")
+
+      expect do
+        post admin_gallery_photos_path, params: { gallery_photo: { images: [ [ "" ], [ file ] ] } }
+      end.to change(GalleryPhoto, :count).by(1)
+    end
+
     it "warns when no file is sent" do
       expect { post admin_gallery_photos_path, params: { gallery_photo: { images: [ "" ] } } }.not_to change(GalleryPhoto, :count)
 

@@ -27,7 +27,8 @@ class GalleryPhoto < ApplicationRecord
 
   # Envoi groupé depuis l'admin : chaque fichier devient une photo ; renvoie [enregistrées, refusées].
   def self.upload_many(images:, album:, uploaded_by:)
-    photos = Array(images).compact_blank.map { |image| new(image: image, gallery_album: album, created_by_user: uploaded_by) }
+    # flatten + compact_blank : le champ caché vide de file_field multiple ne doit jamais devenir une photo.
+    photos = Array(images).flatten.compact_blank.map { |image| new(image: image, gallery_album: album, created_by_user: uploaded_by) }
     photos.partition(&:save)
   end
 
