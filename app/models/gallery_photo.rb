@@ -80,6 +80,7 @@ class GalleryPhoto < ApplicationRecord
     blob.upload_without_unfurling(io)
   end
 
+  # TODO: delete in a background job. When the bucket refuses, each delete blocks a job thread for 60 s.
   def discard_blobs(blobs)
     blobs.each do |blob|
       blob.reload.purge unless blob.attachments.exists?
