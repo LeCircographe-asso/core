@@ -783,7 +783,7 @@ fr:
         restored_notice: Paiement restauré avec succès
         restore_failed_alert: 'Échec de la restauration du paiement: %{message}'
     sessions:
-      rate_limited_alert: Rééssayez plus tard
+      rate_limited_alert: Réessayez plus tard
       create:
         success: Connexion réussie !
         invalid_credentials: Email ou mot de passe invalide
@@ -1030,7 +1030,7 @@ fr:
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
       registration_closed_hint: Les inscriptions en ligne sont indisponibles pour le moment. Connectez-vous si vous avez déjà un compte.
-    rate_limited_alert: Rééssayez plus tard
+    rate_limited_alert: Réessayez plus tard
     create:
       login_success_notice: Connexion réussie !
       invalid_credentials_flash: Email ou mot de passe invalide

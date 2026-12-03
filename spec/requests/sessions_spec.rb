@@ -158,7 +158,7 @@ RSpec.describe 'Sessions', type: :request do
 
         expect(response).to redirect_to(new_session_url)
         follow_redirect!
-        expect(response.body).to include('Rééssayez plus tard')
+        expect(response.body).to include('Réessayez plus tard')
       end
     end
   end
