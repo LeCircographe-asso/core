@@ -107,7 +107,7 @@ module FrontDesk
     end
 
     def donation_line
-      { item_type: "Donation", person_id: payer.id, amount_cents: donation_cents.to_i, description: "Donation" }
+      { item_type: "Donation", person_id: payer.id, amount_cents: donation_cents.to_i, description: I18n.t("payment_line.item_description.donation_fallback") }
     end
 
     def record_payment!(lines)
