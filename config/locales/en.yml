@@ -1537,6 +1537,7 @@ en:
       email_change_error_no_request: "No pending email change request was found."
       email_change_error_expired: "This verification code has expired. Request a new one."
       email_change_error_pending_mismatch: "This email does not match the pending request."
+      email_change_error_too_many: "Too many attempts. Wait 15 minutes before trying again."
       email_change_error_invalid_code: "Invalid verification code."
   users:
     welcome_banner:

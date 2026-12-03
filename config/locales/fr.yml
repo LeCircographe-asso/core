@@ -1066,6 +1066,7 @@ fr:
       email_change_error_no_request: "Aucune demande de changement d'email en attente."
       email_change_error_expired: "Le code de verification a expire. Demandez-en un nouveau."
       email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
+      email_change_error_too_many: "Trop d'essais. Attendez 15 minutes avant de recommencer."
       email_change_error_invalid_code: "Code de verification invalide."
   users:
     welcome_banner:
