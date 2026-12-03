@@ -1403,6 +1403,7 @@ en:
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
+      attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
       success: "Visit recorded."
