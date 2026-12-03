@@ -8,8 +8,8 @@ local:
 
 # HD originals of gallery photos (GalleryPhoto#original): private S3-compatible bucket, one per
 # environment, under `archive.<env>` in credentials.yml.enc (shared by staging and production).
-# Required in production (no boot without it); used on staging only with ARCHIVE_BUCKET_ENABLED=true
-# (off while the staging bucket answers Forbidden); local disk elsewhere. Setup: docs/backup-restore.md.
+# Required in production (no boot without it); used on staging only with ARCHIVE_BUCKET_ENABLED=true (local
+# disk otherwise, as elsewhere). Setup: docs/backup-restore.md.
 <% archive = Rails.application.credentials.dig(:archive, Rails.env.to_sym) || {} %>
 <% if Rails.env.production? || (Rails.env.staging? && archive.present? && ENV["ARCHIVE_BUCKET_ENABLED"] == "true") %>
 archive:

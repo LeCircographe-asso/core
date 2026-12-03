@@ -44,9 +44,8 @@ env:
     STAGING_PASSWORD: '<%= ENV.fetch("STAGING_PASSWORD", "").gsub("'", "''") %>'
     PUBLIC_REGISTRATION_ENABLED: false
     ROOM_BOOKING_ENABLED: false
-    # TODO: set to true once the staging bucket accepts the app's key (it answers Forbidden since 2026-12-03).
-    # Meanwhile the HD originals stay on the staging disk; production always uses its bucket.
-    ARCHIVE_BUCKET_ENABLED: false
+    # HD originals go to the staging bucket; false keeps them on the staging disk. Production always uses its bucket.
+    ARCHIVE_BUCKET_ENABLED: true
     # Adresse d'expédition des mails staging : doit être validée sur le compte Mailjet perso
     # utilisé en sandbox (voir config/environments/staging.rb). Pas un secret, juste une adresse
     # email — mais pas de valeur par défaut fiable ici (dépend du compte Mailjet utilisé), à définir
