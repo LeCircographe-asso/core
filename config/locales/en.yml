@@ -304,6 +304,8 @@ en:
       destroy:
         deactivated: Adhésion désactivée avec succès.
     payments:
+      summary:
+        offered: "Offered, not received: %{amount}"
       columns:
         date: Date
         person: Person

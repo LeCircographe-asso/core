@@ -3,15 +3,16 @@
 module Admin
   module Payments
     class PaymentSummaryComponent < ViewComponent::Base
-      def initialize(payments:, total_amount: 0, total_donation: 0)
+      def initialize(payments:, total_amount: 0, total_donation: 0, total_offered: 0)
         @payments = payments
         @total_amount = total_amount
         @total_donation = total_donation
+        @total_offered = total_offered
       end
 
       private
 
-      attr_reader :payments, :total_amount, :total_donation
+      attr_reader :payments, :total_amount, :total_donation, :total_offered
 
       def total_payments_count
         payments.count
@@ -43,7 +44,11 @@ module Admin
         format_currency(total_donation)
       end
 
-      # « Montant total » est déjà la somme des +Payment.total_cents+ réussis (adhésion + cotisation + don, etc.).
+      def total_offered_formatted
+        format_currency(total_offered)
+      end
+
+      # « Montant total » est déjà la somme des +Payment.total_cents+ encaissés, hors offerts (adhésion + cotisation + don, etc.).
       # « Donations » est une ventilation (somme des lignes don) — elle ne doit pas s’ajouter aux revenus.
       def total_revenue
         total_amount

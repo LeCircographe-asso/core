@@ -747,6 +747,8 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      summary:
+        offered: "Offert, non encaissé : %{amount}"
       columns:
         date: Date
         person: Personne
