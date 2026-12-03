@@ -202,5 +202,8 @@ Rails.application.routes.draw do
   # Doit rester la toute dernière route : capture tout ce qui ne matche rien au-dessus,
   # pour faire remonter les 404 de routage dans le reporting automatique de bugs (sinon
   # servi directement par Rails via public/404.html, sans jamais passer par un contrôleur).
-  match "*unmatched", to: "application#url_not_found", via: :all
+  # Les routes des moteurs Rails (/rails/active_storage, /rails/action_mailbox...) sont tracées
+  # après celles de l'app : sans cette exclusion, chaque image Active Storage tombe en 404.
+  match "*unmatched", to: "application#url_not_found", via: :all,
+        constraints: ->(request) { !request.path.start_with?("/rails/") }
 end
