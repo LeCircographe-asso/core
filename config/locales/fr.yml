@@ -54,6 +54,28 @@ fr:
       success: "Votre espace est activé. Bienvenue !"
   activerecord:
     attributes:
+      room_booking_day:
+        date: "Jour"
+        start_time: "Heure de début"
+        end_time: "Heure de fin"
+        unused: "Salle non utilisée"
+      room_booking:
+        days: "Jours particuliers"
+        allow_overlap: "Garder malgré le conflit"
+        project_name: "Projet"
+        contact_name: "Nom du contact"
+        contact_email: "Email du contact"
+        description: "Description"
+        participants_count: "Nombre de personnes"
+        technical_needs: "Besoins techniques"
+        starts_on: "Premier jour"
+        ends_on: "Dernier jour"
+        daily_start_time: "Heure de début"
+        daily_end_time: "Heure de fin"
+        dates: "Dates"
+        hours: "Heures"
+        status: "Statut"
+        internal_notes: "Notes internes"
       contact_message:
         name: "Nom"
         email: "Email"
@@ -78,6 +100,25 @@ fr:
         image: "Image"
     errors:
       models:
+        room_booking_day:
+          attributes:
+            end_time:
+              before_start: "doit être après l'heure de début"
+        room_booking:
+          attributes:
+            base:
+              slot_taken: "Ce créneau est déjà pris par une autre réservation"
+            days:
+              duplicated: "contiennent deux fois le même jour"
+              outside_period: "doivent être entre le premier et le dernier jour"
+              all_unused: "laissent la salle inutilisée toute la période"
+            ends_on:
+              period_too_long: "doit être à moins de %{count} jours du premier jour"
+              before_start: "doit être le premier jour ou après"
+            daily_end_time:
+              before_start: "doit être après l'heure de début"
+            starts_on:
+              in_past: "ne peut pas être dans le passé"
         event:
           attributes:
             reduced_price_cents:
@@ -110,6 +151,7 @@ fr:
       duplicates: "Doublons"
       events_news: "Événements & Actualités"
       events: "Événements"
+      room_bookings: "Réservations"
       blog: "Blog / Actualités"
       public_content: "Contenu Public"
       gallery: "Galerie photos"
@@ -283,6 +325,9 @@ fr:
           database: Réglage en base (%{setting}), modifiable immédiatement.
           environment: Fixé par l'environnement (actif uniquement en %{setting}).
         flags:
+          room_booking:
+            name: "Réservation de la salle"
+            description: "Demandes de salle depuis le formulaire de contact et suivi dans l'admin."
           public_registration:
             name: Inscriptions publiques
             description: Création de compte depuis le site.
@@ -404,6 +449,42 @@ fr:
         success: "Photo mise à jour."
       destroy:
         success: Photo supprimée de la galerie
+    room_bookings:
+      disabled: "La réservation de la salle n'est pas activée."
+      index:
+        title: "Réservations de salle"
+        intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."
+        filter: "Filtrer les demandes"
+        filters:
+          open: "En cours"
+          confirmed: "Confirmées"
+          closed: "Terminées"
+          all: "Toutes"
+        new: "Nouvelle demande"
+        empty: "Aucune demande à afficher."
+      show:
+        contact_message: "Voir le message d'origine"
+        updated_by: "Modifiée par %{name} le %{date}"
+        edit: "Modifier"
+        reply: "Écrire un email"
+        reply_subject: "Votre demande de salle : %{project}"
+      new:
+        title: "Nouvelle demande de salle"
+      edit:
+        title: "Modifier la demande de salle"
+      create:
+        success: "Demande enregistrée."
+      update:
+        success: "Demande mise à jour."
+      form:
+        status_hint: "« Option » et « Confirmée » demandent les heures. Aucun email n'est envoyé au contact."
+        internal_notes_hint: "Visibles par les admins seulement."
+        days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
+        add_day: "+ Ajouter un jour"
+        remove_day: "Retirer ce jour"
+        allow_overlap: "Garder ce créneau malgré l'autre réservation"
+        create: "Enregistrer la demande"
+        update: "Enregistrer"
     contact_messages:
       index:
         title: "Messages reçus"
@@ -419,6 +500,8 @@ fr:
         reply: "Répondre par email"
         reply_subject: "Votre message au Circographe"
         mark_handled: "Marquer traité"
+        room_booking: "Voir la demande de salle"
+        new_room_booking: "Créer une demande de salle"
         handled_by: "Traité par %{name} le %{date}"
       handle:
         success: "Message marqué traité."
@@ -1159,6 +1242,23 @@ fr:
         create_without_contact: "Fiche créée sans le contact déjà utilisé."
         attach: "Adhésion rattachée à la fiche existante."
         ignore: "Ligne ignorée."
+  room_bookings:
+    statuses:
+      received: "Reçue"
+      in_discussion: "En discussion"
+      option: "Option"
+      confirmed: "Confirmée"
+      declined: "Refusée"
+      cancelled: "Annulée"
+    date_range: "Du %{from} au %{to}"
+    hours_unknown: "heures à préciser"
+    day_unused: "salle non utilisée"
+    conflicts:
+      title: "À vérifier sur ces dates"
+      booking: "Autre réservation : %{name}, le %{dates}"
+      event: "Événement : %{name}, le %{dates}"
+      opening_hours: "Salle ouverte au public d'après les horaires actuels, le %{dates}"
+      more_dates: "%{dates} et %{count} autres"
   contact_messages:
     categories:
       general: "Question générale"
@@ -1174,6 +1274,7 @@ fr:
       new_message:
         subject: "[Contact · %{category}] %{name}"
         admin_link: "Voir et marquer traité dans l'admin"
+        room_booking_link: "Ouvrir la demande de salle dans l'admin"
     account_activation_mailer:
       invite:
         subject: "Activez votre espace en ligne"
@@ -1574,6 +1675,16 @@ fr:
           message_placeholder: Parle-nous de ton projet, de ta question ou de ton besoin…
           honeypot_label: "Ne pas remplir ce champ"
           submit: Envoyer le message
+        room_booking:
+          legend: "Ta demande de salle"
+          project_name: "Nom du projet"
+          starts_on: "Premier jour souhaité"
+          ends_on: "Dernier jour souhaité"
+          dates_hint: "Des dates approximatives suffisent : on les ajuste ensemble par email. Ta demande n'est pas encore une réservation."
+          daily_start_time: "Arrivée vers"
+          daily_end_time: "Départ vers"
+          participants_count: "Nombre de personnes"
+          technical_needs: "Besoins techniques (accroches, sol, son…)"
       association:
         page_title: Le Circographe - L'association
         eyebrow: Créer, pratiquer, partager — en autogestion

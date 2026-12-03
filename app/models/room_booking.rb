@@ -1,0 +1,123 @@
+# frozen_string_literal: true
+
+# Demande de réservation de la salle (temps d'accueil en création). Créée depuis le formulaire de contact
+# ou à la main par un admin, puis ajustée au fil des échanges. Une plage de jours aux mêmes heures, sauf jours particuliers (RoomBookingDay).
+class RoomBooking < ApplicationRecord
+  # Demandes en cours / terminées, dans l'ordre du parcours.
+  OPEN_STATUSES = %w[received in_discussion option].freeze
+  CLOSED_STATUSES = %w[declined cancelled].freeze
+  # Statuts qui bloquent le créneau : les heures doivent être connues.
+  HOLDING_STATUSES = %w[option confirmed].freeze
+  # Borne les calculs jour par jour (le formulaire est public).
+  MAX_DAYS = 366
+  TEXT_MAX_LENGTH = ContactMessage::BODY_MAX_LENGTH
+
+  belongs_to :contact_message, optional: true
+  belongs_to :updated_by_user, class_name: "User", optional: true
+  has_many :days, -> { order(:date) }, class_name: "RoomBookingDay", inverse_of: :room_booking, dependent: :destroy
+  accepts_nested_attributes_for :days, allow_destroy: true, reject_if: :blank_day?
+
+  # Coché par l'admin pour tenir un créneau malgré une autre réservation ; ne vaut que pour cet enregistrement.
+  attribute :allow_overlap, :boolean, default: false
+
+  enum :status, { received: 0, in_discussion: 1, option: 2, confirmed: 3, declined: 4, cancelled: 5 }, validate: true
+
+  normalizes :contact_name, :project_name, with: ->(value) { value.squish }
+  normalizes :contact_email, with: ->(value) { value.strip.downcase }
+
+  validates :contact_name, :project_name, presence: true, length: { maximum: 120 }
+  validates :contact_email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :contact_message_id, uniqueness: true, allow_nil: true
+  validates :starts_on, :ends_on, presence: true
+  validates :participants_count, numericality: { only_integer: true, in: 1..500 }, allow_nil: true
+  validates :description, :technical_needs, :internal_notes, length: { maximum: TEXT_MAX_LENGTH }
+  validates :daily_start_time, :daily_end_time, presence: true, if: :holds_slot?
+  validates :ends_on, comparison: { greater_than_or_equal_to: :starts_on, message: :before_start },
+                      if: -> { starts_on && ends_on }
+  validates :daily_end_time, comparison: { greater_than: :daily_start_time, message: :before_start },
+                             if: -> { daily_start_time && daily_end_time }
+  validate :period_length
+  validate :days_fit_period
+  validate :slot_is_free, if: -> { holds_slot? && slot_changed? && !allow_overlap }
+  # Le public ne demande que des dates à venir ; un admin peut saisir une réservation passée.
+  validates :starts_on, comparison: { greater_than_or_equal_to: -> { Date.current }, message: :in_past },
+                        on: :public_request, if: :starts_on
+
+  scope :open_requests, -> { where(status: OPEN_STATUSES) }
+  scope :holding, -> { where(status: HOLDING_STATUSES) }
+  scope :closed, -> { where(status: CLOSED_STATUSES) }
+  scope :chronological, -> { order(:starts_on, :id) }
+
+  def self.new_from(contact_message, **attributes)
+    new(contact_message: contact_message, contact_name: contact_message.name, contact_email: contact_message.email,
+        description: contact_message.body, **attributes)
+  end
+
+  def holds_slot?
+    HOLDING_STATUSES.include?(status)
+  end
+
+  # Créneaux réels, un par jour utilisé ; vide tant que la période n'est pas exploitable.
+  def slots
+    return [] unless valid_period?
+
+    special = active_days.index_by(&:date)
+    (starts_on..ends_on).filter_map do |date|
+      day = special[date]
+      next if day&.unused?
+
+      TimeSlot.for(date, day ? day.start_time : daily_start_time, day ? day.end_time : daily_end_time)
+    end
+  end
+
+  def conflicts
+    RoomBookingConflicts.new(self)
+  end
+
+  # Mise à jour par l'équipe. Une demande prise en charge marque aussi son message de contact « traité ».
+  def review(attributes, by:)
+    transaction do
+      next false unless update(attributes.merge(updated_by_user: by))
+
+      contact_message.mark_handled!(by: by) if contact_message&.pending? && !received?
+      true
+    end
+  end
+
+  private
+
+  def valid_period?
+    starts_on && ends_on && ends_on >= starts_on && (ends_on - starts_on) < MAX_DAYS
+  end
+
+  def active_days
+    days.reject(&:marked_for_destruction?)
+  end
+
+  # Ligne vide ajoutée par erreur ; une ligne existante vidée reste, elle, une erreur à corriger.
+  def blank_day?(attributes)
+    attributes["id"].blank? && attributes.values_at("date", "start_time", "end_time").all?(&:blank?)
+  end
+
+  def period_length
+    return unless starts_on && ends_on && (ends_on - starts_on) >= MAX_DAYS
+
+    errors.add(:ends_on, :period_too_long, count: MAX_DAYS)
+  end
+
+  def days_fit_period
+    dates = active_days.filter_map(&:date)
+    errors.add(:days, :duplicated) if dates.uniq.size < dates.size
+    errors.add(:days, :outside_period) if valid_period? && dates.any? { |date| !date.between?(starts_on, ends_on) }
+    errors.add(:days, :all_unused) if valid_period? && slots.empty?
+  end
+
+  def slot_changed?
+    new_record? || status_changed? || starts_on_changed? || ends_on_changed? ||
+      daily_start_time_changed? || daily_end_time_changed? || days.any?(&:changed_for_autosave?)
+  end
+
+  def slot_is_free
+    errors.add(:base, :slot_taken) if conflicts.blocking.any?
+  end
+end

@@ -5,6 +5,7 @@
 # « Répondre » écrit au visiteur.
 class ContactMailer < ApplicationMailer
   self.subject_prefix = nil
+  helper RoomBookingsHelper
 
   def new_message(contact_message)
     @contact_message = contact_message

@@ -64,6 +64,7 @@ en:
       duplicates: "Duplicates"
       events_news: "Events & News"
       events: "Events"
+      room_bookings: "Bookings"
       blog: "Blog / News"
       public_content: "Public content"
       gallery: "Photo gallery"
@@ -237,6 +238,9 @@ en:
           database: Database setting (%{setting}), changes apply immediately.
           environment: Set by the environment (enabled only in %{setting}).
         flags:
+          room_booking:
+            name: "Room booking"
+            description: "Room requests from the contact form, followed up in the admin."
           public_registration:
             name: Public sign-up
             description: Account creation from the website.
@@ -487,6 +491,42 @@ en:
         success: "Photo updated."
       destroy:
         success: Photo removed from the gallery
+    room_bookings:
+      disabled: "Room booking is not enabled."
+      index:
+        title: "Room bookings"
+        intro: "Requests received. Adjust the dates as you exchange emails, then confirm."
+        filter: "Filter requests"
+        filters:
+          open: "Open"
+          confirmed: "Confirmed"
+          closed: "Closed"
+          all: "All"
+        new: "New request"
+        empty: "No request to show."
+      show:
+        contact_message: "View the original message"
+        updated_by: "Updated by %{name} on %{date}"
+        edit: "Edit"
+        reply: "Write an email"
+        reply_subject: "Your room request: %{project}"
+      new:
+        title: "New room request"
+      edit:
+        title: "Edit the room request"
+      create:
+        success: "Request saved."
+      update:
+        success: "Request updated."
+      form:
+        status_hint: "\"On hold\" and \"Confirmed\" need the hours. No email is sent to the contact."
+        internal_notes_hint: "Visible to admins only."
+        days_hint: "Only if a day has other hours, or if the room is not used that day."
+        add_day: "+ Add a day"
+        remove_day: "Remove this day"
+        allow_overlap: "Keep this slot despite the other booking"
+        create: "Save the request"
+        update: "Save"
     contact_messages:
       index:
         title: "Messages received"
@@ -502,6 +542,8 @@ en:
         reply: "Reply by email"
         reply_subject: "Your message to Le Circographe"
         mark_handled: "Mark as handled"
+        room_booking: "View the room request"
+        new_room_booking: "Create a room request"
         handled_by: "Handled by %{name} on %{date}"
       handle:
         success: "Message marked as handled."
@@ -1057,6 +1099,16 @@ en:
           message_placeholder: Tell us about your project, your question or what you need…
           honeypot_label: "Leave this field empty"
           submit: Send the message
+        room_booking:
+          legend: "Your room request"
+          project_name: "Project name"
+          starts_on: "Preferred first day"
+          ends_on: "Preferred last day"
+          dates_hint: "Approximate dates are fine: we adjust them together by email. Your request is not a booking yet."
+          daily_start_time: "Arrival around"
+          daily_end_time: "Departure around"
+          participants_count: "Number of people"
+          technical_needs: "Technical needs (rigging, floor, sound…)"
       association:
         page_title: Le Circographe - The association
         eyebrow: Create, practise, share — self-managed
@@ -1579,6 +1631,23 @@ en:
         create_without_contact: "Record created without the contact already in use."
         attach: "Membership attached to the existing record."
         ignore: "Line ignored."
+  room_bookings:
+    statuses:
+      received: "Received"
+      in_discussion: "In discussion"
+      option: "On hold"
+      confirmed: "Confirmed"
+      declined: "Declined"
+      cancelled: "Cancelled"
+    date_range: "%{from} to %{to}"
+    hours_unknown: "hours to be defined"
+    day_unused: "room not used"
+    conflicts:
+      title: "To check on these dates"
+      booking: "Another booking: %{name}, on %{dates}"
+      event: "Event: %{name}, on %{dates}"
+      opening_hours: "Room open to the public according to current opening hours, on %{dates}"
+      more_dates: "%{dates} and %{count} more"
   contact_messages:
     categories:
       general: "General question"
@@ -1594,6 +1663,7 @@ en:
       new_message:
         subject: "[Contact · %{category}] %{name}"
         admin_link: "View and mark as handled in the admin"
+        room_booking_link: "Open the room request in the admin"
     account_activation_mailer:
       invite:
         subject: "Activate your online account"
@@ -1648,6 +1718,28 @@ en:
         subject: Your membership is about to expire!
   activerecord:
     attributes:
+      room_booking_day:
+        date: "Day"
+        start_time: "Start time"
+        end_time: "End time"
+        unused: "Room not used"
+      room_booking:
+        days: "Special days"
+        allow_overlap: "Keep despite the conflict"
+        project_name: "Project"
+        contact_name: "Contact name"
+        contact_email: "Contact email"
+        description: "Description"
+        participants_count: "Number of people"
+        technical_needs: "Technical needs"
+        starts_on: "First day"
+        ends_on: "Last day"
+        daily_start_time: "Start time"
+        daily_end_time: "End time"
+        dates: "Dates"
+        hours: "Hours"
+        status: "Status"
+        internal_notes: "Internal notes"
       contact_message:
         name: "Name"
         email: "Email"
@@ -1672,6 +1764,25 @@ en:
         image: "Image"
     errors:
       models:
+        room_booking_day:
+          attributes:
+            end_time:
+              before_start: "must be after the start time"
+        room_booking:
+          attributes:
+            base:
+              slot_taken: "This slot is already taken by another booking"
+            days:
+              duplicated: "contain the same day twice"
+              outside_period: "must be between the first and last day"
+              all_unused: "leave the room unused for the whole period"
+            ends_on:
+              period_too_long: "must be less than %{count} days after the first day"
+              before_start: "must be on or after the first day"
+            daily_end_time:
+              before_start: "must be after the start time"
+            starts_on:
+              in_past: "cannot be in the past"
         event:
           attributes:
             reduced_price_cents:
