@@ -22,7 +22,7 @@ module MemberNumberManagement
         changed_by = User.find(changed_by_id)
 
         # Vérifier les permissions
-        return failure("Insufficient permissions to change member number") unless can_change_member_number?(person, changed_by)
+        return failure(I18n.t("services.errors.insufficient_permissions.generic")) unless can_change_member_number?(person, changed_by)
 
         old_number = person.member_number
 
@@ -59,12 +59,12 @@ module MemberNumberManagement
           )
         end
       rescue ActiveRecord::RecordNotFound => e
-        failure("Person or User not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue ActiveRecord::RecordInvalid => e
-        failure("Validation error: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[MemberNumberChanger] Error: #{e.message}"
-        failure("Error changing member number: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
 

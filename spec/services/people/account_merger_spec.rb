@@ -66,7 +66,7 @@ RSpec.describe People::AccountMerger do
         result = described_class.new(source_person: source_person, target_person: source_person).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('identical')
+        expect(result.message).to include(I18n.t("services.errors.same_person"))
       end
 
       it 'fails when target missing' do

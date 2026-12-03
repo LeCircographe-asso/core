@@ -84,7 +84,7 @@ RSpec.describe People::DonationReceiptIssuer do
       result = described_class.new(payment_line: membership_line).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("not a donation")
+      expect(result.message).to include(I18n.t("services.errors.not_a_donation"))
     end
 
     it "fails when a receipt already exists for the payment_line" do
@@ -93,7 +93,7 @@ RSpec.describe People::DonationReceiptIssuer do
       result = described_class.new(payment_line: donation_line).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("already exists")
+      expect(result.message).to include(I18n.t("services.errors.receipt_already_exists"))
       expect(result.donation_receipt).to be_present
     end
 
@@ -101,14 +101,14 @@ RSpec.describe People::DonationReceiptIssuer do
       result = described_class.new.call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("Invalid receipt data")
+      expect(result.message).to include("Données invalides")
     end
 
     it "fails when payment_line_id does not resolve" do
       result = described_class.new(payment_line_id: 999_999).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("not found")
+      expect(result.message).to include(I18n.t("services.errors.record_not_found"))
     end
 
     it "snapshots the donor's name and address at issuance" do
@@ -127,7 +127,7 @@ RSpec.describe People::DonationReceiptIssuer do
       result = described_class.new(payment_line: pending_line).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("not successful")
+      expect(result.message).to include(I18n.t("services.errors.payment_not_successful"))
     end
 
     it "fails when the payment method is 'offered'" do
@@ -137,7 +137,7 @@ RSpec.describe People::DonationReceiptIssuer do
       result = described_class.new(payment_line: offered_line).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("monetary flow")
+      expect(result.message).to include(I18n.t("services.errors.offered_donation_no_receipt"))
     end
   end
 end

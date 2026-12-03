@@ -27,12 +27,12 @@ module People
     validate :offer_reason_required_for_offered_update
 
     def call
-      return failure("Invalid payment data: #{errors.full_messages.join(', ')}") unless valid?
+      return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
       target_payment = resolve_payment
       updater = resolve_updater
 
-      return failure("Insufficient permissions to update payment") unless updater.can?("payments.correct")
+      return failure(I18n.t("services.errors.insufficient_permissions.generic")) unless updater.can?("payments.correct")
 
       update_attrs = build_update_attributes
 
@@ -59,12 +59,12 @@ module People
         success(payment: target_payment, message: "Payment updated successfully")
       end
     rescue ActiveRecord::RecordNotFound => e
-      failure("Record not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::PaymentUpdater] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error updating payment: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -117,7 +117,7 @@ module People
     end
 
     def payment_identifier_present
-      errors.add(:payment_id, "must be provided") if payment.blank? && payment_id.blank?
+      errors.add(:payment_id, :blank) if payment.blank? && payment_id.blank?
     end
 
     def normalized_offer_reason
@@ -140,7 +140,7 @@ module People
       return unless resulting_payment_method == "offered"
       return if normalized_offer_reason.present? || resolve_payment.offer_reason.present?
 
-      errors.add(:offer_reason, "must be provided for an offered payment")
+      errors.add(:offer_reason, :blank)
     rescue ActiveRecord::RecordNotFound
       nil
     end

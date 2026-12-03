@@ -49,7 +49,7 @@ RSpec.describe AttendanceListManagement::AttendanceListCreator do
         result = described_class.new(name: 'Test', start_date: Time.current, created_by_id: 999_999).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('User not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
   end

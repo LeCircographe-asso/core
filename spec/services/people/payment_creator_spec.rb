@@ -119,7 +119,7 @@ RSpec.describe People::PaymentCreator do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Invalid payment data')
+        expect(result.message).to include("Données invalides")
       end
 
       it 'fails when payment_method is invalid' do
@@ -133,7 +133,7 @@ RSpec.describe People::PaymentCreator do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('Invalid payment data')
+        expect(result.message).to include("Données invalides")
       end
 
       it 'fails when payment lines total mismatch' do
