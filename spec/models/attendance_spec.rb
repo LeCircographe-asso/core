@@ -29,6 +29,36 @@ RSpec.describe Attendance, type: :model do
         expect(duplicate.errors[:person_id]).to include("est déjà marqué présent aujourd'hui")
       end
 
+      it 'allows a meeting, an event and a training on the same day, each once' do
+        lists = %i[training meeting event].map { |type| create(:attendance_list, list_type: type) }
+        lists.each { |list| create(:attendance, person: person, attendance_list: list, date: Date.current) }
+
+        lists.each do |list|
+          expect(build(:attendance, person: person, attendance_list: list, date: Date.current)).not_to be_valid
+        end
+        other_training = create(:attendance_list, list_type: :training)
+        expect(build(:attendance, person: person, attendance_list: other_training, date: Date.current)).not_to be_valid
+        expect(build(:attendance, person: person, attendance_list: create(:attendance_list, list_type: :meeting), date: Date.current)).to be_valid
+      end
+
+      it 'is also guaranteed by the database' do
+        meeting = create(:attendance_list, list_type: :meeting)
+        [ nil, meeting ].each do |list|
+          create(:attendance, person: person, attendance_list: list, date: Date.current)
+          copy = build(:attendance, person: person, attendance_list: list, date: Date.current)
+          copy.valid?
+          expect { described_class.transaction(requires_new: true) { copy.save!(validate: false) } }.to raise_error(ActiveRecord::RecordNotUnique)
+        end
+      end
+
+      it 'freezes the type of a list once someone is on it' do
+        list = create(:attendance_list, list_type: :meeting)
+        create(:attendance, person: person, attendance_list: list, date: Date.current)
+
+        expect(list.update(list_type: :training)).to be(false)
+        expect(list.reload.update(name: 'Autre nom')).to be(true)
+      end
+
       it 'allows same person on different dates' do
         create(:attendance, person: person, date: Date.current)
         different_date = build(:attendance, person: person, date: Date.yesterday)

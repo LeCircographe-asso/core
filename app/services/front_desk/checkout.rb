@@ -131,7 +131,7 @@ module FrontDesk
     # Après la vente (D5) : un pointage impossible n'annule rien, il devient un avertissement.
     def check_in(people)
       people.each_with_object([ [], [] ]) do |person, (attendances, warnings)|
-        if person.attendances.exists?(date: Date.current)
+        if person.attendances.at_training.exists?(date: Date.current)
           warnings << I18n.t("services.front_desk_checkout.already_present", name: person.full_name)
           next
         end

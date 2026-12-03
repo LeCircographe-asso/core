@@ -89,6 +89,14 @@ RSpec.describe 'Admin::Attendances', type: :request do
       expect { add(create(:person, :with_basic_membership), create(:attendance_list, list_type: :training)) }.to change(Attendance, :count).by(1)
     end
 
+    it 'counts the training of someone already recorded at a meeting the same day' do
+      add(member, create(:attendance_list, list_type: :meeting))
+      add(member, create(:attendance_list, list_type: :training))
+
+      expect(member.attendances.count).to eq(2)
+      expect(pack.reload.sessions_remaining).to eq(4)
+    end
+
     it 'uses a session when no list is given' do
       post admin_attendances_path, params: { attendance: { person_id: member.id } }
 

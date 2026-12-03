@@ -74,7 +74,7 @@ module Admin
       end
 
       def present_today?
-        person.attendances.exists?(date: Date.current)
+        person.attendances.at_training.exists?(date: Date.current)
       end
 
       def price(cents)
