@@ -14,7 +14,8 @@ module Admin
       {
         payments: sorted(@filtered_payments),
         total_amount: calculate_total_amount,
-        total_donation: calculate_total_donation
+        total_donation: calculate_total_donation,
+        total_offered: calculate_total_offered
       }
     end
 
@@ -80,16 +81,20 @@ module Admin
 
     # The filtered relation joins payment_lines (includes, donations_only): summing on it would count
     # a payment once per line, or drop equal amounts (distinct). Totals start from the ids instead.
-    def successful_payments
-      Payment.success.where(id: @filtered_payments.except(:includes).select(:id))
+    def listed_payments
+      Payment.where(id: @filtered_payments.except(:includes).select(:id))
     end
 
     def calculate_total_amount
-      successful_payments.sum(:total_cents)
+      listed_payments.received.sum(:total_cents)
+    end
+
+    def calculate_total_offered
+      listed_payments.success.offered.sum(:total_cents)
     end
 
     def calculate_total_donation
-      PaymentLine.where(payment_id: successful_payments.select(:id), item_type: "Donation").sum(:amount_cents)
+      PaymentLine.where(payment_id: listed_payments.received.select(:id), item_type: "Donation").sum(:amount_cents)
     end
   end
 end

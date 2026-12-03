@@ -13,7 +13,7 @@ module Admin
         contributions_active:    Contribution.currently_active.count,
         persons:                 Person.count,
         users:                   User.count,
-        revenue_month:           Payment.this_month.where(status: :success).sum(:total_cents) / 100.0,
+        revenue_month:           Payment.received.this_month.sum(:total_cents) / 100.0,
         new_members_today:       Person.where(created_at: Date.current.all_day).count
       }
     end

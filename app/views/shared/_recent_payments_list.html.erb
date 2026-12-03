@@ -6,8 +6,8 @@
       <div class="space-y-2 mt-2">
         <% recent_payments.each do |payment| %>
           <% is_beneficiary_only = payment.person_id != person.id %>
-          <%# Montant = ce que CETTE personne a payé ; 0 si quelqu'un d'autre a réglé pour elle. %>
-          <% displayed_amount_cents = is_beneficiary_only ? 0 : payment.total_cents %>
+          <%# Montant = ce que CETTE personne a payé  ; 0 si offert ou réglé par quelqu'un d'autre. %>
+          <% displayed_amount_cents = is_beneficiary_only || payment.is_offered? ? 0 : payment.total_cents %>
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-1.5 h-1.5 rounded-full shrink-0 <%= payment.success? ? 'bg-green-500' : payment.pending? ? 'bg-amber-400' : 'bg-gray-300' %>"></span>
