@@ -99,8 +99,8 @@ Chaque document Markdown déclare un statut dans son header :
 ## Frontend, UX et design
 
 - [`development/turbo.md`](development/turbo.md) — diagnostic Turbo / Frames / Streams / Importmap.
-- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Flowbite.
-- [`design/color_system.md`](design/color_system.md) — palette, tokens, accessibilité.
+- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Importmap.
+- [`design/color_system.md`](design/color_system.md) — couleurs, règles de design, mobile.
 
 ## Operations
 
@@ -126,7 +126,4 @@ Chaque document Markdown déclare un statut dans son header :
 > Vivant, en évolution. Versionné dans `dev` mais hors de la doc publique. Voir [`internal/README.md`](internal/README.md).
 
 - [`internal/todo.md`](internal/todo.md) — backlog produit + dette technique.
-- [`internal/optimizations_backlog.md`](internal/optimizations_backlog.md) — backlog optimisations infra/UX.
-- [`internal/refonte.md`](internal/refonte.md) — feuille de route refonte UX/UI (working document).
-- [`internal/css_migration.md`](internal/css_migration.md) — plan de migration CSS.
 - [`internal/sqlite_deployment.md`](internal/sqlite_deployment.md) — alternative bare-metal au flux Kamal.

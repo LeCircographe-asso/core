@@ -22,13 +22,6 @@ class WebAccountIconComponent < ViewComponent::Base
     end
   end
 
-  def tooltip_data
-    {
-      controller: "tooltip",
-      'tooltip-content-value': icon_title
-    }
-  end
-
   def svg_path
     if person.user
       # Check circle icon

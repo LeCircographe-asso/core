@@ -1,0 +1,55 @@
+/*
+ * Below 768px, a .table-cards table shows each row as a card. A cell with data-label shows its
+ * label on the left; a cell without one is the card's title. Deliberately outside any layer, so
+ * that it wins over utilities such as table-row, px-6 or whitespace-nowrap.
+ */
+@media (max-width: 767.98px) {
+  .table-cards,
+  .table-cards tbody,
+  .table-cards td {
+    display: block;
+  }
+
+  .table-cards thead,
+  .table-cards-skip-first td:first-child:not([colspan]) {
+    display: none;
+  }
+
+  .table-cards tr {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+  }
+
+  .table-cards td {
+    padding: 0.25rem 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table-cards td :is(a, button) {
+    white-space: nowrap;
+  }
+
+  .table-cards td:not([data-label], [colspan]) {
+    order: -1;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .table-cards td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    text-align: right;
+  }
+
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    margin-right: auto;
+    font-weight: 500;
+    color: #4b5563;
+  }
+}

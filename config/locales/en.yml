@@ -304,6 +304,15 @@ en:
       destroy:
         deactivated: Adhésion désactivée avec succès.
     payments:
+      columns:
+        date: Date
+        person: Person
+        status: Status
+        method: Method
+        details: Details
+        amount: Amount
+        recorded_by: Recorded by
+        actions: Actions
       create:
         failure_alert: 'Error creating payment: %{message}'
         created_notice: Paiement créé avec succès
@@ -970,6 +979,15 @@ en:
           create_member: Create a Member
       members:
         index:
+          columns:
+            id: ID
+            number: Number
+            name: Name
+            contact: Contact
+            membership: Membership status
+            contributions: Contributions
+            account: Account
+            actions: Actions
           filters:
             all: All members
             with_active_membership: Paid-up members
@@ -1101,6 +1119,7 @@ en:
           message_label: Message
           message_placeholder: Tell us about your project, your question or what you need…
           honeypot_label: "Leave this field empty"
+          submitting: Sending…
           submit: Send the message
         room_booking:
           legend: "Your room request"
