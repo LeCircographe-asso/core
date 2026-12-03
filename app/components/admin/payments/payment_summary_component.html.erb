@@ -44,5 +44,8 @@
       <span class="text-lg font-semibold text-gray-900">Revenus totaux :</span>
       <span class="text-2xl font-bold text-brand-primary"><%= total_revenue_formatted %></span>
     </div>
+    <% if total_offered.positive? %>
+      <p class="mt-1 text-right text-sm text-gray-600"><%= t("admin.payments.summary.offered", amount: total_offered_formatted) %></p>
+    <% end %>
   </div>
 </div>

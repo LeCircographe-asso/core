@@ -89,7 +89,7 @@ module Admin
                   method: :delete,
                   form: {
                     data: {
-                      turbo_confirm: "Êtes-vous sûr de vouloir annuler ce paiement ?",
+                      turbo_confirm: helpers.t("admin.payments.cancel_confirm"),
                       turbo_frame: "_top"
                     }
                   },
