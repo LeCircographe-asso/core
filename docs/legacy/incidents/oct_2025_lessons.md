@@ -131,9 +131,7 @@ Le détail complet (code middleware, rendu HTML des horaires) reste dans
    décrites en §3 sont devenues les §4.1 à §4.5 de ce guide).
 2. Migration des `Sprockets`-isms restants vers Propshaft (séparation
    `application.css` / `tailwind.css` / `application.scss`).
-3. Adoption du backlog
-   [`../../internal/optimizations_backlog.md`](../../internal/optimizations_backlog.md)
-   pour suivre les optimisations Docker/CI/sécurité encore en attente.
+3. Adoption d'un backlog Docker/CI/sécurité (clos et supprimé le 2026-12-03).
 4. Workflow Git strict (`dev` → `staging` → `production`, jamais en direct).
 
 ## 9. Pourquoi conserver ce document
