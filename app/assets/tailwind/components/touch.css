@@ -4,7 +4,8 @@
  * `.touch-target` is the opt-in for plain text links.
  */
 @media (pointer: coarse) {
-  :is(button:not([role="switch"]), select, summary, a.inline-flex, a.flex, a.white-button, .admin-btn-primary, .faq-tab,
+  /* :where, so that an element with a larger min-h-* keeps it. */
+  :where(button:not([role="switch"]), select, summary, a.inline-flex, a.flex, a.white-button, .admin-btn-primary, .faq-tab,
   .sidebar-link, .touch-target,
   input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"])) {
     min-height: 2.75rem;
