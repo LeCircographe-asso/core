@@ -1,6 +1,6 @@
 <% payment_display = Admin::Payments::PaymentDisplayComponent.new(payment: payment) %>
 <tr id="payment_row_<%= payment.id %>" class="table-row hover:bg-gray-50" data-admin-payments-target="tableRow">
-  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+  <td data-label="<%= t("admin.payments.columns.date") %>" class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
     <%= payment_display.display_date %>
   </td>
 
@@ -8,27 +8,27 @@
     <%= payment_display.display_person %>
   </td>
 
-  <td class="px-6 py-4 whitespace-nowrap text-sm">
+  <td data-label="<%= t("admin.payments.columns.status") %>" class="px-6 py-4 whitespace-nowrap text-sm">
     <%= payment_display.display_status %>
   </td>
 
-  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+  <td data-label="<%= t("admin.payments.columns.method") %>" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
     <%= payment_display.display_payment_method %>
   </td>
 
-  <td class="px-6 py-4 text-sm text-gray-500">
+  <td data-label="<%= t("admin.payments.columns.details") %>" class="px-6 py-4 text-sm text-gray-500">
     <%= payment_display.display_payment_lines %>
   </td>
 
-  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+  <td data-label="<%= t("admin.payments.columns.amount") %>" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
     <%= payment_display.display_amount %>
   </td>
 
-  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+  <td data-label="<%= t("admin.payments.columns.recorded_by") %>" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
     <%= payment_display.display_recorded_by %>
   </td>
 
-  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+  <td data-label="<%= t("admin.payments.columns.actions") %>" class="px-6 py-4 whitespace-nowrap text-sm font-medium">
     <%= render "payment_actions",
                payment: payment,
                list_filter_params: local_assigns.fetch(:list_filter_params, {}) %>

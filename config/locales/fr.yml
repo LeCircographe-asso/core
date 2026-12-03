@@ -742,6 +742,15 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      columns:
+        date: Date
+        person: Personne
+        status: Statut
+        method: Méthode
+        details: Détails
+        amount: Montant
+        recorded_by: Enregistré par
+        actions: Actions
       show:
         use_inline_notice: Utilisez l'édition inline pour modifier les paiements
       not_found_alert: Paiement introuvable.
@@ -1537,6 +1546,15 @@ fr:
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
+          columns:
+            id: ID
+            number: Numéro
+            name: Nom
+            contact: Contact
+            membership: Statut Adhésion
+            contributions: Cotisations
+            account: Compte
+            actions: Actions
           page_title: Membres
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
