@@ -1097,6 +1097,7 @@ en:
           message_label: Message
           message_placeholder: Tell us about your project, your question or what you need…
           honeypot_label: "Leave this field empty"
+          submitting: Sending…
           submit: Send the message
         room_booking:
           legend: "Your room request"

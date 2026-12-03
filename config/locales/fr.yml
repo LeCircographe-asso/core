@@ -1678,6 +1678,7 @@ fr:
           message_label: Message
           message_placeholder: Parle-nous de ton projet, de ta question ou de ton besoin…
           honeypot_label: "Ne pas remplir ce champ"
+          submitting: Envoi…
           submit: Envoyer le message
         room_booking:
           legend: "Ta demande de salle"
