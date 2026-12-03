@@ -29,7 +29,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # Set bundle configuration (RAILS_ENV will be set at runtime via Kamal)
 ENV BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development"
+    BUNDLE_WITHOUT="development:test"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
@@ -67,7 +67,12 @@ RUN bundle exec bootsnap precompile app/ lib/
 # Layer 6: Precompile assets (depends on code and assets)
 RUN SECRET_KEY_BASE="a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2" \
     RAILS_ENV=staging \
-    ./bin/rails assets:precompile
+    ./bin/rails assets:precompile && \
+    rm -rf "${BUNDLE_PATH}"/ruby/*/gems/tailwindcss-ruby-*/exe
+
+# Only these folders are writable by the app user (uid 1000). Done here because a chown in the final
+# stage would store every file a second time. The CSS compiler removed above only serves the build.
+RUN chown -R 1000:1000 db log storage tmp
 
 # Final stage for app image
 FROM base
@@ -83,7 +88,7 @@ COPY --from=build /rails /rails
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
     mkdir -p /app/log /app/tmp/pids && \
-    chown -R rails:rails db log storage tmp /app/log /app/tmp
+    chown -R rails:rails /app/log /app/tmp
 USER 1000:1000
 
 # Entrypoint prepares the database.
