@@ -1473,8 +1473,8 @@ en:
       sent_to_email_notice: Instructions de réinitialisation du mot de passe envoyées à %{email}.
       must_be_signed_in_alert: Vous devez être connecté pour effectuer cette action.
     invalid_token_alert: Le lien de réinitialisation du mot de passe est invalide ou a expiré.
-    rate_limited_alert: Trop de tentatives de réinitialisation. Veuillez réessayer dans 15 minutes.
-    reset_rate_limited_alert: Trop de changements de mot de passe. Veuillez réessayer plus tard.
+    rate_limited_alert: Too many reset attempts. Please try again in 15 minutes.
+    reset_rate_limited_alert: Too many password changes. Please try again later.
   registrations:
     disabled_notice: Public sign-up is temporarily disabled.
     rate_limited_alert: "Too many sign-ups. Try again in an hour."
