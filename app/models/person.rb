@@ -140,6 +140,14 @@ class Person < ApplicationRecord
     end
   end
 
+  # Today needs a running membership. For a past day, one that covered it is enough, even if it was
+  # replaced (upgrade) or has expired since.
+  def member_on?(date)
+    covering = memberships.where("started_at <= :date AND ended_at >= :date", date: date)
+    covering = date < Date.current ? covering.where.not(status: :pending) : covering.active
+    covering.exists?
+  end
+
   # A parent or visitor: a Basic membership lets them in for the day, without any contribution.
   def basic_visitor?
     current_membership&.membership_type&.basic? || false

@@ -14,6 +14,7 @@ module AttendanceManagement
 
       begin
         person = Person.find(person_id)
+        return failure(I18n.t("services.errors.attendance_needs_membership", name: person.full_name)) unless person.member_on?(date || Date.current)
 
         attendance = Attendance.create!(
           person: person,

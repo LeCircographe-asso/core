@@ -25,7 +25,7 @@ RSpec.describe 'Admin::Attendances', type: :request do
   describe 'POST /admin/attendance_lists/:attendance_list_id/attendances' do
     it 'adds the person to the list and redirects to the list page' do
       attendance_list = create(:attendance_list)
-      person = create(:person)
+      person = create(:person, :with_basic_membership)
 
       expect do
         post admin_attendance_list_attendances_path(attendance_list), params: {
@@ -36,6 +36,19 @@ RSpec.describe 'Admin::Attendances', type: :request do
       expect(response).to redirect_to(admin_attendance_list_path(attendance_list))
       expect(Attendance.last.attendance_list_id).to eq(attendance_list.id)
     end
+  end
+
+  it 'refuses someone without a membership from the list page, and says why' do
+    attendance_list = create(:attendance_list)
+    person = create(:person)
+
+    expect do
+      post admin_attendance_list_attendances_path(attendance_list), params: {
+        attendance: { person_id: person.id, attendance_list_id: attendance_list.id }
+      }
+    end.not_to change(Attendance, :count)
+
+    expect(flash[:alert]).to include(I18n.t('services.errors.attendance_needs_membership', name: person.full_name))
   end
 
   describe 'DELETE /admin/attendance_lists/:attendance_list_id/attendances/:id' do
