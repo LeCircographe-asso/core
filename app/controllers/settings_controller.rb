@@ -6,6 +6,10 @@ class SettingsController < ApplicationController
 
   before_action :require_authentication
 
+  # A 6-digit code must not be guessable: 5 tries per account, new codes included.
+  rate_limit to: 5, within: User::EMAIL_CHANGE_CODE_TTL, only: :update, by: -> { Current.user.id },
+             if: -> { params[:email_verification_code].present? }, with: -> { too_many_email_code_attempts }
+
   def show
     @user = current_user
   end
@@ -41,6 +45,11 @@ class SettingsController < ApplicationController
     params.expect(
       user: %i[image_rights newsletter_subscribed get_involved dyslexic_font]
     )
+  end
+
+  def too_many_email_code_attempts
+    @user = current_user
+    render_email_change_error(t("settings.update.email_change_error_too_many"), params[:ui_context] == "profile")
   end
 
   def email_change_flow?

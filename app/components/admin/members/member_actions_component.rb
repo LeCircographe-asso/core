@@ -156,10 +156,8 @@ module Admin
         return unless current_user.can?("members.restore")
 
         form_tag restore_admin_member_path(person), method: :post, class: "flex items-center" do
-          email_field_tag(:email_address, "", placeholder: i18n(:new_email_placeholder), required: true,
-                                              class: "border border-gray-300 rounded-md px-3 py-2 shadow-sm focus:outline-none focus:ring-brand-accent focus:border-brand-accent sm:text-sm mr-2") +
-            submit_tag(i18n(:restore_user),
-                       class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500")
+          submit_tag(i18n(:restore_user),
+                     class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500")
         end
       end
 

@@ -157,6 +157,18 @@ RSpec.describe "Settings", type: :request do
       expect(user.reload.email_address).not_to eq(new_email)
     end
 
+    it "refuses even the right code after 5 wrong ones" do
+      new_email = "guessed-#{user.id}@example.com"
+      user.store_email_change_request!(new_email: new_email, code: "123456")
+      attempt = ->(code) { patch_settings({ email_confirm: new_email, email_verification_code: code, user: { email_address: new_email } }) }
+
+      5.times { attempt.call("000000") }
+      attempt.call("123456")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.email_address).not_to eq(new_email)
+    end
+
     it "supports html request for invalid verification code" do
       new_email = "invalid-html-#{user.id}@example.com"
       user.store_email_change_request!(new_email: new_email, code: "123456")
