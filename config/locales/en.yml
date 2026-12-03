@@ -1398,7 +1398,7 @@ en:
       user_not_found: "User not found: %{message}"
       register_existing_web_account: "This person already has a web account."
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
-      no_usable_contribution: "This person has no usable contribution left (used up, suspended or expired): the attendance is not recorded."
+      no_usable_contribution: "This person has no usable contribution (none, used up, suspended or expired): the attendance is not recorded."
       restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
@@ -1838,7 +1838,7 @@ en:
             base:
               contribution_unusable: "Contribution used up, suspended or expired, or Circus membership ended: the attendance is not recorded."
             person_id:
-              daily_presence_taken: est déjà marqué présent aujourd'hui
+              daily_presence_taken: "is already marked present on that day"
         payment_line:
           attributes:
             item_type:

@@ -134,7 +134,7 @@ fr:
             base:
               contribution_unusable: "Cotisation épuisée, suspendue ou expirée, ou adhésion Cirque terminée : la présence n'est pas enregistrée."
             person_id:
-              daily_presence_taken: est déjà marqué présent aujourd'hui
+              daily_presence_taken: "est déjà marquée présente ce jour-là"
         payment_line:
           attributes:
             item_type:
@@ -1231,7 +1231,7 @@ fr:
       user_not_found: "Utilisateur introuvable : %{message}"
       register_existing_web_account: "Cette personne a déjà un compte web."
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
-      no_usable_contribution: "Cette personne n'a plus de cotisation utilisable (épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."
+      no_usable_contribution: "Cette personne n'a pas de cotisation utilisable (aucune, épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."
       restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
