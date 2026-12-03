@@ -19,6 +19,15 @@ RSpec.describe "Admin::Partners", type: :request do
       link = Nokogiri::HTML(response.body).at_css(%(a[href="#{edit_admin_partner_path(partner)}"]))
       expect(link["data-turbo-frame"]).to eq("modal")
     end
+
+    it "redirects a volunteer away from the list and the form" do
+      login_as(create(:user, :volunteer))
+
+      [ admin_partners_path, new_admin_partner_path ].each do |path|
+        get path
+        expect(response).to redirect_to(admin_dashboard_index_path)
+      end
+    end
   end
 
   describe "POST /admin/partners" do

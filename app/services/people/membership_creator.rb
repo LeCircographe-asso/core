@@ -170,7 +170,7 @@ module People
         lines << {
           item_type: "Donation",
           amount_cents: normalized_donation_cents,
-          description: "Donation"
+          description: I18n.t("payment_line.item_description.donation_fallback")
         }
       end
 

@@ -34,7 +34,8 @@
       </div>
       <div>
         <%= form.label :image, t("#{scope}.image"), class: label %>
-        <% if event.image.attached? %>
+        <%# A rejected upload is not saved yet: it has no URL to preview. %>
+        <% if event.image.attached? && event.image.blob.persisted? %>
           <%= image_tag event.card_image, alt: "", class: "mb-2 h-32 w-auto rounded-md object-cover" %>
         <% end %>
         <%= form.file_field :image, accept: AttachedImageValidatable::ALLOWED_CONTENT_TYPES.join(","), class: "block w-full text-sm" %>

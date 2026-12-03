@@ -91,7 +91,7 @@ module People
     def default_description_for(item_type)
       base = item_type.to_s.downcase
       if donation_line?(item_type)
-        "Donation"
+        I18n.t("payment_line.item_description.donation_fallback")
       else
         "Paiement #{base}"
       end
