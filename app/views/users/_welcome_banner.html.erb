@@ -15,7 +15,7 @@
         <% if steps[step] %>
           <span class="text-gray-500 line-through"><%= t("users.welcome_banner.steps.#{step}") %></span>
         <% else %>
-          <%= link_to t("users.welcome_banner.steps.#{step}"), url, class: "text-brand-primary hover:underline" %>
+          <%= link_to t("users.welcome_banner.steps.#{step}"), url, class: "touch-target text-brand-primary hover:underline" %>
         <% end %>
       </li>
     <% end %>

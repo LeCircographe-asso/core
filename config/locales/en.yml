@@ -57,6 +57,7 @@ en:
       index:
         clear_search: Clear search
     sidebar:
+      dashboard: "Dashboard"
       menu: "Menu"
       view_site: "View site"
       management: "Management"
