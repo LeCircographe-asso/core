@@ -8,6 +8,7 @@ class User < ApplicationRecord
   after_create_commit :broadcast_dashboard_stats
 
   EMAIL_CHANGE_CODE_TTL = 15.minutes
+  MIN_PASSWORD_LENGTH = 10
 
   attr_accessor :cgu, :privacy_policy
 
@@ -56,8 +57,8 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :person, presence: true
-  # Same floor as public registration; nil when the password is not being changed.
-  validates :password, length: { minimum: 6 }, allow_nil: true
+  # nil when the password is not being changed: older, shorter passwords still sign in.
+  validates :password, length: { minimum: MIN_PASSWORD_LENGTH }, allow_nil: true
   validate :email_uniqueness_and_identity_consistency
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
   validates :privacy_policy, acceptance: { message: :must_accept }, unless: :created_by_admin?

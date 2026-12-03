@@ -131,7 +131,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Pour les priorités a
 
 #### Zone 2 — fonctionnels mais à stabiliser
 
-`Web::Signup`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `People::AttachUserToPerson`, `People::AccountLinker`, `UserManagement::UserDeleter`, `People::AccountMerger`.
+`Web::Signup`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `UserManagement::UserDeleter`, `People::AccountMerger`.
 
 > ✅ `app/services/event_management/` et `app/services/admin/operations/` (mentionnés comme orphelins/non-utilisés dans une version antérieure de ce document) ont depuis été supprimés — CRUD inline confirmé dans `Admin::EventsController`.
 

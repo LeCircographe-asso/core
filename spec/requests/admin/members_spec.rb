@@ -352,6 +352,7 @@ RSpec.describe 'Admin::Members', type: :request do
       login_as(create(:user, :super_admin))
       get admin_member_path(closed.person)
       expect(response.body).to include(restore_admin_member_path(closed.person))
+      expect(response.body).not_to include('name="email_address"')
     end
 
     context 'when authenticated as super_admin' do
