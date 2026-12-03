@@ -93,4 +93,71 @@ RSpec.describe People::PaymentCoverage do
     expect(log.user_id).to eq(admin.id)
     expect(JSON.parse(log.change_data)).to eq("payment_method" => %w[cash card])
   end
+
+  describe "after an upgrade" do
+    let(:trimester) { create(:contribution_formula, :trimester, price_cents: 6000) }
+    let(:annual) { create(:contribution_formula, :annual, price_cents: 20_000) }
+    let(:pack) { payment && person.contributions.sole }
+
+    def upgrade(from, formula)
+      People::ContributionUpgrader.new(person_id: person.id, from_contribution_id: from.id, to_formula_id: formula.id,
+                                       payment_method: "cash", recorded_by_id: admin.id).call
+    end
+
+    def cancel_payment(paid)
+      People::PaymentCanceller.new(payment_id: paid.id, deleted_by_id: admin.id, reason: "Erreur").call
+    end
+
+    def restore_payment(paid)
+      People::PaymentRestorer.new(payment_id: paid.id, restored_by_id: admin.id, reason: "Erreur").call
+    end
+
+    it "gives back the previous contribution with its sessions, and takes it again on restore" do
+      pack.update!(sessions_remaining: 4)
+      sale = upgrade(pack, trimester)
+
+      expect(cancel_payment(sale.payment).success?).to be(true)
+      expect(sale.new_contribution.reload).to be_inactive
+      expect(pack.reload).to have_attributes(status: "active", sessions_remaining: 4)
+
+      expect(restore_payment(sale.payment).success?).to be(true)
+      expect(sale.new_contribution.reload).to be_active
+      expect(pack.reload).to have_attributes(status: "suspended", suspended_reason: start_with("Upgrade vers"))
+    end
+
+    it "gives back the previous membership, and takes it again on restore" do
+      basic = create(:membership_type, :basic, price_cents: 100)
+      People::MembershipCreator.new(person: person, membership_type_id: basic.id, payment_method: "cash", recorded_by_id: admin.id).call
+      old = person.memberships.sole
+      sale = FrontDesk::Checkout.new(recorded_by: volunteer, payer_id: person.id, payment_method: "cash",
+                                     items: [ { person_id: person.id, membership_type_id: circus.id } ]).call
+
+      cancel_payment(sale.payment)
+      expect(old.reload).to be_active
+      expect(person.reload.memberships.active).to eq([ old ])
+
+      expect(restore_payment(sale.payment).success?).to be(true)
+      expect(person.reload.memberships.active.sole.membership_type).to eq(circus)
+    end
+
+    it "skips a step whose own payment is cancelled" do
+      first = upgrade(pack, trimester)
+      second = upgrade(first.new_contribution, annual)
+      cancel_payment(first.payment)
+      expect(person.contributions.active.sole).to eq(second.new_contribution)
+
+      cancel_payment(second.payment)
+
+      expect(first.new_contribution.reload).not_to be_active
+      expect(person.contributions.active.reload.sole).to eq(pack)
+    end
+
+    it "gives nothing back when the whole chain is cancelled" do
+      sale = upgrade(pack, trimester)
+      cancel
+      cancel_payment(sale.payment)
+
+      expect(person.contributions.active).to be_empty
+    end
+  end
 end

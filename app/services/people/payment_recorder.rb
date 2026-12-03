@@ -62,7 +62,7 @@ module People
           )
         end
 
-        log_audit_create(payment, recorder, created_lines)
+        log_audit_create(payment, recorder, created_lines, normalized_lines)
         instrument_payment_created(payment, created_lines.length)
       end
 
@@ -117,9 +117,13 @@ module People
 
     # Le log de création vit ici (pas dans un callback `Payment#after_create`) car
     # `payment_lines` n'existe qu'une fois cette méthode passée — voir plan Phase 2.B.
-    def log_audit_create(payment, recorder, created_lines)
+    # `replaces`: the membership or contribution an upgrade stopped (see People::PaymentCoverage).
+    def log_audit_create(payment, recorder, created_lines, given_lines)
       change_data = {
-        lines: created_lines.map { |line| { item_type: line.item_type, item_id: line.item_id, person_id: line.person_id, amount_cents: line.amount_cents } }
+        lines: created_lines.zip(given_lines).map do |line, given|
+          { item_type: line.item_type, item_id: line.item_id, person_id: line.person_id, amount_cents: line.amount_cents,
+            replaces_id: given[:replaces_id] }.compact
+        end
       }
       PaymentAuditLog.log(payment, recorder, "create", change_data)
     end
