@@ -8,6 +8,8 @@ class Payment < ApplicationRecord
   include BroadcastsDashboardStats
 
   attr_accessor :allow_hard_delete
+  # Who makes the change, for the audit log (default: who recorded the payment).
+  attr_accessor :audit_actor
 
   # Relations — voir docs/domain_model.md et docs/payments.md.
   belongs_to :person
@@ -120,7 +122,7 @@ class Payment < ApplicationRecord
         to: status
       }
     }
-    PaymentAuditLog.log(self, recorded_by, "status_change", change_data)
+    PaymentAuditLog.log(self, audit_actor || recorded_by, "status_change", change_data)
 
     # Invalidate cache when status changes
     Rails.cache.delete("total_successful_payments")
