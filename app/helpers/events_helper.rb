@@ -5,6 +5,7 @@ module EventsHelper
   def event_image_source(event, size)
     return size == :card ? event.card_image : event.cover_image if event.image.attached?
 
+    # TODO: drop picture_url once every event uses an uploaded image.
     event.picture_url.presence || hero_image("event_#{size}_#{event.id || event.object_id}".to_sym)
   end
 
