@@ -18,8 +18,6 @@ module People
 
     Result = Struct.new(:success?, :donation_receipt, :errors, :message, keyword_init: true)
 
-    MAX_ATTEMPTS = 3
-
     attr_accessor :payment_line
 
     attribute :payment_line_id, :integer
@@ -60,11 +58,10 @@ module People
       PaymentLine.find_by(id: payment_line_id)
     end
 
+    # Reading the last number and writing the next one must be one step: SQLite transactions take the
+    # write lock first (immediate mode), so two receipts issued together wait for each other.
     def create_receipt(target_line)
-      attempts = 0
-
-      begin
-        attempts += 1
+      DonationReceipt.transaction do
         donor = target_line.payment.person
 
         DonationReceipt.create!(
@@ -76,17 +73,14 @@ module People
           donor_name: donor.full_name,
           donor_address: address_snapshot(donor)
         )
-      rescue ActiveRecord::RecordNotUnique
-        raise if attempts >= MAX_ATTEMPTS
-
-        retry
       end
     end
 
+    # Compared as integers: as text, "2026-1000" sorts before "2026-999".
     def next_number(year)
       prefix = "#{year}-"
-      last_number = DonationReceipt.where("number LIKE ?", "#{prefix}%").order(:number).pick(:number)
-      sequence = last_number ? last_number.delete_prefix(prefix).to_i + 1 : 1
+      numbers = DonationReceipt.uncached { DonationReceipt.where("number LIKE ?", "#{prefix}%").pluck(:number) }
+      sequence = numbers.map { |number| number.delete_prefix(prefix).to_i }.max.to_i + 1
       format("%s%03d", prefix, sequence)
     end
 
