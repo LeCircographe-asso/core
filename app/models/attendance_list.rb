@@ -15,6 +15,8 @@ class AttendanceList < ApplicationRecord
   validates :start_date, presence: true
   validates :end_date, presence: true
   validate :end_after_start
+  # Attendances follow the rules of their type (sessions used, one training per day).
+  validate :type_fixed_once_used, on: :update
 
   before_validation :set_default_name, if: -> { name.blank? }
 
@@ -24,6 +26,10 @@ class AttendanceList < ApplicationRecord
     return unless start_date.present? && end_date.present? && end_date <= start_date
 
     errors.add(:end_date, "doit être après la date de début")
+  end
+
+  def type_fixed_once_used
+    errors.add(:list_type, :fixed_once_used) if list_type_changed? && attendances.exists?
   end
 
   def set_default_name

@@ -125,6 +125,10 @@ fr:
               below_price: doit être inférieur ou égal au prix, qui doit être renseigné
             ends_at:
               after_start: doit être après le début
+        attendance_list:
+          attributes:
+            list_type:
+              fixed_once_used: "ne peut plus changer : des présences sont déjà enregistrées dans ce registre"
         attendance:
           attributes:
             base:

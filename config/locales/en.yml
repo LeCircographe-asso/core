@@ -1829,6 +1829,10 @@ en:
               below_price: must not exceed the price, which must be set
             ends_at:
               after_start: must be after the start
+        attendance_list:
+          attributes:
+            list_type:
+              fixed_once_used: "can no longer change: attendances are already recorded in this list"
         attendance:
           attributes:
             base:
