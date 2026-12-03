@@ -41,7 +41,7 @@ for group in $(seq "$groups"); do
   echo "::endgroup::"
   sed -i "s#$work/app$group/#$root/#g" "$work/app$group/coverage/.resultset.json" || status=1
 done
-grep -hE '^[0-9]+ examples?,|^rspec ' "$work"/log?
+grep -hE '^[0-9]+ examples?,|^rspec ' "$work"/log*
 
 bundle exec ruby -e '
   require "simplecov"
@@ -49,6 +49,6 @@ bundle exec ruby -e '
     %w[/spec/ /config/ /vendor/ /lib/tasks/ /db/ /coverage/].each { |path| skip path }
     minimum_coverage 58
   end
-' "$work"/app?/coverage/.resultset.json || status=1
+' "$work"/app*/coverage/.resultset.json || status=1
 
 exit $status
