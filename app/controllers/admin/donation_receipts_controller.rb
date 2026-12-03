@@ -11,6 +11,8 @@ module Admin
       receipt = find_donation_line(payment)&.donation_receipt
       return redirect_to_payments(payment, alert: t(".missing")) if receipt.blank?
 
+      return redirect_to_payments(payment, alert: t(".cancelled")) if payment.cancelled?
+
       pdf = People::DonationReceiptGenerator.new(donation_receipt: receipt).call
       send_data pdf, filename: "recu-don-#{receipt.number}.pdf", type: "application/pdf", disposition: "inline"
     end
@@ -33,6 +35,8 @@ module Admin
       payment = find_payment
       receipt = find_donation_line(payment)&.donation_receipt
       return redirect_to_payments(payment, alert: t(".missing")) if receipt.blank?
+
+      return redirect_to_payments(payment, alert: t(".cancelled")) if payment.cancelled?
 
       DonationMailer.receipt_email(receipt).deliver_later
       redirect_to_payments(payment, notice: t(".resent"))

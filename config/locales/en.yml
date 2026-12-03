@@ -304,6 +304,7 @@ en:
       destroy:
         deactivated: Adhésion désactivée avec succès.
     payments:
+      cancel_confirm: "Cancel this payment? The membership or contribution it paid for stops too."
       summary:
         offered: "Offered, not received: %{amount}"
       columns:
@@ -703,11 +704,13 @@ en:
         recorded: Donation recorded
     donation_receipts:
       show:
+        cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
       create:
         issued: Donation receipt issued successfully.
         not_a_donation: This payment has no donation line.
       resend:
+        cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
     duplicates:
@@ -1394,6 +1397,8 @@ en:
       user_not_found: "User not found: %{message}"
       register_existing_web_account: "This person already has a web account."
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
+      restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
+      use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       membership_overlap: "%{name} already has an active membership for this period."
