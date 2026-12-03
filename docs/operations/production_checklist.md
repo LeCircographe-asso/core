@@ -54,7 +54,14 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 
 ## 4. Code en production
 
-- [ ] État du volume de prod (image d'octobre 2025) avant le premier déploiement, sur le VPS : `docker volume inspect circographe_production_storage`. Base vide ou absente = cas nominal. Base de l'ancienne lignée `main` = la sauvegarder puis repartir d'une base fraîche (cold start, aucune donnée à conserver) ; supprimer les `production_{cache,queue,cable}.sqlite3` d'oct. 2025 (schéma incompatible avec solid_cache 1.0).
+- [ ] État du volume de prod (image d'octobre 2025) avant le premier déploiement, sur le VPS (`docker volume inspect` ne fait que confirmer que le volume existe) :
+  ```bash
+  V=/var/lib/docker/volumes/circographe_production_storage/_data
+  ls -la $V
+  sqlite3 $V/production.sqlite3 "SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 3;"
+  sqlite3 $V/production.sqlite3 "SELECT count(*) FROM users;"
+  ```
+  Fichier absent ou 0 utilisateur = cas nominal. Versions de l'ancienne lignée `main` (antérieures aux migrations de `dev`) = sauvegarder le fichier puis repartir d'une base fraîche (cold start, aucune donnée à conserver) ; ne jamais laisser `db:prepare` migrer cette base. Supprimer les `production_{cache,queue,cable}.sqlite3` d'oct. 2025 (schéma incompatible avec solid_cache 1.0).
 - [ ] Catalogue (types d'adhésion, formules) : décider comment le saisir alors que `/admin` répond 503 en maintenance — `kamal console`, bypass admin du middleware, ou ouverture avec inscription publique désactivée (`PUBLIC_REGISTRATION_ENABLED`).
 - Réconciliation faite : PR #671 (`merge -s ours`, décision S6) mergée dans `staging` le 2026-12-02 ; `main` est désormais ancêtre de `staging`, sans conflit à la promotion.
 - [ ] Promotion `staging` → `main` (Actions → `deploy-promote-main` → `PROMOTE`), déploiement `deploy-production` vert. Le bot doit pouvoir pousser sur `main` (restriction de push) : sinon le promote échoue.
