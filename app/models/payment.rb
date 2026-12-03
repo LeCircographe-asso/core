@@ -109,7 +109,7 @@ class Payment < ApplicationRecord
 
   # Generate a UUID for the payment
   def generate_uuid
-    self.uuid = SecureRandom.uuid
+    self.uuid ||= SecureRandom.uuid
   end
 
   # Log status changes

@@ -28,6 +28,7 @@
 
   <%= form_with url: admin_front_desk_checkout_path, id: "front_desk_cart_form", class: "space-y-4",
                 data: { action: "change->front-desk-cart#refresh input->front-desk-cart#refresh" } do %>
+    <%= hidden_field_tag "checkout[request_uuid]", SecureRandom.uuid, id: "checkout_request_uuid" %>
     <p class="text-sm text-gray-500" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
     <div id="front_desk_cart_rows" class="space-y-4" data-front-desk-cart-target="rows"></div>
     <div id="front_desk_errors"></div>

@@ -43,7 +43,7 @@ module Admin
     end
 
     def payment_params
-      params.expect(payment: %i[payment_amount])
+      params.expect(payment: %i[payment_amount request_uuid])
     end
 
     def build_payment_recorder
@@ -53,6 +53,7 @@ module Admin
         recorded_by: Current.user,
         status: "success",
         notes: "Donation",
+        request_uuid: payment_params[:request_uuid],
         total_cents: payment_amount_cents,
         payment_lines: [
           {

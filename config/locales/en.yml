@@ -692,6 +692,7 @@ en:
       new:
         title: Record a donation
         heading: New donation
+        submitting: "Sending…"
         donor_label: Recipient (person record)
         amount_label: Amount (EUR)
         amount_placeholder: "0.00"
@@ -1393,6 +1394,8 @@ en:
       user_not_found: "User not found: %{message}"
       register_existing_web_account: "This person already has a web account."
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
+      contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
+      payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
       success: "Visit recorded."

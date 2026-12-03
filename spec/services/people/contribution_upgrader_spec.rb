@@ -41,6 +41,22 @@ RSpec.describe People::ContributionUpgrader do
         expect(result.payment.payment_lines.pluck(:item_type).uniq).to eq([ "Contribution" ])
       end
 
+      it 'charges once when the same upgrade is sent again' do
+        upgrade = lambda do
+          described_class.new(person_id: person.id, from_contribution_id: contribution.id, to_formula_id: to_plan.id,
+                              payment_method: 'cash', recorded_by_id: admin_user.id).call
+        end
+        contribution
+
+        expect { upgrade.call }.to change(Payment, :count).by(1)
+        second = nil
+        expect { second = upgrade.call }.not_to change(Payment, :count)
+
+        expect(second.success?).to be(false)
+        expect(second.message).to include(I18n.t('services.errors.contribution_not_upgradable'))
+        expect(person.contributions.active.count).to eq(1)
+      end
+
       it 'fires instrumentation' do
         contribution
 
