@@ -104,11 +104,27 @@ jobs:
         with:
           ruby-version: "4.0.10"
           bundler-cache: true
-      - name: Install libvips (Active Storage image processing, as in the Dockerfile)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips-tools
+      - name: Read the runner image version
+        id: image
+        run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Cache libvips packages
+        id: libvips
+        uses: actions/cache@v6
+        with:
+          path: ~/libvips-debs
+          key: libvips-${{ steps.image.outputs.version }}
+      - name: Download libvips (Active Storage image processing, as in the Dockerfile)
+        if: steps.libvips.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/libvips-debs
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::archives="$HOME/libvips-debs" libvips-tools
+          sudo rm -rf ~/libvips-debs/partial ~/libvips-debs/lock
+      - name: Install libvips
+        run: sudo dpkg -i ~/libvips-debs/*.deb
       - name: Build Tailwind CSS
         run: bundle exec rails tailwindcss:build
-      - name: Run full test suite in two groups, with coverage
+      - name: Run full test suite in four groups, with coverage
         env:
           CI: true
         run: bin/ci_test
