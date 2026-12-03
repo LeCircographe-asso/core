@@ -17,6 +17,8 @@ module People
     attribute :notes, :string
     attribute :offer_reason, :string
     attribute :payment_lines, default: []
+    # Sent by the form: the same form sent twice gives the same uuid, so one payment only (unique index).
+    attribute :request_uuid, :string
 
     validates :payment_method, presence: true, inclusion: { in: %w[cash card cheque transfer offered] }
     validates :status, presence: true, inclusion: { in: %w[pending success cancel] }
@@ -27,6 +29,7 @@ module People
     validate :total_allowed_for_payment_method
     validate :offer_reason_required_for_offered
     validate :offer_allowed_for_recorder
+    validates :request_uuid, format: { with: /\A\h{8}(-\h{4}){3}-\h{12}\z/ }, allow_blank: true
 
     def call
       return failure("Invalid payment data: #{errors.full_messages.join(', ')}") unless valid?
@@ -45,7 +48,8 @@ module People
           status: status,
           recorded_by: recorder,
           notes: notes,
-          offer_reason: normalized_offer_reason
+          offer_reason: normalized_offer_reason,
+          uuid: request_uuid.presence
         )
 
         created_lines = normalized_lines.map do |line|
@@ -65,6 +69,10 @@ module People
       success(payment: payment, payment_lines: created_lines)
     rescue ActiveRecord::RecordNotFound => e
       failure("Record not found: #{e.message}")
+    rescue ActiveRecord::RecordNotUnique
+      raise unless request_uuid.present? && Payment.exists?(uuid: request_uuid)
+
+      failure(I18n.t("services.errors.payment_already_recorded"))
     rescue ActiveRecord::RecordInvalid => e
       failure("Validation error: #{e.message}")
     rescue StandardError => e

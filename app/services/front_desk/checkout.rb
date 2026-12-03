@@ -23,6 +23,7 @@ module FrontDesk
     attribute :donation_cents, :integer
     attribute :payment_method, :string, default: "cash"
     attribute :offer_reason, :string
+    attribute :request_uuid, :string
 
     validates :payer_id, :recorded_by, presence: true
     validates :payment_method, inclusion: { in: PAYMENT_METHODS }
@@ -118,6 +119,7 @@ module FrontDesk
         status: "success",
         notes: "Accueil : #{lines.pluck(:description).join(', ')}",
         offer_reason: offer_reason,
+        request_uuid: request_uuid,
         total_cents: lines.sum { |line| line[:amount_cents].to_i },
         payment_lines: lines
       ).call

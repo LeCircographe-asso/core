@@ -17,6 +17,7 @@
 
         <%= form_with url: admin_donations_path, method: :post, scope: :payment, class: "space-y-6" do |f| %>
           <%= hidden_field_tag :person_id, @person.id %>
+          <%= f.hidden_field :request_uuid, value: params.dig(:payment, :request_uuid).presence || SecureRandom.uuid %>
 
           <div>
             <%= f.label :payment_amount, t("admin.donations.new.amount_label"), class: "block text-sm font-medium text-gray-700" %>
@@ -30,6 +31,7 @@
 
           <div class="flex flex-wrap gap-3">
             <%= f.submit t("admin.donations.new.submit"),
+                         data: { turbo_submits_with: t("admin.donations.new.submitting") },
                          class: "inline-flex justify-center rounded-md border border-transparent bg-brand-primary px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" %>
             <%= link_to t("admin.donations.new.cancel"),
                         (@person.present? ? admin_member_path(@person) : admin_members_path),
