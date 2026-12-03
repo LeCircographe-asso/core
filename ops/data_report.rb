@@ -16,6 +16,9 @@
 require "json"
 
 module DataReport
+  # Tables dropped on purpose, checked empty on staging (2026-12-03): the activation link replaces them.
+  ACCEPTED_DROPS = %w[account_claims].freeze
+
   # Fallback when the image's PaymentLine has no ALLOWED_ITEM_TYPES (see allowed_line_item_types).
   ALLOWED_LINE_ITEM_TYPES = %w[Membership MembershipType MembershipUpgrade ContributionFormula Contribution Donation].freeze
   INTERNAL_TABLES = %w[schema_migrations ar_internal_metadata].freeze
@@ -145,7 +148,7 @@ module DataReport
     if after["foreign_key_violations"] > before.fetch("foreign_key_violations", 0)
       issues << "foreign key violations: #{before['foreign_key_violations']} -> #{after['foreign_key_violations']}"
     end
-    before.fetch("tables", {}).each do |table, rows|
+    before.fetch("tables", {}).except(*ACCEPTED_DROPS).each do |table, rows|
       now = after["tables"][table]
       if now.nil?
         issues << "table #{table} disappeared (#{rows} rows)" if rows.positive?

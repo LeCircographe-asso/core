@@ -14,8 +14,12 @@ class PasswordsController < ApplicationController
   def edit; end
 
   def create
-    if (user = User.not_deleted.find_by(email_address: params[:email_address].to_s.strip.downcase))
+    email = params[:email_address].to_s.strip.downcase
+    if (user = User.not_deleted.find_by(email_address: email))
       PasswordsMailer.reset(user).deliver_later
+    elsif (person = Person.active.find_by(email: email))
+      # No account yet: the activation link, which sets a first password. Sends nothing to a closed account.
+      People::AccountInviter.new(person: person).call
     end
 
     redirect_to new_session_path, notice: t(".reset_instructions_sent_generic")

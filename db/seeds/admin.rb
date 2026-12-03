@@ -10,15 +10,18 @@ def sync_seed_system_passwords?
   Rails.env.development? || Rails.env.test?
 end
 
+# The demo password is shorter than User::MIN_PASSWORD_LENGTH on purpose: easy to type, never used in production.
+def set_seed_password!(user, password)
+  user.update_columns(password_digest: BCrypt::Password.create(password)) # rubocop:disable Rails/SkipsModelValidations
+end
+
 def seed_system_account!(label:, person_attrs:, system_role:, password: "123456")
   existing_user = User.find_by(email_address: person_attrs[:email])
 
   if existing_user
     puts "  ⚠️ #{label} déjà présent: #{existing_user.person.full_name} (#{existing_user.email_address})"
     if sync_seed_system_passwords?
-      existing_user.password = password
-      existing_user.password_confirmation = password
-      existing_user.save!
+      set_seed_password!(existing_user, password)
       puts "     🔑 Mot de passe seed réappliqué (connexion : #{existing_user.email_address} / #{password})"
     end
     return existing_user
@@ -33,7 +36,7 @@ def seed_system_account!(label:, person_attrs:, system_role:, password: "123456"
       email_address: person_attrs[:email],
       system_role: system_role,
       created_by_admin: true,
-      password: password,
+      password: SecureRandom.hex(12),
       send_welcome_email: false
     }
   ).call
@@ -41,6 +44,8 @@ def seed_system_account!(label:, person_attrs:, system_role:, password: "123456"
   unless result.success?
     raise "Failed to seed #{label}: #{result.message} (#{result.errors.join(', ')})"
   end
+
+  set_seed_password!(result.user, password)
 
   puts "  ✅ #{label} créé: #{result.person.full_name} (#{result.person.email})"
   puts "     🔑 Connexion: #{result.user.email_address} / #{password}"

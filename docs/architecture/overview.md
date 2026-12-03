@@ -28,8 +28,8 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 - **Cas supportés** :
   - Person sans User (inscription IRL d'abord).
   - Inscription web : création d’un **couple User + Person** (personne minimale puis enrichissement / rattachement à une fiche existante).
-- **Lien / rattachement explicite** : `People::AttachUserToPerson` (nominal), `People::AccountLinker` (orchestration), jamais d’assign direct dans un controller.
-- **Pas de reliaison implicite** si une Person a déjà un User lié (garde-fous dans `AttachUserToPerson`).
+- **Lien User ↔ Person** : le lien d'activation crée le compte sur la fiche (`People::AccountActivator`) ; jamais d'assign direct dans un controller.
+- **Pas de reliaison implicite** : une Person qui a déjà un User ne peut pas être activée.
 - **Pas d'orphelins financiers** : paiements et adhésions restent rattachés à la Person.
 
 ---
@@ -37,7 +37,8 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 ## 🧭 Service Entry Points (Flux Unifiés)
 
 - **Création Person / User / Membership** : `People::Register`
-- **Rattachement User ↔ Person** : `People::AttachUserToPerson` ; **orchestration** : `People::AccountLinker`
+- **Compte web d'une fiche** : `People::AccountInviter` (lien) puis `People::AccountActivator` (compte)
+- **Fusion de fiches** : `People::AccountMerger`
 - **Achat adhésion** : `People::MembershipCreator`
 - **Achat cotisation** : `People::ContributionCreator`
 - **Mise à jour User + Person** : `UserManagement::UserUpdater`
