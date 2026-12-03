@@ -49,14 +49,7 @@ module Admin
     def create
       attendance_list_id = attendance_params[:attendance_list_id].presence || params[:attendance_list_id]
 
-      creator = AttendanceManagement::AttendanceCreator.new(
-        person_id: attendance_params[:person_id],
-        attendance_list_id: attendance_list_id,
-        contribution_id: attendance_params[:contribution_id],
-        date: attendance_params[:date]
-      )
-
-      result = creator.call
+      result = record_attendance(attendance_list_id.presence && AttendanceList.find(attendance_list_id))
 
       if result.success?
         redirect_to after_attendance_create_path(attendance_list_id, result.attendance), notice: t(".success")
@@ -81,6 +74,23 @@ module Admin
     end
 
     private
+
+    # Training follows the same rules as the member page (a session is used). An event or a meeting only
+    # needs a membership: no contribution is involved.
+    def record_attendance(list)
+      person_id = attendance_params[:person_id]
+
+      if list.nil? || list.training?
+        AttendanceManagement::CheckInService.new(
+          person_id: person_id,
+          contribution_id: attendance_params[:contribution_id].presence,
+          attendance_list_id: list&.id,
+          attendance_list_date: attendance_params[:date].presence
+        ).call
+      else
+        AttendanceManagement::AttendanceCreator.new(person_id: person_id, attendance_list_id: list.id, date: list.start_date.to_date).call
+      end
+    end
 
     def after_attendance_create_path(attendance_list_id, attendance = nil)
       return admin_attendance_list_path(attendance_list_id) if attendance_list_id.present?

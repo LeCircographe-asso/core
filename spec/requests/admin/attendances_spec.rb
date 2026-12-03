@@ -51,6 +51,51 @@ RSpec.describe 'Admin::Attendances', type: :request do
     expect(flash[:alert]).to include(I18n.t('services.errors.attendance_needs_membership', name: person.full_name))
   end
 
+  describe 'sessions used from a list page' do
+    let(:member) { create(:person, :with_circus_membership) }
+    let!(:pack) { create(:contribution, person: member, contribution_formula: create(:contribution_formula, :pack10), sessions_remaining: 5) }
+
+    def add(person, list)
+      post admin_attendance_list_attendances_path(list), params: { attendance: { person_id: person.id, attendance_list_id: list.id } }
+    end
+
+    it 'uses a session for a training' do
+      add(member, create(:attendance_list, list_type: :training))
+
+      expect(pack.reload.sessions_remaining).to eq(4)
+      expect(member.attendances.sole.contribution).to eq(pack)
+    end
+
+    [ { status: :consumed, sessions_remaining: 0 }, { status: :suspended }, { status: :inactive } ].each do |state|
+      it "refuses a training when the contribution is #{state[:status]}" do
+        pack.update!(state)
+
+        expect { add(member, create(:attendance_list, list_type: :training)) }.not_to change(Attendance, :count)
+        expect(flash[:alert]).to include(I18n.t('services.errors.no_usable_contribution'))
+      end
+    end
+
+    %i[event meeting].each do |type|
+      it "records a member at a #{type} without using a session" do
+        pack.update!(status: :suspended)
+        list = create(:attendance_list, list_type: type)
+
+        expect { add(member, list) }.to change { list.attendances.count }.by(1)
+        expect(pack.reload.sessions_remaining).to eq(5)
+      end
+    end
+
+    it 'lets a Basic visitor in at a training' do
+      expect { add(create(:person, :with_basic_membership), create(:attendance_list, list_type: :training)) }.to change(Attendance, :count).by(1)
+    end
+
+    it 'uses a session when no list is given' do
+      post admin_attendances_path, params: { attendance: { person_id: member.id } }
+
+      expect(pack.reload.sessions_remaining).to eq(4)
+    end
+  end
+
   describe 'DELETE /admin/attendance_lists/:attendance_list_id/attendances/:id' do
     it 'removes the attendance and refunds a consumed pack10 session' do
       attendance_list = create(:attendance_list)
