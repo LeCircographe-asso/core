@@ -34,12 +34,6 @@ class MembershipStatusBadgeComponent < ViewComponent::Base
     end
   end
 
-  def tooltip_data
-    return {} if status == :none
-
-    { controller: "tooltip", 'tooltip-content-value': tooltip_text }
-  end
-
   private
 
   attr_reader :person

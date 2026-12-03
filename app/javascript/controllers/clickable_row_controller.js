@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 
 // Rend une ligne de tableau cliquable pour naviguer vers une URL,
 // sans intercepter les clics sur les liens/boutons/contrôles qu'elle contient.
@@ -13,13 +14,6 @@ export default class extends Controller {
       return
     }
 
-    window.location.href = this.urlValue
-  }
-
-  keydown(event) {
-    if (event.key !== "Enter") return
-    if (event.target.closest("a, button, input, select, textarea")) return
-
-    window.location.href = this.urlValue
+    Turbo.visit(this.urlValue)
   }
 }

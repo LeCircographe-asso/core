@@ -1,13 +1,11 @@
+<span class="inline-block" title="<%= icon_title %>">
 <svg class="<%= icon_class %>"
-     title="<%= icon_title %>"
      fill="none"
      stroke="currentColor"
-     viewBox="0 0 24 24"
-     <% tooltip_data.each do |key, value| %>
-       data-<%= key %>="<%= value %>"
-     <% end %>>
+     viewBox="0 0 24 24">
   <path stroke-linecap="round"
         stroke-linejoin="round"
         stroke-width="2"
         d="<%= svg_path %>" />
 </svg>
+</span>

@@ -171,9 +171,7 @@
                         data-admin-users-target="tableRow"
                         data-controller="clickable-row"
                         data-clickable-row-url-value="<%= admin_member_path(person) %>"
-                        data-action="click->clickable-row#visit keydown->clickable-row#keydown"
-                        tabindex="0"
-                        aria-label="<%= "Voir la fiche de #{display_name(person)}" %>">
+                        data-action="click->clickable-row#visit">
                       <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
                         <%= person.id %>
                       </td>
@@ -183,7 +181,7 @@
                       </td>
 
                       <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                        <%= display_name(person) %>
+                        <%= link_to display_name(person), admin_member_path(person), class: "touch-target hover:underline" %>
                       </td>
 
                       <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">

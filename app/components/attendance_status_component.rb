@@ -33,11 +33,4 @@ class AttendanceStatusComponent < ViewComponent::Base
       "Aucune présence enregistrée pour aujourd'hui (#{@date.strftime('%d/%m/%Y')})"
     end
   end
-
-  def tooltip_data
-    {
-      controller: "tooltip",
-      "tooltip-content-value": tooltip_text
-    }
-  end
 end
