@@ -151,17 +151,17 @@
         <!-- Tableau des adhérents -->
         <div class="surface-card">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="table-cards table-cards-skip-first min-w-full divide-y divide-gray-200">
               <thead class="bg-gray-50">
                 <tr>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Numéro</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut Adhésion</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cotisations</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Compte</th>
-                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.id") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.number") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.name") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.contact") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.membership") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.contributions") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.account") %></th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("views.admin.members.index.columns.actions") %></th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-200">
@@ -176,7 +176,7 @@
                         <%= person.id %>
                       </td>
 
-                      <td class="px-4 py-3 whitespace-nowrap text-sm">
+                      <td data-label="<%= t("views.admin.members.index.columns.number") %>" class="px-4 py-3 whitespace-nowrap text-sm">
                         <%= member_number_display(person) %>
                       </td>
 
@@ -184,26 +184,26 @@
                         <%= link_to display_name(person), admin_member_path(person), class: "touch-target hover:underline" %>
                       </td>
 
-                      <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                      <td data-label="<%= t("views.admin.members.index.columns.contact") %>" class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
                         <div class="space-y-1">
                           <div><%= display_email(person) %></div>
                           <div><%= display_phone(person) %></div>
                         </div>
                       </td>
 
-                      <td class="px-4 py-3 whitespace-nowrap text-sm">
+                      <td data-label="<%= t("views.admin.members.index.columns.membership") %>" class="px-4 py-3 whitespace-nowrap text-sm">
                         <%= render MembershipStatusBadgeComponent.new(person: person) %>
                       </td>
 
-                      <td class="px-4 py-3 whitespace-nowrap text-sm">
+                      <td data-label="<%= t("views.admin.members.index.columns.contributions") %>" class="px-4 py-3 whitespace-nowrap text-sm">
                         <%= render ContributionStatusBadgeComponent.new(person: person) %>
                       </td>
 
-                      <td class="px-4 py-3 whitespace-nowrap text-sm text-center">
+                      <td data-label="<%= t("views.admin.members.index.columns.account") %>" class="px-4 py-3 whitespace-nowrap text-sm text-center">
                         <%= render WebAccountIconComponent.new(person: person) %>
                       </td>
 
-                      <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                      <td data-label="<%= t("views.admin.members.index.columns.actions") %>" class="px-4 py-3 whitespace-nowrap text-sm font-medium">
                         <%= render ContextualActionsComponent.new(person: person) %>
                       </td>
                     </tr>
