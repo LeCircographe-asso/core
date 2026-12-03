@@ -77,8 +77,9 @@ export default class extends Controller {
     this.refresh()
   }
 
+  // After a checkout the whole form is replaced by the summary: nothing is left to refresh.
   rowTargetDisconnected() {
-    this.refresh()
+    if (this.hasEmptyTarget) this.refresh()
   }
 
   refresh() {
