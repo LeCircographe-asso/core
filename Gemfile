@@ -18,7 +18,7 @@ gem "tzinfo-data", platforms: %i[windows jruby] # Timezone data
 
 # Asset Pipeline and Frontend
 gem "aws-sdk-s3", require: false # Active Storage archive service (HD originals of gallery photos)
-gem "image_processing", "~> 1.2" # For Active Storage image processing
+gem "image_processing", "~> 2.2" # For Active Storage image processing
 gem "importmap-rails" # JavaScript module imports
 gem "propshaft" # Modern asset pipeline
 gem "stimulus-rails" # Hotwire's JavaScript framework
