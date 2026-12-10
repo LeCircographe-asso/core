@@ -39,6 +39,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `clickable_row` (liste des adhérents) | Un lien « étiré » (`::after` sur toute la ligne) empêche de sélectionner un email ou un téléphone à la souris. Le contrôleur ignore le clic qui termine une sélection de texte. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
 | `sortable` (listes admin : FAQ, partenaires, CA, galerie) | Le glisser-déposer natif (`draggable="true"`) ne marche ni au doigt ni au clavier. La poignée est un `<button>` : GSAP Draggable pour la souris et le doigt, flèches du clavier, GSAP Flip pour que les autres lignes glissent à leur place. |
+| `lightbox` (galerie) | La visionneuse est une `<dialog>` ; le JS change de photo (flèches, clavier, balayage au doigt avec GSAP Observer) et fait grandir la photo depuis sa vignette (GSAP). Avec « mouvement réduit », elle s'ouvre et se ferme d'un coup. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).

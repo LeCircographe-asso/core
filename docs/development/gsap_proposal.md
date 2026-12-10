@@ -11,7 +11,7 @@ Deux prototypes sont **déjà faits et testés** sur la branche `gsap-explore` (
 1. **Bundle GSAP minifié, avec seulement les plugins utilisés** : 491 Ko → 170 Ko (122 Ko → 65 Ko compressé), sur chaque page.
 2. **Réordonner les listes admin au doigt et au clavier** (FAQ, partenaires, CA, galerie) avec Draggable + Flip.
 
-En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil → galerie). Ensuite, à ta demande, `.fade-in` a été remplacé par les apparitions GSAP (piste 3). Le reste est classé ci-dessous, du plus utile au moins utile.
+En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil → galerie). Ensuite, à ta demande, `.fade-in` a été remplacé par les apparitions GSAP (piste 3), puis la galerie a reçu son zoom et le balayage (piste 5). Le reste est classé ci-dessous, du plus utile au moins utile.
 
 ## Classement
 
@@ -21,7 +21,7 @@ En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil �
 | 2 | Tri admin : Draggable + Flip + clavier | trier sur téléphone devient possible, et accessible | fait | faible | **prototype** |
 | 3 | Hygiène : `.fade-in` → révélations GSAP, `gsap.matchMedia` | « mouvement réduit » enfin respecté partout, un seul système | S (½ j) | faible | **`.fade-in` fait**, reste `matchMedia` |
 | 4 | SplitText pour le titre d'accueil et les titres de page | titre lisible par les lecteurs d'écran, moins de code maison | S | faible | proposé |
-| 5 | Galerie : zoom Flip de la vignette + balayage au doigt | effet « waouh » public, et navigation au doigt | M | moyen | proposé |
+| 5 | Galerie : zoom depuis la vignette + balayage au doigt | effet « waouh » public, et navigation au doigt | M | moyen | **fait** |
 | 6 | Frise (tambour d'années) : Draggable + Inertia | on « lance » les années, ça se pose sur une année | M | moyen | proposé |
 | 7 | Inertia sur les carrousels (souris) | un lancer fait passer plusieurs cartes | S | faible | à faire avec 6, sinon non |
 | 8 | Easing « maison » | cohérence des mouvements | XS | nul | constantes d'abord, CustomEase seulement si besoin |
@@ -99,18 +99,21 @@ Ajouter un plugin plus tard coûte environ 3 Ko compressés (SplitText 3,1 ; Ine
 **Coût** : +3 Ko compressés, et ajouter `SplitText.js` depuis npm. **Risque** : faible.
 **Fichiers** : `home_animations.js`, `turbo_page_reveal.js` (ou un petit contrôleur `split-title`), `register.esbuild-entry.js`.
 
-## 5. Galerie : zoom depuis la vignette, balayage au doigt
+## 5. Galerie : zoom depuis la vignette, balayage au doigt — fait
 
-**Constat** : la visionneuse (`<dialog>`) s'ouvre d'un coup. Sur téléphone, on ne peut changer de photo qu'avec les boutons flèches : balayer l'image ne fait rien.
+**C'était** : la visionneuse (`<dialog>`) s'ouvrait d'un coup, et sur téléphone on ne changeait de photo qu'avec les boutons flèches.
 
-**Proposé** :
-- **Flip** : la photo s'agrandit depuis sa vignette jusqu'au plein écran, et revient à sa place à la fermeture ;
-- **Observer** (déjà inclus, 0 Ko) : balayer à gauche ou à droite change de photo.
+**Fait sur la branche** :
+- la photo **grandit depuis sa vignette** et **y retourne** à la fermeture (×, Échap, clic sur le fond). Les vignettes sont des carrés recadrés (400×400) alors que la photo garde ses proportions : un Flip classique l'aurait déformée. On part donc de la photo à l'échelle de la vignette, recadrée comme elle (`clip-path` avec les mêmes coins arrondis), puis on la déroule (GSAP seul) ;
+- la photo suivante ou précédente arrive en glissant du côté demandé ;
+- **au doigt**, balayer la photo à gauche ou à droite change de photo (GSAP Observer, 0 Ko : il est déjà dans ScrollTrigger) ;
+- la photo en grand commence à charger dès que la souris ou le focus arrive sur la vignette ;
+- avec « mouvement réduit », la visionneuse s'ouvre et se ferme d'un coup, comme avant.
 
-Avec « mouvement réduit », la visionneuse s'ouvre sans zoom.
+**Vérifié dans Chrome** : au départ du zoom, la photo est centrée au pixel près sur sa vignette et la recouvre exactement. Souris (écran de 1280 px) : photo suivante, fermeture par Échap et par le fond. Doigt (écran de 390 px) : balayages gauche et droite, un balayage vertical ne fait rien, fermeture par ×. « Mouvement réduit » : aucun style laissé, fermeture immédiate. Aucune erreur JS.
+**Pas testé** : un vrai iPhone (Safari).
 
-**Risque moyen** : la `<dialog>` est dans la couche du dessus, et l'image en grand n'est pas encore chargée au moment du clic. Il faut attendre `img.decode()` avant de lancer le Flip.
-**Fichiers** : `lightbox_controller.js`, `pages/_photo_grid.html.erb`, `modal.css`.
+**Fichiers** : `lightbox_controller.js`, `pages/_photo_grid.html.erb`, `modal.css` (pas de décalage ni d'échelle sur la modale plein écran, fond et boutons qui s'effacent pendant le retour), `register.esbuild-entry.js` (Observer).
 
 ## 6. Frise des années : Draggable + Inertia
 
