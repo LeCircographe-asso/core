@@ -97,7 +97,7 @@ RSpec.describe 'Public pages content', type: :request do
 
       get actualites_path
 
-      expect(response.body.scan("swiper-slide\"").count).to eq(1)
+      expect(response.body.scan("carousel-slide\"").count).to eq(1)
     end
 
     it "retombe sur le pool générique (12 slides) quand la galerie est vide" do
@@ -106,7 +106,7 @@ RSpec.describe 'Public pages content', type: :request do
       get actualites_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body.scan("swiper-slide\"").count).to eq(12)
+      expect(response.body.scan("carousel-slide\"").count).to eq(12)
     end
   end
 

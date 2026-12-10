@@ -1,0 +1,132 @@
+/*
+ * Carrousels (remplacent Swiper) : une piste qui défile horizontalement, avec arrêt net sur
+ * chaque carte (scroll-snap). Le glissement au doigt, au pavé tactile et au clavier (la piste
+ * prend le focus) sont ceux du navigateur ; carousel_controller.js ne gère que les flèches et
+ * les points de pagination.
+ *
+ * Nombre de cartes visibles et espacement : deux variables posées sur .carousel avec des
+ * classes Tailwind, par point de rupture, ex. :
+ *   [--carousel-per-view:1] md:[--carousel-per-view:2.2] [--carousel-gap:24px]
+ * Une valeur décimale laisse dépasser la carte suivante, pour montrer qu'on peut faire défiler.
+ */
+@layer components {
+  .carousel {
+    --carousel-per-view: 1;
+    --carousel-gap: 16px;
+    position: relative;
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: var(--carousel-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel-track:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 4px;
+  }
+
+  .carousel-slide {
+    flex: 0 0 calc((100% - (var(--carousel-per-view) - 1) * var(--carousel-gap)) / var(--carousel-per-view));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .carousel-button-prev,
+  .carousel-button-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+  }
+
+  .carousel-button-prev {
+    left: 1rem;
+  }
+
+  .carousel-button-next {
+    right: 1rem;
+  }
+
+  .carousel-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    border: 2px solid var(--brand-primary);
+    color: var(--brand-primary);
+    background-color: rgba(255, 255, 255, 0.9);
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 8px 20px rgba(31, 92, 85, 0.15);
+  }
+
+  .carousel-arrow:hover {
+    border-color: var(--brand-accent);
+    color: var(--brand-accent);
+  }
+
+  .carousel-arrow svg {
+    transition: color 0.2s ease-in-out;
+  }
+
+  /* Tout tient à l'écran : pas de flèches (le contrôleur pose data-static sur .carousel). */
+  .carousel[data-static] .carousel-arrow,
+  .carousel[data-static] .carousel-dots {
+    display: none;
+  }
+
+  .carousel-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: rgba(31, 92, 85, 0.3);
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  .carousel-dot[aria-current="true"] {
+    background: var(--brand-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-track {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/*
+ * Téléphone : sur les carrousels de cartes avec du texte (CA, partenaires), les flèches
+ * passent sous les cartes au lieu de recouvrir le texte. Hors @layer pour primer sur les
+ * utilitaires de position du conteneur (absolute, translate…).
+ */
+@media (max-width: 639px) {
+  .carousel .carousel-nav-below {
+    position: static;
+    /* Annule -translate-x/y-1/2 (Tailwind v4 passe par ces variables ; « translate: none » est retiré à la minification). */
+    --tw-translate-x: 0;
+    --tw-translate-y: 0;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .carousel .carousel-nav-below .carousel-arrow {
+    position: static;
+    transform: none;
+  }
+
+  .carousel:has(> .carousel-nav-below) > .carousel-track {
+    margin-bottom: 0;
+  }
+}

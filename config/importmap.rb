@@ -13,8 +13,6 @@ pin "@rails/actiontext", to: "actiontext.esm.js"
 pin "global_animations", to: "global_animations.js"
 pin "public_animations", to: "public_animations.js"
 pin "turbo_page_reveal", to: "turbo_page_reveal.js"
-# Swiper 12 — bundle ESM unique (même raison que GSAP). Régénérer : bin/rails swiper:bundle
-pin "swiper/bundle", to: "swiper-bundle.esm.js"
 pin "confirm_modal", to: "confirm_modal.js"
 pin "modal_dialogs", to: "modal_dialogs.js"
 pin "leaflet" # @1.9.4

@@ -92,7 +92,7 @@
 @import "./components/admin_table.css";
 @import "./components/table_cards.css";
 @import "./components/actiontext.css";
-@import "./components/swiper_overrides.css";
+@import "./components/carousel.css";
 @import "./components/touch.css";
 
 @layer base {
