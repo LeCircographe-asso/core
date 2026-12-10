@@ -193,7 +193,8 @@ RSpec.describe 'Public pages content', type: :request do
         expect(response.body).to include('autocomplete="email"')
         expect(response.body).to include('focus-visible:ring-2')
         expect(response.body).to include('aria-hidden="true"')
-        expect(response.body).to include('data-accordion-icon')
+        # Sous-menus de la navbar mobile : <details>/<summary> natifs (état ouvert/fermé annoncé par le navigateur).
+        expect(response.body).to include('<summary class="mobile-nav-toggle accordion-summary">')
       end
     end
 

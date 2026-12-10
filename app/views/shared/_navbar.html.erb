@@ -146,21 +146,19 @@
     </div>
 
     <!-- Mobile menu -->
-    <div class="hidden w-full min-[844px]:hidden" id="navbar-mobile" data-controller="accordion" data-disclosure-target="panel">
+    <div class="hidden w-full min-[844px]:hidden" id="navbar-mobile" data-disclosure-target="panel">
         <div class="flex flex-col items-start w-full p-4 bg-white">
             <!-- Accordions for mobile -->
             <div id="accordion-menu" class="w-full">
                 <!-- The Accordion Place -->
-                <div class="border-b border-gray-200">
-                    <div id="accordion-lieu-heading">
-                        <button type="button" class="mobile-nav-toggle" data-accordion-target="#accordion-lieu-body" aria-expanded="false" aria-controls="accordion-lieu-body">
-                            <span><%= t("views.shared.navbar.place") %></span>
-                            <svg data-accordion-icon aria-hidden="true" class="w-3 h-3 rotate-180 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
-                            </svg>
-                        </button>
-                    </div>
-                    <div id="accordion-lieu-body" class="hidden" aria-labelledby="accordion-lieu-heading">
+                <details class="border-b border-gray-200">
+                    <summary class="mobile-nav-toggle accordion-summary">
+                        <span><%= t("views.shared.navbar.place") %></span>
+                        <svg aria-hidden="true" class="accordion-icon w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
+                        </svg>
+                    </summary>
+                    <div id="accordion-lieu-body">
                         <div class="pb-4 pl-4">
                             <ul class="space-y-2">
                                 <li>
@@ -178,19 +176,17 @@
                             </ul>
                         </div>
                     </div>
-                </div>
+                </details>
 
                 <!-- Our accordion news -->
-                <div class="border-b border-gray-200">
-                    <div id="accordion-actualites-heading">
-                        <button type="button" class="mobile-nav-toggle" data-accordion-target="#accordion-actualites-body" aria-expanded="false" aria-controls="accordion-actualites-body">
-                            <span><%= t("views.shared.navbar.news") %></span>
-                            <svg data-accordion-icon aria-hidden="true" class="w-3 h-3 rotate-180 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
-                            </svg>
-                        </button>
-                    </div>
-                    <div id="accordion-actualites-body" class="hidden" aria-labelledby="accordion-actualites-heading">
+                <details class="border-b border-gray-200">
+                    <summary class="mobile-nav-toggle accordion-summary">
+                        <span><%= t("views.shared.navbar.news") %></span>
+                        <svg aria-hidden="true" class="accordion-icon w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
+                        </svg>
+                    </summary>
+                    <div id="accordion-actualites-body">
                         <div class="pb-4 pl-4">
                             <ul class="space-y-2">
                                 <li>
@@ -202,7 +198,7 @@
                             </ul>
                         </div>
                     </div>
-                </div>
+                </details>
 
                 <!-- Our events (simple link) -->
                 <div class="border-b border-gray-200">
@@ -215,16 +211,14 @@
                 </div>
 
                 <!-- About accordion -->
-                <div class="border-b border-gray-200">
-                    <div id="accordion-apropos-heading">
-                        <button type="button" class="mobile-nav-toggle" data-accordion-target="#accordion-apropos-body" aria-expanded="false" aria-controls="accordion-apropos-body">
-                            <span><%= t("views.shared.navbar.about") %></span>
-                            <svg data-accordion-icon aria-hidden="true" class="w-3 h-3 rotate-180 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
-                            </svg>
-                        </button>
-                    </div>
-                    <div id="accordion-apropos-body" class="hidden" aria-labelledby="accordion-apropos-heading">
+                <details class="border-b border-gray-200">
+                    <summary class="mobile-nav-toggle accordion-summary">
+                        <span><%= t("views.shared.navbar.about") %></span>
+                        <svg aria-hidden="true" class="accordion-icon w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
+                        </svg>
+                    </summary>
+                    <div id="accordion-apropos-body">
                         <div class="pb-4 pl-4">
                             <ul class="space-y-2">
                                 <li>
@@ -236,7 +230,7 @@
                             </ul>
                         </div>
                     </div>
-                </div>
+                </details>
 
                 <!-- F.A.Q (link simple) -->
                 <div class="border-b border-gray-200">
