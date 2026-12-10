@@ -167,11 +167,9 @@
               <tbody class="bg-white divide-y divide-gray-200">
                 <% if @people.any? %>
                   <% @people.each do |person| %>
-                    <tr class="table-row cursor-pointer hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-accent"
-                        data-admin-users-target="tableRow"
-                        data-controller="clickable-row"
-                        data-clickable-row-url-value="<%= admin_member_path(person) %>"
-                        data-action="click->clickable-row#visit">
+                    <%# Toute la ligne ouvre la fiche : le lien du nom s'étend sur la ligne (.row-link, admin_table.css). %>
+                    <tr class="table-row row-clickable cursor-pointer hover:bg-gray-50 has-[.row-link:focus-visible]:ring-2 has-[.row-link:focus-visible]:ring-inset has-[.row-link:focus-visible]:ring-brand-accent"
+                        data-admin-users-target="tableRow">
                       <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
                         <%= person.id %>
                       </td>
@@ -181,7 +179,7 @@
                       </td>
 
                       <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                        <%= link_to display_name(person), admin_member_path(person), class: "touch-target hover:underline" %>
+                        <%= link_to display_name(person), admin_member_path(person), class: "row-link touch-target hover:underline focus-visible:outline-none" %>
                       </td>
 
                       <td data-label="<%= t("views.admin.members.index.columns.contact") %>" class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
