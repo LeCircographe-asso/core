@@ -49,7 +49,7 @@
                         {
                           class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded",
                           checked: @person.present? || @member_creation_form.create_web_account,
-                          data: { action: "change->form-toggle#createWebAccountChanged" }
+                          data: { action: "change->form-toggle#refresh" }
                         },
                         "true",
                         "false" %>
@@ -187,7 +187,7 @@
                         {
                           class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded",
                           id: "newsletter_checkbox",
-                          data: { action: "change->form-toggle#newsletterSubscribedChanged" }
+                          data: { action: "change->form-toggle#refresh" }
                         } %>
                     <%= person_form.label :newsletter_subscribed, "S'abonner à la newsletter", class: "ml-2 block text-sm text-gray-900" %>
                   </div>

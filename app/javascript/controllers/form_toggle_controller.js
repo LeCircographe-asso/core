@@ -1,26 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Connects to data-controller="form-toggle"
+// Admin "new member" form: shows the web account fields and the newsletter note according to
+// their checkboxes, and makes the email required when either needs one. This stays in JS: CSS
+// can show or hide a block (:has), but it cannot make a field required.
+//   data-action="change->form-toggle#refresh" on both checkboxes
 export default class extends Controller {
   static targets = ["webAccountFields", "emailField", "newsletterNote"]
 
   connect() {
-    this.refresh()
-  }
-
-  toggleWebAccountFields() {
-    this.refresh()
-  }
-
-  toggleNewsletterNote() {
-    this.refresh()
-  }
-
-  createWebAccountChanged() {
-    this.refresh()
-  }
-
-  newsletterSubscribedChanged() {
     this.refresh()
   }
 
@@ -41,11 +28,13 @@ export default class extends Controller {
     }
   }
 
+  // type="checkbox" matters: Rails writes a hidden input with the same name just before each
+  // checkbox (so an unchecked box still sends "0"), and a plain name selector finds that one.
   get webAccountCheckbox() {
-    return this.element.querySelector('input[name="member[create_web_account]"]')
+    return this.element.querySelector('input[type="checkbox"][name="member[create_web_account]"]')
   }
 
   get newsletterCheckbox() {
-    return this.element.querySelector('input[name="member[person][newsletter_subscribed]"]')
+    return this.element.querySelector('input[type="checkbox"][name="member[person][newsletter_subscribed]"]')
   }
 }
