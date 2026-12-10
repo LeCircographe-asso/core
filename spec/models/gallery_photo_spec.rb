@@ -49,6 +49,33 @@ RSpec.describe GalleryPhoto, type: :model do
     expect(photo.errors[:image].join).to include("image")
   end
 
+  # Runs the Active Storage :vips variant processor end to end: a broken
+  # image_processing upgrade only fails here, when a variant is generated.
+  describe "variants" do
+    let(:photo) do
+      GalleryPhoto.create!(image: { io: File.open(Rails.root.join("app/assets/images/about.jpg")), filename: "about.jpg",
+                                    content_type: "image/jpeg" })
+    end
+
+    def processed_image(variant)
+      variant.processed.image.blob.open { |file| Vips::Image.new_from_file(file.path, access: :sequential) }
+    end
+
+    it "generates a square WebP thumb" do
+      image = processed_image(photo.thumb)
+
+      expect(photo.thumb.processed.image.blob.content_type).to eq("image/webp")
+      expect([ image.width, image.height ]).to eq([ 400, 400 ])
+    end
+
+    it "generates a WebP full view no larger than 1600 px" do
+      image = processed_image(photo.full)
+
+      expect(photo.full.processed.image.blob.content_type).to eq("image/webp")
+      expect([ image.width, image.height ].max).to be <= 1600
+    end
+  end
+
   describe "#archive_original!" do
     include ActiveJob::TestHelper
 
