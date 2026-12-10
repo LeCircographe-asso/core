@@ -1,0 +1,99 @@
+/*
+ * Modales du site : un <dialog class="modal"> ouvert avec dialog.showModal().
+ *
+ * Le navigateur s'occupe de ce que chaque modale refaisait à la main en JS : le fond grisé
+ * (::backdrop), la touche Échap, le focus gardé dans la modale puis rendu au bouton qui l'a
+ * ouverte, et l'affichage au-dessus de tout le reste (plus de z-index à empiler).
+ * Ce qui reste en JS (app/javascript/modal_dialogs.js) : ouvrir, fermer au clic sur le fond,
+ * fermer avant que Turbo ne mette la page en cache.
+ *
+ * Ne JAMAIS donner de display (flex, block, grid) à dialog.modal elle-même : fermée, une
+ * <dialog> n'est cachée que par le display:none du navigateur, et un display posé ici la
+ * laisserait visible en permanence. La mise en page se fait dans le panneau à l'intérieur.
+ */
+@layer components {
+  dialog.modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    width: calc(100% - 2rem);
+    max-width: 28rem;
+    max-height: calc(100dvh - 3rem);
+    overflow: visible;
+
+    opacity: 0;
+    translate: 0 0.5rem;
+    scale: 0.95;
+    transition:
+      opacity 200ms ease-out,
+      translate 200ms ease-out,
+      scale 200ms ease-out,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  /* none (et pas 0 / 1) une fois ouverte : sinon la modale devient le repère des éléments
+     position:fixed qu'elle contient. */
+  dialog.modal[open] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+
+  @starting-style {
+    dialog.modal[open] {
+      opacity: 0;
+      translate: 0 0.5rem;
+      scale: 0.95;
+    }
+  }
+
+  dialog.modal::backdrop {
+    background: rgb(17 24 39 / 0);
+    transition:
+      background-color 200ms ease-out,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  dialog.modal[open]::backdrop {
+    background: rgb(17 24 39 / 0.65);
+  }
+
+  @starting-style {
+    dialog.modal[open]::backdrop {
+      background: rgb(17 24 39 / 0);
+    }
+  }
+
+  /* Largeurs : max-w-md par défaut, ces variantes pour les modales plus étroites ou plus larges. */
+  dialog.modal.modal-xs { max-width: 20rem; }
+  dialog.modal.modal-lg { max-width: 32rem; }
+  dialog.modal.modal-2xl { max-width: 42rem; }
+
+  /* Galerie photo : la modale prend tout l'écran, le fond est presque noir. */
+  dialog.modal.modal-fullscreen {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+  }
+
+  dialog.modal.modal-fullscreen[open]::backdrop {
+    background: rgb(0 0 0 / 0.92);
+  }
+
+  /* Pas de défilement de la page derrière une modale ouverte. */
+  html:has(dialog.modal[open]) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.modal,
+    dialog.modal::backdrop {
+      transition: none;
+    }
+  }
+}

@@ -1,17 +1,7 @@
-<div id="whatsapp-qr-modal"
-     class="hidden fixed inset-0 z-[130] items-center justify-center px-4 py-6"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="whatsapp-qr-title">
-
-  <div id="whatsapp-qr-backdrop"
-       class="absolute inset-0 bg-gray-900/65 opacity-0 transition-opacity duration-200"></div>
-
-  <div id="whatsapp-qr-dialog"
-       class="relative w-full max-w-xs rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200
-              opacity-0 scale-95 translate-y-2
-              transition-all duration-200 ease-out"
-       tabindex="-1">
+<dialog id="whatsapp-qr-modal"
+        class="modal modal-xs"
+        aria-labelledby="whatsapp-qr-title">
+  <div class="rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200">
     <div class="px-6 pt-5 pb-6 space-y-4">
 
       <div class="flex items-start justify-between">
@@ -19,16 +9,17 @@
           <p class="text-xs font-medium uppercase tracking-[0.35em] text-brand-primary/70">WhatsApp</p>
           <h2 id="whatsapp-qr-title" class="mt-1 text-lg font-semibold text-gray-900"><%= t("views.shared.whatsapp_qr_modal.heading") %></h2>
         </div>
-        <button type="button"
-                id="whatsapp-qr-close"
-                class="ml-3 flex shrink-0 items-center justify-center rounded-full p-2 text-gray-400
-                       hover:text-gray-600 hover:bg-gray-100 transition-colors
-                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-400"
-                aria-label="<%= t("views.shared.whatsapp_qr_modal.close") %>">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
+        <form method="dialog">
+          <button type="submit"
+                  class="ml-3 flex shrink-0 items-center justify-center rounded-full p-2 text-gray-400
+                         hover:text-gray-600 hover:bg-gray-100 transition-colors
+                         focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-400"
+                  aria-label="<%= t("views.shared.whatsapp_qr_modal.close") %>">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </form>
       </div>
 
       <div class="flex justify-center">
@@ -56,4 +47,4 @@
 
     </div>
   </div>
-</div>
+</dialog>

@@ -1136,7 +1136,6 @@ en:
         enlarged_alt: Enlarged photo of Le Circographe
         enlarge: Enlarge photo %{position} of %{total}
         lightbox_label: Enlarged photo
-        close_lightbox: Close the enlarged photo
         previous: Previous photo
         next: Next photo
         close: Close
@@ -1297,6 +1296,7 @@ en:
           previous: Previous photo
           next: Next photo
           all: See all the photos
+          label: Photos of Le Circographe
         cta:
           body: Want to try a slot or come and watch?
           button: See the next slots

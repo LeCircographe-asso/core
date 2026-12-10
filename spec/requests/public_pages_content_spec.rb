@@ -97,7 +97,7 @@ RSpec.describe 'Public pages content', type: :request do
 
       get actualites_path
 
-      expect(response.body.scan("swiper-slide\"").count).to eq(1)
+      expect(response.body.scan("carousel-slide\"").count).to eq(1)
     end
 
     it "retombe sur le pool générique (12 slides) quand la galerie est vide" do
@@ -106,7 +106,7 @@ RSpec.describe 'Public pages content', type: :request do
       get actualites_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body.scan("swiper-slide\"").count).to eq(12)
+      expect(response.body.scan("carousel-slide\"").count).to eq(12)
     end
   end
 
@@ -193,7 +193,8 @@ RSpec.describe 'Public pages content', type: :request do
         expect(response.body).to include('autocomplete="email"')
         expect(response.body).to include('focus-visible:ring-2')
         expect(response.body).to include('aria-hidden="true"')
-        expect(response.body).to include('data-accordion-icon')
+        # Sous-menus de la navbar mobile : <details>/<summary> natifs (état ouvert/fermé annoncé par le navigateur).
+        expect(response.body).to include('<summary class="mobile-nav-toggle accordion-summary">')
       end
     end
 

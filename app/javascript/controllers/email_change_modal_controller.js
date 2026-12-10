@@ -26,31 +26,26 @@ export default class extends Controller {
     if (this.hasFormTarget) {
       this.formTarget.removeEventListener("turbo:submit-end", this.onSubmitEnd)
     }
-    document.body.style.overflow = ""
   }
 
+  // The panel is a <dialog class="modal">: the browser handles Escape, focus (autofocus on the
+  // email field) and the backdrop; modal_dialogs.js closes it on a backdrop click.
   open(event) {
     event?.preventDefault()
-    if (!this.hasPanelTarget) return
+    if (!this.hasPanelTarget || this.panelTarget.open) return
     this.clearError()
-    this.panelTarget.classList.replace("hidden", "flex")
-    document.body.style.overflow = "hidden"
-    requestAnimationFrame(() => {
-      if (this.hasEmailTarget) this.emailTarget.focus()
-    })
+    this.panelTarget.showModal()
   }
 
   close(event) {
     event?.preventDefault()
-    if (!this.hasPanelTarget) return
-    this.panelTarget.classList.replace("flex", "hidden")
-    document.body.style.overflow = ""
-    this.clearError()
-    if (this.hasFormTarget) this.formTarget.reset()
+    if (this.hasPanelTarget && this.panelTarget.open) this.panelTarget.close()
   }
 
-  stopPropagation(event) {
-    event.stopPropagation()
+  // Runs on the dialog's "close" event, whatever closed it (×, Cancel, Escape, backdrop).
+  reset() {
+    this.clearError()
+    if (this.hasFormTarget) this.formTarget.reset()
   }
 
   async requestCode(event) {

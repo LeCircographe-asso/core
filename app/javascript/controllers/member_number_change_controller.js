@@ -1,21 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["modal", "form", "membershipTypeSelect", "suggestedNumber", "customNumber"]
+  static targets = ["modal", "form", "membershipTypeSelect", "suggestedNumber", "customNumber", "error"]
 
   connect() {
     this.originalValue = this.customNumberTarget.value
   }
 
+  // The modal is a <dialog class="modal">: Escape, focus and the backdrop are handled by the
+  // browser and modal_dialogs.js; × and Annuler close it on their own (method="dialog").
   showChangeForm() {
-    this.modalTarget.classList.remove("hidden")
-    document.body.style.overflow = "hidden"
-  }
-
-  hideChangeForm() {
-    this.modalTarget.classList.add("hidden")
-    document.body.style.overflow = "auto"
-    this.resetForm()
+    if (!this.modalTarget.open) this.modalTarget.showModal()
   }
 
   updateSuggestedNumber() {
@@ -56,12 +51,18 @@ export default class extends Controller {
     })
   }
 
+  // Runs on the dialog's "close" event, whatever closed it.
   resetForm() {
     this.formTarget.reset()
     this.customNumberTarget.value = this.originalValue
+    this.errorTarget.textContent = ""
+    this.errorTarget.classList.add("hidden")
   }
 
   submitChange(event) {
+    // "Annuler" (formmethod="dialog") only closes the modal: let the browser do it.
+    if (event.submitter?.getAttribute("formmethod") === "dialog") return
+
     event.preventDefault()
 
     const formData = new FormData(this.formTarget)
@@ -85,23 +86,9 @@ export default class extends Controller {
       .catch(() => this.showError("Erreur de connexion"))
   }
 
+  // Shown inside the modal: while it is open, the rest of the page sits under its backdrop.
   showError(message) {
-    // Créer une notification d'erreur temporaire
-    const errorDiv = document.createElement('div')
-    errorDiv.className = 'fixed top-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-50'
-    errorDiv.textContent = message
-    
-    document.body.appendChild(errorDiv)
-    
-    setTimeout(() => {
-      errorDiv.remove()
-    }, 5000)
-  }
-
-  // Gérer la fermeture avec Escape
-  handleKeydown(event) {
-    if (event.key === 'Escape') {
-      this.hideChangeForm()
-    }
+    this.errorTarget.textContent = message
+    this.errorTarget.classList.remove("hidden")
   }
 }

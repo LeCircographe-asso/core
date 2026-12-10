@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur, design
-> **Dernière vérification** : 2026-12-03
+> **Dernière vérification** : 2026-12-10
 > **Sources de vérité** : `app/assets/tailwind/application.css`, `app/assets/tailwind/components/`.
 
 Mantra : des pages simples, vivantes et fidèles à l'esprit collectif du Circographe. Viser 3 écrans de défilement au plus par page.
@@ -40,9 +40,9 @@ Les pages publiques ont une **photo de fond fixe** : elle ne défile pas, ce son
 
 ## Comportement
 
-- **JavaScript seulement si le natif ne suffit pas** : penser d'abord à Turbo, `<dialog>`, `<details>`, `popover`, la validation HTML5 et le CSS.
+- **JavaScript seulement si le natif ne suffit pas** : penser d'abord à Turbo, `<dialog>`, `<details>`, la validation HTML5 et le CSS. Détails et exceptions : [`../development/frontend_native.md`](../development/frontend_native.md).
 - **Pas de `onclick`, `onchange` ni `style="…"`** dans une vue : la CSP les bloque sans message visible.
-- Une modale fermée ne porte jamais `hidden` et `flex` en même temps : des extensions de navigateur (mode sombre) la rendraient visible.
+- Une modale est une `<dialog class="modal">` : ne jamais lui donner de `display` (`flex`, `block`…), sinon elle reste visible fermée.
 - Téléphone d'abord : cibles d'au moins 44 px, champs à 16 px, `min-w-0` sur les `fieldset` (sinon ils débordent).
 
 ## Vérifier un changement
