@@ -1,8 +1,8 @@
 /*
  * Carrousels (remplacent Swiper) : une piste qui défile horizontalement, avec arrêt net sur
  * chaque carte (scroll-snap). Le glissement au doigt, au pavé tactile et au clavier (la piste
- * prend le focus) sont ceux du navigateur ; carousel_controller.js ne gère que les flèches et
- * les points de pagination.
+ * prend le focus) sont ceux du navigateur ; carousel_controller.js ajoute le glisser à la
+ * souris (GSAP Draggable), les flèches et les points de pagination.
  *
  * Nombre de cartes visibles et espacement : deux variables posées sur .carousel avec des
  * classes Tailwind, par point de rupture, ex. :
@@ -24,6 +24,14 @@
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     scrollbar-width: none;
+  }
+
+  /* Pendant un glisser à la souris (et l'animation qui le termine) : ni aimantation ni
+     défilement doux, sinon chaque pas du geste serait ramené sur une carte ou retardé. */
+  .carousel-track.is-dragging {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    user-select: none;
   }
 
   .carousel-track::-webkit-scrollbar {

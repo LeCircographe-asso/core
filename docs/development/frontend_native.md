@@ -24,7 +24,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | Bouton « Annuler » d'une modale | `<form method="dialog">` ou `formmethod="dialog"` : ferme sans JS, Turbo l'ignore | vues des modales |
 | Ouvrir une modale | `data-modal-open="id-de-la-dialog"` sur le bouton | `modal_dialogs.js` |
 | Confirmation | `data-turbo-confirm`, affichée dans `#confirm-modal` | `confirm_modal.js` |
-| Carrousel | CSS scroll-snap ; le contrôleur ne gère que les flèches et les points | `carousel.css`, `carousel_controller.js` |
+| Carrousel | CSS scroll-snap ; le contrôleur gère le glisser à la souris (GSAP Draggable), les flèches et les points | `carousel.css`, `carousel_controller.js` |
 | Section repliable | `<details>`/`<summary>` : clavier, lecteurs d'écran, Ctrl+F ouvre la bonne section | `accordion.css` |
 | Lien du menu actif | Calculé par le serveur : `nav_link_active?(path, section: true)` dans `class_names` | `navigation_helper.rb`, `_navbar.html.erb` |
 | Bloquer le défilement sous une modale | `html:has(dialog.modal[open])` | `modal.css` |

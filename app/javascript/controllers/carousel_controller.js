@@ -1,7 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
+import { gsap, Draggable } from "lib/gsap/register"
+import { prefersReducedMotion } from "lib/gsap/animation_prefs"
+
+// Only a real mouse drags with GSAP: fingers and trackpads keep the browser's native scroll.
+const MOUSE_POINTER = "(hover: hover) and (pointer: fine)"
+// A mouse drag shorter than this goes back to the card it started from.
+const DRAG_THRESHOLD = 40
 
 // Carrousel en scroll-snap (style : app/assets/tailwind/components/carousel.css).
-// Le défilement lui-même est celui du navigateur (doigt, pavé tactile, clavier) ; ici seulement :
+// Le défilement au doigt, au pavé tactile et au clavier est celui du navigateur ; ici :
+// - glisser à la souris (GSAP Draggable), qui se pose ensuite sur la carte la plus proche
+//   dans le sens du geste ;
 // - les flèches avancent ou reculent d'une carte, et repartent au début / à la fin aux extrémités ;
 // - les points de pagination (cible "dots", facultative), un par position possible ;
 // - data-static sur le carrousel quand tout tient à l'écran, pour cacher flèches et points.
@@ -13,11 +22,87 @@ export default class extends Controller {
     this.trackTarget.addEventListener("scroll", this.update, { passive: true })
     this.resizeObserver = new ResizeObserver(() => this.refresh())
     this.resizeObserver.observe(this.trackTarget)
+
+    this.toggleDrag = this.toggleDrag.bind(this)
+    this.mouseQuery = window.matchMedia(MOUSE_POINTER)
+    this.mouseQuery.addEventListener("change", this.toggleDrag)
+    this.toggleDrag()
   }
 
   disconnect() {
     this.trackTarget.removeEventListener("scroll", this.update)
     this.resizeObserver?.disconnect()
+    this.mouseQuery.removeEventListener("change", this.toggleDrag)
+    this.destroyDrag()
+  }
+
+  toggleDrag() {
+    if (this.mouseQuery.matches) this.createDrag()
+    else this.destroyDrag()
+  }
+
+  // Draggable moves an invisible proxy; we copy its offset onto the track's scrollLeft. Dragging
+  // the track itself would make Draggable wrap the slides in an extra element.
+  createDrag() {
+    if (this.draggable) return
+
+    const controller = this
+    const track = this.trackTarget
+    let startScroll = 0
+
+    this.draggable = Draggable.create(document.createElement("div"), {
+      trigger: track,
+      type: "x",
+      dragClickables: true,
+      minimumMovement: 6,
+      cursor: "grab",
+      activeCursor: "grabbing",
+      onPress() {
+        gsap.killTweensOf(track)
+        startScroll = track.scrollLeft
+        track.classList.add("is-dragging")
+      },
+      onDrag() {
+        track.scrollLeft = startScroll - (this.x - this.startX)
+      },
+      onRelease() {
+        controller.settle(startScroll)
+      }
+    })[0]
+
+    if (this.element.hasAttribute("data-static")) this.draggable.disable()
+  }
+
+  destroyDrag() {
+    gsap.killTweensOf(this.trackTarget)
+    this.trackTarget.classList.remove("is-dragging")
+    this.draggable?.kill()
+    this.draggable = null
+  }
+
+  // After a mouse drag: move to the next card in the drag direction, or back to the start card
+  // for a short drag, then hand the track back to scroll-snap.
+  settle(startScroll) {
+    const track = this.trackTarget
+    const moved = track.scrollLeft - startScroll
+    const done = () => track.classList.remove("is-dragging")
+
+    if (Math.abs(moved) < 1) return done()
+
+    const exact = track.scrollLeft / this.step
+    let position = Math.round(startScroll / this.step)
+    if (moved > DRAG_THRESHOLD) position = Math.ceil(exact)
+    else if (moved < -DRAG_THRESHOLD) position = Math.floor(exact)
+
+    position = gsap.utils.clamp(0, this.lastPosition, position)
+    const target = Math.min(position * this.step, this.maxScroll)
+
+    if (prefersReducedMotion()) {
+      track.scrollLeft = target
+      return done()
+    }
+
+    gsap.to(track, { scrollLeft: target, duration: 0.45, ease: "power3.out", overwrite: true, onComplete: done })
   }
 
   next() {
@@ -57,6 +142,8 @@ export default class extends Controller {
   refresh() {
     const isStatic = this.maxScroll <= 1
     this.element.toggleAttribute("data-static", isStatic)
+    if (isStatic) this.draggable?.disable()
+    else this.draggable?.enable()
 
     if (this.hasDotsTarget && this.dotsTarget.children.length !== this.lastPosition + 1) {
       this.dotsTarget.replaceChildren(
