@@ -49,12 +49,40 @@ RSpec.describe GalleryPhoto, type: :model do
     expect(photo.errors[:image].join).to include("image")
   end
 
+  # Runs the Active Storage :vips variant processor end to end: a broken
+  # image_processing upgrade only fails here, when a variant is generated.
+  describe "variants" do
+    let(:photo) do
+      GalleryPhoto.create!(image: { io: File.open(Rails.root.join("app/assets/images/about.jpg")), filename: "about.jpg",
+                                    content_type: "image/jpeg" })
+    end
+
+    def processed_image(variant)
+      variant.processed.image.blob.open { |file| Vips::Image.new_from_file(file.path, access: :sequential) }
+    end
+
+    it "generates a square WebP thumb" do
+      image = processed_image(photo.thumb)
+
+      expect(photo.thumb.processed.image.blob.content_type).to eq("image/webp")
+      expect([ image.width, image.height ]).to eq([ 400, 400 ])
+    end
+
+    it "generates a WebP full view no larger than 1600 px" do
+      image = processed_image(photo.full)
+
+      expect(photo.full.processed.image.blob.content_type).to eq("image/webp")
+      expect([ image.width, image.height ].max).to be <= 1600
+    end
+  end
+
   describe "#archive_original!" do
     include ActiveJob::TestHelper
 
     let(:jpeg_with_exif) do
       path = Rails.root.join("tmp/exif_source.jpg").to_s
       Vips::Image.new_from_file(Rails.root.join("app/assets/images/about.jpg").to_s)
+                 .icc_transform("srgb", input_profile: "srgb") # embeds an ICC colour profile
                  .mutate { |image| image.set_type!(GObject::GSTR_TYPE, "exif-ifd0-Artist", "Circographe") }
                  .jpegsave(path)
       path
@@ -69,7 +97,7 @@ RSpec.describe GalleryPhoto, type: :model do
         .to have_enqueued_job(GalleryPhotos::ArchiveOriginalJob)
     end
 
-    it "keeps the upload untouched in the archive service and serves a stripped WebP master" do
+    it "keeps the upload untouched in the archive service and serves a WebP master without EXIF but with its colour profile" do
       photo = create_photo(jpeg_with_exif, filename: "gala.jpg", content_type: "image/jpeg")
       uploaded_checksum = photo.image.blob.checksum
 
@@ -81,7 +109,9 @@ RSpec.describe GalleryPhoto, type: :model do
       expect(photo.image.blob).to have_attributes(service_name: "test", content_type: "image/webp",
                                                   filename: ActiveStorage::Filename.new("gala.webp"))
       photo.image.blob.open do |file|
-        expect(Vips::Image.new_from_file(file.path).get_fields.grep(/exif/)).to be_empty
+        fields = Vips::Image.new_from_file(file.path).get_fields
+        expect(fields.grep(/exif|xmp|iptc/)).to be_empty
+        expect(fields).to include("icc-profile-data")
       end
     end
 
