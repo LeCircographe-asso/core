@@ -5,17 +5,6 @@
     /* Le bounce est géré par GSAP (scroll_hint_controller.js) pour permettre l'animation hover sans conflit */
   }
 
-  .fade-in {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    will-change: opacity, transform;
-  }
-
-  .fade-in.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
+  /* Apparitions au défilement : public_animations.js (data-gsap-reveal), rien de caché en CSS. */
 }
 

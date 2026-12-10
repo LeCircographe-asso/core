@@ -12,7 +12,7 @@
 </section>
 
 <section id="contact-details" class="space-y-8 pb-12 sm:pb-16">
-  <%# Pas de .fade-in sur un ancêtre de Leaflet — translateY + will-change cassent la carte %>
+  <%# Pas de data-gsap-reveal sur un ancêtre de Leaflet : un transform pendant l'apparition décale la carte %>
   <div class="public-surface overflow-hidden border border-white/70">
 
     <%# ── Header ── %>
@@ -102,7 +102,7 @@
     </div>
   </div>
 
-  <div class="fade-in flex flex-wrap justify-center gap-2">
+  <div class="flex flex-wrap justify-center gap-2" data-gsap-reveal="self">
     <%= link_to t("views.pages.contact.faq_link"), page_path("faq"), class: "faq-tab" %>
     <%= link_to t("views.pages.contact.faq_contact_link"), page_path("faq", anchor: "faq-contact"), class: "faq-tab" %>
   </div>

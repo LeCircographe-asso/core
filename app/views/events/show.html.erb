@@ -3,7 +3,7 @@
 <% content_for :og_image, rails_representation_url(@event.cover_image) if @event.image.attached? %>
 <% content_for :head, event_structured_data(@event) %>
 
-<div class="page-container mb-16 fade-in">
+<div class="page-container mb-16" data-gsap-reveal="self">
   <div class="mb-5">
     <%= link_to page_path("news", anchor: "evenements"),
           class: "inline-flex items-center gap-2 text-sm font-medium text-brand-primary/80 hover:text-brand-primary transition-colors" do %>

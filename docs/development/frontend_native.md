@@ -49,4 +49,5 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 - Une `<dialog>` ouverte avec un `translate` ou un `scale` autre que `none` devient le repère de ses enfants en `position: fixed` : l'état ouvert utilise `none`.
 - **Case à cocher Rails** : `check_box` écrit avant la case un champ caché du même nom (la valeur envoyée quand elle est décochée). En JS, chercher `input[type="checkbox"][name="…"]`, sinon on lit le champ caché.
 - **Lien actif et ancres** : le serveur ne voit jamais le `#ancre` d'une URL. Un lien vers une ancre n'est donc jamais surligné seul ; c'est le lien de la page qui l'est.
+- **Apparition au défilement** : `data-gsap-reveal="self"` (le bloc monte), `data-gsap-reveal` (ses blocs montent en cascade), `data-gsap-reveal-line` (trait qui se déroule), dans `public_animations.js`. Ne jamais cacher un bloc en CSS (`opacity: 0`) en attendant le JS : sans JS ou avec « mouvement réduit », il resterait invisible.
 - Pas de `onclick`, `onchange` ni `style="…"` dans une vue : la CSP les bloque sans message.

@@ -11,7 +11,7 @@ Deux prototypes sont **déjà faits et testés** sur la branche `gsap-explore` (
 1. **Bundle GSAP minifié, avec seulement les plugins utilisés** : 491 Ko → 170 Ko (122 Ko → 65 Ko compressé), sur chaque page.
 2. **Réordonner les listes admin au doigt et au clavier** (FAQ, partenaires, CA, galerie) avec Draggable + Flip.
 
-En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil → galerie). Le reste est classé ci-dessous, du plus utile au moins utile.
+En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil → galerie). Ensuite, à ta demande, `.fade-in` a été remplacé par les apparitions GSAP (piste 3). Le reste est classé ci-dessous, du plus utile au moins utile.
 
 ## Classement
 
@@ -19,7 +19,7 @@ En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil �
 |---|---|---|---|---|---|
 | 1 | Bundle minifié + plugins utilisés seulement | −57 Ko compressés sur chaque page | fait | très faible | **prototype** |
 | 2 | Tri admin : Draggable + Flip + clavier | trier sur téléphone devient possible, et accessible | fait | faible | **prototype** |
-| 3 | Hygiène : `.fade-in` → révélations GSAP, `gsap.matchMedia` | « mouvement réduit » enfin respecté partout, un seul système | S (½ j) | faible | proposé |
+| 3 | Hygiène : `.fade-in` → révélations GSAP, `gsap.matchMedia` | « mouvement réduit » enfin respecté partout, un seul système | S (½ j) | faible | **`.fade-in` fait**, reste `matchMedia` |
 | 4 | SplitText pour le titre d'accueil et les titres de page | titre lisible par les lecteurs d'écran, moins de code maison | S | faible | proposé |
 | 5 | Galerie : zoom Flip de la vignette + balayage au doigt | effet « waouh » public, et navigation au doigt | M | moyen | proposé |
 | 6 | Frise (tambour d'années) : Draggable + Inertia | on « lance » les années, ça se pose sur une année | M | moyen | proposé |
@@ -74,16 +74,18 @@ Ajouter un plugin plus tard coûte environ 3 Ko compressés (SplitText 3,1 ; Ine
 
 **Corrigé sur la branche** : `home_animations.js` lançait un minuteur de 4 s qui retirait `.opacity-0` de **toute la page**. En allant de l'accueil à la galerie en moins de 4 s, les 18 loupes « au survol » restaient affichées en permanence (vérifié : 18 → 0). Le minuteur ne touche plus que les blocs de l'accueil, et il est annulé quand on quitte la page.
 
-**Reste à faire (proposé)** :
+**Fait sur la branche — `.fade-in` remplacé** : les 9 vues utilisent `data-gsap-reveal="self"` (le bloc monte, `ScrollTrigger.batch`), les tarifs de « Adhérer » `data-gsap-reveal` en cascade, les traits de « Nos activités » `data-gsap-reveal-line`. `global_animations.js`, la règle `.fade-in` et les deux blocs `<style>` qui cachaient `.tarif-quad` et `.projet-sep` sont supprimés. Vérifié dans Chrome sur 7 pages : avec animations, tout apparaît au défilement sans style résiduel ; avec « mouvement réduit » et sans JS, rien n'est jamais caché.
+
+**C'était** :
 - **`.fade-in`** (9 vues, `global_animations.js` + `animations.css`) est un deuxième système de révélation, en CSS, qui :
   - **ignore « mouvement réduit »** : il n'y a aucune règle `prefers-reduced-motion` pour lui ;
   - **cache le contenu sans JS** : `opacity: 0` est écrit dans le CSS. Si le JS ne charge pas, la galerie, l'adhésion, le contact… restent invisibles.
 
-  → Le remplacer par `data-gsap-reveal`, qui existe déjà (ScrollTrigger, `ScrollTrigger.batch` pour les grilles). On supprime ensuite `global_animations.js` et la règle `.fade-in`. Il faut vérifier `smooth_scroll` : le commentaire du contrôleur parle des décalages dus à `.fade-in`.
+**Reste à faire (proposé)** :
 - **`gsap.matchMedia()`** au lieu de tester `prefersReducedMotion()` dans chaque script : si l'utilisateur change le réglage, les animations s'annulent toutes seules, et le nettoyage est fait pour nous.
 - Petit détail : `accordion`. Si on change de page pendant les 0,3 s d'animation, `globalTimeline.clear()` tue l'animation sans remettre la hauteur, et la copie gardée en cache par Turbo garde un `height` en dur. Il suffit d'ajouter un `clearProps` dans le nettoyage.
 
-**Fichiers** : `global_animations.js`, `public_animations.js`, `animations.css`, les 9 vues avec `fade-in`, `turbo_page_reveal.js`, `home_animations.js`.
+**Fichiers (reste)** : `public_animations.js`, `turbo_page_reveal.js`, `home_animations.js`, `accordion_controller.js`.
 
 ## 4. SplitText pour les titres
 
