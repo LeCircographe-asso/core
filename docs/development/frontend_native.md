@@ -38,6 +38,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `smooth_scroll` | Les animations GSAP d'apparition décalent les blocs : un saut d'ancre natif tombe à côté. |
 | `clickable_row` (liste des adhérents) | Un lien « étiré » (`::after` sur toute la ligne) empêche de sélectionner un email ou un téléphone à la souris. Le contrôleur ignore le clic qui termine une sélection de texte. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
+| `sortable` (listes admin : FAQ, partenaires, CA, galerie) | Le glisser-déposer natif (`draggable="true"`) ne marche ni au doigt ni au clavier. La poignée est un `<button>` : GSAP Draggable pour la souris et le doigt, flèches du clavier, GSAP Flip pour que les autres lignes glissent à leur place. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).

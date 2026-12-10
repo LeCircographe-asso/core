@@ -499,7 +499,7 @@ fr:
         submit: "Envoyer"
         submitting: "Envoi…"
       photo_grid:
-        drag_hint: "Glisser une photo pour changer son ordre."
+        drag_hint: "Glisser une photo par sa poignée ⠿ (ou flèches du clavier) pour changer son ordre."
         caption: "Légende (texte alternatif)"
         album: "Album de la photo"
         no_album: "Hors album"
@@ -988,6 +988,12 @@ fr:
         use_lender_button: Utiliser ce carnet
         success: Présence enregistrée !
         lent_by: "Séance empruntée au carnet de %{name}."
+    shared:
+      sortable:
+        handle: "Déplacer (flèches haut et bas)"
+        handle_photo: "Déplacer la photo (flèches)"
+        moved: "Position %{position} sur %{total}"
+        error: "Le nouvel ordre n'a pas été enregistré. Rechargez la page et réessayez."
   contacts:
     create:
       success_title: Merci !

@@ -506,7 +506,7 @@ en:
         submit: "Upload"
         submitting: "Uploading…"
       photo_grid:
-        drag_hint: "Drag a photo to change its order."
+        drag_hint: "Drag a photo by its ⠿ handle (or use the arrow keys) to change its order."
         caption: "Caption (alt text)"
         album: "Photo album"
         no_album: "No album"
@@ -837,6 +837,12 @@ en:
     exceptional_closures:
       update:
         success: "Exceptional closure updated"
+    shared:
+      sortable:
+        handle: "Move (up and down arrows)"
+        handle_photo: "Move the photo (arrow keys)"
+        moved: "Position %{position} of %{total}"
+        error: "The new order was not saved. Reload the page and try again."
   breadcrumbs:
     admin:
       common:

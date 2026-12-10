@@ -1,3 +1,9 @@
-<div class="divide-y divide-gray-50" data-controller="sortable" data-sortable-url-value="<%= reorder_url %>">
-  <%= yield %>
+<%# Liste réordonnable : poignée à la souris, au doigt ou au clavier (sortable_controller.js). %>
+<div data-controller="sortable" data-sortable-url-value="<%= reorder_url %>"
+     data-sortable-moved-text-value="<%= t("admin.shared.sortable.moved") %>"
+     data-sortable-error-text-value="<%= t("admin.shared.sortable.error") %>">
+  <div class="divide-y divide-gray-50">
+    <%= yield %>
+  </div>
+  <p class="sr-only px-4 py-2 text-sm text-red-700" aria-live="polite" data-sortable-target="status"></p>
 </div>

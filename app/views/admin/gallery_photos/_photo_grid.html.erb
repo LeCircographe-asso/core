@@ -1,13 +1,16 @@
 <% scope = "admin.gallery_photos.photo_grid" %>
 <% if photos.any? %>
   <p class="text-xs text-gray-400 mb-2"><%= t("#{scope}.drag_hint") %></p>
-  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
-       data-controller="sortable" data-sortable-url-value="<%= reorder_admin_gallery_photos_path %>">
+  <div data-controller="sortable" data-sortable-url-value="<%= reorder_admin_gallery_photos_path %>" data-sortable-axis-value="xy"
+       data-sortable-moved-text-value="<%= t("admin.shared.sortable.moved") %>"
+       data-sortable-error-text-value="<%= t("admin.shared.sortable.error") %>">
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
     <% photos.each do |photo| %>
-      <div class="relative rounded-lg overflow-hidden shadow-sm border border-gray-200 bg-white cursor-grab active:cursor-grabbing"
-           draggable="true" data-sortable-row data-id="<%= photo.id %>"
-           data-action="dragstart->sortable#dragstart dragend->sortable#dragend dragover->sortable#dragover dragleave->sortable#dragleave drop->sortable#drop">
+      <div class="relative rounded-lg overflow-hidden shadow-sm border border-gray-200 bg-white data-dragging:shadow-xl data-dragging:ring-2 data-dragging:ring-brand-primary/50"
+           data-sortable-row data-id="<%= photo.id %>">
         <%= image_tag photo.thumb, class: "w-full h-32 object-cover pointer-events-none", alt: photo.alt_text.to_s %>
+        <button type="button" data-sortable-handle aria-label="<%= t("admin.shared.sortable.handle_photo") %>"
+                class="absolute top-20 left-1 w-11 h-11 flex items-center justify-center rounded-full bg-gray-900/70 hover:bg-gray-900 text-white text-base leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"><span aria-hidden="true">⠿</span></button>
         <% if photo.original.attached? && current_user.can?("gallery.manage") %>
           <%= link_to t("#{scope}.download_original"), original_admin_gallery_photo_path(photo),
                 class: "touch-target absolute top-1 left-1 min-w-11 justify-center rounded bg-gray-900/70 hover:bg-gray-900 px-1.5 py-0.5 text-[10px] font-semibold text-white",
@@ -28,6 +31,8 @@
         <% end %>
       </div>
     <% end %>
+  </div>
+  <p class="sr-only mt-2 text-sm text-red-700" aria-live="polite" data-sortable-target="status"></p>
   </div>
 <% else %>
   <p class="text-sm text-gray-500"><%= t("#{scope}.empty") %></p>

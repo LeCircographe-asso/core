@@ -1,7 +1,7 @@
-<div class="group flex items-center gap-3 px-3 py-3 hover:bg-gray-50/60 transition-colors cursor-default"
-     draggable="true" data-sortable-row data-id="<%= item.id %>"
-     data-action="dragstart->sortable#dragstart dragend->sortable#dragend dragover->sortable#dragover dragleave->sortable#dragleave drop->sortable#drop">
-  <span class="shrink-0 text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing select-none text-base leading-none [@media(hover:none)]:hidden">⠿</span>
+<div class="group relative flex items-center gap-3 px-3 py-3 bg-white hover:bg-gray-50/60 transition-colors cursor-default data-dragging:shadow-lg data-dragging:ring-1 data-dragging:ring-brand-primary/40 data-dragging:rounded-lg"
+     data-sortable-row data-id="<%= item.id %>">
+  <button type="button" data-sortable-handle aria-label="<%= t("admin.shared.sortable.handle") %>"
+          class="touch-target shrink-0 -my-2 -ml-1 inline-flex min-w-11 min-h-11 items-center justify-center rounded text-gray-300 hover:text-gray-500 focus-visible:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary select-none text-base leading-none"><span aria-hidden="true">⠿</span></button>
   <span class="shrink-0 text-xs font-mono text-gray-300 w-4 text-right select-none tabular-nums" data-sortable-number><%= index + 1 %></span>
   <%= yield %>
   <%# Les formulaires des listes réordonnables (CA, partenaires, FAQ) s'ouvrent dans la modale (turbo_frame "modal") : leurs « Annuler » / « ✕ » ne savent fermer que cette modale. %>
