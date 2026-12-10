@@ -8,26 +8,3 @@
     max-width: 100%;
   }
 }
-
-/*
- * Ligne de tableau entièrement cliquable, sans JS : le lien .row-link (un vrai <a>) s'étend
- * sur toute la ligne grâce à son ::after. Clic molette, Ctrl+clic, « ouvrir dans un nouvel
- * onglet » et le clavier marchent comme sur n'importe quel lien. Les autres liens et boutons
- * de la ligne passent au-dessus pour rester cliquables.
- */
-@layer components {
-  .row-clickable {
-    position: relative;
-  }
-
-  .row-clickable .row-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
-  .row-clickable :is(a, button, input, select, textarea, label, summary):not(.row-link) {
-    position: relative;
-    z-index: 1;
-  }
-}
