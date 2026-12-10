@@ -99,7 +99,8 @@ Chaque document Markdown déclare un statut dans son header :
 ## Frontend, UX et design
 
 - [`development/turbo.md`](development/turbo.md) — diagnostic Turbo / Frames / Streams / Importmap.
-- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Importmap.
+- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Importmap, polices.
+- [`development/frontend_native.md`](development/frontend_native.md) — natif d'abord : ce qui est en HTML/CSS, ce qui reste en JS et pourquoi.
 - [`design/color_system.md`](design/color_system.md) — couleurs, règles de design, mobile.
 
 ## Operations
