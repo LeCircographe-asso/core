@@ -82,6 +82,7 @@ RSpec.describe GalleryPhoto, type: :model do
     let(:jpeg_with_exif) do
       path = Rails.root.join("tmp/exif_source.jpg").to_s
       Vips::Image.new_from_file(Rails.root.join("app/assets/images/about.jpg").to_s)
+                 .icc_transform("srgb", input_profile: "srgb") # embeds an ICC colour profile
                  .mutate { |image| image.set_type!(GObject::GSTR_TYPE, "exif-ifd0-Artist", "Circographe") }
                  .jpegsave(path)
       path
@@ -96,7 +97,7 @@ RSpec.describe GalleryPhoto, type: :model do
         .to have_enqueued_job(GalleryPhotos::ArchiveOriginalJob)
     end
 
-    it "keeps the upload untouched in the archive service and serves a stripped WebP master" do
+    it "keeps the upload untouched in the archive service and serves a WebP master without EXIF but with its colour profile" do
       photo = create_photo(jpeg_with_exif, filename: "gala.jpg", content_type: "image/jpeg")
       uploaded_checksum = photo.image.blob.checksum
 
@@ -108,7 +109,9 @@ RSpec.describe GalleryPhoto, type: :model do
       expect(photo.image.blob).to have_attributes(service_name: "test", content_type: "image/webp",
                                                   filename: ActiveStorage::Filename.new("gala.webp"))
       photo.image.blob.open do |file|
-        expect(Vips::Image.new_from_file(file.path).get_fields.grep(/exif/)).to be_empty
+        fields = Vips::Image.new_from_file(file.path).get_fields
+        expect(fields.grep(/exif|xmp|iptc/)).to be_empty
+        expect(fields).to include("icc-profile-data")
       end
     end
 

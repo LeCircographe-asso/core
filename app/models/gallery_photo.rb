@@ -48,7 +48,8 @@ class GalleryPhoto < ApplicationRecord
   end
 
   # Moves the uploaded file to the HD archive and replaces the served image with a web
-  # master (WebP, max WEB_MASTER_SIZE px, metadata stripped: no GPS location published).
+  # master (WebP, max WEB_MASTER_SIZE px, EXIF/XMP/IPTC removed: no GPS location published;
+  # the ICC colour profile is kept so wide-gamut phone photos keep their colours).
   # GIFs are left untouched to keep animations.
   # Both files are stored before the photo points to them: a failed upload changes nothing,
   # so the job can retry and the uploaded file stays in place.
@@ -93,7 +94,7 @@ class GalleryPhoto < ApplicationRecord
     ImageProcessing::Vips.source(file.path)
                          .resize_to_limit(WEB_MASTER_SIZE, WEB_MASTER_SIZE)
                          .convert("webp")
-                         .saver(quality: 85, strip: true)
+                         .saver(quality: 85, keep: :icc)
                          .call
   end
 
