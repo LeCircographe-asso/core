@@ -1136,7 +1136,6 @@ en:
         enlarged_alt: Enlarged photo of Le Circographe
         enlarge: Enlarge photo %{position} of %{total}
         lightbox_label: Enlarged photo
-        close_lightbox: Close the enlarged photo
         previous: Previous photo
         next: Next photo
         close: Close

@@ -1,11 +1,19 @@
 <%= turbo_frame_tag "modal" do %>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 overflow-y-auto py-8" id="board-member-modal">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+  <%# Ouverte dès son arrivée dans le frame par auto_modal_controller ; × et Annuler la ferment sans requête. %>
+  <dialog id="board-member-modal"
+          class="modal modal-lg"
+          aria-labelledby="board-member-modal-title"
+          data-controller="auto-modal"
+          data-auto-modal-close-url-value="<%= admin_board_members_path %>"
+          data-action="close->auto-modal#closed turbo:before-cache@document->auto-modal#leave">
+    <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white rounded-xl shadow-xl p-6">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">
+        <h2 id="board-member-modal-title" class="text-lg font-semibold text-gray-900">
           <%= board_member.persisted? ? t("admin.board_members.form.edit_title") : t("admin.board_members.form.new_title") %>
         </h2>
-        <%= link_to "✕", admin_board_members_path, data: { turbo_frame: "modal" }, class: "text-gray-400 hover:text-gray-600 text-xl" %>
+        <form method="dialog">
+          <button type="submit" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="<%= t("admin.board_members.form.cancel") %>">✕</button>
+        </form>
       </div>
 
       <% if board_member.errors.any? %>
@@ -58,13 +66,13 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-          <%= link_to t("admin.board_members.form.cancel"), admin_board_members_path,
-                data: { turbo_frame: "modal" },
-                class: "text-sm text-gray-600 hover:underline" %>
+          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+            <%= t("admin.board_members.form.cancel") %>
+          </button>
           <%= f.submit board_member.persisted? ? t("admin.board_members.form.save") : t("admin.board_members.form.create"),
                 class: "btn-primary text-sm" %>
         </div>
       <% end %>
     </div>
-  </div>
+  </dialog>
 <% end %>

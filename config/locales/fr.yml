@@ -1732,7 +1732,6 @@ fr:
         enlarged_alt: Photo du Circographe agrandie
         enlarge: Agrandir la photo %{position} sur %{total}
         lightbox_label: Photo agrandie
-        close_lightbox: Fermer la photo agrandie
         previous: Photo précédente
         next: Photo suivante
         close: Fermer

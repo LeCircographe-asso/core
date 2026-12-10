@@ -3,6 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // Lightbox pour grilles d'images (ex: galerie photo).
 // data-controller="lightbox" sur le conteneur ; chaque vignette déclenche
 // data-action="lightbox#open" avec data-lightbox-src-param/data-lightbox-alt-param.
+// La cible "dialog" est une <dialog class="modal modal-fullscreen"> : Échap, le focus et le
+// blocage du défilement sont gérés par le navigateur et modal.css.
 export default class extends Controller {
   static targets = ["dialog", "image", "counter"]
 
@@ -14,12 +16,6 @@ export default class extends Controller {
       alt: el.dataset.lightboxAltParam || ""
     }))
     this.currentIndex = 0
-    this.boundKeydown = this.handleKeydown.bind(this)
-  }
-
-  disconnect() {
-    document.removeEventListener("keydown", this.boundKeydown)
-    document.body.style.overflow = ""
   }
 
   open(event) {
@@ -28,17 +24,16 @@ export default class extends Controller {
 
     this.currentIndex = index
     this.render()
-
-    this.dialogTarget.classList.remove("hidden")
-    document.body.style.overflow = "hidden"
-    document.addEventListener("keydown", this.boundKeydown)
+    if (!this.dialogTarget.open) this.dialogTarget.showModal()
   }
 
   close() {
-    this.dialogTarget.classList.add("hidden")
-    document.body.style.overflow = ""
+    this.dialogTarget.close()
+  }
+
+  // Runs on the dialog's "close" event, whatever closed it.
+  reset() {
     this.imageTarget.removeAttribute("src")
-    document.removeEventListener("keydown", this.boundKeydown)
   }
 
   next() {
@@ -63,14 +58,8 @@ export default class extends Controller {
     }
   }
 
-  handleKeydown(event) {
-    if (event.key === "Escape") {
-      event.preventDefault()
-      this.close()
-    } else if (event.key === "ArrowRight") {
-      this.next()
-    } else if (event.key === "ArrowLeft") {
-      this.prev()
-    }
+  navigate(event) {
+    if (event.key === "ArrowRight") this.next()
+    else if (event.key === "ArrowLeft") this.prev()
   }
 }

@@ -88,6 +88,7 @@
 @import "./components/admin_sidebar.css";
 @import "./components/animations.css";
 @import "./components/flash.css";
+@import "./components/modal.css";
 @import "./components/admin_table.css";
 @import "./components/table_cards.css";
 @import "./components/actiontext.css";
@@ -263,5 +264,4 @@
 
   /* Styles inline autrefois bloqués par la CSP style-src-attr sans nonce */
   .tarif-divider-gradient { background: linear-gradient(to right, var(--color-brand-primary), var(--color-brand-accent), transparent); }
-  .lightbox-backdrop { background: rgba(0, 0, 0, 0.92); }
 }

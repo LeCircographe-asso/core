@@ -16,7 +16,7 @@ pin "turbo_page_reveal", to: "turbo_page_reveal.js"
 # Swiper 12 — bundle ESM unique (même raison que GSAP). Régénérer : bin/rails swiper:bundle
 pin "swiper/bundle", to: "swiper-bundle.esm.js"
 pin "confirm_modal", to: "confirm_modal.js"
-pin "whatsapp_qr_modal", to: "whatsapp_qr_modal.js"
+pin "modal_dialogs", to: "modal_dialogs.js"
 pin "leaflet" # @1.9.4
 # GSAP 3 — bundle ESM unique (Propshaft + imports relatifs multi-fichiers = 404 sans bundle).
 # Régénérer : bundle exec rake gsap:bootstrap (npx esbuild)

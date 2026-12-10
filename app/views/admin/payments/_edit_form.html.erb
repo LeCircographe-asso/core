@@ -4,8 +4,7 @@
                 url: admin_payment_path(payment, **qp),
                 method: :patch,
                 data: {
-                  controller: "payment-form offer-fields",
-                  action: "turbo:submit-end->payment-form#handleSubmit",
+                  controller: "offer-fields",
                   turbo_frame: "_top"
                 },
                 class: "inline-block" do |f| %>
