@@ -85,6 +85,31 @@
     background: rgb(0 0 0 / 0.92);
   }
 
+  /* La photo grandit depuis sa vignette (lightbox_controller.js) : la modale ne se déplace pas
+     et ne change pas d'échelle, sinon la position de départ calculée serait fausse. */
+  dialog.modal.modal-fullscreen,
+  dialog.modal.modal-fullscreen[open] {
+    translate: none;
+    scale: none;
+  }
+
+  @starting-style {
+    dialog.modal.modal-fullscreen[open] {
+      translate: none;
+      scale: none;
+    }
+  }
+
+  /* Pendant que la photo retourne à sa vignette : le fond et les boutons s'effacent déjà. */
+  dialog.modal.modal-fullscreen[data-closing]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+
+  dialog.modal.modal-fullscreen[data-closing] > :not(:has(img)) {
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
   /* Pas de défilement de la page derrière une modale ouverte. */
   html:has(dialog.modal[open]) {
     overflow: hidden;
