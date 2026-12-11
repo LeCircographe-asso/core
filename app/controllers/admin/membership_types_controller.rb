@@ -47,7 +47,7 @@ module Admin
 
     # Édition classique : jamais le prix, la version ou effective_from — ces
     # champs identifient la ligne pour l'historique/la compta, ils passent
-    # uniquement par #change_price (create_price_change!). Voir docs/architecture/models.md §4.8.
+    # uniquement par #change_price (create_price_change!). Voir docs/architecture/models.md §4.3.
     def update
       if @membership_type.update(membership_type_update_params)
         respond_to do |format|

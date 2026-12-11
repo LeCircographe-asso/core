@@ -90,7 +90,7 @@ aliases:
 volumes:
   - "circographe_staging_storage:/rails/storage"
   # rclone.conf — pour répéter en conditions réelles la sauvegarde pCloud avant la prod
-  # (voir docs/backup-restore.md §3). NightlySnapshotJob n'est pas planifié sur staging :
+  # (voir docs/operations/backup_restore.md §3). NightlySnapshotJob n'est pas planifié sur staging :
   # lancé uniquement à la main via `kamal app exec`, vers `pcloud-crypt:staging-test`.
   - "/srv/www/lecircographe_staging/rclone:/home/rails/.config/rclone:ro"
 

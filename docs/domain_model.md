@@ -243,6 +243,5 @@ sequenceDiagram
 
 - [glossary.md](glossary.md) — vocabulaire canonique.
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation.
-- [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier complètes.
 - [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AccountActivator`, paiements).
