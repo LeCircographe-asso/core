@@ -233,5 +233,5 @@ y referait surface.
 - [ ] Revue vie privée avant d'envisager le recorder en prod
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
 - [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
-- [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/backup-restore.md`)
+- [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/operations/backup_restore.md`)
 - [ ] Définir une politique de rétention des pageviews dans l'admin Umami

@@ -16,7 +16,6 @@ Le projet utilise un vocabulaire DDD-light strict. **Avant toute contribution, l
 - [docs/glossary.md](docs/glossary.md) — lexique canonique (FR/EN), termes interdits.
 - [docs/domain_model.md](docs/domain_model.md) — modèle de domaine (diagramme Mermaid).
 - [docs/payments.md](docs/payments.md) — paiements, lignes, dons.
-- [docs/migrations/vocabulary_migration.md](docs/migrations/vocabulary_migration.md) — plan de migration en cours.
 
 > Résumé express : `Person` (CRM) ⟶ `User` (compte web, toujours rattaché à une `Person`) ⟶ `Membership` (adhésion annuelle) ⟶ `Contribution` (cotisation cirque) selon une `ContributionFormula`. Les paiements (`Payment`) regroupent une ou plusieurs `PaymentLine` (adhésion, cotisation, don).
 

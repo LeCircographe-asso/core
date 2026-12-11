@@ -7,7 +7,7 @@ module Backups
   # Deuxième backup indépendant de Litestream (qui ne couvre que production.sqlite3
   # vers Scaleway) : copie sûre de la base principale + fichiers Active Storage,
   # poussée vers pCloud via rclone, chiffrée côté client (remote `pcloud-crypt`,
-  # cf. docs/backup-restore.md) — pCloud lui-même ne peut pas lire le contenu.
+  # cf. docs/operations/backup_restore.md) — pCloud lui-même ne peut pas lire le contenu.
   # Couvre ce que Litestream ne couvre pas (fichiers uploadés) et sert de filet
   # si Scaleway/Litestream a un problème.
   class NightlySnapshotService

@@ -315,6 +315,3 @@ gh run watch
 kamal rollback <version_précédente> -c config/deploy.staging.yml   # version obligatoire
 ```
 
----
-
-**See also:** [`../internal/sqlite_deployment.md`](../internal/sqlite_deployment.md) (bare-metal alternative).

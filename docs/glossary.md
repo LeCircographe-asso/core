@@ -3,9 +3,9 @@
 > **Statut** : stable (canonique)
 > **Public cible** : contributeur, métier
 > **Dernière vérification** : 2026-12-01
-> **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`, [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md).
+> **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`.
 
-> **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue. Utilisé pendant la migration `phase0` → `phase4`.
+> **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue.
 
 ---
 
@@ -189,6 +189,7 @@
 | `SubscriptionPlan` (en doc) | `ContributionFormula` | Nom legacy ; en doc on préfère le nom canonique avec alias entre parenthèses si nécessaire. |
 | `book_of_entry`, `BookOfEntry` (en doc) | `contribution`, `Contribution` | Legacy : ne désigne plus que les Pack 10, mais conceptuellement c'est l'instance d'une cotisation. |
 | `abonnement` | `cotisation` | Terme commercial inadapté. |
+| `web_visitor` (rôle) | `no_role` (« Aucun rôle ») | Le rôle est une fonction staff : `web_visitor` désignait l'absence de rôle. Valeur entière `3` inchangée en base. |
 | `inferior_rights` | `subordinate_roles` | Logique inversée trompeuse (ne lit pas comme « rôles subordonnés »). |
 | `item_type: "Payment"` (pour un don) | `item_type: "Donation"` | Hack polymorphique masquant la nature du don. |
 | « article d'adhésion » / « article de cotisation » | « type d'adhésion » / « formule de cotisation » | Concept non canonique introduit dans les seeds. |
@@ -233,7 +234,7 @@
 3. **Un don n'est ni une adhésion, ni une cotisation.** C'est une `PaymentLine` à part entière.
 4. **`Person` et `User` ne fusionnent jamais implicitement.** Le compte d'une fiche naît du lien d'activation ; toute fusion passe par `People::AccountMerger`.
 5. **Newsletter ≠ cotisation.** Le mot anglais « subscription » dans ce contexte est autorisé.
-6. **Les anciens noms `SubscriptionPlan` et `BookOfEntry` ne restent utiles que pour lire l'historique de migration.**
+6. **Les anciens noms (`SubscriptionPlan`, `BookOfEntry`, `web_visitor`) ne servent qu'à lire l'historique git.** Le renommage DDD-light est terminé (2026-12) ; la correspondance est dans le tableau 1.7.
 
 ---
 
@@ -241,6 +242,5 @@
 
 - [domain_model.md](domain_model.md) — diagramme du modèle de domaine cible.
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation et dette technique.
-- [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau et statut par phase.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier détaillées par domaine.
 - [architecture/services.md](architecture/services.md) — services et orchestrateurs (`People::*`).
