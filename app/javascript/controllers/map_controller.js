@@ -52,7 +52,9 @@ export default class extends Controller {
     this.boundWindowResize = () => scheduleInvalidate(true)
     window.addEventListener("resize", this.boundWindowResize)
 
-    this.map = this.L.map(this.element).setView([this.latValue, this.lngValue], this.zoomValue)
+    // Au doigt, la carte ne se déplace qu'à deux doigts : avec un seul, elle bloquait le défilement de la page.
+    const dragging = !window.matchMedia("(pointer: coarse)").matches
+    this.map = this.L.map(this.element, { dragging }).setView([this.latValue, this.lngValue], this.zoomValue)
 
     // Tuiles OpenStreetMap ; rendu 100 % Leaflet côté navigateur (pas d’iframe ni SDK tiers).
     // CARTO (cartocdn.com) exige désormais une clé : ses tuiles ne montraient plus que

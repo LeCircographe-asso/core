@@ -21,6 +21,15 @@ RSpec.describe "Gallery albums", type: :request do
     expect(response.body).not_to include("Album en préparation")
   end
 
+  # A transform on an ancestor makes position: fixed relative to it: the enlarged photo opened off screen.
+  it "keeps the lightbox out of animated blocks" do
+    get page_path("gallery")
+
+    lightbox = Nokogiri::HTML(response.body).at_css("[data-lightbox-target='dialog']")
+    expect(lightbox).to be_present
+    expect(lightbox.ancestors(".fade-in")).to be_empty
+  end
+
   it "shows a published album with its captions as alt text" do
     album = GalleryAlbum.create!(title: "Gala 2026", status: :published)
     photo_in(album, caption: "Final au trapèze")

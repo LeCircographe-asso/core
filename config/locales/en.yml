@@ -1345,18 +1345,15 @@ en:
           from: from %{price}
           per_year: / year
           payment: Payment on site — card or cash. Tax receipt on request.
+          bring: "For your record, we will ask for your last name, first name and date of birth."
           visitor:
             name: Visitor membership
             badge: pay what you want
-            detail: Open sessions · no practice.
+            detail: Open sessions and events · no practice.
           circus:
             name: Circus membership
             detail: Open training · 12 months from the date of joining.
             reduced: Reduced price — %{price}
-          event:
-            name: Event membership
-            badge: coming soon
-            detail: Access to the place's public events.
         contributions:
           eyebrow: Contributions
           heading: Self-management of the place
@@ -1526,7 +1523,7 @@ en:
     create:
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
-      rate_limited: "Too many messages sent. Try again in an hour."
+      rate_limited: "Too many messages sent from this connection. Try again in an hour."
   bug_reports:
     widget:
       button_title: Report a problem
