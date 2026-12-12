@@ -38,13 +38,12 @@
                 placeholder: "Nom, email, téléphone…",
                 class: "search-input pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
             <% if params[:search].present? %>
-              <button type="button"
-                      data-action="click->admin-payments#clearSearch"
-                      class="absolute inset-y-0 right-0 pr-3 flex items-center">
+              <%= link_to admin_attendances_path(date: params[:date].presence), "aria-label": t(".clear_search"),
+                    class: "absolute inset-y-0 right-0 flex min-w-11 items-center justify-center" do %>
                 <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
-              </button>
+              <% end %>
             <% end %>
           </div>
         </div>
@@ -94,8 +93,8 @@
             </li>
           <% end %>
         </ul>
-        <div class="px-6 py-4">
-          <%== pagy_nav(@pagy) %>
+        <div class="px-4 pb-4 sm:px-6">
+          <%= render "admin/shared/pagination", pagy: @pagy %>
         </div>
       <% else %>
         <div class="p-6 text-center">

@@ -10,10 +10,10 @@
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 class="text-2xl font-bold text-gray-900"><%= @attendance_list.name %></h1>
         <div class="flex flex-col-reverse gap-2 sm:shrink-0 sm:flex-row">
-          <%= link_to edit_admin_attendance_list_path(@attendance_list), class: "px-4 py-2 bg-brand-primary hover:bg-brand-primary-dark text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent flex items-center justify-center" do %>
+          <%= link_to edit_admin_attendance_list_path(@attendance_list), class: "px-4 py-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent flex items-center justify-center" do %>
             <i class="fas fa-edit mr-2"></i> Modifier le registre
           <% end %>
-          <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center" do %>
+          <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "px-4 py-2 bg-brand-primary hover:bg-brand-primary-dark text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent flex items-center justify-center" do %>
             <i class="fas fa-user-plus mr-2"></i> Ajouter un participant
           <% end %>
           <% if @attendance_list.event&.front_desk_open? && current_user.can?("sales.record") %>

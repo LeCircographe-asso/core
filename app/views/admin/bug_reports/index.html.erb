@@ -134,9 +134,7 @@
           </table>
         </div>
 
-        <div class="mt-4">
-          <%== pagy_nav(@pagy) %>
-        </div>
+        <%= render "admin/shared/pagination", pagy: @pagy %>
       <% else %>
         <p class="text-sm text-gray-600"><%= t("admin.bug_reports.empty") %></p>
       <% end %>

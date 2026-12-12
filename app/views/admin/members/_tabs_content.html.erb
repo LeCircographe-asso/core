@@ -1,5 +1,5 @@
 <div class="<%= wrapper_class %>">
-  <div class="tab-content" id="personal-tab" data-tabs-target="panel" data-tabs-name-value="personal">
+  <div class="tab-content" id="personal-tab" role="tabpanel" aria-labelledby="personal-tab-button" data-tabs-target="panel" data-tabs-name-value="personal">
     <%= render Admin::Members::MemberInfoComponent.new(
       user: user,
       person: person,
@@ -8,7 +8,7 @@
     ) %>
   </div>
 
-  <div class="tab-content hidden" id="membership-tab" data-tabs-target="panel" data-tabs-name-value="membership">
+  <div class="tab-content hidden" id="membership-tab" role="tabpanel" aria-labelledby="membership-tab-button" data-tabs-target="panel" data-tabs-name-value="membership">
     <%= render Admin::Members::MembershipDisplayComponent.new(person: person) %>
     <%= render Admin::Members::MembershipTimelineComponent.new(person: person) %>
 
@@ -18,7 +18,7 @@
     </div>
   </div>
 
-  <div class="tab-content hidden" id="payments-tab" data-tabs-target="panel" data-tabs-name-value="payments">
+  <div class="tab-content hidden" id="payments-tab" role="tabpanel" aria-labelledby="payments-tab-button" data-tabs-target="panel" data-tabs-name-value="payments">
     <%= render "payments_tab", recent_payments: recent_payments, person: person %>
   </div>
 </div>

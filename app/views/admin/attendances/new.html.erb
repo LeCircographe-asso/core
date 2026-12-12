@@ -9,11 +9,11 @@
     <div class="mb-6">
       <div class="flex items-center">
         <% if @attendance_list %>
-          <%= link_to admin_attendance_list_path(@attendance_list), class: "mr-4 text-gray-500 hover:text-brand-primary" do %>
+          <%= link_to admin_attendance_list_path(@attendance_list), class: "-ml-3 inline-flex min-w-11 items-center justify-center text-gray-500 hover:text-brand-primary", "aria-label": t(".back") do %>
             <i class="fas fa-arrow-left"></i>
           <% end %>
         <% else %>
-          <%= link_to admin_attendances_path, class: "mr-4 text-gray-500 hover:text-brand-primary" do %>
+          <%= link_to admin_attendances_path, class: "-ml-3 inline-flex min-w-11 items-center justify-center text-gray-500 hover:text-brand-primary", "aria-label": t(".back") do %>
             <i class="fas fa-arrow-left"></i>
           <% end %>
         <% end %>
@@ -25,6 +25,8 @@
             Ajout de présences pour <span class="font-medium"><%= t("admin.attendance_lists.types.#{@attendance_list.list_type}") %></span> du
             <span class="font-medium"><%= @attendance_list.start_date.strftime("%d/%m/%Y") %></span>
           </p>
+          <%= link_to t(".see_list", count: @attendance_list.attendances.size), admin_attendance_list_path(@attendance_list),
+                class: "touch-target text-sm font-medium text-brand-primary underline underline-offset-2 hover:text-brand-primary-dark" %>
         </div>
       <% end %>
     </div>
@@ -57,7 +59,7 @@
 
               <%= button_to(
                     @attendance_list ? admin_attendance_list_attendances_path(@attendance_list) : admin_attendances_path,
-                    params: { attendance: { person_id: person.id, attendance_list_id: @attendance_list&.id } },
+                    params: { q: @query, attendance: { person_id: person.id, attendance_list_id: @attendance_list&.id } },
                     form_class: "shrink-0",
                     class: "px-3 py-1.5 bg-brand-primary hover:bg-brand-primary-dark text-white text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent flex items-center"
                   ) do %>

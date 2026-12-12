@@ -1,0 +1,52 @@
+<%# locals: pagy:, per_page: false
+    Les liens gardent tous les filtres de l'adresse en cours (pagy_url_for). Sur téléphone :
+    précédent / suivant et « 2 / 49 » ; les numéros de page arrivent à partir de sm. %>
+<% per_page = local_assigns.fetch(:per_page, false) %>
+<% if pagy.pages > 1 || (per_page && request.query_parameters.key?(:items)) %>
+  <% step_class = "inline-flex min-h-9 items-center justify-center rounded-md border px-3 text-sm font-medium" %>
+  <% link_class = "#{step_class} border-gray-300 bg-white text-gray-700 hover:bg-gray-50" %>
+  <div class="mt-6 flex flex-col items-center gap-4 lg:flex-row lg:justify-between">
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-gray-700">
+      <p><%= t("admin.pagination.summary", from: pagy.from, to: pagy.to, count: pagy.count) %></p>
+      <% if per_page %>
+        <%= form_with url: request.path, method: :get, class: "flex items-center gap-2", data: { controller: "auto-submit" } do |form| %>
+          <% request.query_parameters.except("items", "page").each do |name, value| %>
+            <%= hidden_field_tag name, value, id: nil if value.is_a?(String) %>
+          <% end %>
+          <%= form.label :items, t("admin.pagination.per_page") %>
+          <%= form.select :items, options_for_select([ 10, 15, 25, 50 ], pagy.vars[:items]), {},
+                class: "rounded-md border-gray-300 py-1 text-sm focus:border-brand-accent focus:ring-brand-accent",
+                data: { action: "auto-submit#submit" } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <nav class="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-center" aria-label="<%= t("admin.pagination.label") %>">
+      <% if pagy.prev %>
+        <%= link_to t("admin.pagination.previous"), pagy_url_for(pagy, pagy.prev), class: link_class, rel: "prev" %>
+      <% else %>
+        <span class="<%= step_class %> border-gray-200 text-gray-400" aria-hidden="true"><%= t("admin.pagination.previous") %></span>
+      <% end %>
+
+      <span class="text-sm text-gray-700 sm:hidden"><%= pagy.page %> / <%= pagy.pages %></span>
+
+      <% pagy.series.each do |item| %>
+        <%# Pagy donne la page en cours sous forme de texte, les autres sous forme de nombre. %>
+        <% case item %>
+        <% when Integer %>
+          <%= link_to item, pagy_url_for(pagy, item), class: "#{link_class} max-sm:hidden", "aria-label": t("admin.pagination.page", number: item) %>
+        <% when String %>
+          <span class="<%= step_class %> border-brand-primary bg-brand-primary text-white max-sm:hidden" aria-current="page"><%= item %></span>
+        <% else %>
+          <span class="px-1 text-gray-500 max-sm:hidden" aria-hidden="true">…</span>
+        <% end %>
+      <% end %>
+
+      <% if pagy.next %>
+        <%= link_to t("admin.pagination.next"), pagy_url_for(pagy, pagy.next), class: link_class, rel: "next" %>
+      <% else %>
+        <span class="<%= step_class %> border-gray-200 text-gray-400" aria-hidden="true"><%= t("admin.pagination.next") %></span>
+      <% end %>
+    </nav>
+  </div>
+<% end %>
