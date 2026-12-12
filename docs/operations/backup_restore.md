@@ -170,7 +170,7 @@ le bucket staging en même temps (console Scaleway) si besoin.
 
 **Production (cold start)** — sous-section `archive.production`, **avant** le premier
 déploiement portant ce code : en production le service est construit au boot et l'app ne
-démarre pas sans elle (voir [checklist de production](operations/production_checklist.md) §2).
+démarre pas sans elle (voir [checklist de production](production_checklist.md) §2).
 Pas de rattrapage en prod : les photos retenues depuis staging se téléchargent en **HD**
 dans l'admin staging et se renvoient dans l'admin prod, qui les archive à l'upload.
 

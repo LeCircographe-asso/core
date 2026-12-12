@@ -38,7 +38,7 @@
                 <i class="fas fa-list-ul text-gray-400"></i>
               </div>
               <%= form.select :list_type, 
-                  AttendanceList.list_types.keys.map { |type| [type.humanize, type] },
+                  AttendanceList.list_types.keys.map { |type| [t("admin.attendance_lists.types.#{type}"), type] },
                   {},
                   { class: "pl-10 block w-full py-2 pr-10 mt-1 focus:ring-brand-accent focus:border-brand-accent block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" }
               %>
@@ -53,7 +53,7 @@
                 <i class="fas fa-lock text-gray-400"></i>
               </div>
               <%= form.select :status, 
-                  AttendanceList.statuses.keys.map { |status| [status.humanize, status] },
+                  AttendanceList.statuses.keys.map { |status| [t("admin.attendance_lists.statuses.#{status}"), status] },
                   {},
                   { class: "pl-10 block w-full py-2 pr-10 mt-1 focus:ring-brand-accent focus:border-brand-accent block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" }
               %>

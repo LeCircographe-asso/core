@@ -4,10 +4,10 @@
     <span class="text-xs text-gray-400 tabular-nums"><%= l(Date.current, format: "%-d %B %Y") %></span>
   </div>
 
-  <div class="flex flex-wrap divide-x divide-gray-100">
+  <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:divide-x sm:divide-gray-100">
 
     <%# Groupe — Adhésions %>
-    <div class="flex items-stretch divide-x divide-gray-100 flex-1 min-w-0 max-sm:grid max-sm:w-full max-sm:flex-none max-sm:grid-cols-3">
+    <div class="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-stretch sm:divide-x sm:divide-gray-100">
       <%= link_to admin_members_path, class: "group flex flex-col justify-center px-4 py-3 hover:bg-gray-50 transition-colors min-w-[5.5rem]" do %>
         <span class="text-xs font-semibold uppercase tracking-widest text-brand-primary/70 whitespace-nowrap">Actives</span>
         <span class="text-2xl font-bold text-gray-900 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:memberships_active] %></span>
@@ -38,7 +38,7 @@
     </div>
 
     <%# Groupe — Membres / Comptes %>
-    <div class="flex items-stretch divide-x divide-gray-100">
+    <div class="contents sm:flex sm:items-stretch sm:divide-x sm:divide-gray-100">
       <%= link_to admin_members_path, class: "group flex flex-col justify-center px-4 py-3 hover:bg-gray-50 transition-colors min-w-[4.5rem]" do %>
         <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Personnes</span>
         <span class="text-xl font-bold text-gray-800 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:persons] %></span>

@@ -2,6 +2,8 @@
 
 module Admin
   class AttendancesController < BaseController
+    RESULTS_LIMIT = 20
+
     before_action :set_attendance, only: %i[show destroy]
     before_action :set_breadcrumbs, only: %i[index show new]
 
@@ -17,12 +19,7 @@ module Admin
 
       # Search by person name/email
       if params[:search].present?
-        search_term = "%#{params[:search]}%"
-        @attendances = @attendances.joins(:person)
-                                    .where(
-                                      "people.first_name LIKE ? COLLATE NOCASE OR people.last_name LIKE ? COLLATE NOCASE OR people.email LIKE ? COLLATE NOCASE",
-                                      search_term, search_term, search_term
-                                    )
+        @attendances = @attendances.where(person_id: Person.search_by_contact(params[:search]).select(:id))
       end
 
       # Pagination
@@ -39,8 +36,11 @@ module Admin
     def new
       @attendance_list = AttendanceList.find(params.expect(:attendance_list_id)) if params[:attendance_list_id]
 
-      already_added_person_ids = @attendance_list ? @attendance_list.attendances.pluck(:person_id) : []
-      @people_available = Person.order(:first_name, :last_name).where.not(id: already_added_person_ids)
+      @query = params[:q].to_s.strip
+      found = PersonNameSearch.call(query: @query, exclude_ids: @attendance_list&.attendances&.pluck(:person_id), limit: RESULTS_LIMIT + 1)
+                              .merge(Person.active).includes(:memberships).to_a
+      @people = found.first(RESULTS_LIMIT)
+      @more_results = found.size > RESULTS_LIMIT
 
       add_breadcrumb I18n.t("breadcrumbs.admin.attendances.management"), admin_attendances_path
       add_breadcrumb I18n.t("breadcrumbs.admin.attendances.new_attendance"), nil

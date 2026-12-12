@@ -44,7 +44,7 @@ module Admin
 
     # Édition classique : jamais le prix, la version ou effective_from — ces
     # champs identifient la ligne pour l'historique/la compta, ils passent
-    # uniquement par #change_price (create_price_change!). Voir docs/architecture/models.md §4.8.
+    # uniquement par #change_price (create_price_change!). Voir docs/architecture/models.md §4.3.
     def update
       if @contribution_formula.update(contribution_formula_update_params)
         redirect_to admin_contribution_formulas_path, notice: t(".updated")

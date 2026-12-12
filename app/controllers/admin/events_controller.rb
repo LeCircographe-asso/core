@@ -8,7 +8,7 @@ module Admin
     before_action :set_breadcrumbs
 
     def index
-      @events = Event.includes(:event_interests)
+      @events = Event.includes(:event_interests, attendance_list: :attendances)
       add_breadcrumb I18n.t("breadcrumbs.admin.events.events"), nil
     end
 
@@ -53,7 +53,7 @@ module Admin
             flash.now[:notice] = t(".destroyed_notice")
             render turbo_stream: [
               turbo_stream.remove(dom_id(event)),
-              turbo_stream.replace("flash", partial: "shared/flash")
+              turbo_stream.update("flash", partial: "shared/flash")
             ]
           end
         end
@@ -62,7 +62,7 @@ module Admin
           format.html { redirect_to admin_events_path, alert: event.errors.full_messages.to_sentence }
           format.turbo_stream do
             flash.now[:alert] = event.errors.full_messages.to_sentence
-            render turbo_stream: turbo_stream.replace("flash", partial: "shared/flash")
+            render turbo_stream: turbo_stream.update("flash", partial: "shared/flash")
           end
         end
       end

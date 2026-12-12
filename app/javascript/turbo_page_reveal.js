@@ -30,7 +30,9 @@ function runPublicMainReveal () {
       duration: mobileish ? 0.48 : 0.35,
       ease: "power3.out",
       onComplete: () => {
-        gsap.set(shell, { clearProps: "filter" })
+        // Le transform aussi : laissé en place, il cale tout élément position: fixed de la page
+        // (photo agrandie de la galerie) sur ce bloc au lieu de l'écran.
+        gsap.set(shell, { clearProps: "filter,transform,opacity" })
       }
     })
     return () => {}

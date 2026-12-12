@@ -22,7 +22,7 @@ app/controllers/
 ```
 
 - Admin **plat** (un fichier par ressource), sauf les sous-ressources d'un membre (`Admin::Members::*`, routes `members/:member_id/...`). Les paiements restent plats, filtrés par `person_id`.
-- L'adhésion d'un membre est une ressource singulière imbriquée (`members/:member_id/membership`) servie par `Admin::MembershipsController`, qui garde aussi la liste globale (`index`).
+- L'adhésion d'un membre est une ressource singulière imbriquée (`members/:member_id/membership`) servie par `Admin::MembershipsController` pour les corrections seulement (`update`, `destroy`). Les ventes passent par `Admin::FrontDesk::CheckoutsController`.
 - Routes REST (`resources`, `only:` explicite). Une action hors CRUD justifie d'abord une sous-ressource.
 
 ## Accès

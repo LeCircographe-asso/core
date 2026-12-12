@@ -4,14 +4,15 @@ module ApplicationHelper
   include Pagy::Frontend
   include MembershipCardHelper
 
-  def payment_method_options(include_pending: false)
+  # `offer_permission` : ce qu'on vend sur cet écran décide qui peut l'offrir (People::OfferPolicy).
+  def payment_method_options(include_pending: false, offer_permission: "items.offer")
     options = [
       [ t("payment_methods.cash", default: "Espèces"), "cash" ],
       [ t("payment_methods.card", default: "Carte bancaire"), "card" ],
       [ t("payment_methods.cheque", default: "Chèque"), "cheque" ],
       [ t("payment_methods.transfer", default: "Virement"), "transfer" ]
     ]
-    options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can?("items.offer")
+    options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can?(offer_permission)
     options << [ t("payment_methods.pending", default: "À payer plus tard"), "pending" ] if include_pending
     options
   end
@@ -25,11 +26,11 @@ module ApplicationHelper
   end
 
   def room_booking_enabled?
-    Rails.application.config.x.room_booking_enabled
+    FeatureFlag.enabled?(:room_booking)
   end
 
   def public_registration_enabled?
-    Rails.application.config.x.public_registration_enabled
+    FeatureFlag.enabled?(:public_registration)
   end
 
   HERO_IMAGE_ASSIGNMENTS_REQUEST_KEY = "_circographe.hero_image_assignments"

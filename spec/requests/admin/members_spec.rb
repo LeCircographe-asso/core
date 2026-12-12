@@ -34,6 +34,7 @@ RSpec.describe 'Admin::Members', type: :request do
               person: {
                 first_name: 'Jane',
                 last_name: 'Doe',
+                birth_date: '1990-01-01',
                 email: 'jane.doe@local.test',
                 phone: '0600000000',
                 newsletter_subscribed: '1'
@@ -110,6 +111,7 @@ RSpec.describe 'Admin::Members', type: :request do
             person: {
               first_name: 'Camille',
               last_name: 'Martin',
+              birth_date: '1990-01-01',
               email: 'deja-utilise@example.com'
             }
           }
@@ -236,14 +238,11 @@ RSpec.describe 'Admin::Members', type: :request do
         payer_formula = create(:contribution_formula, :annual, membership_type: membership_type, price_cents: 12_000)
         beneficiary_formula = create(:contribution_formula, :trimester, membership_type: membership_type, price_cents: 6_000)
 
-        People::ContributionCreator.new(
-          person: payer,
-          recorded_by_id: admin.id,
-          payment_method: 'cash',
-          beneficiaries: [
-            { person: payer, contribution_formula_id: payer_formula.id, record_attendance: false },
-            { person: person, contribution_formula_id: beneficiary_formula.id, record_attendance: false }
-          ]
+        FrontDesk::Checkout.new(
+          recorded_by: admin,
+          payer_id: payer.id,
+          items: [ { person_id: payer.id, contribution_formula_id: payer_formula.id },
+                   { person_id: person.id, contribution_formula_id: beneficiary_formula.id } ]
         ).call
 
         get admin_member_path(person)

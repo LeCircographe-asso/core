@@ -137,6 +137,8 @@ module Admin
         phone: source.phone,
         address: source.address,
         birth_date: source.birth_date,
+        emergency_contact_name: source.emergency_contact_name,
+        emergency_contact_phone: source.emergency_contact_phone,
         specialty: source.specialty,
         get_involved: source.get_involved,
         image_rights: source.image_rights,

@@ -122,12 +122,12 @@ Attendu : 4 fichiers `production*.sqlite3`, `User.count == 0`, `Faq.count > 0`, 
 
 ### 5.0 — Bucket Litestream et credentials par environnement — **bloquant (R9, R10)**
 
-1. Créer le bucket **Scaleway Object Storage** (`fr-par`, classe Standard) et une clé d'API d'application IAM **dédiée à la prod** (voir `docs/backup-restore.md` §1).
+1. Créer le bucket **Scaleway Object Storage** (`fr-par`, classe Standard) et une clé d'API d'application IAM **dédiée à la prod** (voir `docs/operations/backup_restore.md` §1).
 2. Créer des credentials **séparés** :
    ```bash
    bin/rails credentials:edit --environment production   # config/credentials/production.yml.enc + production.key
    ```
-   Y mettre `secret_key_base`, les clés Mailjet **de production** (sous `mailjet.production.api_key` / `secret_key` ; `smtp_settings` est déjà câblé dans `production.rb`, R12 : seules les clés manquent, et l'envoi reste éteint tant que `MAILER_DELIVERIES_ENABLED` est faux) et la section `litestream:` (`replica_bucket`, `replica_region`, `replica_endpoint`, `replica_key_id`, `replica_access_key`, `dashboard_username`, `dashboard_password`), la section `archive:` (bucket privé des originaux HD de la galerie, distinct de celui de staging : voir `docs/backup-restore.md` §3 ; sans elle la prod ne démarre pas), ainsi que `umami.production.website_id` (site `production` d'Umami, voir `docs/operations/analytics.md`). Dès que ce fichier existe, la production ne lit **plus** `credentials.yml.enc` : rien ne doit y manquer.
+   Y mettre `secret_key_base`, les clés Mailjet **de production** (sous `mailjet.production.api_key` / `secret_key` ; `smtp_settings` est déjà câblé dans `production.rb`, R12 : seules les clés manquent, et l'envoi reste éteint tant que `MAILER_DELIVERIES_ENABLED` est faux) et la section `litestream:` (`replica_bucket`, `replica_region`, `replica_endpoint`, `replica_key_id`, `replica_access_key`, `dashboard_username`, `dashboard_password`), la section `archive:` (bucket privé des originaux HD de la galerie, distinct de celui de staging : voir `docs/operations/backup_restore.md` §3 ; sans elle la prod ne démarre pas), ainsi que `umami.production.website_id` (site `production` d'Umami, voir `docs/operations/analytics.md`). Dès que ce fichier existe, la production ne lit **plus** `credentials.yml.enc` : rien ne doit y manquer.
 3. Poser `RAILS_MASTER_KEY` = contenu de `production.key` dans l'**environnement GitHub `production`** (pas au niveau organisation), et garder l'ancienne clé pour staging. Le conteneur staging ne peut alors plus déchiffrer les secrets de la prod. `config/credentials/*.key` est déjà git-ignoré.
 4. Un bucket ou un préfixe **distinct** pour staging si on veut y répéter la restauration (optionnel).
 
@@ -271,7 +271,7 @@ Le merge ne déploie rien (PR #544) : relire cette checklist, lancer `deploy-pro
 
 1. **`main` == cible** : les promotions reprennent le flux `dev → staging → main`. Plus jamais de commit direct sur `staging`/`main` ; un correctif urgent = branche depuis `dev`, PR, promotion.
 2. **Templates d'issues** : si l'asso les veut, PR **sur `dev`**. Sinon, rien.
-3. **Litestream prod** : confirmer la réplication continue (`LITESTREAM_REPLICATE_IN_PUMA: true`) et tester une restauration vers un fichier temporaire (`docs/backup-restore.md`).
+3. **Litestream prod** : confirmer la réplication continue (`LITESTREAM_REPLICATE_IN_PUMA: true`) et tester une restauration vers un fichier temporaire (`docs/operations/backup_restore.md`).
 4. Mettre à jour `docs/operations/deployment.md` : retirer « main pas encore resynchronisé », dater la réconciliation.
 5. Purger la branche `chore/reconcile-main-with-staging` et le worktree (`git worktree remove ../circographe-reconcile`).
 6. **Réaligner la branche locale `main`** sur `origin/main` (`git branch -f main origin/main` depuis une autre branche) pour supprimer le faux merge `405e1886`.
@@ -316,7 +316,7 @@ Les types d'adhésion et formules de cotisation sont saisis par le super-admin/a
 
 - **Avant merge PR** : fermer la PR, rien n'a bougé.
 - **Après merge, prod KO** : `kamal rollback` (revient à l'image d'octobre 2025 — dégradé mais debout, en maintenance de toute façon). Le schéma de la base n'est pas défait.
-- **Base perdue ou corrompue** : `litestream:restore` depuis le bucket (`docs/backup-restore.md`).
+- **Base perdue ou corrompue** : `litestream:restore` depuis le bucket (`docs/operations/backup_restore.md`).
 - **Annuler la réconciliation** : `git revert -m 1 <sha-du-merge>` sur `main` via PR. **Jamais** `reset --hard` + `push --force` sur `main`.
 
 ---

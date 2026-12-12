@@ -48,7 +48,7 @@ module Admin
     private
 
     def ensure_room_booking_enabled
-      return if Rails.application.config.x.room_booking_enabled
+      return if FeatureFlag.enabled?(:room_booking)
 
       redirect_to admin_dashboard_index_path, alert: t("admin.room_bookings.disabled"), status: :see_other
     end
