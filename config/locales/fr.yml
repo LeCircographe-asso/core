@@ -808,12 +808,16 @@ fr:
         destroyed: Type d'adhésion supprimé avec succès !
     memberships:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
+      new:
+        renew: "Renouveler l'adhésion"
+        renewal_starts_on: "La nouvelle adhésion démarrera le %{date}, au lendemain de l'actuelle."
       update:
         success: Adhésion mise à jour avec succès.
       destroy:
         deactivated: Adhésion désactivée avec succès.
       create:
         duplicate_active: Cette personne possède déjà une adhésion active.
+        renewed: "Adhésion renouvelée : %{name}, à partir du %{date}."
         success_with_contribution_hint: Adhésion créée avec succès ! Vous pouvez maintenant ajouter une cotisation depuis la fiche utilisateur.
         upgrade_failed_alert: 'Erreur lors de l''upgrade: %{message}'
         membership_creation_failed_alert: 'Erreur lors de la création de l''adhésion: %{message}'

@@ -39,6 +39,7 @@ Cette séparation “Entity / Account” garantit :
 ## Organisation par Domaine
 
 ### ✅ People::Membership* (Stable)
+- `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; point d'entrée de la fiche membre et de l'accueil
 - `People::MembershipCreator` - Création d'adhésions
 - `People::MembershipUpgrader` - Upgrade d'adhésions (Basic → Circus)
 - `People::MembershipUpdater` - Mise à jour d'adhésion (type, dates)

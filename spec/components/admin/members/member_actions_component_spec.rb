@@ -37,4 +37,30 @@ RSpec.describe Admin::Members::MemberActionsComponent, type: :component do
 
     expect(page).to have_css("a[href$='#membership']")
   end
+
+  context "when the membership ends within 30 days" do
+    let(:person) { create(:person) }
+
+    def ending_soon(trait)
+      create(:membership, :active, person: person, membership_type: create(:membership_type, trait),
+                                   started_at: 11.months.ago, ended_at: 10.days.from_now)
+    end
+
+    it "offers a Basic member to renew or to move to Circus" do
+      ending_soon(:basic)
+      render_for(person)
+
+      expect(page).to have_link(note(:renew_membership))
+      expect(page).to have_link(note(:upgrade_to_circus))
+    end
+
+    it "stops offering the renewal once it is sold" do
+      current = ending_soon(:circus)
+      create(:membership, :active, person: person, membership_type: current.membership_type,
+                                   started_at: current.ended_at + 1.day, ended_at: current.ended_at + 1.year)
+      render_for(person)
+
+      expect(page).to have_no_link(note(:renew_membership))
+    end
+  end
 end

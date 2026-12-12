@@ -34,7 +34,7 @@ module Admin
 
         [
           front_desk_action,
-          membership_action,
+          *membership_actions,
           *contribution_actions,
           attendance_action,
           (invite_account_action if user.nil?)
@@ -61,23 +61,20 @@ module Admin
         ].compact
       end
 
-      def membership_action
-        current_membership = person.current_membership
+      # What can be sold now (Person#membership_purchase_kind). An ongoing membership that is not about
+      # to end needs no button: the « Adhésion » tab shows it.
+      def membership_actions
+        current = person.current_membership
+        return [ membership_link(:add_membership) ] unless current
 
-        if current_membership.nil?
-          link_to i18n(:add_membership), new_admin_member_membership_path(person), class: PRIMARY_BUTTON
-        elsif current_membership.membership_type.basic?
-          link_to i18n(:upgrade_to_circus), new_admin_member_membership_path(person, upgrade: true), class: PRIMARY_BUTTON
-        elsif current_membership.membership_type.circus?
-          # Adhésion active et pas encore proche de l'expiration : rien à faire ici,
-          # l'onglet "Adhésion" juste au-dessus donne déjà accès aux détails — pas
-          # besoin d'un bouton qui ferait doublon avec ce clic.
-          if current_membership.expiring_soon?
-            link_to i18n(:renew_membership), new_admin_member_membership_path(person), class: PRIMARY_BUTTON
-          end
-        else
-          link_to i18n(:renew_membership), new_admin_member_membership_path(person), class: PRIMARY_BUTTON
-        end
+        [
+          (membership_link(:renew_membership) if person.membership_renewal_date),
+          (membership_link(:upgrade_to_circus, upgrade: true) if current.basic?)
+        ].compact
+      end
+
+      def membership_link(label, **)
+        link_to i18n(label), new_admin_member_membership_path(person, **), class: PRIMARY_BUTTON
       end
 
       def contribution_actions

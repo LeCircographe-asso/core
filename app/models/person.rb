@@ -162,13 +162,24 @@ class Person < ApplicationRecord
   # Ce qu'achète `membership_type` au comptoir (docs/domain/happy_path_flows.md §8) :
   # :new (aucune adhésion en cours), :upgrade (Basique → Cirque, immédiat, plein tarif),
   # :renewal (expire dans les 30 jours : renouvelée à sa date de fin), nil (déjà couverte).
+  # Seule règle de vente, pour tous les écrans : voir People::MembershipSale.
   def membership_purchase_kind(membership_type)
     current = current_membership
     return :new unless current
     return :upgrade if current.basic? && membership_type.circus?
-    return :renewal if current.expiring_soon?
+    return :renewal if membership_renewal_date
 
     nil
+  end
+
+  # Premier jour du renouvellement : le lendemain de la fin de l'adhésion en cours, quand elle se
+  # termine bientôt. nil s'il est trop tôt, ou si la suivante est déjà vendue.
+  def membership_renewal_date
+    current = current_membership
+    return unless current&.expiring_soon?
+    return if memberships.active.exists?(started_at: (current.ended_at + 1.day)..)
+
+    current.ended_at + 1.day
   end
 
   # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche

@@ -23,8 +23,6 @@
       <% end %>
     </div>
   <% else %>
-    <h2 class="text-xl font-semibold text-gray-900 mb-4">Créer une Adhésion</h2>
-
     <% if @person&.reduced_rate_eligible? %>
       <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
         <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
@@ -110,7 +108,7 @@
     </div>
     
     <div class="flex justify-end">
-      <%= form.submit @is_upgrade ? "Upgrader l'adhésion" : "Créer l'adhésion", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-brand-primary hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent" %>
+      <%= form.submit @is_upgrade ? "Upgrader l'adhésion" : (@renewal_date ? t("admin.memberships.new.renew") : "Créer l'adhésion"), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-brand-primary hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent" %>
     </div>
   <% end %>
 </div>

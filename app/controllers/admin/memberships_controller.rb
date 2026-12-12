@@ -21,31 +21,46 @@ module Admin
       add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.membership"))
     end
 
+    # Both rates are always offered: the reduced rate is declared while buying, not beforehand
+    # (see #apply_reduced_rate_selection!).
     def new
-      if params[:upgrade] == "true" && @person.current_membership&.basic?
-        # Les deux tarifs (standard/réduit) sont toujours proposés : l'éligibilité au
-        # tarif réduit se déclare au moment du choix, pas comme pré-requis (cf. reason_for_reduced_rate).
-        @membership_types = MembershipType.circus_types.current_versions.order(:price_cents)
-        @is_upgrade = true
-        @current_membership = @person.current_membership
-        add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.upgrade_to_circus"))
-      else
-        @membership_types = MembershipType.current_versions.order(:price_cents)
-        @is_upgrade = false
-        add_person_context_breadcrumbs(@person, I18n.t("breadcrumbs.admin.memberships.new_membership"))
-      end
+      @current_membership = @person.current_membership
+      types = MembershipType.current_versions.order(:price_cents).group_by { |type| @person.membership_purchase_kind(type) }
+      @is_upgrade = types.key?(:upgrade) && (params[:upgrade] == "true" || @person.membership_renewal_date.nil?)
+      @membership_types = @is_upgrade ? types[:upgrade] : types.values_at(:new, :renewal).flatten.compact
+      return redirect_already_covered if @current_membership && @membership_types.empty?
+
+      @renewal_date = @person.membership_renewal_date unless @is_upgrade
+      add_person_context_breadcrumbs(@person, new_page_title)
     end
 
     def create
       params_hash = membership_purchase_params
       membership_type = MembershipType.find(params_hash[:membership_type_id])
-
+      kind = @person.membership_purchase_kind(membership_type)
+      renewal_date = @person.membership_renewal_date
+      return redirect_already_covered unless kind
       return unless apply_reduced_rate_selection!(membership_type, params_hash)
 
-      if upgrade_request_for?(@person, params_hash)
-        handle_upgrade_flow(@person, membership_type, params_hash)
+      result = People::MembershipSale.for(
+        person: @person,
+        membership_type: membership_type,
+        payment_method: payment_method_from(params_hash),
+        recorded_by_id: Current.user.id,
+        custom_amount_cents: custom_amount_from(params_hash),
+        offer_reason: params_hash[:offer_reason],
+        donation_cents: donation_cents_from(params_hash)
+      ).call
+
+      if result.success?
+        return redirect_already_covered if result.try(:already_existed)
+
+        redirect_to admin_member_path(@person),
+                    notice: sale_notice(kind, membership_type, result, params_hash, renewal_date) + member_number_change_suffix(result)
       else
-        handle_creation_flow(@person, membership_type, params_hash)
+        failure_key = kind == :upgrade ? ".upgrade_failed_alert" : ".membership_creation_failed_alert"
+        redirect_to new_admin_member_membership_path(@person, upgrade: (true if kind == :upgrade)),
+                    alert: t(failure_key, message: result.message)
       end
     end
 
@@ -121,48 +136,8 @@ module Admin
       cents.positive? ? cents : nil
     end
 
-    def handle_upgrade_flow(person, membership_type, params_hash)
-      result = People::MembershipUpgrader.new(
-        person: person,
-        new_membership_type_id: membership_type.id,
-        payment_method: payment_method_from(params_hash),
-        recorded_by_id: Current.user.id,
-        custom_amount_cents: custom_amount_from(params_hash),
-        offer_reason: params_hash[:offer_reason],
-        donation_cents: donation_cents_from(params_hash)
-      ).call
-
-      if result.success?
-        redirect_to admin_member_path(person), notice: build_upgrade_notice(membership_type, result, payment_method_from(params_hash))
-      else
-        redirect_to new_admin_member_membership_path(person, upgrade: params_hash[:upgrade]),
-                    alert: t("admin.memberships.create.upgrade_failed_alert", message: result.message)
-      end
-    end
-
-    def handle_creation_flow(person, membership_type, params_hash)
-      result = People::MembershipCreator.new(
-        person: person,
-        membership_type_id: membership_type.id,
-        payment_method: payment_method_from(params_hash),
-        recorded_by_id: Current.user.id,
-        custom_amount_cents: custom_amount_from(params_hash),
-        offer_reason: params_hash[:offer_reason],
-        donation_cents: donation_cents_from(params_hash)
-      ).call
-
-      if result.success?
-        if result.already_existed
-          redirect_to new_admin_member_membership_path(person),
-                      alert: t(".duplicate_active")
-        else
-          redirect_to admin_member_path(person),
-                      notice: t(".success_with_contribution_hint") + member_number_change_suffix(result)
-        end
-      else
-        redirect_to new_admin_member_membership_path(person),
-                    alert: t("admin.memberships.create.membership_creation_failed_alert", message: result.message)
-      end
+    def redirect_already_covered
+      redirect_to admin_member_path(@person), alert: t("admin.memberships.create.duplicate_active"), status: :see_other
     end
 
     # Déclare le tarif réduit sur la personne au moment même du choix de l'adhésion,
@@ -184,25 +159,20 @@ module Admin
       false
     end
 
-    def upgrade_request_for?(person, params_hash)
-      params_hash[:upgrade] == "true" && person.current_membership&.basic?
+    def new_page_title
+      return I18n.t("breadcrumbs.admin.memberships.upgrade_to_circus") if @is_upgrade
+      return t("admin.memberships.new.renew") if @renewal_date
+
+      I18n.t("breadcrumbs.admin.memberships.new_membership")
     end
 
-    def build_upgrade_notice(membership_type, result, payment_method)
-      message =
-        if payment_method == "offered"
-          I18n.t("admin.memberships.create.upgrade_notice_offered", name: membership_type.name)
-        else
-          amount = result.payment&.total_cents || membership_type.price_cents
-          I18n.t(
-            "admin.memberships.create.upgrade_notice_paid",
-            name: membership_type.name,
-            amount: (amount / 100.0).round(2)
-          )
-        end
+    def sale_notice(kind, membership_type, result, params_hash, renewal_date)
+      return t("admin.memberships.create.renewed", name: membership_type.name, date: l(renewal_date)) if kind == :renewal
+      return t("admin.memberships.create.success_with_contribution_hint") if kind == :new
+      return t("admin.memberships.create.upgrade_notice_offered", name: membership_type.name) if payment_method_from(params_hash) == "offered"
 
-      message += member_number_change_suffix(result)
-      message
+      amount = result.payment&.total_cents || membership_type.price_cents
+      t("admin.memberships.create.upgrade_notice_paid", name: membership_type.name, amount: (amount / 100.0).round(2))
     end
 
     def member_number_change_suffix(result)

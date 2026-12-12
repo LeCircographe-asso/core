@@ -28,10 +28,10 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Catégories `basic` / `circus` / `event` ; le tarif est porté par `rate_kind`, pas par la catégorie.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).
-- **Achat** (`Person#membership_purchase_kind`) :
+- **Achat** : une seule règle pour tous les écrans, `Person#membership_purchase_kind`, appliquée par `People::MembershipSale` (fiche membre et accueil) :
   - `:new` — aucune adhésion en cours, démarre aujourd'hui ;
   - `:upgrade` — Basique → Cirque, immédiat, **plein tarif** du nouveau type (pas de prorata) ;
-  - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin ;
+  - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
   - `nil` — déjà couverte, rien à vendre. Cirque → Basique et même type : interdits.
 - **Paiement** : toute adhésion vendue produit une `PaymentLine` (`People::MembershipCreator`, `People::MembershipUpgrader`).
 

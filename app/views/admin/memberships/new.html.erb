@@ -5,9 +5,13 @@
     
     <div class="surface-card p-6">
       <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900"><%= @is_upgrade ? "Upgrade d'adhésion" : "Créer une adhésion" %></h1>
+        <h1 class="text-2xl font-bold text-gray-900"><%= @is_upgrade ? "Upgrade d'adhésion" : (@renewal_date ? t(".renew") : "Créer une adhésion") %></h1>
         <p class="mt-2 text-sm text-gray-600">
-          <%= @is_upgrade ? "Passer l'adhésion de #{@person.full_name} en Cirque" : "Créer une adhésion pour #{@person.full_name}" %>
+          <% if @renewal_date %>
+            <%= @person.full_name %> — <%= t(".renewal_starts_on", date: l(@renewal_date)) %>
+          <% else %>
+            <%= @is_upgrade ? "Passer l'adhésion de #{@person.full_name} en Cirque" : "Créer une adhésion pour #{@person.full_name}" %>
+          <% end %>
         </p>
       </div>
       
