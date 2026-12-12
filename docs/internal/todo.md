@@ -25,7 +25,7 @@ La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDe
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Adhérent** : inscription, première connexion (consentement), espace membre.
+- [ ] **Adhérent** : déroulé et corrigé en largeur téléphone le 2026-12-12 ; reste à l'essayer sur un vrai téléphone. Numéro SIRET à remplir dans les CGU, que chacun doit accepter.
 - [ ] **Public** : adhérer / payer, formulaire de contact, galerie.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.

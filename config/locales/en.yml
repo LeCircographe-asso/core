@@ -916,6 +916,8 @@ en:
       description: Le Circographe, a living circus venue for training, meetups and workshops in Toulouse.
   views:
     shared:
+      password_toggle: "Show the password"
+      password_hint: "At least %{count} characters"
       pwa_install_banner:
         label: Install suggestion
         close: Close
@@ -1586,7 +1588,7 @@ en:
       other: "%{count} interested"
   passwords:
     create:
-      reset_instructions_sent_generic: "Password reset instructions sent (if a user with this email address exists)."
+      reset_instructions_sent_generic: "If an account or a record matches this address, a link to choose your password has just been sent to it."
     update:
       password_reset_success: "The password has been reset."
     request_reset:
@@ -1636,10 +1638,9 @@ en:
       lead: Sign-in email, preferences, and security.
       section_account: Account
       section_preferences: Preferences
-      section_preferences_edit_hint: Toggle the options below, then confirm with Accept.
+      section_preferences_edit_hint: Toggle the options below, then save.
       section_security: Security
       section_danger: Sensitive actions
-      email_shared_badge: Shared
       email_hint: Used to sign in and for venue emails (including password reset).
       email_change_cta: Change email address
       email_change_modal_title: New email address
@@ -1712,8 +1713,7 @@ en:
         renew_prompt: Renew your membership to take part in Circographe activities.
         status_label: "Status:"
         not_yet_member: Not a member yet
-      contact_heading: Postal address & phone
-      contact_intro: "Used for mailings and billing."
+      contact_heading: Contact details
       account_heading: Account, preferences & security
       field_phone: Phone
       field_address: Address
@@ -1721,7 +1721,7 @@ en:
       field_town: City / town
       field_country: Country
       edit: Edit
-      accept: Accept
+      accept: Save
       preview_submit_title: Check before saving
       preview_contact_intro: "Review the summary below — your contact details will be saved when you confirm."
       preview_account_intro: "Review the summary below — your account and preferences will be saved when you confirm."
@@ -1871,6 +1871,7 @@ en:
     email: "Email"
     email_address: "Email"
     password: "Password"
+    password_confirmation: "Password confirmation"
     phone: "Phone"
     emergency_contact_phone: "Emergency contact phone"
     member_number: "Member number"

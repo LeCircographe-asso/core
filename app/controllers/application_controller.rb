@@ -90,11 +90,4 @@ class ApplicationController < ActionController::Base
   def umami_session_replay_enabled?
     Rails.env.staging?
   end
-
-  def navigation_streams
-    [
-      turbo_stream.replace("navigation", render_to_string(partial: "shared/navbar")),
-      turbo_stream.replace("flash", render_to_string(partial: "shared/flash"))
-    ]
-  end
 end

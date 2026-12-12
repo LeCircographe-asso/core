@@ -32,11 +32,15 @@
                     <div class="space-y-3">
                         <div>
                             <%= form.label :password, "Nouveau mot de passe", class: "block text-sm font-medium text-gray-700" %>
-                            <%= form.password_field :password, required: true, minlength: User::MIN_PASSWORD_LENGTH, autofocus: true, autocomplete: "new-password", placeholder: "Entrez votre nouveau mot de passe", class: "auth-field mt-1" %>
+                            <div class="relative mt-1" data-controller="password">
+                                <%= form.password_field :password, required: true, minlength: User::MIN_PASSWORD_LENGTH, autofocus: true, autocomplete: "new-password", "aria-describedby": "password-hint", class: "auth-field pr-11" %>
+                                <%= render "shared/password_toggle" %>
+                            </div>
+                            <p id="password-hint" class="mt-1 text-xs text-gray-500"><%= t("views.shared.password_hint", count: User::MIN_PASSWORD_LENGTH) %></p>
                         </div>
                         <div>
                             <%= form.label :password_confirmation, "Confirmer le mot de passe", class: "block text-sm font-medium text-gray-700" %>
-                            <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: "Confirmez votre nouveau mot de passe", class: "auth-field mt-1" %>
+                            <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "auth-field mt-1" %>
                         </div>
                     </div>
 

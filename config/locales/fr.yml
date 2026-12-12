@@ -60,6 +60,7 @@ fr:
     email: "Email"
     email_address: "Email"
     password: "Mot de passe"
+    password_confirmation: "Confirmation du mot de passe"
     phone: "Téléphone"
     emergency_contact_phone: "Téléphone du contact d'urgence"
     member_number: "Numéro d'adhérent"
@@ -1084,7 +1085,7 @@ fr:
     rate_limited_alert: Trop de tentatives de réinitialisation. Veuillez réessayer dans 15 minutes.
     reset_rate_limited_alert: Trop de changements de mot de passe. Veuillez réessayer plus tard.
     create:
-      reset_instructions_sent_generic: Instructions de réinitialisation du mot de passe envoyées (si un utilisateur avec cette adresse e-mail existe).
+      reset_instructions_sent_generic: "Si un compte ou une fiche correspond à cette adresse, un lien pour choisir votre mot de passe vient d'y être envoyé."
     update:
       password_reset_success: Le mot de passe a été réinitialisé.
     request_reset:
@@ -1132,10 +1133,9 @@ fr:
       lead: Adresse de connexion, préférences du compte et sécurité.
       section_account: Compte
       section_preferences: Préférences
-      section_preferences_edit_hint: Cochez ou décochez pour mettre à jour, puis validez avec Accepter.
+      section_preferences_edit_hint: Cochez ou décochez pour mettre à jour, puis enregistrez.
       section_security: Sécurité
       section_danger: Zone sensible
-      email_shared_badge: Commun
       email_hint: Utilisée pour vous connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe).
       email_change_cta: Changer l’adresse email
       email_change_modal_title: Nouvelle adresse email
@@ -1208,8 +1208,7 @@ fr:
         renew_prompt: Renouvelez votre adhésion pour participer aux activités du Circographe.
         status_label: "Statut :"
         not_yet_member: Pas encore membre
-      contact_heading: Coordonnées postales et téléphone
-      contact_intro: "Utilisées pour les envois et la facturation."
+      contact_heading: Coordonnées
       account_heading: Compte, préférences et sécurité
       field_phone: Téléphone
       field_address: Adresse
@@ -1217,10 +1216,10 @@ fr:
       field_town: Ville
       field_country: Pays
       edit: Modifier
-      accept: Accepter
+      accept: Enregistrer
       preview_submit_title: Vérification avant enregistrement
-      preview_contact_intro: "Vérifie le récapitulatif ci-dessous : ainsi tes coordonnées seront enregistrées."
-      preview_account_intro: "Vérifie le récapitulatif ci-dessous : ainsi ton compte et tes préférences seront enregistrés."
+      preview_contact_intro: "Vos coordonnées seront enregistrées ainsi :"
+      preview_account_intro: "Vos préférences seront enregistrées ainsi :"
       preview_confirm: Confirmer l’enregistrement
       preview_back: Retour aux modifications
       cancel: Annuler
@@ -1424,7 +1423,7 @@ fr:
         subject: "Activez votre espace en ligne"
         heading: "Activez votre espace"
         greeting: "Bonjour %{first_name},"
-        body: "Votre fiche adhérent est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
+        body: "Votre fiche est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
         button: "Activer mon espace"
         validity: "Ce lien est valable 7 jours et ne sert qu'une fois."
         not_you: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
@@ -1522,6 +1521,8 @@ fr:
       description: Le Circographe, lieu de cirque vivant, d'entraînement, de rencontres et d'ateliers à Toulouse.
   views:
     shared:
+      password_toggle: "Afficher le mot de passe"
+      password_hint: "%{count} caractères minimum"
       pwa_install_banner:
         label: Proposition d'installation
         close: Fermer
