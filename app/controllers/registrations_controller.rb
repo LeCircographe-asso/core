@@ -27,7 +27,7 @@ class RegistrationsController < ApplicationController
   private
 
   def ensure_public_registration_enabled!
-    return if Rails.application.config.x.public_registration_enabled
+    return if FeatureFlag.enabled?(:public_registration)
 
     redirect_to root_path, alert: t("registrations.disabled_notice"), status: :see_other
   end

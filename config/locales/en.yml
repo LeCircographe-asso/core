@@ -260,34 +260,41 @@ en:
     feature_flags:
       index:
         title: Features
-        subtitle: Live state of the application switches in this environment (read-only).
+        subtitle: What is open or closed on this site.
+        switches_heading: Switches
+        default: "Default: %{state}"
         enabled: Enabled
         disabled: Disabled
-        open_toggle: Change
-        columns:
-          flag: Feature
-          state: State
-          how_to_change: How to change it
+        confirm_on: "Turn on \"%{name}\"? It takes effect immediately for everyone."
+        confirm_off: "Turn off \"%{name}\"? It takes effect immediately for everyone."
+        locked_heading: Set on the server
+        locked_intro: "They cannot be changed here: a mistake would send real emails or record visits."
+        history_heading: Latest changes
+        history_line: "%{who}, %{at}"
+        history_empty: No change yet.
+        unknown_author: Unknown account
         sources:
           env: Environment variable %{setting}, applied on next deploy.
-          database: Database setting (%{setting}), changes apply immediately.
           environment: Set by the environment (enabled only in %{setting}).
         flags:
           room_booking:
             name: "Room booking"
-            description: "Room requests from the contact form, followed up in the admin."
+            description: "Room requests from the contact form, followed up in the admin. Still in progress: no confirmation email or calendar."
           public_registration:
             name: Public sign-up
-            description: Account creation from the website.
+            description: Account creation from the website. Signing in still works when it is off.
           mailer_deliveries:
             name: Email delivery
             description: Emails are actually sent (otherwise only built and logged).
           bug_report_widget:
-            name: Bug report widget
-            description: Report button shown to users.
+            name: Problem reports
+            description: '"Report a problem" button shown on the whole site.'
           umami_session_replay:
             name: Umami session replay
             description: Browsing session replay (analytics).
+      update:
+        enabled: "\"%{name}\" is on."
+        disabled: "\"%{name}\" is off."
     exports:
       index:
         export_button: Export
@@ -720,16 +727,12 @@ en:
         admin: admin
         volunteer: volunteer
         no_role: no role
-      widget_toggle:
-        label: '"Report a problem" button visible on the site'
-        submit: Save
-        hint: Super admins only.
+      widget_on: The "Report a problem" button is visible on the site.
+      widget_off: The "Report a problem" button is hidden.
+      widget_link: Change it in Features
       update:
         success: Status updated.
         invalid_status: Invalid status.
-    bug_report_widget_settings:
-      update:
-        success: Preference updated.
     donations:
       new:
         title: Record a donation

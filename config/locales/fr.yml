@@ -412,34 +412,41 @@ fr:
     feature_flags:
       index:
         title: Fonctionnalités
-        subtitle: État réel des interrupteurs de l'application dans cet environnement (lecture seule).
+        subtitle: Ce qui est ouvert ou fermé sur ce site.
+        switches_heading: Interrupteurs
+        default: "Par défaut : %{state}"
         enabled: Activé
         disabled: Désactivé
-        open_toggle: Modifier
-        columns:
-          flag: Fonctionnalité
-          state: État
-          how_to_change: Comment le changer
+        confirm_on: "Activer « %{name} » ? L'effet est immédiat pour tout le monde."
+        confirm_off: "Désactiver « %{name} » ? L'effet est immédiat pour tout le monde."
+        locked_heading: Réglés sur le serveur
+        locked_intro: "Ils ne se changent pas d'ici : une erreur enverrait de vrais emails ou enregistrerait des visites."
+        history_heading: Derniers changements
+        history_line: "%{who}, le %{at}"
+        history_empty: Aucun changement pour l'instant.
+        unknown_author: Compte inconnu
         sources:
           env: Variable d'environnement %{setting}, prise en compte au prochain déploiement.
-          database: Réglage en base (%{setting}), modifiable immédiatement.
           environment: Fixé par l'environnement (actif uniquement en %{setting}).
         flags:
           room_booking:
             name: "Réservation de la salle"
-            description: "Demandes de salle depuis le formulaire de contact et suivi dans l'admin."
+            description: "Demandes de salle depuis le formulaire de contact et suivi dans l'admin. Encore en construction : pas d'email de confirmation ni de planning."
           public_registration:
             name: Inscriptions publiques
-            description: Création de compte depuis le site.
+            description: Création de compte depuis le site. La connexion reste possible quand c'est désactivé.
           mailer_deliveries:
             name: Envoi des emails
             description: Les emails partent réellement (sinon construits et journalisés uniquement).
           bug_report_widget:
-            name: Widget de rapport de bug
-            description: Bouton de signalement affiché aux utilisateurs.
+            name: Signalement de problèmes
+            description: Bouton « Signaler un problème » affiché sur tout le site.
           umami_session_replay:
             name: Enregistrement de sessions Umami
             description: Replay des sessions de navigation (analytics).
+      update:
+        enabled: "« %{name} » est activé."
+        disabled: "« %{name} » est désactivé."
     exports:
       index:
         export_button: Exporter
@@ -731,16 +738,12 @@ fr:
         admin: admin
         volunteer: bénévole
         no_role: aucun rôle
-      widget_toggle:
-        label: Bouton "Signaler un problème" visible sur le site
-        submit: Enregistrer
-        hint: Réservé aux super admins.
+      widget_on: Le bouton « Signaler un problème » est visible sur le site.
+      widget_off: Le bouton « Signaler un problème » est masqué.
+      widget_link: Le changer dans Fonctionnalités
       update:
         success: Statut mis à jour.
         invalid_status: Statut invalide.
-    bug_report_widget_settings:
-      update:
-        success: Préférence mise à jour.
     donations:
       new:
         title: Enregistrer un don
