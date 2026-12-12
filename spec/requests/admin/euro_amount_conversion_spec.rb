@@ -33,27 +33,12 @@ RSpec.describe "Euro amounts submitted to admin forms", type: :request do
     expect(payment.reload.total_cents).to eq(1999)
   end
 
-  it "adds a 19.99 EUR donation to a membership sale as 1999 cents" do
-    membership_type = create(:membership_type)
-
-    post admin_member_membership_path(person), params: {
-      membership: {
-        membership_type_id: membership_type.id,
-        payment_method: "cash", donation_amount: "19.99"
+  it "adds a 19.99 EUR donation to a visit as 1999 cents" do
+    post admin_front_desk_checkout_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }, params: {
+      checkout: {
+        payer_id: person.id, payment_method: "cash", donation_euros: "19.99",
+        items: { person.id => { person_id: person.id, membership_type_id: create(:membership_type).id } }
       }
-    }
-
-    donation_line = Payment.last.payment_lines.find_by(item_type: "Donation")
-    expect(donation_line.amount_cents).to eq(1999)
-  end
-
-  it "adds a 19.99 EUR donation to a contribution sale as 1999 cents" do
-    circus_person = create(:person, :with_circus_membership)
-    formula = create(:contribution_formula, :pack10, membership_type: circus_person.current_membership.membership_type)
-
-    post admin_contributions_path, params: {
-      person_id: circus_person.id,
-      contribution: { contribution_formula_id: formula.id, payment_method: "cash", donation_amount: "19.99" }
     }
 
     donation_line = Payment.last.payment_lines.find_by(item_type: "Donation")

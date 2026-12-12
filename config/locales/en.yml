@@ -151,7 +151,19 @@ en:
         none: "None"
         membership_covered: "Membership already ongoing: nothing to buy."
         contribution: "Contribution"
-        contribution_active: "Contribution already active: change formula from the member page."
+        contribution_covered: "Ongoing contribution: nothing to buy."
+        keep_contribution: "Keep the current contribution"
+        contribution_kinds:
+          upgrade: "Replaces the current contribution (full price)"
+        loan: "Use someone else's pack"
+        loan_label: "Pack lent by"
+        loan_none: "No lent pack"
+        loan_option:
+          one: "%{name} (%{count} session left)"
+          other: "%{name} (%{count} sessions left)"
+        reduced_rate: "Reason for the reduced rate"
+        reduced_rate_choose: "Choose a reason"
+        reduced_rate_proof: "Details or proof"
         needs_circus: "Requires a Circus membership (ongoing or selected above)."
         already_present: "Already checked in today."
         check_in: "Present today"
@@ -168,6 +180,7 @@ en:
           title: "Visit recorded"
           paid_by: "%{name} paid %{amount} (%{method})."
           checked_in: "Attendance recorded: %{names}."
+          membership: "Membership from %{start} to %{end}, number %{number}:"
           next_visit: "New visit"
     imports:
       index:
@@ -318,18 +331,6 @@ en:
       emergency_contact_phone: "Emergency contact phone"
     memberships:
       no_current_membership_alert: This person has no ongoing membership.
-      new:
-        renew: "Renew membership"
-        renewal_starts_on: "The new membership starts on %{date}, the day after the current one ends."
-      create:
-        upgrade_failed_alert: 'Error during upgrade: %{message}'
-        membership_creation_failed_alert: 'Error creating membership: %{message}'
-        upgrade_notice_offered: Membership upgraded successfully! %{name} — Complimentary
-        upgrade_notice_paid: 'Membership upgraded successfully! %{name} — Amount: %{amount}€'
-        member_number_changed_suffix: " | Member number changed: %{old_number} → %{new_number}"
-        duplicate_active: "This person already has an active membership."
-        renewed: "Membership renewed: %{name}, from %{date}."
-        success_with_contribution_hint: "Membership created! You can now add a contribution from the member page."
       update:
         success: "Membership updated."
       destroy:
@@ -400,10 +401,7 @@ en:
           expired: "Last membership ended"
           number: "Member number %{number}"
       member_actions:
-        add_membership: "Add a membership"
-        upgrade_to_circus: "Upgrade to Circus membership"
-        renew_membership: "Renew membership"
-        contribution_needs_circus: "Contribution: a Circus membership is needed first."
+        renewal_due: "Membership to renew: it ends on %{date}."
         view_contribution: "View contribution"
         view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
@@ -420,9 +418,6 @@ en:
         delete_blocked_hint: "This person has active memberships or payments. Cancel the memberships first to delete them."
         delete: "Delete"
         delete_confirm: "Are you sure you want to delete this person?"
-        buy_contribution: "Buy a contribution"
-        manage_contributions: "Manage contributions"
-        manage_contributions_remaining: "Manage contributions (%{count} left)"
         back_to_list: "Back to the list"
       profiles:
         update:
@@ -491,18 +486,6 @@ en:
         failure: "Unarchiving failed: %{message}"
       destroy:
         destroyed: Contribution formula deleted successfully!
-    contributions:
-      new:
-        person_required_alert: Select a person before buying a contribution.
-        needs_circus_membership_alert: This person needs an active Circus membership to buy a contribution formula.
-      create:
-        purchase_failed_alert: 'Error purchasing contribution formula: %{message}'
-        beneficiary_without_person: An additional beneficiary has no person selected; nothing was recorded, please try again.
-        purchased: Contribution recorded successfully!
-        attendance_not_recorded_warning: 'Warning, attendance not recorded: %{details}'
-      upgrade:
-        success_notice: Contribution upgraded successfully.
-        failure_alert: 'Error during upgrade: %{message}'
     attendances:
       new:
         search_label: "Find a person"
@@ -894,12 +877,6 @@ en:
         members_list: Members list
         create_web_account: Create web account
         new_member: New member
-      memberships:
-        management: Membership management
-        membership: Membership
-        upgrade_to_circus: Upgrade to Circus
-        new_membership: New membership
-        edit_membership: Edit membership
       payments:
         history: Payment history
         management: Payments management
@@ -908,8 +885,6 @@ en:
         formula_named: 'Formula: %{name}'
         new_formula: New formula
         edit_named: 'Edit: %{name}'
-      contributions:
-        new_contribution: New contribution
       gallery_photos:
         gallery: Gallery photos
       board_members:
@@ -1509,6 +1484,8 @@ en:
       offer_restricted:
         membership: "You cannot offer a membership."
         contribution: "Only admins and super admins can offer a contribution."
+      reduced_rate_needs_reason: "%{name}: give the reason for the reduced rate, with details if it is \"Autre\"."
+      contribution_upgrade_not_allowed: "\"%{from}\" cannot be changed to \"%{to}\"."
       offer_needs_reason: "Give the reason for offering."
       attendance_list_exists: "There is already an attendance list on %{date}."
       record_not_found: "Not found: it may have been deleted."
@@ -1538,6 +1515,7 @@ en:
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
       membership_already_covered: "%{name} already has an ongoing membership: nothing to buy."
+      contribution_already_covered: "%{name} already has an ongoing contribution: nothing to buy."
       not_sold_at_event: "Only the simple membership is sold at an event. The rest is sold at the usual front desk."
       already_present: "%{name} is already checked in today."
       no_usable_contribution: "%{name} has no usable contribution: attendance not recorded."

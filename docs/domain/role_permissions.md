@@ -73,7 +73,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 >
 > Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `no_role` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
 
-### Adhésions (Admin::MembershipsController)
+### Adhésions (vente : Admin::FrontDesk::CheckoutsController ; correction : Admin::MembershipsController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
@@ -83,7 +83,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Modifier une adhésion | ✅ | ✅ | ❌ |
 | Désactiver une adhésion | ✅ | ✅ | ❌ |
 
-### Cotisations (Admin::ContributionsController, Admin::ContributionFormulasController)
+### Cotisations (vente : Admin::FrontDesk::CheckoutsController ; formules : Admin::ContributionFormulasController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|

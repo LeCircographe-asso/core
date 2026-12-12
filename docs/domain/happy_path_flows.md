@@ -59,68 +59,21 @@ Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la m
 
 ---
 
-## 4. Achat d'adhésion (Membership purchase)
+## 4. Achat d'adhésion, achat et changement de cotisation
 
-**Acteur :** admin  
-**Service :** `People::MembershipCreator`  
-**Contrôleur :** `Admin::MembershipsController#create` (`POST /admin/members/:member_id/membership`)
+Une seule façon de vendre : le **passage à l'accueil** (§8). La fiche d'un membre ouvre l'accueil avec cette personne dans le panier ; les anciennes adresses de vente (`/admin/members/:id/membership/new`, `/admin/contributions/new`) y mènent aussi.
 
-### Étapes nominales
-
-1. Admin sélectionne une personne et un type d'adhésion.
-2. `People::MembershipCreator.new(person:, membership_type_id:, payment_method:, recorded_by_id:).call`.
-3. `Person#create_membership!` crée la `Membership` et le `Payment` + `PaymentLine` associés.
-4. La `Membership` passe au statut `active`.
-5. Un numéro d'adhérent est attribué si absent (`MemberNumberManagement::MemberNumberSuggester`).
-6. Redirection vers la fiche personne.
+| Vente | Règle | Service |
+|---|---|---|
+| Adhésion | `Person#membership_purchase_kind` | `People::MembershipSale` → `MembershipCreator` ou `MembershipUpgrader` |
+| Cotisation | `Person#contribution_purchase_kind` | `People::ContributionSale` → `ContributionCreator` ou `ContributionUpgrader` |
 
 ### Invariants
 
-- Upgrade Basic → Circus : passer par `People::MembershipUpgrader` (plein tarif du nouveau type).
-- Upgrade Circus → Basic : interdit.
-- Création de l'adhésion génère toujours un `Payment`.
-
----
-
-## 5. Achat d'une cotisation (Contribution purchase)
-
-**Acteur :** admin  
-**Service :** `People::ContributionCreator`  
-**Contrôleur :** `Admin::ContributionFormulasController#create`
-
-### Étapes nominales
-
-1. Admin sélectionne une personne (doit avoir une `Membership` Cirque active) et une formule.
-2. `People::ContributionCreator.new(person:, contribution_formula_id:, payment_method:, recorded_by_id:).call`.
-3. `Person#create_contribution!` crée la `Contribution` + `Payment` + `PaymentLine`.
-4. Pour un pack10 : `sessions_remaining` initialisé à `sessions_count`.
-5. Redirection vers la fiche personne.
-
-### Invariants
-
-- La personne doit avoir une `Membership` Cirque active (`can_buy_contribution_formulas?`).
-- Un `Payment` est toujours généré.
-- Don optionnel (`donation_cents`) ajoute une ligne `PaymentLine` supplémentaire sans affecter la cotisation.
-
----
-
-## 6. Upgrade de cotisation
-
-**Acteur :** admin  
-**Service :** `People::ContributionUpgrader`  
-**Contrôleur :** `Admin::ContributionsController#upgrade`
-
-### Étapes nominales (Pack 10 → Trimestre/Annuel, Trimestre → Annuel)
-
-1. Admin sélectionne la cotisation source et la formule cible.
-2. `People::ContributionUpgrader.new(person:, from_contribution_id:, to_formula_id:, payment_method:).call`.
-3. La cotisation source est suspendue (séances d'un Pack 10 conservées), la nouvelle `Contribution` créée et payée **plein tarif** (`Payment` + `PaymentLine`).
-
-### Invariants
-
-- Pas de prorata ni de crédit sur le temps restant (décision 2026-08-19).
-- Day → autre : interdit.
-- Le Pack 10 suspendu est réactivé automatiquement à l'expiration du Trimestre/Annuel.
+- Une vente crée toujours un `Payment`, même offerte (0 €).
+- Adhésion : Basique → Cirque au plein tarif du nouveau type ; Cirque → Basique interdit ; un numéro d'adhérent est attribué ou réémis (`MemberNumberManagement`), et affiché à la fin du passage.
+- Cotisation : adhésion Cirque en cours obligatoire ; un Pack 10 démarre avec `sessions_count` séances.
+- Changement de formule : Pack 10 → Trimestre ou Annuel, Trimestre → Annuel (`Contribution::UPGRADES`) ; plein tarif, sans prorata ni crédit (décision 2026-08-19). L'ancienne cotisation est suspendue ; un Pack 10 garde ses séances et redevient actif à la fin de la nouvelle.
 
 ---
 
@@ -159,7 +112,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur. Rien à régler (adhésion et cotisation en cours) : le bouton devient « Enregistrer la présence », et le passage se résume au pointage, **sans `Payment`**.
 3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, offer_reason:).call`, dans une transaction :
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
-   - cotisation via `People::ContributionCreator#purchase!` (adhésion Cirque active requise, une cotisation active au plus) ;
+   - cotisation selon `Person#contribution_purchase_kind` : `:new` (aucune utilisable), `:upgrade` (formule plus longue, remplace celle en cours), sinon refus ; adhésion Cirque en cours requise ;
    - un seul `People::PaymentRecorder` avec toutes les lignes (don compris).
 4. Après validation de la vente : pointage via `AttendanceManagement::CheckInService` sur la cotisation utilisable de chaque personne cochée.
 
@@ -171,7 +124,9 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - Un passage sans vente où personne n'a pu être pointé est refusé, avec la raison.
 - Le pointage n'annule jamais la vente : déjà pointé, sans cotisation utilisable ou en échec → avertissement.
 - Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
-- Hors parcours (fiche membre) : upgrade de cotisation, changement de tarif Cirque en cours d'année, prêt de carnet.
+- **Tarif réduit** : les deux tarifs sont proposés ; le réduit demande un motif si la fiche n'en a pas (`Person#declare_reduced_rate!`), enregistré avec la vente. Un motif existant n'est jamais remplacé.
+- **Carnet prêté** : une personne sans cotisation utilisable, avec une adhésion Cirque, peut être pointée sur le Pack 10 de quelqu'un d'autre (`lent_contribution_id`). Carnet inutilisable : avertissement, la vente reste.
+- Hors parcours : changement de tarif Cirque en cours d'année.
 - **Événement** (`/admin/events/:id/front_desk`, lien sur l'accueil le jour même et dans la liste des événements) : mêmes étapes avec `visit: FrontDesk::EventVisit`. Adhésion Basique présélectionnée pour un non-adhérent, adhérent seulement pointé, motif de gratuité prérempli avec le nom de l'événement, présences dans la liste de l'événement. Ouvert du jour de l'événement à 30 jours après sa fin : une feuille papier saisie plus tard garde la date de l'événement (présence et début d'adhésion).
 - Annuler le paiement d'un passage ne fait que passer le `Payment` à `cancel` : adhésion, cotisation et présence se corrigent sur la fiche.
 

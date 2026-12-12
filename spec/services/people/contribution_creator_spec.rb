@@ -16,8 +16,7 @@ RSpec.describe People::ContributionCreator do
           person: person,
           contribution_formula_id: contribution_formula.id,
           payment_method: 'cash',
-          recorded_by_id: admin_user.id,
-          record_attendance: false
+          recorded_by_id: admin_user.id
         }
       end
 
@@ -45,124 +44,6 @@ RSpec.describe People::ContributionCreator do
           [ "Contribution", contribution_formula.price_cents ],
           [ "Donation", 700 ]
         )
-      end
-    end
-
-    context 'with record_attendance true' do
-      let(:params) do
-        {
-          person: person,
-          contribution_formula_id: contribution_formula.id,
-          payment_method: 'cash',
-          recorded_by_id: admin_user.id,
-          record_attendance: true
-        }
-      end
-
-      it 'also records the attendance for today, using the purchased contribution' do
-        travel_to Date.current.next_occurring(:tuesday).beginning_of_day + 12.hours do
-          result = described_class.new(params).call
-
-          expect(result.success?).to be(true)
-          expect(result.attendance).to be_present
-          expect(result.attendance.person).to eq(person)
-          expect(result.attendance.contribution).to eq(result.contribution)
-          expect(result.attendance.date).to eq(Date.current)
-        end
-      end
-
-      it 'still succeeds if the attendance cannot be recorded (e.g. already present today)' do
-        travel_to Date.current.next_occurring(:tuesday).beginning_of_day + 12.hours do
-          create(:attendance, person: person, date: Date.current)
-
-          result = described_class.new(params).call
-
-          expect(result.success?).to be(true)
-          expect(result.contribution).to be_present
-          expect(result.attendance).to be_nil
-        end
-      end
-    end
-
-    context 'when attendance recording fails (e.g. already checked in today)' do
-      let(:params) do
-        {
-          person: person,
-          contribution_formula_id: contribution_formula.id,
-          payment_method: 'cash',
-          recorded_by_id: admin_user.id,
-          record_attendance: true
-        }
-      end
-
-      it 'still succeeds but reports the attendance failure instead of hiding it' do
-        create(:attendance, person: person, date: Date.current)
-
-        result = described_class.new(params).call
-
-        expect(result.success?).to be(true)
-        expect(result.contribution).to be_present
-        expect(result.attendance).to be_nil
-        expect(result.attendance_warnings).not_to be_empty
-        expect(result.attendance_warnings.first).to include(person.full_name)
-      end
-    end
-
-    context 'with multiple beneficiaries' do
-      let(:other_person) { create(:person, :with_circus_membership) }
-      let(:other_formula) { create(:contribution_formula, :day) }
-
-      let(:params) do
-        {
-          person: person,
-          recorded_by_id: admin_user.id,
-          payment_method: 'cash',
-          beneficiaries: [
-            { person: person, contribution_formula_id: contribution_formula.id, record_attendance: false },
-            { person: other_person, contribution_formula_id: other_formula.id, record_attendance: false }
-          ]
-        }
-      end
-
-      it 'creates one contribution per beneficiary and a single shared payment' do
-        result = described_class.new(params).call
-
-        expect(result.success?).to be(true)
-        expect(result.contributions.map(&:person)).to contain_exactly(person, other_person)
-        expect(Payment.count).to eq(1)
-        expect(result.payment.person).to eq(person)
-        expect(result.payment.total_cents).to eq(contribution_formula.price_cents + other_formula.price_cents)
-      end
-
-      it 'attributes each payment line to its own beneficiary' do
-        result = described_class.new(params).call
-
-        lines = result.payment.payment_lines
-        expect(lines.find_by(item_id: result.contributions.first.id).person).to eq(person)
-        expect(lines.find_by(item_id: result.contributions.last.id).person).to eq(other_person)
-      end
-
-      it 'records attendance per beneficiary when requested' do
-        params[:beneficiaries].each { |entry| entry[:record_attendance] = true }
-
-        travel_to Date.current.next_occurring(:tuesday).beginning_of_day + 12.hours do
-          result = described_class.new(params).call
-
-          expect(result.attendances.map(&:person)).to contain_exactly(person, other_person)
-        end
-      end
-
-      it 'keeps the single-beneficiary path unchanged when beneficiaries is absent' do
-        result = described_class.new(
-          person: person,
-          contribution_formula_id: contribution_formula.id,
-          payment_method: 'cash',
-          recorded_by_id: admin_user.id
-        ).call
-
-        expect(result.success?).to be(true)
-        expect(result.contributions).to eq([ result.contribution ])
-        expect(result.payment.payment_lines.sole.person).to eq(person)
       end
     end
 

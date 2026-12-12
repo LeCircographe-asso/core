@@ -32,13 +32,13 @@
         <p class="text-gray-500 mb-3">
           <%= most_recent_membership.started_at.strftime("%d/%m/%Y") %> - <%= most_recent_membership.ended_at.strftime("%d/%m/%Y") %>
         </p>
-        <%= link_to "Renouveler l'adhésion", new_admin_member_membership_path(person),
+        <%= link_to "Renouveler l'adhésion", admin_front_desk_path(person_id: person.id),
             class: "inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
       </div>
     <% else %>
       <div class="text-center py-3">
         <p class="text-gray-500 mb-3">Aucune adhésion active</p>
-        <%= link_to "Créer une adhésion", new_admin_member_membership_path(person),
+        <%= link_to "Créer une adhésion", admin_front_desk_path(person_id: person.id),
             class: "inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
       </div>
     <% end %>
@@ -69,8 +69,7 @@
       </div>
     </div>
   <% elsif can_purchase_contributions? %>
-    <!-- Pas de bouton ici : "Acheter une cotisation" est déjà dans la barre d'actions
-         persistante (Admin::Members::MemberActionsComponent#contribution_action). -->
+    <%# Pas de bouton ici : la vente est dans la barre d'actions (MemberActionsComponent#front_desk_action). %>
     <div class="bg-white rounded-lg border border-gray-200 p-4">
       <div class="text-center">
         <p class="text-gray-500">Aucune cotisation active</p>

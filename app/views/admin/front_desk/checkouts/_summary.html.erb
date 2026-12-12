@@ -16,6 +16,13 @@
       <% end %>
     </ul>
   <% end %>
+  <% result.memberships.each do |membership| %>
+    <p class="text-sm text-gray-800">
+      <%= t("admin.front_desk.checkouts.summary.membership", number: membership.person.member_number.presence || "—",
+            start: l(membership.started_at), end: l(membership.ended_at)) %>
+      <%= link_to membership.person.full_name, admin_member_path(membership.person), class: "font-medium text-brand-primary underline" %>
+    </p>
+  <% end %>
   <% if result.attendances.any? %>
     <p class="text-sm text-green-800">
       <%= t("admin.front_desk.checkouts.summary.checked_in", names: result.attendances.map { |attendance| attendance.person.full_name }.to_sentence) %>

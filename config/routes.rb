@@ -56,7 +56,10 @@ Rails.application.routes.draw do
       resource :account, module: :members, only: %i[edit update]
       resources :attendances, module: :members, only: %i[new create]
       resource :role, module: :members, only: %i[update]
-      resource :membership, only: %i[show new create update destroy]
+      # Les ventes se font à l'accueil ; anciennes adresses gardées pour les favoris.
+      get "membership", to: redirect("/admin/members/%{member_id}#membership")
+      get "membership/new", to: redirect("/admin/front_desk?person_id=%{member_id}")
+      resource :membership, only: %i[update destroy]
     end
     resources :roles, only: %i[index]
     # Passage au comptoir (docs/domain/happy_path_flows.md §8) : accueil habituel, ou accueil d'un événement.
@@ -92,7 +95,7 @@ Rails.application.routes.draw do
     end
     resources :health_reports, only: %i[index]
     resources :attendances, only: %i[index show new create destroy]
-    resources :memberships, only: %i[index]
+    get "memberships", to: redirect("/admin/members")
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member
@@ -103,10 +106,7 @@ Rails.application.routes.draw do
       post :archive, on: :member
       post :unarchive, on: :member
     end
-    resources :contributions, only: %i[new create edit update] do
-      post :upgrade, on: :collection
-      get :beneficiary_search, on: :collection
-    end
+    get "contributions/new", to: redirect { |_path_params, request| "/admin/front_desk?#{request.query_parameters.slice("person_id").to_query}" }
     resources :member_numbers, only: [] do
       post :suggest, on: :collection
       patch :change, on: :member

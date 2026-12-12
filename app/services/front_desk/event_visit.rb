@@ -20,6 +20,10 @@ module FrontDesk
 
     def contributions? = false
 
+    def contribution_options(_person) = []
+
+    def lendable_contributions(_person) = Contribution.none
+
     def membership_options(person)
       return [] if person.current_membership || person.member_on?(date)
 
@@ -34,7 +38,7 @@ module FrontDesk
       event.attendance_list&.attendances&.exists?(person_id: person.id, date: date) || false
     end
 
-    def check_in(person)
+    def check_in(person, **)
       result = AttendanceManagement::AttendanceCreator.new(person_id: person.id, attendance_list_id: event.attendance_list!.id, date: date).call
       result.success? ? [ result.attendance, nil ] : [ nil, result.message ]
     end

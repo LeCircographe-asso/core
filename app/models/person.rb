@@ -184,6 +184,33 @@ class Person < ApplicationRecord
     nil
   end
 
+  # Les cotisations valables aujourd'hui, avec des séances restantes si elles sont comptées.
+  def usable_contributions
+    contributions.usable.includes(:contribution_formula).order(:id)
+  end
+
+  # Ce qu'achète `formula` : :new (aucune cotisation en cours), :upgrade (passage à une formule plus
+  # longue, plein tarif), nil (déjà couverte). Seule règle de vente : voir People::ContributionSale.
+  # L'adhésion Cirque, qui peut être achetée dans le même passage, est vérifiée à la vente.
+  def contribution_purchase_kind(formula)
+    current = usable_contributions.to_a
+    return :new if current.empty?
+
+    :upgrade if current.all? { |contribution| contribution.upgradable_to?(formula) }
+  end
+
+  # Le tarif réduit se déclare au moment de la vente. Un motif déjà enregistré n'est jamais remplacé.
+  # Lève une erreur si le motif manque ; n'enregistre pas.
+  def declare_reduced_rate!(reason:, proof: nil)
+    return if reduced_rate_eligible?
+
+    if reason.blank? || (reason == "Autre" && proof.blank?)
+      raise I18n.t("services.errors.reduced_rate_needs_reason", name: full_name)
+    end
+
+    assign_attributes(reduced_rate_eligible: true, reduced_rate_reason: reason, reduced_rate_proof: proof.presence)
+  end
+
   # Premier jour du renouvellement : le lendemain de la fin de l'adhésion en cours, quand elle se
   # termine bientôt. nil s'il est trop tôt, ou si la suivante est déjà vendue.
   def membership_renewal_date

@@ -5,6 +5,9 @@ class Contribution < ApplicationRecord
   include Dateable
   include BroadcastsDashboardStats
 
+  # Passages de formule possibles : toujours vers une formule plus longue.
+  UPGRADES = { "pack10" => %w[trimester annual], "trimester" => %w[annual] }.freeze
+
   belongs_to :person
   belongs_to :contribution_formula
 
@@ -60,6 +63,10 @@ class Contribution < ApplicationRecord
   # propriétaire du carnet (contrairement à #can_use?).
   def lendable_to?(recipient)
     is_pack10? && active? && sessions_remaining.to_i.positive? && recipient.can_buy_contribution_formulas?
+  end
+
+  def upgradable_to?(formula)
+    UPGRADES.fetch(contribution_formula.duration, []).include?(formula.duration)
   end
 
   def refund_session!
@@ -123,6 +130,8 @@ class Contribution < ApplicationRecord
       .where("sessions_remaining IS NULL OR sessions_remaining > 0")
   }
 
+  # Carnets qui peuvent servir à quelqu'un d'autre (voir #lendable_to?).
+  scope :lendable, -> { pack10.usable }
   scope :pack10, -> { joins(:contribution_formula).where(contribution_formulas: { duration: "pack10" }) }
 
   def self.reactivate_suspended_packs_for_person(person)

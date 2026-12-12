@@ -77,7 +77,7 @@
 
 #### Formule de cotisation — `ContributionFormula`
 - **Définition** : catalogue versionné des formules d'accès cirque. Quatre durées : `:day` (journée), `:trimester` (≈90 j), `:annual` (1 an), `:pack10` (10 séances). Versionnage identique à `MembershipType`.
-- **Disponibilité** : `ContributionFormula.available_for(person)` ne retourne que les formules autorisées (actuellement : exige une adhésion Cirque active).
+- **Disponibilité** : `Person#contribution_purchase_kind(formula)` dit si elle peut être vendue ; une adhésion Cirque en cours est exigée à la vente.
 - **Usage correct** :
   - « La formule Pack 10 coûte 30 € et donne 10 séances ».
   - « Trois formules sont actives : Journée (4 €), Trimestre (60 €), Annuel (120 €) ».

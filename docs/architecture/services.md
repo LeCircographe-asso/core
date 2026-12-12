@@ -39,22 +39,21 @@ Cette séparation “Entity / Account” garantit :
 ## Organisation par Domaine
 
 ### ✅ People::Membership* (Stable)
-- `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; point d'entrée de la fiche membre et de l'accueil
+- `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
 - `People::MembershipCreator` - Création d'adhésions
 - `People::MembershipUpgrader` - Upgrade d'adhésions (Basic → Circus)
 - `People::MembershipUpdater` - Mise à jour d'adhésion (type, dates)
 - `People::MembershipDeactivator` - Désactivation d'adhésion (status: :inactive)
 
-**Utilisé dans:** `Admin::MembershipsController` (create, update, destroy)
+**Utilisé dans:** `FrontDesk::Checkout` (ventes), `Admin::MembershipsController` (update, destroy : corrections)
 
 ### ✅ People::Contribution* (Stable)
 
 - `People::ContributionCreator` — création de cotisations.
-- `People::ContributionUpgrader` — upgrade / prorata Trimestre → Annuel.
+- `People::ContributionUpgrader` — passage à une formule plus longue, plein tarif.
+- `People::ContributionSale` — choisit entre les deux (`Person#contribution_purchase_kind`).
 
-**Utilisé dans :**
-- `Admin::ContributionFormulasController` — `create`
-- `Admin::ContributionsController` — `upgrade`
+**Utilisé dans :** `FrontDesk::Checkout`
 
 ### ✅ People::Payment* (Stable)
 - `People::PaymentCreator` — paiements simples et multi-lignes (incluant don).

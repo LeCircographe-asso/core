@@ -28,59 +28,17 @@ module People
       return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
       target_person = resolve_person
-      recorded_by = resolve_user
-
       result = nil
       ActiveRecord::Base.transaction do
-        # Takes the write lock and drops cached reads: a second click sees what the first one did.
-        target_person.reload
-        raise "Adhésion Cirque active requise" unless target_person.can_buy_contribution_formulas?
-
-        from_contribution = target_person.contributions.find(from_contribution_id)
-        to_formula = ContributionFormula.find(to_formula_id)
-
-        raise I18n.t("services.errors.contribution_not_upgradable") unless from_contribution.active?
-
-        validate_contribution_upgrade!(from_contribution, to_formula)
-
-        People::OfferPolicy.validate!(
-          recorded_by: recorded_by,
-          person: target_person,
-          offer_type: "contribution_upgrade",
-          offer_reason: offer_reason,
-          contribution_formula: to_formula
-        ) if payment_method == "offered"
-
-        from_contribution.suspend!(reason: "Upgrade vers #{to_formula.name}")
-
-        # Chaque formule a son propre prix, sans prorata ni crédit sur le temps
-        # restant de l'ancienne cotisation — décision actée le 2026-08-19.
-        new_contribution = target_person.contributions.create!(
-          People::ContributionPayloadBuilder.call(to_formula)
-            .merge(contribution_formula: to_formula, status: :active, purchased_at: Time.current)
-        )
-
-        payment = record_payment!(
-          person: target_person,
-          recorded_by: recorded_by,
-          contribution: new_contribution,
-          replaced: from_contribution,
-          amount_cents: to_formula.price_cents,
-          notes: "Upgrade cotisation: #{from_contribution.contribution_formula.name} → #{to_formula.name}"
-        )
-
-        result = {
-          old_contribution: from_contribution,
-          new_contribution: new_contribution,
-          payment: payment
-        }
+        result = purchase!
+        result[:payment] = record_payment!(person: target_person, line: result[:line])
       end
 
-      instrument_upgrade(target_person, recorded_by, result)
+      instrument_upgrade(target_person, result)
 
       success(
         old_contribution: result[:old_contribution],
-        new_contribution: result[:new_contribution],
+        new_contribution: result[:contribution],
         payment: result[:payment],
         message: I18n.t("services.success.contribution_upgraded")
       )
@@ -89,6 +47,56 @@ module People
     rescue StandardError => e
       Rails.logger.error("[People::ContributionUpgrader] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
       failure(ErrorMessage.for(e))
+    end
+
+    # Arrête la cotisation en cours et crée la nouvelle sans encaisser : renvoie la ligne de paiement à
+    # régler. #call l'encaisse seule ; FrontDesk::Checkout la regroupe avec le reste du passage.
+    # Lève une erreur (à appeler dans une transaction).
+    def purchase!
+      validate!
+      target_person = resolve_person
+      # Takes the write lock and drops cached reads: a second click sees what the first one did.
+      target_person.reload
+      raise "Adhésion Cirque active requise" unless target_person.can_buy_contribution_formulas?
+
+      from_contribution = target_person.contributions.find(from_contribution_id)
+      to_formula = ContributionFormula.find(to_formula_id)
+      from_name = from_contribution.contribution_formula.name
+
+      raise I18n.t("services.errors.contribution_not_upgradable") unless from_contribution.active?
+      unless from_contribution.upgradable_to?(to_formula)
+        raise I18n.t("services.errors.contribution_upgrade_not_allowed", from: from_name, to: to_formula.name)
+      end
+
+      People::OfferPolicy.validate!(
+        recorded_by: resolve_user,
+        person: target_person,
+        offer_type: "contribution_upgrade",
+        offer_reason: offer_reason,
+        contribution_formula: to_formula
+      ) if payment_method == "offered"
+
+      from_contribution.suspend!(reason: "Upgrade vers #{to_formula.name}")
+
+      new_contribution = target_person.contributions.create!(
+        People::ContributionPayloadBuilder.call(to_formula)
+          .merge(contribution_formula: to_formula, status: :active, purchased_at: Time.current)
+      )
+
+      {
+        old_contribution: from_contribution,
+        contribution: new_contribution,
+        line: {
+          item_type: "Contribution",
+          item_id: new_contribution.id,
+          replaces_id: from_contribution.id,
+          person_id: target_person.id,
+          # Chaque formule a son propre prix, sans prorata ni crédit sur le temps
+          # restant de l'ancienne cotisation — décision actée le 2026-08-19.
+          amount_cents: payment_method == "offered" ? 0 : to_formula.price_cents,
+          description: "Passage de cotisation : #{from_name} → #{to_formula.name}"
+        }
+      }
     end
 
     private
@@ -103,53 +111,33 @@ module People
       User.find(recorded_by_id)
     end
 
-    def instrument_upgrade(person, recorded_by, result)
+    def instrument_upgrade(person, result)
       ActiveSupport::Notifications.instrument(
         "contribution.upgraded",
         person_id: person.id,
         from_contribution_id: from_contribution_id,
         to_formula_id: to_formula_id,
         payment_method: payment_method,
-        recorded_by_id: recorded_by.id,
+        recorded_by_id: recorded_by_id,
         amount_cents: result[:payment]&.total_cents || 0
       )
     end
 
-    def record_payment!(person:, recorded_by:, contribution:, replaced:, amount_cents:, notes:)
+    def record_payment!(person:, line:)
       payment_result = People::PaymentRecorder.new(
         person: person,
-        recorded_by: recorded_by,
+        recorded_by: resolve_user,
         payment_method: payment_method,
         status: "success",
-        notes: notes,
+        notes: line[:description],
         offer_reason: offer_reason,
-        total_cents: amount_cents,
-        payment_lines: [
-          {
-            item_type: "Contribution",
-            item_id: contribution.id,
-            replaces_id: replaced.id,
-            amount_cents: amount_cents,
-            description: "Upgrade cotisation"
-          }
-        ]
+        total_cents: line[:amount_cents],
+        payment_lines: [ line ]
       ).call
 
       raise payment_result.message unless payment_result.success?
 
       payment_result.payment
-    end
-
-    def validate_contribution_upgrade!(from_contribution, to_formula)
-      valid_upgrades = {
-        "pack10" => %w[trimester annual],
-        "trimester" => [ "annual" ]
-      }
-
-      from_duration = from_contribution.contribution_formula.duration
-      to_duration = to_formula.duration
-      allowed = valid_upgrades[from_duration]
-      raise "Upgrade #{from_duration} → #{to_duration} non autorisé" unless allowed&.include?(to_duration)
     end
 
     def person_identifier_present

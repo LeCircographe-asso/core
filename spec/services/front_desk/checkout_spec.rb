@@ -153,6 +153,95 @@ RSpec.describe FrontDesk::Checkout do
     expect(person.reload.current_membership).to be_circus
   end
 
+  context "with a reduced rate" do
+    let(:reduced) { create(:membership_type, :circus, name: "Cirque réduit", rate_kind: "reduced", price_cents: 700) }
+
+    def sell(**declaration)
+      checkout(items: [ { person_id: person.id, membership_type_id: reduced.id, **declaration } ])
+    end
+
+    it "asks for a reason, and for details when it is « Autre »" do
+      [ {}, { reduced_rate_reason: "Autre" } ].each do |declaration|
+        expect(sell(**declaration).message).to eq(I18n.t("services.errors.reduced_rate_needs_reason", name: person.full_name))
+      end
+      expect(person.reload).not_to be_reduced_rate_eligible
+    end
+
+    it "declares the reduced rate on the record while selling" do
+      expect(sell(reduced_rate_reason: "RSA").payment.total_cents).to eq(700)
+      expect(person.reload).to have_attributes(reduced_rate_eligible: true, reduced_rate_reason: "RSA")
+    end
+
+    it "keeps the reason already recorded" do
+      person.update!(reduced_rate_eligible: true, reduced_rate_reason: "Étudiant")
+
+      expect(sell(reduced_rate_reason: "RSA").success?).to be(true)
+      expect(person.reload.reduced_rate_reason).to eq("Étudiant")
+    end
+
+    it "needs no reason from a minor, even when the birth date is given during the sale" do
+      person.update!(birth_date: nil)
+
+      result = sell(birth_date: 9.years.ago.to_date.iso8601, emergency_contact_name: "Lou Fil", emergency_contact_phone: "0612345678")
+
+      expect(result.success?).to be(true)
+      expect(person.reload.reduced_rate_reason).to eq("Mineur")
+    end
+  end
+
+  context "with a formula change" do
+    let(:annual) { create(:contribution_formula, :annual, price_cents: 12_000) }
+    let!(:pack) { create(:contribution, :active, :with_sessions, person: person, contribution_formula: pack10) }
+
+    before { create(:membership, :active, :current, person: person, membership_type: circus) }
+
+    it "replaces the pack at full price, and checks in on the new contribution" do
+      sessions = pack.sessions_remaining
+      result = checkout(items: [ { person_id: person.id, contribution_formula_id: annual.id, check_in: "1" } ])
+
+      expect(result.payment.total_cents).to eq(12_000)
+      expect(pack.reload).to have_attributes(status: "suspended", sessions_remaining: sessions)
+      expect(result.attendances.sole.contribution).to eq(result.contributions.sole)
+    end
+
+    it "refuses to buy the formula already running" do
+      result = checkout(items: [ { person_id: person.id, contribution_formula_id: pack10.id } ])
+
+      expect(result.message).to eq(I18n.t("services.front_desk_checkout.contribution_already_covered", name: person.full_name))
+      expect(Payment.count).to eq(0)
+    end
+
+    it "undoes the change when another item is refused" do
+      result = checkout(items: [ { person_id: person.id, contribution_formula_id: annual.id },
+                                 { person_id: create(:person).id, contribution_formula_id: annual.id } ])
+
+      expect(result.success?).to be(false)
+      expect(pack.reload).to be_active
+    end
+  end
+
+  context "with a lent pack" do
+    let(:lender) { create(:person) }
+    let!(:pack) { create(:contribution, :active, :with_sessions, person: lender, contribution_formula: pack10) }
+
+    it "checks in a Circus member on someone else's pack, without payment" do
+      create(:membership, :active, :current, person: person, membership_type: circus)
+
+      expect { checkout(items: [ { person_id: person.id, check_in: "1", lent_contribution_id: pack.id } ]) }
+        .to change { pack.reload.sessions_remaining }.by(-1).and not_change(Payment, :count)
+      expect(Attendance.sole).to have_attributes(person: person, contribution: pack)
+    end
+
+    it "keeps the membership sold and warns when the pack cannot be lent" do
+      pack.suspend!(reason: "Test")
+      result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id, check_in: "1", lent_contribution_id: pack.id } ])
+
+      expect(result.payment).to be_present
+      expect(result.attendances).to be_empty
+      expect(result.warnings.size).to eq(1)
+    end
+  end
+
   it "lets an admin offer the whole cart" do
     result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id } ],
                       recorded_by: admin, payment_method: "offered", offer_reason: "Bénévole")

@@ -44,14 +44,28 @@ module Admin
         t("#{I18N_SCOPE}.kinds.#{kind}")
       end
 
-      # Même règle que People::ContributionCreator : une cotisation active et utilisable
-      # bloque tout nouvel achat (le passage de formule se fait sur la fiche membre).
-      def contribution_blocked?
-        person.contributions.active.usable.exists?
+      def contribution_options
+        @contribution_options ||= visit.contribution_options(person)
       end
 
-      def contribution_formulas
-        @contribution_formulas ||= ContributionFormula.offered_to(person).to_a
+      def contribution_kind_label(kind)
+        t("#{I18N_SCOPE}.contribution_kinds.upgrade") if kind == :upgrade
+      end
+
+      # Le tarif réduit reste à déclarer : le motif apparaît quand on choisit un tarif réduit.
+      def reduced_rate_to_declare?
+        !person.reduced_rate_eligible? && (membership_options + contribution_options).any? { |item, _kind| item.reduced_rate? }
+      end
+
+      # Prêt de carnet : seulement pour qui n'a pas de cotisation à soi.
+      def lendable_contributions
+        @lendable_contributions ||= usable_contribution || present_today? ? [] : visit.lendable_contributions(person).to_a
+      end
+
+      def lendable_options
+        lendable_contributions.map do |contribution|
+          [ t("#{I18N_SCOPE}.loan_option", name: contribution.person.full_name, count: contribution.sessions_remaining), contribution.id ]
+        end
       end
 
       def current_membership
@@ -71,7 +85,7 @@ module Admin
       def usable_contribution
         return @usable_contribution if defined?(@usable_contribution)
 
-        @usable_contribution = person.contributions.usable.includes(:contribution_formula).detect(&:can_use?)
+        @usable_contribution = person.usable_contributions.detect(&:can_use?)
       end
 
       def usable_contribution_summary
