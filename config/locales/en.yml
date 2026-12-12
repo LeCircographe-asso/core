@@ -338,6 +338,23 @@ en:
       emergency_contact_phone: "Emergency contact phone"
     memberships:
       no_current_membership_alert: This person has no ongoing membership.
+      expired: "Expired"
+      stopped: "Stopped"
+      correction:
+        open: "Correct"
+        title: "Correct the membership"
+        close: "Close"
+        type: "Membership type"
+        started_at: "Start"
+        ended_at: "End"
+        unchanged: "The payment and the member number do not change."
+        save: "Save the correction"
+        saving: "Saving…"
+        sold_by_mistake: "Sold by mistake? Cancel the payment instead: the membership stops with it."
+        see_payment: "See the payment"
+        deactivate: "Stop this membership"
+        deactivate_confirm: "Stop the membership of %{name} now? Opening it again takes a new sale."
+        deactivate_confirm_paid: "Stop the membership of %{name} now? The payment stays recorded. Opening it again takes a new sale."
       update:
         success: "Membership updated."
       destroy:
@@ -1507,6 +1524,11 @@ en:
       attendance_list_exists: "There is already an attendance list on %{date}."
       record_not_found: "Not found: it may have been deleted."
       unexpected_error: "An unexpected error happened. Check before trying again, then tell an admin if it continues."
+      membership_correction:
+        dates: "The membership must cover today. To end it, use “Stop this membership”."
+        overlap: "These dates overlap another membership, from %{from} to %{to}."
+        type_not_sold: "“%{type}” is not available to %{name}: archived type, or reduced rate not declared."
+        active_contributions: "This person has an active contribution, which needs the Circus membership. Cancel its payment first."
       insufficient_permissions:
         generic: "You are not allowed to do this."
         user_update: "Insufficient permissions to update this user"

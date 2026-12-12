@@ -861,10 +861,27 @@ fr:
       emergency_contact_phone: "Téléphone du contact d'urgence"
     memberships:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
+      expired: "Expirée"
+      stopped: "Arrêtée"
+      correction:
+        open: "Corriger"
+        title: "Corriger l'adhésion"
+        close: "Fermer"
+        type: "Type d'adhésion"
+        started_at: "Début"
+        ended_at: "Fin"
+        unchanged: "Le paiement et le numéro d'adhérent ne changent pas."
+        save: "Enregistrer la correction"
+        saving: "Enregistrement…"
+        sold_by_mistake: "Vendue par erreur ? Annulez plutôt le paiement : l'adhésion s'arrête avec lui."
+        see_payment: "Voir le paiement"
+        deactivate: "Arrêter cette adhésion"
+        deactivate_confirm: "Arrêter l'adhésion de %{name} dès maintenant ? Pour la rouvrir, il faudra refaire une vente."
+        deactivate_confirm_paid: "Arrêter l'adhésion de %{name} dès maintenant ? Le paiement reste enregistré. Pour la rouvrir, il faudra refaire une vente."
       update:
-        success: Adhésion mise à jour avec succès.
+        success: Adhésion corrigée.
       destroy:
-        deactivated: Adhésion désactivée avec succès.
+        deactivated: Adhésion arrêtée.
     notepads:
       edit:
         breadcrumb_modify: Modifier le bloc-note
@@ -1336,6 +1353,11 @@ fr:
       attendance_list_exists: "Il y a déjà un registre le %{date}."
       record_not_found: "Élément introuvable : il a peut-être été supprimé."
       unexpected_error: "Une erreur inattendue est survenue. Vérifiez avant de recommencer, puis prévenez un admin si cela continue."
+      membership_correction:
+        dates: "L'adhésion doit couvrir la date d'aujourd'hui. Pour y mettre fin, utilisez « Arrêter cette adhésion »."
+        overlap: "Ces dates débordent sur une autre adhésion, du %{from} au %{to}."
+        type_not_sold: "« %{type} » n'est pas proposé à %{name} : type archivé, ou tarif réduit non déclaré."
+        active_contributions: "Cette personne a une cotisation en cours, qui demande l'adhésion Cirque. Annulez d'abord son paiement."
       insufficient_permissions:
         generic: "Vous n'avez pas le droit de faire cette action."
         user_update: "Permissions insuffisantes pour mettre à jour cet utilisateur"

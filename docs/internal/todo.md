@@ -15,12 +15,11 @@
 - [ ] **Déploiement production** : même accélération que staging (`--skip-push` + label `service`).
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
-- [ ] **Laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
+- [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
 
 ## Un seul « passage » pour vendre et pointer (décidé le 2026-12-12)
 La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDesk::Checkout`) à vendre. Fait ; il reste :
 - [ ] **Deux autres chemins à ranger** : « Enregistrer un don » de la fiche (espèces seulement) et la fenêtre « Marquer présent » (le prêt de carnet y est aussi) font la même chose que l'accueil.
-- [ ] **Corriger une adhésion** : modifier ou désactiver existe (`Admin::MembershipsController`), mais aucun écran n'y mène.
 - [ ] **Code duplicable** : une installation par association, pas de multi-association. Dans le code nouveau, éviter d'écrire en dur « Cirque » / « Basique » ou le nom de l'association.
 
 ## Parcours utilisateurs (mobile, 2026-12-11)

@@ -19,6 +19,12 @@
           <%= membership_start_date %> - <%= membership_end_date %>
         </div>
       </div>
+      <% if can_correct? %>
+        <button type="button" data-modal-open="<%= Admin::Members::MembershipCorrectionComponent::DIALOG_ID %>" aria-haspopup="dialog"
+                class="mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
+          <%= t("admin.memberships.correction.open") %>
+        </button>
+      <% end %>
     <% elsif has_lapsed_membership? %>
       <div class="text-sm">
         <div class="flex items-center justify-between mb-1">
@@ -27,7 +33,7 @@
             <span class="text-gray-400 ml-2">•</span>
             <span class="text-gray-500"><%= most_recent_membership.membership_type.price_euros %>€</span>
           </div>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Expirée</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700"><%= t("admin.memberships.#{stopped_early? ? "stopped" : "expired"}") %></span>
         </div>
         <p class="text-gray-500 mb-3">
           <%= most_recent_membership.started_at.strftime("%d/%m/%Y") %> - <%= most_recent_membership.ended_at.strftime("%d/%m/%Y") %>
@@ -88,4 +94,22 @@
     </div>
   <% end %>
 
+  <% if can_correct? %>
+    <dialog id="<%= Admin::Members::MembershipCorrectionComponent::DIALOG_ID %>" class="modal" aria-labelledby="membership-correction-title">
+      <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-xl bg-white p-5 shadow-lg">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h3 id="membership-correction-title" class="text-lg font-semibold text-gray-900"><%= t("admin.memberships.correction.title") %></h3>
+          <form method="dialog">
+            <button type="submit" class="-my-2 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                    aria-label="<%= t("admin.memberships.correction.close") %>">
+              <span class="text-xl leading-none" aria-hidden="true">&times;</span>
+            </button>
+          </form>
+        </div>
+        <div id="<%= Admin::Members::MembershipCorrectionComponent::CONTENT_ID %>">
+          <%= render Admin::Members::MembershipCorrectionComponent.new(person: person, membership: current_membership) %>
+        </div>
+      </div>
+    </dialog>
+  <% end %>
 </div>
