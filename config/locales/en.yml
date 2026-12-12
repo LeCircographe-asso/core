@@ -182,6 +182,7 @@ en:
           checked_in: "Attendance recorded: %{names}."
           membership: "Membership from %{start} to %{end}, number %{number}:"
           next_visit: "New visit"
+          payment: "View the payment"
     imports:
       index:
         title: Import/Export
@@ -338,6 +339,23 @@ en:
       emergency_contact_phone: "Emergency contact phone"
     memberships:
       no_current_membership_alert: This person has no ongoing membership.
+      expired: "Expired"
+      stopped: "Stopped"
+      correction:
+        open: "Correct"
+        title: "Correct the membership"
+        close: "Close"
+        type: "Membership type"
+        started_at: "Start"
+        ended_at: "End"
+        unchanged: "The payment and the member number do not change."
+        save: "Save the correction"
+        saving: "Saving…"
+        sold_by_mistake: "Sold by mistake? Cancel the payment instead: the membership stops with it."
+        see_payment: "See the payment"
+        deactivate: "Stop this membership"
+        deactivate_confirm: "Stop the membership of %{name} now? Opening it again takes a new sale."
+        deactivate_confirm_paid: "Stop the membership of %{name} now? The payment stays recorded. Opening it again takes a new sale."
       update:
         success: "Membership updated."
       destroy:
@@ -398,6 +416,7 @@ en:
           email: Email
           role: Role
     members:
+      tabs_label: "Member page sections"
       membership_timeline:
         title: "Membership history"
         kinds:
@@ -412,6 +431,11 @@ en:
         view_contribution: "View contribution"
         view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
+        mark_present_confirm:
+          zero: "Check in? The last session will be used."
+          one: "Check in? One session will be used, %{count} will be left."
+          other: "Check in? One session will be used, %{count} will be left."
+        no_usable_contribution: "No usable contribution today: at the front desk you can sell one or use someone else's Pack10."
         invite_account: "Invite to activate their space"
         reinvite_account: "Resend the invitation"
         invite_account_confirm: "Send %{email} the link for %{name} to activate their space?"
@@ -443,23 +467,8 @@ en:
         login_email: Login email
         edit_login_email: Edit
       attendances:
-        already_present: "%{name} is already checked in for today."
-        basic_visitor: "Day visit with a Basic membership: no contribution is used."
-        needs_membership: "An active Basic or Circus membership is required to record attendance."
-        confirm_title: Record attendance?
-        confirm_button: Record attendance
-        no_usable_contribution: No usable contribution for today.
-        sessions_left:
-          one: "%{count} session left"
-          other: "%{count} sessions left"
-        buy_and_record: Buy a contribution
-        lend_prompt: Or use someone else's Pack10 (must already be a Circus member)
-        search_placeholder: First name, last name...
-        search_submit: Search
-        no_lenders_found: No available Pack10 found.
-        use_lender_button: Use this Pack10
-        success: Attendance recorded!
-        lent_by: "Session borrowed from %{name}'s Pack10."
+        create:
+          recorded: "Attendance recorded: %{name}."
       create:
         invalid_data_alert: "Invalid data: %{details}"
         success_person_user_membership: "Person, web account and membership created!"
@@ -493,7 +502,16 @@ en:
         failure: "Unarchiving failed: %{message}"
       destroy:
         destroyed: Contribution formula deleted successfully!
+    pagination:
+      label: "Pages"
+      page: "Page %{number}"
+      previous: "Previous"
+      next: "Next"
+      per_page: "Per page"
+      summary: "%{from} to %{to} of %{count}"
     attendances:
+      index:
+        clear_search: "Clear the search"
       new:
         search_label: "Find a person"
         search_placeholder: "Name or member number"
@@ -503,8 +521,13 @@ en:
         more_results: "Only the first %{count} people are shown: type more of the name."
         no_email: "No email"
         add: "Add"
+        back: "Back"
+        see_list:
+          zero: "See the list (nobody yet)"
+          one: "See the list (1 person)"
+          other: "See the list (%{count} people)"
       create:
-        success: "Attendance recorded"
+        success: "%{name}: attendance recorded"
       destroy:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
@@ -733,19 +756,6 @@ en:
       update:
         success: Status updated.
         invalid_status: Invalid status.
-    donations:
-      new:
-        title: Record a donation
-        heading: New donation
-        submitting: "Sending…"
-        donor_label: Recipient (person record)
-        amount_label: Amount (EUR)
-        amount_placeholder: "0.00"
-        submit: Save donation
-        cancel: Cancel
-        missing_person: Select a person to record a donation.
-      create:
-        recorded: Donation recorded
     donation_receipts:
       show:
         cancelled: "This payment is cancelled: its receipt is no longer valid."
@@ -869,6 +879,7 @@ en:
       update:
         success: "Exceptional closure updated"
   breadcrumbs:
+    label: "Breadcrumb"
     admin:
       common:
         administration: Administration
@@ -901,8 +912,7 @@ en:
         new_event: New event
       attendances:
         management: Attendance management
-        attendance_number: 'Attendance #%{id}'
-        new_attendance: New attendance
+        new_attendance: Add
       membership_types:
         types: Membership types
         type_named: 'Type: %{name}'
@@ -1492,6 +1502,11 @@ en:
       attendance_list_exists: "There is already an attendance list on %{date}."
       record_not_found: "Not found: it may have been deleted."
       unexpected_error: "An unexpected error happened. Check before trying again, then tell an admin if it continues."
+      membership_correction:
+        dates: "The membership must cover today. To end it, use “Stop this membership”."
+        overlap: "These dates overlap another membership, from %{from} to %{to}."
+        type_not_sold: "“%{type}” is not available to %{name}: archived type, or reduced rate not declared."
+        active_contributions: "This person has an active contribution, which needs the Circus membership. Cancel its payment first."
       insufficient_permissions:
         generic: "You are not allowed to do this."
         user_update: "Insufficient permissions to update this user"
@@ -1644,21 +1659,19 @@ en:
       email_hint: Used to sign in and for venue emails (including password reset).
       email_change_cta: Change email address
       email_change_modal_title: New email address
-      email_change_modal_intro: "Enter the new address, confirm it, then submit the verification code sent to that address."
-      email_change_confirm_field: Confirm new address
+      email_change_address_intro: "We send a code to this address to check that it is yours. You will then use it to sign in."
+      email_change_address_label: New address
       email_change_placeholder: new.address@example.com
-      email_change_send_code: Send code
-      email_change_confirm_code: Confirm code
+      email_change_send_code: Send the code
+      email_change_sending: Sending…
+      email_change_code_intro: "A 6-digit code was sent at %{time} to this address:"
+      email_change_code_label: Code received by email
+      email_change_code_format: 6 digits
+      email_change_code_hint: "Valid for %{minutes} minutes. Check your spam folder too."
+      email_change_confirm_code: Confirm the code
+      email_change_resend_code: Send a new code
+      email_change_restart: Change the address
       email_change_close: Close
-      email_change_code_label: Verification code
-      email_change_code_hint: "Leave empty to receive a code, then submit again with that code to finalize."
-      email_change_pending_notice: "A verification request is already pending for %{email}."
-      email_change_preview_title: Confirm email change
-      email_change_preview_intro: "Your sign-in address will become:"
-      email_change_error_blank: Enter and confirm the new address.
-      email_change_error_mismatch: The two addresses do not match.
-      email_change_error_unchanged: This is the same as your current address.
-      email_change_error_invalid_code_format: The code must contain 6 digits.
       field_email: Email address
       field_image_rights: Image rights consent
       field_newsletter: Subscribe to the newsletter
@@ -1676,17 +1689,16 @@ en:
     update:
       saved_notice: Your changes have been saved successfully.
       email_change_code_sent_notice: "A verification code has been sent to %{email}."
-      email_change_success_notice: "Email address updated successfully."
-      email_change_error_blank: Enter and confirm the new address.
-      email_change_error_mismatch: The two addresses do not match.
+      email_change_success_notice: "Your email address has changed. Use it next time you sign in."
+      email_change_error_blank: Enter the new address.
+      email_change_error_invalid: "This address does not look right."
       email_change_error_unchanged: This is the same as your current address.
       email_change_error_taken: "This email address is already in use."
-      email_change_error_send_failed: "Could not send verification code right now."
-      email_change_error_no_request: "No pending email change request was found."
-      email_change_error_expired: "This verification code has expired. Request a new one."
-      email_change_error_pending_mismatch: "This email does not match the pending request."
+      email_change_error_send_failed: "The code could not be sent right now. Try again in a few minutes."
+      email_change_error_no_request: "No change in progress. Enter the new address."
+      email_change_error_expired: "This code has expired. Request a new one."
       email_change_error_too_many: "Too many attempts. Wait 15 minutes before trying again."
-      email_change_error_invalid_code: "Invalid verification code."
+      email_change_error_invalid_code: "This is not the right code. Check the latest email."
   users:
     welcome_banner:
       title: "Welcome %{first_name}!"

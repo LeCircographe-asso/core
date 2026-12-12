@@ -42,7 +42,7 @@ Cette séparation “Entity / Account” garantit :
 - `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
 - `People::MembershipCreator` - Création d'adhésions
 - `People::MembershipUpgrader` - Upgrade d'adhésions (Basic → Circus)
-- `People::MembershipUpdater` - Mise à jour d'adhésion (type, dates)
+- `People::MembershipUpdater` - Correction de l'adhésion en cours (type, dates), depuis la fiche membre ; ni le paiement ni le numéro ne changent
 - `People::MembershipDeactivator` - Désactivation d'adhésion (status: :inactive)
 
 **Utilisé dans:** `FrontDesk::Checkout` (ventes), `Admin::MembershipsController` (update, destroy : corrections)
@@ -61,7 +61,6 @@ Cette séparation “Entity / Account” garantit :
 
 **Utilisé dans :**
 - `Admin::PaymentsController` (create, update, destroy)
-- `Admin::DonationsController` (create)
 
 **Donations — état actuel et cible**
 - **Cible** : une donation est une `PaymentLine` avec `item_type: "Donation"` et `item_id` adapté (souvent `payment.id` pour les dons « libres »). Aucune nouvelle ligne ne doit utiliser `item_type: "Payment"` pour un don.

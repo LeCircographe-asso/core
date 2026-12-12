@@ -15,22 +15,18 @@
 - [ ] **Déploiement production** : même accélération que staging (`--skip-push` + label `service`).
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
-- [ ] **Laissé de côté volontairement** : `People::MembershipUpdater` (édition directe du type sur adhésion existante, ne touche pas au numéro) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
+- [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
 
 ## Un seul « passage » pour vendre et pointer (décidé le 2026-12-12)
 La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDesk::Checkout`) à vendre. Fait ; il reste :
-- [ ] **Deux autres chemins à ranger** : « Enregistrer un don » de la fiche (espèces seulement) et la fenêtre « Marquer présent » (le prêt de carnet y est aussi) font la même chose que l'accueil.
-- [ ] **Corriger une adhésion** : modifier ou désactiver existe (`Admin::MembershipsController`), mais aucun écran n'y mène.
 - [ ] **Code duplicable** : une installation par association, pas de multi-association. Dans le code nouveau, éviter d'écrire en dur « Cirque » / « Basique » ou le nom de l'association.
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter. Changement d'email : à la moindre erreur, et après l'envoi du code, la fenêtre se ferme et il faut tout retaper.
+- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
-- [ ] Page Actualités : les flèches des blocs repliables sont à l'envers (vers le haut quand le bloc est fermé).
 - [ ] Supprimer la table `bug_report_widget_settings`, inutilisée depuis les interrupteurs (`feature_flag_changes`).
-- [ ] **Restes admin (vus le 2026-12-12)** : onglets de la fiche membre et des actualités inaccessibles au clavier (`tabs_controller.js`) ; bouton « Ajouter un participant » bleu, hors charte ; pagination « Prev / Next » en anglais ; icônes d'action de 24 px dans `/admin/members` ; fil d'Ariane des registres coupé sur mobile ; après un ajout au registre, revenir à la recherche.
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
 ## Feuille de route (ordre décidé le 2026-12-01)
@@ -64,7 +60,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 
 ## UI / DRY
 - [ ] **Admin à harmoniser** : quatre façons de gérer une petite liste de référence (boutons outline, liens texte, glisser-déposer sans action visible…) à unifier sur un composant. Repasse UI/UX du dashboard à cadrer (voir « Colonnes sensibles »).
-- [ ] **Migrer les modales restantes vers `<dialog>`** : fait dans la PR #726 ; retirer cette ligne à sa fusion.
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 - [ ] **Passe de performance** : poids CSS/JS, latence des pages publiques, requêtes lentes.
 

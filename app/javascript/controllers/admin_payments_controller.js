@@ -52,13 +52,4 @@ export default class extends Controller {
       }
     }
   }
-
-  changeItemsPerPage(event) {
-    const items = event.target.value
-    const url = new URL(window.location)
-    url.searchParams.set('items', items)
-    url.searchParams.delete('page') // Reset to first page
-    window.location.href = url.toString()
-  }
 }
-

@@ -146,12 +146,14 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     end
   end
 
-  describe "donations (Admin::DonationsController)" do
+  describe "donations (Admin::FrontDesk::CheckoutsController)" do
     it "can record a donation" do
       person = create(:person)
 
       expect do
-        post admin_donations_path, params: { person_id: person.id, payment: { payment_amount: "5" } }
+        post admin_front_desk_checkout_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }, params: {
+          checkout: { payer_id: person.id, payment_method: "cash", donation_euros: "5" }
+        }
       end.to change(Payment, :count).by(1)
     end
   end

@@ -80,8 +80,8 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Voir les adhésions | ✅ | ✅ | ✅ |
 | Créer / upgrader / renouveler une adhésion (vente à l'accueil) | ✅ | ✅ | ✅ |
 | Offrir une adhésion, avec une raison (`memberships.offer`) | ✅ | ✅ | ✅ |
-| Modifier une adhésion | ✅ | ✅ | ❌ |
-| Désactiver une adhésion | ✅ | ✅ | ❌ |
+| Corriger une adhésion en cours : type, dates (`memberships.correct`) | ✅ | ✅ | ❌ |
+| Arrêter une adhésion sans toucher au paiement (`memberships.correct`) | ✅ | ✅ | ❌ |
 
 ### Cotisations (vente : Admin::FrontDesk::CheckoutsController ; formules : Admin::ContributionFormulasController)
 

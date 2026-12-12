@@ -41,19 +41,20 @@ Rails.application.routes.draw do
     end
     resources :room_bookings, except: %i[destroy]
     resources :feature_flags, only: %i[index update], param: :key
-    # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.
-    get "donations", to: redirect { |_path_params, request|
-      query = request.query_string
-      query.present? ? "/admin/donations/new?#{query}" : "/admin/donations/new"
-    }
-    resources :donations, only: %i[new create]
+    # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.
+    %w[donations donations/new].each do |former_path|
+      get former_path, to: redirect { |_path_params, request|
+        "/admin/front_desk?#{request.query_parameters.slice("person_id").merge("donation" => "1").to_query}"
+      }
+    end
     get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
     resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
       post :invite_account, on: :member
       resource :profile, module: :members, only: %i[edit update]
       resource :account, module: :members, only: %i[edit update]
-      resources :attendances, module: :members, only: %i[new create]
+      resources :attendances, module: :members, only: :create
+      get "attendances/new", to: redirect("/admin/front_desk?person_id=%{member_id}")
       resource :role, module: :members, only: %i[update]
       # Les ventes se font à l'accueil ; anciennes adresses gardées pour les favoris.
       get "membership", to: redirect("/admin/members/%{member_id}#membership")
@@ -84,7 +85,7 @@ Rails.application.routes.draw do
       collection { patch :reorder }
     end
     resources :attendance_lists do
-      resources :attendances, only: %i[new index create show destroy]
+      resources :attendances, only: %i[new index create destroy]
     end
     resources :payments, only: %i[show create edit update index destroy] do
       post :restore, on: :member
@@ -93,7 +94,7 @@ Rails.application.routes.draw do
       end
     end
     resources :health_reports, only: %i[index]
-    resources :attendances, only: %i[index show new create destroy]
+    resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member

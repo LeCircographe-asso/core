@@ -6,7 +6,7 @@
 <% account_errors = user.errors.attribute_names.any? { |name| pref_error_fields.include?(name) } %>
 
 <div class="bg-white rounded-xl <%= embedded ? 'shadow-md border border-gray-100' : 'shadow-lg' %> overflow-hidden relative"
-     data-controller="section-edit email-change-modal"
+     data-controller="section-edit"
      data-section-edit-editing-value="<%= account_errors %>"
      data-section-edit-warning-message-value="<%= t("users.space.unsaved_changes_warning") %>"
      data-section-edit-accept-label-value="<%= t("users.space.accept") %>"
@@ -15,16 +15,7 @@
      data-section-edit-preview-confirm-label-value="<%= t("users.space.preview_confirm") %>"
      data-section-edit-preview-back-label-value="<%= t("users.space.preview_back") %>"
      data-section-edit-yes-label-value="<%= t("users.space.yes") %>"
-     data-section-edit-no-label-value="<%= t("users.space.no") %>"
-     data-email-change-modal-current-email-value="<%= user.email_address %>"
-     data-email-change-modal-blank-message-value="<%= t("settings.show.email_change_error_blank") %>"
-     data-email-change-modal-mismatch-message-value="<%= t("settings.show.email_change_error_mismatch") %>"
-     data-email-change-modal-unchanged-message-value="<%= t("settings.show.email_change_error_unchanged") %>"
-     data-email-change-modal-preview-title-value="<%= t("settings.show.email_change_preview_title") %>"
-     data-email-change-modal-preview-intro-value="<%= t("settings.show.email_change_preview_intro") %>"
-     data-email-change-modal-preview-confirm-label-value="<%= t("users.space.preview_confirm") %>"
-     data-email-change-modal-preview-back-label-value="<%= t("users.space.preview_back") %>"
-     data-email-change-modal-invalid-code-message-value="<%= t("settings.show.email_change_error_invalid_code_format") %>">
+     data-section-edit-no-label-value="<%= t("users.space.no") %>">
   <% if embedded %>
     <header class="px-4 sm:px-5 py-3 border-b border-gray-200 bg-gray-50">
       <div class="flex items-center justify-between gap-3">
@@ -113,8 +104,8 @@
       <p class="text-sm font-semibold text-gray-900 break-all"><%= user.email_address %></p>
       <p class="mt-2 text-xs text-gray-500 leading-relaxed max-w-prose"><%= t("settings.show.email_hint") %></p>
       <button type="button"
-              data-action="click->email-change-modal#open"
-              class="mt-4 inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2">
+              data-modal-open="email-change-modal" aria-haspopup="dialog"
+              class="mt-4 inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2">
         <%= t("settings.show.email_change_cta") %>
       </button>
     </section>
@@ -211,5 +202,5 @@
     </div>
   </div>
 
-  <%= render "settings/email_change_modal", embedded: embedded, frame_id: frame_id %>
+  <%= render "settings/email_change_modal", user: user, embedded: embedded %>
 </div>

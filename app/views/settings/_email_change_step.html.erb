@@ -1,0 +1,58 @@
+<%# locals: user:, embedded:, step: (:address | :code), error: nil, email: nil
+    Étape 1 : la nouvelle adresse. Étape 2 : le code reçu à cette adresse, qui prouve qu'elle est bonne
+    (inutile de la faire taper deux fois). %>
+<%
+  error = local_assigns[:error]
+  context = embedded ? "profile" : "settings"
+  input_class = "block w-full rounded-lg border-gray-300 shadow-sm text-base focus:border-brand-accent focus:ring-brand-accent"
+  primary_class = "inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-primary"
+  link_class = "inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-primary underline underline-offset-2 hover:text-brand-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+  error_attributes = error ? { invalid: true, describedby: "email-change-error" } : {}
+%>
+<% if step == :code %>
+  <p class="text-sm leading-relaxed text-gray-700" role="status">
+    <%= t("settings.show.email_change_code_intro", time: l(user.email_change_code_sent_at, format: "%H:%M")) %>
+    <span class="block font-semibold text-gray-900 [overflow-wrap:anywhere]"><%= user.pending_email_address %></span>
+  </p>
+
+  <%= form_with url: settings_path, method: :patch, class: "mt-4 space-y-4" do |f| %>
+    <%= f.hidden_field :ui_context, value: context, id: nil %>
+    <%= f.hidden_field :email_change, value: "confirm", id: nil %>
+    <div>
+      <%= f.label :email_verification_code, t("settings.show.email_change_code_label"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :email_verification_code, value: nil, required: true, autofocus: true,
+            inputmode: "numeric", pattern: "[0-9]{6}", maxlength: 6, autocomplete: "one-time-code",
+            title: t("settings.show.email_change_code_format"), aria: error_attributes,
+            class: "#{input_class} text-center tracking-[0.35em]" %>
+      <p class="mt-1 text-xs text-gray-500"><%= t("settings.show.email_change_code_hint", minutes: User::EMAIL_CHANGE_CODE_TTL.in_minutes.to_i) %></p>
+      <% if error %>
+        <p id="email-change-error" class="mt-2 text-sm text-red-700" role="alert"><%= error %></p>
+      <% end %>
+    </div>
+    <%= f.submit t("settings.show.email_change_confirm_code"), class: primary_class, data: { turbo_submits_with: t("users.space.saving") } %>
+  <% end %>
+
+  <div class="mt-3 flex flex-wrap justify-between gap-x-4">
+    <%= button_to t("settings.show.email_change_resend_code"), settings_path, method: :patch, class: link_class, data: { turbo_submits_with: t("settings.show.email_change_sending") },
+          params: { ui_context: context, email_change: "request", user: { email_address: user.pending_email_address } } %>
+    <%= button_to t("settings.show.email_change_restart"), settings_path, method: :patch, class: link_class,
+          params: { ui_context: context, email_change: "restart" } %>
+  </div>
+<% else %>
+  <p class="text-sm leading-relaxed text-gray-700"><%= t("settings.show.email_change_address_intro") %></p>
+
+  <%= form_with url: settings_path, method: :patch, class: "mt-4 space-y-4" do |f| %>
+    <%= f.hidden_field :ui_context, value: context, id: nil %>
+    <%= f.hidden_field :email_change, value: "request", id: nil %>
+    <div>
+      <%= label_tag :new_email_address, t("settings.show.email_change_address_label"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= email_field_tag "user[email_address]", local_assigns[:email], id: "new_email_address", required: true, autofocus: true,
+            autocomplete: "email", aria: error_attributes, class: input_class,
+            placeholder: t("settings.show.email_change_placeholder") %>
+      <% if error %>
+        <p id="email-change-error" class="mt-2 text-sm text-red-700" role="alert"><%= error %></p>
+      <% end %>
+    </div>
+    <%= f.submit t("settings.show.email_change_send_code"), class: primary_class, data: { turbo_submits_with: t("settings.show.email_change_sending") } %>
+  <% end %>
+<% end %>

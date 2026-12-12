@@ -334,6 +334,7 @@ fr:
           checked_in: "Présence enregistrée : %{names}."
           membership: "Adhésion du %{start} au %{end}, numéro %{number} :"
           next_visit: "Nouveau passage"
+          payment: "Voir le paiement"
     imports:
       index:
         title: Import/Export
@@ -479,7 +480,16 @@ fr:
       unauthorized_alert: Vous n'avez pas accès à cette page.
       sign_in_required_alert: Connecte-toi avec un compte autorisé pour accéder à l’administration.
       staff_only_alert: Ton compte n’a pas les droits d’accès à l’administration. Utilise un compte admin ou super-admin, ou demande l’accès à l’équipe.
+    pagination:
+      label: "Pages"
+      page: "Page %{number}"
+      previous: "Précédent"
+      next: "Suivant"
+      per_page: "Par page"
+      summary: "%{from} à %{to} sur %{count}"
     attendances:
+      index:
+        clear_search: "Effacer la recherche"
       new:
         search_label: "Rechercher une personne"
         search_placeholder: "Nom ou n° d'adhérent"
@@ -489,8 +499,13 @@ fr:
         more_results: "Seules les %{count} premières personnes sont affichées : précisez le nom."
         no_email: "Pas d'email"
         add: "Ajouter"
+        back: "Retour"
+        see_list:
+          zero: "Voir le registre (aucun présent)"
+          one: "Voir le registre (1 présent)"
+          other: "Voir le registre (%{count} présents)"
       create:
-        success: Présence enregistrée avec succès
+        success: "%{name} : présence enregistrée"
       destroy:
         destroyed: Présence supprimée avec succès
         failure: Erreur lors de la suppression
@@ -744,19 +759,6 @@ fr:
       update:
         success: Statut mis à jour.
         invalid_status: Statut invalide.
-    donations:
-      new:
-        title: Enregistrer un don
-        heading: Nouveau don
-        submitting: "Envoi…"
-        donor_label: Bénéficiaire (fiche personne)
-        amount_label: Montant (€)
-        amount_placeholder: "0.00"
-        submit: Enregistrer le don
-        cancel: Annuler
-        missing_person: Sélectionnez une personne pour enregistrer un don.
-      create:
-        recorded: Donation prise en compte
     donation_receipts:
       show:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
@@ -847,10 +849,27 @@ fr:
       emergency_contact_phone: "Téléphone du contact d'urgence"
     memberships:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
+      expired: "Expirée"
+      stopped: "Arrêtée"
+      correction:
+        open: "Corriger"
+        title: "Corriger l'adhésion"
+        close: "Fermer"
+        type: "Type d'adhésion"
+        started_at: "Début"
+        ended_at: "Fin"
+        unchanged: "Le paiement et le numéro d'adhérent ne changent pas."
+        save: "Enregistrer la correction"
+        saving: "Enregistrement…"
+        sold_by_mistake: "Vendue par erreur ? Annulez plutôt le paiement : l'adhésion s'arrête avec lui."
+        see_payment: "Voir le paiement"
+        deactivate: "Arrêter cette adhésion"
+        deactivate_confirm: "Arrêter l'adhésion de %{name} dès maintenant ? Pour la rouvrir, il faudra refaire une vente."
+        deactivate_confirm_paid: "Arrêter l'adhésion de %{name} dès maintenant ? Le paiement reste enregistré. Pour la rouvrir, il faudra refaire une vente."
       update:
-        success: Adhésion mise à jour avec succès.
+        success: Adhésion corrigée.
       destroy:
-        deactivated: Adhésion désactivée avec succès.
+        deactivated: Adhésion arrêtée.
     notepads:
       edit:
         breadcrumb_modify: Modifier le bloc-note
@@ -941,6 +960,7 @@ fr:
           email: Email
           role: Rôle
     members:
+      tabs_label: "Rubriques de la fiche"
       membership_timeline:
         title: "Parcours d'adhésion"
         kinds:
@@ -955,6 +975,11 @@ fr:
         view_contribution: "Voir cotisation"
         view_contribution_remaining: "Voir cotisation (%{count} restantes)"
         mark_present: "Marquer présent aujourd'hui"
+        mark_present_confirm:
+          zero: "Marquer présent ? La dernière séance sera décomptée."
+          one: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
+          other: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
+        no_usable_contribution: "Aucune cotisation utilisable aujourd'hui : à l'accueil, vous pouvez en vendre une ou utiliser le carnet de quelqu'un d'autre."
         invite_account: "Inviter à activer l'espace"
         reinvite_account: "Renvoyer l'invitation"
         invite_account_confirm: "Envoyer à %{email} le lien pour que %{name} active son espace ?"
@@ -1003,23 +1028,8 @@ fr:
       check_deletion_permissions:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
-        already_present: "%{name} est déjà enregistré·e comme présent·e aujourd'hui."
-        basic_visitor: "Visite du jour avec une adhésion Basique : aucune cotisation n'est utilisée."
-        needs_membership: "Une adhésion Basique ou Cirque en cours est nécessaire pour enregistrer une présence."
-        confirm_title: Enregistrer la présence ?
-        confirm_button: Enregistrer la présence
-        no_usable_contribution: Aucune cotisation utilisable pour aujourd'hui.
-        sessions_left:
-          one: "%{count} séance restante"
-          other: "%{count} séances restantes"
-        buy_and_record: Acheter une cotisation
-        lend_prompt: Ou utiliser le carnet Pack 10 de quelqu'un d'autre (déjà adhérent Cirque)
-        search_placeholder: Nom, prénom...
-        search_submit: Chercher
-        no_lenders_found: Aucun carnet disponible trouvé.
-        use_lender_button: Utiliser ce carnet
-        success: Présence enregistrée !
-        lent_by: "Séance empruntée au carnet de %{name}."
+        create:
+          recorded: "Présence enregistrée : %{name}."
   contacts:
     create:
       success_title: Merci !
@@ -1142,21 +1152,19 @@ fr:
       email_hint: Utilisée pour vous connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe).
       email_change_cta: Changer l’adresse email
       email_change_modal_title: Nouvelle adresse email
-      email_change_modal_intro: "Renseignez la nouvelle adresse, confirmez-la, puis saisissez le code recu par email pour valider le changement."
-      email_change_confirm_field: Confirmer la nouvelle adresse
+      email_change_address_intro: "Nous envoyons un code à cette adresse pour vérifier qu'elle est à vous. Elle servira ensuite à vous connecter."
+      email_change_address_label: Nouvelle adresse
       email_change_placeholder: nouvelle.adresse@exemple.com
       email_change_send_code: Envoyer le code
+      email_change_sending: Envoi…
+      email_change_code_intro: "Un code à 6 chiffres a été envoyé à %{time} à cette adresse :"
+      email_change_code_label: Code reçu par email
+      email_change_code_format: 6 chiffres
+      email_change_code_hint: "Valable %{minutes} minutes. Pensez à regarder dans les indésirables."
       email_change_confirm_code: Valider le code
+      email_change_resend_code: Renvoyer un code
+      email_change_restart: Changer d'adresse
       email_change_close: Fermer
-      email_change_code_label: Code de vérification
-      email_change_code_hint: "Laissez vide pour recevoir un code, puis soumettez de nouveau avec ce code pour finaliser."
-      email_change_pending_notice: "Une verification est deja en attente pour %{email}."
-      email_change_preview_title: Confirmer le changement d’adresse
-      email_change_preview_intro: "La nouvelle adresse de connexion sera :"
-      email_change_error_blank: Renseignez et confirmez la nouvelle adresse.
-      email_change_error_mismatch: Les deux adresses ne correspondent pas.
-      email_change_error_unchanged: L’adresse est identique à celle déjà enregistrée.
-      email_change_error_invalid_code_format: Le code doit contenir 6 chiffres.
       field_email: Adresse email
       field_image_rights: Droit à l’image
       field_newsletter: S’inscrire à la newsletter
@@ -1173,18 +1181,17 @@ fr:
         other: "%{count} erreurs à corriger :"
     update:
       saved_notice: Vos modifications ont été enregistrées avec succès
-      email_change_code_sent_notice: "Un code de verification a ete envoye a %{email}."
-      email_change_success_notice: "Adresse email mise a jour avec succes."
-      email_change_error_blank: Renseignez et confirmez la nouvelle adresse.
-      email_change_error_mismatch: Les deux adresses ne correspondent pas.
-      email_change_error_unchanged: L’adresse est identique a celle deja enregistree.
-      email_change_error_taken: "Cette adresse est deja utilisee."
-      email_change_error_send_failed: "Impossible d'envoyer le code de verification pour le moment."
-      email_change_error_no_request: "Aucune demande de changement d'email en attente."
-      email_change_error_expired: "Le code de verification a expire. Demandez-en un nouveau."
-      email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
+      email_change_code_sent_notice: "Un code de vérification a été envoyé à %{email}."
+      email_change_success_notice: "Votre adresse email est changée. Utilisez-la à votre prochaine connexion."
+      email_change_error_blank: Indiquez la nouvelle adresse.
+      email_change_error_invalid: "Cette adresse ne semble pas correcte."
+      email_change_error_unchanged: "C'est déjà votre adresse actuelle."
+      email_change_error_taken: "Cette adresse est déjà utilisée."
+      email_change_error_send_failed: "Impossible d'envoyer le code pour le moment. Réessayez dans quelques minutes."
+      email_change_error_no_request: "Aucun changement en cours. Indiquez la nouvelle adresse."
+      email_change_error_expired: "Ce code a expiré. Demandez-en un nouveau."
       email_change_error_too_many: "Trop d'essais. Attendez 15 minutes avant de recommencer."
-      email_change_error_invalid_code: "Code de verification invalide."
+      email_change_error_invalid_code: "Ce code n'est pas le bon. Vérifiez le dernier email reçu."
   users:
     welcome_banner:
       title: "Bienvenue %{first_name} !"
@@ -1324,6 +1331,11 @@ fr:
       attendance_list_exists: "Il y a déjà un registre le %{date}."
       record_not_found: "Élément introuvable : il a peut-être été supprimé."
       unexpected_error: "Une erreur inattendue est survenue. Vérifiez avant de recommencer, puis prévenez un admin si cela continue."
+      membership_correction:
+        dates: "L'adhésion doit couvrir la date d'aujourd'hui. Pour y mettre fin, utilisez « Arrêter cette adhésion »."
+        overlap: "Ces dates débordent sur une autre adhésion, du %{from} au %{to}."
+        type_not_sold: "« %{type} » n'est pas proposé à %{name} : type archivé, ou tarif réduit non déclaré."
+        active_contributions: "Cette personne a une cotisation en cours, qui demande l'adhésion Cirque. Annulez d'abord son paiement."
       insufficient_permissions:
         generic: "Vous n'avez pas le droit de faire cette action."
         user_update: "Permissions insuffisantes pour mettre à jour cet utilisateur"
@@ -1464,7 +1476,7 @@ fr:
         unsubscribe: Se désinscrire
       signature: À bientôt, l'équipe du Circographe
       email_change_verification:
-        subject: "Code de verification d'adresse email"
+        subject: "Code de vérification d'adresse email"
       login_email_changed:
         subject: Votre email de connexion a été modifié
         greeting: "Bonjour %{name},"
@@ -1474,6 +1486,7 @@ fr:
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
   breadcrumbs:
+    label: "Fil d'Ariane"
     admin:
       common:
         administration: Administration
@@ -1506,8 +1519,7 @@ fr:
         new_event: Nouvel événement
       attendances:
         management: Gestion des présences
-        attendance_number: 'Présence #%{id}'
-        new_attendance: Nouvelle présence
+        new_attendance: Ajouter
       membership_types:
         types: Types d'Adhésion
         type_named: 'Type : %{name}'

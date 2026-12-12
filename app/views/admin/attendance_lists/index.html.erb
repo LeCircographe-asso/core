@@ -313,11 +313,6 @@
       <% end %>
     </div>
 
-    <!-- Pagination -->
-    <% if @attendance_list.present? %>
-      <div class="mt-6">
-        <%== pagy_nav(@pagy) %>
-      </div>
-    <% end %>
+    <%= render "admin/shared/pagination", pagy: @pagy %>
   </div>
 </div>

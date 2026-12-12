@@ -34,6 +34,10 @@
   <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
     <%= link_to t("admin.front_desk.checkouts.summary.next_visit"), visit_path(:front_desk),
           class: "inline-flex rounded-md bg-brand-primary px-5 py-3 text-base font-semibold text-white hover:bg-brand-primary-dark" %>
+    <% if payment %>
+      <%= link_to t("admin.front_desk.checkouts.summary.payment"), admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"),
+            class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
+    <% end %>
     <% if visit.event&.attendance_list %>
       <%= link_to t("admin.front_desks.show.event_list"), admin_attendance_list_path(visit.event.attendance_list),
             class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>

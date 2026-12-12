@@ -1,96 +1,48 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
+require "rails_helper"
 
-RSpec.describe 'Admin::Donations', type: :request do
+# A donation is recorded at the front desk (FrontDesk::Checkout), like every other sale.
+RSpec.describe "Admin donations", type: :request do
   let(:admin) { create(:user, :admin) }
+  let(:person) { create(:person, first_name: "Ada", last_name: "Lovelace") }
 
   before { login_as(admin) }
 
-  describe 'GET /admin/donations/new' do
-    let(:person) { create(:person, first_name: 'Ada', last_name: 'Lovelace') }
-
-    it 'returns success when person_id is given' do
-      get new_admin_donation_path(person_id: person.id)
-      expect(response).to have_http_status(:success)
-      expect(response.body).to include('Ada')
-      expect(response.body).to include(admin_member_path(person))
-    end
-
-    it 'redirects when person context is missing' do
-      get new_admin_donation_path
-      expect(response).to redirect_to(admin_members_path)
-    end
-
-    it 'legacy GET /admin/donations redirects to new preserving query string' do
-      get "/admin/donations", params: { person_id: person.id }
-      expect(response).to redirect_to(new_admin_donation_path(person_id: person.id))
-    end
+  def donate(euros:, **checkout)
+    post admin_front_desk_checkout_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }, params: {
+      checkout: { payer_id: person.id, payment_method: "cash", donation_euros: euros,
+                  items: { person.id => { person_id: person.id, check_in: "0" } } }.merge(checkout)
+    }
   end
 
-  describe 'POST /admin/donations' do
-    let(:person) { create(:person) }
+  it "starts from the member page, with the person in the cart and the donation first" do
+    get admin_member_path(person)
+    link = Nokogiri::HTML(response.body).at_xpath("//a[normalize-space()='#{I18n.t("admin.members.member_actions.make_donation")}']")
+    expect(link["href"]).to eq(admin_front_desk_path(person_id: person.id, donation: 1))
 
-    it 'creates a donation payment with person_id' do
-      expect do
-        post admin_donations_path, params: {
-          person_id: person.id,
-          payment: {
-            payment_amount: 12.50
-          }
-        }
-      end.to change(Payment, :count).by(1)
+    get link["href"]
+    desk = Nokogiri::HTML(response.body).at_css("#front_desk")
+    expect(desk["data-front-desk-cart-initial-person-id-value"]).to eq(person.id.to_s)
+    expect(desk["data-front-desk-cart-initial-donation-value"]).to eq("true")
 
-      payment = Payment.order(:created_at).last
-      expect(payment.person).to eq(person)
-      expect(payment.recorded_by).to eq(admin)
-      expect(payment.total_cents).to eq(1250)
+    get admin_front_desk_path(person_id: person.id)
+    expect(Nokogiri::HTML(response.body).at_css("#front_desk")["data-front-desk-cart-initial-donation-value"]).to eq("false")
+  end
 
-      line = payment.payment_lines.sole
-      expect(line.item_type).to eq('Donation')
-      expect(line.item_id).to eq(payment.id)
-      expect(line.amount_cents).to eq(1250)
-      expect(line.description).to eq('Donation')
-      expect(response).to redirect_to(admin_payments_path(person_id: person.id))
-    end
+  it "records the donation alone, without an attendance, with the chosen payment method" do
+    expect { donate(euros: "12.50", payment_method: "card") }.to change(Payment, :count).by(1).and(not_change(Attendance, :count))
 
-    it 'records the same form once, even sent twice' do
-      form = { person_id: person.id, payment: { payment_amount: 5, request_uuid: SecureRandom.uuid } }
+    payment = Payment.last
+    expect(payment).to have_attributes(person: person, recorded_by: admin, total_cents: 1250, payment_method: "card")
+    expect(payment.payment_lines.sole).to have_attributes(item_type: "Donation", amount_cents: 1250, person_id: person.id)
+    expect(response.body).to include(CGI.escapeHTML(admin_payments_path(person_id: person.id, anchor: "payment_row_#{payment.id}")))
+  end
 
-      expect { 2.times { post admin_donations_path, params: form } }.to change(Payment, :count).by(1)
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include(form[:payment][:request_uuid])
-    end
-
-    it 'refuses a malformed request uuid' do
-      expect do
-        post admin_donations_path, params: { person_id: person.id, payment: { payment_amount: 5, request_uuid: "x" } }
-      end.not_to change(Payment, :count)
-    end
-
-    it 'creates a donation payment with legacy user_id' do
-      user = create(:user, :admin, person: person)
-
-      expect do
-        post admin_donations_path, params: {
-          user_id: user.id,
-          payment: {
-            payment_amount: 5
-          }
-        }
-      end.to change(Payment, :count).by(1)
-
-      payment = Payment.order(:created_at).last
-      expect(payment.person).to eq(person)
-      expect(payment.recorded_by).to eq(admin)
-      expect(payment.total_cents).to eq(500)
-
-      line = payment.payment_lines.sole
-      expect(line.item_type).to eq('Donation')
-      expect(line.item_id).to eq(payment.id)
-      expect(line.amount_cents).to eq(500)
-      expect(response).to redirect_to(admin_payments_path(person_id: person.id))
+  it "sends the former addresses to the front desk" do
+    [ "/admin/donations", "/admin/donations/new" ].each do |former_path|
+      get former_path, params: { person_id: person.id }
+      expect(response).to redirect_to(admin_front_desk_path(donation: 1, person_id: person.id))
     end
   end
 end
