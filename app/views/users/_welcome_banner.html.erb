@@ -1,11 +1,11 @@
 <% steps = user.welcome_steps %>
-<section class="mb-6 rounded-xl border border-brand-primary/30 bg-white/90 p-4 shadow-sm" aria-labelledby="welcome-heading">
+<section id="welcome_banner" class="mb-6 rounded-xl border border-brand-primary/30 bg-white/90 p-4 shadow-sm" aria-labelledby="welcome-heading">
   <div class="flex items-start justify-between gap-3">
     <div>
       <h2 id="welcome-heading" class="text-base font-semibold text-gray-900"><%= t("users.welcome_banner.title", first_name: user.person.first_name) %></h2>
       <p class="mt-1 text-sm text-gray-600"><%= t("users.welcome_banner.intro") %></p>
     </div>
-    <%= button_to t("users.welcome_banner.dismiss"), welcome_banner_path, method: :delete,
+    <%= button_to t("users.welcome_banner.dismiss"), welcome_banner_path, method: :delete, form: { data: { confirm_ignore: true } },
           class: "shrink-0 text-xs text-gray-500 hover:text-gray-800 hover:underline" %>
   </div>
   <ul class="mt-3 space-y-1 text-sm">

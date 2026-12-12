@@ -13,8 +13,6 @@ module Admin
 
       @pagy, @bug_reports = pagy(@bug_reports, items: 20)
 
-      @widget_setting = BugReportWidgetSetting.current
-
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_breadcrumb I18n.t("admin.bug_reports.breadcrumb"), nil
     end

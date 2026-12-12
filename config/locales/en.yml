@@ -260,34 +260,41 @@ en:
     feature_flags:
       index:
         title: Features
-        subtitle: Live state of the application switches in this environment (read-only).
+        subtitle: What is open or closed on this site.
+        switches_heading: Switches
+        default: "Default: %{state}"
         enabled: Enabled
         disabled: Disabled
-        open_toggle: Change
-        columns:
-          flag: Feature
-          state: State
-          how_to_change: How to change it
+        confirm_on: "Turn on \"%{name}\"? It takes effect immediately for everyone."
+        confirm_off: "Turn off \"%{name}\"? It takes effect immediately for everyone."
+        locked_heading: Set on the server
+        locked_intro: "They cannot be changed here: a mistake would send real emails or record visits."
+        history_heading: Latest changes
+        history_line: "%{who}, %{at}"
+        history_empty: No change yet.
+        unknown_author: Unknown account
         sources:
           env: Environment variable %{setting}, applied on next deploy.
-          database: Database setting (%{setting}), changes apply immediately.
           environment: Set by the environment (enabled only in %{setting}).
         flags:
           room_booking:
             name: "Room booking"
-            description: "Room requests from the contact form, followed up in the admin."
+            description: "Room requests from the contact form, followed up in the admin. Still in progress: no confirmation email or calendar."
           public_registration:
             name: Public sign-up
-            description: Account creation from the website.
+            description: Account creation from the website. Signing in still works when it is off.
           mailer_deliveries:
             name: Email delivery
             description: Emails are actually sent (otherwise only built and logged).
           bug_report_widget:
-            name: Bug report widget
-            description: Report button shown to users.
+            name: Problem reports
+            description: '"Report a problem" button shown on the whole site.'
           umami_session_replay:
             name: Umami session replay
             description: Browsing session replay (analytics).
+      update:
+        enabled: "\"%{name}\" is on."
+        disabled: "\"%{name}\" is off."
     exports:
       index:
         export_button: Export
@@ -720,16 +727,12 @@ en:
         admin: admin
         volunteer: volunteer
         no_role: no role
-      widget_toggle:
-        label: '"Report a problem" button visible on the site'
-        submit: Save
-        hint: Super admins only.
+      widget_on: The "Report a problem" button is visible on the site.
+      widget_off: The "Report a problem" button is hidden.
+      widget_link: Change it in Features
       update:
         success: Status updated.
         invalid_status: Invalid status.
-    bug_report_widget_settings:
-      update:
-        success: Preference updated.
     donations:
       new:
         title: Record a donation
@@ -916,6 +919,8 @@ en:
       description: Le Circographe, a living circus venue for training, meetups and workshops in Toulouse.
   views:
     shared:
+      password_toggle: "Show the password"
+      password_hint: "At least %{count} characters"
       pwa_install_banner:
         label: Install suggestion
         close: Close
@@ -1156,7 +1161,6 @@ en:
         enlarged_alt: Enlarged photo of Le Circographe
         enlarge: Enlarge photo %{position} of %{total}
         lightbox_label: Enlarged photo
-        close_lightbox: Close the enlarged photo
         previous: Previous photo
         next: Next photo
         close: Close
@@ -1317,6 +1321,7 @@ en:
           previous: Previous photo
           next: Next photo
           all: See all the photos
+          label: Photos of Le Circographe
         cta:
           body: Want to try a slot or come and watch?
           button: See the next slots
@@ -1343,18 +1348,15 @@ en:
           from: from %{price}
           per_year: / year
           payment: Payment on site — card or cash. Tax receipt on request.
+          bring: "For your record, we will ask for your last name, first name and date of birth."
           visitor:
             name: Visitor membership
             badge: pay what you want
-            detail: Open sessions · no practice.
+            detail: Open sessions and events · no practice.
           circus:
             name: Circus membership
             detail: Open training · 12 months from the date of joining.
             reduced: Reduced price — %{price}
-          event:
-            name: Event membership
-            badge: coming soon
-            detail: Access to the place's public events.
         contributions:
           eyebrow: Contributions
           heading: Self-management of the place
@@ -1524,7 +1526,7 @@ en:
     create:
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
-      rate_limited: "Too many messages sent. Try again in an hour."
+      rate_limited: "Too many messages sent from this connection. Try again in an hour."
   bug_reports:
     widget:
       button_title: Report a problem
@@ -1586,7 +1588,7 @@ en:
       other: "%{count} interested"
   passwords:
     create:
-      reset_instructions_sent_generic: "Password reset instructions sent (if a user with this email address exists)."
+      reset_instructions_sent_generic: "If an account or a record matches this address, a link to choose your password has just been sent to it."
     update:
       password_reset_success: "The password has been reset."
     request_reset:
@@ -1636,10 +1638,9 @@ en:
       lead: Sign-in email, preferences, and security.
       section_account: Account
       section_preferences: Preferences
-      section_preferences_edit_hint: Toggle the options below, then confirm with Accept.
+      section_preferences_edit_hint: Toggle the options below, then save.
       section_security: Security
       section_danger: Sensitive actions
-      email_shared_badge: Shared
       email_hint: Used to sign in and for venue emails (including password reset).
       email_change_cta: Change email address
       email_change_modal_title: New email address
@@ -1712,8 +1713,7 @@ en:
         renew_prompt: Renew your membership to take part in Circographe activities.
         status_label: "Status:"
         not_yet_member: Not a member yet
-      contact_heading: Postal address & phone
-      contact_intro: "Used for mailings and billing."
+      contact_heading: Contact details
       account_heading: Account, preferences & security
       field_phone: Phone
       field_address: Address
@@ -1721,7 +1721,7 @@ en:
       field_town: City / town
       field_country: Country
       edit: Edit
-      accept: Accept
+      accept: Save
       preview_submit_title: Check before saving
       preview_contact_intro: "Review the summary below — your contact details will be saved when you confirm."
       preview_account_intro: "Review the summary below — your account and preferences will be saved when you confirm."
@@ -1871,6 +1871,7 @@ en:
     email: "Email"
     email_address: "Email"
     password: "Password"
+    password_confirmation: "Password confirmation"
     phone: "Phone"
     emergency_contact_phone: "Emergency contact phone"
     member_number: "Member number"

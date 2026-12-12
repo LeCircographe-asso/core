@@ -82,7 +82,7 @@ module Admin
                                                                locals: { payment: fresh, list_filter_params: filter_locals }),
               turbo_stream.replace("payment-summary", partial: "payment_summary",
                                                        locals: payment_summary_locals(payments_index_filter_params)),
-              turbo_flash_replace(:notice, updated_msg)
+              turbo_flash(:notice, updated_msg)
             ]
           end
         else
@@ -90,7 +90,7 @@ module Admin
           err_detail = I18n.t("flash.generic.error_detail", message: result.message)
           format.html { redirect_to admin_payment_path(params[:id]), alert: fail_msg }
           format.turbo_stream do
-            render turbo_stream: turbo_flash_replace(:alert, err_detail)
+            render turbo_stream: turbo_flash(:alert, err_detail)
           end
         end
       end
@@ -112,7 +112,7 @@ module Admin
               turbo_stream.remove("payment_row_#{result.payment.id}"),
               turbo_stream.replace("payment-summary", partial: "payment_summary",
                                                      locals: payment_summary_locals(payments_index_filter_params)),
-              turbo_flash_replace(:notice, cancelled_msg)
+              turbo_flash(:notice, cancelled_msg)
             ]
           end
         else
@@ -120,7 +120,7 @@ module Admin
           err_detail = I18n.t("flash.generic.error_detail", message: result.message)
           format.html { redirect_to admin_payments_path, alert: fail_msg }
           format.turbo_stream do
-            render turbo_stream: turbo_flash_replace(:alert, err_detail)
+            render turbo_stream: turbo_flash(:alert, err_detail)
           end
         end
       end
@@ -189,7 +189,7 @@ module Admin
                                            locals: { payment: fresh, list_filter_params: filter_locals }),
             turbo_stream.replace("payment-summary", partial: "payment_summary",
                                                    locals: payment_summary_locals(payments_index_filter_params)),
-            turbo_flash_replace(:notice, created_msg)
+            turbo_flash(:notice, created_msg)
           ]
         end
       end
@@ -201,7 +201,7 @@ module Admin
 
       respond_to do |format|
         format.html { redirect_to admin_payments_path, alert: fail_msg }
-        format.turbo_stream { render turbo_stream: turbo_flash_replace(:alert, err_detail) }
+        format.turbo_stream { render turbo_stream: turbo_flash(:alert, err_detail) }
       end
     end
 
@@ -287,8 +287,9 @@ module Admin
       add_breadcrumb I18n.t("breadcrumbs.admin.payments.history"), nil
     end
 
-    def turbo_flash_replace(type, message)
-      turbo_stream.replace("flash", partial: "shared/flash", locals: { type => message })
+    def turbo_flash(type, message)
+      flash.now[type] = message
+      turbo_stream.update("flash", partial: "shared/flash")
     end
   end
 end

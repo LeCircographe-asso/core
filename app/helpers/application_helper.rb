@@ -26,11 +26,11 @@ module ApplicationHelper
   end
 
   def room_booking_enabled?
-    Rails.application.config.x.room_booking_enabled
+    FeatureFlag.enabled?(:room_booking)
   end
 
   def public_registration_enabled?
-    Rails.application.config.x.public_registration_enabled
+    FeatureFlag.enabled?(:public_registration)
   end
 
   HERO_IMAGE_ASSIGNMENTS_REQUEST_KEY = "_circographe.hero_image_assignments"

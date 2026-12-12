@@ -1,5 +1,5 @@
 <%#
-  Flèches précédent / suivant des carrousels Swiper (.swiper-arrow, swiper_overrides.css).
+  Flèches précédent / suivant des carrousels (.carousel-arrow, carousel.css), branchées sur carousel_controller.
   Locals (tous optionnels) :
     wrapper_class — classes du conteneur des deux flèches (position)
     button_class  — classes ajoutées aux deux boutons
@@ -15,7 +15,8 @@
 <div class="<%= wrapper_class %>">
   <% arrows.each do |arrow| %>
     <%= tag.button type: "button",
-                   class: [ "swiper-button-#{arrow[:side]} swiper-arrow", local_assigns[:button_class] ].compact.join(" "),
+                   class: [ "carousel-button-#{arrow[:side]} carousel-arrow", local_assigns[:button_class] ].compact.join(" "),
+                   data: { action: "carousel##{arrow[:side]}" },
                    aria: { label: arrow[:label] } do %>
       <svg class="<%= icon_class %>" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="<%= arrow[:path] %>" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />

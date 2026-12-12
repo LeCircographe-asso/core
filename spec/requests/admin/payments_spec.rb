@@ -383,6 +383,13 @@ RSpec.describe 'Admin::Payments', type: :request do
       follow_redirect!
       expect(response.body).to include('annulé')
     end
+
+    it 'shows the confirmation message without reloading the page' do
+      delete admin_payment_path(payment), headers: { 'Accept' => Mime[:turbo_stream].to_s }
+
+      message = Nokogiri::HTML(response.body).at_css('turbo-stream[action=update][target=flash] template').inner_html
+      expect(message).to include(CGI.escapeHTML(I18n.t('admin.payments.destroy.cancelled_notice')))
+    end
   end
 
   describe 'POST /admin/payments/:id/restore' do

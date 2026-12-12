@@ -1,0 +1,31 @@
+/*
+ * Sections repliables en <details>/<summary> (navbar mobile, projets de la page Actualités).
+ * Le navigateur gère l'ouverture, le clavier et la recherche dans la page (Ctrl+F ouvre la
+ * section qui contient le mot) ; accordion_controller.js ajoute seulement l'animation GSAP.
+ */
+@layer components {
+  .accordion-summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .accordion-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Chevron : tourné quand la section est fermée, ou en train de se fermer (data-closing). */
+  .accordion-icon {
+    transition: rotate 300ms ease-in-out;
+  }
+
+  details:not([open]) > .accordion-summary .accordion-icon,
+  details[data-closing] > .accordion-summary .accordion-icon {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .accordion-icon {
+      transition: none;
+    }
+  }
+}

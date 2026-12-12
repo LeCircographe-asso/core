@@ -10,9 +10,17 @@
       <p class="mt-1 text-xs text-gray-500"><%= t(".not_you") %></p>
 
       <%= form_with url: account_activation_path(params[:token]), method: :patch, local: true, class: "mt-6 space-y-4" do |form| %>
+        <% if @error %>
+          <p class="rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700" role="alert"><%= @error %></p>
+        <% end %>
+
         <div>
           <%= form.label :password, t(".password"), class: "block text-sm font-medium text-gray-700" %>
-          <%= form.password_field :password, required: true, minlength: User::MIN_PASSWORD_LENGTH, autofocus: true, autocomplete: "new-password", class: "auth-field mt-1" %>
+          <div class="relative mt-1" data-controller="password">
+            <%= form.password_field :password, required: true, minlength: User::MIN_PASSWORD_LENGTH, autofocus: true, autocomplete: "new-password", "aria-describedby": "password-hint", class: "auth-field pr-11" %>
+            <%= render "shared/password_toggle" %>
+          </div>
+          <p id="password-hint" class="mt-1 text-xs text-gray-500"><%= t("views.shared.password_hint", count: User::MIN_PASSWORD_LENGTH) %></p>
         </div>
         <div>
           <%= form.label :password_confirmation, t(".password_confirmation"), class: "block text-sm font-medium text-gray-700" %>
