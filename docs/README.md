@@ -2,12 +2,10 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur, équipe
-> **Dernière vérification** : 2026-12-01
+> **Dernière vérification** : 2026-12-11 (tri : 5 documents clos supprimés, sauvegardes rangées dans `operations/`)
 > **Sources de vérité** : structure réelle du dossier `docs/`.
 
 Index de la documentation Markdown du projet. Pour le démarrage et le déploiement, voir le [`README.md`](../README.md) à la racine.
-
-> Une restructuration progressive est en cours. La structure cible est décrite dans [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md).
 
 ## Cartographie
 
@@ -22,9 +20,9 @@ docs/
   architecture/         modèles, services, contrôleurs
   development/          tests, Turbo, assets
   design/               design system stable
-  operations/           déploiement (source de vérité ops)
+  operations/           déploiement, sauvegardes, logs (source de vérité ops)
+  mailers/              envoi des emails
 
-  migrations/           plan DDD-light transitionnel
   legacy/               snapshots historiques non normatifs
 
   internal/             ← versionné, mais réservé équipe
@@ -47,6 +45,8 @@ Chaque document Markdown déclare un statut dans son header :
 | `internal` | Utile équipe, non publique. Range dans `docs/internal/`. |
 | `legacy` | Historique non normatif. Range dans `docs/legacy/`. |
 | `deprecated` | Marquée pour suppression au prochain cycle. |
+
+Un document dont le sujet est clos (migration faite, plan exécuté) est **supprimé**, pas archivé : l'historique git le garde. `legacy/` ne garde que ce qui sert encore à une étape à venir.
 
 ### Règles (résumé)
 
@@ -94,7 +94,6 @@ Chaque document Markdown déclare un statut dans son header :
 
 - [`development/testing.md`](development/testing.md) — guide TDD unifié (philosophie, setup, couverture, gaps, CI).
 - [`development/docker_local.md`](development/docker_local.md) — lancer en local l'image exacte du staging ou de la prod (`bin/docker-local`), avec mails, sauvegardes et analytics coupés.
-- [`development/refactor-admin-members-namespace.md`](development/refactor-admin-members-namespace.md) — trace de la migration `admin/users` → `admin/members` (terminée).
 
 ## Frontend, UX et design
 
@@ -110,15 +109,11 @@ Chaque document Markdown déclare un statut dans son header :
 - [`operations/cold_start.md`](operations/cold_start.md) — cold start dev/staging/prod, profils de seeds, premier super-admin, structure des bases Solid*.
 - [`operations/analytics.md`](operations/analytics.md) — Umami self-hosted (validé en staging, prod à activer).
 - [`operations/data_exports.md`](operations/data_exports.md) — exports CSV CRM (lignes de paiement, adhésions, cotisations, présences, dons), permission `exports.run`.
-- [`backup-restore.md`](backup-restore.md) — sauvegarde/restauration (Litestream → Scaleway, snapshot nocturne rclone → pCloud, originaux HD de la galerie dans un bucket par environnement).
+- [`operations/backup_restore.md`](operations/backup_restore.md) — sauvegarde/restauration (Litestream → Scaleway, snapshot nocturne rclone → pCloud, originaux HD de la galerie dans un bucket par environnement).
 - [`mailers/mailjet.md`](mailers/mailjet.md) — livraison des emails par environnement (Letter Opener / Mailjet sandbox / Mailjet prod).
 
-## Migrations et legacy
+## Legacy
 
-- [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md) — plan de renommage DDD-light, phases 0 → 4.
-- [`legacy/README.md`](legacy/README.md) — documents historiques non normatifs.
-- [`legacy/incidents/oct_2025_lessons.md`](legacy/incidents/oct_2025_lessons.md) — synthèse des incidents staging/production d'oct. 2025.
-- [`legacy/production_deployment_plan.md`](legacy/production_deployment_plan.md) — snapshot du plan de mise en prod « mode maintenance ».
 - [`legacy/main_reconciliation_plan.md`](legacy/main_reconciliation_plan.md) — plan de réconciliation `main` ← `staging` (archivé le 2026-12-03, fait par #671 ; la suite est dans `operations/production_checklist.md`).
 
 ## Documentation interne (équipe)
@@ -126,4 +121,3 @@ Chaque document Markdown déclare un statut dans son header :
 > Vivant, en évolution. Versionné dans `dev` mais hors de la doc publique. Voir [`internal/README.md`](internal/README.md).
 
 - [`internal/todo.md`](internal/todo.md) — backlog produit + dette technique.
-- [`internal/sqlite_deployment.md`](internal/sqlite_deployment.md) — alternative bare-metal au flux Kamal.

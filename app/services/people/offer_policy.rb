@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
 module People
+  # Offrir demande une raison. Une adhésion : toute personne qui vend (memberships.offer) ; une
+  # cotisation : les admins (items.offer).
   class OfferPolicy
+    PERMISSIONS = {
+      "membership" => "memberships.offer", "membership_upgrade" => "memberships.offer",
+      "contribution" => "items.offer", "contribution_upgrade" => "items.offer"
+    }.freeze
+
     def self.validate!(recorded_by:, person:, offer_type:, offer_reason:, contribution_formula: nil)
       new(
         recorded_by: recorded_by,
@@ -21,8 +28,8 @@ module People
     end
 
     def validate!
-      raise "Seuls les admins et super-admins peuvent offrir des #{offer_type}s" unless allowed_actor?
-      raise "Une raison doit être fournie pour offrir une #{offer_type}" if offer_reason.blank?
+      raise I18n.t("services.errors.offer_restricted.#{offer_type.delete_suffix("_upgrade")}") unless allowed_actor?
+      raise I18n.t("services.errors.offer_needs_reason") if offer_reason.blank?
 
       audit!
       true
@@ -33,7 +40,7 @@ module People
     attr_reader :recorded_by, :person, :offer_type, :offer_reason, :contribution_formula
 
     def allowed_actor?
-      recorded_by.can?("items.offer")
+      recorded_by.can?(PERMISSIONS.fetch(offer_type))
     end
 
     def audit!

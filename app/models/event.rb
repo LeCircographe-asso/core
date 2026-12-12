@@ -8,10 +8,13 @@ class Event < ApplicationRecord
   include AttachedImageValidatable
 
   SUMMARY_MAX_LENGTH = 160
+  PAPER_LIST_DAYS = 30
 
   belongs_to :creator, class_name: "User"
   has_many :event_interests, dependent: :destroy
   has_many :gallery_albums, dependent: :nullify
+  # Qui est venu. Le registre survit à l'événement : il porte des présences.
+  has_one :attendance_list, dependent: :nullify
   has_one_attached :image
   has_rich_text :description
 
@@ -34,6 +37,29 @@ class Event < ApplicationRecord
   scope :upcoming, -> { where(date: Time.zone.now..) }
   scope :past, -> { where(date: ...Time.zone.now) }
   scope :by_date, -> { order(:date) }
+  scope :on_day, ->(day) { where("events.date <= ? AND COALESCE(events.ends_at, events.date) >= ?", day.end_of_day, day.beginning_of_day) }
+
+  # L'accueil de l'événement ouvre le jour même et le reste 30 jours, pour saisir une feuille papier.
+  # Une adhésion y est datée du jour de l'événement : plus tard, elle serait déjà bien entamée.
+  def front_desk_open?
+    Date.current.between?(date.to_date, last_day + PAPER_LIST_DAYS)
+  end
+
+  # Jour de présence d'un passage enregistré maintenant : aujourd'hui pendant l'événement, son dernier jour ensuite.
+  def attendance_date
+    Date.current.clamp(date.to_date, last_day)
+  end
+
+  # Le registre de l'événement, créé au premier pointage (un seul par événement : index unique).
+  def attendance_list!
+    return attendance_list if attendance_list
+
+    AttendanceList.create_or_find_by!(event_id: id) do |list|
+      list.assign_attributes(name: name, list_type: :event, status: :open, start_date: date,
+                             end_date: [ ends_at, date.end_of_day ].compact.max)
+    end
+    reload_attendance_list
+  end
 
   def title
     name
@@ -75,6 +101,10 @@ class Event < ApplicationRecord
   end
 
   private
+
+  def last_day
+    (ends_at || date).to_date
+  end
 
   def cents_to_euros(cents)
     cents && format("%.2f", cents / 100.0)

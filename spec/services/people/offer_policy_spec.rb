@@ -6,7 +6,17 @@ RSpec.describe People::OfferPolicy do
   let(:person) { create(:person) }
 
   describe '.validate!' do
-    it 'raises for a volunteer, regardless of offer_type' do
+    it 'lets a volunteer offer a membership or an upgrade, with a reason' do
+      volunteer = create(:user, :volunteer)
+
+      %w[membership membership_upgrade].each do |offer_type|
+        offer = { recorded_by: volunteer, person: person, offer_type: offer_type }
+        expect(described_class.validate!(**offer, offer_reason: 'Marché de Noël')).to be(true)
+        expect { described_class.validate!(**offer, offer_reason: ' ') }.to raise_error(/raison/)
+      end
+    end
+
+    it 'raises for a volunteer offering a contribution' do
       volunteer = create(:user, :volunteer)
 
       expect do

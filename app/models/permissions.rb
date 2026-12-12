@@ -9,7 +9,7 @@ module Permissions
   FRONT_DESK = %w[
     admin_zone.access
     members.create members.edit_profile accounts.invite
-    sales.record attendances.manage events.manage notepad.write exceptional_closures.manage
+    sales.record memberships.offer attendances.manage events.manage notepad.write exceptional_closures.manage
   ].freeze
 
   ADMIN = (FRONT_DESK + %w[

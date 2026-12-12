@@ -8,7 +8,7 @@ module Admin
     before_action :set_breadcrumbs
 
     def index
-      @events = Event.includes(:event_interests)
+      @events = Event.includes(:event_interests, attendance_list: :attendances)
       add_breadcrumb I18n.t("breadcrumbs.admin.events.events"), nil
     end
 

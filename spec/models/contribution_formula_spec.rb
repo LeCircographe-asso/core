@@ -613,48 +613,6 @@ RSpec.describe ContributionFormula, type: :model do
     end
   end
 
-  describe '.available_for' do
-    let(:circus_type) { create(:membership_type, :circus, rate_kind: "standard") }
-    let(:basic_type) { create(:membership_type, :basic, rate_kind: "standard") }
-    let(:person) { create(:person) }
-
-    let!(:standard_formula) do
-      create(:contribution_formula, :day, membership_type: circus_type, rate_kind: "standard", name: "Journée Standard")
-    end
-
-    let!(:reduced_formula) do
-      create(:contribution_formula, :day, membership_type: circus_type, rate_kind: "reduced", name: "Journée Solidaire")
-    end
-
-    let!(:basic_formula) do
-      create(:contribution_formula, :day, membership_type: basic_type, rate_kind: "standard", name: "Journée Basique")
-    end
-
-    it 'requires an active circus membership' do
-      expect(described_class.available_for(person)).to be_empty
-    end
-
-    it 'includes standard formulas for circus members' do
-      create(:membership, person: person, membership_type: circus_type, status: :active)
-
-      expect(described_class.available_for(person)).to include(standard_formula)
-    end
-
-    it 'hides reduced formulas when the person is not eligible' do
-      create(:membership, person: person, membership_type: circus_type, status: :active)
-
-      expect(described_class.available_for(person)).not_to include(reduced_formula)
-    end
-
-    it 'shows reduced formulas when the person is eligible' do
-      person.update!(reduced_rate_eligible: true, reduced_rate_reason: "Étudiant")
-      create(:membership, person: person, membership_type: circus_type, status: :active)
-
-      expect(described_class.available_for(person)).to include(standard_formula, reduced_formula)
-      expect(described_class.available_for(person)).not_to include(basic_formula)
-    end
-  end
-
   describe '#available_for?' do
     let(:standard_formula) { build(:contribution_formula, rate_kind: "standard") }
     let(:reduced_formula) { build(:contribution_formula, rate_kind: "reduced") }

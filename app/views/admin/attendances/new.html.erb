@@ -22,72 +22,53 @@
       <% if @attendance_list %>
         <div class="mt-2">
           <p class="text-sm text-gray-500">
-            Ajout de présences pour <span class="font-medium"><%= @attendance_list.list_type.humanize %></span> du
+            Ajout de présences pour <span class="font-medium"><%= t("admin.attendance_lists.types.#{@attendance_list.list_type}") %></span> du
             <span class="font-medium"><%= @attendance_list.start_date.strftime("%d/%m/%Y") %></span>
           </p>
         </div>
       <% end %>
     </div>
 
-    <!-- List of available people -->
     <div class="surface-card">
-      <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-        <h2 class="text-lg font-medium text-gray-900">Personnes disponibles</h2>
-        <p class="text-sm text-gray-500"><%= pluralize(@people_available.count, "personne", "personnes") %> disponible(s)</p>
-      </div>
+      <%= form_with url: (@attendance_list ? new_admin_attendance_list_attendance_path(@attendance_list) : new_admin_attendance_path),
+                    method: :get, class: "flex flex-col gap-2 border-b border-gray-200 p-4 sm:flex-row sm:items-end sm:px-6" do |form| %>
+        <div class="flex-1">
+          <%= form.label :q, t(".search_label"), class: "block text-sm font-medium text-gray-700" %>
+          <%= form.search_field :q, value: @query, placeholder: t(".search_placeholder"), autocomplete: "off",
+                minlength: PersonNameSearch::MIN_QUERY_LENGTH, required: true, autofocus: @query.blank?,
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
+        </div>
+        <%= form.submit t(".search_submit"), name: nil, class: "admin-btn-primary justify-center" %>
+      <% end %>
 
-      <% if @people_available.present? %>
+      <% if @query.length < PersonNameSearch::MIN_QUERY_LENGTH %>
+        <p class="p-4 text-sm text-gray-500 sm:px-6"><%= t(".search_hint") %></p>
+      <% elsif @people.empty? %>
+        <p class="p-4 text-sm text-gray-500 sm:px-6"><%= t(".no_results") %></p>
+      <% else %>
         <ul class="divide-y divide-gray-200">
-          <% @people_available.each do |person| %>
-            <li class="flex items-center justify-between hover:bg-gray-50 px-6 py-4">
-              <div class="flex items-center">
-                <div class="flex-shrink-0 h-10 w-10">
-                  <div class="h-10 w-10 rounded-full bg-brand-primary/10 flex items-center justify-center">
-                    <span class="text-brand-primary font-medium">
-                      <%= "#{person.first_name&.first}#{person.last_name&.first}".strip.presence || "?" %>
-                    </span>
-                  </div>
-                </div>
-
-                <div class="ml-4">
-                  <div class="text-sm font-medium text-gray-900">
-                    <%= [ person.first_name, person.last_name ].compact.join(" ") %>
-                  </div>
-                  <div class="text-sm text-gray-500 flex items-center gap-2">
-                    <%= person.email.presence || "Pas d'email" %>
-                    <%= render MembershipStatusBadgeComponent.new(person: person) %>
-                  </div>
-                </div>
+          <% @people.each do |person| %>
+            <li class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 sm:px-6">
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-gray-900"><%= person.full_name %></p>
+                <p class="truncate text-sm text-gray-500"><%= person.email.presence || t(".no_email") %></p>
+                <%= render MembershipStatusBadgeComponent.new(person: person) %>
               </div>
 
               <%= button_to(
                     @attendance_list ? admin_attendance_list_attendances_path(@attendance_list) : admin_attendances_path,
-                    method: :post,
-                    params: {
-                      attendance: {
-                        person_id: person.id,
-                        attendance_list_id: @attendance_list&.id
-                      }
-                    },
+                    params: { attendance: { person_id: person.id, attendance_list_id: @attendance_list&.id } },
+                    form_class: "shrink-0",
                     class: "px-3 py-1.5 bg-brand-primary hover:bg-brand-primary-dark text-white text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent flex items-center"
                   ) do %>
-                <i class="fas fa-plus mr-1.5"></i> Ajouter
+                <i class="fas fa-plus mr-1.5" aria-hidden="true"></i> <%= t(".add") %>
               <% end %>
             </li>
           <% end %>
         </ul>
-      <% else %>
-        <div class="p-6 text-center">
-          <div class="flex flex-col items-center py-6">
-            <i class="fas fa-check-circle text-green-500 text-3xl mb-3"></i>
-            <p class="text-gray-500">Toutes les personnes ont déjà été ajoutées à cette liste</p>
-            <% if @attendance_list %>
-              <p class="mt-1 text-xs text-gray-500">
-                <%= link_to "Retour à la liste des participants", admin_attendance_list_path(@attendance_list), class: "text-brand-primary hover:underline" %>
-              </p>
-            <% end %>
-          </div>
-        </div>
+        <% if @more_results %>
+          <p class="border-t border-gray-200 p-4 text-sm text-gray-600 sm:px-6" role="status"><%= t(".more_results", count: @people.size) %></p>
+        <% end %>
       <% end %>
     </div>
   </div>

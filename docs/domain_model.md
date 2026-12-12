@@ -101,7 +101,7 @@ erDiagram
 
 #### `ContributionFormula` — Catalogue versionné
 - **Champs** : `name`, `duration` enum (`:day | :trimester | :annual | :pack10`), `price_cents`, `sessions_count`, `validity_days`, `version`, `effective_from`, `effective_until`.
-- **Méthode** : `.available_for(person)` — exige une adhésion Cirque active.
+- **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---
 
@@ -243,6 +243,5 @@ sequenceDiagram
 
 - [glossary.md](glossary.md) — vocabulaire canonique.
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation.
-- [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier complètes.
 - [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AccountActivator`, paiements).
