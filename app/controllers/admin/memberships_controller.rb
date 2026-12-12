@@ -15,11 +15,7 @@ module Admin
         updated_by_id: Current.user.id
       ).call
 
-      if result.success?
-        redirect_to admin_member_path(@person), notice: t(".success")
-      else
-        redirect_to admin_member_path(@person), alert: result.message, status: :see_other
-      end
+      result.success? ? render_done(t(".success")) : render_refused(result.message)
     end
 
     def destroy
@@ -29,14 +25,31 @@ module Admin
         reason: "Désactivation via interface admin"
       ).call
 
-      if result.success?
-        redirect_to admin_member_path(@person), notice: t(".deactivated"), status: :see_other
-      else
-        redirect_to admin_member_path(@person), alert: result.message, status: :see_other
-      end
+      result.success? ? render_done(t(".deactivated")) : render_refused(result.message)
     end
 
     private
+
+    # Reloads the page where it is (the open tab is in its address), header and history included.
+    def render_done(message)
+      flash[:notice] = message
+      respond_to do |format|
+        format.turbo_stream { render turbo_stream: turbo_stream.refresh(request_id: nil) }
+        format.html { redirect_to admin_member_path(@person), status: :see_other }
+      end
+    end
+
+    # Keeps the modal open, with what was typed.
+    def render_refused(message)
+      respond_to do |format|
+        format.turbo_stream do
+          values = params.key?(:membership) ? membership_params.to_h : {}
+          form = Members::MembershipCorrectionComponent.new(person: @person, membership: @membership.reload, error: message, values: values)
+          render turbo_stream: turbo_stream.update(Members::MembershipCorrectionComponent::CONTENT_ID, form), status: :unprocessable_content
+        end
+        format.html { redirect_to admin_member_path(@person), alert: message, status: :see_other }
+      end
+    end
 
     def set_person
       @person = Person.find(params.expect(:member_id))

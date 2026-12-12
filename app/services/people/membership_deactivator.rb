@@ -28,6 +28,7 @@ module People
 
       ActiveRecord::Base.transaction do
         target_membership.update!(status: :inactive)
+        Rails.logger.info("[People::MembershipDeactivator] membership=#{target_membership.id} user=#{user.id}")
 
         Result.new(
           success?: true,

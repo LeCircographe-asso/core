@@ -109,4 +109,69 @@ RSpec.describe 'Admin::Memberships', type: :request do
       end
     end
   end
+
+  describe 'correcting from the member page' do
+    let(:person) { create(:person, :without_membership) }
+    let!(:membership) { create(:membership, :active, :current, person: person) }
+    let(:turbo) { { 'Accept' => Mime[:turbo_stream].to_s } }
+    let(:button) { %(data-modal-open="#{Admin::Members::MembershipCorrectionComponent::DIALOG_ID}") }
+
+    it 'is offered to those who may correct a membership, for an ongoing one only' do
+      login_as(create(:user, :volunteer))
+      get admin_member_path(person)
+      expect(response.body).not_to include(button)
+
+      login_as(create(:user, :admin))
+      get admin_member_path(person)
+      expect(response.body).to include(button)
+
+      membership.update!(status: :inactive)
+      get admin_member_path(person)
+      expect(response.body).not_to include(button)
+      expect(response.body).to include(I18n.t('admin.memberships.stopped'))
+    end
+
+    it 'leads to the payment when there is one' do
+      login_as(create(:user, :admin))
+      payment = create(:payment, person: person)
+      create(:payment_line, payment: payment, item: membership)
+
+      get admin_member_path(person)
+
+      expect(response.body).to include(admin_payments_path(person_id: person.id, anchor: "payment_row_#{payment.id}"), I18n.t('admin.memberships.correction.see_payment'))
+    end
+
+    it 'keeps the modal open with the error and the typed dates' do
+      login_as(create(:user, :admin))
+
+      patch admin_member_membership_path(person), headers: turbo, params: {
+        membership: { membership_type_id: membership.membership_type_id, started_at: membership.started_at, ended_at: Date.yesterday }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(%(target="#{Admin::Members::MembershipCorrectionComponent::CONTENT_ID}"))
+      expect(response.body).to include(CGI.escapeHTML(I18n.t('services.errors.membership_correction.dates')), %(value="#{Date.yesterday}"))
+    end
+
+    it 'reloads the page in place once corrected' do
+      login_as(create(:user, :admin))
+
+      patch admin_member_membership_path(person), headers: turbo, params: {
+        membership: { membership_type_id: membership.membership_type_id, started_at: membership.started_at, ended_at: Date.current + 3.months }
+      }
+
+      expect(response.body).to include('action="refresh"')
+      expect(flash[:notice]).to eq(I18n.t('admin.memberships.update.success'))
+      expect(membership.reload.ended_at).to eq(Date.current + 3.months)
+    end
+
+    it 'refuses a volunteer' do
+      login_as(create(:user, :volunteer))
+
+      delete admin_member_membership_path(person), headers: turbo
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(membership.reload).to be_active
+    end
+  end
 end
