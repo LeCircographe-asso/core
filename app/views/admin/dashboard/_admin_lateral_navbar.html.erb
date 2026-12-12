@@ -97,6 +97,7 @@
     </div>
 
     <!-- CONTENU PUBLIC -->
+    <% if %w[contact_messages.manage gallery.manage site_pages.manage].any? { |permission| current_user.can?(permission) } %>
     <div class="px-4 py-2 sidebar-section">
       <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.public_content") %></div>
       <ul class="sidebar-menu">
@@ -127,6 +128,7 @@
         <% end %>
       </ul>
     </div>
+    <% end %>
 
     <!-- OUTILS -->
     <div class="px-4 py-2 sidebar-section">

@@ -2,7 +2,8 @@
 
 module FrontDesk
   # Passage au comptoir : adhésions, cotisations et don de plusieurs personnes réglés en UN paiement
-  # (un payeur, une ligne par bénéficiaire), puis pointage du jour. Règles : docs/domain/happy_path_flows.md §8.
+  # (un payeur, une ligne par bénéficiaire), puis pointage du jour. Sans rien à régler, le passage
+  # se résume au pointage, sans paiement. Règles : docs/domain/happy_path_flows.md §8.
   #
   #   FrontDesk::Checkout.new(
   #     recorded_by: Current.user, payer_id: parent.id, payment_method: "card", donation_cents: 500,
@@ -27,7 +28,7 @@ module FrontDesk
 
     validates :payer_id, :recorded_by, presence: true
     validates :payment_method, inclusion: { in: PAYMENT_METHODS }
-    validate :cart_has_something_to_pay
+    validate :cart_has_something_to_record
     validate :cart_people_unique
 
     def call
@@ -35,10 +36,12 @@ module FrontDesk
 
       sale = ActiveRecord::Base.transaction { record_sale! }
       attendances, warnings = check_in(sale[:check_in_people])
+      # Ni vente ni présence : ce n'est pas un passage, on dit pourquoi.
+      return failure(warnings.to_sentence) if sale[:payment].nil? && attendances.empty?
 
       ActiveSupport::Notifications.instrument(
         "front_desk.checkout",
-        payment_id: sale[:payment].id, payer_id: payer.id, recorded_by_id: recorded_by.id,
+        payment_id: sale[:payment]&.id, payer_id: payer.id, recorded_by_id: recorded_by.id,
         people_count: cart.size, attendances_count: attendances.size
       )
 
@@ -74,7 +77,7 @@ module FrontDesk
 
       lines << donation_line if donation_cents.to_i.positive?
 
-      { payment: record_payment!(lines), memberships: memberships, contributions: contributions,
+      { payment: (record_payment!(lines) if lines.any?), memberships: memberships, contributions: contributions,
         check_in_people: cart.select { |entry| entry[:check_in] }.pluck(:person) }
     end
 
@@ -168,11 +171,11 @@ module FrontDesk
       end
     end
 
-    def cart_has_something_to_pay
+    def cart_has_something_to_record
       return if donation_cents.to_i.positive?
-      return if Array(items).any? { |item| item.to_h.symbolize_keys.values_at(:membership_type_id, :contribution_formula_id).any?(&:present?) }
+      return if cart.any? { |entry| entry[:membership_type] || entry[:contribution_formula] || entry[:check_in] }
 
-      errors.add(:base, I18n.t("services.front_desk_checkout.nothing_to_pay"))
+      errors.add(:base, I18n.t("services.front_desk_checkout.nothing_to_record"))
     end
 
     def cart_people_unique

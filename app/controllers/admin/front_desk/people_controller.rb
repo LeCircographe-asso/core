@@ -8,11 +8,16 @@ module Admin
       require_permission "sales.record"
       require_permission "members.create", only: %i[new create]
 
+      RESULTS_LIMIT = 10
+
+      # Une personne de plus que la limite : on sait ainsi s'il faut préciser la recherche.
       def index
         @query = params[:q].to_s.strip
-        @people = PersonNameSearch.call(query: @query, exclude_ids: params[:exclude_ids])
-                                  .merge(Person.active)
-                                  .includes(memberships: :membership_type)
+        found = PersonNameSearch.call(query: @query, exclude_ids: params[:exclude_ids], limit: RESULTS_LIMIT + 1)
+                                .merge(Person.active)
+                                .includes(memberships: :membership_type).to_a
+        @people = found.first(RESULTS_LIMIT)
+        @more_results = found.size > RESULTS_LIMIT
       end
 
       def show

@@ -57,8 +57,8 @@ module Admin
         search_term = "%#{params[:search]}%"
         query = query.joins(:person)
                      .where(
-                       "people.first_name LIKE ? COLLATE NOCASE OR people.last_name LIKE ? COLLATE NOCASE OR people.email LIKE ? COLLATE NOCASE OR CAST(payments.total_cents AS TEXT) LIKE ? COLLATE NOCASE",
-                       search_term, search_term, search_term, search_term
+                       "people.id IN (:names) OR people.email LIKE :term OR CAST(payments.total_cents AS TEXT) LIKE :term",
+                       names: PersonNameSearch.matching(params[:search]).select(:id), term: search_term
                      )
       end
 
