@@ -19,12 +19,11 @@
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Fiche membre admin** (`admin/members/show`, captures du 2026-12-11) : bande vide d'environ 250 px sous le bouton menu ; onglet actif sans marque visible (classes `border-brand-primary text-brand-primary` prévues, à vérifier) ; statut affiché deux fois (« Jamais adhéré » et « Aucune ») ; trait noir épais entre « Paiements récents » et les actions (`_payments_tab`) ; boutons d'action empilés de largeurs différentes, boutons désactivés qui ressemblent à des champs ; titre « Historique des… » coupé par son bouton.
-- [ ] **Accueil bénévole** : pointer une présence, encaisser à l'accueil, créer une adhésion.
 - [ ] **Adhérent** : inscription, première connexion (consentement), espace membre.
 - [ ] **Public** : adhérer / payer, formulaire de contact, galerie.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
+- [ ] **Restes admin (vus le 2026-12-12)** : onglets de la fiche membre et des actualités inaccessibles au clavier (`tabs_controller.js`) ; bouton « Ajouter un participant » bleu, hors charte ; pagination « Prev / Next » en anglais ; icônes d'action de 24 px dans `/admin/members` ; fil d'Ariane des registres coupé sur mobile ; après un ajout au registre, revenir à la recherche.
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
 ## Feuille de route (ordre décidé le 2026-12-01)
