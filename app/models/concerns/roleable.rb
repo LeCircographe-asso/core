@@ -19,7 +19,7 @@ module Roleable
   end
 
   # Le rôle est une fonction staff : `no_role` = compte web sans rôle, sans accès à l'administration
-  # (ex-`web_visitor`, valeur entière 3 inchangée — cf. docs/migrations/vocabulary_migration.md).
+  # (ex-`web_visitor`, valeur entière 3 inchangée — cf. docs/glossary.md).
   def has_system_role?
     system_role.present? && !no_role?
   end
