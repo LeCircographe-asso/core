@@ -1,5 +1,5 @@
 <!-- Primary Actions -->
-<div class="flex flex-wrap gap-3 mb-4">
+<div class="flex flex-col gap-3 mb-4 sm:flex-row sm:flex-wrap">
   <% if is_deleted %>
     <!-- Restore user form -->
     <%= restore_user_form %>
@@ -11,8 +11,19 @@
   <% end %>
 </div>
 
+<% if unavailable_notes.any? %>
+  <ul class="mb-4 space-y-1 text-sm text-gray-600">
+    <% unavailable_notes.each do |note| %>
+      <li class="flex items-start gap-2">
+        <i class="fas fa-info-circle mt-1 text-gray-400" aria-hidden="true"></i>
+        <span><%= note %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
 <!-- Secondary Actions -->
-<div class="flex flex-wrap gap-3 text-sm">
+<div class="flex flex-wrap gap-x-4 gap-y-1 text-sm sm:gap-3">
   <% unless is_deleted %>
     <% secondary_actions.each do |action| %>
       <%= action %>

@@ -39,7 +39,12 @@
       <%= user_name %>
     </h2>
     <div class="flex items-center justify-center gap-2 mt-2">
-      <%= render MembershipTypeBadgeComponent.new(person: person) %>
+      <%# No running membership: one status badge only, in the banner or here when the number takes its place. %>
+      <% if person.has_active_membership? %>
+        <%= render MembershipTypeBadgeComponent.new(person: person) %>
+      <% elsif person.member_number.present? %>
+        <%= render MembershipStatusBadgeComponent.new(person: person) %>
+      <% end %>
       <%= render AttendanceStatusComponent.new(person: person) %>
     </div>
     <% if is_deleted %>

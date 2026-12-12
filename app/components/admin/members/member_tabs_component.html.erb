@@ -3,7 +3,7 @@
   <nav class="flex w-full" aria-label="Tabs">
     <% tabs.each do |tab| %>
       <button type="button" 
-              class="<%= tab_class(tab[:id]) %> w-full"
+              class="<%= TAB_CLASS %>"
               data-tabs-target="trigger"
               data-tabs-name-value="<%= tab[:id] %>"
               data-action="click->tabs#select"
