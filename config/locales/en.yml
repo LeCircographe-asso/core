@@ -398,6 +398,7 @@ en:
           email: Email
           role: Role
     members:
+      tabs_label: "Member page sections"
       membership_timeline:
         title: "Membership history"
         kinds:
@@ -493,7 +494,16 @@ en:
         failure: "Unarchiving failed: %{message}"
       destroy:
         destroyed: Contribution formula deleted successfully!
+    pagination:
+      label: "Pages"
+      page: "Page %{number}"
+      previous: "Previous"
+      next: "Next"
+      per_page: "Per page"
+      summary: "%{from} to %{to} of %{count}"
     attendances:
+      index:
+        clear_search: "Clear the search"
       new:
         search_label: "Find a person"
         search_placeholder: "Name or member number"
@@ -503,8 +513,13 @@ en:
         more_results: "Only the first %{count} people are shown: type more of the name."
         no_email: "No email"
         add: "Add"
+        back: "Back"
+        see_list:
+          zero: "See the list (nobody yet)"
+          one: "See the list (1 person)"
+          other: "See the list (%{count} people)"
       create:
-        success: "Attendance recorded"
+        success: "%{name}: attendance recorded"
       destroy:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
@@ -869,6 +884,7 @@ en:
       update:
         success: "Exceptional closure updated"
   breadcrumbs:
+    label: "Breadcrumb"
     admin:
       common:
         administration: Administration
@@ -901,8 +917,7 @@ en:
         new_event: New event
       attendances:
         management: Attendance management
-        attendance_number: 'Attendance #%{id}'
-        new_attendance: New attendance
+        new_attendance: Add
       membership_types:
         types: Membership types
         type_named: 'Type: %{name}'

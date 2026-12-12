@@ -84,7 +84,7 @@ Rails.application.routes.draw do
       collection { patch :reorder }
     end
     resources :attendance_lists do
-      resources :attendances, only: %i[new index create show destroy]
+      resources :attendances, only: %i[new index create destroy]
     end
     resources :payments, only: %i[show create edit update index destroy] do
       post :restore, on: :member
@@ -93,7 +93,7 @@ Rails.application.routes.draw do
       end
     end
     resources :health_reports, only: %i[index]
-    resources :attendances, only: %i[index show new create destroy]
+    resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
