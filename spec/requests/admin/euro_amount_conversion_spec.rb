@@ -11,12 +11,6 @@ RSpec.describe "Euro amounts submitted to admin forms", type: :request do
 
   before { login_as(admin) }
 
-  it "records a donation of 19.99 EUR as 1999 cents" do
-    post admin_donations_path, params: { person_id: person.id, payment: { payment_amount: "19.99" } }
-
-    expect(Payment.last.total_cents).to eq(1999)
-  end
-
   it "records a direct payment of 19.99 EUR as 1999 cents" do
     post admin_payments_path, params: {
       payment: { person_id: person.id, total_cents: "19.99", payment_method: "cash" }

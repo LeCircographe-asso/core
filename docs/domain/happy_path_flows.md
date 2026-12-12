@@ -79,16 +79,14 @@ Une seule façon de vendre : le **passage à l'accueil** (§8). La fiche d'un me
 
 ## 7. Don (Donation)
 
-**Acteur :** admin  
-**Service :** `People::PaymentCreator` (avec `item_type: "Donation"`)  
-**Contrôleur :** `Admin::DonationsController#create`
+**Acteur :** bénévole ou admin (`sales.record`)
+**Service :** `FrontDesk::Checkout` (voir §8)
 
 ### Étapes nominales
 
-1. Admin crée un don pour une personne.
-2. `People::PaymentCreator.new(person:, ..., item_type: "Donation").call`.
-3. Un `Payment` + une `PaymentLine` avec `item_type: "Donation"` sont créés.
-4. Redirection vers la fiche personne ou la liste des paiements.
+1. « Enregistrer un don » sur la fiche ouvre l'accueil avec la personne dans le panier (`/admin/front_desk?person_id=…&donation=1`) ; sa présence n'est pas cochée d'avance.
+2. Le bénévole saisit le montant et le mode de paiement.
+3. Un `Payment` + une `PaymentLine` avec `item_type: "Donation"` sont créés ; le résumé renvoie au paiement, d'où un admin émet le reçu.
 
 ### Invariants
 
@@ -125,6 +123,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - Le pointage n'annule jamais la vente : déjà pointé, sans cotisation utilisable ou en échec → avertissement.
 - Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
 - **Tarif réduit** : les deux tarifs sont proposés ; le réduit demande un motif si la fiche n'en a pas (`Person#declare_reduced_rate!`), enregistré avec la vente. Un motif existant n'est jamais remplacé.
+- **« Marquer présent » de la fiche** (`Admin::Members::AttendancesController`) : même règle (`FrontDesk::TrainingVisit`), un seul appui, proposé quand il n'y a rien à vendre ni à choisir (`#ready_to_check_in?`). Confirmation demandée seulement si une séance est décomptée.
 - **Carnet prêté** : une personne sans cotisation utilisable, avec une adhésion Cirque, peut être pointée sur le Pack 10 de quelqu'un d'autre (`lent_contribution_id`). Carnet inutilisable : avertissement, la vente reste.
 - Hors parcours : changement de tarif Cirque en cours d'année.
 - **Événement** (`/admin/events/:id/front_desk`, lien sur l'accueil le jour même et dans la liste des événements) : mêmes étapes avec `visit: FrontDesk::EventVisit`. Adhésion Basique présélectionnée pour un non-adhérent, adhérent seulement pointé, motif de gratuité prérempli avec le nom de l'événement, présences dans la liste de l'événement. Ouvert du jour de l'événement à 30 jours après sa fin : une feuille papier saisie plus tard garde la date de l'événement (présence et début d'adhésion).

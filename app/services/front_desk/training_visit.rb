@@ -44,10 +44,20 @@ module FrontDesk
       person.attendances.at_training.exists?(date: date)
     end
 
+    # Rien à vendre ni à choisir : on peut pointer cette personne d'un seul appui.
+    def ready_to_check_in?(person)
+      !present?(person) && (person.basic_visitor? || own_contribution(person).present?)
+    end
+
+    # La cotisation de la personne qui servira aujourd'hui (aucune pour une visite en Basique).
+    def own_contribution(person)
+      person.usable_contributions.detect(&:can_use?) unless person.basic_visitor?
+    end
+
     # [présence, nil] ou [nil, raison]. `lent_contribution` : le carnet de quelqu'un d'autre, choisi à l'accueil.
     def check_in(person, lent_contribution: nil)
       visitor = person.basic_visitor?
-      contribution = lent_contribution || person.usable_contributions.detect(&:can_use?) unless visitor
+      contribution = lent_contribution || own_contribution(person) unless visitor
       return [ nil, I18n.t("services.front_desk_checkout.no_usable_contribution", name: person.full_name) ] unless contribution || visitor
 
       result = AttendanceManagement::CheckInService.new(person_id: person.id, contribution_id: contribution&.id).call

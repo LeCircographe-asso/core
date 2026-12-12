@@ -5,13 +5,24 @@ import { Controller } from "@hotwired/stimulus"
 // calculé par FrontDesk::Checkout côté serveur.
 export default class extends Controller {
   static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error", "paymentMethod"]
-  static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, initialPersonId: String, debounceMs: { type: Number, default: 250 } }
+  static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, initialPersonId: String, initialDonation: Boolean, debounceMs: { type: Number, default: 250 } }
 
   // Ouvert depuis la fiche membre (?person_id=) : la personne arrive directement dans le panier.
   // Page restaurée par Turbo (retour arrière) : la ligne est déjà là, avec ses choix, on n'y touche pas.
-  connect() {
+  async connect() {
     const id = this.initialPersonIdValue
-    if (id && !this.personIds().includes(id)) this.add({ params: { id } })
+    if (!id || this.personIds().includes(id)) return
+
+    await this.add({ params: { id } })
+    if (this.initialDonationValue) this.startDonation()
+  }
+
+  // « Enregistrer un don » : un donateur n'est pas forcément sur place, sa présence n'est pas cochée d'avance.
+  startDonation() {
+    this.rowsTarget.querySelectorAll("[data-role='check-in']").forEach((input) => { input.checked = false })
+    this.refresh()
+    this.donationTarget.scrollIntoView({ block: "center" })
+    this.donationTarget.focus({ preventScroll: true })
   }
 
   disconnect() {
