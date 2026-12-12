@@ -55,10 +55,10 @@
     end
   } %>
 
-  <div class="swiper multiple-slide-carousel swiper-container relative" data-controller="slider" data-slider-options-value='{"breakpoints":{"640":{"slidesPerView":1.5},"768":{"slidesPerView":2.2},"1280":{"slidesPerView":3.5}},"spaceBetween":24}'>
-    <div class="swiper-wrapper mb-10">
+  <div class="carousel [--carousel-gap:24px] sm:[--carousel-per-view:1.5] md:[--carousel-per-view:2.2] xl:[--carousel-per-view:3.5]" data-controller="carousel">
+    <div class="carousel-track mb-10" data-carousel-target="track" tabindex="0" role="region" aria-label="<%= t("views.pages.about.board.heading") %>">
       <% @board_members.each_with_index do |member, index| %>
-        <div class="swiper-slide">
+        <div class="carousel-slide">
           <article class="bg-white rounded-3xl border border-gray-200 shadow-md px-6 py-8 h-full flex flex-col items-center text-center space-y-4">
             <div class="w-32 h-32 rounded-full overflow-hidden bg-gray-100 shadow-inner">
               <% if member.avatar.attached? %>
@@ -96,7 +96,7 @@
         </div>
       <% end %>
     </div>
-    <%= render "shared/carousel_arrows", wrapper_class: "swiper-nav-below absolute flex justify-between items-center w-full -translate-x-1/2 left-1/2 top-1/2 -translate-y-1/2 z-50" %>
+    <%= render "shared/carousel_arrows", wrapper_class: "carousel-nav-below absolute flex justify-between items-center w-full -translate-x-1/2 left-1/2 top-1/2 -translate-y-1/2 z-50" %>
   </div>
 </section>
 <% end %>
@@ -168,10 +168,10 @@
     ])
   end %>
 
-  <div class="swiper multiple-slide-carousel swiper-container relative -mx-1 sm:mx-0" data-controller="slider" data-slider-options-value='{"slidesPerView":1,"spaceBetween":12,"breakpoints":{"640":{"slidesPerView":1.45,"spaceBetween":16},"768":{"slidesPerView":2.2,"spaceBetween":20},"1280":{"slidesPerView":3.5,"spaceBetween":24}}}'>
-    <div class="swiper-wrapper mb-5 sm:mb-10">
+  <div class="carousel -mx-1 sm:mx-0 [--carousel-gap:12px] sm:[--carousel-gap:16px] md:[--carousel-gap:20px] xl:[--carousel-gap:24px] sm:[--carousel-per-view:1.45] md:[--carousel-per-view:2.2] xl:[--carousel-per-view:3.5]" data-controller="carousel">
+    <div class="carousel-track mb-5 sm:mb-10" data-carousel-target="track" tabindex="0" role="region" aria-label="<%= t("views.pages.about.partners.eyebrow") %>">
       <% @partners.each_with_index do |partner, index| %>
-        <div class="swiper-slide">
+        <div class="carousel-slide">
           <article class="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-md px-4 py-5 sm:px-6 sm:py-8 h-full flex flex-col items-center text-center space-y-2.5 sm:space-y-4">
             <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-gray-100 shadow-inner flex items-center justify-center p-3 sm:p-4 shrink-0">
               <% if partner.logo.attached? %>
@@ -201,7 +201,7 @@
         </div>
       <% end %>
     </div>
-    <%= render "shared/carousel_arrows", wrapper_class: "swiper-nav-below absolute flex justify-between items-center w-full -translate-x-1/2 left-1/2 top-1/2 -translate-y-1/2 z-50", prev_label: t("views.pages.about.partners.previous"), next_label: t("views.pages.about.partners.next") %>
+    <%= render "shared/carousel_arrows", wrapper_class: "carousel-nav-below absolute flex justify-between items-center w-full -translate-x-1/2 left-1/2 top-1/2 -translate-y-1/2 z-50", prev_label: t("views.pages.about.partners.previous"), next_label: t("views.pages.about.partners.next") %>
   </div>
 </section>
 <% end %>

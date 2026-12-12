@@ -1,233 +1,78 @@
 import { Turbo } from "@hotwired/turbo-rails"
 
-const HIDDEN_CLASS = "hidden"
-// `flex` is only present while open: a closed modal carrying both `hidden` and `flex` relies on
-// `.hidden` winning the cascade, which some browser extensions (dark-mode ones that re-inject
-// stylesheets) break, leaving every modal visible with dead buttons.
-const OPEN_CLASS = "flex"
+// Confirmation des actions, dans la <dialog id="confirm-modal"> de shared/_confirm_modal.
+// Le navigateur gère Échap, le focus et le fond ; modal_dialogs.js gère le clic sur le fond
+// et la fermeture avant le cache Turbo. Ici : remplir le texte, ouvrir, et lire la réponse.
+
 const DEFAULT_CONFIRM_MESSAGE = "Es-tu sûr·e de vouloir continuer ?"
 const DEFAULT_CONFIRM_BODY_FALLBACK = "Êtes-vous sûr de vouloir poursuivre cette action ?"
 const DEFAULT_CONFIRM_TITLE = "Confirmation"
 
-let modalElement
-let backdropElement
-let dialogElement
-let messageElement
-let titleElement
-let confirmButton
-let cancelButton
-let activeResolve
-let previousFocus
-let keydownHandler
-
 const DELETE_FORM_SELECTOR = "form"
+
+function modal() {
+  return document.getElementById("confirm-modal")
+}
 
 // Default texts come from the modal's data attributes (translated by shared/_confirm_modal via
 // config/locales); the French constants above are only a fallback when they are missing.
 function label(name, fallback) {
-  const modal = modalElement || document.getElementById("confirm-modal")
-  return modal?.dataset?.[name] || fallback
+  return modal()?.dataset?.[name] || fallback
 }
 
-function cacheElements() {
-  modalElement = document.getElementById("confirm-modal")
-  if (!modalElement) return false
-
-  backdropElement = document.getElementById("confirm-modal-backdrop")
-  dialogElement = modalElement.querySelector("[data-confirm-dialog='true']") || modalElement
-  messageElement = document.getElementById("confirm-modal-message")
-  titleElement = document.getElementById("confirm-modal-title")
-  confirmButton = document.getElementById("confirm-modal-confirm")
-  cancelButton = document.getElementById("confirm-modal-cancel")
-
-  return Boolean(messageElement && confirmButton && cancelButton)
-}
-
-function resetConfirmModalChrome() {
-  if (titleElement) {
-    titleElement.textContent = label("defaultTitle", DEFAULT_CONFIRM_TITLE)
-  }
-  if (messageElement) {
-    messageElement.replaceChildren()
-    const p = document.createElement("p")
-    p.className = "text-base leading-relaxed"
-    p.textContent = label("defaultBody", DEFAULT_CONFIRM_BODY_FALLBACK)
-    messageElement.appendChild(p)
-  }
-  if (confirmButton) confirmButton.textContent = label("confirmText", "Confirmer")
-  if (cancelButton) cancelButton.textContent = label("cancelText", "Annuler")
-}
-
-function closeModal(result) {
-  if (!modalElement) return
-
-  modalElement.classList.remove(OPEN_CLASS)
-  modalElement.classList.add(HIDDEN_CLASS)
-  modalElement.setAttribute("aria-hidden", "true")
-
-  document.removeEventListener("keydown", keydownHandler)
-  keydownHandler = null
-
-  resetConfirmModalChrome()
-
-  if (previousFocus && typeof previousFocus.focus === "function") {
-    previousFocus.focus()
-  }
-  previousFocus = null
-
-  if (activeResolve) {
-    activeResolve(result)
-    activeResolve = null
-  }
-}
-
-function showModal(message, element) {
-  if (!modalElement && !cacheElements()) {
-    // Fallback to native confirm if modal is not found
-    return Promise.resolve(window.confirm(message))
-  }
-
-  resetConfirmModalChrome()
-  messageElement.replaceChildren()
+function paragraph(text, className = "text-base leading-relaxed") {
   const p = document.createElement("p")
-  p.className = "text-base leading-relaxed"
-  p.textContent = message || label("defaultMessage", DEFAULT_CONFIRM_MESSAGE)
-  messageElement.appendChild(p)
+  p.className = className
+  p.textContent = text
+  return p
+}
+
+// Fills the modal, opens it, and resolves to true only when "confirm" was pressed. Escape,
+// "cancel", a click on the backdrop or Turbo caching the page all close it with another value.
+function ask({ title, confirmText, cancelText, content }) {
+  const dialog = modal()
+  if (!(dialog instanceof HTMLDialogElement)) return null
+
+  document.getElementById("confirm-modal-title").textContent =
+    title ?? label("defaultTitle", DEFAULT_CONFIRM_TITLE)
+  document.getElementById("confirm-modal-confirm").textContent =
+    confirmText ?? label("confirmText", "Confirmer")
+  document.getElementById("confirm-modal-cancel").textContent =
+    cancelText ?? label("cancelText", "Annuler")
+  document.getElementById("confirm-modal-message").replaceChildren(...content)
 
   return new Promise((resolve) => {
-    activeResolve = resolve
-    previousFocus = document.activeElement
-
-    modalElement.classList.replace(HIDDEN_CLASS, OPEN_CLASS)
-    modalElement.removeAttribute("aria-hidden")
-
-    requestAnimationFrame(() => {
-      if (dialogElement) {
-        dialogElement.focus()
-      } else {
-        confirmButton.focus()
-      }
-    })
-
-    const finish = (result) => {
-      confirmButton.removeEventListener("click", confirmHandler)
-      cancelButton.removeEventListener("click", cancelHandler)
-      if (backdropElement) {
-        backdropElement.removeEventListener("click", backdropHandler)
-      }
-      closeModal(result)
-    }
-
-    const confirmHandler = () => finish(true)
-    const cancelHandler = () => finish(false)
-
-    const backdropHandler = (event) => {
-      if (event.target === backdropElement) {
-        finish(false)
-      }
-    }
-
-    confirmButton.addEventListener("click", confirmHandler)
-    cancelButton.addEventListener("click", cancelHandler)
-    if (backdropElement) {
-      backdropElement.addEventListener("click", backdropHandler)
-    }
-
-    keydownHandler = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault()
-        finish(false)
-      } else if (event.key === "Enter" && document.activeElement === confirmButton) {
-        event.preventDefault()
-        finish(true)
-      }
-    }
-
-    document.addEventListener("keydown", keydownHandler)
+    dialog.returnValue = ""
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true })
+    dialog.showModal()
   })
+}
+
+function showModal(message) {
+  const text = message || label("defaultMessage", DEFAULT_CONFIRM_MESSAGE)
+  return ask({ content: [paragraph(text)] }) ?? Promise.resolve(window.confirm(text))
 }
 
 export function openRichConfirmModal(options = {}) {
   const { introText = "", htmlBody = "" } = options
+  const content = []
 
-  if (!modalElement && !cacheElements()) {
-    return Promise.resolve(window.confirm(introText || DEFAULT_CONFIRM_MESSAGE))
-  }
-
-  const title = options.title ?? label("defaultTitle", DEFAULT_CONFIRM_TITLE)
-  const confirmText = options.confirmText ?? label("confirmText", "Confirmer")
-  const cancelText = options.cancelText ?? label("cancelText", "Annuler")
-
-  if (titleElement) titleElement.textContent = title
-  confirmButton.textContent = confirmText
-  cancelButton.textContent = cancelText
-
-  messageElement.replaceChildren()
-  if (introText) {
-    const intro = document.createElement("p")
-    intro.className = "text-base leading-relaxed text-gray-700"
-    intro.textContent = introText
-    messageElement.appendChild(intro)
-  }
+  if (introText) content.push(paragraph(introText, "text-base leading-relaxed text-gray-700"))
   if (htmlBody) {
     const wrap = document.createElement("div")
     wrap.className =
       "mt-2 max-h-52 overflow-y-auto rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-900 border border-gray-100"
     wrap.innerHTML = htmlBody
-    messageElement.appendChild(wrap)
+    content.push(wrap)
+  }
+  if (content.length === 0) {
+    content.push(paragraph(label("defaultBody", DEFAULT_CONFIRM_BODY_FALLBACK)))
   }
 
-  return new Promise((resolve) => {
-    activeResolve = resolve
-    previousFocus = document.activeElement
-
-    modalElement.classList.replace(HIDDEN_CLASS, OPEN_CLASS)
-    modalElement.removeAttribute("aria-hidden")
-
-    requestAnimationFrame(() => {
-      if (dialogElement) {
-        dialogElement.focus()
-      } else {
-        confirmButton.focus()
-      }
-    })
-
-    const finish = (result) => {
-      confirmButton.removeEventListener("click", confirmHandler)
-      cancelButton.removeEventListener("click", cancelHandler)
-      if (backdropElement) {
-        backdropElement.removeEventListener("click", backdropHandler)
-      }
-      closeModal(result)
-    }
-
-    const confirmHandler = () => finish(true)
-    const cancelHandler = () => finish(false)
-
-    const backdropHandler = (event) => {
-      if (event.target === backdropElement) {
-        finish(false)
-      }
-    }
-
-    confirmButton.addEventListener("click", confirmHandler)
-    cancelButton.addEventListener("click", cancelHandler)
-    if (backdropElement) {
-      backdropElement.addEventListener("click", backdropHandler)
-    }
-
-    keydownHandler = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault()
-        finish(false)
-      } else if (event.key === "Enter" && document.activeElement === confirmButton) {
-        event.preventDefault()
-        finish(true)
-      }
-    }
-
-    document.addEventListener("keydown", keydownHandler)
-  })
+  return (
+    ask({ ...options, content }) ??
+    Promise.resolve(window.confirm(introText || DEFAULT_CONFIRM_MESSAGE))
+  )
 }
 
 function isDeleteForm(form) {
@@ -282,7 +127,6 @@ function applyDefaultConfirmMessages(root = document) {
 }
 
 document.addEventListener("turbo:load", () => {
-  cacheElements()
   applyDefaultConfirmMessages()
 
   if (!window.__confirmModalObserver) {
@@ -308,17 +152,4 @@ document.addEventListener("turbo:load", () => {
   }
 })
 
-// Turbo snapshots the page when leaving it and shows that snapshot on Back/preview. A modal
-// still open at that moment would come back visible with dead buttons: close it first
-// (as a cancel, so a pending confirmation resolves to false).
-document.addEventListener("turbo:before-cache", () => {
-  if (modalElement && !modalElement.classList.contains(HIDDEN_CLASS)) {
-    closeModal(false)
-  }
-})
-
-Turbo.config.forms.confirm = (message, element) => {
-  return showModal(message, element)
-}
-
-
+Turbo.config.forms.confirm = (message) => showModal(message)
