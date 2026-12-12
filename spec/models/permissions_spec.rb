@@ -14,7 +14,7 @@ RSpec.describe Permissions do
     site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
   ]
-  super_admin_only = %w[members.restore bug_report_widget.configure feature_flags.manage].freeze
+  super_admin_only = %w[members.restore feature_flags.manage].freeze
 
   {
     "super_admin" => front_desk + admin_only + super_admin_only,

@@ -25,10 +25,11 @@ La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDe
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Adhérent** : déroulé et corrigé en largeur téléphone le 2026-12-12 ; reste à l'essayer sur un vrai téléphone. Numéro SIRET à remplir dans les CGU, que chacun doit accepter.
-- [ ] **Public** : adhérer, contact et galerie déroulés et corrigés en largeur téléphone le 2026-12-12 ; reste à les essayer sur un vrai téléphone. Galerie : touche Échap, bouton retour et focus de la photo agrandie arrivent avec la PR #726 ; pas encore de balayage au doigt.
+- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter. Changement d'email : à la moindre erreur, et après l'envoi du code, la fenêtre se ferme et il faut tout retaper.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
+- [ ] Page Actualités : les flèches des blocs repliables sont à l'envers (vers le haut quand le bloc est fermé).
+- [ ] Supprimer la table `bug_report_widget_settings`, inutilisée depuis les interrupteurs (`feature_flag_changes`).
 - [ ] **Restes admin (vus le 2026-12-12)** : onglets de la fiche membre et des actualités inaccessibles au clavier (`tabs_controller.js`) ; bouton « Ajouter un participant » bleu, hors charte ; pagination « Prev / Next » en anglais ; icônes d'action de 24 px dans `/admin/members` ; fil d'Ariane des registres coupé sur mobile ; après un ajout au registre, revenir à la recherche.
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
@@ -37,7 +38,7 @@ La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDe
 3. **Événements** : reste la suppression de `picture_url` et l'API HelloAsso (voir Later).
 5. **Contact & emails** (C1–C8) : PR A faite (messages conservés, boîte admin, anti-spam) ; PR B en cours (objets `[Le Circographe]` / `[Contact · Sujet]`, From / Reply-To, `CONTACT_EMAIL_GENERAL` dans le déploiement, filtres Gmail documentés).
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
-7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière `ROOM_BOOKING_ENABLED`, conflits et jours particuliers). Reste : vue planning ; email de confirmation ; envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
+7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Reste : vue planning ; email de confirmation ; envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
 **Audit du site public (2026-12-01), reste** : `content_for :description` par page ; `<h1>` des pages légales ; `rel="noopener"` sur les liens CGU/confidentialité de l'inscription ; titres de `/events/upcoming` et de la désinscription newsletter ; `PagesController#show` charge horaires/bloc-notes/`@blogs` (inutilisé) pour toutes les pages ; CSS Leaflet chargée partout (seule la page contact l'utilise) ; `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`) ; code mort : contrôleurs Stimulus `checklist`, `product_container`, `search`, `membership-container` appelé mais absent, `blogs/save/`, vues JSON blogs, `pages/blog_newsletter`, `app/assets/images/archived/`, polices `.woff2`/`.otf` inutilisées.
 

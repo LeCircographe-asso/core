@@ -40,8 +40,7 @@ Rails.application.routes.draw do
       patch :handle, on: :member
     end
     resources :room_bookings, except: %i[destroy]
-    resources :feature_flags, only: %i[index]
-    resource :bug_report_widget_setting, only: %i[update]
+    resources :feature_flags, only: %i[index update], param: :key
     # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.
     get "donations", to: redirect { |_path_params, request|
       query = request.query_string

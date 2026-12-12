@@ -63,7 +63,7 @@ class ApplicationController < ActionController::Base
   end
 
   def bug_report_widget_enabled?
-    BugReportWidgetSetting.current.enabled?
+    FeatureFlag.enabled?(:bug_report_widget)
   end
 
   # Nil in development/test and whenever the site isn't configured yet in Umami's

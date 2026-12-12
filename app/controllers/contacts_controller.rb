@@ -33,7 +33,7 @@ class ContactsController < ApplicationController
 
   # Détails d'une demande de salle. Sans eux (ancienne page, sans JavaScript), le message seul suffit.
   def build_room_booking
-    return unless Rails.application.config.x.room_booking_enabled
+    return unless FeatureFlag.enabled?(:room_booking)
     return unless @contact_message.category == "creative_hosting"
 
     attributes = params.permit(room_booking: ROOM_BOOKING_FIELDS)[:room_booking]

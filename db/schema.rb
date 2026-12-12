@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -259,6 +259,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_210000) do
     t.datetime "updated_at", null: false
     t.index ["label", "position"], name: "index_faqs_on_label_and_position"
     t.index ["label"], name: "index_faqs_on_label"
+  end
+
+  create_table "feature_flag_changes", force: :cascade do |t|
+    t.string "flag", null: false
+    t.boolean "enabled", null: false
+    t.integer "changed_by_user_id"
+    t.datetime "created_at", null: false
+    t.index ["changed_by_user_id"], name: "index_feature_flag_changes_on_changed_by_user_id"
+    t.index ["flag", "id"], name: "index_feature_flag_changes_on_flag_and_id"
   end
 
   create_table "gallery_albums", force: :cascade do |t|
@@ -618,6 +627,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_210000) do
   add_foreign_key "event_interests", "users"
   add_foreign_key "events", "users", column: "creator_id"
   add_foreign_key "exceptional_closures", "users", column: "updated_by_user_id"
+  add_foreign_key "feature_flag_changes", "users", column: "changed_by_user_id"
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"

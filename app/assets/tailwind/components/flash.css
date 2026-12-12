@@ -37,8 +37,9 @@
     --flash-duration: 8s;
     --flash-exit-duration: 350ms;
 
-    /* z-[70] : au-dessus du bandeau « Ajouter à l'écran d'accueil » (z-[60]), qui cachait les messages sur téléphone. */
-    @apply fixed bottom-4 inset-x-4 z-[70] max-w-lg overflow-hidden rounded-lg shadow-lg border-l-4 transform sm:left-auto sm:w-full;
+    /* z-[110] : au-dessus du bandeau « Ajouter à l'écran d'accueil » (z-[60]) et du bouton de signalement (z-[100]),
+       qui cachaient les messages ou leur croix de fermeture. */
+    @apply fixed bottom-4 inset-x-4 z-[110] max-w-lg overflow-hidden rounded-lg shadow-lg border-l-4 transform sm:left-auto sm:w-full;
     @apply px-5 py-5;
 
     animation: flash-slide-in-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;

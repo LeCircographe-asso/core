@@ -19,7 +19,7 @@ module Permissions
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
   ]).freeze
 
-  SUPER_ADMIN = (ADMIN + %w[members.restore bug_report_widget.configure feature_flags.manage]).freeze
+  SUPER_ADMIN = (ADMIN + %w[members.restore feature_flags.manage]).freeze
 
   ALL = SUPER_ADMIN.to_set.freeze
 
