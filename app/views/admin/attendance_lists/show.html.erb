@@ -16,6 +16,9 @@
           <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center" do %>
             <i class="fas fa-user-plus mr-2"></i> Ajouter un participant
           <% end %>
+          <% if @attendance_list.event&.front_desk_open? && current_user.can?("sales.record") %>
+            <%= link_to t("admin.events.index.front_desk"), admin_event_front_desk_path(@attendance_list.event), class: "px-4 py-2 bg-brand-primary hover:bg-brand-primary-dark text-white text-sm font-medium rounded-md shadow-sm flex items-center justify-center" %>
+          <% end %>
         </div>
       </div>
       <p class="mt-2 text-sm text-gray-500">Consultez les détails et les présences enregistrées pour ce jour</p>

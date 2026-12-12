@@ -135,7 +135,7 @@ Cette séparation “Entity / Account” garantit :
 **Services non-standard (pas dans *Management):**
 - `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
 - `Admin::DashboardStatisticsService` - Service pour calculer les statistiques du dashboard admin (utilisé dans `Admin::MembersController#index`)
-- `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). Voir `domain/happy_path_flows.md` §8
+- `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). `FrontDesk::TrainingVisit` (accueil habituel) et `FrontDesk::EventVisit` (événement) disent ce qu'on y vend et où on pointe. Voir `domain/happy_path_flows.md` §8
 - `MemberNumberManagement` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
 - `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)

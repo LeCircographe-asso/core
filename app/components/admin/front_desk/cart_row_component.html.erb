@@ -13,9 +13,11 @@
       <p class="text-sm text-gray-600">
         <%= person.member_number.presence || t("#{I18N_SCOPE}.no_member_number") %> · <%= membership_summary %>
       </p>
-      <p class="text-sm <%= usable_contribution ? 'text-green-700' : 'text-gray-500' %>">
-        <%= usable_contribution ? usable_contribution_summary : t("#{I18N_SCOPE}.no_usable_contribution") %>
-      </p>
+      <% if visit.contributions? %>
+        <p class="text-sm <%= usable_contribution ? 'text-green-700' : 'text-gray-500' %>">
+          <%= usable_contribution ? usable_contribution_summary : t("#{I18N_SCOPE}.no_usable_contribution") %>
+        </p>
+      <% end %>
     </div>
 
     <div class="flex items-center gap-3">
@@ -35,13 +37,13 @@
     <% if membership_options.any? %>
       <div class="mt-2 grid gap-2 sm:grid-cols-2">
         <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
-          <%= radio_button_tag field_name(:membership_type_id), "", true, id: nil,
+          <%= radio_button_tag field_name(:membership_type_id), "", !preselected?, id: nil,
                 data: { price_cents: 0, circus: false } %>
           <%= t("#{I18N_SCOPE}.none") %>
         </label>
         <% membership_options.each do |membership_type, kind| %>
           <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
-            <%= radio_button_tag field_name(:membership_type_id), membership_type.id, false, id: nil,
+            <%= radio_button_tag field_name(:membership_type_id), membership_type.id, preselected?(membership_type), id: nil,
                   data: { price_cents: membership_type.price_cents, circus: membership_type.circus? } %>
             <span>
               <%= membership_type.name %> — <%= price(membership_type.price_cents) %>
@@ -51,20 +53,22 @@
         <% end %>
       </div>
     <% else %>
-      <p class="mt-1 text-sm text-gray-500"><%= t("#{I18N_SCOPE}.membership_covered") %></p>
+      <p class="mt-1 text-sm text-gray-500"><%= visit_text(:membership_covered) %></p>
     <% end %>
   </fieldset>
 
   <% if membership_options.any? %>
-    <%= render Admin::MembershipRequirementsFieldsComponent.new(person: person, prefix: "checkout[items][#{person.id}]") %>
+    <%= render Admin::MembershipRequirementsFieldsComponent.new(person: person, prefix: "checkout[items][#{person.id}]",
+                                                                    membership_types: membership_options.map(&:first)) %>
   <% end %>
 
-  <% if contribution_blocked? %>
+  <%# Un événement ne vend pas de cotisation et n'en décompte pas. %>
+  <% if visit.contributions? && contribution_blocked? %>
     <div>
       <p class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></p>
       <p class="mt-1 text-sm text-gray-500"><%= t("#{I18N_SCOPE}.contribution_active") %></p>
     </div>
-  <% else %>
+  <% elsif visit.contributions? %>
     <fieldset data-role="contributions">
       <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></legend>
       <p class="mt-1 text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
@@ -86,12 +90,12 @@
   <% end %>
 
   <% if present_today? %>
-    <p class="text-sm text-gray-600"><%= t("#{I18N_SCOPE}.already_present") %></p>
+    <p class="text-sm text-gray-600"><%= visit_text(:already_present) %></p>
   <% else %>
     <label class="flex min-h-11 items-center gap-2 text-sm font-medium text-gray-800">
       <%= hidden_field_tag field_name(:check_in), "0", id: nil %>
       <%= check_box_tag field_name(:check_in), "1", true, id: nil, data: { role: "check-in" } %>
-      <%= t("#{I18N_SCOPE}.check_in") %>
+      <%= visit_text(:check_in) %>
     </label>
   <% end %>
 </div>

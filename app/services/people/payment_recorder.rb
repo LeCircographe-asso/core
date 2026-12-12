@@ -186,10 +186,12 @@ module People
       errors.add(:offer_reason, :blank)
     end
 
-    # Same rule as People::OfferPolicy for memberships and contributions: only admins offer items.
+    # Same rule as People::OfferPolicy: whoever sells may offer memberships, only admins offer the rest.
     def offer_allowed_for_recorder
       return unless payment_method == "offered"
-      return if resolve_recorded_by.can?("items.offer")
+
+      only_memberships = normalize_payment_lines.all? { |line| line[:item_type] == "Membership" }
+      return if resolve_recorded_by.can?(only_memberships ? "memberships.offer" : "items.offer")
 
       errors.add(:payment_method, I18n.t("services.errors.offered_restricted"))
     rescue ActiveRecord::RecordNotFound

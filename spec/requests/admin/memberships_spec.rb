@@ -356,7 +356,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
   describe 'completing the record while selling' do
     let(:child) { create(:person, birth_date: 9.years.ago, emergency_contact_name: nil, emergency_contact_phone: nil) }
-    let(:circus) { create(:membership_type, :circus) }
+    let!(:circus) { create(:membership_type, :circus) }
 
     before { login_as(create(:user, :admin)) }
 

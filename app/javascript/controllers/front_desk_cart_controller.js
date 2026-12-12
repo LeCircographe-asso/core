@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // activées seulement avec une adhésion Cirque, total indicatif. Le montant encaissé est celui
 // calculé par FrontDesk::Checkout côté serveur.
 export default class extends Controller {
-  static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error"]
+  static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error", "paymentMethod"]
   static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, initialPersonId: String, debounceMs: { type: Number, default: 250 } }
 
   // Ouvert depuis la fiche membre (?person_id=) : la personne arrive directement dans le panier.
@@ -112,8 +112,9 @@ export default class extends Controller {
     const checkingIn = this.rowTargets.some((row) => row.querySelector("[data-role='check-in']:checked"))
     const paying = selling || this.donationCents() > 0
 
-    const { payLabel, checkInLabel } = this.submitTarget.dataset
-    this.submitTarget.value = paying || !checkingIn ? payLabel : checkInLabel
+    const { payLabel, checkInLabel, offerLabel } = this.submitTarget.dataset
+    if (!paying && checkingIn) this.submitTarget.value = checkInLabel
+    else this.submitTarget.value = this.offered() ? offerLabel : payLabel
     this.submitTarget.disabled = this.rowTargets.length === 0 || !(paying || checkingIn)
   }
 
@@ -133,7 +134,14 @@ export default class extends Controller {
     this.payerTargets[0].checked = true
   }
 
+  offered() {
+    return this.paymentMethodTarget.value === "offered"
+  }
+
+  // Offert : les adhésions et cotisations comptent pour zéro.
   totalCents() {
+    if (this.offered()) return this.donationCents()
+
     const items = this.rowTargets
       .flatMap((row) => [...row.querySelectorAll("input[type='radio'][data-price-cents]:checked:not(:disabled)")])
       .reduce((sum, input) => sum + Number(input.dataset.priceCents), 0)

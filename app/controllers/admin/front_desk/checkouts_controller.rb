@@ -3,10 +3,12 @@
 module Admin
   module FrontDesk
     class CheckoutsController < BaseController
+      include FrontDeskVisit
+
       require_permission "sales.record"
 
       def create
-        @result = ::FrontDesk::Checkout.new(recorded_by: current_user, **checkout_params).call
+        @result = ::FrontDesk::Checkout.new(recorded_by: current_user, visit: visit, **checkout_params).call
 
         respond_to do |format|
           format.turbo_stream { render status: (@result.success? ? :ok : :unprocessable_content) }

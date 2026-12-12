@@ -7,10 +7,11 @@ module People
   # Même règle pour tous les écrans : la fiche membre l'encaisse seule (#call), l'accueil la
   # regroupe avec le reste du passage (#purchase!).
   module MembershipSale
-    def self.for(person:, membership_type:, **payment)
+    # `starting_on` : premier jour d'une nouvelle adhésion (ex. le jour d'un événement saisi après coup).
+    def self.for(person:, membership_type:, starting_on: nil, **payment)
       case person.membership_purchase_kind(membership_type)
       when :new
-        MembershipCreator.new(person: person, membership_type_id: membership_type.id, **payment)
+        MembershipCreator.new(person: person, membership_type_id: membership_type.id, started_at: starting_on, **payment)
       when :renewal
         MembershipCreator.new(person: person, membership_type_id: membership_type.id, started_at: person.membership_renewal_date, **payment)
       when :upgrade

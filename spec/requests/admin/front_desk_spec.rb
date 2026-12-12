@@ -36,12 +36,12 @@ RSpec.describe "Admin front desk", type: :request do
       expect(response.body).to include(%(data-front-desk-cart-initial-person-id-value="#{person.id}"))
     end
 
-    it "hides the offered payment method from volunteers" do
+    it "lets volunteers offer, and says that a contribution needs an admin" do
       login_as(volunteer)
 
       get admin_front_desk_path
 
-      expect(response.body).not_to include('value="offered"')
+      expect(response.body).to include('value="offered"', I18n.t("admin.front_desks.show.offer_hint"))
     end
   end
 

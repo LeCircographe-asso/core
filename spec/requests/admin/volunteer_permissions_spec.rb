@@ -14,8 +14,9 @@ require "rails_helper"
 #     use the notepad and announce an exceptional closure; they may email the activation
 #     link (the person creates the account). The web account (login email, role),
 #     the FAQ, the data health report and donation receipts stay admin-only.
-#     Offering an item stays admin-only (People::OfferPolicy /
-#     items.offer); blog and opening hours stay admin-only.
+#     They may offer a membership with a reason (memberships.offer); offering
+#     anything else stays admin-only (People::OfferPolicy / items.offer), like
+#     the blog and opening hours.
 #
 # Each "forbidden" example asserts on persisted state, not on a specific
 # redirect: whatever the guard looks like, the write must not happen.
@@ -179,15 +180,16 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       end.to change(Membership, :count).by(1)
     end
 
-    it "cannot offer a membership" do
-      expect do
+    it "can offer a membership, with a reason only" do
+      offer = lambda do |reason|
         post admin_member_membership_path(person), params: {
-          membership: {
-            membership_type_id: membership_type.id,
-            payment_method: "offered", offer_reason: "Solidarity"
-          }
+          membership: { membership_type_id: membership_type.id, payment_method: "offered", offer_reason: reason }
         }
-      end.not_to change(Membership, :count)
+      end
+
+      expect { offer.call("") }.not_to change(Membership, :count)
+      expect { offer.call("Solidarity") }.to change(Membership, :count).by(1)
+      expect(person.payments.sole).to have_attributes(total_cents: 0, offer_reason: "Solidarity")
     end
 
     it "cannot update a membership" do

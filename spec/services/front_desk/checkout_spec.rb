@@ -127,13 +127,30 @@ RSpec.describe FrontDesk::Checkout do
       expect(result.message).to be_present
     end
 
-    it "refuses an offered cart recorded by a volunteer" do
-      result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id } ],
+    it "refuses a contribution offered by a volunteer" do
+      result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id, contribution_formula_id: pack10.id } ],
                         payment_method: "offered", offer_reason: "Bénévole")
 
       expect(result.success?).to be(false)
       expect(Membership.where(person: person)).to be_empty
     end
+  end
+
+  it "lets a volunteer offer a Circus membership, with a reason" do
+    items = [ { person_id: person.id, membership_type_id: circus.id } ]
+
+    expect(checkout(items: items, payment_method: "offered").success?).to be(false)
+    expect(checkout(items: items, payment_method: "offered", offer_reason: "Bénévole").payment)
+      .to have_attributes(total_cents: 0, offer_reason: "Bénévole")
+  end
+
+  it "lets a volunteer offer the upgrade to Circus" do
+    create(:membership, :active, :current, person: person, membership_type: basic)
+
+    result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id } ], payment_method: "offered", offer_reason: "Bénévole")
+
+    expect(result.success?).to be(true)
+    expect(person.reload.current_membership).to be_circus
   end
 
   it "lets an admin offer the whole cart" do

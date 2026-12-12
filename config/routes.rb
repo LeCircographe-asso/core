@@ -59,7 +59,17 @@ Rails.application.routes.draw do
       resource :membership, only: %i[show new create update destroy]
     end
     resources :roles, only: %i[index]
-    resources :events, only: %i[new create edit update destroy index]
+    # Passage au comptoir (docs/domain/happy_path_flows.md §8) : accueil habituel, ou accueil d'un événement.
+    concern :front_desk do
+      resource :front_desk, only: :show do
+        scope module: :front_desk do
+          resources :people, only: %i[index show new create]
+          resource :checkout, only: :create
+        end
+      end
+    end
+    concerns :front_desk
+    resources :events, only: %i[new create edit update destroy index], concerns: :front_desk
     resource :session, only: %i[new create destroy]
     resource :notepad, only: %i[edit update]
     resources :faqs, only: %i[index new create edit update destroy] do
@@ -73,13 +83,6 @@ Rails.application.routes.draw do
     end
     resources :attendance_lists do
       resources :attendances, only: %i[new index create show destroy]
-    end
-    # Passage au comptoir (docs/domain/happy_path_flows.md §8).
-    resource :front_desk, only: :show do
-      scope module: :front_desk do
-        resources :people, only: %i[index show new create]
-        resource :checkout, only: :create
-      end
     end
     resources :payments, only: %i[show create edit update index destroy] do
       post :restore, on: :member

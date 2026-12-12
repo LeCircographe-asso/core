@@ -9,6 +9,8 @@ module FrontDesk
   #     recorded_by: Current.user, payer_id: parent.id, payment_method: "card", donation_cents: 500,
   #     items: [ { person_id: child.id, membership_type_id: 3, contribution_formula_id: 7, check_in: true } ]
   #   ).call
+  #
+  # `visit` : le contexte, FrontDesk::TrainingVisit par défaut ou FrontDesk::EventVisit.
   class Checkout
     include ActiveModel::Model
     include ActiveModel::Attributes
@@ -18,6 +20,7 @@ module FrontDesk
     PAYMENT_METHODS = %w[cash card cheque transfer offered].freeze
 
     attr_accessor :recorded_by
+    attr_writer :visit
 
     attribute :payer_id, :integer
     attribute :items, default: -> { [] }
@@ -30,6 +33,11 @@ module FrontDesk
     validates :payment_method, inclusion: { in: PAYMENT_METHODS }
     validate :cart_has_something_to_record
     validate :cart_people_unique
+    validate :cart_sold_here
+
+    def visit
+      @visit ||= TrainingVisit.new
+    end
 
     def call
       return failure(errors.full_messages.to_sentence) unless valid?
@@ -85,7 +93,7 @@ module FrontDesk
     end
 
     def purchase_membership!(person, membership_type)
-      sale = People::MembershipSale.for(person: person, membership_type: membership_type, **payment_attributes)
+      sale = People::MembershipSale.for(person: person, membership_type: membership_type, starting_on: visit.date, **payment_attributes)
       raise I18n.t("services.front_desk_checkout.membership_already_covered", name: person.full_name) unless sale
 
       sale.purchase!
@@ -100,7 +108,7 @@ module FrontDesk
     end
 
     def payment_attributes
-      { payment_method: payment_method, offer_reason: offer_reason, recorded_by_id: recorded_by.id }
+      { payment_method: payment_method, offer_reason: reason, recorded_by_id: recorded_by.id }
     end
 
     def donation_line
@@ -113,8 +121,8 @@ module FrontDesk
         recorded_by: recorded_by,
         payment_method: payment_method,
         status: "success",
-        notes: "Accueil : #{lines.pluck(:description).join(', ')}",
-        offer_reason: offer_reason,
+        notes: "#{visit.label} : #{lines.pluck(:description).join(', ')}",
+        offer_reason: reason,
         request_uuid: request_uuid,
         total_cents: lines.sum { |line| line[:amount_cents].to_i },
         payment_lines: lines
@@ -127,25 +135,19 @@ module FrontDesk
     # Après la vente (D5) : un pointage impossible n'annule rien, il devient un avertissement.
     def check_in(people)
       people.each_with_object([ [], [] ]) do |person, (attendances, warnings)|
-        if person.attendances.at_training.exists?(date: Date.current)
+        if visit.present?(person)
           warnings << I18n.t("services.front_desk_checkout.already_present", name: person.full_name)
           next
         end
 
-        visitor = person.basic_visitor?
-        contribution = person.contributions.usable.detect(&:can_use?) unless visitor
-        unless contribution || visitor
-          warnings << I18n.t("services.front_desk_checkout.no_usable_contribution", name: person.full_name)
-          next
-        end
-
-        result = AttendanceManagement::CheckInService.new(person_id: person.id, contribution_id: contribution&.id).call
-        if result.success?
-          attendances << result.attendance
-        else
-          warnings << I18n.t("services.front_desk_checkout.check_in_failed", name: person.full_name, message: result.message)
-        end
+        attendance, warning = visit.check_in(person)
+        attendances << attendance if attendance
+        warnings << warning if warning
       end
+    end
+
+    def reason
+      offer_reason.presence || (visit.default_offer_reason if payment_method == "offered")
     end
 
     def payer
@@ -170,6 +172,15 @@ module FrontDesk
       return if cart.any? { |entry| entry[:membership_type] || entry[:contribution_formula] || entry[:check_in] }
 
       errors.add(:base, I18n.t("services.front_desk_checkout.nothing_to_record"))
+    end
+
+    def cart_sold_here
+      return if cart.all? do |entry|
+        (entry[:membership_type].nil? || visit.sells_membership?(entry[:membership_type])) &&
+          (entry[:contribution_formula].nil? || visit.contributions?)
+      end
+
+      errors.add(:base, I18n.t("services.front_desk_checkout.not_sold_at_event"))
     end
 
     def cart_people_unique
