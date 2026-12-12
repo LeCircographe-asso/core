@@ -28,7 +28,7 @@
       <p class="text-sm text-gray-700 mb-3">
         <%= usable_contribution.contribution_formula.name %>
         <% if usable_contribution.has_session_limit? %>
-          — <%= pluralize(usable_contribution.sessions_remaining, "séance restante") %>
+          — <%= t("admin.members.attendances.sessions_left", count: usable_contribution.sessions_remaining) %>
         <% end %>
       </p>
       <%= button_to t("admin.members.attendances.confirm_button"),
@@ -66,7 +66,7 @@
               <% lenders.each do |candidate, contribution| %>
                 <li class="flex items-center justify-between py-2">
                   <span class="text-sm text-gray-800">
-                    <%= candidate.full_name %> — <%= pluralize(contribution.sessions_remaining, "séance restante") %>
+                    <%= candidate.full_name %> — <%= t("admin.members.attendances.sessions_left", count: contribution.sessions_remaining) %>
                   </span>
                   <%= button_to t("admin.members.attendances.use_lender_button"),
                         admin_member_attendances_path(person),

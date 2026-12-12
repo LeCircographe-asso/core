@@ -166,7 +166,7 @@
                           end
                         %>
                         <i class="<%= icon_class %> mr-2"></i>
-                        <span class="text-sm font-medium text-gray-900"><%= attendance_list.list_type.humanize %></span>
+                        <span class="text-sm font-medium text-gray-900"><%= t("admin.attendance_lists.types.#{attendance_list.list_type}") %></span>
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -193,7 +193,7 @@
                       %>
                       <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= status_class %>">
                         <i class="<%= status_icon %> mr-1"></i>
-                        <%= attendance_list.status.humanize %>
+                        <%= t("admin.attendance_lists.statuses.#{attendance_list.status}") %>
                       </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -258,7 +258,7 @@
                 %>
                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= status_class %>">
                   <i class="<%= status_icon %> mr-1"></i>
-                  <%= attendance_list.status.humanize %>
+                  <%= t("admin.attendance_lists.statuses.#{attendance_list.status}") %>
                 </span>
               </div>
             </div>
@@ -274,7 +274,7 @@
                   end
                 %>
                 <i class="<%= icon_class %> mr-2 w-5"></i>
-                <span class="text-sm font-medium text-gray-900"><%= attendance_list.list_type.humanize %></span>
+                <span class="text-sm font-medium text-gray-900"><%= t("admin.attendance_lists.types.#{attendance_list.list_type}") %></span>
               </div>
               
               <div class="grid grid-cols-2 gap-2 text-xs text-gray-600">

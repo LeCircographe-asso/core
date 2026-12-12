@@ -207,6 +207,14 @@ fr:
     attendance_lists:
       index:
         clear_search: Effacer la recherche
+      types:
+        training: "Entraînement"
+        event: "Événement"
+        meeting: "Réunion"
+      statuses:
+        open: "Ouvert"
+        close: "Fermé"
+        archived: "Archivé"
     sidebar:
       dashboard: "Tableau de bord"
       menu: "Menu"
@@ -237,7 +245,7 @@ fr:
         title: "Accueil"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
-        search_placeholder: "Nom ou prénom (2 lettres minimum)"
+        search_placeholder: "Nom ou n° d'adhérent"
         checkout_member: "Encaisser à l'accueil"
         new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
@@ -246,11 +254,13 @@ fr:
         donation: "Don (€)"
         total: "Total :"
         submit: "Encaisser"
+        submit_check_in: "Enregistrer la présence"
         submitting: "Enregistrement…"
     front_desk:
       people:
         index:
           no_results: "Aucune personne trouvée."
+          more_results: "Seules les %{count} premières personnes sont affichées : précisez le nom."
           no_membership: "sans adhésion"
           add: "Ajouter"
           create_person: "Créer une fiche"
@@ -441,6 +451,15 @@ fr:
       sign_in_required_alert: Connecte-toi avec un compte autorisé pour accéder à l’administration.
       staff_only_alert: Ton compte n’a pas les droits d’accès à l’administration. Utilise un compte admin ou super-admin, ou demande l’accès à l’équipe.
     attendances:
+      new:
+        search_label: "Rechercher une personne"
+        search_placeholder: "Nom ou n° d'adhérent"
+        search_submit: "Rechercher"
+        search_hint: "Tapez un nom pour trouver la personne à ajouter."
+        no_results: "Aucune personne trouvée, ou déjà dans cette liste."
+        more_results: "Seules les %{count} premières personnes sont affichées : précisez le nom."
+        no_email: "Pas d'email"
+        add: "Ajouter"
       create:
         success: Présence enregistrée avec succès
       destroy:
@@ -980,6 +999,9 @@ fr:
         confirm_title: Enregistrer la présence ?
         confirm_button: Enregistrer la présence
         no_usable_contribution: Aucune cotisation utilisable pour aujourd'hui.
+        sessions_left:
+          one: "%{count} séance restante"
+          other: "%{count} séances restantes"
         buy_and_record: Acheter une cotisation
         lend_prompt: Ou utiliser le carnet Pack 10 de quelqu'un d'autre (déjà adhérent Cirque)
         search_placeholder: Nom, prénom...
@@ -1308,7 +1330,7 @@ fr:
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       success: "Passage enregistré."
-      nothing_to_pay: "Le panier est vide : ajoutez une adhésion, une cotisation ou un don."
+      nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
       membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
       already_present: "%{name} est déjà pointé·e aujourd'hui."

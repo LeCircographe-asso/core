@@ -58,6 +58,23 @@ RSpec.describe "Admin front desk", type: :request do
       expect(response.body).not_to include(other.full_name)
     end
 
+    it "finds people by first and last name, and shows the number that tells namesakes apart" do
+      person.update!(member_number: "26C042")
+
+      get admin_front_desk_people_path(q: "lola trap")
+
+      expect(response.body).to include(person.full_name, "26C042")
+    end
+
+    it "says when more people match than the list shows" do
+      create_list(:person, 11, last_name: "Martin")
+
+      get admin_front_desk_people_path(q: "Martin")
+
+      expect(response.body.scan("front-desk-cart#add").size).to eq(10)
+      expect(CGI.unescapeHTML(response.body)).to include(I18n.t("admin.front_desk.people.index.more_results", count: 10))
+    end
+
     it "renders a cart row offering what the person can buy" do
       circus
       pack10
@@ -135,6 +152,19 @@ RSpec.describe "Admin front desk", type: :request do
         expect(payment).to have_attributes(person_id: person.id, total_cents: 1000 + 7000 + 550, payment_method: "card", recorded_by_id: volunteer.id)
         expect(person.attendances.where(date: Date.current)).to exist
         expect(response.body).to include(I18n.t("admin.front_desk.checkouts.summary.title"))
+      end
+
+      it "checks in a member who has nothing to pay" do
+        member = create(:person, :with_circus_membership)
+        create(:contribution, person: member, contribution_formula: pack10, sessions_remaining: 4)
+
+        expect do
+          checkout(payer_id: member.id, items: { member.id.to_s => { person_id: member.id, check_in: "1" } })
+        end.not_to change(Payment, :count)
+
+        expect(response).to have_http_status(:ok)
+        expect(member.attendances.where(date: Date.current)).to exist
+        expect(response.body).to include(I18n.t("admin.front_desk.checkouts.summary.title"), 'action="remove"')
       end
 
       it "shows the error and sells nothing when the cart is refused" do

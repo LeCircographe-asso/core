@@ -8,17 +8,26 @@ RSpec.describe 'Admin::Attendances', type: :request do
   before { login_as(admin) }
 
   describe 'GET /admin/attendance_lists/:attendance_list_id/attendances/new' do
-    it 'lists only people not already on the list' do
+    it 'finds only people not already on the list' do
       attendance_list = create(:attendance_list)
-      already_added = create(:person)
+      already_added = create(:person, first_name: 'Lola', last_name: 'Trapeze')
       create(:attendance, person: already_added, attendance_list: attendance_list)
-      available = create(:person)
+      available = create(:person, first_name: 'Lola', last_name: 'Jongle')
 
-      get new_admin_attendance_list_attendance_path(attendance_list)
+      get new_admin_attendance_list_attendance_path(attendance_list, q: 'lola')
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include(available.full_name)
       expect(response.body).not_to include(already_added.full_name)
+    end
+
+    it 'lists nobody before a search' do
+      person = create(:person, first_name: 'Lola', last_name: 'Jongle')
+
+      get new_admin_attendance_list_attendance_path(create(:attendance_list))
+
+      expect(response.body).to include(I18n.t('admin.attendances.new.search_hint'))
+      expect(response.body).not_to include(person.full_name)
     end
   end
 
