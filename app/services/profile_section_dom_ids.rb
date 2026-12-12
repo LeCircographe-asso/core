@@ -5,5 +5,6 @@
 module ProfileSectionDomIds
   CONTACT_SECTION = "profile_contact_section"
   ACCOUNT_SECTION = "profile_account_section"
+  EMAIL_CHANGE = "email_change"
   FLASH_FRAME = "flash"
 end
