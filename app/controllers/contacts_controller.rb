@@ -69,8 +69,10 @@ class ContactsController < ApplicationController
     Rails.logger.error("[ContactsController] #{reason}: contact message ##{@contact_message.id} kept in the admin inbox only")
   end
 
+  # Reprend la saisie même quand la limite d'envois refuse la requête avant l'action : le texte n'est pas perdu.
   def form_values
-    return {} unless @contact_message
+    @contact_message ||= ContactMessage.new(contact_params)
+    @room_booking ||= build_room_booking
 
     { name: @contact_message.name, email: @contact_message.email, category: @contact_message.category, message: @contact_message.body,
       room_booking: @room_booking }
@@ -79,7 +81,11 @@ class ContactsController < ApplicationController
   def respond_with_success
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.update("contact_form", partial: "pages/contact/form_inner", locals: { contact: {}, status: :success })
+        # Le flash est vidé : l'erreur d'un envoi précédent ne reste pas à côté du « Merci ».
+        render turbo_stream: [
+          turbo_stream.update("contact_form", partial: "pages/contact/form_inner", locals: { contact: {}, status: :success }),
+          turbo_stream.update(ProfileSectionDomIds::FLASH_FRAME, "")
+        ]
       end
       format.html { redirect_to page_path("contact_us"), notice: t("contacts.create.sent_notice") }
     end

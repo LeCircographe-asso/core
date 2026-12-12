@@ -26,7 +26,7 @@ La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDe
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
 - [ ] **Adhérent** : déroulé et corrigé en largeur téléphone le 2026-12-12 ; reste à l'essayer sur un vrai téléphone. Numéro SIRET à remplir dans les CGU, que chacun doit accepter.
-- [ ] **Public** : adhérer / payer, formulaire de contact, galerie.
+- [ ] **Public** : adhérer, contact et galerie déroulés et corrigés en largeur téléphone le 2026-12-12 ; reste à les essayer sur un vrai téléphone. Galerie : touche Échap, bouton retour et focus de la photo agrandie arrivent avec la PR #726 ; pas encore de balayage au doigt.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
 - [ ] **Restes admin (vus le 2026-12-12)** : onglets de la fiche membre et des actualités inaccessibles au clavier (`tabs_controller.js`) ; bouton « Ajouter un participant » bleu, hors charte ; pagination « Prev / Next » en anglais ; icônes d'action de 24 px dans `/admin/members` ; fil d'Ariane des registres coupé sur mobile ; après un ajout au registre, revenir à la recherche.

@@ -1,5 +1,7 @@
-<%# Grille masonry + lightbox. items : [{ thumb:, full:, alt: }] %>
-<section class="mb-12 fade-in" data-controller="lightbox">
+<%# Grille masonry + lightbox. items : [{ thumb:, full:, alt: }]
+    Pas de .fade-in sur cette section : son transform calait la lightbox (position: fixed) sur la
+    section au lieu de l'écran, et une grille très longue n'atteint jamais le seuil qui la rend visible. %>
+<section class="mb-12" data-controller="lightbox">
 
   <%# ── Grille masonry CSS columns ── %>
   <div class="columns-2 md:columns-3 gap-3">
