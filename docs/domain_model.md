@@ -101,7 +101,7 @@ erDiagram
 
 #### `ContributionFormula` — Catalogue versionné
 - **Champs** : `name`, `duration` enum (`:day | :trimester | :annual | :pack10`), `price_cents`, `sessions_count`, `validity_days`, `version`, `effective_from`, `effective_until`.
-- **Méthode** : `.available_for(person)` — exige une adhésion Cirque active.
+- **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---
 

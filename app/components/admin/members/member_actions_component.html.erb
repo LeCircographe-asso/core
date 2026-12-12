@@ -11,9 +11,9 @@
   <% end %>
 </div>
 
-<% if unavailable_notes.any? %>
+<% if notes.any? %>
   <ul class="mb-4 space-y-1 text-sm text-gray-600">
-    <% unavailable_notes.each do |note| %>
+    <% notes.each do |note| %>
       <li class="flex items-start gap-2">
         <i class="fas fa-info-circle mt-1 text-gray-400" aria-hidden="true"></i>
         <span><%= note %></span>

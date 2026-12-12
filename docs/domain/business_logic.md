@@ -29,7 +29,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Catégories `basic` / `circus` / `event` ; le tarif est porté par `rate_kind`, pas par la catégorie.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).
-- **Achat** : une seule règle pour tous les écrans, `Person#membership_purchase_kind`, appliquée par `People::MembershipSale` (fiche membre et accueil) :
+- **Achat** : une seule règle pour tous les écrans, `Person#membership_purchase_kind`, appliquée par `People::MembershipSale` (à l'accueil, seul endroit où l'on vend) :
   - `:new` — aucune adhésion en cours, démarre aujourd'hui ;
   - `:upgrade` — Basique → Cirque, immédiat, **plein tarif** du nouveau type (pas de prorata) ;
   - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
@@ -46,7 +46,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 4. Formule de cotisation (ContributionFormula) et cotisation (Contribution)
 
 - **Formules** (versionnées, rattachées à un type Cirque) : Journée 4 €, Trimestriel 60 €, Annuel 120 €, Carnet de 10 (Pack 10) 30 €. Prix en centimes ; un changement de prix passe par `create_price_change!` (jamais de mutation d'une version déjà vendue), archivage par `archive!`.
-- **Disponibilité** : `ContributionFormula.available_for(person)` exige une adhésion Cirque en cours ; `offered_to(person)` liste les formules au tarif de la personne sans cette condition (comptoir, adhésion achetée dans le même passage).
+- **Disponibilité** : `Person#contribution_purchase_kind` dit ce qu'on peut vendre ; l'adhésion Cirque en cours est vérifiée à la vente (elle peut être achetée dans le même passage). Formules aux deux tarifs : le réduit se déclare en vendant.
 - **Durées** : Journée jusqu'à la fin du jour d'achat, 1 séance ; Trimestre 90 jours ; Annuel 1 an ; Pack 10 sans expiration, 10 séances.
 - **Une seule cotisation active et utilisable** par personne : en acheter une autre passe par l'upgrade.
 - **Utilisation** (`Contribution#can_use?`) : statut actif, séances restantes si limitées, non expirée, **adhésion Cirque en cours**. Le pointage décompte une séance (Pack 10, Journée) ; Trimestre/Annuel ne décomptent rien.

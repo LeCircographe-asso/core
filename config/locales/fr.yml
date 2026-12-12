@@ -302,7 +302,19 @@ fr:
         none: "Aucune"
         membership_covered: "Adhésion déjà en cours : rien à acheter."
         contribution: "Cotisation"
-        contribution_active: "Cotisation déjà active : pour changer de formule, passez par la fiche membre."
+        contribution_covered: "Cotisation en cours : rien à acheter."
+        keep_contribution: "Garder la cotisation en cours"
+        contribution_kinds:
+          upgrade: "Remplace la cotisation en cours (plein tarif)"
+        loan: "Utiliser le carnet de quelqu'un d'autre"
+        loan_label: "Carnet prêté par"
+        loan_none: "Aucun carnet prêté"
+        loan_option:
+          one: "%{name} (%{count} séance restante)"
+          other: "%{name} (%{count} séances restantes)"
+        reduced_rate: "Motif du tarif réduit"
+        reduced_rate_choose: "Choisir un motif"
+        reduced_rate_proof: "Précision ou justificatif"
         needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
         already_present: "Déjà pointé·e aujourd'hui."
         check_in: "Présent aujourd'hui"
@@ -319,6 +331,7 @@ fr:
           title: "Passage enregistré"
           paid_by: "%{name} a réglé %{amount} (%{method})."
           checked_in: "Présence enregistrée : %{names}."
+          membership: "Adhésion du %{start} au %{end}, numéro %{number} :"
           next_visit: "Nouveau passage"
     imports:
       index:
@@ -830,22 +843,10 @@ fr:
       emergency_contact_phone: "Téléphone du contact d'urgence"
     memberships:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
-      new:
-        renew: "Renouveler l'adhésion"
-        renewal_starts_on: "La nouvelle adhésion démarrera le %{date}, au lendemain de l'actuelle."
       update:
         success: Adhésion mise à jour avec succès.
       destroy:
         deactivated: Adhésion désactivée avec succès.
-      create:
-        duplicate_active: Cette personne possède déjà une adhésion active.
-        renewed: "Adhésion renouvelée : %{name}, à partir du %{date}."
-        success_with_contribution_hint: Adhésion créée avec succès ! Vous pouvez maintenant ajouter une cotisation depuis la fiche utilisateur.
-        upgrade_failed_alert: 'Erreur lors de l''upgrade: %{message}'
-        membership_creation_failed_alert: 'Erreur lors de la création de l''adhésion: %{message}'
-        upgrade_notice_offered: Adhésion upgradée avec succès ! %{name} - Offert
-        upgrade_notice_paid: 'Adhésion upgradée avec succès ! %{name} - Montant: %{amount}€'
-        member_number_changed_suffix: " | Numéro d'adhérent changé: %{old_number} → %{new_number}"
     notepads:
       edit:
         breadcrumb_modify: Modifier le bloc-note
@@ -908,18 +909,6 @@ fr:
         failure: "Échec du désarchivage : %{message}"
       destroy:
         destroyed: Formule de cotisation supprimée avec succès !
-    contributions:
-      new:
-        person_required_alert: Sélectionnez une personne avant d'acheter une cotisation.
-        needs_circus_membership_alert: Cette personne doit avoir une adhésion Cirque pour acheter une cotisation (formule).
-      create:
-        purchased: Cotisation enregistrée avec succès !
-        purchase_failed_alert: 'Erreur lors de l''achat : %{message}'
-        beneficiary_without_person: Un bénéficiaire additionnel n'a pas de personne sélectionnée ; rien n'a été enregistré, merci de réessayer.
-        attendance_not_recorded_warning: 'Attention, présence non enregistrée : %{details}'
-      upgrade:
-        success_notice: Cotisation upgradée avec succès.
-        failure_alert: 'Erreur lors de l''upgrade: %{message}'
     roles:
       no_web_account: Cette personne n'a pas de compte web, aucun rôle à modifier.
       labels:
@@ -958,10 +947,7 @@ fr:
           expired: "Fin de la dernière adhésion"
           number: "Numéro d'adhérent %{number}"
       member_actions:
-        add_membership: "Ajouter une adhésion"
-        upgrade_to_circus: "Passer en adhésion Cirque"
-        renew_membership: "Renouveler l'adhésion"
-        contribution_needs_circus: "Cotisation : il faut d'abord une adhésion Cirque."
+        renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
         view_contribution: "Voir cotisation"
         view_contribution_remaining: "Voir cotisation (%{count} restantes)"
         mark_present: "Marquer présent aujourd'hui"
@@ -978,9 +964,6 @@ fr:
         delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."
         delete: "Supprimer"
         delete_confirm: "Êtes-vous sûr de vouloir supprimer cette personne ?"
-        buy_contribution: "Acheter une cotisation"
-        manage_contributions: "Gérer les cotisations"
-        manage_contributions_remaining: "Gérer les cotisations (%{count} restantes)"
         back_to_list: "Retour à la liste"
       profiles:
         update:
@@ -1333,6 +1316,8 @@ fr:
       offer_restricted:
         membership: "Vous ne pouvez pas offrir d'adhésion."
         contribution: "Seuls les admins et super-admins peuvent offrir une cotisation."
+      reduced_rate_needs_reason: "%{name} : indiquez le motif du tarif réduit, avec une précision si c'est « Autre »."
+      contribution_upgrade_not_allowed: "On ne peut pas passer de « %{from} » à « %{to} »."
       offer_needs_reason: "Une raison doit être fournie pour offrir."
       attendance_list_exists: "Il y a déjà un registre le %{date}."
       record_not_found: "Élément introuvable : il a peut-être été supprimé."
@@ -1362,6 +1347,7 @@ fr:
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
       membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
+      contribution_already_covered: "%{name} a déjà une cotisation en cours : rien à acheter."
       not_sold_at_event: "À un événement, seule l'adhésion simple se prend. Le reste se vend à l'accueil habituel."
       already_present: "%{name} est déjà pointé·e aujourd'hui."
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
@@ -1497,12 +1483,6 @@ fr:
         members_list: Membres
         create_web_account: Créer un compte web
         new_member: Nouveau membre
-      memberships:
-        management: Gestion des Adhésions
-        membership: Adhésion
-        upgrade_to_circus: Upgrade vers Cirque
-        new_membership: Nouvelle adhésion
-        edit_membership: Modifier adhésion
       payments:
         history: Historique des paiements
         management: Gestion des paiements
@@ -1511,8 +1491,6 @@ fr:
         formula_named: 'Formule : %{name}'
         new_formula: Nouvelle formule
         edit_named: 'Modifier : %{name}'
-      contributions:
-        new_contribution: Nouvelle cotisation
       opening_hours:
         title: Horaires d'ouverture
       gallery_photos:

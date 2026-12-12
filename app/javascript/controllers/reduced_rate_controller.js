@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="reduced-rate"
 export default class extends Controller {
-  static targets = ["details", "checkbox", "select", "reason", "proof"]
+  static targets = ["details", "checkbox", "reason", "proof"]
 
   connect() {
     this.refresh()
@@ -13,15 +13,7 @@ export default class extends Controller {
     this.toggleProof()
   }
 
-  // Deux déclencheurs possibles : une case à cocher (fiche personne) ou un
-  // <select> de type d'adhésion dont l'option choisie porte data-reduced-rate="true"
-  // (formulaire d'adhésion — cf. Admin::MembershipsHelper#membership_type_select_options).
   isReducedRateActive() {
-    if (this.hasSelectTarget) {
-      const option = this.selectTarget.selectedOptions[0]
-      return option ? option.dataset.reducedRate === "true" : false
-    }
-
     const checkbox = this.checkboxTarget || this.element.querySelector('input[type="checkbox"]')
     return checkbox ? checkbox.checked : false
   }
@@ -42,11 +34,6 @@ export default class extends Controller {
 
   // Action when the checkbox changes
   checkboxChanged() {
-    this.refresh()
-  }
-
-  // Action when the membership type select changes
-  selectChanged() {
     this.refresh()
   }
 

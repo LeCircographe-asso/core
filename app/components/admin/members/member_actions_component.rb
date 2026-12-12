@@ -34,19 +34,19 @@ module Admin
 
         [
           front_desk_action,
-          *membership_actions,
-          *contribution_actions,
+          view_contribution_action,
           attendance_action,
           (invite_account_action if user.nil?)
         ].compact
       end
 
-      # What is not possible yet and why: plain text, not a greyed-out button.
-      def unavailable_notes
+      # What is to be done, or not possible yet and why: plain text, not a greyed-out button.
+      def notes
         return [] if is_deleted
 
+        renewal_date = person.membership_renewal_date
         [
-          (i18n(:contribution_needs_circus) unless person.can_buy_contribution_formulas?),
+          (i18n(:renewal_due, date: l(renewal_date - 1.day)) if renewal_date),
           (i18n(:invitation_needs_email) if user.nil? && person.email.blank? && current_user.can?("accounts.invite"))
         ].compact
       end
@@ -61,28 +61,6 @@ module Admin
         ].compact
       end
 
-      # What can be sold now (Person#membership_purchase_kind). An ongoing membership that is not about
-      # to end needs no button: the « Adhésion » tab shows it.
-      def membership_actions
-        current = person.current_membership
-        return [ membership_link(:add_membership) ] unless current
-
-        [
-          (membership_link(:renew_membership) if person.membership_renewal_date),
-          (membership_link(:upgrade_to_circus, upgrade: true) if current.basic?)
-        ].compact
-      end
-
-      def membership_link(label, **)
-        link_to i18n(label), new_admin_member_membership_path(person, **), class: PRIMARY_BUTTON
-      end
-
-      def contribution_actions
-        return [] unless person.can_buy_contribution_formulas?
-
-        [ view_contribution_action, link_to(contribution_action_label, new_admin_contribution_path(person_id: person.id), class: PRIMARY_BUTTON) ].compact
-      end
-
       # Active contributions are listed in the « Adhésion » tab.
       def view_contribution_action
         active_contribution = person.contributions.currently_active.first
@@ -93,15 +71,16 @@ module Admin
           remaining = active_contribution.remaining_entries.to_i
           label = i18n(:view_contribution_remaining, count: remaining) if remaining.positive?
         end
-        link_to label, admin_member_path(person, anchor: "membership"), class: PRIMARY_BUTTON
+        link_to label, admin_member_path(person, anchor: "membership"), class: OUTLINE_BUTTON
       end
 
-      # Passage complet (adhésion + cotisation + don + présence, un seul paiement) avec cette personne dans le panier.
+      # Seule façon de vendre : le passage (adhésion, cotisation, don, présence, un seul paiement), avec
+      # cette personne déjà dans le panier.
       def front_desk_action
         return unless current_user.can?("sales.record")
 
         link_to t("admin.front_desks.show.checkout_member"), helpers.admin_front_desk_path(person_id: person.id),
-                class: OUTLINE_BUTTON
+                class: PRIMARY_BUTTON
       end
 
       def attendance_action
@@ -176,17 +155,6 @@ module Admin
                   method: :delete,
                   form: { data: { turbo_confirm: i18n(:delete_confirm) } },
                   class: "text-red-600 hover:text-red-800 hover:underline bg-transparent border-none cursor-pointer"
-      end
-
-      def contribution_action_label
-        active_contribution = person.contributions.currently_active.first
-        return i18n(:buy_contribution) unless active_contribution
-        return i18n(:manage_contributions) unless active_contribution.contribution_formula.duration == "pack10"
-
-        remaining = active_contribution.remaining_entries.to_i
-        return i18n(:manage_contributions) unless remaining.positive?
-
-        i18n(:manage_contributions_remaining, count: remaining)
       end
     end
   end

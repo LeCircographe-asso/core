@@ -168,29 +168,9 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     end
   end
 
-  describe "membership sales (Admin::MembershipsController)" do
+  describe "membership corrections (Admin::MembershipsController)" do
     let(:person) { create(:person) }
     let(:membership_type) { create(:membership_type) }
-
-    it "can sell a membership" do
-      expect do
-        post admin_member_membership_path(person), params: {
-          membership: { membership_type_id: membership_type.id, payment_method: "cash" }
-        }
-      end.to change(Membership, :count).by(1)
-    end
-
-    it "can offer a membership, with a reason only" do
-      offer = lambda do |reason|
-        post admin_member_membership_path(person), params: {
-          membership: { membership_type_id: membership_type.id, payment_method: "offered", offer_reason: reason }
-        }
-      end
-
-      expect { offer.call("") }.not_to change(Membership, :count)
-      expect { offer.call("Solidarity") }.to change(Membership, :count).by(1)
-      expect(person.payments.sole).to have_attributes(total_cents: 0, offer_reason: "Solidarity")
-    end
 
     it "cannot update a membership" do
       membership = create(:membership, person: person, membership_type: membership_type, status: :active)
@@ -210,26 +190,33 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     end
   end
 
-  describe "contribution sales (Admin::ContributionsController)" do
-    let(:person) { create(:person, :with_circus_membership) }
-    let(:formula) { create(:contribution_formula, :pack10, membership_type: person.current_membership.membership_type) }
+  describe "sales (Admin::FrontDesk::CheckoutsController)" do
+    let(:person) { create(:person) }
+    let(:circus) { create(:membership_type, :circus) }
+    let(:formula) { create(:contribution_formula, :pack10, membership_type: circus) }
 
-    it "can sell a contribution" do
-      expect do
-        post admin_contributions_path, params: {
-          person_id: person.id,
-          contribution: { contribution_formula_id: formula.id, payment_method: "cash" }
-        }
-      end.to change(Contribution, :count).by(1)
+    def sell(item, **payment)
+      post admin_front_desk_checkout_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }, params: {
+        checkout: { payer_id: person.id, payment_method: "cash", items: { person.id => { person_id: person.id, **item } }, **payment }
+      }
+    end
+
+    it "can sell a membership and a contribution" do
+      expect { sell({ membership_type_id: circus.id, contribution_formula_id: formula.id }) }
+        .to change(Membership, :count).by(1).and change(Contribution, :count).by(1)
+    end
+
+    it "can offer a membership, with a reason only" do
+      expect { sell({ membership_type_id: circus.id }, payment_method: "offered", offer_reason: "") }.not_to change(Membership, :count)
+      expect { sell({ membership_type_id: circus.id }, payment_method: "offered", offer_reason: "Solidarity") }.to change(Membership, :count).by(1)
+      expect(person.payments.sole).to have_attributes(total_cents: 0, offer_reason: "Solidarity")
     end
 
     it "cannot offer a contribution" do
-      expect do
-        post admin_contributions_path, params: {
-          person_id: person.id,
-          contribution: { contribution_formula_id: formula.id, payment_method: "offered", offer_reason: "Solidarity" }
-        }
-      end.not_to change(Contribution, :count)
+      create(:membership, :active, :current, person: person, membership_type: circus)
+
+      expect { sell({ contribution_formula_id: formula.id }, payment_method: "offered", offer_reason: "Solidarity") }
+        .not_to change(Contribution, :count)
     end
   end
 

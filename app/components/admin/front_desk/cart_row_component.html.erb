@@ -1,4 +1,4 @@
-<div id="<%= row_id %>" class="surface-card scroll-mt-16 p-4 space-y-4"
+<div id="<%= row_id %>" class="group/row surface-card scroll-mt-16 p-4 space-y-4"
      data-front-desk-cart-target="row" data-circus-now="<%= circus_now? %>">
   <%= hidden_field_tag field_name(:person_id), person.id, id: nil %>
 
@@ -44,7 +44,7 @@
         <% membership_options.each do |membership_type, kind| %>
           <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
             <%= radio_button_tag field_name(:membership_type_id), membership_type.id, preselected?(membership_type), id: nil,
-                  data: { price_cents: membership_type.price_cents, circus: membership_type.circus? } %>
+                  data: { price_cents: membership_type.price_cents, circus: membership_type.circus?, reduced: membership_type.reduced_rate? } %>
             <span>
               <%= membership_type.name %> — <%= price(membership_type.price_cents) %>
               <span class="block text-xs text-gray-500"><%= kind_label(kind) %></span>
@@ -62,30 +62,60 @@
                                                                     membership_types: membership_options.map(&:first)) %>
   <% end %>
 
+  <% if reduced_rate_to_declare? %>
+    <%# Visible seulement quand un tarif réduit est choisi (CSS seul). %>
+    <fieldset class="hidden space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3 group-has-[[data-reduced=true]:checked]/row:block">
+      <legend class="sr-only"><%= t("#{I18N_SCOPE}.reduced_rate") %></legend>
+      <label class="block text-sm font-medium text-gray-700">
+        <%= t("#{I18N_SCOPE}.reduced_rate") %>
+        <%= select_tag field_name(:reduced_rate_reason), options_for_select(Person::REDUCED_RATE_REASONS - [ "Mineur" ]), id: nil,
+              include_blank: t("#{I18N_SCOPE}.reduced_rate_choose"), class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+      </label>
+      <label class="hidden text-sm font-medium text-gray-700 group-has-[option[value=Autre]:checked]/row:block">
+        <%= t("#{I18N_SCOPE}.reduced_rate_proof") %>
+        <%= text_field_tag field_name(:reduced_rate_proof), nil, id: nil, autocomplete: "off",
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+      </label>
+    </fieldset>
+  <% end %>
+
   <%# Un événement ne vend pas de cotisation et n'en décompte pas. %>
-  <% if visit.contributions? && contribution_blocked? %>
+  <% if visit.contributions? && contribution_options.empty? %>
     <div>
       <p class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></p>
-      <p class="mt-1 text-sm text-gray-500"><%= t("#{I18N_SCOPE}.contribution_active") %></p>
+      <p class="mt-1 text-sm text-gray-500"><%= t("#{I18N_SCOPE}.contribution_covered") %></p>
     </div>
   <% elsif visit.contributions? %>
-    <fieldset data-role="contributions">
+    <fieldset class="space-y-2" data-role="contributions">
       <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></legend>
-      <p class="mt-1 text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
-      <div class="mt-2 grid gap-2 sm:grid-cols-2">
+      <p class="text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
+      <div class="grid gap-2 sm:grid-cols-2">
         <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
           <%= radio_button_tag field_name(:contribution_formula_id), "", true, id: nil,
                 data: { price_cents: 0 } %>
-          <%= t("#{I18N_SCOPE}.none") %>
+          <%= t("#{I18N_SCOPE}.#{usable_contribution ? "keep_contribution" : "none"}") %>
         </label>
-        <% contribution_formulas.each do |formula| %>
+        <% contribution_options.each do |formula, kind| %>
           <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
             <%= radio_button_tag field_name(:contribution_formula_id), formula.id, false, id: nil,
-                  data: { price_cents: formula.price_cents } %>
-            <%= formula.name %> — <%= price(formula.price_cents) %>
+                  data: { price_cents: formula.price_cents, reduced: formula.reduced_rate? } %>
+            <span>
+              <%= formula.name %> — <%= price(formula.price_cents) %>
+              <% if (label = contribution_kind_label(kind)) %>
+                <span class="block text-xs text-gray-500"><%= label %></span>
+              <% end %>
+            </span>
           </label>
         <% end %>
       </div>
+      <% if lendable_options.any? %>
+        <details data-role="loan">
+          <summary class="flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-brand-primary underline"><%= t("#{I18N_SCOPE}.loan") %></summary>
+          <%= select_tag field_name(:lent_contribution_id), options_for_select(lendable_options), id: nil,
+                include_blank: t("#{I18N_SCOPE}.loan_none"), "aria-label": t("#{I18N_SCOPE}.loan_label"),
+                class: "block w-full rounded-md border-gray-300 shadow-sm sm:w-auto" %>
+        </details>
+      <% end %>
     </fieldset>
   <% end %>
 

@@ -19,7 +19,8 @@ module Admin
 
       def checkout_params
         permitted = params.expect(checkout: [ :payer_id, :payment_method, :offer_reason, :donation_euros, :request_uuid,
-                                              { items: [ [ :person_id, :membership_type_id, :contribution_formula_id, :check_in,
+                                              { items: [ [ :person_id, :membership_type_id, :contribution_formula_id, :check_in, :lent_contribution_id,
+                                                           :reduced_rate_reason, :reduced_rate_proof,
                                                            *People::MembershipRequirements::FIELDS ] ] } ])
         {
           payer_id: permitted[:payer_id],

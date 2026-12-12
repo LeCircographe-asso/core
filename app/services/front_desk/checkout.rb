@@ -43,7 +43,7 @@ module FrontDesk
       return failure(errors.full_messages.to_sentence) unless valid?
 
       sale = ActiveRecord::Base.transaction { record_sale! }
-      attendances, warnings = check_in(sale[:check_in_people])
+      attendances, warnings = check_in(sale[:check_ins])
       # Ni vente ni présence : ce n'est pas un passage, on dit pourquoi.
       return failure(warnings.to_sentence) if sale[:payment].nil? && attendances.empty?
 
@@ -72,6 +72,9 @@ module FrontDesk
       cart.each do |entry|
         People::MembershipRequirements.complete(entry[:person], entry[:details])
         entry[:person].save! if entry[:person].changed?
+        # Après l'enregistrement : une date de naissance complétée rend un mineur éligible d'office.
+        entry[:person].declare_reduced_rate!(**entry[:reduced_rate]) if reduced_rate_sold?(entry)
+        entry[:person].save! if entry[:person].changed?
 
         if entry[:membership_type]
           purchase = purchase_membership!(entry[:person], entry[:membership_type])
@@ -89,7 +92,7 @@ module FrontDesk
       lines << donation_line if donation_cents.to_i.positive?
 
       { payment: (record_payment!(lines) if lines.any?), memberships: memberships, contributions: contributions,
-        check_in_people: cart.select { |entry| entry[:check_in] }.pluck(:person) }
+        check_ins: cart.select { |entry| entry[:check_in] } }
     end
 
     def purchase_membership!(person, membership_type)
@@ -100,11 +103,14 @@ module FrontDesk
     end
 
     def purchase_contribution!(person, contribution_formula)
-      People::ContributionCreator.new(
-        person: payer,
-        beneficiaries: [ { person: person, contribution_formula: contribution_formula } ],
-        **payment_attributes
-      ).purchase!(recorded_by).first
+      sale = People::ContributionSale.for(person: person, contribution_formula: contribution_formula, **payment_attributes)
+      raise I18n.t("services.front_desk_checkout.contribution_already_covered", name: person.full_name) unless sale
+
+      sale.purchase!
+    end
+
+    def reduced_rate_sold?(entry)
+      [ entry[:membership_type], entry[:contribution_formula] ].compact.any?(&:reduced_rate?)
     end
 
     def payment_attributes
@@ -133,14 +139,15 @@ module FrontDesk
     end
 
     # Après la vente (D5) : un pointage impossible n'annule rien, il devient un avertissement.
-    def check_in(people)
-      people.each_with_object([ [], [] ]) do |person, (attendances, warnings)|
+    def check_in(entries)
+      entries.each_with_object([ [], [] ]) do |entry, (attendances, warnings)|
+        person = entry[:person]
         if visit.present?(person)
           warnings << I18n.t("services.front_desk_checkout.already_present", name: person.full_name)
           next
         end
 
-        attendance, warning = visit.check_in(person)
+        attendance, warning = visit.check_in(person, lent_contribution: entry[:lent_contribution])
         attendances << attendance if attendance
         warnings << warning if warning
       end
@@ -161,6 +168,8 @@ module FrontDesk
           person: Person.find(item[:person_id]),
           membership_type: item[:membership_type_id].presence && MembershipType.find(item[:membership_type_id]),
           contribution_formula: item[:contribution_formula_id].presence && ContributionFormula.find(item[:contribution_formula_id]),
+          lent_contribution: item[:lent_contribution_id].presence && Contribution.find(item[:lent_contribution_id]),
+          reduced_rate: { reason: item[:reduced_rate_reason], proof: item[:reduced_rate_proof] },
           check_in: ActiveModel::Type::Boolean.new.cast(item[:check_in]) || false,
           details: item.slice(*People::MembershipRequirements::FIELDS)
         }
