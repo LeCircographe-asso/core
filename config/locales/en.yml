@@ -182,6 +182,7 @@ en:
           checked_in: "Attendance recorded: %{names}."
           membership: "Membership from %{start} to %{end}, number %{number}:"
           next_visit: "New visit"
+          payment: "View the payment"
     imports:
       index:
         title: Import/Export
@@ -430,6 +431,11 @@ en:
         view_contribution: "View contribution"
         view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
+        mark_present_confirm:
+          zero: "Check in? The last session will be used."
+          one: "Check in? One session will be used, %{count} will be left."
+          other: "Check in? One session will be used, %{count} will be left."
+        no_usable_contribution: "No usable contribution today: at the front desk you can sell one or use someone else's Pack10."
         invite_account: "Invite to activate their space"
         reinvite_account: "Resend the invitation"
         invite_account_confirm: "Send %{email} the link for %{name} to activate their space?"
@@ -461,23 +467,8 @@ en:
         login_email: Login email
         edit_login_email: Edit
       attendances:
-        already_present: "%{name} is already checked in for today."
-        basic_visitor: "Day visit with a Basic membership: no contribution is used."
-        needs_membership: "An active Basic or Circus membership is required to record attendance."
-        confirm_title: Record attendance?
-        confirm_button: Record attendance
-        no_usable_contribution: No usable contribution for today.
-        sessions_left:
-          one: "%{count} session left"
-          other: "%{count} sessions left"
-        buy_and_record: Buy a contribution
-        lend_prompt: Or use someone else's Pack10 (must already be a Circus member)
-        search_placeholder: First name, last name...
-        search_submit: Search
-        no_lenders_found: No available Pack10 found.
-        use_lender_button: Use this Pack10
-        success: Attendance recorded!
-        lent_by: "Session borrowed from %{name}'s Pack10."
+        create:
+          recorded: "Attendance recorded: %{name}."
       create:
         invalid_data_alert: "Invalid data: %{details}"
         success_person_user_membership: "Person, web account and membership created!"
@@ -765,19 +756,6 @@ en:
       update:
         success: Status updated.
         invalid_status: Invalid status.
-    donations:
-      new:
-        title: Record a donation
-        heading: New donation
-        submitting: "Sending…"
-        donor_label: Recipient (person record)
-        amount_label: Amount (EUR)
-        amount_placeholder: "0.00"
-        submit: Save donation
-        cancel: Cancel
-        missing_person: Select a person to record a donation.
-      create:
-        recorded: Donation recorded
     donation_receipts:
       show:
         cancelled: "This payment is cancelled: its receipt is no longer valid."

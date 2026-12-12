@@ -334,6 +334,7 @@ fr:
           checked_in: "Présence enregistrée : %{names}."
           membership: "Adhésion du %{start} au %{end}, numéro %{number} :"
           next_visit: "Nouveau passage"
+          payment: "Voir le paiement"
     imports:
       index:
         title: Import/Export
@@ -758,19 +759,6 @@ fr:
       update:
         success: Statut mis à jour.
         invalid_status: Statut invalide.
-    donations:
-      new:
-        title: Enregistrer un don
-        heading: Nouveau don
-        submitting: "Envoi…"
-        donor_label: Bénéficiaire (fiche personne)
-        amount_label: Montant (€)
-        amount_placeholder: "0.00"
-        submit: Enregistrer le don
-        cancel: Annuler
-        missing_person: Sélectionnez une personne pour enregistrer un don.
-      create:
-        recorded: Donation prise en compte
     donation_receipts:
       show:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
@@ -987,6 +975,11 @@ fr:
         view_contribution: "Voir cotisation"
         view_contribution_remaining: "Voir cotisation (%{count} restantes)"
         mark_present: "Marquer présent aujourd'hui"
+        mark_present_confirm:
+          zero: "Marquer présent ? La dernière séance sera décomptée."
+          one: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
+          other: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
+        no_usable_contribution: "Aucune cotisation utilisable aujourd'hui : à l'accueil, vous pouvez en vendre une ou utiliser le carnet de quelqu'un d'autre."
         invite_account: "Inviter à activer l'espace"
         reinvite_account: "Renvoyer l'invitation"
         invite_account_confirm: "Envoyer à %{email} le lien pour que %{name} active son espace ?"
@@ -1035,23 +1028,8 @@ fr:
       check_deletion_permissions:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
-        already_present: "%{name} est déjà enregistré·e comme présent·e aujourd'hui."
-        basic_visitor: "Visite du jour avec une adhésion Basique : aucune cotisation n'est utilisée."
-        needs_membership: "Une adhésion Basique ou Cirque en cours est nécessaire pour enregistrer une présence."
-        confirm_title: Enregistrer la présence ?
-        confirm_button: Enregistrer la présence
-        no_usable_contribution: Aucune cotisation utilisable pour aujourd'hui.
-        sessions_left:
-          one: "%{count} séance restante"
-          other: "%{count} séances restantes"
-        buy_and_record: Acheter une cotisation
-        lend_prompt: Ou utiliser le carnet Pack 10 de quelqu'un d'autre (déjà adhérent Cirque)
-        search_placeholder: Nom, prénom...
-        search_submit: Chercher
-        no_lenders_found: Aucun carnet disponible trouvé.
-        use_lender_button: Utiliser ce carnet
-        success: Présence enregistrée !
-        lent_by: "Séance empruntée au carnet de %{name}."
+        create:
+          recorded: "Présence enregistrée : %{name}."
   contacts:
     create:
       success_title: Merci !

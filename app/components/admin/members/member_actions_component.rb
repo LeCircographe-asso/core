@@ -47,6 +47,7 @@ module Admin
         renewal_date = person.membership_renewal_date
         [
           (i18n(:renewal_due, date: l(renewal_date - 1.day)) if renewal_date),
+          (i18n(:no_usable_contribution) if contribution_missing?),
           (i18n(:invitation_needs_email) if user.nil? && person.email.blank? && current_user.can?("accounts.invite"))
         ].compact
       end
@@ -83,12 +84,23 @@ module Admin
                 class: PRIMARY_BUTTON
       end
 
+      # Un seul appui quand il n'y a rien à vendre ni à choisir ; sinon (cotisation, carnet prêté) c'est l'accueil.
       def attendance_action
-        return unless person.can_buy_contribution_formulas? || person.basic_visitor?
+        return unless current_user.can?("attendances.manage") && visit.ready_to_check_in?(person)
 
-        link_to i18n(:mark_present), new_admin_member_attendance_path(person),
-                class: GREEN_BUTTON,
-                data: { turbo_frame: "attendance-frame-#{person.id}" }
+        contribution = visit.own_contribution(person)
+        confirm = i18n(:mark_present_confirm, count: contribution.sessions_remaining - 1) if contribution&.has_session_limit?
+        helpers.button_to i18n(:mark_present), helpers.admin_member_attendances_path(person),
+                          form: { class: "w-full sm:w-auto", data: { turbo_confirm: confirm }.compact },
+                          class: GREEN_BUTTON
+      end
+
+      def contribution_missing?
+        person.can_buy_contribution_formulas? && !visit.present?(person) && visit.own_contribution(person).nil?
+      end
+
+      def visit
+        @visit ||= ::FrontDesk::TrainingVisit.new
       end
 
       # Lien « Activer mon espace » envoyé à l'email de la fiche (docs/domain/happy_path_flows.md §9).
@@ -122,8 +134,10 @@ module Admin
       end
 
       def make_donation_action
+        return unless current_user.can?("sales.record")
+
         link_to i18n(:make_donation),
-                new_admin_donation_path(person_id: person.id),
+                helpers.admin_front_desk_path(person_id: person.id, donation: 1),
                 class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
       end
 

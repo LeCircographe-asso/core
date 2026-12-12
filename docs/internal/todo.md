@@ -19,7 +19,6 @@
 
 ## Un seul « passage » pour vendre et pointer (décidé le 2026-12-12)
 La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDesk::Checkout`) à vendre. Fait ; il reste :
-- [ ] **Deux autres chemins à ranger** : « Enregistrer un don » de la fiche (espèces seulement) et la fenêtre « Marquer présent » (le prêt de carnet y est aussi) font la même chose que l'accueil.
 - [ ] **Code duplicable** : une installation par association, pas de multi-association. Dans le code nouveau, éviter d'écrire en dur « Cirque » / « Basique » ou le nom de l'association.
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
