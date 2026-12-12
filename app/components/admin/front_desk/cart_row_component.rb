@@ -31,7 +31,7 @@ module Admin
       end
 
       def kind_label(kind)
-        return t("#{I18N_SCOPE}.kinds.renewal", date: l(current_membership.ended_at + 1.day)) if kind == :renewal
+        return t("#{I18N_SCOPE}.kinds.renewal", date: l(person.membership_renewal_date)) if kind == :renewal
 
         t("#{I18N_SCOPE}.kinds.#{kind}")
       end

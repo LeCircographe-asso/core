@@ -301,6 +301,9 @@ en:
       staff_only_alert: Your account does not have administration access. Use an admin or super-admin account, or ask the team for access.
     memberships:
       no_current_membership_alert: This person has no ongoing membership.
+      new:
+        renew: "Renew membership"
+        renewal_starts_on: "The new membership starts on %{date}, the day after the current one ends."
       create:
         upgrade_failed_alert: 'Error during upgrade: %{message}'
         membership_creation_failed_alert: 'Error creating membership: %{message}'
@@ -308,6 +311,7 @@ en:
         upgrade_notice_paid: 'Membership upgraded successfully! %{name} — Amount: %{amount}€'
         member_number_changed_suffix: " | Member number changed: %{old_number} → %{new_number}"
         duplicate_active: "This person already has an active membership."
+        renewed: "Membership renewed: %{name}, from %{date}."
         success_with_contribution_hint: "Membership created! You can now add a contribution from the member page."
       update:
         success: "Membership updated."

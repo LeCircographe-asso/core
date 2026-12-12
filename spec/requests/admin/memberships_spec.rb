@@ -354,6 +354,69 @@ RSpec.describe 'Admin::Memberships', type: :request do
     end
   end
 
+  # Same rule as the front desk (Person#membership_purchase_kind), whatever the screen.
+  describe 'renewing from the member page' do
+    let(:person) { create(:person) }
+    let(:circus) { create(:membership_type, :circus) }
+    let(:basic) { create(:membership_type, :basic) }
+
+    before { login_as(create(:user, :admin)) }
+
+    def ongoing(type, ends_in:)
+      create(:membership, :active, person: person, membership_type: type,
+                                   started_at: ends_in.from_now.to_date - 1.year, ended_at: ends_in.from_now.to_date)
+    end
+
+    def buy(type)
+      post admin_member_membership_path(person), params: { membership: { membership_type_id: type.id, payment_method: 'cash' } }
+    end
+
+    it 'sells a renewal that starts the day after the current membership ends' do
+      current = ongoing(circus, ends_in: 10.days)
+
+      expect { buy(circus) }.to change(Payment, :count).by(1)
+
+      expect(person.memberships.order(:started_at).last.started_at).to eq(current.ended_at + 1.day)
+      expect(current.reload).to be_active
+      expect(response).to redirect_to(admin_member_path(person))
+      expect(flash[:notice]).to include(I18n.l(current.ended_at + 1.day))
+    end
+
+    it 'says on the form when the renewal will start' do
+      current = ongoing(circus, ends_in: 10.days)
+
+      get new_admin_member_membership_path(person)
+
+      expect(response.body).to include(CGI.escapeHTML(I18n.t('admin.memberships.new.renewal_starts_on', date: I18n.l(current.ended_at + 1.day))))
+    end
+
+    it 'does not sell the same renewal twice' do
+      ongoing(circus, ends_in: 10.days)
+      buy(circus)
+
+      expect { buy(circus) }.not_to change(Payment, :count)
+      expect(flash[:alert]).to eq(I18n.t('admin.memberships.create.duplicate_active'))
+    end
+
+    it 'sells nothing while the current membership still has months to run' do
+      ongoing(circus, ends_in: 6.months)
+
+      expect { buy(circus) }.not_to change(Payment, :count)
+      expect(response).to redirect_to(admin_member_path(person))
+
+      get new_admin_member_membership_path(person)
+      expect(response).to redirect_to(admin_member_path(person))
+    end
+
+    it 'moves a Basic member to Circus even when the form does not say it is an upgrade' do
+      ongoing(basic, ends_in: 6.months)
+
+      buy(circus)
+
+      expect(person.reload.current_membership.membership_type).to eq(circus)
+    end
+  end
+
   describe 'PATCH /admin/members/:member_id/membership' do
     context 'when authenticated as admin' do
       let(:admin) { create(:user, :admin) }

@@ -82,20 +82,10 @@ module FrontDesk
     end
 
     def purchase_membership!(person, membership_type)
-      case person.membership_purchase_kind(membership_type)
-      when :new
-        membership_creator(person, membership_type).purchase!
-      when :renewal
-        membership_creator(person, membership_type, started_at: person.current_membership.ended_at + 1.day).purchase!
-      when :upgrade
-        People::MembershipUpgrader.new(person: person, new_membership_type_id: membership_type.id, **payment_attributes).purchase!
-      else
-        raise I18n.t("services.front_desk_checkout.membership_already_covered", name: person.full_name)
-      end
-    end
+      sale = People::MembershipSale.for(person: person, membership_type: membership_type, **payment_attributes)
+      raise I18n.t("services.front_desk_checkout.membership_already_covered", name: person.full_name) unless sale
 
-    def membership_creator(person, membership_type, started_at: nil)
-      People::MembershipCreator.new(person: person, membership_type_id: membership_type.id, started_at: started_at, **payment_attributes)
+      sale.purchase!
     end
 
     def purchase_contribution!(person, contribution_formula)

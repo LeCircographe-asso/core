@@ -648,6 +648,13 @@ RSpec.describe Person, type: :model do
       expect(person.membership_purchase_kind(circus)).to eq(:renewal)
     end
 
+    it 'is nil once the membership that follows is already sold' do
+      current = create(:membership, :active, person: person, membership_type: circus, started_at: 11.months.ago, ended_at: 10.days.from_now)
+      create(:membership, :active, person: person, membership_type: circus, started_at: current.ended_at + 1.day, ended_at: current.ended_at + 1.year)
+
+      expect(person.membership_purchase_kind(circus)).to be_nil
+    end
+
     it 'is nil when the ongoing membership already covers the purchase' do
       create(:membership, :active, :current, person: person, membership_type: circus)
 
