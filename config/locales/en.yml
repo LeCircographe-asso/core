@@ -121,7 +121,7 @@ en:
           email: "Email"
           phone: "Phone"
           emergency_contact: "Emergency contact"
-          emergency_contact_hint: "Required for a minor. Prefilled with the cart's payer."
+          emergency_contact_hint: "Required for a minor to take a Circus membership. Prefilled with the cart's payer."
           invite_account: "Send the link to activate their online space"
           invite_account_hint: "Adults with an email only. They choose their own password."
           emergency_contact_name: "Contact name"
@@ -129,9 +129,6 @@ en:
           submit: "Create and add to cart"
           submitting: "Creating…"
           cancel: "Cancel"
-      quick_person_form:
-        email_or_phone: "Enter an email or a phone number."
-        emergency_contact_required: "A minor needs an emergency contact (name and phone)."
       cart_row:
         minor: "Minor"
         no_member_number: "No number"
@@ -299,6 +296,15 @@ en:
       unauthorized_alert: You do not have access to this page.
       sign_in_required_alert: Sign in with an authorized account to access the administration area.
       staff_only_alert: Your account does not have administration access. Use an admin or super-admin account, or ask the team for access.
+    new_person_rules:
+      already_known: "%{name} already has a record (same name, same date of birth). Find it with the search."
+    membership_requirements_fields:
+      title: "Missing information"
+      birth_date_hint: "The date of birth is required to become a member."
+      contact_hint: "Emergency contact: required for a minor who takes a Circus membership."
+      birth_date: "Date of birth"
+      emergency_contact_name: "Emergency contact name"
+      emergency_contact_phone: "Emergency contact phone"
     memberships:
       no_current_membership_alert: This person has no ongoing membership.
       new:
@@ -1504,6 +1510,8 @@ en:
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
+      membership_needs_birth_date: "%{name}'s date of birth is required to become a member."
+      membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
       success: "Visit recorded."

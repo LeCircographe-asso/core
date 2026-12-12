@@ -39,6 +39,18 @@ class Person < ApplicationRecord
   validates :member_number, uniqueness: true, allow_blank: true
   validate :email_not_used_by_other_user_account
   validate :reduced_rate_consistency
+  validate :birth_date_in_the_past, if: :birth_date_changed?
+
+  # Même prénom et même nom, sans tenir compte des accents ni de la casse.
+  def self.identity_key(first_name, last_name)
+    I18n.transliterate("#{first_name} #{last_name}").downcase.squish
+  end
+
+  # Très probablement la même personne : même nom et même date de naissance.
+  def self.same_identity(first_name, last_name, birth_date)
+    key = identity_key(first_name, last_name)
+    where(birth_date: birth_date).select { |person| identity_key(person.first_name, person.last_name) == key }
+  end
 
   def full_name
     "#{first_name} #{last_name}"
@@ -298,6 +310,10 @@ class Person < ApplicationRecord
   # NOTE: is_minor and the associated reduced rate are recomputed on each save.
   # If a person turns 18 between two saves, the flag won't auto-update until
   # the record is next written. Consider a nightly job if real-time accuracy matters.
+  def birth_date_in_the_past
+    errors.add(:birth_date, :invalid) if birth_date.present? && birth_date > Date.current
+  end
+
   def compute_minor_status
     return unless birth_date.present?
 

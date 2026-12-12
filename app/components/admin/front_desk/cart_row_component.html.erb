@@ -55,6 +55,10 @@
     <% end %>
   </fieldset>
 
+  <% if membership_options.any? %>
+    <%= render Admin::MembershipRequirementsFieldsComponent.new(person: person, prefix: "checkout[items][#{person.id}]") %>
+  <% end %>
+
   <% if contribution_blocked? %>
     <div>
       <p class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></p>

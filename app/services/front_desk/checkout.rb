@@ -62,6 +62,9 @@ module FrontDesk
       lines = []
 
       cart.each do |entry|
+        People::MembershipRequirements.complete(entry[:person], entry[:details])
+        entry[:person].save! if entry[:person].changed?
+
         if entry[:membership_type]
           purchase = purchase_membership!(entry[:person], entry[:membership_type])
           memberships << purchase[:membership]
@@ -156,7 +159,8 @@ module FrontDesk
           person: Person.find(item[:person_id]),
           membership_type: item[:membership_type_id].presence && MembershipType.find(item[:membership_type_id]),
           contribution_formula: item[:contribution_formula_id].presence && ContributionFormula.find(item[:contribution_formula_id]),
-          check_in: ActiveModel::Type::Boolean.new.cast(item[:check_in]) || false
+          check_in: ActiveModel::Type::Boolean.new.cast(item[:check_in]) || false,
+          details: item.slice(*People::MembershipRequirements::FIELDS)
         }
       end
     end

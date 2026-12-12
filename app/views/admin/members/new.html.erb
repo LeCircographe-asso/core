@@ -117,7 +117,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <i class="fas fa-user text-gray-400"></i>
                     </div>
-                    <%= person_form.text_field :first_name, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md" %>
+                    <%= person_form.text_field :first_name, required: @person.nil?, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md" %>
                   </div>
                 </div>
 
@@ -127,7 +127,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <i class="fas fa-user text-gray-400"></i>
                     </div>
-                    <%= person_form.text_field :last_name, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md" %>
+                    <%= person_form.text_field :last_name, required: @person.nil?, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md" %>
                   </div>
                 </div>
 
@@ -162,7 +162,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <i class="fas fa-calendar text-gray-400"></i>
                     </div>
-                    <%= person_form.date_field :birth_date,
+                    <%= person_form.date_field :birth_date, required: @person.nil?, max: Date.current,
                         class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md",
                         data: { minor_calculator_target: "birthDate", action: "change->minor-calculator#updateDisplay" } %>
                   </div>
@@ -172,6 +172,17 @@
                 </div>
 
                 <%= render "address_fields", form: person_form %>
+
+                <% %i[emergency_contact_name emergency_contact_phone].each do |field| %>
+                  <div>
+                    <%= person_form.label field, t("admin.membership_requirements_fields.#{field}"), class: "block text-sm font-medium text-gray-700" %>
+                    <%= person_form.public_send(field == :emergency_contact_phone ? :telephone_field : :text_field, field,
+                          class: "mt-1 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md") %>
+                    <% if field == :emergency_contact_name %>
+                      <p class="mt-1 text-xs text-gray-500"><%= t("admin.membership_requirements_fields.contact_hint") %></p>
+                    <% end %>
+                  </div>
+                <% end %>
               </div>
             <% end %>
           </div>
@@ -246,7 +257,7 @@
               <i class="fas fa-info-circle text-blue-500 mr-2"></i>
               <h3 class="text-sm font-medium text-gray-800">Informations importantes</h3>
             </div>
-            <p class="text-sm text-gray-600">Après la création, vous serez redirigé vers la page de création d'adhésion pour finaliser l'inscription.</p>
+            <p class="text-sm text-gray-600">Après la création, la fiche s'ouvre : vous pourrez y ajouter une adhésion.</p>
           </div>
 
           <div class="flex justify-end pt-5 border-t border-gray-200">

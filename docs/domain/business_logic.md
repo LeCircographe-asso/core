@@ -15,6 +15,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 - **Person** = fiche CRM (identité, historique financier, soft delete `SoftDeletable`). **User** = compte web, toujours lié à une Person (`belongs_to :person`, NOT NULL). Une Person peut exister sans User, jamais l'inverse.
 - Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Fusion : `People::AccountMerger`.
+- **Créer une fiche depuis l'admin** (liste ou accueil, `Admin::NewPersonRules`) : nom, prénom et date de naissance obligatoires ; email et téléphone facultatifs. Refusé si une fiche a déjà le même nom (sans accents ni casse) et la même date de naissance.
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
 - **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.
@@ -33,6 +34,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
   - `:upgrade` — Basique → Cirque, immédiat, **plein tarif** du nouveau type (pas de prorata) ;
   - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
   - `nil` — déjà couverte, rien à vendre. Cirque → Basique et même type : interdits.
+- **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : date de naissance pour toute adhésion ; contact d'urgence (nom et téléphone) pour un mineur qui prend une adhésion Cirque, facultatif pour une Basique. Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.
 - **Paiement** : toute adhésion vendue produit une `PaymentLine` (`People::MembershipCreator`, `People::MembershipUpgrader`).
 
 ## 3. Numéro d'adhérent

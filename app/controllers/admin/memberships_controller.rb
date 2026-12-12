@@ -22,7 +22,7 @@ module Admin
     end
 
     # Both rates are always offered: the reduced rate is declared while buying, not beforehand
-    # (see #apply_reduced_rate_selection!).
+    # (see #update_person_for_sale!).
     def new
       @current_membership = @person.current_membership
       types = MembershipType.current_versions.order(:price_cents).group_by { |type| @person.membership_purchase_kind(type) }
@@ -40,7 +40,7 @@ module Admin
       kind = @person.membership_purchase_kind(membership_type)
       renewal_date = @person.membership_renewal_date
       return redirect_already_covered unless kind
-      return unless apply_reduced_rate_selection!(membership_type, params_hash)
+      return unless update_person_for_sale!(membership_type, params_hash)
 
       result = People::MembershipSale.for(
         person: @person,
@@ -116,7 +116,8 @@ module Admin
     end
 
     def membership_purchase_params
-      params.expect(membership: %i[membership_type_id payment_method custom_amount_cents offer_reason upgrade donation_amount])
+      params.expect(membership: [ :membership_type_id, :payment_method, :custom_amount_cents, :offer_reason, :upgrade, :donation_amount,
+                                  *People::MembershipRequirements::FIELDS ])
     end
 
     def payment_method_from(params_hash)
@@ -143,18 +144,20 @@ module Admin
     # Déclare le tarif réduit sur la personne au moment même du choix de l'adhésion,
     # plutôt que d'exiger une déclaration préalable sur la fiche. Voir Person#reduced_rate_consistency
     # pour la validation (raison obligatoire, justificatif si "Autre").
-    def apply_reduced_rate_selection!(membership_type, params_hash)
-      return true unless membership_type.reduced_rate?
-
-      @person.assign_attributes(
-        reduced_rate_eligible: true,
-        reduced_rate_reason: params[:reduced_rate_reason].presence,
-        reduced_rate_proof: params[:reduced_rate_proof].presence
-      )
+    # Les informations manquantes pour adhérer (People::MembershipRequirements) se complètent au même moment.
+    def update_person_for_sale!(membership_type, params_hash)
+      People::MembershipRequirements.complete(@person, params_hash)
+      if membership_type.reduced_rate?
+        @person.assign_attributes(
+          reduced_rate_eligible: true,
+          reduced_rate_reason: params[:reduced_rate_reason].presence,
+          reduced_rate_proof: params[:reduced_rate_proof].presence
+        )
+      end
 
       return true if @person.save
 
-      redirect_to new_admin_member_membership_path(@person, upgrade: params_hash[:upgrade]),
+      redirect_to new_admin_member_membership_path(@person, upgrade: params_hash[:upgrade].presence),
                   alert: @person.errors.full_messages.to_sentence
       false
     end
