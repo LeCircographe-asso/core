@@ -32,6 +32,11 @@ class MembershipType < ApplicationRecord
     category == "circus"
   end
 
+  # La pratique demande de pouvoir joindre un responsable (voir People::MembershipRequirements).
+  def minors_need_emergency_contact?
+    circus?
+  end
+
   def basic?
     category == "basic"
   end

@@ -85,6 +85,7 @@ module People
       raise I18n.t("services.errors.membership_overlap", name: person.full_name) if overlapping_membership
 
       membership_type = MembershipType.find(membership_type_id)
+      MembershipRequirements.validate!(person, membership_type)
       recorded_by = find_recorded_by
 
       People::OfferPolicy.validate!(

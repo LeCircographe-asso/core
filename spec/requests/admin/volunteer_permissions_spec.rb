@@ -28,7 +28,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     it "can create a member" do
       expect do
         post admin_members_path, params: {
-          member: { person: { first_name: "Jane", last_name: "Doe", email: "jane.doe@example.test" } }
+          member: { person: { first_name: "Jane", last_name: "Doe", birth_date: "1990-01-01", email: "jane.doe@example.test" } }
         }
       end.to change(Person, :count).by(1)
     end
@@ -37,7 +37,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       post admin_members_path, params: {
         member: {
           create_web_account: "1", system_role: "no_role", email_address: "jane.doe@example.test",
-          person: { first_name: "Jane", last_name: "Doe", email: "jane.doe@example.test" }
+          person: { first_name: "Jane", last_name: "Doe", birth_date: "1990-01-01", email: "jane.doe@example.test" }
         }
       }
 
@@ -49,7 +49,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
         post admin_members_path, params: {
           member: {
             create_web_account: "1", system_role: "volunteer", email_address: "jane.doe@example.test",
-            person: { first_name: "Jane", last_name: "Doe", email: "jane.doe@example.test" }
+            person: { first_name: "Jane", last_name: "Doe", birth_date: "1990-01-01", email: "jane.doe@example.test" }
           }
         }
       end.not_to change(User, :count)

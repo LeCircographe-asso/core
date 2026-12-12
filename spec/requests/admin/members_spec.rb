@@ -34,6 +34,7 @@ RSpec.describe 'Admin::Members', type: :request do
               person: {
                 first_name: 'Jane',
                 last_name: 'Doe',
+                birth_date: '1990-01-01',
                 email: 'jane.doe@local.test',
                 phone: '0600000000',
                 newsletter_subscribed: '1'
@@ -110,6 +111,7 @@ RSpec.describe 'Admin::Members', type: :request do
             person: {
               first_name: 'Camille',
               last_name: 'Martin',
+              birth_date: '1990-01-01',
               email: 'deja-utilise@example.com'
             }
           }

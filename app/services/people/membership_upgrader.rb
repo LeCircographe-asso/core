@@ -69,6 +69,8 @@ module People
       current_membership = person.current_membership
       raise "Aucune adhésion active à upgrader" unless current_membership
 
+      MembershipRequirements.validate!(person, new_membership_type)
+
       People::OfferPolicy.validate!(
         recorded_by: recorded_by,
         person: person,

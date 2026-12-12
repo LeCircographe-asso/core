@@ -19,21 +19,33 @@ RSpec.describe Admin::FrontDesk::QuickPersonForm do
     expect(form.errors).to include(:birth_date)
   end
 
-  it "requires an email or a phone" do
-    form = described_class.new(adult.except(:email))
+  it "needs neither an email nor a phone" do
+    expect(described_class.new(adult.except(:email)).save).to be(true)
+  end
 
-    expect(form.save).to be(false)
-    expect(form.errors.full_messages).to include(I18n.t("admin.front_desk.quick_person_form.email_or_phone"))
+  it "refuses someone who already has a record: same name, whatever the accents, and same birth date" do
+    create(:person, first_name: "LOLA", last_name: "Trapèze", birth_date: adult[:birth_date])
+    form = described_class.new(adult)
+
+    expect { form.save }.not_to change(Person, :count)
+    expect(form.errors.full_messages).to include(I18n.t("admin.new_person_rules.already_known", name: "Lola Trapeze"))
+  end
+
+  it "accepts a namesake born on another day" do
+    create(:person, first_name: "Lola", last_name: "Trapeze", birth_date: Date.new(1991, 5, 1))
+
+    expect(described_class.new(adult).save).to be(true)
+  end
+
+  it "refuses a birth date in the future" do
+    expect(described_class.new(adult.merge(birth_date: Date.tomorrow)).save).to be(false)
   end
 
   describe "minors" do
     let(:child) { adult.merge(birth_date: 10.years.ago.to_date, email: nil, phone: "0611223344") }
 
-    it "requires an emergency contact" do
-      form = described_class.new(child)
-
-      expect(form.save).to be(false)
-      expect(form.errors.full_messages).to include(I18n.t("admin.front_desk.quick_person_form.emergency_contact_required"))
+    it "does not need the emergency contact yet: it is asked when a Circus membership is sold" do
+      expect(described_class.new(child).save).to be(true)
     end
 
     it "creates a minor with an emergency contact, on the reduced rate" do

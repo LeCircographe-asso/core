@@ -354,6 +354,34 @@ RSpec.describe 'Admin::Memberships', type: :request do
     end
   end
 
+  describe 'completing the record while selling' do
+    let(:child) { create(:person, birth_date: 9.years.ago, emergency_contact_name: nil, emergency_contact_phone: nil) }
+    let(:circus) { create(:membership_type, :circus) }
+
+    before { login_as(create(:user, :admin)) }
+
+    def buy(**details)
+      post admin_member_membership_path(child), params: { membership: { membership_type_id: circus.id, payment_method: 'cash', **details } }
+    end
+
+    it 'asks for the emergency contact on the form' do
+      get new_admin_member_membership_path(child)
+
+      expect(response.body).to include('membership[emergency_contact_name]', 'membership[emergency_contact_phone]')
+      expect(response.body).not_to include('membership[birth_date]')
+    end
+
+    it 'refuses a Circus membership for a minor without emergency contact, and says why' do
+      expect { buy }.not_to change(Membership, :count)
+      expect(flash[:alert]).to include(I18n.t('services.errors.membership_needs_emergency_contact', name: child.full_name, type: circus.name))
+    end
+
+    it 'sells it once the contact is given' do
+      expect { buy(emergency_contact_name: 'Lou Fil', emergency_contact_phone: '0612345670') }.to change(Membership, :count).by(1)
+      expect(child.reload.emergency_contact_name).to eq('Lou Fil')
+    end
+  end
+
   # Same rule as the front desk (Person#membership_purchase_kind), whatever the screen.
   describe 'renewing from the member page' do
     let(:person) { create(:person) }

@@ -272,7 +272,7 @@ fr:
           email: "Email"
           phone: "Téléphone"
           emergency_contact: "Contact d'urgence"
-          emergency_contact_hint: "Obligatoire pour un mineur. Prérempli avec le payeur du panier."
+          emergency_contact_hint: "Obligatoire pour qu'un mineur prenne une adhésion Cirque. Prérempli avec le payeur du panier."
           invite_account: "Envoyer le lien pour activer son espace en ligne"
           invite_account_hint: "Adulte avec email uniquement. La personne choisira elle-même son mot de passe."
           emergency_contact_name: "Nom du contact"
@@ -280,9 +280,6 @@ fr:
           submit: "Créer et ajouter au panier"
           submitting: "Création…"
           cancel: "Annuler"
-      quick_person_form:
-        email_or_phone: "Renseignez un email ou un téléphone."
-        emergency_contact_required: "Un mineur doit avoir un contact d'urgence (nom et téléphone)."
       cart_row:
         minor: "Mineur"
         no_member_number: "Sans numéro"
@@ -806,6 +803,15 @@ fr:
         failure: "Échec du désarchivage : %{message}"
       destroy:
         destroyed: Type d'adhésion supprimé avec succès !
+    new_person_rules:
+      already_known: "%{name} a déjà une fiche (même nom, même date de naissance). Retrouvez-la avec la recherche."
+    membership_requirements_fields:
+      title: "À compléter sur la fiche"
+      birth_date_hint: "La date de naissance est obligatoire pour adhérer."
+      contact_hint: "Contact d'urgence : obligatoire pour un mineur qui prend une adhésion Cirque."
+      birth_date: "Date de naissance"
+      emergency_contact_name: "Nom du contact d'urgence"
+      emergency_contact_phone: "Téléphone du contact d'urgence"
     memberships:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
       new:
@@ -1328,6 +1334,8 @@ fr:
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
+      membership_needs_birth_date: "La date de naissance de %{name} est obligatoire pour adhérer."
+      membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       success: "Passage enregistré."

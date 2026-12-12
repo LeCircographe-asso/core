@@ -155,7 +155,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 
 ### Étapes nominales
 
-1. Le bénévole recherche la ou les personnes (prénom et nom dans n'importe quel ordre, sans accents, ou numéro d'adhérent : `PersonNameSearch`), ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom, date de naissance, email **ou** téléphone ; contact d'urgence obligatoire pour un mineur, prérempli avec le payeur). La fiche créée rejoint directement le panier.
+1. Le bénévole recherche la ou les personnes (prénom et nom dans n'importe quel ordre, sans accents, ou numéro d'adhérent : `PersonNameSearch`), ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom, date de naissance ; email et téléphone facultatifs ; contact d'urgence prérempli avec le payeur, exigé seulement à la vente d'une adhésion Cirque à un mineur). La fiche créée rejoint directement le panier.
 2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur. Rien à régler (adhésion et cotisation en cours) : le bouton devient « Enregistrer la présence », et le passage se résume au pointage, **sans `Payment`**.
 3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, offer_reason:).call`, dans une transaction :
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;

@@ -123,15 +123,13 @@ RSpec.describe "Admin front desk", type: :request do
         end.not_to have_enqueued_mail(AccountActivationMailer, :invite)
       end
 
-      it "re-renders the form with errors for a minor without emergency contact" do
+      it "re-renders the form with its errors when the birth date is missing" do
         expect do
-          post admin_front_desk_people_path,
-               params: { quick_person: { first_name: "Tom", last_name: "Fil", birth_date: 8.years.ago.to_date.iso8601, phone: "0612345679",
-                                         emergency_contact_name: "", emergency_contact_phone: "" } }
+          post admin_front_desk_people_path, params: { quick_person: { first_name: "Tom", last_name: "Fil", birth_date: "" } }
         end.not_to change(Person, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.front_desk.quick_person_form.emergency_contact_required")))
+        expect(response.body).to include('value="Tom"')
       end
     end
 
@@ -165,6 +163,16 @@ RSpec.describe "Admin front desk", type: :request do
         expect(response).to have_http_status(:ok)
         expect(member.attendances.where(date: Date.current)).to exist
         expect(response.body).to include(I18n.t("admin.front_desk.checkouts.summary.title"), 'action="remove"')
+      end
+
+      it "completes the record of a minor while selling a Circus membership" do
+        child = create(:person, birth_date: 9.years.ago, emergency_contact_name: nil, emergency_contact_phone: nil)
+
+        checkout(payer_id: child.id, items: { child.id.to_s => { person_id: child.id, membership_type_id: circus.id,
+                                                                 emergency_contact_name: "Lou Fil", emergency_contact_phone: "0612345670" } })
+
+        expect(child.reload).to have_attributes(emergency_contact_name: "Lou Fil", emergency_contact_phone: "0612345670")
+        expect(child.current_membership.membership_type).to eq(circus)
       end
 
       it "shows the error and sells nothing when the cart is refused" do
