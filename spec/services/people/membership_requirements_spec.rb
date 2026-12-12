@@ -39,7 +39,7 @@ RSpec.describe People::MembershipRequirements do
     adult = travel_to(1.year.ago) { create(:person, birth_date: 17.years.ago, **no_contact) }
 
     expect(adult).to be_minor
-    expect(described_class.new(adult).fields_to_ask).to be_empty
+    expect(described_class.new(adult).fields_to_ask([ circus ])).to be_empty
     expect(sell(adult, circus)).to be_success
   end
 

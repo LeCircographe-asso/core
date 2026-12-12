@@ -6,7 +6,7 @@ require "rails_helper"
 RSpec.describe Permissions do
   front_desk = %w[
     admin_zone.access members.create members.edit_profile accounts.invite
-    sales.record attendances.manage events.manage notepad.write exceptional_closures.manage
+    sales.record memberships.offer attendances.manage events.manage notepad.write exceptional_closures.manage
   ]
   admin_only = %w[
     members.archive accounts.manage roles.assign contact_messages.manage room_bookings.manage

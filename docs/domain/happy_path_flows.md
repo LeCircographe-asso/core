@@ -166,12 +166,13 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 ### Invariants
 
 - Tout ou rien : un article refusé annule tout le panier (aucun paiement, adhésion ni cotisation créés).
-- Un seul mode de paiement par passage (pas de partage espèces + carte). « Offert » réservé aux admins (`items.offer`) avec motif, appliqué à tout le panier.
+- Un seul mode de paiement par passage (pas de partage espèces + carte). « Offert » avec motif, appliqué à tout le panier : un bénévole offre des adhésions (`memberships.offer`), seul un admin une cotisation (`items.offer`).
 - Le payeur est une fiche (adhérente ou non) ; une même personne n'apparaît qu'une fois dans le panier.
 - Un passage sans vente où personne n'a pu être pointé est refusé, avec la raison.
 - Le pointage n'annule jamais la vente : déjà pointé, sans cotisation utilisable ou en échec → avertissement.
 - Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
 - Hors parcours (fiche membre) : upgrade de cotisation, changement de tarif Cirque en cours d'année, prêt de carnet.
+- **Événement** (`/admin/events/:id/front_desk`, lien sur l'accueil le jour même et dans la liste des événements) : mêmes étapes avec `visit: FrontDesk::EventVisit`. Adhésion Basique présélectionnée pour un non-adhérent, adhérent seulement pointé, motif de gratuité prérempli avec le nom de l'événement, présences dans la liste de l'événement. Ouvert du jour de l'événement à 30 jours après sa fin : une feuille papier saisie plus tard garde la date de l'événement (présence et début d'adhésion).
 - Annuler le paiement d'un passage ne fait que passer le `Payment` à `cancel` : adhésion, cotisation et présence se corrigent sur la fiche.
 
 ---

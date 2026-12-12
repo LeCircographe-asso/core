@@ -19,7 +19,6 @@
 
 ## Un seul « passage » pour vendre et pointer (décidé le 2026-12-12)
 La liste sert à trouver, la fiche à consulter et corriger, le passage (`FrontDesk::Checkout`) à vendre et pointer. Une étape par PR ; la règle de vente d'une adhésion est déjà commune (`People::MembershipSale`).
-- [ ] **Passage « événement »** (ex. marché de Noël) : registre relié à son `Event` ; un adhérent en cours, Cirque compris, est seulement pointé ; sinon adhésion Basique d'un an, 1 € minimum ou offerte avec une raison. Un bénévole peut offrir, avec une raison (aujourd'hui réservé aux admins, `items.offer`).
 - [ ] **Compléter le passage** (tarif réduit déclaré sur place, changement de formule, prêt de carnet), puis retirer les formulaires de vente de la fiche.
 - [ ] **Code duplicable** : une installation par association, pas de multi-association. Dans le code nouveau, éviter d'écrire en dur « Cirque » / « Basique » ou le nom de l'association.
 

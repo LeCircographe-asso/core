@@ -2,15 +2,15 @@
 
 module Admin
   # Ce qui manque à la fiche pour vendre une adhésion, à compléter sur place (accueil, fiche membre).
-  # Rien ne s'affiche quand la fiche est complète. `prefix` : début du nom des champs.
+  # Rien ne s'affiche quand la fiche est complète pour `membership_types`. `prefix` : début du nom des champs.
   class MembershipRequirementsFieldsComponent < ViewComponent::Base
     I18N_SCOPE = "admin.membership_requirements_fields"
     INPUT = "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
 
-    def initialize(person:, prefix:)
+    def initialize(person:, prefix:, membership_types:)
       @person = person
       @prefix = prefix
-      @fields = People::MembershipRequirements.new(person).fields_to_ask
+      @fields = People::MembershipRequirements.new(person).fields_to_ask(membership_types)
     end
 
     def render?

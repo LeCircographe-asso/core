@@ -79,7 +79,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 |--------|-------------|-------|-----------|
 | Voir les adhésions | ✅ | ✅ | ✅ |
 | Créer / upgrader / renouveler une adhésion (vente à l'accueil) | ✅ | ✅ | ✅ |
-| Offrir une adhésion (`offered`) | ✅ | ✅ | ❌ |
+| Offrir une adhésion, avec une raison (`memberships.offer`) | ✅ | ✅ | ✅ |
 | Modifier une adhésion | ✅ | ✅ | ❌ |
 | Désactiver une adhésion | ✅ | ✅ | ❌ |
 
@@ -105,10 +105,10 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Annuler un paiement | ✅ | ✅ | ❌ |
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
 | Valider un paiement en attente | ✅ | ✅ | ❌ |
-| Créer un paiement "offert" | ✅ | ✅ | ❌ |
+| Créer un paiement direct "offert" | ✅ | ✅ | ❌ |
 | Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
 
-> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Réservé à `items.offer` : `People::OfferPolicy` pour les adhésions/cotisations, `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
+> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Adhésions seules : `memberships.offer` ; tout le reste : `items.offer`. Vérifié par `People::OfferPolicy` à la vente, et par `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
 >
 > Modifier / annuler / restaurer sont refusés par les services (`PaymentUpdater`, `PaymentCanceller`, `PaymentRestorer`, permission `payments.correct`).
 

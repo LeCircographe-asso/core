@@ -117,6 +117,8 @@ class MembershipType < ApplicationRecord
   # Scopes
   scope :circus_types, -> { where(category: :circus) }
   scope :basic_types, -> { where(category: :basic) }
+  # Vendu à l'accueil d'un événement : l'adhésion simple, sans la pratique.
+  scope :sold_at_events, -> { basic_types }
   scope :by_price, -> { order(:price_cents) }
   scope :active, -> { joins(:memberships).distinct }
   scope :current_versions, -> { where(effective_until: nil) }

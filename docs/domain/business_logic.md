@@ -56,7 +56,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 5. Paiement (Payment)
 
 - **Moyens** : espèces, carte, chèque, virement, offert. **Statuts** : `success`, `pending`, `cancel`. Aucun prestataire en ligne intégré aujourd'hui (HelloAsso à cadrer, voir `internal/todo.md`).
-- **Offert** : réservé à `items.offer` (admin), motif obligatoire (`People::OfferPolicy`).
+- **Offert** : motif obligatoire (`People::OfferPolicy`). Une adhésion (ou le passage en Cirque) : toute personne qui vend (`memberships.offer`, bénévoles compris) ; une cotisation, un don ou un paiement direct : `items.offer` (admin).
 - **Lignes** : un paiement a une ou plusieurs `PaymentLine` (`Membership`, `MembershipUpgrade`, `Contribution`, `ContributionFormula`, `MembershipType`, `Donation`). Le paiement porte le **payeur**, chaque ligne son **bénéficiaire** (`person_id`). Somme des lignes = total.
 - **Enregistrement** : toujours par `People::PaymentRecorder` (directement ou via les services d'achat), avec `recorded_by` et un `PaymentAuditLog`.
 - **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` ; adhésion, cotisation et présences liées restent (correction sur la fiche). Pas de suppression (`hard_delete!` réservé aux usages techniques).
@@ -67,9 +67,12 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire), puis le pointage : `FrontDesk::Checkout`. Tout ou rien ; le pointage n'annule jamais la vente. Sans rien à régler, le passage se résume au pointage, sans paiement. Règles détaillées (D1–D10) : [`happy_path_flows.md`](happy_path_flows.md) §8.
 
+**Accueil d'un événement** (`/admin/events/:id/front_desk`) : même passage, autre contexte (`FrontDesk::EventVisit` au lieu de `TrainingVisit`). Un adhérent en cours, Cirque compris, est seulement pointé, sans séance décomptée ; les autres prennent l'adhésion Basique d'un an. Ni Cirque ni cotisation.
+
 ## 7. Présence (Attendance)
 
-- **Une présence par personne et par jour** (index unique).
+- **Un entraînement par personne et par jour**, et une présence par liste et par jour pour un événement ou une réunion (index uniques).
+- Un événement a une seule liste (`Event#attendance_list!`, créée au premier pointage) ; supprimer l'événement garde la liste.
 - Entraînement libre : liste d'émargement « training » du jour créée à la demande au premier pointage (`AttendanceListManagement::DailyListGenerator`), **tous les jours, lundi compris** (décision 2026-12-01).
 - `AttendanceManagement::CheckInService` choisit la cotisation utilisable (ou celle passée, y compris un carnet prêté) et délègue à `AttendanceCreator` ; `AttendanceRemover` supprime la présence et recrédite la séance.
 

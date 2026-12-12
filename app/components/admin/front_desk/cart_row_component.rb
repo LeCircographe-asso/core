@@ -3,17 +3,18 @@
 module Admin
   module FrontDesk
     # Une personne du panier d'accueil : son état réel et ce qu'on peut lui vendre
-    # (règles : Person#membership_purchase_kind, ContributionFormula.offered_to).
+    # ici (règles : le contexte du passage, FrontDesk::TrainingVisit ou EventVisit).
     class CartRowComponent < ViewComponent::Base
       I18N_SCOPE = "admin.front_desk.cart_row"
 
-      def initialize(person:)
+      def initialize(person:, visit: ::FrontDesk::TrainingVisit.new)
         @person = person
+        @visit = visit
       end
 
       private
 
-      attr_reader :person
+      attr_reader :person, :visit
 
       def row_id
         "front_desk_cart_row_#{person.id}"
@@ -24,10 +25,17 @@ module Admin
       end
 
       def membership_options
-        @membership_options ||= MembershipType.available_for(person).order(:category, :price_cents).filter_map do |membership_type|
-          kind = person.membership_purchase_kind(membership_type)
-          [ membership_type, kind ] if kind
-        end
+        @membership_options ||= visit.membership_options(person)
+      end
+
+      # À un événement, qui n'est pas adhérent vient pour adhérer : le premier type est déjà choisi.
+      def preselected?(membership_type = membership_options.dig(0, 0))
+        visit.event.present? && membership_type.present? && membership_type == membership_options.dig(0, 0)
+      end
+
+      # Même phrase dite pour l'entraînement du jour ou pour l'événement.
+      def visit_text(key)
+        t("#{I18N_SCOPE}.#{"event." if visit.event}#{key}")
       end
 
       def kind_label(kind)
@@ -74,7 +82,7 @@ module Admin
       end
 
       def present_today?
-        person.attendances.at_training.exists?(date: Date.current)
+        visit.present?(person)
       end
 
       def price(cents)

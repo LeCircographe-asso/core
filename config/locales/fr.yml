@@ -241,6 +241,7 @@ fr:
       profile: "Votre Profil"
       sign_out: "Se déconnecter"
     front_desks:
+      event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
         title: "Accueil"
         search_label: "Rechercher une personne"
@@ -255,6 +256,12 @@ fr:
         total: "Total :"
         submit: "Encaisser"
         submit_check_in: "Enregistrer la présence"
+        submit_offer: "Offrir et enregistrer"
+        offer_hint: "Vous pouvez offrir une adhésion. Seul un admin peut offrir une cotisation."
+        event_title: "Accueil : %{name}"
+        event_hint: "Les personnes pointées ici vont dans la liste de l'événement, au %{date}."
+        event_list: "Voir la liste de présence"
+        event_today: "Aujourd'hui : ouvrir l'accueil « %{name} »"
         submitting: "Enregistrement…"
     front_desk:
       people:
@@ -299,6 +306,10 @@ fr:
         needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
         already_present: "Déjà pointé·e aujourd'hui."
         check_in: "Présent aujourd'hui"
+        event:
+          membership_covered: "Adhésion en cours : rien à payer, il suffit de pointer."
+          already_present: "Déjà pointé·e pour cet événement."
+          check_in: "Présent à l'événement"
         kinds:
           new: "Nouvelle adhésion"
           upgrade: "Passage en Cirque (plein tarif)"
@@ -747,6 +758,11 @@ fr:
         success_notice: "%{count} fiche(s) fusionnée(s) avec succès."
         failure_alert: "Échec de la fusion : %{message}"
     events:
+      index:
+        front_desk: "Ouvrir l'accueil"
+        attendance_list:
+          one: "Liste (%{count} personne)"
+          other: "Liste (%{count} personnes)"
       create:
         created: Événement créé avec succès
       update:
@@ -1314,6 +1330,10 @@ fr:
       person_not_archived: "Cette fiche n'a pas pu être archivée."
       person_has_financial_data: "Impossible de supprimer cette personne : elle a des adhésions, des cotisations ou des paiements."
       offered_restricted: "« offert » est réservé aux admins"
+      offer_restricted:
+        membership: "Vous ne pouvez pas offrir d'adhésion."
+        contribution: "Seuls les admins et super-admins peuvent offrir une cotisation."
+      offer_needs_reason: "Une raison doit être fournie pour offrir."
       attendance_list_exists: "Il y a déjà un registre le %{date}."
       record_not_found: "Élément introuvable : il a peut-être été supprimé."
       unexpected_error: "Une erreur inattendue est survenue. Vérifiez avant de recommencer, puis prévenez un admin si cela continue."
@@ -1342,6 +1362,7 @@ fr:
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
       membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
+      not_sold_at_event: "À un événement, seule l'adhésion simple se prend. Le reste se vend à l'accueil habituel."
       already_present: "%{name} est déjà pointé·e aujourd'hui."
       no_usable_contribution: "%{name} n'a pas de cotisation utilisable : présence non enregistrée."
       check_in_failed: "%{name} : %{message}"

@@ -28,12 +28,13 @@ module People
       @person = person
     end
 
-    # Champs à proposer à l'écran avant une vente.
-    def fields_to_ask
+    # Champs à proposer à l'écran avant de vendre l'un de ces types.
+    def fields_to_ask(membership_types)
       fields = []
       fields << :birth_date if birth_date_missing?
-      fields.concat(CONTACT_FIELDS.select { |field| person[field].blank? }) if birth_date_missing? || minor?
-      fields
+      return fields unless membership_types.any?(&:minors_need_emergency_contact?) && (birth_date_missing? || minor?)
+
+      fields + CONTACT_FIELDS.select { |field| person[field].blank? }
     end
 
     def birth_date_missing?

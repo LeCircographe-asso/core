@@ -90,6 +90,7 @@ en:
       profile: "Your profile"
       sign_out: "Sign out"
     front_desks:
+      event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
         title: "Front desk"
         search_label: "Find a person"
@@ -104,6 +105,12 @@ en:
         total: "Total:"
         submit: "Check out"
         submit_check_in: "Record attendance"
+        submit_offer: "Offer and record"
+        offer_hint: "You can offer a membership. Only an admin can offer a contribution."
+        event_title: "Front desk: %{name}"
+        event_hint: "People checked in here go to the event's list, on %{date}."
+        event_list: "See the attendance list"
+        event_today: "Today: open the front desk of \"%{name}\""
         submitting: "Saving…"
     front_desk:
       people:
@@ -148,6 +155,10 @@ en:
         needs_circus: "Requires a Circus membership (ongoing or selected above)."
         already_present: "Already checked in today."
         check_in: "Present today"
+        event:
+          membership_covered: "Ongoing membership: nothing to pay, just check in."
+          already_present: "Already checked in for this event."
+          check_in: "Present at the event"
         kinds:
           new: "New membership"
           upgrade: "Upgrade to Circus (full price)"
@@ -767,6 +778,11 @@ en:
         success_notice: "%{count} record(s) merged successfully."
         failure_alert: "Merge failed: %{message}"
     events:
+      index:
+        front_desk: "Open the front desk"
+        attendance_list:
+          one: "List (%{count} person)"
+          other: "List (%{count} people)"
       create:
         created: "Event created"
       update:
@@ -1490,6 +1506,10 @@ en:
       person_not_archived: "This record could not be archived."
       person_has_financial_data: "This person cannot be deleted: they have memberships, contributions or payments."
       offered_restricted: "\"offered\" is for admins only"
+      offer_restricted:
+        membership: "You cannot offer a membership."
+        contribution: "Only admins and super admins can offer a contribution."
+      offer_needs_reason: "Give the reason for offering."
       attendance_list_exists: "There is already an attendance list on %{date}."
       record_not_found: "Not found: it may have been deleted."
       unexpected_error: "An unexpected error happened. Check before trying again, then tell an admin if it continues."
@@ -1518,6 +1538,7 @@ en:
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
       membership_already_covered: "%{name} already has an ongoing membership: nothing to buy."
+      not_sold_at_event: "Only the simple membership is sold at an event. The rest is sold at the usual front desk."
       already_present: "%{name} is already checked in today."
       no_usable_contribution: "%{name} has no usable contribution: attendance not recorded."
       check_in_failed: "%{name}: %{message}"

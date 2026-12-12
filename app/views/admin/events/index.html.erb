@@ -60,6 +60,20 @@
                     </div>
                   </div>
                   
+                  <% if event.front_desk_open? || event.attendance_list %>
+                    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <% if event.front_desk_open? %>
+                        <%= link_to t("admin.events.index.front_desk"), admin_event_front_desk_path(event), data: { turbo_frame: "_top" },
+                              class: "inline-flex min-h-11 items-center rounded-md bg-brand-primary px-4 text-sm font-medium text-white hover:bg-brand-primary-dark" %>
+                      <% end %>
+                      <% if event.attendance_list %>
+                        <%= link_to t("admin.events.index.attendance_list", count: event.attendance_list.attendances.size),
+                              admin_attendance_list_path(event.attendance_list), data: { turbo_frame: "_top" },
+                              class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
+                      <% end %>
+                    </div>
+                  <% end %>
+
                   <div class="pt-3 border-t border-gray-100">
                     <%= render "admin/shared/row_actions",
                         show_path: event_path(event),

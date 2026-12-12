@@ -1,14 +1,32 @@
-<% content_for :title, t(".title") %>
+<% title = visit.event ? t(".event_title", name: visit.event.name) : t(".title") %>
+<% content_for :title, title %>
 
 <div id="front_desk" class="page-container max-w-4xl space-y-6 py-6"
      data-controller="front-desk-cart"
-     data-front-desk-cart-search-url-value="<%= admin_front_desk_people_path %>"
-     data-front-desk-cart-people-url-value="<%= admin_front_desk_people_path %>"
-     data-front-desk-cart-new-person-url-value="<%= new_admin_front_desk_person_path %>"
+     data-front-desk-cart-search-url-value="<%= visit_path(:front_desk, :people) %>"
+     data-front-desk-cart-people-url-value="<%= visit_path(:front_desk, :people) %>"
+     data-front-desk-cart-new-person-url-value="<%= visit_path(:front_desk, :person, action: :new) %>"
      data-front-desk-cart-add-error-value="<%= t(".add_error") %>"
      data-front-desk-cart-initial-person-id-value="<%= @initial_person&.id %>">
   <%= render "shared/breadcrumbs" %>
-  <h1 class="text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
+  <header class="space-y-1">
+    <h1 class="text-2xl font-bold text-gray-900"><%= title %></h1>
+    <% if visit.event %>
+      <p class="text-sm text-gray-600"><%= t(".event_hint", date: l(visit.date, format: :long)) %></p>
+      <% if visit.event.attendance_list %>
+        <%= link_to t(".event_list"), admin_attendance_list_path(visit.event.attendance_list),
+              class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
+      <% end %>
+    <% end %>
+  </header>
+
+  <% @events_today&.each do |event| %>
+    <%= link_to admin_event_front_desk_path(event),
+          class: "surface-card flex min-h-11 items-center justify-between gap-3 p-4 text-sm font-medium text-brand-primary hover:underline" do %>
+      <span><%= t(".event_today", name: event.name) %></span>
+      <i class="fas fa-arrow-right" aria-hidden="true"></i>
+    <% end %>
+  <% end %>
 
   <section id="front_desk_search" class="surface-card space-y-3 p-4">
     <label for="front_desk_query" class="block text-sm font-medium text-gray-700"><%= t(".search_label") %></label>
@@ -26,7 +44,7 @@
     <%= turbo_frame_tag "front_desk_search_results", data: { front_desk_cart_target: "results" } %>
   </section>
 
-  <%= form_with url: admin_front_desk_checkout_path, id: "front_desk_cart_form", class: "space-y-4",
+  <%= form_with url: visit_path(:front_desk, :checkout), id: "front_desk_cart_form", class: "space-y-4",
                 data: { action: "change->front-desk-cart#refresh input->front-desk-cart#refresh" } do %>
     <%= hidden_field_tag "checkout[request_uuid]", SecureRandom.uuid, id: "checkout_request_uuid" %>
     <p class="text-sm text-gray-500" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
@@ -37,18 +55,21 @@
       <div>
         <%= label_tag "checkout_payment_method", t(".payment_method"), class: "block text-sm font-medium text-gray-700" %>
         <%= select_tag "checkout[payment_method]",
-              options_for_select(payment_method_options),
+              options_for_select(payment_method_options(offer_permission: "memberships.offer")),
               id: "checkout_payment_method",
               class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
-              data: { offer_fields_target: "paymentMethod", action: "offer-fields#refresh" } %>
+              data: { offer_fields_target: "paymentMethod", front_desk_cart_target: "paymentMethod", action: "offer-fields#refresh" } %>
       </div>
 
-      <% if current_user.can?("items.offer") %>
+      <% if current_user.can?("memberships.offer") %>
         <div class="hidden" data-offer-fields-target="offerReason">
           <%= label_tag "checkout_offer_reason", t(".offer_reason"), class: "block text-sm font-medium text-gray-700" %>
-          <%= text_field_tag "checkout[offer_reason]", nil, id: "checkout_offer_reason",
+          <%= text_field_tag "checkout[offer_reason]", visit.default_offer_reason, id: "checkout_offer_reason",
                 class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
                 data: { offer_fields_target: "offerReasonInput" } %>
+          <% if visit.contributions? && !current_user.can?("items.offer") %>
+            <p class="mt-1 text-xs text-gray-500"><%= t(".offer_hint") %></p>
+          <% end %>
         </div>
       <% end %>
 
@@ -64,7 +85,7 @@
         </p>
         <%= submit_tag t(".submit"), disabled: true,
               class: "w-full rounded-md bg-brand-primary px-5 py-3 sm:w-auto text-base font-semibold text-white shadow-sm hover:bg-brand-primary-dark disabled:opacity-50",
-              data: { front_desk_cart_target: "submit", pay_label: t(".submit"), check_in_label: t(".submit_check_in"), turbo_submits_with: t(".submitting") } %>
+              data: { front_desk_cart_target: "submit", pay_label: t(".submit"), check_in_label: t(".submit_check_in"), offer_label: t(".submit_offer"), turbo_submits_with: t(".submitting") } %>
       </div>
     </div>
   <% end %>
