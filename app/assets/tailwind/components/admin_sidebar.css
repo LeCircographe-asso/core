@@ -303,7 +303,24 @@
 
     .admin-main,
     .admin-content.expanded .admin-main {
+      position: relative;
       padding: 4.25rem 1rem 1.5rem;
+    }
+
+    /* The breadcrumb sits on the row of the menu button instead of a row of its own below it. */
+    .admin-breadcrumbs {
+      position: absolute;
+      top: 0.75rem;
+      left: 4rem;
+      right: 1rem;
+      height: 2.75rem;
+      align-items: center;
+    }
+
+    /* 3rem + the page's own top padding (py-2 to py-6) clears that row. */
+    .admin-main:has(.admin-breadcrumbs),
+    .admin-content.expanded .admin-main:has(.admin-breadcrumbs) {
+      padding-top: 3rem;
     }
   }
 }

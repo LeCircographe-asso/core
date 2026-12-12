@@ -1,7 +1,7 @@
 # Checklist d'ouverture de la production
 
 > **Statut** : stable | **Dernière vérification** : 2026-12-03 (décisions S5–S7, réconciliation #671)
-> **Sources de vérité** : `app/services/ops/preflight.rb`, `lib/tasks/ops.rake`, `config/deploy.production.yml`, `config/recurring.yml`, `config/storage.yml`, [`../backup-restore.md`](../backup-restore.md).
+> **Sources de vérité** : `app/services/ops/preflight.rb`, `lib/tasks/ops.rake`, `config/deploy.production.yml`, `config/recurring.yml`, `config/storage.yml`, [`backup_restore.md`](backup_restore.md).
 > **Remplace** : [`../legacy/main_reconciliation_plan.md`](../legacy/main_reconciliation_plan.md) (archivé le 2026-12-03 : historique de la réconciliation, détails de procédure).
 
 Document unique pour aller jusqu'à l'ouverture : les accès à préparer (§0), puis les étapes dans l'ordre. Une case = une action vérifiable ; ne pas passer à l'étape suivante tant qu'une case reste ouverte.
@@ -33,7 +33,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 - [ ] Passage à l'heure de Paris (`20261202230000_convert_wall_clock_times_to_paris`) : déployer quand personne ne saisit (une ligne écrite par l'ancienne image après la migration serait décalée de 1 ou 2 h). Retour à l'image précédente : annuler aussi cette migration **avant** (`bin/rails db:migrate:down VERSION=20261202230000`), sinon les heures affichées sont fausses.
 - [ ] Import du CSV de l'année complète, puis lecture du rapport (`/admin/imports`).
 - [ ] Erreurs corrigées dans le Google Sheet (export « lignes à reprendre »), conflits arbitrés, ré-import sans nouveau doublon.
-- [ ] Originaux HD de la galerie : répétition de [`../backup-restore.md`](../backup-restore.md) §3 (bucket, rattrapage, lien HD, sauvegarde manuelle vers `staging-test`).
+- [ ] Originaux HD de la galerie : répétition de [`backup_restore.md`](backup_restore.md) §3 (bucket, rattrapage, lien HD, sauvegarde manuelle vers `staging-test`).
 - [ ] Parcours réels testés sur staging : comptoir, activation de compte, contact, galerie, événement.
 
 ## 2. Credentials et clé de production
@@ -44,13 +44,13 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
   ```
   Une erreur `InvalidMessage` = la clé ne correspond pas : recréer les credentials avant la promotion.
 - [ ] Renseignés : `mailjet.production` (`api_key`, `secret_key`), `litestream` (bucket, clés, endpoint, région), `archive.production` (bucket des originaux HD : **sans elle la production ne démarre pas**), `umami.production.website_id`, `secret_key_base`.
-- [ ] `rclone.conf` déployé sur le serveur avec le remote `pcloud-crypt` (voir [`../backup-restore.md`](../backup-restore.md)).
+- [ ] `rclone.conf` déployé sur le serveur avec le remote `pcloud-crypt` (voir [`backup_restore.md`](backup_restore.md)).
 
 ## 3. Sauvegardes
 
 - [ ] Réplication Litestream active (`LITESTREAM_REPLICATE_IN_PUMA: true`, dashboard Litestream accessible).
 - [ ] Snapshot nocturne présent dans `config/recurring.yml` et premier fichier visible sur pCloud le lendemain (`pcloud-crypt:production`, originaux HD dans `production/originals`).
-- [ ] **Restauration testée** : section « Restauration testée réellement » de [`../backup-restore.md`](../backup-restore.md), résultat noté ici avec la date.
+- [ ] **Restauration testée** : section « Restauration testée réellement » de [`backup_restore.md`](backup_restore.md), résultat noté ici avec la date.
 
 ## 4. Code en production
 
