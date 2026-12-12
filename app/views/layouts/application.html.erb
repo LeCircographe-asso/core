@@ -77,17 +77,19 @@
         </div>
     </div>
 
-    <% elsif controller_name == 'sessions' && action_name == 'new' || controller_name == 'registrations' && action_name == 'new' || controller_name == 'pages' && action_name == 'terms' || controller_name == 'pages' && action_name == 'privacy_policy' %>
-    
-    <div class="flex h-[100dvh] flex-col w-full overflow-hidden">
+    <%# Connexion et inscription (formulaire renvoyé avec erreurs compris) : plein écran, sans pied de page.
+        min-h et non h : sur un petit téléphone, la page doit pouvoir défiler. %>
+    <% elsif %w[sessions registrations].include?(controller_path) %>
+
+    <div class="flex min-h-[100dvh] flex-col w-full">
         <header>
             <%= render 'shared/navbar' %>
         </header>
         <%= turbo_frame_tag ProfileSectionDomIds::FLASH_FRAME do %>
         <%= render 'shared/flash' %>
         <% end %>
-        <main id="main-content" tabindex="-1" class="flex-1 min-h-0">
-            <div class="h-full w-full" data-turbo-page-shell>
+        <main id="main-content" tabindex="-1" class="flex flex-1 flex-col">
+            <div class="flex w-full flex-1 flex-col" data-turbo-page-shell>
             <%= yield %>
             </div>
         </main>

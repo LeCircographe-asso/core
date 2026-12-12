@@ -7,7 +7,6 @@ export default class extends Controller {
   static values = {
     editing: Boolean,
     warningMessage: String,
-    modifyLabel: String,
     acceptLabel: String,
     previewTitle: String,
     previewIntro: String,
@@ -19,6 +18,7 @@ export default class extends Controller {
 
   connect() {
     this.allowNativeSubmit = false
+    this.refusedSave = this.editingValue // rendered open by the server, with the values it refused
     this.initialValues = this.fieldTargets.map((field) => this.fieldValue(field))
     this.beforeUnloadHandler = (event) => {
       if (!this.hasUnsavedChanges()) return
@@ -65,6 +65,8 @@ export default class extends Controller {
   cancelEdit(event) {
     event.preventDefault()
     this.resetFields()
+    if (this.refusedSave) return window.location.reload()
+
     this.editingValue = false
     this.render()
   }
@@ -80,8 +82,9 @@ export default class extends Controller {
       return
     }
 
-    event.preventDefault()
+    // Enter, or "Go" on a phone keyboard: same path as the button.
     event.stopPropagation()
+    this.handleAcceptClick(event)
   }
 
   applySavingStateToSubmit() {
@@ -105,33 +108,12 @@ export default class extends Controller {
 
     // Visibility on wrappers only — never combine Tailwind `hidden` with `inline-flex`
     // on the same node (display utilities fight; buttons stayed visible).
-    if (this.hasModifyWrapTarget) {
-      const showModify = !editing || (editing && !dirty)
-      this.modifyWrapTarget.classList.toggle("hidden", !showModify)
-    }
+    if (this.hasModifyWrapTarget) this.modifyWrapTarget.classList.toggle("hidden", editing)
+    if (this.hasCancelWrapTarget) this.cancelWrapTarget.classList.toggle("hidden", !editing)
+    if (this.hasAcceptWrapTarget) this.acceptWrapTarget.classList.toggle("hidden", !editing)
 
-    if (this.hasCancelWrapTarget) {
-      this.cancelWrapTarget.classList.toggle("hidden", !editing)
-    }
-
-    if (this.hasAcceptWrapTarget) {
-      this.acceptWrapTarget.classList.toggle("hidden", !(editing && dirty))
-    }
-
-    if (this.hasModifyButtonTarget) {
-      if (!editing) {
-        this.modifyButtonTarget.disabled = false
-        this.modifyButtonTarget.textContent = this.modifyLabelValue
-      } else if (!dirty) {
-        this.modifyButtonTarget.disabled = true
-        this.modifyButtonTarget.textContent = this.modifyLabelValue
-      } else {
-        this.modifyButtonTarget.disabled = false
-      }
-    }
-
-    if (this.hasAcceptButtonTarget && editing && dirty) {
-      this.acceptButtonTarget.disabled = false
+    if (this.hasAcceptButtonTarget) {
+      this.acceptButtonTarget.disabled = !dirty
       this.acceptButtonTarget.textContent = this.acceptLabelValue
     }
 

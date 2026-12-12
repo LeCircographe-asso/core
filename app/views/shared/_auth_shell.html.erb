@@ -1,0 +1,12 @@
+<%# Connexion et inscription : photo à gauche (en fond sur mobile), formulaire à droite. %>
+<div class="relative flex flex-1 overflow-hidden bg-white">
+  <div class="absolute inset-0 z-0 opacity-20 lg:relative lg:w-1/2 lg:opacity-100">
+    <%= image_tag("about.jpg", alt: "", class: "absolute inset-0 h-full w-full object-cover") %>
+  </div>
+
+  <div class="relative z-10 flex w-full items-center justify-center px-4 py-8 lg:w-1/2 lg:px-6">
+    <div class="public-surface-bordered w-full max-w-md p-5 sm:p-6">
+      <%= yield %>
+    </div>
+  </div>
+</div>

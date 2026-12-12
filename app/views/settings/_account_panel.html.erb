@@ -9,7 +9,6 @@
      data-controller="section-edit email-change-modal"
      data-section-edit-editing-value="<%= account_errors %>"
      data-section-edit-warning-message-value="<%= t("users.space.unsaved_changes_warning") %>"
-     data-section-edit-modify-label-value="<%= t("users.space.edit") %>"
      data-section-edit-accept-label-value="<%= t("users.space.accept") %>"
      data-section-edit-preview-title-value="<%= t("users.space.preview_submit_title") %>"
      data-section-edit-preview-intro-value="<%= t("users.space.preview_account_intro") %>"
@@ -46,7 +45,7 @@
           <div data-section-edit-target="acceptWrap" class="hidden">
             <button type="button" data-section-edit-target="acceptButton" data-action="section-edit#handleAcceptClick"
                     data-loading-text="<%= t("users.space.saving") %>"
-                    class="inline-flex items-center rounded-md border border-transparent px-3 py-1.5 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary/90 shadow-sm">
+                    class="inline-flex items-center rounded-md border border-transparent px-3 py-1.5 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary/90 shadow-sm disabled:opacity-50">
               <%= t("users.space.accept") %>
             </button>
           </div>
@@ -54,7 +53,7 @@
       </div>
     </header>
   <% else %>
-    <header class="h-16 w-full bg-gradient-to-r from-brand-primary to-brand-primary-dark flex items-center justify-between px-4 sm:px-5">
+    <header class="min-h-16 w-full bg-gradient-to-r from-brand-primary to-brand-primary-dark flex items-center justify-between gap-3 px-4 py-2 sm:px-5">
       <div>
         <p class="text-xs uppercase tracking-widest text-white/70 font-medium">Compte</p>
         <h2 class="text-base font-bold text-white leading-tight"><%= t("settings.show.page_title") %></h2>
@@ -75,7 +74,7 @@
         <div data-section-edit-target="acceptWrap" class="hidden">
           <button type="button" data-section-edit-target="acceptButton" data-action="section-edit#handleAcceptClick"
                   data-loading-text="<%= t("users.space.saving") %>"
-                  class="inline-flex items-center rounded-md border border-transparent px-3 py-1.5 text-sm font-medium text-brand-primary bg-white hover:bg-white/90 shadow-sm">
+                  class="inline-flex items-center rounded-md border border-transparent px-3 py-1.5 text-sm font-medium text-brand-primary bg-white hover:bg-white/90 shadow-sm disabled:opacity-60">
             <%= t("users.space.accept") %>
           </button>
         </div>
@@ -107,14 +106,9 @@
     <% end %>
 
     <section class="mb-6 pb-6 border-b border-gray-200" aria-labelledby="settings-static-account-heading">
-      <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-        <h3 id="settings-static-account-heading" class="text-base font-semibold text-gray-900">
-          <%= t("settings.show.section_account") %>
-        </h3>
-        <span class="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-brand-primary ring-1 ring-inset ring-brand-primary/20">
-          <%= t("settings.show.email_shared_badge") %>
-        </span>
-      </div>
+      <h3 id="settings-static-account-heading" class="mb-3 text-base font-semibold text-gray-900">
+        <%= t("settings.show.section_account") %>
+      </h3>
       <p class="text-xs font-semibold tracking-widest text-brand-primary/70 uppercase mb-1"><%= t("settings.show.field_email") %></p>
       <p class="text-sm font-semibold text-gray-900 break-all"><%= user.email_address %></p>
       <p class="mt-2 text-xs text-gray-500 leading-relaxed max-w-prose"><%= t("settings.show.email_hint") %></p>

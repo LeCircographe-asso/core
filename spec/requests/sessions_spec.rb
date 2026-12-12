@@ -23,6 +23,18 @@ RSpec.describe 'Sessions', type: :request do
     end
   end
 
+  # A session that expires inside a Turbo Frame: the page reloads itself in full, with its message.
+  it 'reloads as a full page from a Turbo Frame and keeps the message for that second load' do
+    frame = { 'Turbo-Frame' => ProfileSectionDomIds::ACCOUNT_SECTION }
+    post passwords_path, params: { email_address: 'personne@example.com' }, headers: frame
+    get new_session_path, headers: frame
+    expect(response.body).to include('turbo-visit-control')
+
+    get new_session_path
+    expect(response.body).not_to include('turbo-visit-control')
+    expect(response.body).to include(CGI.escapeHTML(I18n.t('passwords.create.reset_instructions_sent_generic')))
+  end
+
   describe 'POST /sessions' do
     let(:user) { create(:user, password: 'password123') }
 
@@ -102,6 +114,15 @@ RSpec.describe 'Sessions', type: :request do
             password: 'wrongpassword'
           }
         end.not_to(change { Session.count })
+      end
+
+      it 'fills the email in again, once' do
+        post session_path, params: { email_address: user.email_address, password: 'wrongpassword' }
+        follow_redirect!
+        expect(response.body).to include(%(value="#{user.email_address}"))
+
+        get new_session_path
+        expect(response.body).not_to include(user.email_address)
       end
 
       it 'redirects with error message' do

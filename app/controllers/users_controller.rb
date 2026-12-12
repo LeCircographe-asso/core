@@ -29,6 +29,7 @@ class UsersController < ApplicationController
     result = updater.call
 
     if result.success?
+      @user.reload
       respond_to do |format|
         format.turbo_stream do
           flash.now[:notice] = t(".coordinates_updated")
@@ -37,6 +38,7 @@ class UsersController < ApplicationController
         format.html { redirect_to user_path(@user, anchor: "contact"), notice: t(".coordinates_updated") }
       end
     else
+      keep_refused_coordinates
       respond_to do |format|
         format.turbo_stream do
           flash.now[:alert] = result.message
@@ -119,6 +121,13 @@ class UsersController < ApplicationController
   # Set user to current user for profile actions
   def set_user
     @user = Current.user
+  end
+
+  # The service saves its own copy of the record: show the form again with what was typed and its errors.
+  def keep_refused_coordinates
+    @user.person.assign_attributes(coordinate_params)
+    @user.person.skip_membership_validation = true
+    @user.person.valid?
   end
 
   # Postal / phone fields only (email & preference toggles use SettingsController)

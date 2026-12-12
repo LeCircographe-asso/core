@@ -12,6 +12,8 @@ export default class extends Controller {
     this.element.style.setProperty("--flash-duration", `${this.durationValue}ms`)
     this.element.style.setProperty("--flash-exit-duration", `${this.exitDurationValue}ms`)
 
+    if (this.durationValue === 0) return // stays until closed
+
     this.timeoutId = window.setTimeout(() => this.close(), this.durationValue)
   }
 

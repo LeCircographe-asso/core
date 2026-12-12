@@ -108,8 +108,33 @@ RSpec.describe "User profile (users#show)", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq(Mime[:turbo_stream])
       expect(response.body).to include(%(target="#{ProfileSectionDomIds::CONTACT_SECTION}"))
-      expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+      # "replace" would remove the place where the next message goes.
+      expect(response.body).to include(%(action="update" target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+
+      # Same section as on the page: it used to change its looks after a save.
+      section = ->(html, root) { Nokogiri::HTML(html).at_css("#{root} #contact").css("[class]").pluck("class") }
+      streamed = section.call(Nokogiri::HTML(response.body).at_css("template").inner_html, "turbo-frame")
+      expect(Nokogiri::HTML(response.body).at_css("[target=welcome_banner] template").inner_html).to include("line-through")
+
+      get user_path(user)
+      expect(section.call(response.body, "turbo-frame")).to eq(streamed)
     end
+  end
+
+  it "keeps the coordinates form open, with what was typed, when the save is refused" do
+    create(:person, phone: "0611111111")
+    user = create(:user)
+    login_as(user)
+
+    patch user_path(user), params: { user: { phone: "0611111111", address: "1 rue du Cirque" } },
+                           headers: { "Accept" => Mime[:turbo_stream].to_s }
+
+    section = Nokogiri::HTML(Nokogiri::HTML(response.body).at_css("template").inner_html)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(section.at_css("#contact")["data-section-edit-editing-value"]).to eq("true")
+    expect(section.at_css("[role=alert]").text).to include("Téléphone")
+    expect(section.at_css("input[name='user[address]']")["value"]).to eq("1 rue du Cirque")
+    expect(user.person.reload.address).not_to eq("1 rue du Cirque")
   end
 
   describe "DELETE /users/:id (close own account)" do
