@@ -78,7 +78,7 @@ module Admin
       end
 
       def price(cents)
-        helpers.number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ")
+        helpers.number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n\u00a0%u")
       end
     end
   end

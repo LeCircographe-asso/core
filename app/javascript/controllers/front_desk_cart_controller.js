@@ -52,7 +52,16 @@ export default class extends Controller {
     }
     this.queryTarget.value = ""
     this.closeResults()
-    this.queryTarget.focus()
+    this.showRow(this.rowsTarget.querySelector(`#front_desk_cart_row_${CSS.escape(String(id))}`))
+  }
+
+  // Au clavier, on enchaîne sur la recherche suivante. Au doigt, le clavier de l'écran cacherait
+  // la personne ajoutée : on montre sa ligne.
+  showRow(row) {
+    if (window.matchMedia("(hover: hover)").matches) return this.queryTarget.focus()
+
+    this.queryTarget.blur()
+    row?.scrollIntoView({ block: "start" })
   }
 
   // Fiche rapide dans la zone de résultats : nom prérempli depuis la recherche, contact d'urgence depuis le payeur.
@@ -73,8 +82,13 @@ export default class extends Controller {
     event.target.closest("[data-front-desk-cart-target='row']").remove()
   }
 
-  rowTargetConnected() {
+  rowTargetConnected(row) {
     this.refresh()
+    // Fiche créée au comptoir : la ligne arrive par Turbo Stream, le nom cherché ne sert plus.
+    if (this.hasQueryTarget && this.queryTarget.value) {
+      this.queryTarget.value = ""
+      this.showRow(row)
+    }
   }
 
   // After a checkout the whole form is replaced by the summary: nothing is left to refresh.
@@ -88,8 +102,19 @@ export default class extends Controller {
 
     const empty = this.rowTargets.length === 0
     this.emptyTarget.hidden = !empty
-    this.submitTarget.disabled = empty
+    this.refreshSubmit()
     this.totalTarget.textContent = this.formatEuros(this.totalCents())
+  }
+
+  // Rien à régler mais quelqu'un est présent : le passage se résume au pointage.
+  refreshSubmit() {
+    const selling = this.rowTargets.some((row) => row.querySelector("input[type='radio'][data-price-cents]:checked:not(:disabled):not([value=''])"))
+    const checkingIn = this.rowTargets.some((row) => row.querySelector("[data-role='check-in']:checked"))
+    const paying = selling || this.donationCents() > 0
+
+    const { payLabel, checkInLabel } = this.submitTarget.dataset
+    this.submitTarget.value = paying || !checkingIn ? payLabel : checkInLabel
+    this.submitTarget.disabled = this.rowTargets.length === 0 || !(paying || checkingIn)
   }
 
   toggleContributions(row) {
@@ -112,9 +137,13 @@ export default class extends Controller {
     const items = this.rowTargets
       .flatMap((row) => [...row.querySelectorAll("input[type='radio'][data-price-cents]:checked:not(:disabled)")])
       .reduce((sum, input) => sum + Number(input.dataset.priceCents), 0)
-    const donation = Math.round(parseFloat((this.donationTarget.value || "0").replace(",", ".")) * 100) || 0
 
-    return items + Math.max(donation, 0)
+    return items + this.donationCents()
+  }
+
+  donationCents() {
+    const cents = Math.round(parseFloat((this.donationTarget.value || "0").replace(",", ".")) * 100) || 0
+    return Math.max(cents, 0)
   }
 
   personIds() {

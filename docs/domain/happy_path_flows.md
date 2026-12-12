@@ -155,8 +155,8 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 
 ### Étapes nominales
 
-1. Le bénévole recherche la ou les personnes, ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom, date de naissance, email **ou** téléphone ; contact d'urgence obligatoire pour un mineur, prérempli avec le payeur). La fiche créée rejoint directement le panier.
-2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur.
+1. Le bénévole recherche la ou les personnes (prénom et nom dans n'importe quel ordre, sans accents, ou numéro d'adhérent : `PersonNameSearch`), ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom, date de naissance, email **ou** téléphone ; contact d'urgence obligatoire pour un mineur, prérempli avec le payeur). La fiche créée rejoint directement le panier.
+2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur. Rien à régler (adhésion et cotisation en cours) : le bouton devient « Enregistrer la présence », et le passage se résume au pointage, **sans `Payment`**.
 3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, offer_reason:).call`, dans une transaction :
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
    - cotisation via `People::ContributionCreator#purchase!` (adhésion Cirque active requise, une cotisation active au plus) ;
@@ -168,6 +168,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - Tout ou rien : un article refusé annule tout le panier (aucun paiement, adhésion ni cotisation créés).
 - Un seul mode de paiement par passage (pas de partage espèces + carte). « Offert » réservé aux admins (`items.offer`) avec motif, appliqué à tout le panier.
 - Le payeur est une fiche (adhérente ou non) ; une même personne n'apparaît qu'une fois dans le panier.
+- Un passage sans vente où personne n'a pu être pointé est refusé, avec la raison.
 - Le pointage n'annule jamais la vente : déjà pointé, sans cotisation utilisable ou en échec → avertissement.
 - Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
 - Hors parcours (fiche membre) : upgrade de cotisation, changement de tarif Cirque en cours d'année, prêt de carnet.

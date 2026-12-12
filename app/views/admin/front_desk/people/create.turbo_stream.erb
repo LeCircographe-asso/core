@@ -1,2 +1,3 @@
-<%= turbo_stream.append "front_desk_cart_rows", Admin::FrontDesk::CartRowComponent.new(person: @form.person) %>
+<%# La recherche se referme avant l'ajout : la ligne arrive à sa place définitive. %>
 <%= turbo_stream.update "front_desk_search_results", "" %>
+<%= turbo_stream.append "front_desk_cart_rows", Admin::FrontDesk::CartRowComponent.new(person: @form.person) %>

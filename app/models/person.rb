@@ -244,8 +244,8 @@ class Person < ApplicationRecord
   scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
   scope :search_by_contact, lambda { |query|
-    where("first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ?",
-          "%#{query}%", "%#{query}%", "%#{query}%", "%#{query}%")
+    where(id: PersonNameSearch.matching(query).select(:id))
+      .or(where("people.email LIKE :term OR people.phone LIKE :term", term: "%#{query}%"))
   }
 
   include SoftDeletable

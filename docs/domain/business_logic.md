@@ -63,7 +63,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 ## 6. Passage au comptoir
 
-Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire), puis le pointage : `FrontDesk::Checkout`. Tout ou rien ; le pointage n'annule jamais la vente. Règles détaillées (D1–D10) : [`happy_path_flows.md`](happy_path_flows.md) §8.
+Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire), puis le pointage : `FrontDesk::Checkout`. Tout ou rien ; le pointage n'annule jamais la vente. Sans rien à régler, le passage se résume au pointage, sans paiement. Règles détaillées (D1–D10) : [`happy_path_flows.md`](happy_path_flows.md) §8.
 
 ## 7. Présence (Attendance)
 

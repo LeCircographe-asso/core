@@ -56,6 +56,14 @@ en:
     attendance_lists:
       index:
         clear_search: Clear search
+      types:
+        training: "Training"
+        event: "Event"
+        meeting: "Meeting"
+      statuses:
+        open: "Open"
+        close: "Closed"
+        archived: "Archived"
     sidebar:
       dashboard: "Dashboard"
       menu: "Menu"
@@ -86,7 +94,7 @@ en:
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
-        search_placeholder: "First or last name (2 letters minimum)"
+        search_placeholder: "Name or member number"
         checkout_member: "Check out at the front desk"
         new_person: "New record"
         empty_cart: "Empty cart: search for a person to add them."
@@ -95,11 +103,13 @@ en:
         donation: "Donation (€)"
         total: "Total:"
         submit: "Check out"
+        submit_check_in: "Record attendance"
         submitting: "Saving…"
     front_desk:
       people:
         index:
           no_results: "No one found."
+          more_results: "Only the first %{count} people are shown: type more of the name."
           no_membership: "no membership"
           add: "Add"
           create_person: "Create a record"
@@ -419,6 +429,9 @@ en:
         confirm_title: Record attendance?
         confirm_button: Record attendance
         no_usable_contribution: No usable contribution for today.
+        sessions_left:
+          one: "%{count} session left"
+          other: "%{count} sessions left"
         buy_and_record: Buy a contribution
         lend_prompt: Or use someone else's Pack10 (must already be a Circus member)
         search_placeholder: First name, last name...
@@ -473,6 +486,15 @@ en:
         success_notice: Contribution upgraded successfully.
         failure_alert: 'Error during upgrade: %{message}'
     attendances:
+      new:
+        search_label: "Find a person"
+        search_placeholder: "Name or member number"
+        search_submit: "Search"
+        search_hint: "Type a name to find the person to add."
+        no_results: "No one found, or already on this list."
+        more_results: "Only the first %{count} people are shown: type more of the name."
+        no_email: "No email"
+        add: "Add"
       create:
         success: "Attendance recorded"
       destroy:
@@ -1484,7 +1506,7 @@ en:
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
       success: "Visit recorded."
-      nothing_to_pay: "The cart is empty: add a membership, a contribution or a donation."
+      nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
       membership_already_covered: "%{name} already has an ongoing membership: nothing to buy."
       already_present: "%{name} is already checked in today."

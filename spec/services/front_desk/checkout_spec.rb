@@ -169,12 +169,34 @@ RSpec.describe FrontDesk::Checkout do
     end
   end
 
-  describe "validation" do
-    it "refuses an empty cart" do
-      result = checkout(items: [ { person_id: person.id, check_in: true } ])
+  describe "check-in without a sale" do
+    let(:member) { create(:person, :with_circus_membership) }
+
+    it "uses a session and records no payment" do
+      pack = create(:contribution, person: member, contribution_formula: pack10, sessions_remaining: 4)
+
+      result = nil
+      expect { result = checkout(payer_id: member.id, items: [ { person_id: member.id, check_in: true } ]) }.not_to change(Payment, :count)
+
+      expect(result).to have_attributes(success?: true, payment: nil)
+      expect(result.attendances.sole.contribution).to eq(pack)
+      expect(pack.reload.sessions_remaining).to eq(3)
+    end
+
+    it "fails with the reason when nobody could be checked in" do
+      result = checkout(payer_id: member.id, items: [ { person_id: member.id, check_in: true } ])
 
       expect(result.success?).to be(false)
-      expect(result.message).to eq(I18n.t("services.front_desk_checkout.nothing_to_pay"))
+      expect(result.message).to eq(I18n.t("services.front_desk_checkout.no_usable_contribution", name: member.full_name))
+    end
+  end
+
+  describe "validation" do
+    it "refuses an empty cart" do
+      result = checkout(items: [ { person_id: person.id, check_in: false } ])
+
+      expect(result.success?).to be(false)
+      expect(result.message).to eq(I18n.t("services.front_desk_checkout.nothing_to_record"))
     end
 
     it "refuses the same person twice" do
