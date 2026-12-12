@@ -25,10 +25,9 @@ La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDe
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter. Changement d'email : à la moindre erreur, et après l'envoi du code, la fenêtre se ferme et il faut tout retaper.
+- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
-- [ ] Page Actualités : les flèches des blocs repliables sont à l'envers (vers le haut quand le bloc est fermé).
 - [ ] Supprimer la table `bug_report_widget_settings`, inutilisée depuis les interrupteurs (`feature_flag_changes`).
 - [ ] **Restes admin (vus le 2026-12-12)** : onglets de la fiche membre et des actualités inaccessibles au clavier (`tabs_controller.js`) ; bouton « Ajouter un participant » bleu, hors charte ; pagination « Prev / Next » en anglais ; icônes d'action de 24 px dans `/admin/members` ; fil d'Ariane des registres coupé sur mobile ; après un ajout au registre, revenir à la recherche.
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
@@ -64,7 +63,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 
 ## UI / DRY
 - [ ] **Admin à harmoniser** : quatre façons de gérer une petite liste de référence (boutons outline, liens texte, glisser-déposer sans action visible…) à unifier sur un composant. Repasse UI/UX du dashboard à cadrer (voir « Colonnes sensibles »).
-- [ ] **Migrer les modales restantes vers `<dialog>`** : fait dans la PR #726 ; retirer cette ligne à sa fusion.
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 - [ ] **Passe de performance** : poids CSS/JS, latence des pages publiques, requêtes lentes.
 

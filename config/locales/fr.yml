@@ -1142,21 +1142,19 @@ fr:
       email_hint: Utilisée pour vous connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe).
       email_change_cta: Changer l’adresse email
       email_change_modal_title: Nouvelle adresse email
-      email_change_modal_intro: "Renseignez la nouvelle adresse, confirmez-la, puis saisissez le code recu par email pour valider le changement."
-      email_change_confirm_field: Confirmer la nouvelle adresse
+      email_change_address_intro: "Nous envoyons un code à cette adresse pour vérifier qu'elle est à vous. Elle servira ensuite à vous connecter."
+      email_change_address_label: Nouvelle adresse
       email_change_placeholder: nouvelle.adresse@exemple.com
       email_change_send_code: Envoyer le code
+      email_change_sending: Envoi…
+      email_change_code_intro: "Un code à 6 chiffres a été envoyé à %{time} à cette adresse :"
+      email_change_code_label: Code reçu par email
+      email_change_code_format: 6 chiffres
+      email_change_code_hint: "Valable %{minutes} minutes. Pensez à regarder dans les indésirables."
       email_change_confirm_code: Valider le code
+      email_change_resend_code: Renvoyer un code
+      email_change_restart: Changer d'adresse
       email_change_close: Fermer
-      email_change_code_label: Code de vérification
-      email_change_code_hint: "Laissez vide pour recevoir un code, puis soumettez de nouveau avec ce code pour finaliser."
-      email_change_pending_notice: "Une verification est deja en attente pour %{email}."
-      email_change_preview_title: Confirmer le changement d’adresse
-      email_change_preview_intro: "La nouvelle adresse de connexion sera :"
-      email_change_error_blank: Renseignez et confirmez la nouvelle adresse.
-      email_change_error_mismatch: Les deux adresses ne correspondent pas.
-      email_change_error_unchanged: L’adresse est identique à celle déjà enregistrée.
-      email_change_error_invalid_code_format: Le code doit contenir 6 chiffres.
       field_email: Adresse email
       field_image_rights: Droit à l’image
       field_newsletter: S’inscrire à la newsletter
@@ -1173,18 +1171,17 @@ fr:
         other: "%{count} erreurs à corriger :"
     update:
       saved_notice: Vos modifications ont été enregistrées avec succès
-      email_change_code_sent_notice: "Un code de verification a ete envoye a %{email}."
-      email_change_success_notice: "Adresse email mise a jour avec succes."
-      email_change_error_blank: Renseignez et confirmez la nouvelle adresse.
-      email_change_error_mismatch: Les deux adresses ne correspondent pas.
-      email_change_error_unchanged: L’adresse est identique a celle deja enregistree.
-      email_change_error_taken: "Cette adresse est deja utilisee."
-      email_change_error_send_failed: "Impossible d'envoyer le code de verification pour le moment."
-      email_change_error_no_request: "Aucune demande de changement d'email en attente."
-      email_change_error_expired: "Le code de verification a expire. Demandez-en un nouveau."
-      email_change_error_pending_mismatch: "Cette adresse ne correspond pas a la demande en attente."
+      email_change_code_sent_notice: "Un code de vérification a été envoyé à %{email}."
+      email_change_success_notice: "Votre adresse email est changée. Utilisez-la à votre prochaine connexion."
+      email_change_error_blank: Indiquez la nouvelle adresse.
+      email_change_error_invalid: "Cette adresse ne semble pas correcte."
+      email_change_error_unchanged: "C'est déjà votre adresse actuelle."
+      email_change_error_taken: "Cette adresse est déjà utilisée."
+      email_change_error_send_failed: "Impossible d'envoyer le code pour le moment. Réessayez dans quelques minutes."
+      email_change_error_no_request: "Aucun changement en cours. Indiquez la nouvelle adresse."
+      email_change_error_expired: "Ce code a expiré. Demandez-en un nouveau."
       email_change_error_too_many: "Trop d'essais. Attendez 15 minutes avant de recommencer."
-      email_change_error_invalid_code: "Code de verification invalide."
+      email_change_error_invalid_code: "Ce code n'est pas le bon. Vérifiez le dernier email reçu."
   users:
     welcome_banner:
       title: "Bienvenue %{first_name} !"
@@ -1464,7 +1461,7 @@ fr:
         unsubscribe: Se désinscrire
       signature: À bientôt, l'équipe du Circographe
       email_change_verification:
-        subject: "Code de verification d'adresse email"
+        subject: "Code de vérification d'adresse email"
       login_email_changed:
         subject: Votre email de connexion a été modifié
         greeting: "Bonjour %{name},"

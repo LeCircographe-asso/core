@@ -1644,21 +1644,19 @@ en:
       email_hint: Used to sign in and for venue emails (including password reset).
       email_change_cta: Change email address
       email_change_modal_title: New email address
-      email_change_modal_intro: "Enter the new address, confirm it, then submit the verification code sent to that address."
-      email_change_confirm_field: Confirm new address
+      email_change_address_intro: "We send a code to this address to check that it is yours. You will then use it to sign in."
+      email_change_address_label: New address
       email_change_placeholder: new.address@example.com
-      email_change_send_code: Send code
-      email_change_confirm_code: Confirm code
+      email_change_send_code: Send the code
+      email_change_sending: Sending…
+      email_change_code_intro: "A 6-digit code was sent at %{time} to this address:"
+      email_change_code_label: Code received by email
+      email_change_code_format: 6 digits
+      email_change_code_hint: "Valid for %{minutes} minutes. Check your spam folder too."
+      email_change_confirm_code: Confirm the code
+      email_change_resend_code: Send a new code
+      email_change_restart: Change the address
       email_change_close: Close
-      email_change_code_label: Verification code
-      email_change_code_hint: "Leave empty to receive a code, then submit again with that code to finalize."
-      email_change_pending_notice: "A verification request is already pending for %{email}."
-      email_change_preview_title: Confirm email change
-      email_change_preview_intro: "Your sign-in address will become:"
-      email_change_error_blank: Enter and confirm the new address.
-      email_change_error_mismatch: The two addresses do not match.
-      email_change_error_unchanged: This is the same as your current address.
-      email_change_error_invalid_code_format: The code must contain 6 digits.
       field_email: Email address
       field_image_rights: Image rights consent
       field_newsletter: Subscribe to the newsletter
@@ -1676,17 +1674,16 @@ en:
     update:
       saved_notice: Your changes have been saved successfully.
       email_change_code_sent_notice: "A verification code has been sent to %{email}."
-      email_change_success_notice: "Email address updated successfully."
-      email_change_error_blank: Enter and confirm the new address.
-      email_change_error_mismatch: The two addresses do not match.
+      email_change_success_notice: "Your email address has changed. Use it next time you sign in."
+      email_change_error_blank: Enter the new address.
+      email_change_error_invalid: "This address does not look right."
       email_change_error_unchanged: This is the same as your current address.
       email_change_error_taken: "This email address is already in use."
-      email_change_error_send_failed: "Could not send verification code right now."
-      email_change_error_no_request: "No pending email change request was found."
-      email_change_error_expired: "This verification code has expired. Request a new one."
-      email_change_error_pending_mismatch: "This email does not match the pending request."
+      email_change_error_send_failed: "The code could not be sent right now. Try again in a few minutes."
+      email_change_error_no_request: "No change in progress. Enter the new address."
+      email_change_error_expired: "This code has expired. Request a new one."
       email_change_error_too_many: "Too many attempts. Wait 15 minutes before trying again."
-      email_change_error_invalid_code: "Invalid verification code."
+      email_change_error_invalid_code: "This is not the right code. Check the latest email."
   users:
     welcome_banner:
       title: "Welcome %{first_name}!"

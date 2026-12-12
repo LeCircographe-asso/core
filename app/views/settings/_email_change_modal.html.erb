@@ -1,8 +1,7 @@
-<%# locals: embedded:, frame_id: %>
-<dialog data-email-change-modal-target="panel"
-        data-action="close->email-change-modal#reset"
-        class="modal modal-lg"
-        aria-labelledby="email-change-modal-title">
+<%# locals: user:, embedded:
+    Ouverte par data-modal-open (modal_dialogs.js). Les réponses du serveur ne remplacent que le
+    contenu (EMAIL_CHANGE) : la fenêtre reste ouverte d'une étape à l'autre, et en cas d'erreur. %>
+<dialog id="email-change-modal" class="modal" aria-labelledby="email-change-modal-title">
   <div class="rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200 max-h-[calc(100dvh-3rem)] overflow-y-auto">
     <div class="px-6 py-5 border-b border-gray-100 flex items-start justify-between gap-3">
       <h2 id="email-change-modal-title" class="text-lg font-semibold text-gray-900 pr-2">
@@ -10,94 +9,15 @@
       </h2>
       <form method="dialog">
         <button type="submit"
-                class="shrink-0 rounded-full p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                class="inline-flex h-11 w-11 -my-2 -mr-2 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                 aria-label="<%= t("settings.show.email_change_close") %>">
           <span class="text-xl leading-none" aria-hidden="true">&times;</span>
         </button>
       </form>
     </div>
 
-    <div class="px-6 py-5 space-y-4">
-      <p class="text-sm text-gray-600 leading-relaxed">
-        <%= t("settings.show.email_change_modal_intro") %>
-      </p>
-
-      <p data-email-change-modal-target="error"
-         class="hidden text-sm text-red-600"
-         role="alert"></p>
-
-      <%= form_with scope: :user, url: settings_path, method: :patch,
-          html: {
-            id: "email-change-modal-form",
-            data: {
-              email_change_modal_target: "form",
-              turbo_frame: frame_id
-            },
-            class: "space-y-4"
-          } do |f| %>
-        <%= hidden_field_tag :ui_context, embedded ? "profile" : "settings" %>
-        <div class="space-y-3">
-          <div>
-            <%= f.label :email_address, t("settings.show.field_email"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.email_field :email_address,
-                value: "",
-                autocomplete: "email",
-                autofocus: true,
-                data: { email_change_modal_target: "email" },
-                class: "block w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-brand-accent focus:ring-brand-accent",
-                placeholder: t("settings.show.email_change_placeholder") %>
-          </div>
-          <div>
-            <%= label_tag :email_change_confirm, t("settings.show.email_change_confirm_field"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= email_field_tag :email_confirm, "",
-                id: "email_change_confirm",
-                autocomplete: "off",
-                data: { email_change_modal_target: "emailConfirm" },
-                class: "block w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-brand-accent focus:ring-brand-accent",
-                placeholder: t("settings.show.email_change_placeholder") %>
-          </div>
-          <div class="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-3 space-y-2">
-            <label class="block text-xs font-medium text-gray-500">
-              <%= t("settings.show.email_change_code_label") %>
-            </label>
-            <%= text_field_tag :email_verification_code, "",
-                maxlength: 6,
-                autocomplete: "one-time-code",
-                data: { email_change_modal_target: "code" },
-                class: "block w-full rounded-md border-gray-300 bg-white text-sm text-gray-900 uppercase tracking-[0.25em] focus:border-brand-accent focus:ring-brand-accent",
-                placeholder: "123456" %>
-            <p class="text-xs text-gray-500 leading-snug">
-              <%= t("settings.show.email_change_code_hint") %>
-            </p>
-          </div>
-          <% if current_user.pending_email_address.present? %>
-            <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-              <%= t("settings.show.email_change_pending_notice", email: current_user.pending_email_address) %>
-            </p>
-          <% end %>
-        </div>
-
-        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
-          <button type="submit"
-                  formmethod="dialog"
-                  formnovalidate
-                  class="inline-flex justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-400">
-            <%= t("users.space.cancel") %>
-          </button>
-          <button type="submit"
-                  class="inline-flex justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-400"
-                  name="email_change_intent"
-                  value="request_code">
-            <%= t("settings.show.email_change_send_code") %>
-          </button>
-          <button type="submit"
-                  class="inline-flex justify-center rounded-lg border border-transparent bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-primary"
-                  name="email_change_intent"
-                  value="confirm_code">
-            <%= t("settings.show.email_change_confirm_code") %>
-          </button>
-        </div>
-      <% end %>
+    <div id="<%= ProfileSectionDomIds::EMAIL_CHANGE %>" class="px-6 py-5">
+      <%= render "settings/email_change_step", user:, embedded:, step: user.email_change_pending? ? :code : :address %>
     </div>
   </div>
 </dialog>
