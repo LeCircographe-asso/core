@@ -14,7 +14,7 @@ class PagesController < ApplicationController
   # vers /association#le-cirque et /association#les-arts-graphiques sans jamais atteindre
   # ce contrôleur.
   ALLOWED_PAGE_IDS = %w[
-    about association become_member blog_newsletter contact_us faq gallery
+    about association become_member contact_us faq gallery
     news newsletter_unsubscribe_success privacy_policy terms white_page
   ].freeze
 

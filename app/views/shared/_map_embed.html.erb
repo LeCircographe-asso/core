@@ -1,3 +1,8 @@
+<%# Leaflet stylesheet, only on pages with a map (outside the Tailwind bundle: an @import after
+    @layer is invalid CSS). Not tracked by Turbo: it is added to the head when such a page is visited. %>
+<% content_for :head do %>
+  <%= tag.link rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", crossorigin: "anonymous" %>
+<% end %>
 <%
   caption = local_assigns.fetch(:caption, "Bus 15 (Tiss\u00e9o) \u2014 dessert le boulevard de Suisse sur toute sa longueur (arr\u00eats selon ton sens de marche). Infos : tisseo.fr")
   # Default pin: the association's place (config/association.yml).
