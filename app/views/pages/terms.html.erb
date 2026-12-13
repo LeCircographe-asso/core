@@ -1,4 +1,4 @@
-<% content_for :title, "Le Circographe - CGU" %>
+<% content_for :title, "#{association.name} - CGU" %>
 
 <%= render layout: "shared/legal_page_shell" do %>
   <!-- Title -->
@@ -9,20 +9,20 @@
                 Dernière mise à jour le 18 Mars 2025
             </p>
             <p class="mb-8 text-sm sm:text-base">
-                Bienvenue sur Le Circographe, une plateforme dédiée à la découverte, à l'inscription, et à la participation aux activités proposées par notre association. Ces Conditions Générales d'Utilisation (CGU) définissent les règles d'utilisation de notre site et les droits et obligations des utilisateurs.
+                Bienvenue sur <%= association.name %>, une plateforme dédiée à la découverte, à l'inscription, et à la participation aux activités proposées par notre association. Ces Conditions Générales d'Utilisation (CGU) définissent les règles d'utilisation de notre site et les droits et obligations des utilisateurs.
             </p>
 
             <!-- Term -->
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">1. Informations Générales</p>
                 <p class="text-sm sm:text-base">
-                    Le responsable de la plateforme Le Circographe est :
+                    Le responsable de la plateforme <%= association.name %> est :
                     <br />
-                    <strong>Nom de l'association :</strong> Le Circographe
+                    <strong>Nom de l'association :</strong> <%= association.name %>
                     <br />
-                    <strong>Adresse physique :</strong> 97 bis Bd de Suisse, 31200 Toulouse
+                    <strong>Adresse physique :</strong> <%= association.address %>
                     <br />
-                    <strong>Numéro SIRET :</strong> [Numéro de l'association]
+                    <strong>Numéro SIRET :</strong> <%= association.siret || "[Numéro de l'association]" %>
                 </p>
             </div>
 
@@ -32,7 +32,7 @@
                 <p class="text-sm sm:text-base">
                     Les présentes CGU ont pour objectif de définir :
                     <br />
-                    • Les modalités d'utilisation des services proposés par Le Circographe.
+                    • Les modalités d'utilisation des services proposés par <%= association.name %>.
                     <br />
                     • Les droits et obligations des utilisateurs inscrits et non inscrits.
                     <br />
@@ -70,7 +70,7 @@
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">4. Obligations des Utilisateurs</p>
                 <p class="text-sm sm:text-base">
-                    En utilisant Le Circographe, les utilisateurs s'engagent à :
+                    En utilisant <%= association.name %>, les utilisateurs s'engagent à :
                     <br />
                     • Respecter les consignes de sécurité lors des entraînements libres et événements.
                     <br />
@@ -92,7 +92,7 @@
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">6. Propriété Intellectuelle</p>
                 <p class="text-sm sm:text-base">
-                    Tous les contenus créés et publiés par Le Circographe (textes, graphismes, logos) sont protégés par le droit d'auteur. Toute reproduction ou utilisation sans autorisation est interdite.
+                    Tous les contenus créés et publiés par <%= association.name %> (textes, graphismes, logos) sont protégés par le droit d'auteur. Toute reproduction ou utilisation sans autorisation est interdite.
                 </p>
             </div>
 
@@ -102,7 +102,7 @@
                 <p class="text-sm sm:text-base">
                     • Les utilisateurs sont responsables des contenus qu'ils publient.
                     <br />
-                    • Le Circographe s'efforce d'assurer un accès continu à ses services mais ne peut garantir une disponibilité sans interruption.
+                    • <%= association.name %> s'efforce d'assurer un accès continu à ses services mais ne peut garantir une disponibilité sans interruption.
                 </p>
             </div>
 

@@ -32,7 +32,7 @@ module EventsHelper
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       image: (rails_representation_url(event.cover_image) if event.image.attached?),
       location: event_place(event),
-      organizer: { "@type": "Organization", name: "Le Circographe", url: root_url },
+      organizer: { "@type": "Organization", name: AssociationProfile.name, url: root_url },
       offers: event_offers(event)
     }.compact
     # to_json échappe < > & : le contenu ne peut pas fermer la balise.
@@ -41,11 +41,9 @@ module EventsHelper
 
   private
 
-  CIRCOGRAPHE_ADDRESS = "97 bis boulevard de Suisse, 31200 Toulouse, France"
-
   # Lieu saisi = adresse inconnue en structuré : on reprend le texte tel quel plutôt qu'une adresse fausse.
   def event_place(event)
-    return { "@type": "Place", name: "Le Circographe", address: CIRCOGRAPHE_ADDRESS } if event.location.blank?
+    return { "@type": "Place", name: AssociationProfile.name, address: AssociationProfile.address(country: true) } if event.location.blank?
 
     { "@type": "Place", name: event.location, address: event.location }
   end

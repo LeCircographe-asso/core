@@ -44,6 +44,11 @@ module ApplicationHelper
     association_graphics_card: "hero_02.webp"
   }.freeze
 
+  # The association running this installation (config/association.yml).
+  def association
+    AssociationProfile
+  end
+
   def current_user
     return unless authenticated?
 
