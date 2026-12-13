@@ -1121,6 +1121,7 @@ en:
     pages:
       about:
         page_title: Le Circographe - About
+        meta_description: 'The people behind Le Circographe: board, volunteers and partners of the association.'
         eyebrow: Learning together
         heading: About Le Circographe
         hero_description: A laboratory of shared artistic practices where circus and graphic arts meet — self-management and solidarity.
@@ -1174,6 +1175,7 @@ en:
           next: Next partner
       gallery:
         page_title: Le Circographe - Gallery
+        meta_description: 'Photos of Le Circographe: training, shows, workshops and events of the association.'
         albums: "Albums"
         all_photos: "All photos"
         eyebrow: The place in pictures
@@ -1187,11 +1189,17 @@ en:
         next: Next photo
         close: Close
       newsletter_unsubscribe_success:
+        page_title: 'Le Circographe - Newsletter unsubscribe'
         heading: You have unsubscribed from the newsletter
         thanks: Thank you for letting us keep you informed about our news and special offers.
         back: You can now go back to our website and keep browsing.
+      terms:
+        meta_description: 'Terms of use of the Le Circographe website and services.'
+      privacy_policy:
+        meta_description: 'How Le Circographe collects, uses and protects your personal data.'
       faq:
         page_title: Le Circographe - FAQ
+        meta_description: 'Answers to common questions: coming to train, joining, contributions, safety and community life.'
         heading: Frequently asked questions
         intro: No fluff — just the useful info, in the voice of the place.
         search_label: Search a question
@@ -1206,6 +1214,7 @@ en:
         write_us: Write to us
       contact:
         page_title: Le Circographe - Contact
+        meta_description: 'Contact Le Circographe: form, opening hours and how to get there in Toulouse.'
         eyebrow: Write to us
         heading: Contact
         intro: 'Membership, contribution (circus access), creative residencies or premises: drop by during opening hours or write via the form below.'
@@ -1255,6 +1264,7 @@ en:
           technical_needs: "Technical needs (rigging, floor, sound…)"
       association:
         page_title: Le Circographe - The association
+        meta_description: 'Le Circographe, a non-profit in Toulouse: a shared venue for circus and graphic arts.'
         eyebrow: Create, practise, share — self-managed
         heading: Welcome to Le Circographe
         intro: 'Non-profit association: circus, graphic arts and artistic projects, run by volunteers and members.'
@@ -1297,6 +1307,7 @@ en:
           button: Join Le Circographe
       news:
         page_title: Le Circographe - Our activities
+        meta_description: 'Open circus training, company residencies, exhibitions and events at Le Circographe.'
         eyebrow: Programme
         heading: Our activities
         intro: 'Classes, company residencies, exhibitions, events: what happens at the place.'
@@ -1351,6 +1362,7 @@ en:
           button: See the next slots
       become_member:
         page_title: Le Circographe - Join
+        meta_description: 'Join Le Circographe: membership, training contributions, prices and opening hours.'
         eyebrow: Join the community
         heading: Join Le Circographe
         intro: An on-site meeting to join the community, discover the place and community life.
@@ -1589,6 +1601,10 @@ en:
       workshop: "Workshop"
       volunteering: "Volunteering"
       other: "Other"
+    upcoming:
+      page_title: 'Le Circographe - Coming up'
+      eyebrow: Events
+      heading: 'Coming up at Le Circographe'
     show:
       photos: "See the photos"
       back: "Back to events"
