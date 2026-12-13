@@ -8,6 +8,20 @@ fr:
     tooltip:
       ends_on: "%{name} – se termine le %{date}"
       ended_on: "%{name} – terminée le %{date}"
+  # Names of the membership categories, shown everywhere (stored keys stay basic / circus / event).
+  # Another association renames them here; member number letters (C / U) do not change.
+  membership_types:
+    categories:
+      basic: "Basique"
+      circus: "Cirque"
+      event: "Événement"
+    hints:
+      basic: "Accès de base à l'association"
+      circus: "Accès aux entraînements, donne droit aux cotisations"
+      event: "Pour un événement particulier"
+    circus_required: "Adhésion %{category} active requise"
+    circus_required_for_contribution: "Cette personne doit avoir une adhésion %{category} active pour acheter une cotisation"
+    circus_required_for_formulas: "Seules les adhésions %{category} donnent accès aux cotisations."
   flash:
     generic:
       error_detail: 'Erreur: %{message}'

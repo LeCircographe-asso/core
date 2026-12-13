@@ -74,7 +74,7 @@ module People
         contribution_formula: contribution_formula
       ) if payment_method == "offered"
 
-      raise "Cette personne doit avoir une adhésion Cirque active pour acheter une cotisation" unless beneficiary.can_buy_contribution_formulas?
+      raise I18n.t("membership_types.circus_required_for_contribution", category: MembershipType.category_name(:circus)) unless beneficiary.can_buy_contribution_formulas?
 
       # Garde-fou métier : une cotisation active et utilisable couvre déjà les entraînements
       # libres, quelle que soit sa durée (ex. un annuel actif rend un daily redondant). Un

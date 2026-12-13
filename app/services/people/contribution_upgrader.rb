@@ -57,7 +57,7 @@ module People
       target_person = resolve_person
       # Takes the write lock and drops cached reads: a second click sees what the first one did.
       target_person.reload
-      raise "Adhésion Cirque active requise" unless target_person.can_buy_contribution_formulas?
+      raise I18n.t("membership_types.circus_required", category: MembershipType.category_name(:circus)) unless target_person.can_buy_contribution_formulas?
 
       from_contribution = target_person.contributions.find(from_contribution_id)
       to_formula = ContributionFormula.find(to_formula_id)
