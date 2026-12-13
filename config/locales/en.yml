@@ -1709,6 +1709,7 @@ en:
         membership: "Become a member of Le Circographe"
     space:
       page_title: My space
+      greeting: "Hello %{first_name}"
       newsletter_row_label: Newsletter
       newsletter_subscribed_yes: Subscribed
       newsletter_subscribed_no: Not subscribed

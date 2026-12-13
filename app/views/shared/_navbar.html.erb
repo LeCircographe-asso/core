@@ -6,8 +6,8 @@
             <!-- Logo -->
             <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= image_tag("logo.webp", alt: "le-circographe Logo", class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
 
-            <!-- Elements grouped on the right for mobile -->
-            <div class="flex items-center min-[844px]:hidden">
+            <!-- Elements grouped on the right for mobile: never shown next to the desktop menu (hence the !) -->
+            <div class="flex items-center min-[844px]:hidden!">
                 <% if authenticated? && Current.user %>
                 <%= link_to user_path(Current.user), class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: "photo de profil", class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
                 <% end %>
@@ -78,9 +78,6 @@
         <!-- User buttons (desktop only) -->
         <div class="hidden min-[844px]:flex shrink-0 items-center min-[844px]:space-x-3 min-[844px]:pl-1 xl:pr-3 2xl:pr-5">
             <% if authenticated? && Current.user %>
-            <!-- Clickable profile picture -->
-            <%= link_to user_path(Current.user), class: "flex mr-3 select-none" do %><%= image_tag("users.png", alt: "photo de profil", class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
-
             <!-- My Space button with dropdown -->
             <div class="relative" data-controller="disclosure" data-disclosure-close-outside-value="true">
                 <button id="dropdownUserButton" type="button" class="btn-navbar" data-disclosure-target="button" data-action="disclosure#toggle" aria-expanded="false" aria-controls="dropdownUser">
