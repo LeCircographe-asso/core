@@ -48,7 +48,10 @@ RSpec.describe "Mailer delivery configuration by environment" do
     it "sends from a fixed, validated address — not from local .env" do
       source = env_file("production")
 
-      expect(source).to include('config.action_mailer.default_options = { from: "Le Circographe <no-reply@lecircographe.fr>" }')
+      expect(source).to include("config.action_mailer.default_options = { from: config.x.mailer_sender }")
+      expect(source).not_to match(/ENV.{0,40}MAILER_FROM/)
+      # Built in application.rb from config/association.yml (name + noreply_email).
+      expect(Rails.configuration.x.mailer_sender).to eq("Le Circographe <no-reply@lecircographe.fr>")
     end
 
     it "routes contact form notifications to the association inbox in the deployed config" do
@@ -79,7 +82,7 @@ RSpec.describe "Mailer delivery configuration by environment" do
       source = env_file("staging")
 
       # .presence: Kamal passes MAILER_FROM as "" when the secret is missing, which must not become an empty sender.
-      expect(source).to include('config.action_mailer.default_options = { from: ENV["MAILER_FROM"].presence || "Le Circographe <no-reply@lecircographe.fr>" }')
+      expect(source).to include('config.action_mailer.default_options = { from: ENV["MAILER_FROM"].presence || config.x.mailer_sender }')
 
       allow(ENV).to receive(:fetch).and_call_original
       allow(ENV).to receive(:fetch).with("STAGING_SERVER_IP").and_return("127.0.0.1")
