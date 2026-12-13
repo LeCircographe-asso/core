@@ -26,7 +26,6 @@ La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDe
 - [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
-- [ ] Supprimer la table `bug_report_widget_settings`, inutilisée depuis les interrupteurs (`feature_flag_changes`).
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
 ## Feuille de route (ordre décidé le 2026-12-01)
