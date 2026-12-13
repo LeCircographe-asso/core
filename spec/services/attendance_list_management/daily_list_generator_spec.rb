@@ -47,7 +47,7 @@ RSpec.describe AttendanceListManagement::DailyListGenerator do
 
           duplicate_call = described_class.new.call
           expect(duplicate_call.success?).to be false
-          expect(duplicate_call.message).to include('already exists')
+          expect(duplicate_call.message).to include('déjà un registre')
         end
       end
     end

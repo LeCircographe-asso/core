@@ -14,7 +14,7 @@ module MemberNumberManagement
       )
     rescue StandardError => e
       Rails.logger.error "[MemberNumberSuggester] Error: #{e.message}"
-      failure("Error generating member number: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     # success et failure hérités de BaseService

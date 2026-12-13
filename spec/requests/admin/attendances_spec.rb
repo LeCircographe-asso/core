@@ -8,22 +8,31 @@ RSpec.describe 'Admin::Attendances', type: :request do
   before { login_as(admin) }
 
   describe 'GET /admin/attendance_lists/:attendance_list_id/attendances/new' do
-    it 'lists only people not already on the list' do
+    it 'finds only people not already on the list' do
       attendance_list = create(:attendance_list)
-      already_added = create(:person)
+      already_added = create(:person, first_name: 'Lola', last_name: 'Trapeze')
       create(:attendance, person: already_added, attendance_list: attendance_list)
-      available = create(:person)
+      available = create(:person, first_name: 'Lola', last_name: 'Jongle')
 
-      get new_admin_attendance_list_attendance_path(attendance_list)
+      get new_admin_attendance_list_attendance_path(attendance_list, q: 'lola')
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include(available.full_name)
       expect(response.body).not_to include(already_added.full_name)
     end
+
+    it 'lists nobody before a search' do
+      person = create(:person, first_name: 'Lola', last_name: 'Jongle')
+
+      get new_admin_attendance_list_attendance_path(create(:attendance_list))
+
+      expect(response.body).to include(I18n.t('admin.attendances.new.search_hint'))
+      expect(response.body).not_to include(person.full_name)
+    end
   end
 
   describe 'POST /admin/attendance_lists/:attendance_list_id/attendances' do
-    it 'adds the person to the list and redirects to the list page' do
+    it 'adds the person to the list, then goes back to an empty search for the next one' do
       attendance_list = create(:attendance_list)
       person = create(:person, :with_basic_membership)
 
@@ -33,8 +42,12 @@ RSpec.describe 'Admin::Attendances', type: :request do
         }
       end.to change(Attendance, :count).by(1)
 
-      expect(response).to redirect_to(admin_attendance_list_path(attendance_list))
+      expect(response).to redirect_to(new_admin_attendance_list_attendance_path(attendance_list))
       expect(Attendance.last.attendance_list_id).to eq(attendance_list.id)
+
+      follow_redirect!
+      expect(response.body).to include(CGI.escapeHTML(I18n.t('admin.attendances.create.success', name: person.full_name)))
+      expect(response.body).to include(I18n.t('admin.attendances.new.see_list', count: 1))
     end
   end
 
@@ -44,10 +57,11 @@ RSpec.describe 'Admin::Attendances', type: :request do
 
     expect do
       post admin_attendance_list_attendances_path(attendance_list), params: {
-        attendance: { person_id: person.id, attendance_list_id: attendance_list.id }
+        q: 'lola', attendance: { person_id: person.id, attendance_list_id: attendance_list.id }
       }
     end.not_to change(Attendance, :count)
 
+    expect(response).to redirect_to(new_admin_attendance_list_attendance_path(attendance_list, q: 'lola'))
     expect(flash[:alert]).to include(I18n.t('services.errors.attendance_needs_membership', name: person.full_name))
   end
 
@@ -101,6 +115,9 @@ RSpec.describe 'Admin::Attendances', type: :request do
       post admin_attendances_path, params: { attendance: { person_id: member.id } }
 
       expect(pack.reload.sessions_remaining).to eq(4)
+      expect(response).to redirect_to(new_admin_attendance_path)
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
     end
   end
 

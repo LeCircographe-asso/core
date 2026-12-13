@@ -36,10 +36,10 @@ module People
         end
       end
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::UserAccountCreator] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error creating or updating user account: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private

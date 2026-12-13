@@ -24,7 +24,7 @@ RSpec.describe MemberNumberManagement::MemberNumberSuggester do
         result = described_class.new.call
 
         expect(result.success?).to be false
-        expect(result.message).to include('Error generating member number: boom')
+        expect(result.message).to include(I18n.t("services.errors.unexpected_error"))
       end
     end
   end

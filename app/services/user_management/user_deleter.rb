@@ -11,7 +11,7 @@ module UserManagement
     validates :reason, presence: true
 
     def call
-      return failure("Invalid deletion data") unless valid?
+      return failure(I18n.t("services.validation.invalid_data")) unless valid?
 
       begin
         ActiveRecord::Base.transaction do
@@ -20,22 +20,22 @@ module UserManagement
           deleted_by = User.find(deleted_by_id)
 
           # Person#archive! refuses any person with financial data, whatever the role: no bypass here.
-          return failure("Cannot delete person with active financial data (memberships, contributions, or payments)") if person.has_financial_data?
+          return failure(I18n.t("services.errors.person_has_financial_data")) if person.has_financial_data?
 
           # Check permissions - super_admin can delete anyone
-          return failure("Insufficient permissions to delete this user") if person.user.present? && !deleted_by.super_admin? && !deleted_by.has_higher_permissions?(person.user)
+          return failure(I18n.t("services.errors.insufficient_permissions.generic")) if person.user.present? && !deleted_by.super_admin? && !deleted_by.has_higher_permissions?(person.user)
 
           # Archive the person (soft delete); never report success when nothing was archived.
-          return failure("Person could not be archived") unless person.archive!
+          return failure(I18n.t("services.errors.person_not_archived")) unless person.archive!
 
           success(person: person, message: "User deleted successfully")
         end
       rescue ActiveRecord::RecordNotFound => e
-        failure("Person or User not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue ActiveRecord::RecordInvalid => e
-        failure("Validation error: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
-        failure("Unexpected error: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
 

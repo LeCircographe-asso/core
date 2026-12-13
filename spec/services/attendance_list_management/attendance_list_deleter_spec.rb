@@ -38,14 +38,14 @@ RSpec.describe AttendanceListManagement::AttendanceListDeleter do
         result = described_class.new(attendance_list_id: 999_999, deleted_by_id: admin_user.id).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('Attendance list or User not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
 
       it 'fails when user does not exist' do
         result = described_class.new(attendance_list_id: attendance_list.id, deleted_by_id: 999_999).call
 
         expect(result.success?).to be false
-        expect(result.message).to include('Attendance list or User not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
   end

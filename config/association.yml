@@ -1,0 +1,29 @@
+# Identity of the association running this installation: name, contact, address, links.
+# One installation per association (no multi-association): another association copies the
+# project and changes this file. Read everywhere through AssociationProfile (helper `association`).
+# Not here: page texts (config/locales), images (app/assets/images), hosts and servers (config/deploy*.yml).
+shared:
+  name: "Le Circographe"
+  # Home screen of a phone, browser tab of the installed app.
+  short_name: "Circographe"
+  description: "Le Circographe, lieu de cirque vivant, d'entraînement, de rencontres et d'ateliers à Toulouse."
+  email: "contact@lecircographe.fr"
+  # Sender of automatic emails when the environment does not set its own.
+  noreply_email: "no-reply@lecircographe.fr"
+  # Shown in emails and legal pages; links use the environment's own host.
+  website: "lecircographe.fr"
+  address:
+    street: "97 bis boulevard de Suisse"
+    postal_code: "31200"
+    city: "Toulouse"
+    country: "France"
+  # Shown in the terms of use. Empty: a placeholder is shown instead.
+  siret: ""
+  # Map pin (OpenStreetMap node 11726901184).
+  map:
+    lat: 43.6195896
+    lng: 1.4223463
+  social:
+    facebook: "https://www.facebook.com/lecircographe"
+    instagram: "https://www.instagram.com/lecircographe/"
+    whatsapp: "https://chat.whatsapp.com/HUd6jvELxqVD642vfgVXBq"

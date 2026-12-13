@@ -26,7 +26,7 @@ RSpec.describe "Account activation (first login)", type: :request do
       %w[missing@example.com taken@example.com].each do |email|
         expect { post account_activations_path, params: { email_address: email } }
           .not_to have_enqueued_mail(AccountActivationMailer, :invite)
-        expect(flash[:notice]).to eq(I18n.t("account_activations.create.sent_generic"))
+        expect(flash[:info]).to eq(I18n.t("account_activations.create.sent_generic"))
       end
     end
   end
@@ -98,6 +98,9 @@ RSpec.describe "Account activation (first login)", type: :request do
       end.not_to change(User, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("form [role=alert]").text).to start_with("Confirmation du mot de passe")
+      expect(page.css("input[name=terms][checked], input[name=privacy][checked]").size).to eq(2)
     end
   end
 end

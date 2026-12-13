@@ -11,7 +11,8 @@ Règle : Turbo d'abord, Stimulus ensuite (voir [`../design/color_system.md`](../
 
 - **Frame** chargée à la demande : `events_upcoming` (`home/index`, `EventsController#upcoming`).
 - **Mise à jour en direct** : `admin/import_runs/show` (`broadcasts_refreshes` + `turbo_refreshes_with method: :morph`).
-- **Confirmation** : `data-turbo-confirm` (affichée par `confirm_modal.js`).
+- **Confirmation** : `data-turbo-confirm` (affichée par `confirm_modal.js`). Un formulaire `DELETE` la demande toujours, sauf avec `data-confirm-ignore="true"` (déconnexion, bannière).
+- **Message (flash) en Turbo Stream** : `turbo_stream.update("flash", partial: "shared/flash")`, jamais `replace` (le message suivant n'aurait plus de place). `flash[:info]` reste affiché jusqu'à ce qu'on le ferme.
 
 ## Règles
 

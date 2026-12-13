@@ -5,7 +5,7 @@
 # or some other mechanism where the values are only available at runtime.
 
 Rails.application.configure do
-  # Scaleway Object Storage (S3-compatible) — voir docs/backup-restore.md pour la procédure
+  # Scaleway Object Storage (S3-compatible) — voir docs/operations/backup_restore.md pour la procédure
   # de création du bucket/clé côté Scaleway. Credentials sous
   # `bin/rails credentials:edit --environment production` :
   #

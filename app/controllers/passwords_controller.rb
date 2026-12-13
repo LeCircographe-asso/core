@@ -22,7 +22,7 @@ class PasswordsController < ApplicationController
       People::AccountInviter.new(person: person).call
     end
 
-    redirect_to new_session_path, notice: t(".reset_instructions_sent_generic")
+    redirect_to new_session_path, flash: { info: t(".reset_instructions_sent_generic") }
   end
 
   def update

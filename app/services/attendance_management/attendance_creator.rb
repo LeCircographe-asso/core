@@ -33,13 +33,13 @@ module AttendanceManagement
 
         success(attendance: attendance, message: "Attendance created successfully")
       rescue ActiveRecord::RecordNotFound => e
-        failure("Person or Event not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue ActiveRecord::RecordInvalid => e
-        failure("Validation error: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[AttendanceCreator] Error: #{e.message}"
         Rails.logger.error "[AttendanceCreator] Backtrace: #{e.backtrace.first(5).join('\n')}"
-        failure("Error creating attendance: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
   end

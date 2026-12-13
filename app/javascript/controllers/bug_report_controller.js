@@ -95,54 +95,28 @@ function detectDisplayMode() {
 }
 
 export default class extends Controller {
-  static targets = ["panel", "dialog", "trigger"]
+  static targets = ["panel", "trigger"]
 
   connect() {
     installErrorCapture()
-    this.keydownHandler = this.handleKeydown.bind(this)
     this.observePwaBanner()
     this.observeFormSwap()
     this.refreshContextFields()
   }
 
   disconnect() {
-    document.removeEventListener("keydown", this.keydownHandler)
     this.pwaBannerObserver?.disconnect()
     this.formSwapObserver?.disconnect()
-    document.body.style.overflow = ""
   }
 
+  // The panel is a <dialog class="modal">: the browser handles Escape, focus and the backdrop,
+  // its × button closes it (form method="dialog"), modal_dialogs.js handles a backdrop click.
   open(event) {
     event?.preventDefault()
-    if (!this.hasPanelTarget) return
+    if (!this.hasPanelTarget || this.panelTarget.open) return
 
-    this.previousFocus = document.activeElement
-    this.panelTarget.classList.replace("hidden", "flex")
-    document.body.style.overflow = "hidden"
-    document.addEventListener("keydown", this.keydownHandler)
     this.refreshContextFields()
-
-    requestAnimationFrame(() => {
-      if (this.hasDialogTarget) this.dialogTarget.focus()
-    })
-  }
-
-  close(event) {
-    event?.preventDefault()
-    if (!this.hasPanelTarget) return
-
-    this.panelTarget.classList.replace("flex", "hidden")
-    document.body.style.overflow = ""
-    document.removeEventListener("keydown", this.keydownHandler)
-
-    if (this.previousFocus && typeof this.previousFocus.focus === "function") {
-      this.previousFocus.focus()
-    }
-    this.previousFocus = null
-  }
-
-  handleKeydown(event) {
-    if (event.key === "Escape") this.close(event)
+    this.panelTarget.showModal()
   }
 
   // Turbo sérialise le FormData du <form> dès son propre listener "submit" — avant même

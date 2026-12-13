@@ -2,12 +2,15 @@
 
 module FrontDesk
   # Passage au comptoir : adhésions, cotisations et don de plusieurs personnes réglés en UN paiement
-  # (un payeur, une ligne par bénéficiaire), puis pointage du jour. Règles : docs/domain/happy_path_flows.md §8.
+  # (un payeur, une ligne par bénéficiaire), puis pointage du jour. Sans rien à régler, le passage
+  # se résume au pointage, sans paiement. Règles : docs/domain/happy_path_flows.md §8.
   #
   #   FrontDesk::Checkout.new(
   #     recorded_by: Current.user, payer_id: parent.id, payment_method: "card", donation_cents: 500,
   #     items: [ { person_id: child.id, membership_type_id: 3, contribution_formula_id: 7, check_in: true } ]
   #   ).call
+  #
+  # `visit` : le contexte, FrontDesk::TrainingVisit par défaut ou FrontDesk::EventVisit.
   class Checkout
     include ActiveModel::Model
     include ActiveModel::Attributes
@@ -17,6 +20,7 @@ module FrontDesk
     PAYMENT_METHODS = %w[cash card cheque transfer offered].freeze
 
     attr_accessor :recorded_by
+    attr_writer :visit
 
     attribute :payer_id, :integer
     attribute :items, default: -> { [] }
@@ -27,18 +31,25 @@ module FrontDesk
 
     validates :payer_id, :recorded_by, presence: true
     validates :payment_method, inclusion: { in: PAYMENT_METHODS }
-    validate :cart_has_something_to_pay
+    validate :cart_has_something_to_record
     validate :cart_people_unique
+    validate :cart_sold_here
+
+    def visit
+      @visit ||= TrainingVisit.new
+    end
 
     def call
       return failure(errors.full_messages.to_sentence) unless valid?
 
       sale = ActiveRecord::Base.transaction { record_sale! }
-      attendances, warnings = check_in(sale[:check_in_people])
+      attendances, warnings = check_in(sale[:check_ins])
+      # Ni vente ni présence : ce n'est pas un passage, on dit pourquoi.
+      return failure(warnings.to_sentence) if sale[:payment].nil? && attendances.empty?
 
       ActiveSupport::Notifications.instrument(
         "front_desk.checkout",
-        payment_id: sale[:payment].id, payer_id: payer.id, recorded_by_id: recorded_by.id,
+        payment_id: sale[:payment]&.id, payer_id: payer.id, recorded_by_id: recorded_by.id,
         people_count: cart.size, attendances_count: attendances.size
       )
 
@@ -48,7 +59,7 @@ module FrontDesk
     # Erreurs métier levées par les services d'achat (raise "…"), validations et enregistrements
     # introuvables : la transaction est annulée, rien n'est vendu. Un bug (NoMethodError…) remonte.
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound, ActiveModel::ValidationError, RuntimeError => e
-      failure(e.message)
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -59,6 +70,12 @@ module FrontDesk
       lines = []
 
       cart.each do |entry|
+        People::MembershipRequirements.complete(entry[:person], entry[:details])
+        entry[:person].save! if entry[:person].changed?
+        # Après l'enregistrement : une date de naissance complétée rend un mineur éligible d'office.
+        entry[:person].declare_reduced_rate!(**entry[:reduced_rate]) if reduced_rate_sold?(entry)
+        entry[:person].save! if entry[:person].changed?
+
         if entry[:membership_type]
           purchase = purchase_membership!(entry[:person], entry[:membership_type])
           memberships << purchase[:membership]
@@ -74,37 +91,30 @@ module FrontDesk
 
       lines << donation_line if donation_cents.to_i.positive?
 
-      { payment: record_payment!(lines), memberships: memberships, contributions: contributions,
-        check_in_people: cart.select { |entry| entry[:check_in] }.pluck(:person) }
+      { payment: (record_payment!(lines) if lines.any?), memberships: memberships, contributions: contributions,
+        check_ins: cart.select { |entry| entry[:check_in] } }
     end
 
     def purchase_membership!(person, membership_type)
-      case person.membership_purchase_kind(membership_type)
-      when :new
-        membership_creator(person, membership_type).purchase!
-      when :renewal
-        membership_creator(person, membership_type, started_at: person.current_membership.ended_at + 1.day).purchase!
-      when :upgrade
-        People::MembershipUpgrader.new(person: person, new_membership_type_id: membership_type.id, **payment_attributes).purchase!
-      else
-        raise I18n.t("services.front_desk_checkout.membership_already_covered", name: person.full_name)
-      end
-    end
+      sale = People::MembershipSale.for(person: person, membership_type: membership_type, starting_on: visit.date, **payment_attributes)
+      raise I18n.t("services.front_desk_checkout.membership_already_covered", name: person.full_name) unless sale
 
-    def membership_creator(person, membership_type, started_at: nil)
-      People::MembershipCreator.new(person: person, membership_type_id: membership_type.id, started_at: started_at, **payment_attributes)
+      sale.purchase!
     end
 
     def purchase_contribution!(person, contribution_formula)
-      People::ContributionCreator.new(
-        person: payer,
-        beneficiaries: [ { person: person, contribution_formula: contribution_formula } ],
-        **payment_attributes
-      ).purchase!(recorded_by).first
+      sale = People::ContributionSale.for(person: person, contribution_formula: contribution_formula, **payment_attributes)
+      raise I18n.t("services.front_desk_checkout.contribution_already_covered", name: person.full_name) unless sale
+
+      sale.purchase!
+    end
+
+    def reduced_rate_sold?(entry)
+      [ entry[:membership_type], entry[:contribution_formula] ].compact.any?(&:reduced_rate?)
     end
 
     def payment_attributes
-      { payment_method: payment_method, offer_reason: offer_reason, recorded_by_id: recorded_by.id }
+      { payment_method: payment_method, offer_reason: reason, recorded_by_id: recorded_by.id }
     end
 
     def donation_line
@@ -117,8 +127,8 @@ module FrontDesk
         recorded_by: recorded_by,
         payment_method: payment_method,
         status: "success",
-        notes: "Accueil : #{lines.pluck(:description).join(', ')}",
-        offer_reason: offer_reason,
+        notes: "#{visit.label} : #{lines.pluck(:description).join(', ')}",
+        offer_reason: reason,
         request_uuid: request_uuid,
         total_cents: lines.sum { |line| line[:amount_cents].to_i },
         payment_lines: lines
@@ -129,27 +139,22 @@ module FrontDesk
     end
 
     # Après la vente (D5) : un pointage impossible n'annule rien, il devient un avertissement.
-    def check_in(people)
-      people.each_with_object([ [], [] ]) do |person, (attendances, warnings)|
-        if person.attendances.at_training.exists?(date: Date.current)
+    def check_in(entries)
+      entries.each_with_object([ [], [] ]) do |entry, (attendances, warnings)|
+        person = entry[:person]
+        if visit.present?(person)
           warnings << I18n.t("services.front_desk_checkout.already_present", name: person.full_name)
           next
         end
 
-        visitor = person.basic_visitor?
-        contribution = person.contributions.usable.detect(&:can_use?) unless visitor
-        unless contribution || visitor
-          warnings << I18n.t("services.front_desk_checkout.no_usable_contribution", name: person.full_name)
-          next
-        end
-
-        result = AttendanceManagement::CheckInService.new(person_id: person.id, contribution_id: contribution&.id).call
-        if result.success?
-          attendances << result.attendance
-        else
-          warnings << I18n.t("services.front_desk_checkout.check_in_failed", name: person.full_name, message: result.message)
-        end
+        attendance, warning = visit.check_in(person, lent_contribution: entry[:lent_contribution])
+        attendances << attendance if attendance
+        warnings << warning if warning
       end
+    end
+
+    def reason
+      offer_reason.presence || (visit.default_offer_reason if payment_method == "offered")
     end
 
     def payer
@@ -163,16 +168,28 @@ module FrontDesk
           person: Person.find(item[:person_id]),
           membership_type: item[:membership_type_id].presence && MembershipType.find(item[:membership_type_id]),
           contribution_formula: item[:contribution_formula_id].presence && ContributionFormula.find(item[:contribution_formula_id]),
-          check_in: ActiveModel::Type::Boolean.new.cast(item[:check_in]) || false
+          lent_contribution: item[:lent_contribution_id].presence && Contribution.find(item[:lent_contribution_id]),
+          reduced_rate: { reason: item[:reduced_rate_reason], proof: item[:reduced_rate_proof] },
+          check_in: ActiveModel::Type::Boolean.new.cast(item[:check_in]) || false,
+          details: item.slice(*People::MembershipRequirements::FIELDS)
         }
       end
     end
 
-    def cart_has_something_to_pay
+    def cart_has_something_to_record
       return if donation_cents.to_i.positive?
-      return if Array(items).any? { |item| item.to_h.symbolize_keys.values_at(:membership_type_id, :contribution_formula_id).any?(&:present?) }
+      return if cart.any? { |entry| entry[:membership_type] || entry[:contribution_formula] || entry[:check_in] }
 
-      errors.add(:base, I18n.t("services.front_desk_checkout.nothing_to_pay"))
+      errors.add(:base, I18n.t("services.front_desk_checkout.nothing_to_record"))
+    end
+
+    def cart_sold_here
+      return if cart.all? do |entry|
+        (entry[:membership_type].nil? || visit.sells_membership?(entry[:membership_type])) &&
+          (entry[:contribution_formula].nil? || visit.contributions?)
+      end
+
+      errors.add(:base, I18n.t("services.front_desk_checkout.not_sold_at_event"))
     end
 
     def cart_people_unique

@@ -37,7 +37,7 @@ module UserManagement
 
       success(user: user, message: I18n.t("services.success.role_changed", name: user.full_name, role: I18n.t("admin.roles.labels.#{system_role}")))
     rescue ActiveRecord::RecordNotFound => e
-      failure(I18n.t("services.errors.user_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     end
   end
 end

@@ -14,7 +14,7 @@
     <meta name="theme-color" content="#1F5C55">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Circographe">
+    <meta name="apple-mobile-web-app-title" content="<%= association.short_name %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%# Pas d'aperçu Turbo : sinon, en revenant sur une page déjà vue, Turbo affiche sa copie en
@@ -29,11 +29,6 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
-    <%# Leaflet : hors bundle Tailwind (@import après @layer = CSS invalide / carte miniature). %>
-    <%= tag.link rel: "stylesheet",
-                 href: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
-                 crossorigin: "anonymous",
-                 "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
     <%# Removed legacy :app stylesheet link to avoid 404/preload issues %>
@@ -77,17 +72,19 @@
         </div>
     </div>
 
-    <% elsif controller_name == 'sessions' && action_name == 'new' || controller_name == 'registrations' && action_name == 'new' || controller_name == 'pages' && action_name == 'terms' || controller_name == 'pages' && action_name == 'privacy_policy' %>
-    
-    <div class="flex h-[100dvh] flex-col w-full overflow-hidden">
+    <%# Connexion et inscription (formulaire renvoyé avec erreurs compris) : plein écran, sans pied de page.
+        min-h et non h : sur un petit téléphone, la page doit pouvoir défiler. %>
+    <% elsif %w[sessions registrations].include?(controller_path) %>
+
+    <div class="flex min-h-[100dvh] flex-col w-full">
         <header>
             <%= render 'shared/navbar' %>
         </header>
         <%= turbo_frame_tag ProfileSectionDomIds::FLASH_FRAME do %>
         <%= render 'shared/flash' %>
         <% end %>
-        <main id="main-content" tabindex="-1" class="flex-1 min-h-0">
-            <div class="h-full w-full" data-turbo-page-shell>
+        <main id="main-content" tabindex="-1" class="flex flex-1 flex-col">
+            <div class="flex w-full flex-1 flex-col" data-turbo-page-shell>
             <%= yield %>
             </div>
         </main>
@@ -95,8 +92,6 @@
     
     <% else %>
 
-    <%# Espace membre : même fond que le site, sous un voile clair pour garder la carte et les titres lisibles sur mobile. %>
-    <% member_space_page = controller_name == 'users' && action_name == 'show' || controller_name == 'settings' %>
     <style nonce="<%= content_security_policy_nonce %>">
       .public-bg-image {
         background-image: url('<%= asset_path(content_for(:background_image) || 'background.webp') %>');
@@ -105,9 +100,6 @@
       }
     </style>
     <div class="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat public-bg-image <%= controller_name == 'home' && action_name == 'index' ? 'home-mobile-background' : '' %>"></div>
-    <% if member_space_page %>
-    <div class="fixed inset-0 -z-10 bg-white/80"></div>
-    <% end %>
     <header>
         <%= render 'shared/navbar' %>
     </header>

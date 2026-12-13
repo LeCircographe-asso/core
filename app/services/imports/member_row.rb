@@ -66,14 +66,10 @@ module Imports
 
     # Comparaison d'identité tolérante (accents, casse, espaces) pour reconnaître la même personne.
     def same_identity?(person)
-      identity_key(first_name, last_name) == identity_key(person.first_name, person.last_name)
+      Person.identity_key(first_name, last_name) == Person.identity_key(person.first_name, person.last_name)
     end
 
     private
-
-    def identity_key(first, last)
-      I18n.transliterate("#{first} #{last}").downcase.squish
-    end
 
     # Regex stricte plutôt que Date.strptime : %y de strptime avale « 2006 » en « 20 » (→ 2020).
     def parse_date(value)

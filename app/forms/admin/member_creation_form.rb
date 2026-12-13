@@ -43,8 +43,8 @@ module Admin
     # ID de personne existante (si on crée un compte pour une personne existante)
     attribute :person_id, :integer
 
-    validates :first_name, presence: true, if: -> { person_id.blank? }
-    validates :last_name, presence: true, if: -> { person_id.blank? }
+    include NewPersonRules
+
     validates :email_address, presence: true, if: -> { create_web_account == true }
     validates :system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }
     validates :membership_type_id, presence: true, if: :membership_requested?
@@ -55,7 +55,7 @@ module Admin
       return failure(I18n.t("admin.members.create.invalid_data_alert", details: errors.full_messages.join(", "))) unless valid?
 
       existing_person = person_id.present? ? Person.active.find_by(id: person_id) : nil
-      return failure("Person not found") if person_id.present? && existing_person.nil?
+      return failure(I18n.t("services.errors.record_not_found")) if person_id.present? && existing_person.nil?
 
       result = People::Register.new(
         person_params: person_attributes.except(:newsletter_subscribed).compact_blank,
@@ -74,10 +74,14 @@ module Admin
         failure(translate_error_message(result.message), result.errors)
       end
     rescue ActiveRecord::RecordInvalid => e
-      failure(e.message)
+      failure(ErrorMessage.for(e))
     end
 
     private
+
+    def new_person?
+      person_id.blank?
+    end
 
     def person_attributes
       {

@@ -89,7 +89,7 @@ RSpec.describe AttendanceManagement::AttendanceCreator do
 
         result = creator.call
         expect(result.success?).to be false
-        expect(result.message).to include('not found')
+        expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
     end
 
@@ -103,7 +103,7 @@ RSpec.describe AttendanceManagement::AttendanceCreator do
 
         result = creator.call
         expect(result.success?).to be false
-        expect(result.message).to include('Validation error')
+        expect(result.message).to include("déjà marquée présente")
       end
     end
 

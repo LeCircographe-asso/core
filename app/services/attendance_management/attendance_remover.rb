@@ -31,10 +31,10 @@ module AttendanceManagement
         success(message: "Attendance removed successfully", contribution: contribution)
       end
     rescue ActiveRecord::RecordNotFound => e
-      failure("Attendance not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error "[AttendanceRemover] Error: #{e.message}"
-      failure("Error removing attendance: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
   end
 end

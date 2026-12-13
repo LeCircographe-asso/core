@@ -17,7 +17,7 @@
             <%= current_membership.status == 'active' ? "Adhésion active" : "Adhésion inactive" %>
           </span>
         </div>
-        <p class="text-sm text-gray-700 font-medium leading-tight truncate"><%= current_membership.membership_type.name %></p>
+        <p class="text-sm text-gray-700 font-medium leading-tight"><%= current_membership.membership_type.name %></p>
         <p class="text-sm tabular-nums <%= Date.current > current_membership.ended_at ? 'text-red-500 font-semibold' : 'text-gray-400' %>">
           <%= t("users.space.membership_card.valid_until_label") %> <%= current_membership.ended_at.strftime("%d/%m/%Y") %>
         </p>
@@ -29,7 +29,7 @@
         <p class="text-sm text-gray-400 tabular-nums leading-snug">
           Fin de la dernière adhésion<br><%= recent_membership.ended_at.strftime("%d/%m/%Y") %>
         </p>
-        <p class="text-sm text-gray-600 truncate"><%= recent_membership.membership_type.name %></p>
+        <p class="text-sm text-gray-600"><%= recent_membership.membership_type.name %></p>
       <% else %>
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full shrink-0 bg-gray-300"></span>

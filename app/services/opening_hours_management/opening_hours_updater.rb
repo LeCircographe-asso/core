@@ -15,7 +15,7 @@ module OpeningHoursManagement
         updated_by = User.find(updated_by_id)
 
         # Vérifier les permissions
-        return failure("Insufficient permissions to update opening hours") unless updated_by.can?("opening_hours.manage")
+        return failure(I18n.t("services.errors.insufficient_permissions.generic")) unless updated_by.can?("opening_hours.manage")
 
         # Valider les horaires
         return failure("Erreur : l'heure de fermeture doit être après l'heure d'ouverture pour tous les jours ouverts.") unless valid_hours?(opening_hours)
@@ -31,10 +31,10 @@ module OpeningHoursManagement
 
         success(opening_hours: opening_hours, message: "Opening hours updated successfully")
       rescue ActiveRecord::RecordNotFound => e
-        failure("User not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[OpeningHoursUpdater] Error: #{e.message}"
-        failure("Error updating opening hours: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
 

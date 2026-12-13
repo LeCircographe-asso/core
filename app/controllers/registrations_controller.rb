@@ -18,7 +18,7 @@ class RegistrationsController < ApplicationController
     @signup = Web::Signup.new(signup_params)
 
     if @signup.save
-      redirect_to new_session_path, notice: t(".check_your_inbox"), status: :see_other
+      redirect_to new_session_path, flash: { info: t(".check_your_inbox") }, status: :see_other
     else
       render :new, status: :unprocessable_content
     end
@@ -27,7 +27,7 @@ class RegistrationsController < ApplicationController
   private
 
   def ensure_public_registration_enabled!
-    return if Rails.application.config.x.public_registration_enabled
+    return if FeatureFlag.enabled?(:public_registration)
 
     redirect_to root_path, alert: t("registrations.disabled_notice"), status: :see_other
   end

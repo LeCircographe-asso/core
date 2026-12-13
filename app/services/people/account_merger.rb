@@ -26,7 +26,7 @@ module People
       source = resolve_source_person
       target = resolve_target_person
 
-      return failure("Source and target persons are identical") if source == target
+      return failure(I18n.t("services.errors.same_person")) if source == target
 
       ActiveRecord::Base.transaction do
         merge_memberships(source, target)
@@ -49,12 +49,12 @@ module People
         success(source_person: source, target_person: target)
       end
     rescue ActiveRecord::RecordNotFound => e
-      failure("Record not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::AccountMerger] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error merging accounts: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private

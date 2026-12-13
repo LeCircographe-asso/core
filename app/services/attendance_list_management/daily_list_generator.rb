@@ -8,7 +8,7 @@ module AttendanceListManagement
     def call
       target_date = date || Date.current
 
-      return failure("Attendance list already exists for #{target_date}") if attendance_list_exists_for?(target_date)
+      return failure(I18n.t("services.errors.attendance_list_exists", date: I18n.l(target_date))) if attendance_list_exists_for?(target_date)
 
       start_datetime = build_start_datetime(target_date)
       end_datetime = target_date.end_of_day
@@ -29,10 +29,10 @@ module AttendanceListManagement
 
       success(attendance_list: attendance_list, message: "Daily attendance list generated")
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error "[DailyListGenerator] Error: #{e.message}"
-      failure("Error generating attendance list: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private

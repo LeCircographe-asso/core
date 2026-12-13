@@ -4,6 +4,7 @@ class AttendanceList < ApplicationRecord
   include Statusable
   include Dateable
 
+  belongs_to :event, optional: true
   has_many :attendances, dependent: :destroy
   has_many :users, through: :attendances
 

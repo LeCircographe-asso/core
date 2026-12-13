@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["searchInput", "hiddenSearch", "itemsPerPage"]
+  static targets = ["searchInput", "hiddenSearch"]
   static values = { debounceMs: { type: Number, default: 500 } }
 
   connect() {
@@ -34,14 +34,6 @@ export default class extends Controller {
 
     const url = new URL(window.location.href)
     url.searchParams.delete("search")
-    url.searchParams.delete("page")
-    window.location.href = url.toString()
-  }
-
-  changeItemsPerPage(event) {
-    const items = event.target.value
-    const url = new URL(window.location.href)
-    url.searchParams.set("items", items)
     url.searchParams.delete("page")
     window.location.href = url.toString()
   }

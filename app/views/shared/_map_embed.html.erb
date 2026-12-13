@@ -1,8 +1,13 @@
+<%# Leaflet stylesheet, only on pages with a map (outside the Tailwind bundle: an @import after
+    @layer is invalid CSS). Not tracked by Turbo: it is added to the head when such a page is visited. %>
+<% content_for :head do %>
+  <%= tag.link rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", crossorigin: "anonymous" %>
+<% end %>
 <%
   caption = local_assigns.fetch(:caption, "Bus 15 (Tiss\u00e9o) \u2014 dessert le boulevard de Suisse sur toute sa longueur (arr\u00eats selon ton sens de marche). Infos : tisseo.fr")
-  # Default lat/lng: OSM POI "Circographe" (node 11726901184) — matches the green label on the map.
-  lat = local_assigns.fetch(:lat, 43.6195896)
-  lng = local_assigns.fetch(:lng, 1.4223463)
+  # Default pin: the association's place (config/association.yml).
+  lat = local_assigns.fetch(:lat, association.map_lat)
+  lng = local_assigns.fetch(:lng, association.map_lng)
   zoom = local_assigns.fetch(:zoom, 17)
   fixed_height_px = local_assigns[:height]
   shell_classes = %w[
@@ -29,8 +34,10 @@
     data-map-lat-value="<%= lat %>"
     data-map-lng-value="<%= lng %>"
     data-map-zoom-value="<%= zoom %>"
+    data-map-name-value="<%= association.name %>"
+    data-map-address-value="<%= association.address %>"
     role="img"
-    aria-label="Carte interactive — 97 bis Boulevard de Suisse, Toulouse"></div>
+    aria-label="Carte interactive — <%= association.address %>"></div>
 </div>
 <% if caption.present? %>
   <p class="text-sm text-gray-500 mt-3"><%= caption %></p>

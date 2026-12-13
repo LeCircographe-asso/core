@@ -3,7 +3,7 @@
 
 <%= form_with model: user_record, url: user_path(user_record), method: :patch, class: form_class, data: { controller: "address-autocomplete", section_edit_target: "form", action: "submit->section-edit#handleFormSubmit input->section-edit#handleInput change->section-edit#handleInput" } do |f| %>
   <% coordinate_error_fields = %i[phone address zip_code town country] %>
-  <% coordinate_errors = user_record.errors.select { |error| coordinate_error_fields.include?(error.attribute) } %>
+  <% coordinate_errors = user_record.person.errors.select { |error| coordinate_error_fields.include?(error.attribute) } %>
   <% if coordinate_errors.any? %>
     <div class="rounded-lg border border-red-200 bg-red-50 p-4" role="alert">
       <p class="text-sm font-semibold text-red-900"><%= t("settings.show.validation_errors_intro", count: coordinate_errors.size) %></p>

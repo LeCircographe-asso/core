@@ -13,7 +13,7 @@
 
       <div class="mt-4 text-center text-xs text-gray-500">
         <p><%= t(".decline") %></p>
-        <%= button_to t(".sign_out"), session_path, method: :delete, class: "mt-1 text-brand-primary hover:underline" %>
+        <%= button_to t(".sign_out"), session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "mt-1 text-brand-primary hover:underline" %>
       </div>
     </div>
   </div>

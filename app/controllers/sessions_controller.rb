@@ -10,6 +10,7 @@ class SessionsController < ApplicationController
     # Déjà connecté·e : ne pas afficher le formulaire (évite la confusion après un POST échoué avec cookie valide).
     return redirect_to(root_path, status: :see_other) if authenticated?
 
+    flash.keep if turbo_frame_request? # the page reloads itself, see the view
     @email_address = params[:email_address].presence || session.delete(:reauth_email)
   end
 
@@ -31,9 +32,12 @@ class SessionsController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           flash.now[:alert] = t(".invalid_credentials_flash")
-          render turbo_stream: turbo_stream.replace("flash", render_to_string(partial: "shared/flash")), status: :unprocessable_content
+          render turbo_stream: turbo_stream.update("flash", render_to_string(partial: "shared/flash")), status: :unprocessable_content
         end
-        format.html { redirect_to new_session_path, alert: t(".invalid_credentials_redirect"), status: :see_other }
+        format.html do
+          session[:reauth_email] = email_address # typed again for them by #new
+          redirect_to new_session_path, alert: t(".invalid_credentials_redirect"), status: :see_other
+        end
       end
     end
   end

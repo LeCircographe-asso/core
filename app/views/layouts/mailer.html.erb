@@ -14,7 +14,7 @@
             <td style="background: #1F5C55; padding: 16px 24px;">
               <a href="<%= root_url %>" style="text-decoration: none; color: #ffffff; font-size: 18px; font-weight: bold;">
                 <img src="<%= root_url %>icon.png" alt="" width="32" height="32" style="vertical-align: middle; border: 0; margin-right: 8px;">
-                Le Circographe
+                <%= association.name %>
               </a>
             </td>
           </tr>
@@ -25,8 +25,8 @@
           </tr>
           <tr>
             <td style="padding: 16px 24px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280;">
-              <a href="<%= root_url %>" style="color: #1F5C55;">lecircographe.fr</a> ·
-              <a href="mailto:contact@lecircographe.fr" style="color: #1F5C55;">contact@lecircographe.fr</a>
+              <a href="<%= root_url %>" style="color: #1F5C55;"><%= association.website %></a> ·
+              <%= mail_to association.email, association.email, style: "color: #1F5C55;" %>
             </td>
           </tr>
         </table>

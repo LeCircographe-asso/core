@@ -29,10 +29,10 @@ module AttendanceListManagement
           success(message: "La liste a été supprimée avec succès.")
         end
       rescue ActiveRecord::RecordNotFound => e
-        failure("Attendance list or User not found: #{e.message}")
+        failure(ErrorMessage.for(e))
       rescue StandardError => e
         Rails.logger.error "[AttendanceListDeleter] Error: #{e.message}"
-        failure("Error deleting attendance list: #{e.message}")
+        failure(ErrorMessage.for(e))
       end
     end
 

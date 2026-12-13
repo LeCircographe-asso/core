@@ -64,15 +64,15 @@ module People
       )
     rescue ActiveRecord::RecordNotFound => e
       ActiveSupport::Notifications.instrument("membership.failed", error: e.message, reason: "record_not_found")
-      failure(I18n.t("services.errors.record_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordInvalid => e
       ActiveSupport::Notifications.instrument("membership.failed", error: e.message, reason: "validation")
-      failure(I18n.t("services.errors.validation_error", message: e.message))
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       db_path = ActiveRecord::Base.connection_db_config&.database
       Rails.logger.error("[People::MembershipCreator] db=#{db_path} #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
       ActiveSupport::Notifications.instrument("membership.failed", error: e.message, reason: "exception")
-      failure(I18n.t("services.errors.unexpected_error", action: "membership creation", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     # Crée l'adhésion et son numéro d'adhérent sans encaisser : renvoie la ligne de paiement à régler.
@@ -85,6 +85,7 @@ module People
       raise I18n.t("services.errors.membership_overlap", name: person.full_name) if overlapping_membership
 
       membership_type = MembershipType.find(membership_type_id)
+      MembershipRequirements.validate!(person, membership_type)
       recorded_by = find_recorded_by
 
       People::OfferPolicy.validate!(

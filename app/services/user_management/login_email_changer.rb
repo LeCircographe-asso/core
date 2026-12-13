@@ -35,7 +35,7 @@ module UserManagement
     rescue ActiveRecord::RecordInvalid => e
       failure(I18n.t("services.validation.invalid_data_with_details", details: e.record.errors.full_messages.to_sentence))
     rescue ActiveRecord::RecordNotFound => e
-      failure(I18n.t("services.errors.user_not_found", message: e.message))
+      failure(ErrorMessage.for(e))
     end
 
     private

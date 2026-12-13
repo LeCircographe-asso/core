@@ -22,13 +22,16 @@ RSpec.describe "config/database.yml layout of staging and production" do
         expect(configs_for(env_name).map(&:name)).to match_array(%w[primary cache queue cable])
       end
 
-      it "gives every Solid database its own file and schema, and no legacy migration" do
+      it "gives every Solid database its own file and schema, in step with its migrations" do
         solid_databases.each do |name|
           config = configs_for(env_name).find { |c| c.name == name }
 
           expect(config.database).to eq("storage/#{env_name}_#{name}.sqlite3")
           expect(Rails.root.join("db/#{name}_schema.rb")).to exist
-          expect(Dir.glob(Rails.root.join(config.migrations_paths.first, "*.rb"))).to be_empty
+
+          migrations = Dir.children(Rails.root.join(config.migrations_paths)).grep(/\A\d+/)
+          schema_version = Rails.root.join("db/#{name}_schema.rb").read[/version: ([\d_]+)/, 1].delete("_").to_i
+          expect(schema_version).to eq(migrations.map(&:to_i).max || 1)
         end
       end
 

@@ -20,17 +20,17 @@ module People
     validate :payment_identifier_present
 
     def call
-      return failure("Invalid deletion data: #{errors.full_messages.join(', ')}") unless valid?
+      return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?
 
       target_payment = resolve_payment
       deleter = resolve_deleter
 
-      return failure("Insufficient permissions to delete payment") unless deleter.can?("payments.correct")
+      return failure(I18n.t("services.errors.insufficient_permissions.generic")) unless deleter.can?("payments.correct")
 
       ActiveRecord::Base.transaction do
         # Reads the latest status under the write lock: a colleague may have just changed it.
         target_payment.reload
-        return failure("Payment is already cancelled") if target_payment.status == "cancel"
+        return failure(I18n.t("services.errors.payment_already_cancelled")) if target_payment.status == "cancel"
 
         target_payment.audit_actor = deleter
         People::PaymentCoverage.new(target_payment).stop!(actor: deleter)
@@ -47,12 +47,12 @@ module People
         success(payment: target_payment, message: "Payment cancelled successfully")
       end
     rescue ActiveRecord::RecordNotFound => e
-      failure("Record not found: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue ActiveRecord::RecordInvalid => e
-      failure("Validation error: #{e.message}")
+      failure(ErrorMessage.for(e))
     rescue StandardError => e
       Rails.logger.error("[People::PaymentCanceller] #{e.class}: #{e.message}\n#{e.backtrace.take(5).join("\n")}")
-      failure("Error cancelling payment: #{e.message}")
+      failure(ErrorMessage.for(e))
     end
 
     private
@@ -72,7 +72,7 @@ module People
     end
 
     def payment_identifier_present
-      errors.add(:payment_id, "must be provided") if payment.blank? && payment_id.blank?
+      errors.add(:payment_id, :blank) if payment.blank? && payment_id.blank?
     end
 
     def success(payment:, message:)
