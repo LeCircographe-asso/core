@@ -8,6 +8,18 @@ en:
     tooltip:
       ends_on: "%{name} – ends on %{date}"
       ended_on: "%{name} – ended on %{date}"
+  membership_types:
+    categories:
+      basic: "Basic"
+      circus: "Circus"
+      event: "Event"
+    hints:
+      basic: "Basic access to the association"
+      circus: "Access to training sessions, opens contributions"
+      event: "For a specific event"
+    circus_required: "Active %{category} membership required"
+    circus_required_for_contribution: "This person needs an active %{category} membership to buy a contribution"
+    circus_required_for_formulas: "Only %{category} memberships give access to contributions."
   flash:
     generic:
       error_detail: 'Error: %{message}'

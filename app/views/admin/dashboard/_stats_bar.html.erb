@@ -13,11 +13,11 @@
         <span class="text-2xl font-bold text-gray-900 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:memberships_active] %></span>
       <% end %>
       <div class="flex flex-col justify-center px-4 py-3 min-w-[4.5rem]">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Basique</span>
+        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap"><%= MembershipType.category_name(:basic) %></span>
         <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= stats[:memberships_basic] %></span>
       </div>
       <div class="flex flex-col justify-center px-4 py-3 min-w-[4.5rem]">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Cirque</span>
+        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap"><%= MembershipType.category_name(:circus) %></span>
         <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= stats[:memberships_circus] %></span>
       </div>
       <div class="flex flex-col justify-center px-4 py-3 min-w-[5rem]">
