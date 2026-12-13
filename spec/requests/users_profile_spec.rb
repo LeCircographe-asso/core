@@ -9,6 +9,16 @@ RSpec.describe "User profile (users#show)", type: :request do
 
     before { login_as(user) }
 
+    it "greets the member, with one profile picture in the header, for phones only" do
+      get user_path(user)
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("h1").text.squish).to eq(I18n.t("users.space.greeting", first_name: "Ada"))
+      header_pictures = page.css("nav a img[alt='photo de profil']")
+      expect(header_pictures.size).to eq(1)
+      expect(header_pictures.first.ancestors("div").first["class"]).to include("min-[844px]:hidden!")
+    end
+
     it "shows adhesion CTA for a user without membership history" do
       get user_path(user)
       expect(response).to have_http_status(:ok)
