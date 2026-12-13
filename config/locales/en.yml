@@ -1185,6 +1185,8 @@ en:
         search_label: Search a question
         search_placeholder: Search (price, opening hours…)
         categories_label: FAQ categories
+        categories_title: Topics
+        eyebrow: Your questions answered
         no_result: No question matches this search.
         try_examples: 'Try for instance:'
         not_found_title: Didn't find your answer?
