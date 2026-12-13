@@ -22,8 +22,8 @@ module Admin
 
       def membership_type_options
         [
-          [ "Basique (U)", "BASIQUE" ],
-          [ "Cirque (C)", "CIRQUE" ]
+          [ "#{MembershipType.category_name(:basic)} (U)", "BASIQUE" ],
+          [ "#{MembershipType.category_name(:circus)} (C)", "CIRQUE" ]
         ]
       end
 

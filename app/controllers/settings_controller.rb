@@ -8,7 +8,10 @@ class SettingsController < ApplicationController
 
   # A 6-digit code must not be guessable: 5 tries per account, new codes included.
   rate_limit to: 5, within: User::EMAIL_CHANGE_CODE_TTL, only: :update, by: -> { Current.user.id },
-             if: -> { params[:email_verification_code].present? }, with: -> { too_many_email_code_attempts }
+             if: -> { params[:email_change] == "confirm" }, with: -> { too_many_email_change_attempts }
+  # The address is free text: nobody should flood a stranger's inbox with codes.
+  rate_limit to: 10, within: User::EMAIL_CHANGE_CODE_TTL, only: :update, by: -> { Current.user.id }, name: "email-codes",
+             if: -> { params[:email_change] == "request" }, with: -> { too_many_email_change_attempts }
 
   def show
     @user = current_user
@@ -18,9 +21,7 @@ class SettingsController < ApplicationController
     @user = current_user
     profile_context = params[:ui_context] == "profile"
 
-    if email_change_flow?
-      return handle_email_change(profile_context)
-    end
+    return handle_email_change(profile_context) if params.key?(:email_change)
 
     person_params = user_params
     newsletter_subscribed_value = extract_newsletter_subscribed!(source_params: person_params, person_params:)
@@ -47,69 +48,89 @@ class SettingsController < ApplicationController
     )
   end
 
-  def too_many_email_code_attempts
+  def too_many_email_change_attempts
     @user = current_user
-    render_email_change_error(t("settings.update.email_change_error_too_many"), params[:ui_context] == "profile")
+    step = @user.email_change_pending? ? :code : :address
+    render_email_change_step(step, error: t("settings.update.email_change_error_too_many"), email: requested_email.presence)
   end
 
-  def email_change_flow?
-    params.key?(:email_confirm) || params.key?(:email_verification_code)
-  end
-
+  # Two steps in the same modal: the new address, then the code sent to it.
   def handle_email_change(profile_context)
-    new_email = params.dig(:user, :email_address).to_s.strip.downcase
-    email_confirm = params[:email_confirm].to_s.strip.downcase
-    verification_code = params[:email_verification_code].to_s.strip
-
-    if verification_code.present?
-      confirm_email_change!(new_email:, email_confirm:, verification_code:, profile_context:)
-    else
-      request_email_change_code!(new_email:, email_confirm:, profile_context:)
+    case params[:email_change]
+    when "confirm" then confirm_email_change!(profile_context)
+    when "restart"
+      @user.clear_email_change_request!
+      render_email_change_step(:address)
+    else request_email_change_code!
     end
   end
 
-  def request_email_change_code!(new_email:, email_confirm:, profile_context:)
-    return render_email_change_error(t("settings.update.email_change_error_blank"), profile_context) if new_email.blank? || email_confirm.blank?
-    return render_email_change_error(t("settings.update.email_change_error_mismatch"), profile_context) if new_email != email_confirm
-    return render_email_change_error(t("settings.update.email_change_error_unchanged"), profile_context) if new_email == @user.email_address.to_s.downcase
-    return render_email_change_error(t("settings.update.email_change_error_taken"), profile_context) if User.where.not(id: @user.id).exists?(email_address: new_email)
-
-    code = format("%06d", SecureRandom.random_number(1_000_000))
-    @user.store_email_change_request!(new_email:, code:)
-    UserMailer.email_change_verification(@user, new_email, code).deliver_now
-
-    render_email_change_success(
-      t("settings.update.email_change_code_sent_notice", email: new_email),
-      profile_context
-    )
-  rescue StandardError => e
-    Rails.logger.error("[SettingsController] email change code request failed: #{e.message}")
-    render_email_change_error(t("settings.update.email_change_error_send_failed"), profile_context)
+  def requested_email
+    params.dig(:user, :email_address).to_s.strip.downcase
   end
 
-  def confirm_email_change!(new_email:, email_confirm:, verification_code:, profile_context:)
-    return render_email_change_error(t("settings.update.email_change_error_no_request"), profile_context) if @user.pending_email_address.blank?
-    return render_email_change_error(t("settings.update.email_change_error_expired"), profile_context) if @user.email_change_code_expired?
-    return render_email_change_error(t("settings.update.email_change_error_mismatch"), profile_context) if new_email.blank? || email_confirm.blank? || new_email != email_confirm
-    return render_email_change_error(t("settings.update.email_change_error_pending_mismatch"), profile_context) if @user.pending_email_address != new_email
-    return render_email_change_error(t("settings.update.email_change_error_invalid_code"), profile_context) unless @user.email_change_code_valid?(verification_code)
+  def request_email_change_code!
+    error = email_change_address_error(requested_email)
+    return render_email_change_step(:address, error:, email: requested_email) if error
+
+    code = format("%06d", SecureRandom.random_number(1_000_000))
+    @user.store_email_change_request!(new_email: requested_email, code:)
+    UserMailer.email_change_verification(@user, requested_email, code).deliver_now
+
+    render_email_change_step(:code, notice: t("settings.update.email_change_code_sent_notice", email: requested_email))
+  rescue StandardError => e
+    Rails.logger.error("[SettingsController] email change code request failed: #{e.message}")
+    # No code left: the next visit must not ask for one.
+    @user.reload.clear_email_change_request! if @user.pending_email_address_in_database
+    render_email_change_step(:address, error: t("settings.update.email_change_error_send_failed"), email: requested_email)
+  end
+
+  def email_change_address_error(new_email)
+    return t("settings.update.email_change_error_blank") if new_email.blank?
+    return t("settings.update.email_change_error_invalid") unless new_email.match?(URI::MailTo::EMAIL_REGEXP)
+    return t("settings.update.email_change_error_unchanged") if new_email == @user.email_address
+
+    t("settings.update.email_change_error_taken") if User.where.not(id: @user.id).exists?(email_address: new_email)
+  end
+
+  def confirm_email_change!(profile_context)
+    pending_email = @user.pending_email_address
+    return render_email_change_step(:address, error: t("settings.update.email_change_error_no_request")) if pending_email.blank?
+    return render_email_change_step(:address, error: t("settings.update.email_change_error_expired"), email: pending_email) if @user.email_change_code_expired?
+
+    unless @user.email_change_code_valid?(params[:email_verification_code].to_s.strip)
+      return render_email_change_step(:code, error: t("settings.update.email_change_error_invalid_code"))
+    end
 
     @user.transaction do
-      @user.update!(email_address: @user.pending_email_address)
+      @user.update!(email_address: pending_email)
       @user.clear_email_change_request!
     end
 
-    render_email_change_success(t("settings.update.email_change_success_notice"), profile_context)
+    render_profile_section_success(t("settings.update.email_change_success_notice"), profile_context, reload_user: true)
   rescue ActiveRecord::RecordInvalid => e
-    render_email_change_error(e.record.errors.full_messages.to_sentence, profile_context)
+    error = e.record.errors.full_messages.to_sentence
+    @user.reload
+    render_email_change_step(:address, error:, email: pending_email)
   end
 
-  def render_email_change_success(message, profile_context)
-    render_profile_section_success(message, profile_context, reload_user: true)
-  end
+  # Only the content of the modal changes: it stays open, with what was typed and the error inside.
+  def render_email_change_step(step, error: nil, email: nil, notice: nil)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update(
+          ProfileSectionDomIds::EMAIL_CHANGE,
+          partial: "settings/email_change_step",
+          locals: { user: @user, embedded: params[:ui_context] == "profile", step:, error:, email: }
+        ), status: error ? :unprocessable_content : :ok
+      end
+      format.html do
+        next redirect_to(settings_path, notice:, status: :see_other) unless error
 
-  def render_email_change_error(message, profile_context)
-    render_profile_section_error(message, profile_context)
+        flash.now[:alert] = error
+        render :show, status: :unprocessable_content
+      end
+    end
   end
 
   def render_profile_section_success(message, profile_context, reload_user: false)

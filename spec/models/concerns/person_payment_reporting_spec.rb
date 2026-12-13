@@ -8,17 +8,15 @@ RSpec.describe PersonPaymentReporting do
   let(:admin_user) { create(:user, :admin) }
   let(:formula) { create(:contribution_formula, :day) }
 
+  # One payment by `payer`, one contribution for each of them.
+  def sell(**payment)
+    items = [ payer, beneficiary ].map { |person| { person_id: person.id, contribution_formula_id: formula.id } }
+    FrontDesk::Checkout.new(recorded_by: admin_user, payer_id: payer.id, items: items, **payment).call
+  end
+
   describe "#contribution_purchases_count" do
     it "counts only the contributions that actually belong to the person, not every line of a shared payment" do
-      People::ContributionCreator.new(
-        person: payer,
-        recorded_by_id: admin_user.id,
-        payment_method: "cash",
-        beneficiaries: [
-          { person: payer, contribution_formula_id: formula.id, record_attendance: false },
-          { person: beneficiary, contribution_formula_id: formula.id, record_attendance: false }
-        ]
-      ).call
+      sell(payment_method: "cash")
 
       expect(payer.contribution_purchases_count).to eq(1)
       expect(beneficiary.contribution_purchases_count).to eq(1)
@@ -27,17 +25,7 @@ RSpec.describe PersonPaymentReporting do
 
   describe "offered payments reporting" do
     it "attributes offered counts/totals to the beneficiary, not just the payer" do
-      People::ContributionCreator.new(
-        person: payer,
-        recorded_by_id: admin_user.id,
-        payment_method: "offered",
-        offer_reason: "Solidarity",
-        custom_amount_cents: 0,
-        beneficiaries: [
-          { person: payer, contribution_formula_id: formula.id, record_attendance: false },
-          { person: beneficiary, contribution_formula_id: formula.id, record_attendance: false }
-        ]
-      ).call
+      sell(payment_method: "offered", offer_reason: "Solidarity")
 
       expect(beneficiary.offered_payments_count).to eq(1)
       expect(beneficiary.offered_payments_total).to eq(0)
@@ -46,17 +34,11 @@ RSpec.describe PersonPaymentReporting do
     end
 
     it "does not attribute another beneficiary's line amount to the payer's total" do
-      People::ContributionCreator.new(
-        person: payer,
-        recorded_by_id: admin_user.id,
-        payment_method: "offered",
-        offer_reason: "Solidarity",
-        custom_amount_cents: 500,
-        beneficiaries: [
-          { person: payer, contribution_formula_id: formula.id, record_attendance: false },
-          { person: beneficiary, contribution_formula_id: formula.id, record_attendance: false }
-        ]
-      ).call
+      payment = create(:payment, :success, person: payer, payment_method: :offered, offer_reason: "Solidarity", total_cents: 1000)
+      [ payer, beneficiary ].each do |owner|
+        create(:payment_line, payment: payment, person: owner, item_type: "Contribution", amount_cents: 500,
+                              item_id: create(:contribution, person: owner).id)
+      end
 
       # Le paiement total est 1000 (2 x 500), mais chaque bénéficiaire ne "possède" que sa ligne.
       expect(payer.offered_payments_total).to eq(500)

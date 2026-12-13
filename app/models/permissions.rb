@@ -9,7 +9,7 @@ module Permissions
   FRONT_DESK = %w[
     admin_zone.access
     members.create members.edit_profile accounts.invite
-    sales.record attendances.manage events.manage notepad.write exceptional_closures.manage
+    sales.record memberships.offer attendances.manage events.manage notepad.write exceptional_closures.manage
   ].freeze
 
   ADMIN = (FRONT_DESK + %w[
@@ -19,7 +19,7 @@ module Permissions
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
   ]).freeze
 
-  SUPER_ADMIN = (ADMIN + %w[members.restore bug_report_widget.configure feature_flags.manage]).freeze
+  SUPER_ADMIN = (ADMIN + %w[members.restore feature_flags.manage]).freeze
 
   ALL = SUPER_ADMIN.to_set.freeze
 

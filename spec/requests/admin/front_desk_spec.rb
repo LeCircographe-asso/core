@@ -36,12 +36,12 @@ RSpec.describe "Admin front desk", type: :request do
       expect(response.body).to include(%(data-front-desk-cart-initial-person-id-value="#{person.id}"))
     end
 
-    it "hides the offered payment method from volunteers" do
+    it "lets volunteers offer, and says that a contribution needs an admin" do
       login_as(volunteer)
 
       get admin_front_desk_path
 
-      expect(response.body).not_to include('value="offered"')
+      expect(response.body).to include('value="offered"', I18n.t("admin.front_desks.show.offer_hint"))
     end
   end
 
@@ -56,6 +56,23 @@ RSpec.describe "Admin front desk", type: :request do
 
       expect(response.body).to include(person.full_name)
       expect(response.body).not_to include(other.full_name)
+    end
+
+    it "finds people by first and last name, and shows the number that tells namesakes apart" do
+      person.update!(member_number: "26C042")
+
+      get admin_front_desk_people_path(q: "lola trap")
+
+      expect(response.body).to include(person.full_name, "26C042")
+    end
+
+    it "says when more people match than the list shows" do
+      create_list(:person, 11, last_name: "Martin")
+
+      get admin_front_desk_people_path(q: "Martin")
+
+      expect(response.body.scan("front-desk-cart#add").size).to eq(10)
+      expect(CGI.unescapeHTML(response.body)).to include(I18n.t("admin.front_desk.people.index.more_results", count: 10))
     end
 
     it "renders a cart row offering what the person can buy" do
@@ -106,15 +123,13 @@ RSpec.describe "Admin front desk", type: :request do
         end.not_to have_enqueued_mail(AccountActivationMailer, :invite)
       end
 
-      it "re-renders the form with errors for a minor without emergency contact" do
+      it "re-renders the form with its errors when the birth date is missing" do
         expect do
-          post admin_front_desk_people_path,
-               params: { quick_person: { first_name: "Tom", last_name: "Fil", birth_date: 8.years.ago.to_date.iso8601, phone: "0612345679",
-                                         emergency_contact_name: "", emergency_contact_phone: "" } }
+          post admin_front_desk_people_path, params: { quick_person: { first_name: "Tom", last_name: "Fil", birth_date: "" } }
         end.not_to change(Person, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.front_desk.quick_person_form.emergency_contact_required")))
+        expect(response.body).to include('value="Tom"')
       end
     end
 
@@ -135,6 +150,29 @@ RSpec.describe "Admin front desk", type: :request do
         expect(payment).to have_attributes(person_id: person.id, total_cents: 1000 + 7000 + 550, payment_method: "card", recorded_by_id: volunteer.id)
         expect(person.attendances.where(date: Date.current)).to exist
         expect(response.body).to include(I18n.t("admin.front_desk.checkouts.summary.title"))
+      end
+
+      it "checks in a member who has nothing to pay" do
+        member = create(:person, :with_circus_membership)
+        create(:contribution, person: member, contribution_formula: pack10, sessions_remaining: 4)
+
+        expect do
+          checkout(payer_id: member.id, items: { member.id.to_s => { person_id: member.id, check_in: "1" } })
+        end.not_to change(Payment, :count)
+
+        expect(response).to have_http_status(:ok)
+        expect(member.attendances.where(date: Date.current)).to exist
+        expect(response.body).to include(I18n.t("admin.front_desk.checkouts.summary.title"), 'action="remove"')
+      end
+
+      it "completes the record of a minor while selling a Circus membership" do
+        child = create(:person, birth_date: 9.years.ago, emergency_contact_name: nil, emergency_contact_phone: nil)
+
+        checkout(payer_id: child.id, items: { child.id.to_s => { person_id: child.id, membership_type_id: circus.id,
+                                                                 emergency_contact_name: "Lou Fil", emergency_contact_phone: "0612345670" } })
+
+        expect(child.reload).to have_attributes(emergency_contact_name: "Lou Fil", emergency_contact_phone: "0612345670")
+        expect(child.current_membership.membership_type).to eq(circus)
       end
 
       it "shows the error and sells nothing when the cart is refused" do

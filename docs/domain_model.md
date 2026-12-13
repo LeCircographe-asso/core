@@ -101,7 +101,7 @@ erDiagram
 
 #### `ContributionFormula` — Catalogue versionné
 - **Champs** : `name`, `duration` enum (`:day | :trimester | :annual | :pack10`), `price_cents`, `sessions_count`, `validity_days`, `version`, `effective_from`, `effective_until`.
-- **Méthode** : `.available_for(person)` — exige une adhésion Cirque active.
+- **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---
 
@@ -149,7 +149,7 @@ erDiagram
 #### `RoomBooking`
 - Demande de réservation de la salle (temps d'accueil en création) : `contact_name`, `contact_email`, `project_name`, `description`, `participants_count`, `technical_needs`, `starts_on` / `ends_on` (plage de jours), `daily_start_time` / `daily_end_time` (heures habituelles), `internal_notes` (admins seulement), `contact_message` optionnel (une demande par message), `updated_by_user`.
 - **Statuts** : `received`, `in_discussion`, `option`, `confirmed`, `declined`, `cancelled`. `option` et `confirmed` exigent les heures. Dès qu'une demande quitte `received`, son message de contact passe `handled`.
-- **Création** : formulaire de contact (sujet `creative_hosting`) ou saisie admin (`Admin::RoomBookingsController`). Derrière `ROOM_BOOKING_ENABLED`, désactivé par défaut.
+- **Création** : formulaire de contact (sujet `creative_hosting`) ou saisie admin (`Admin::RoomBookingsController`). Derrière l'interrupteur `room_booking` (`/admin/feature_flags`), désactivé par défaut.
 - **Jours particuliers** : `RoomBookingDay` (`date`, `start_time` / `end_time`, ou `unused`) remplace les heures habituelles d'un jour. Un jour par date, dans la période, au moins un jour utilisé. Période de 366 jours au plus.
 - **Conflits** (`RoomBookingConflicts`) : une réservation `option` ou `confirmed` qui chevauche une autre est refusée, sauf case « Garder ce créneau » (`allow_overlap`, redemandée si le créneau change). Les événements (brouillons compris) et les horaires d'ouverture actuels avertissent sans bloquer. Sans heures, une demande compte pour la journée entière.
 - **Pas encore fait** : email de confirmation, Google Agenda.
@@ -243,6 +243,5 @@ sequenceDiagram
 
 - [glossary.md](glossary.md) — vocabulaire canonique.
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation.
-- [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier complètes.
 - [architecture/services.md](architecture/services.md) — services `People::*` et orchestrateurs (`Register`, `AccountActivator`, paiements).

@@ -3,13 +3,18 @@
 module Admin
   module Members
     class MembershipDisplayComponent < ViewComponent::Base
-      def initialize(person:)
+      def initialize(person:, current_user:)
         @person = person
+        @current_user = current_user
       end
 
       private
 
-      attr_reader :person
+      attr_reader :person, :current_user
+
+      def can_correct?
+        has_active_membership? && current_user.can?("memberships.correct")
+      end
 
       def current_membership
         @current_membership ||= person.current_membership
@@ -25,6 +30,11 @@ module Admin
 
       def has_lapsed_membership?
         current_membership.blank? && most_recent_membership.present?
+      end
+
+      # Stopped by hand, or with its payment: its end date is still to come.
+      def stopped_early?
+        most_recent_membership.inactive? && !most_recent_membership.expired_by_date?
       end
 
       def membership_type_name

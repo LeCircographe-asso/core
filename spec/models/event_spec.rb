@@ -195,4 +195,25 @@ RSpec.describe Event, type: :model do
       expect(build(:event, summary: 'a' * 161)).not_to be_valid
     end
   end
+
+  describe "attendance on the day" do
+    let(:event) { create(:event, date: 2.days.ago.change(hour: 18), ends_at: 1.day.ago.change(hour: 12)) }
+
+    it "finds the events of a day, over several days too" do
+      expect((-3..0).map { |offset| described_class.on_day(Date.current + offset).include?(event) }).to eq([ false, true, true, false ])
+    end
+
+    it "dates a late entry on the last day, and today during the event" do
+      expect(event.attendance_date).to eq(1.day.ago.to_date)
+      expect(build(:event, date: Time.current.beginning_of_day, ends_at: 2.days.from_now).attendance_date).to eq(Date.current)
+    end
+
+    it "has a single list, kept when the event is deleted" do
+      list = event.attendance_list!
+
+      expect(described_class.find(event.id).attendance_list!).to eq(list)
+      event.destroy!
+      expect(list.reload.event_id).to be_nil
+    end
+  end
 end

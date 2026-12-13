@@ -97,6 +97,7 @@
     </div>
 
     <!-- CONTENU PUBLIC -->
+    <% if %w[contact_messages.manage gallery.manage site_pages.manage].any? { |permission| current_user.can?(permission) } %>
     <div class="px-4 py-2 sidebar-section">
       <div class="text-sm font-medium text-gray-600 mb-1 sidebar-text"><%= t("admin.sidebar.public_content") %></div>
       <ul class="sidebar-menu">
@@ -127,6 +128,7 @@
         <% end %>
       </ul>
     </div>
+    <% end %>
 
     <!-- OUTILS -->
     <div class="px-4 py-2 sidebar-section">
@@ -167,7 +169,7 @@
               <i class="fas fa-user mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.profile") %></span>
             <% end %>
         </li>
-        <li><%= button_to admin_session_path, method: :delete, class: "sidebar-link w-full text-left flex items-center cursor-pointer" do %>
+        <li><%= button_to admin_session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "sidebar-link w-full text-left flex items-center cursor-pointer" do %>
               <i class="fas fa-sign-out-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.sign_out") %></span>
             <% end %>
         </li>

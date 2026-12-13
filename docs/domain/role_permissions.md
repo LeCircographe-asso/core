@@ -73,17 +73,17 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 >
 > Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `no_role` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
 
-### Adhésions (Admin::MembershipsController)
+### Adhésions (vente : Admin::FrontDesk::CheckoutsController ; correction : Admin::MembershipsController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
 | Voir les adhésions | ✅ | ✅ | ✅ |
 | Créer / upgrader / renouveler une adhésion (vente à l'accueil) | ✅ | ✅ | ✅ |
-| Offrir une adhésion (`offered`) | ✅ | ✅ | ❌ |
-| Modifier une adhésion | ✅ | ✅ | ❌ |
-| Désactiver une adhésion | ✅ | ✅ | ❌ |
+| Offrir une adhésion, avec une raison (`memberships.offer`) | ✅ | ✅ | ✅ |
+| Corriger une adhésion en cours : type, dates (`memberships.correct`) | ✅ | ✅ | ❌ |
+| Arrêter une adhésion sans toucher au paiement (`memberships.correct`) | ✅ | ✅ | ❌ |
 
-### Cotisations (Admin::ContributionsController, Admin::ContributionFormulasController)
+### Cotisations (vente : Admin::FrontDesk::CheckoutsController ; formules : Admin::ContributionFormulasController)
 
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
@@ -105,10 +105,10 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Annuler un paiement | ✅ | ✅ | ❌ |
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
 | Valider un paiement en attente | ✅ | ✅ | ❌ |
-| Créer un paiement "offert" | ✅ | ✅ | ❌ |
+| Créer un paiement direct "offert" | ✅ | ✅ | ❌ |
 | Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
 
-> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Réservé à `items.offer` : `People::OfferPolicy` pour les adhésions/cotisations, `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
+> Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Adhésions seules : `memberships.offer` ; tout le reste : `items.offer`. Vérifié par `People::OfferPolicy` à la vente, et par `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
 >
 > Modifier / annuler / restaurer sont refusés par les services (`PaymentUpdater`, `PaymentCanceller`, `PaymentRestorer`, permission `payments.correct`).
 
@@ -179,9 +179,15 @@ Les deux passent par `PATCH /admin/members/:member_id/role` (`Admin::Members::Ro
 Les rôles contrôlent *qui* peut faire quoi quand une fonctionnalité est ouverte.  
 Les feature flags contrôlent *si* la fonctionnalité est disponible dans l'app.
 
-| Flag | Variable d'env | Défaut |
-|------|----------------|--------|
-| Inscriptions publiques | `PUBLIC_REGISTRATION_ENABLED` | `true` |
-| Réservation de la salle | `ROOM_BOOKING_ENABLED` | `false` |
+**Interrupteurs** : un super admin les change sur `/admin/feature_flags` (permission `feature_flags.manage`), avec effet immédiat. Tant que personne n'y a touché, la valeur par défaut s'applique.
 
-> Les feature flags sont gérés par des constantes / variables d'env pour l'instant. Une évolution vers un dashboard admin est envisagée (voir [`../internal/todo.md`](../internal/todo.md) §1).
+| Interrupteur | Clé | Valeur par défaut |
+|------|----------------|--------|
+| Inscriptions publiques | `public_registration` | `PUBLIC_REGISTRATION_ENABLED` (activé si absent) |
+| Réservation de la salle | `room_booking` | `ROOM_BOOKING_ENABLED` (désactivé si absent) |
+| Signalement de problèmes | `bug_report_widget` | désactivé |
+
+- **Dans le code** : `FeatureFlag.enabled?(:room_booking)`. Un nouvel interrupteur s'ajoute dans `FeatureFlag::SWITCHES`, `FeatureFlag.default` et les textes `admin.feature_flags.index.flags`.
+- **Journal** : chaque changement est une ligne de `FeatureFlagChange` (qui, quoi, quand), jamais modifiée. La dernière ligne d'un interrupteur est son état.
+- **Attention** : une fois l'interrupteur utilisé, changer la variable d'environnement ne suffit plus, car le choix fait sur la page est prioritaire.
+- **Réglés sur le serveur seulement** : l'envoi des emails (`MAILER_DELIVERIES_ENABLED`) et l'enregistrement de sessions Umami (staging). La page les affiche sans permettre de les changer.

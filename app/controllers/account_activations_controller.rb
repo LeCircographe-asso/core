@@ -20,7 +20,7 @@ class AccountActivationsController < ApplicationController
     person = Person.active.find_by(email: params[:email_address].to_s.strip.downcase)
     People::AccountInviter.new(person: person).call if person
 
-    redirect_to new_session_path, notice: t(".sent_generic")
+    redirect_to new_session_path, flash: { info: t(".sent_generic") }
   end
 
   def edit; end
@@ -32,7 +32,7 @@ class AccountActivationsController < ApplicationController
       start_new_session_for(result.user)
       redirect_to user_path(result.user), notice: result.message, status: :see_other
     else
-      flash.now[:alert] = result.message
+      @error = result.message
       render :edit, status: :unprocessable_content
     end
   end

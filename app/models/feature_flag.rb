@@ -1,18 +1,59 @@
 # frozen_string_literal: true
 
-# Read-only registry of the app's feature flags, for the super admin status
-# screen. Flags keep their own source of truth (ENV read at boot, database
-# setting, environment); this only reports the live value and how to change it.
+# The app's feature flags.
+#
+# Switches are flipped by a super admin on /admin/feature_flags, with immediate effect. Until a
+# switch is flipped, the server default applies (ENV variable read at boot). The other flags are
+# only reported there: a wrong click on them would send real emails or record visits.
+#
+#   FeatureFlag.enabled?(:room_booking)
 class FeatureFlag
-  Entry = Data.define(:key, :enabled, :source, :setting)
+  Entry = Data.define(:key, :enabled, :source, :setting) do
+    def switchable? = source == :switch
+  end
 
-  def self.all
-    [
-      Entry.new(:public_registration, Rails.application.config.x.public_registration_enabled, :env, "PUBLIC_REGISTRATION_ENABLED"),
-      Entry.new(:room_booking, Rails.application.config.x.room_booking_enabled, :env, "ROOM_BOOKING_ENABLED"),
-      Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED"),
-      Entry.new(:bug_report_widget, BugReportWidgetSetting.current.enabled?, :database, "BugReportWidgetSetting"),
-      Entry.new(:umami_session_replay, Rails.env.staging?, :environment, "staging")
-    ]
+  # key => ENV variable of the server default (nil: off by default).
+  SWITCHES = {
+    public_registration: "PUBLIC_REGISTRATION_ENABLED",
+    room_booking: "ROOM_BOOKING_ENABLED",
+    bug_report_widget: nil
+  }.freeze
+
+  class << self
+    def all
+      SWITCHES.map { |key, setting| Entry.new(key, enabled?(key), :switch, setting) } + [
+        Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED"),
+        Entry.new(:umami_session_replay, Rails.env.staging?, :environment, "staging")
+      ]
+    end
+
+    def enabled?(key)
+      states.fetch(key.to_s) { default(key) }
+    end
+
+    def default(key)
+      case key.to_sym
+      when :public_registration then Rails.application.config.x.public_registration_enabled
+      when :room_booking then Rails.application.config.x.room_booking_enabled
+      when :bug_report_widget then false
+      else raise ArgumentError, "Unknown switch: #{key}"
+      end
+    end
+
+    # Returns false when the switch is already in that state (double click, stale page).
+    def switch!(key, enabled:, by:)
+      return false if enabled?(key) == enabled
+
+      FeatureFlagChange.create!(flag: key.to_s, enabled:, changed_by_user: by)
+      Current.feature_flag_states = nil
+      true
+    end
+
+    private
+
+    # One query per request, however many flags the page checks.
+    def states
+      Current.feature_flag_states ||= FeatureFlagChange.latest_states
+    end
   end
 end

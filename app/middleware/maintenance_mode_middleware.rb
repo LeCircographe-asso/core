@@ -101,8 +101,8 @@ class MaintenanceModeMiddleware
         </head>
         <body>
           <div class="card">
-            <img class="logo" src="#{logo_src}" alt="Logo Le Circographe" width="72" height="72" />
-            <div class="brand">Le Circographe</div>
+            <img class="logo" src="#{logo_src}" alt="Logo #{brand_name}" width="72" height="72" />
+            <div class="brand">#{brand_name}</div>
             <div class="pill" aria-live="polite">Maintenance en cours</div>
             <h1>Nous revenons très vite</h1>
             <p class="lead">Merci pour votre patience. En attendant, retrouvez‑nous sur nos réseaux&nbsp;:</p>
@@ -175,19 +175,23 @@ class MaintenanceModeMiddleware
     url.empty? ? "https://share.google/ljLBRjVB5FoNNJV3o" : url
   end
 
+  def brand_name
+    ERB::Util.html_escape(AssociationProfile.name)
+  end
+
   def instagram_url
     url = ENV["INSTAGRAM_URL"].to_s.strip
-    url.empty? ? "https://www.instagram.com/lecircographe/?hl=fr" : url
+    url.empty? ? AssociationProfile.social(:instagram).to_s : url
   end
 
   def whatsapp_url
     url = ENV["WHATSAPP_COMMUNITY_URL"].to_s.strip
-    url.empty? ? "https://chat.whatsapp.com/HUd6jvELxqVD642vfgVXBq" : url
+    url.empty? ? AssociationProfile.social(:whatsapp).to_s : url
   end
 
   def facebook_url
     url = ENV["FACEBOOK_URL"].to_s.strip
-    url.empty? ? "https://www.facebook.com/lecircographe" : url
+    url.empty? ? AssociationProfile.social(:facebook).to_s : url
   end
 
   # Auto-redirect supprimé selon la demande

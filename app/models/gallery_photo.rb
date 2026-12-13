@@ -64,7 +64,7 @@ class GalleryPhoto < ApplicationRecord
     end
     update!(original: stored.first, image: stored.last)
   rescue StandardError
-    discard_blobs(stored) if stored
+    GalleryPhotos::DiscardBlobsJob.perform_later(stored.map(&:id)) if stored.present?
     raise
   end
 
@@ -79,15 +79,6 @@ class GalleryPhoto < ApplicationRecord
     )
     stored << blob
     blob.upload_without_unfurling(io)
-  end
-
-  # TODO: delete in a background job. When the bucket refuses, each delete blocks a job thread for 60 s.
-  def discard_blobs(blobs)
-    blobs.each do |blob|
-      blob.reload.purge unless blob.attachments.exists?
-    rescue StandardError => e
-      Rails.logger.warn("[GalleryPhoto] could not discard blob #{blob.id}: #{e.class}")
-    end
   end
 
   def web_master(file)

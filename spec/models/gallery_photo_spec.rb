@@ -142,6 +142,7 @@ RSpec.describe GalleryPhoto, type: :model do
       allow(archive).to receive(:upload).and_raise(StandardError, "Forbidden")
 
       expect { photo.archive_original! }.to raise_error("Forbidden")
+      perform_enqueued_jobs(only: GalleryPhotos::DiscardBlobsJob)
       expect(ActiveStorage::Blob.where(service_name: "archive")).to be_empty
       photo = GalleryPhoto.find(photo.id)
       expect(photo.original).not_to be_attached
@@ -158,7 +159,11 @@ RSpec.describe GalleryPhoto, type: :model do
       allow(photo).to receive(:web_master).and_raise(StandardError, "vips")
 
       expect { photo.archive_original! }.to raise_error("vips")
+        .and have_enqueued_job(GalleryPhotos::DiscardBlobsJob)
       expect(GalleryPhoto.find(photo.id).original).not_to be_attached
+      expect(ActiveStorage::Blob.where(service_name: "archive")).not_to be_empty # deleted by the job, not inline
+
+      perform_enqueued_jobs(only: GalleryPhotos::DiscardBlobsJob)
       expect(ActiveStorage::Blob.where(service_name: "archive")).to be_empty
     end
 

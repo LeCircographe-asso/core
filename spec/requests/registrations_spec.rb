@@ -32,7 +32,16 @@ RSpec.describe "Registrations", type: :request do
       expect(person).to have_attributes(first_name: "Jeanne", last_name: "Dupont", user: nil)
       expect(person.account_invitation_sent_at).to be_present
       expect(response).to redirect_to(new_session_path)
-      expect(flash[:notice]).to eq(I18n.t("registrations.create.check_your_inbox"))
+      expect(flash[:info]).to eq(I18n.t("registrations.create.check_your_inbox"))
+    end
+
+    it "shows the message on the sign-in page, which loads once and keeps it until closed" do
+      post registration_path, params: params
+      follow_redirect!
+
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("registrations.create.check_your_inbox")))
+      expect(response.body).to include('data-flash-duration-value="0"')
+      expect(response.body).not_to include("turbo-visit-control")
     end
 
     it "never rewrites an existing record from the anonymous form and only resends the link" do
@@ -42,7 +51,7 @@ RSpec.describe "Registrations", type: :request do
 
       expect(Person.where(email: "jeanne@example.com").count).to eq(1)
       expect(person.reload.last_name).to eq("Martin")
-      expect(flash[:notice]).to eq(I18n.t("registrations.create.check_your_inbox"))
+      expect(flash[:info]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
     it "answers the same and sends nothing when the email already has an account" do
@@ -51,7 +60,7 @@ RSpec.describe "Registrations", type: :request do
       expect { post registration_path, params: params }.not_to have_enqueued_mail(AccountActivationMailer, :invite)
 
       expect(response).to redirect_to(new_session_path)
-      expect(flash[:notice]).to eq(I18n.t("registrations.create.check_your_inbox"))
+      expect(flash[:info]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
     it "shows validation errors without creating anything" do

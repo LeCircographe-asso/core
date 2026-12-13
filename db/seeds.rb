@@ -127,7 +127,7 @@ unless SEED_DEMO
   puts "Aucune donnée existante n'est supprimée. Comptes et catalogue (types d'adhésion, formules de cotisation) : à créer via l'admin."
 
   load_seed_file("site_settings.rb")
-  puts "  + site_settings.rb : réglages singletons présents (fermeture exceptionnelle, widget bug)"
+  puts "  + site_settings.rb : réglages singletons présents (fermeture exceptionnelle)"
 
   Seeds::Profile::CONTENT_SEEDS.each do |filename, model_name|
     model = model_name.constantize

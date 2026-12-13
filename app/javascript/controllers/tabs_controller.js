@@ -21,6 +21,23 @@ export default class extends Controller {
     }
   }
 
+  // Only the selected tab is reached with Tab; the arrow keys go from one tab to the next.
+  move(event) {
+    const last = this.triggerTargets.length - 1
+    const index = this.triggerTargets.indexOf(event.currentTarget)
+    const target = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last
+    }[event.key]
+    if (target === undefined) return
+
+    event.preventDefault()
+    this.triggerTargets[target].focus()
+    this.triggerTargets[target].click()
+  }
+
   show(name) {
     this.triggerTargets.forEach(trigger => {
       const selected = trigger.dataset.tabsNameValue === name

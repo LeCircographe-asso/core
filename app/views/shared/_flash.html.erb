@@ -1,4 +1,6 @@
+<%# « info » : la suite se passe ailleurs (lire un email). Reste affiché jusqu'à ce qu'on le ferme. %>
 <% flash.each do |type, message| %>
+<% stays = type.to_s == "info" %>
 <% modifier = case type.to_s
    when 'notice' then 'flash-notice'
    when 'success' then 'flash-success'
@@ -8,9 +10,9 @@
    else 'flash-info'
    end
 %>
-<div class="flash-notification <%= modifier %>"
+<div class="flash-notification <%= modifier %>" role="<%= %w[alert error].include?(type.to_s) ? "alert" : "status" %>"
      data-controller="flash"
-     data-flash-duration-value="8000"
+     data-flash-duration-value="<%= stays ? 0 : 8000 %>"
      data-flash-exit-duration-value="350">
   <div class="flash-notification__body">
     <div class="flex-shrink-0 pt-0.5">
@@ -46,8 +48,10 @@
       </button>
     </div>
   </div>
+  <% unless stays %>
   <div class="flash-progress-track" aria-hidden="true">
     <div class="flash-progress-fill" data-flash-target="progress"></div>
   </div>
+  <% end %>
 </div>
 <% end %>

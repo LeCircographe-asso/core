@@ -41,16 +41,6 @@ module Humanizable
     end
   end
 
-  # Humanization des catégories d'adhésion
-  def membership_category_humanized
-    case category
-    when "basic" then "Basique"
-    when "circus" then "Cirque"
-    when "event" then "Événement"
-    else category.humanize
-    end
-  end
-
   def contribution_duration_humanized
     case duration
     when "day" then "Journée"
@@ -94,15 +84,6 @@ module Humanizable
       when "expired" then "Expiré"
       when "canceled" then "Annulé"
       else status.to_s.humanize
-      end
-    end
-
-    def humanize_membership_category(category)
-      case category.to_s
-      when "basic" then "Basique"
-      when "circus" then "Cirque"
-      when "event" then "Événement"
-      else category.to_s.humanize
       end
     end
 

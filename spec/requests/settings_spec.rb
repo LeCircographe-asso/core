@@ -84,177 +84,145 @@ RSpec.describe "Settings", type: :request do
       expect(user.reload.email_address).to eq(original_email)
       expect(user.pending_email_address).to be_nil
     end
+  end
 
-    it "sends a verification code when requesting an email change" do
+  describe "changing the login email" do
+    let(:user) { create(:user) }
+    let(:new_email) { "new-#{user.id}@example.com" }
+
+    before { login_as(user) }
+
+    def email_change(step, email: nil, code: nil, turbo: true)
+      params = { ui_context: "profile", email_change: step, email_verification_code: code, user: ({ email_address: email } if email) }
+      patch settings_path, params: params.compact, headers: turbo ? { "Accept" => Mime[:turbo_stream].to_s } : {}
+    end
+
+    # The modal stays open only if the response leaves the section around it alone.
+    def expect_only_the_modal_content
+      expect(response.body).to include(%(target="#{ProfileSectionDomIds::EMAIL_CHANGE}"))
+      expect(response.body).not_to include(%(target="#{ProfileSectionDomIds::ACCOUNT_SECTION}"))
+    end
+
+    def start_change(email: new_email, sent_at: Time.current)
+      user.store_email_change_request!(new_email: email, code: "123456")
+      user.update!(email_change_code_sent_at: sent_at)
+    end
+
+    it "sends a code to the new address and asks for it in the same modal" do
       ActionMailer::Base.deliveries.clear
-      new_email = "verify-email-#{user.id}@example.com"
 
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: new_email,
-          user: { email_address: new_email }
-        }
-      )
+      email_change("request", email: " #{new_email.upcase} ")
 
       expect(response).to have_http_status(:ok)
-      expect(user.reload.email_address).not_to eq(new_email)
-      expect(user.pending_email_address).to eq(new_email)
-      expect(user.email_change_code_digest).to be_present
-      expect(user.email_change_code_sent_at).to be_present
-      expect(ActionMailer::Base.deliveries.last&.to).to include(new_email)
+      expect_only_the_modal_content
+      expect(response.body).to include("email_verification_code", new_email)
+      expect(user.reload).to have_attributes(pending_email_address: new_email, email_change_code_digest: be_present)
+      expect(user.email_address).not_to eq(new_email)
+      expect(ActionMailer::Base.deliveries.last.to).to eq([ new_email ])
     end
 
-    it "supports html request when requesting an email change code" do
-      new_email = "verify-html-#{user.id}@example.com"
+    it "shows the error next to the typed address, which is kept" do
+      taken = create(:user).email_address
 
-      patch_settings(
-        {
-        email_confirm: new_email,
-        user: { email_address: new_email }
-      }
-      )
+      { "not-an-email" => "invalid", taken => "taken", user.email_address => "unchanged" }.each do |address, error|
+        email_change("request", email: address)
 
-      expect(response).to have_http_status(:see_other)
-      expect(response).to redirect_to(settings_path)
-      expect(user.reload.pending_email_address).to eq(new_email)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect_only_the_modal_content
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("settings.update.email_change_error_#{error}")), %(value="#{address}"))
+      end
+      expect(user.reload.pending_email_address).to be_nil
     end
 
-    it "updates the email only after a valid verification code" do
-      new_email = "verified-final-#{user.id}@example.com"
-      user.store_email_change_request!(new_email: new_email, code: "123456")
+    it "changes the email only with the right code" do
+      start_change
 
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: new_email,
-          email_verification_code: "123456",
-          user: { email_address: new_email }
-        }
-      )
-
-      expect(response).to have_http_status(:ok)
-      expect(user.reload.email_address).to eq(new_email)
-      expect(user.pending_email_address).to be_nil
-      expect(user.email_change_code_digest).to be_nil
-      expect(user.email_change_code_sent_at).to be_nil
-    end
-
-    it "returns an error when verification code is invalid" do
-      new_email = "invalid-code-#{user.id}@example.com"
-      user.store_email_change_request!(new_email: new_email, code: "123456")
-
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: new_email,
-          email_verification_code: "000000",
-          user: { email_address: new_email }
-        }
-      )
-
+      email_change("confirm", code: "000000")
       expect(response).to have_http_status(:unprocessable_content)
+      expect_only_the_modal_content
+      expect(response.body).to include("email_verification_code", CGI.escapeHTML(I18n.t("settings.update.email_change_error_invalid_code")))
       expect(user.reload.email_address).not_to eq(new_email)
+
+      email_change("confirm", code: "123456")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(target="#{ProfileSectionDomIds::ACCOUNT_SECTION}"))
+      expect(user.reload).to have_attributes(email_address: new_email, pending_email_address: nil,
+                                             email_change_code_digest: nil, email_change_code_sent_at: nil)
     end
 
     it "refuses even the right code after 5 wrong ones" do
-      new_email = "guessed-#{user.id}@example.com"
-      user.store_email_change_request!(new_email: new_email, code: "123456")
-      attempt = ->(code) { patch_settings({ email_confirm: new_email, email_verification_code: code, user: { email_address: new_email } }) }
+      start_change
 
-      5.times { attempt.call("000000") }
-      attempt.call("123456")
+      5.times { email_change("confirm", code: "000000") }
+      email_change("confirm", code: "123456")
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("settings.update.email_change_error_too_many")))
       expect(user.reload.email_address).not_to eq(new_email)
     end
 
-    it "supports html request for invalid verification code" do
-      new_email = "invalid-html-#{user.id}@example.com"
-      user.store_email_change_request!(new_email: new_email, code: "123456")
+    it "stops sending codes after 10 requests" do
+      10.times { email_change("request", email: new_email) }
 
-      patch_settings(
-        {
-        email_confirm: new_email,
-        email_verification_code: "000000",
-        user: { email_address: new_email }
-      }
-      )
+      expect { email_change("request", email: "stranger@example.com") }.not_to change { ActionMailer::Base.deliveries.size }
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "goes back to the address, still filled in, when the code has expired" do
+      start_change(sent_at: 16.minutes.ago)
+
+      email_change("confirm", code: "123456")
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("settings.update.email_change_error_expired")), %(value="#{new_email}"))
       expect(user.reload.email_address).not_to eq(new_email)
     end
 
-    it "returns an error when verification code is expired" do
-      new_email = "expired-code-#{user.id}@example.com"
-      user.store_email_change_request!(new_email: new_email, code: "123456")
-      user.update!(email_change_code_sent_at: 16.minutes.ago)
+    it "asks for the code again when the member comes back from their inbox" do
+      get settings_path
+      expect(response.body).not_to include("email_verification_code")
 
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: new_email,
-          email_verification_code: "123456",
-          user: { email_address: new_email }
-        }
-      )
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(user.reload.email_address).not_to eq(new_email)
+      start_change
+      get settings_path
+      expect(response.body).to include("email_verification_code", new_email)
     end
 
-    it "returns an error when pending email does not match requested email" do
-      user.store_email_change_request!(new_email: "pending-#{user.id}@example.com", code: "123456")
-      requested_email = "other-#{user.id}@example.com"
+    it "can start over with another address" do
+      start_change
 
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: requested_email,
-          email_verification_code: "123456",
-          user: { email_address: requested_email }
-        }
-      )
+      email_change("restart")
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(user.reload.email_address).not_to eq(requested_email)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("new_email_address")
+      expect(user.reload.pending_email_address).to be_nil
     end
 
-    it "returns an error when mailer fails while requesting code" do
+    it "keeps the address and waits for no code when the email cannot be sent" do
       allow(UserMailer).to receive(:email_change_verification).and_raise(StandardError, "smtp down")
-      new_email = "mailer-fail-#{user.id}@example.com"
 
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: new_email,
-          user: { email_address: new_email }
-        }
-      )
+      email_change("request", email: new_email)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(user.reload.pending_email_address).to eq(new_email)
+      expect(response.body).to include(%(value="#{new_email}"))
+      expect(user.reload.pending_email_address).to be_nil
     end
 
-    it "does not alter newsletter subscription when only email is submitted (modal-style payload)" do
-      person = user.person
-      NewsletterSubscriber.where(email: person.email).delete_all
-      subscriber = NewsletterSubscriber.create!(
-        email: person.email,
-        person: person,
-        subscribed: true,
-        source: "authenticated"
-      )
+    it "works without Turbo" do
+      email_change("request", email: new_email, turbo: false)
+      expect(response).to redirect_to(settings_path)
+      expect(user.reload.pending_email_address).to eq(new_email)
 
-      patch_settings_turbo(
-        {
-          ui_context: "profile",
-          email_confirm: "confirm-field-present",
-          user: { email_address: user.email_address }
-        }
-      )
-
+      email_change("confirm", code: "000000", turbo: false)
       expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.email_address).not_to eq(new_email)
+    end
+
+    it "leaves the newsletter subscription alone" do
+      subscriber = NewsletterSubscriber.find_or_initialize_by(email: user.person.email)
+      subscriber.update!(person: user.person, subscribed: true)
+
+      email_change("request", email: new_email)
+
       expect(subscriber.reload.subscribed).to be(true)
     end
   end

@@ -4,6 +4,8 @@ export default class extends Controller {
   static values = {
     lat: Number,
     lng: Number,
+    name: String,
+    address: String,
     zoom: { type: Number, default: 17 }
   }
 
@@ -52,7 +54,9 @@ export default class extends Controller {
     this.boundWindowResize = () => scheduleInvalidate(true)
     window.addEventListener("resize", this.boundWindowResize)
 
-    this.map = this.L.map(this.element).setView([this.latValue, this.lngValue], this.zoomValue)
+    // Au doigt, la carte ne se déplace qu'à deux doigts : avec un seul, elle bloquait le défilement de la page.
+    const dragging = !window.matchMedia("(pointer: coarse)").matches
+    this.map = this.L.map(this.element, { dragging }).setView([this.latValue, this.lngValue], this.zoomValue)
 
     // Tuiles OpenStreetMap ; rendu 100 % Leaflet côté navigateur (pas d’iframe ni SDK tiers).
     // CARTO (cartocdn.com) exige désormais une clé : ses tuiles ne montraient plus que
@@ -71,7 +75,7 @@ export default class extends Controller {
       fillColor: "#5836A5",
       fillOpacity: 0.9,
       weight: 3
-    }).addTo(this.map).bindPopup("<strong>Le Circographe</strong><br>97 bis bd de Suisse, Toulouse")
+    }).addTo(this.map).bindPopup(this.#popupContent())
 
     this.map.whenReady(() => {
       scheduleInvalidate(true)
@@ -111,5 +115,14 @@ export default class extends Controller {
     const module = await import("leaflet")
     this.constructor.leafletModule = module
     return module
+  }
+
+  // Name and address of the place (config/association.yml), as text nodes: never parsed as HTML.
+  #popupContent () {
+    const popup = document.createElement("div")
+    const name = document.createElement("strong")
+    name.textContent = this.nameValue
+    popup.append(name, document.createElement("br"), this.addressValue)
+    return popup
   }
 }

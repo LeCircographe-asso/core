@@ -39,21 +39,21 @@ Cette séparation “Entity / Account” garantit :
 ## Organisation par Domaine
 
 ### ✅ People::Membership* (Stable)
+- `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
 - `People::MembershipCreator` - Création d'adhésions
 - `People::MembershipUpgrader` - Upgrade d'adhésions (Basic → Circus)
-- `People::MembershipUpdater` - Mise à jour d'adhésion (type, dates)
+- `People::MembershipUpdater` - Correction de l'adhésion en cours (type, dates), depuis la fiche membre ; ni le paiement ni le numéro ne changent
 - `People::MembershipDeactivator` - Désactivation d'adhésion (status: :inactive)
 
-**Utilisé dans:** `Admin::MembershipsController` (create, update, destroy)
+**Utilisé dans:** `FrontDesk::Checkout` (ventes), `Admin::MembershipsController` (update, destroy : corrections)
 
 ### ✅ People::Contribution* (Stable)
 
 - `People::ContributionCreator` — création de cotisations.
-- `People::ContributionUpgrader` — upgrade / prorata Trimestre → Annuel.
+- `People::ContributionUpgrader` — passage à une formule plus longue, plein tarif.
+- `People::ContributionSale` — choisit entre les deux (`Person#contribution_purchase_kind`).
 
-**Utilisé dans :**
-- `Admin::ContributionFormulasController` — `create`
-- `Admin::ContributionsController` — `upgrade`
+**Utilisé dans :** `FrontDesk::Checkout`
 
 ### ✅ People::Payment* (Stable)
 - `People::PaymentCreator` — paiements simples et multi-lignes (incluant don).
@@ -61,7 +61,6 @@ Cette séparation “Entity / Account” garantit :
 
 **Utilisé dans :**
 - `Admin::PaymentsController` (create, update, destroy)
-- `Admin::DonationsController` (create)
 
 **Donations — état actuel et cible**
 - **Cible** : une donation est une `PaymentLine` avec `item_type: "Donation"` et `item_id` adapté (souvent `payment.id` pour les dons « libres »). Aucune nouvelle ligne ne doit utiliser `item_type: "Payment"` pour un don.
@@ -134,7 +133,7 @@ Cette séparation “Entity / Account” garantit :
 **Services non-standard (pas dans *Management):**
 - `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
 - `Admin::DashboardStatisticsService` - Service pour calculer les statistiques du dashboard admin (utilisé dans `Admin::MembersController#index`)
-- `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). Voir `domain/happy_path_flows.md` §8
+- `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). `FrontDesk::TrainingVisit` (accueil habituel) et `FrontDesk::EventVisit` (événement) disent ce qu'on y vend et où on pointe. Voir `domain/happy_path_flows.md` §8
 - `MemberNumberManagement` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
 - `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)

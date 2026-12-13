@@ -1,4 +1,4 @@
-<% content_for :title, "Le Circographe – #{@event.title}" %>
+<% content_for :title, "#{association.name} – #{@event.title}" %>
 <% content_for :description, @event.excerpt.presence || "Événement au Circographe : #{@event.title}." %>
 <% content_for :og_image, rails_representation_url(@event.cover_image) if @event.image.attached? %>
 <% content_for :head, event_structured_data(@event) %>

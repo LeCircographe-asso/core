@@ -11,37 +11,68 @@
       </div>
     </div>
 
-    <div class="admin-metric-card overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200 text-sm">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-4 py-3 text-left font-medium text-gray-600"><%= t(".columns.flag") %></th>
-            <th class="px-4 py-3 text-left font-medium text-gray-600"><%= t(".columns.state") %></th>
-            <th class="px-4 py-3 text-left font-medium text-gray-600"><%= t(".columns.how_to_change") %></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          <% @flags.each do |flag| %>
-            <tr id="feature_flag_<%= flag.key %>">
-              <td class="px-4 py-3">
-                <div class="font-medium text-gray-900"><%= t(".flags.#{flag.key}.name") %></div>
-                <div class="text-gray-500"><%= t(".flags.#{flag.key}.description") %></div>
-              </td>
-              <td class="px-4 py-3 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= flag.enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' %>">
-                  <%= t(flag.enabled ? ".enabled" : ".disabled") %>
-                </span>
-              </td>
-              <td class="px-4 py-3 text-gray-600">
-                <%= t(".sources.#{flag.source}", setting: flag.setting) %>
-                <% if flag.key == :bug_report_widget %>
-                  · <%= link_to t(".open_toggle"), admin_bug_reports_path, class: "text-brand-primary hover:underline" %>
-                <% end %>
-              </td>
-            </tr>
+    <section class="admin-metric-card mb-6" aria-labelledby="switches-heading">
+      <h2 id="switches-heading" class="text-base font-semibold text-gray-900"><%= t(".switches_heading") %></h2>
+      <ul class="divide-y divide-gray-100">
+        <% @switches.each do |flag| %>
+          <% name = t(".flags.#{flag.key}.name") %>
+          <li id="feature_flag_<%= flag.key %>" class="flex items-center justify-between gap-4 py-4">
+            <div class="min-w-0">
+              <p class="font-medium text-gray-900"><%= name %></p>
+              <p class="text-sm text-gray-600"><%= t(".flags.#{flag.key}.description") %></p>
+              <p class="mt-1 text-xs text-gray-500"><%= t(".default", state: t(FeatureFlag.default(flag.key) ? ".enabled" : ".disabled")) %></p>
+            </div>
+            <%= button_to admin_feature_flag_path(flag.key), method: :patch, params: { enabled: !flag.enabled },
+                  role: "switch", aria: { checked: flag.enabled, label: name },
+                  form_class: "shrink-0",
+                  class: "group flex min-h-11 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2",
+                  data: { turbo_confirm: t(flag.enabled ? ".confirm_off" : ".confirm_on", name:) } do %>
+              <span class="relative h-7 w-12 rounded-full bg-gray-400 transition-colors group-aria-checked:bg-brand-primary" aria-hidden="true">
+                <span class="absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-5"></span>
+              </span>
+              <span class="text-xs font-medium text-gray-600 group-aria-checked:text-brand-primary" aria-hidden="true"><%= t(flag.enabled ? ".enabled" : ".disabled") %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="admin-metric-card mb-6" aria-labelledby="locked-heading">
+      <h2 id="locked-heading" class="text-base font-semibold text-gray-900"><%= t(".locked_heading") %></h2>
+      <p class="text-sm text-gray-600"><%= t(".locked_intro") %></p>
+      <ul class="divide-y divide-gray-100">
+        <% @locked_flags.each do |flag| %>
+          <li id="feature_flag_<%= flag.key %>" class="flex items-center justify-between gap-4 py-4">
+            <div class="min-w-0">
+              <p class="font-medium text-gray-900"><%= t(".flags.#{flag.key}.name") %></p>
+              <p class="text-sm text-gray-600"><%= t(".flags.#{flag.key}.description") %></p>
+              <p class="mt-1 text-xs text-gray-500 [overflow-wrap:anywhere]"><%= t(".sources.#{flag.source}", setting: flag.setting) %></p>
+            </div>
+            <span class="shrink-0 rounded-full px-2 text-xs font-semibold leading-5 <%= flag.enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' %>">
+              <%= t(flag.enabled ? ".enabled" : ".disabled") %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="admin-metric-card" aria-labelledby="history-heading">
+      <h2 id="history-heading" class="text-base font-semibold text-gray-900"><%= t(".history_heading") %></h2>
+      <% if @changes.any? %>
+        <ul class="mt-2 space-y-2 text-sm text-gray-700">
+          <% @changes.each do |change| %>
+            <li>
+              <span class="font-medium text-gray-900"><%= t(".flags.#{change.flag}.name") %></span>
+              : <%= t(change.enabled? ? ".enabled" : ".disabled") %>
+              <span class="block text-xs text-gray-500">
+                <%= t(".history_line", who: change.changed_by_user&.person&.full_name || t(".unknown_author"), at: l(change.created_at, format: :short)) %>
+              </span>
+            </li>
           <% end %>
-        </tbody>
-      </table>
-    </div>
+        </ul>
+      <% else %>
+        <p class="mt-2 text-sm text-gray-600"><%= t(".history_empty") %></p>
+      <% end %>
+    </section>
   </div>
 </div>
