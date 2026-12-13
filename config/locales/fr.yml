@@ -1793,6 +1793,8 @@ fr:
         search_label: Rechercher une question
         search_placeholder: Rechercher (tarif, horaires…)
         categories_label: Catégories de la FAQ
+        categories_title: Thèmes
+        eyebrow: On te répond
         no_result: Aucune question ne correspond à cette recherche.
         try_examples: 'Essaie par exemple :'
         not_found_title: Pas trouvé ta réponse ?
