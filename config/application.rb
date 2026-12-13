@@ -42,7 +42,9 @@ module Circographe
 
     # Sender of every email. Staging and production set their own; never read from a local .env file
     # (dev machines carry a personal Gmail there for SMTP testing).
-    config.action_mailer.default_options = { from: "#{config.x.association[:name]} <#{config.x.association[:noreply_email]}>" }
+    # Built once here, reused by staging.rb and production.rb.
+    config.x.mailer_sender = "#{config.x.association[:name]} <#{config.x.association[:noreply_email]}>"
+    config.action_mailer.default_options = { from: config.x.mailer_sender }
 
     config.generators do |g|
       g.test_framework :rspec
