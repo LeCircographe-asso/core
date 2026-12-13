@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_110000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -97,14 +97,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
     t.string "role", null: false
     t.datetime "updated_at", null: false
     t.index ["display_order"], name: "index_board_members_on_display_order"
-  end
-
-  create_table "bug_report_widget_settings", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.boolean "enabled", default: false, null: false
-    t.datetime "updated_at", null: false
-    t.integer "updated_by_user_id"
-    t.index ["updated_by_user_id"], name: "index_bug_report_widget_settings_on_updated_by_user_id"
   end
 
   create_table "bug_reports", force: :cascade do |t|
@@ -613,7 +605,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_230000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "attendance_lists", "events"
   add_foreign_key "attendances", "people"
-  add_foreign_key "bug_report_widget_settings", "users", column: "updated_by_user_id"
   add_foreign_key "bug_reports", "people"
   add_foreign_key "bug_reports", "users", column: "updated_by_user_id"
   add_foreign_key "contact_messages", "people"
