@@ -2,7 +2,7 @@
 
 > **Statut** : internal
 > **Public cible** : équipe dev
-> **Dernière vérification** : 2026-12-11 (tri : éléments faits retirés, parcours mobile ajoutés, données de membres retirées)
+> **Dernière vérification** : 2026-12-13 (« passage » unique et code duplicable terminés, voir `operations/new_association.md`)
 > **Sources de vérité** : `app/`, historique git, `docs/`.
 
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché. Dépôt public : jamais de nom, d'email ou d'adresse de membre ici.*
@@ -16,10 +16,6 @@
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
-
-## Un seul « passage » pour vendre et pointer (décidé le 2026-12-12)
-La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDesk::Checkout`) à vendre. Fait ; il reste :
-- [ ] **Code duplicable** : une installation par association, pas de multi-association. Fait : fiche d'identité `config/association.yml` (nom, adresse, email, SIRET, réseaux, carte), lue par `AssociationProfile` / le helper `association`. Reste : noms « Cirque » / « Basique » dans les traductions, puis une notice d'installation (textes des pages, images, déploiement, `pwa/service-worker.js`).
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
