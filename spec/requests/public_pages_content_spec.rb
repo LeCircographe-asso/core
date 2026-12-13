@@ -121,7 +121,7 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response.body).to include('id="map"')
       expect(response.body).to include('id="contact-form"')
       expect(response.body).not_to include('contact@lecircographe.fr')
-      expect(response.body).to include('97 bis Boulevard de Suisse')
+      expect(response.body).to include(AssociationProfile.address)
       expect(response.body).not_to include('Cartoucherie')
       expect(response.body).not_to include('Maurice Sarraut')
       expect(response.body).not_to include('Tram')

@@ -1,4 +1,4 @@
-<% content_for :title, "Le Circographe – #{@album.title}" %>
+<% content_for :title, "#{association.name} – #{@album.title}" %>
 <% content_for :description, @album.description.presence&.truncate(160) || t(".meta_description", title: @album.title) %>
 <% content_for :og_image, rails_representation_url(@album.cover_photo.full) if @album.cover_photo %>
 

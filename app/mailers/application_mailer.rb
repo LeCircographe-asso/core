@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
 class ApplicationMailer < ActionMailer::Base
-  REPLY_TO = "contact@lecircographe.fr"
+  REPLY_TO = AssociationProfile.email
 
-  # Préfixe commun des objets (lot 2, C5) : un seul filtre Gmail « [Le Circographe] » trie tout.
+  # Préfixe commun des objets (lot 2, C5) : un seul filtre Gmail « [Nom de l'association] » trie tout.
   # Les notifications internes (ContactMailer) portent leur propre étiquette.
-  class_attribute :subject_prefix, default: "[Le Circographe]"
+  class_attribute :subject_prefix, default: "[#{AssociationProfile.name}]"
+  helper_method :association
+
+  def association = AssociationProfile
 
   # No `default from:` here: it would win over config.action_mailer.default_options, where each
   # environment sets its sender (config/application.rb, overridden in staging.rb and production.rb).
