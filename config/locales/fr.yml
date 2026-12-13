@@ -1082,6 +1082,10 @@ fr:
       workshop: "Atelier"
       volunteering: "Bénévolat"
       other: "Autre"
+    upcoming:
+      page_title: 'Le Circographe - À venir'
+      eyebrow: Événements
+      heading: 'À venir au Circographe'
     show:
       photos: "Voir les photos"
       back: "Retour aux événements"
@@ -1731,6 +1735,7 @@ fr:
     pages:
       about:
         page_title: Le Circographe - À propos
+        meta_description: 'Qui fait vivre le Circographe : le conseil d''administration, les bénévoles et les partenaires de l''association.'
         eyebrow: Apprendre entre tous
         heading: A propos du Circographe
         hero_description: Laboratoire de pratiques artistiques partagées où cirque et arts graphiques se rencontrent — autogestion et solidarité.
@@ -1784,6 +1789,7 @@ fr:
           next: Partenaire suivant
       gallery:
         page_title: Le Circographe - Galerie
+        meta_description: 'Photos du Circographe : entraînements, spectacles, ateliers et événements de l''association.'
         albums: "Albums"
         all_photos: "Toutes les photos"
         eyebrow: Le lieu en images
@@ -1797,11 +1803,17 @@ fr:
         next: Photo suivante
         close: Fermer
       newsletter_unsubscribe_success:
+        page_title: 'Le Circographe - Désinscription de la newsletter'
         heading: Merci de vous être désinscrit de la newsletter
         thanks: Nous vous remercions de nous avoir donné la possibilité de vous tenir informé de nos actualités et de nos offres spéciales.
         back: Vous pouvez maintenant revenir sur notre site pour continuer à naviguer.
+      terms:
+        meta_description: 'Conditions générales d''utilisation du site et des services du Circographe.'
+      privacy_policy:
+        meta_description: 'Comment le Circographe collecte, utilise et protège tes données personnelles.'
       faq:
         page_title: Le Circographe - FAQ
+        meta_description: 'Réponses aux questions fréquentes : venir s''entraîner, adhérer, cotisations, sécurité et vie de l''association.'
         heading: Questions fréquentes
         intro: Peu de blabla — les infos utiles, avec le ton du lieu.
         search_label: Rechercher une question
@@ -1816,6 +1828,7 @@ fr:
         write_us: Nous écrire
       contact:
         page_title: Le Circographe - Contact
+        meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'
         eyebrow: Écris-nous
         heading: Contact
         intro: "Adhésion, cotisation (accès cirque), temps d'accueil en création ou locaux : passe aux créneaux ou écris via le formulaire ci-dessous."
@@ -1865,6 +1878,7 @@ fr:
           technical_needs: "Besoins techniques (accroches, sol, son…)"
       association:
         page_title: Le Circographe - L'association
+        meta_description: 'Le Circographe, association loi 1901 à Toulouse : un lieu partagé pour le cirque et les arts graphiques.'
         eyebrow: Créer, pratiquer, partager — en autogestion
         heading: Bienvenue au Circographe
         intro: 'Association loi 1901 : cirque, arts graphiques et projets artistiques, portés par les bénévoles et les adhérent·es.'
@@ -1907,6 +1921,7 @@ fr:
           button: Adhérer au Circographe
       news:
         page_title: Le Circographe - Nos activités
+        meta_description: 'Entraînements libres de cirque, accueils de compagnies, expositions et événements au Circographe.'
         eyebrow: Programmation
         heading: Nos activités
         intro: 'Cours, accueils de compagnies, expos, événements : la programmation du lieu.'
@@ -1961,6 +1976,7 @@ fr:
           button: Consulter les prochains créneaux
       become_member:
         page_title: Le Circographe - Adhérer
+        meta_description: 'Adhérer au Circographe : adhésion, cotisations d''entraînement, tarifs et horaires d''accueil.'
         eyebrow: Rejoindre la communauté
         heading: Adhérer au Circographe
         intro: Une rencontre sur place pour rejoindre la communauté, découvrir le lieu et la vie associative.

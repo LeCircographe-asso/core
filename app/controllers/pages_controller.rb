@@ -3,7 +3,6 @@
 class PagesController < ApplicationController
   skip_before_action :require_authentication
   skip_consent_check
-  include NotepadHelper
   include OpeningHoursHelper
 
   layout "application"
@@ -18,11 +17,17 @@ class PagesController < ApplicationController
     news newsletter_unsubscribe_success privacy_policy terms white_page
   ].freeze
 
+  # Pages that show the opening hours (and the exceptional closure ribbon).
+  OPENING_HOURS_PAGE_IDS = %w[become_member contact_us].freeze
+
   def show
-    @opening_hours = current_opening_hours
-    @exceptional_closure = current_exceptional_closure
-    @notepad = Rails.cache.fetch("notepad") || default_notepad
-    @blogs = Blog.order(created_at: :desc).limit(3)
+    page_id = params[:id].to_s
+    raise ActiveRecord::RecordNotFound unless ALLOWED_PAGE_IDS.include?(page_id)
+
+    if OPENING_HOURS_PAGE_IDS.include?(page_id)
+      @opening_hours = current_opening_hours
+      @exceptional_closure = current_exceptional_closure
+    end
 
     if params[:id] == "news"
       @upcoming_events = Event.published.upcoming.by_date.limit(6)
@@ -69,9 +74,6 @@ class PagesController < ApplicationController
       @gallery_albums = GalleryAlbum.published.ordered.includes(photos: { image_attachment: :blob })
       @gallery_photos = GalleryPhoto.publicly_visible.with_attached_image.to_a.sample(18)
     end
-
-    page_id = params[:id].to_s
-    raise ActiveRecord::RecordNotFound unless ALLOWED_PAGE_IDS.include?(page_id)
 
     render template: "pages/#{page_id}"
   end

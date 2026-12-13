@@ -1,11 +1,12 @@
 <%# English version of pages/terms.html.erb (French, the default and only binding version).
     Keep both files in step when the terms change. %>
 <% content_for :title, "#{association.name} - Terms of use" %>
+<% content_for :description, t("views.pages.terms.meta_description") %>
 
 <%= render layout: "shared/legal_page_shell" do %>
-  <h2 class="mb-10 text-3xl font-bold text-center md:text-5xl">
+  <h1 class="mb-10 text-3xl font-bold text-center md:text-5xl">
     Terms of Use
-  </h2>
+  </h1>
   <p class="mb-5 text-sm font-bold text-center sm:text-base">
     Last updated on 18 March 2025
   </p>
