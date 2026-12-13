@@ -19,7 +19,7 @@
 
 ## Un seul « passage » pour vendre et pointer (décidé le 2026-12-12)
 La liste sert à trouver, la fiche à consulter et corriger, l'accueil (`FrontDesk::Checkout`) à vendre. Fait ; il reste :
-- [ ] **Code duplicable** : une installation par association, pas de multi-association. Dans le code nouveau, éviter d'écrire en dur « Cirque » / « Basique » ou le nom de l'association.
+- [ ] **Code duplicable** : une installation par association, pas de multi-association. Fait : fiche d'identité `config/association.yml` (nom, adresse, email, SIRET, réseaux, carte), lue par `AssociationProfile` / le helper `association`. Reste : noms « Cirque » / « Basique » dans les traductions, puis une notice d'installation (textes des pages, images, déploiement, `pwa/service-worker.js`).
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.

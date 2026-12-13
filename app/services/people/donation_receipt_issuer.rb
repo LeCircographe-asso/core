@@ -85,11 +85,11 @@ module People
     end
 
     def issuer_snapshot
-      ENV.fetch("ASSOCIATION_RECEIPT_ISSUER", "Le Circographe")
+      ENV.fetch("ASSOCIATION_RECEIPT_ISSUER", AssociationProfile.name)
     end
 
     def issuer_address_snapshot
-      ENV.fetch("ASSOCIATION_RECEIPT_ADDRESS", "")
+      ENV.fetch("ASSOCIATION_RECEIPT_ADDRESS", AssociationProfile.address)
     end
 
     def address_snapshot(person)

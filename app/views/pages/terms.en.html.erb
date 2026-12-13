@@ -1,6 +1,6 @@
 <%# English version of pages/terms.html.erb (French, the default and only binding version).
     Keep both files in step when the terms change. %>
-<% content_for :title, "Le Circographe - Terms of use" %>
+<% content_for :title, "#{association.name} - Terms of use" %>
 
 <%= render layout: "shared/legal_page_shell" do %>
   <h2 class="mb-10 text-3xl font-bold text-center md:text-5xl">
@@ -13,19 +13,19 @@
     This English version is an indicative translation. Only the French version of these terms is legally binding.
   </p>
   <p class="mb-8 text-sm sm:text-base">
-    Welcome to Le Circographe, a platform for discovering, signing up for and taking part in the activities offered by our association. These Terms of Use set out the rules for using our website and the rights and obligations of its users.
+    Welcome to <%= association.name %>, a platform for discovering, signing up for and taking part in the activities offered by our association. These Terms of Use set out the rules for using our website and the rights and obligations of its users.
   </p>
 
   <div class="mb-6 flex flex-col items-start gap-y-3">
     <p class="font-bold uppercase sm:text-base">1. General information</p>
     <p class="text-sm sm:text-base">
-      The Le Circographe platform is run by:
+      The <%= association.name %> platform is run by:
       <br />
-      <strong>Association name:</strong> Le Circographe
+      <strong>Association name:</strong> <%= association.name %>
       <br />
-      <strong>Address:</strong> 97 bis Bd de Suisse, 31200 Toulouse
+      <strong>Address:</strong> <%= association.address %>
       <br />
-      <strong>SIRET number:</strong> [Association number]
+      <strong>SIRET number:</strong> <%= association.siret || "[Association number]" %>
     </p>
   </div>
 
@@ -34,7 +34,7 @@
     <p class="text-sm sm:text-base">
       These terms define:
       <br />
-      • How the services offered by Le Circographe may be used.
+      • How the services offered by <%= association.name %> may be used.
       <br />
       • The rights and obligations of registered and unregistered users.
       <br />
@@ -70,7 +70,7 @@
   <div class="mb-6 flex flex-col items-start gap-y-3">
     <p class="font-bold uppercase sm:text-base">4. Users' obligations</p>
     <p class="text-sm sm:text-base">
-      By using Le Circographe, users agree to:
+      By using <%= association.name %>, users agree to:
       <br />
       • Follow the safety instructions during open training sessions and events.
       <br />
@@ -90,7 +90,7 @@
   <div class="mb-6 flex flex-col items-start gap-y-3">
     <p class="font-bold uppercase sm:text-base">6. Intellectual property</p>
     <p class="text-sm sm:text-base">
-      All content created and published by Le Circographe (texts, graphics, logos) is protected by copyright. Any reproduction or use without permission is prohibited.
+      All content created and published by <%= association.name %> (texts, graphics, logos) is protected by copyright. Any reproduction or use without permission is prohibited.
     </p>
   </div>
 
@@ -99,7 +99,7 @@
     <p class="text-sm sm:text-base">
       • Users are responsible for the content they publish.
       <br />
-      • Le Circographe does its best to keep its services available but cannot guarantee uninterrupted access.
+      • <%= association.name %> does its best to keep its services available but cannot guarantee uninterrupted access.
     </p>
   </div>
 
