@@ -34,4 +34,19 @@ RSpec.describe GalleryPhotos::DiscardBlobsJob do
 
     expect { described_class.perform_now([ leftover.id ]) }.to have_enqueued_job(described_class)
   end
+
+  it "still deletes the other files when one delete is refused" do
+    refused = blob("archive.webp")
+    other = blob("local.webp")
+    original_purge = ActiveStorage::Blob.instance_method(:purge)
+    allow_any_instance_of(ActiveStorage::Blob).to receive(:purge) do |instance| # rubocop:disable RSpec/AnyInstance
+      raise StandardError, "Forbidden" if instance.id == refused.id
+
+      original_purge.bind_call(instance)
+    end
+
+    expect { described_class.perform_now([ refused.id, other.id ]) }.to have_enqueued_job(described_class)
+    expect(ActiveStorage::Blob.exists?(other.id)).to be(false)
+    expect(ActiveStorage::Blob.exists?(refused.id)).to be(true)
+  end
 end
