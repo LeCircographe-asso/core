@@ -13,8 +13,8 @@ Rails.application.configure do
   #     replica_bucket: <nom-du-bucket>
   #     replica_region: fr-par
   #     replica_endpoint: https://s3.fr-par.scw.cloud
-  #     replica_key_id: <access-key SCW...>
-  #     replica_access_key: <secret-key>
+  #     replica_key_id: SCWXXXXXXXXXXXXXXXXX
+  #     replica_access_key: 00000000-0000-0000-0000-000000000000
   #     dashboard_username: ...
   #     dashboard_password: ...
   litestream_credentials = Rails.application.credentials.litestream

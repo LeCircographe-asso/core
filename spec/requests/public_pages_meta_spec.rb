@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Public pages meta", type: :request do
+  {
+    "about" => "about", "gallery" => "gallery", "faq" => "faq", "contact_us" => "contact",
+    "association" => "association", "news" => "news", "become_member" => "become_member",
+    "terms" => "terms", "privacy_policy" => "privacy_policy"
+  }.each do |page_id, key|
+    it "gives #{page_id} its own description" do
+      get page_path(page_id)
+
+      description = Nokogiri::HTML(response.body).at('meta[name="description"]')["content"]
+      expect(description).to eq(I18n.t("views.pages.#{key}.meta_description"))
+      expect(description).not_to eq(I18n.t("layouts.application.description"))
+    end
+  end
+
+  it "has one main heading on the legal pages" do
+    %w[terms privacy_policy].each do |page_id|
+      get page_path(page_id)
+      expect(Nokogiri::HTML(response.body).css("main h1, h1").size).to eq(1), page_id
+    end
+  end
+
+  it "titles the upcoming events and newsletter unsubscribe pages" do
+    get upcoming_events_path
+    expect(response.body).to include("<title>#{I18n.t('events.upcoming.page_title')}</title>")
+    expect(response.body).not_to include("utilisée par Turbo")
+
+    get page_path("newsletter_unsubscribe_success")
+    expect(response.body).to include("<title>#{I18n.t('views.pages.newsletter_unsubscribe_success.page_title')}</title>")
+  end
+
+  it "reads the opening hours only for the pages that show them" do
+    expect_any_instance_of(PagesController).not_to receive(:current_opening_hours) # rubocop:disable RSpec/AnyInstance
+    get page_path("faq")
+    expect(response).to have_http_status(:ok)
+  end
+end

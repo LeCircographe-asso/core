@@ -57,10 +57,10 @@ Choisi le 2026-09-23 à la place d'IONOS Object Storage (le VPS, lui, reste chez
      replica_bucket: circographe-litestream-prod
      replica_region: fr-par
      replica_endpoint: https://s3.fr-par.scw.cloud
-     replica_key_id: <access-key SCW...>
-     replica_access_key: <secret-key>
+     replica_key_id: SCWXXXXXXXXXXXXXXXXX
+     replica_access_key: 00000000-0000-0000-0000-000000000000
      dashboard_username: admin
-     dashboard_password: <mot-de-passe-dashboard-litestream>
+     dashboard_password: mot-de-passe-du-dashboard
    ```
 
    `config/litestream.yml` force le *path-style* (`force-path-style: true`), accepté par
@@ -128,7 +128,8 @@ forcé). Le remote rclone `archive` de la sync nocturne est construit depuis ces
 credentials : rien à ajouter dans `rclone.conf`.
 
 Staging et production partagent `credentials.yml.enc` (décision S5–S7) : une sous-section par
-environnement, chacun ne lit que la sienne (`bin/rails credentials:edit`).
+environnement, chacun ne lit que la sienne (`bin/rails credentials:edit`). Coller les clés telles
+quelles, sans `< >` : avec, Scaleway répond seulement `Forbidden`.
 
 ```yaml
 archive:
@@ -136,14 +137,14 @@ archive:
     endpoint: https://s3.fr-par.scw.cloud
     region: fr-par
     bucket: circographe-originals-staging
-    access_key_id: <access-key SCW...>
-    secret_access_key: <secret-key>
+    access_key_id: SCWXXXXXXXXXXXXXXXXX
+    secret_access_key: 00000000-0000-0000-0000-000000000000
   production:
     endpoint: https://s3.fr-par.scw.cloud
     region: fr-par
     bucket: circographe-originals-prod
-    access_key_id: <access-key SCW...>
-    secret_access_key: <secret-key>
+    access_key_id: SCWXXXXXXXXXXXXXXXXX
+    secret_access_key: 00000000-0000-0000-0000-000000000000
 ```
 
 **Staging d'abord (répétition)** — sous-section `archive.staging` et `ARCHIVE_BUCKET_ENABLED: true` (`config/deploy.staging.yml`). Sans les deux, staging garde

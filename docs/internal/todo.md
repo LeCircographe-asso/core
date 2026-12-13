@@ -9,9 +9,7 @@
 
 ## Now
 - [ ] **Scaleway, photos HD (staging)** : la clé de staging avait été collée avec « < > » ; corrigé par la PR #717, à fusionner puis vérifier (envoi et suppression). Pas de vraies photos avant.
-- [ ] **`GalleryPhoto#discard_blobs`** : si le bucket refuse, la suppression bloque un thread de jobs 60 s par essai. À passer en tâche de fond.
 - [ ] **Avant la production** : accès Scaleway (photos, Litestream). Depuis #700, Litestream et le snapshot de nuit démarrent vraiment ; si Litestream s'arrête, Puma s'arrête aussi.
-- [ ] **Solid Queue** : migrations en attente (avertissement au démarrage), à ajouter à `db/queue_schema.rb`.
 - [ ] **Déploiement production** : même accélération que staging (`--skip-push` + label `service`).
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
 - [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
@@ -31,7 +29,7 @@
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Reste : vue planning ; email de confirmation ; envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
-**Audit du site public (2026-12-01), reste** : `content_for :description` par page ; `<h1>` des pages légales ; `rel="noopener"` sur les liens CGU/confidentialité de l'inscription ; titres de `/events/upcoming` et de la désinscription newsletter ; `PagesController#show` charge horaires/bloc-notes/`@blogs` (inutilisé) pour toutes les pages ; CSS Leaflet chargée partout (seule la page contact l'utilise) ; `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`) ; code mort : contrôleurs Stimulus `checklist`, `product_container`, `search`, `membership-container` appelé mais absent, `blogs/save/`, vues JSON blogs, `pages/blog_newsletter`, `app/assets/images/archived/`, polices `.woff2`/`.otf` inutilisées.
+**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision) ; vues JSON de l'admin des articles (`admin/blogs/*.json.jbuilder`) : elles appellent un partiel `blogs/blog` absent et pointent vers les vues JSON publiques supprimées, donc cassées ; à supprimer ou réparer.
 
 **RGPD** (en pause ; décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ? conservation des messages de contact (proposé : 2 ans) ? État du code : voir « Flux RGPD » dans Later.
 
