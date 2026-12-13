@@ -29,7 +29,7 @@
 
         <%# ── Icônes réseaux sociaux ── %>
         <div class="shrink-0 flex items-center gap-2 pt-1">
-          <%= link_to "https://www.facebook.com/lecircographe/?locale=fr_FR",
+          <%= link_to association.social(:facebook),
                 target: "_blank", rel: "noopener",
                 class: "w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:border-[#1877F2] hover:text-[#1877F2] hover:bg-blue-50 transition-colors",
                 aria: { label: t("views.pages.contact.facebook_label") } do %>
@@ -38,7 +38,7 @@
             </svg>
           <% end %>
 
-          <%= link_to "https://www.instagram.com/lecircographe/",
+          <%= link_to association.social(:instagram),
                 target: "_blank", rel: "noopener",
                 class: "w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:border-[#E1306C] hover:text-[#E1306C] hover:bg-pink-50 transition-colors",
                 aria: { label: t("views.pages.contact.instagram_label") } do %>

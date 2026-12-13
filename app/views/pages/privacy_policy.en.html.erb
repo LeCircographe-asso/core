@@ -1,6 +1,6 @@
 <%# English version of pages/privacy_policy.html.erb (French, the default and only binding version).
     Keep both files in step when the policy changes. %>
-<% content_for :title, "Le Circographe - Privacy Policy" %>
+<% content_for :title, "#{association.name} - Privacy Policy" %>
 
 <%= render layout: "shared/legal_page_shell" do %>
   <h2 class="mb-10 text-3xl font-bold text-center md:text-5xl">
@@ -13,19 +13,19 @@
     This English version is an indicative translation. Only the French version of this policy is legally binding.
   </p>
   <p class="mb-8 text-sm sm:text-base">
-    The privacy and security of your personal data matter greatly to Le Circographe. This Privacy Policy explains what data we collect, how we use it and the measures we take to protect it, in line with the GDPR (General Data Protection Regulation).
+    The privacy and security of your personal data matter greatly to <%= association.name %>. This Privacy Policy explains what data we collect, how we use it and the measures we take to protect it, in line with the GDPR (General Data Protection Regulation).
   </p>
 
   <div class="mb-6 flex flex-col items-start gap-y-3">
     <p class="font-bold uppercase sm:text-base">1. Data controller and contact</p>
     <p class="text-sm sm:text-base">
-      The controller of the data collected on Le Circographe is:
+      The controller of the data collected on <%= association.name %> is:
       <br />
-      <strong>Association name:</strong> Le Circographe
+      <strong>Association name:</strong> <%= association.name %>
       <br />
-      <strong>Address:</strong> 97 bis Bd de Suisse, 31200 Toulouse
+      <strong>Address:</strong> <%= association.address %>
       <br />
-      <strong>Email contact:</strong> contact@lecircographe.fr
+      <strong>Email contact:</strong> <%= association.email %>
       <br /><br />
       For any question about your personal data or to exercise your rights, you can contact us at the email address above.
     </p>
@@ -125,7 +125,7 @@
       <br />
       • <strong>Right to object:</strong> you can object to the processing of your data in some cases.
       <br /><br />
-      To exercise your rights, contact us at contact@lecircographe.fr. Proof of identity may be requested.
+      To exercise your rights, contact us at <%= association.email %>. Proof of identity may be requested.
     </p>
   </div>
 
@@ -154,7 +154,7 @@
   <div class="mb-6 flex flex-col items-start gap-y-3">
     <p class="font-bold uppercase sm:text-base">10. Disputes and contact</p>
     <p class="text-sm sm:text-base">
-      If there is a dispute about your personal data, we encourage you to contact us at contact@lecircographe.fr. We will do our best to address your concerns. If you believe your rights have not been respected, you can also file a complaint with the CNIL (the French data protection authority).
+      If there is a dispute about your personal data, we encourage you to contact us at <%= association.email %>. We will do our best to address your concerns. If you believe your rights have not been respected, you can also file a complaint with the CNIL (the French data protection authority).
     </p>
   </div>
 

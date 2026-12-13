@@ -1,20 +1,12 @@
 # frozen_string_literal: true
 
+# Category names come from the translations (`events.categories`, `membership_types.categories`):
+# another association renames them there, the stored keys never change.
 module Categorizable
   extend ActiveSupport::Concern
 
-  # Humanization des catégories
   def category_humanized
-    case category
-    when "show" then "Spectacle"
-    when "workshop" then "Atelier"
-    when "volunteering" then "Bénévolat"
-    when "other" then "Autre"
-    when "basic" then "Basique"
-    when "circus" then "Cirque"
-    when "event" then "Événement"
-    else category.humanize
-    end
+    self.class.category_name(category)
   end
 
   # Vérifications de catégorie
@@ -42,32 +34,9 @@ module Categorizable
     category == "circus"
   end
 
-  # Méthodes de classe pour les humanizations
   class_methods do
-    def humanize_category(category)
-      case category.to_s
-      when "show" then "Spectacle"
-      when "workshop" then "Atelier"
-      when "volunteering" then "Bénévolat"
-      when "other" then "Autre"
-      when "basic" then "Basique"
-      when "circus" then "Cirque"
-      when "event" then "Événement"
-      else category.to_s.humanize
-      end
-    end
-
-    def category_badge_class(category)
-      case category.to_s
-      when "show" then "bg-purple-100 text-purple-800"
-      when "workshop" then "bg-blue-100 text-blue-800"
-      when "volunteering" then "bg-green-100 text-green-800"
-      when "other" then "bg-gray-100 text-gray-800"
-      when "basic" then "bg-blue-100 text-blue-800"
-      when "circus" then "bg-green-100 text-green-800"
-      when "event" then "bg-yellow-100 text-yellow-800"
-      else "bg-gray-100 text-gray-800"
-      end
+    def category_name(category)
+      I18n.t("#{model_name.plural}.categories.#{category}", default: category.to_s.humanize)
     end
   end
 end
