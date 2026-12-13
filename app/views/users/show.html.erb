@@ -1,8 +1,10 @@
 <% content_for :title, t("users.space.page_title") %>
-<div class="page-container max-w-6xl pb-12 sm:px-0">
-  <header class="mb-5">
-    <h1 class="text-xl sm:text-2xl font-semibold text-gray-900">
-      <%= t("users.space.page_title") %>
+<%# Same dark panel as the public pages' titles, as wide as the card. %>
+<div class="page-container max-w-xl pb-12 sm:px-0">
+  <header class="hero-panel public-hero-panel-centered mb-6 space-y-1 py-5 sm:py-6">
+    <p class="public-hero-eyebrow"><%= t("users.space.page_title") %></p>
+    <h1 class="public-hero-title text-2xl sm:text-3xl lg:text-3xl">
+      <%= (first_name = @user.person&.first_name.presence) ? t("users.space.greeting", first_name: first_name) : t("users.space.page_title") %>
     </h1>
   </header>
 
@@ -11,7 +13,7 @@
   <section id="overview" class="scroll-mt-28 mb-6">
     <%= render "shared/membershipcard",
         show_account_settings_link: true,
-        wrapper_classes: "max-w-xl mx-auto mb-0" %>
+        wrapper_classes: "mb-0" %>
   </section>
 
 </div>
