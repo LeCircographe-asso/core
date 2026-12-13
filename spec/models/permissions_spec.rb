@@ -6,7 +6,7 @@ require "rails_helper"
 RSpec.describe Permissions do
   front_desk = %w[
     admin_zone.access members.create members.edit_profile accounts.invite
-    sales.record attendances.manage events.manage notepad.write exceptional_closures.manage
+    sales.record memberships.offer attendances.manage events.manage notepad.write exceptional_closures.manage
   ]
   admin_only = %w[
     members.archive accounts.manage roles.assign contact_messages.manage room_bookings.manage
@@ -14,7 +14,7 @@ RSpec.describe Permissions do
     site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
     exports.run imports.run duplicates.merge bug_reports.review data_health.review donation_receipts.issue
   ]
-  super_admin_only = %w[members.restore bug_report_widget.configure feature_flags.manage].freeze
+  super_admin_only = %w[members.restore feature_flags.manage].freeze
 
   {
     "super_admin" => front_desk + admin_only + super_admin_only,

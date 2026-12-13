@@ -217,7 +217,7 @@ RSpec.describe People::ContributionUpgrader do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to match(/non autorisé/)
+        expect(result.message).to include(from_plan.name)
       end
     end
   end

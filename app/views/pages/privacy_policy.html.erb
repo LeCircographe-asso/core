@@ -1,28 +1,29 @@
-<% content_for :title, "Le Circographe - Politique de Confidentialité" %>
+<% content_for :title, "#{association.name} - Politique de Confidentialité" %>
+<% content_for :description, t("views.pages.privacy_policy.meta_description") %>
 
 <%= render layout: "shared/legal_page_shell" do %>
   <!-- Title -->
-  <h2 class="mb-10 text-3xl font-bold text-center md:text-5xl">
+  <h1 class="mb-10 text-3xl font-bold text-center md:text-5xl">
     Politique de Confidentialité
-  </h2>
+  </h1>
             <p class="mb-5 text-sm font-bold text-center sm:text-base">
                 Dernière mise à jour le 18 Mars 2025
             </p>
             <p class="mb-8 text-sm sm:text-base">
-                La confidentialité et la sécurité de vos données personnelles sont primordiales pour le Circographe. Cette Politique de Confidentialité détaille les types de données que nous collectons, leur utilisation et les mesures que nous mettons en place pour les protéger, conformément au RGPD (Règlement Général sur la Protection des Données).
+                La confidentialité et la sécurité de vos données personnelles sont primordiales pour <%= association.name %>. Cette Politique de Confidentialité détaille les types de données que nous collectons, leur utilisation et les mesures que nous mettons en place pour les protéger, conformément au RGPD (Règlement Général sur la Protection des Données).
             </p>
 
             <!-- Term -->
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">1. Responsabilité et Contact</p>
                 <p class="text-sm sm:text-base">
-                    Le responsable du traitement des données collectées sur le Circographe est :
+                    Le responsable du traitement des données collectées sur <%= association.name %> est :
                     <br />
-                    <strong>Nom de l'association :</strong> Le Circographe
+                    <strong>Nom de l'association :</strong> <%= association.name %>
                     <br />
-                    <strong>Adresse physique :</strong> 97 bis Bd de Suisse, 31200 Toulouse
+                    <strong>Adresse physique :</strong> <%= association.address %>
                     <br />
-                    <strong>Contact e-mail :</strong> contact@lecircographe.fr
+                    <strong>Contact e-mail :</strong> <%= association.email %>
                     <br /><br />
                     Pour toute question concernant vos données personnelles ou pour exercer vos droits, vous pouvez nous contacter à l'adresse e-mail ci-dessus.
                 </p>
@@ -128,7 +129,7 @@
                     <br />
                     • <strong>Droit d'opposition :</strong> Vous pouvez vous opposer au traitement de vos données dans certains cas.
                     <br /><br />
-                    Pour exercer vos droits, contactez-nous à contact@lecircographe.fr. Une preuve d'identité pourra être demandée.
+                    Pour exercer vos droits, contactez-nous à <%= association.email %>. Une preuve d'identité pourra être demandée.
                 </p>
             </div>
 
@@ -160,7 +161,7 @@
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">10. Litiges et Contact</p>
                 <p class="text-sm sm:text-base">
-                    En cas de litige lié à vos données personnelles, nous vous encourageons à nous contacter à contact@lecircographe.fr. Nous ferons notre possible pour résoudre vos préoccupations. Si vous estimez que vos droits n'ont pas été respectés, vous pouvez également déposer une plainte auprès de la CNIL.
+                    En cas de litige lié à vos données personnelles, nous vous encourageons à nous contacter à <%= association.email %>. Nous ferons notre possible pour résoudre vos préoccupations. Si vous estimez que vos droits n'ont pas été respectés, vous pouvez également déposer une plainte auprès de la CNIL.
                 </p>
             </div>
 

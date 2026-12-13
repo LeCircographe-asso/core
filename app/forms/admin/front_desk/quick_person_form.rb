@@ -3,10 +3,12 @@
 module Admin
   module FrontDesk
     # Fiche créée au comptoir (docs/domain/happy_path_flows.md §8, D7) : le minimum pour vendre
-    # et pointer. Le reste (adresse, tarif réduit hors mineur) se complète sur la fiche membre.
+    # et pointer (Admin::NewPersonRules). Le contact d'urgence d'un mineur n'est exigé qu'à la vente d'une
+    # adhésion qui le demande (People::MembershipRequirements). Le reste se complète sur la fiche membre.
     class QuickPersonForm
       include ActiveModel::Model
       include ActiveModel::Attributes
+      include NewPersonRules
 
       attribute :first_name, :string
       attribute :last_name, :string
@@ -16,11 +18,6 @@ module Admin
       attribute :emergency_contact_name, :string
       attribute :emergency_contact_phone, :string
       attribute :invite_account, :boolean, default: true
-
-      validates :first_name, :last_name, :birth_date, presence: true
-      validate :birth_date_in_the_past
-      validate :email_or_phone
-      validate :emergency_contact_for_minor
 
       attr_reader :person
 
@@ -53,25 +50,6 @@ module Admin
       # depuis sa fiche, après accord du responsable.
       def invite_account?
         invite_account && email.present? && !minor?
-      end
-
-      private
-
-      def birth_date_in_the_past
-        errors.add(:birth_date, :invalid) if birth_date.present? && birth_date > Date.current
-      end
-
-      def email_or_phone
-        return if email.present? || phone.present?
-
-        errors.add(:base, I18n.t("admin.front_desk.quick_person_form.email_or_phone"))
-      end
-
-      def emergency_contact_for_minor
-        return unless minor?
-        return if emergency_contact_name.present? && emergency_contact_phone.present?
-
-        errors.add(:base, I18n.t("admin.front_desk.quick_person_form.emergency_contact_required"))
       end
     end
   end

@@ -1,0 +1,18 @@
+<fieldset class="rounded-md border border-amber-200 bg-amber-50 p-3">
+  <legend class="sr-only"><%= t("#{I18N_SCOPE}.title") %></legend>
+  <p class="text-sm font-medium text-amber-900" aria-hidden="true"><%= t("#{I18N_SCOPE}.title") %></p>
+  <% if fields.include?(:birth_date) %>
+    <p class="mt-1 text-sm text-amber-900"><%= t("#{I18N_SCOPE}.birth_date_hint") %></p>
+  <% end %>
+  <% if contact? %>
+    <p class="mt-1 text-sm text-amber-900"><%= t("#{I18N_SCOPE}.contact_hint") %></p>
+  <% end %>
+  <div class="mt-2 grid gap-3 sm:grid-cols-2">
+    <% fields.each do |field| %>
+      <div>
+        <%= label_tag input_id(field), t("#{I18N_SCOPE}.#{field}"), class: "block text-sm font-medium text-gray-700" %>
+        <%= input(field) %>
+      </div>
+    <% end %>
+  </div>
+</fieldset>

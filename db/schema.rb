@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_110000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -57,6 +57,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
     t.datetime "start_date"
     t.integer "status"
     t.datetime "updated_at", null: false
+    t.integer "event_id"
+    t.index ["event_id"], name: "index_attendance_lists_on_event_id", unique: true
     t.index ["list_type", "start_date"], name: "index_attendance_lists_on_list_type_and_start_date"
     t.index ["start_date"], name: "index_attendance_lists_on_start_date"
   end
@@ -95,14 +97,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
     t.string "role", null: false
     t.datetime "updated_at", null: false
     t.index ["display_order"], name: "index_board_members_on_display_order"
-  end
-
-  create_table "bug_report_widget_settings", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.boolean "enabled", default: false, null: false
-    t.datetime "updated_at", null: false
-    t.integer "updated_by_user_id"
-    t.index ["updated_by_user_id"], name: "index_bug_report_widget_settings_on_updated_by_user_id"
   end
 
   create_table "bug_reports", force: :cascade do |t|
@@ -257,6 +251,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
     t.datetime "updated_at", null: false
     t.index ["label", "position"], name: "index_faqs_on_label_and_position"
     t.index ["label"], name: "index_faqs_on_label"
+  end
+
+  create_table "feature_flag_changes", force: :cascade do |t|
+    t.string "flag", null: false
+    t.boolean "enabled", null: false
+    t.integer "changed_by_user_id"
+    t.datetime "created_at", null: false
+    t.index ["changed_by_user_id"], name: "index_feature_flag_changes_on_changed_by_user_id"
+    t.index ["flag", "id"], name: "index_feature_flag_changes_on_flag_and_id"
   end
 
   create_table "gallery_albums", force: :cascade do |t|
@@ -600,8 +603,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "attendance_lists", "events"
   add_foreign_key "attendances", "people"
-  add_foreign_key "bug_report_widget_settings", "users", column: "updated_by_user_id"
   add_foreign_key "bug_reports", "people"
   add_foreign_key "bug_reports", "users", column: "updated_by_user_id"
   add_foreign_key "contact_messages", "people"
@@ -615,6 +618,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_090000) do
   add_foreign_key "event_interests", "users"
   add_foreign_key "events", "users", column: "creator_id"
   add_foreign_key "exceptional_closures", "users", column: "updated_by_user_id"
+  add_foreign_key "feature_flag_changes", "users", column: "changed_by_user_id"
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"

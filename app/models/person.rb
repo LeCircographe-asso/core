@@ -39,6 +39,18 @@ class Person < ApplicationRecord
   validates :member_number, uniqueness: true, allow_blank: true
   validate :email_not_used_by_other_user_account
   validate :reduced_rate_consistency
+  validate :birth_date_in_the_past, if: :birth_date_changed?
+
+  # Même prénom et même nom, sans tenir compte des accents ni de la casse.
+  def self.identity_key(first_name, last_name)
+    I18n.transliterate("#{first_name} #{last_name}").downcase.squish
+  end
+
+  # Très probablement la même personne : même nom et même date de naissance.
+  def self.same_identity(first_name, last_name, birth_date)
+    key = identity_key(first_name, last_name)
+    where(birth_date: birth_date).select { |person| identity_key(person.first_name, person.last_name) == key }
+  end
 
   def full_name
     "#{first_name} #{last_name}"
@@ -162,13 +174,51 @@ class Person < ApplicationRecord
   # Ce qu'achète `membership_type` au comptoir (docs/domain/happy_path_flows.md §8) :
   # :new (aucune adhésion en cours), :upgrade (Basique → Cirque, immédiat, plein tarif),
   # :renewal (expire dans les 30 jours : renouvelée à sa date de fin), nil (déjà couverte).
+  # Seule règle de vente, pour tous les écrans : voir People::MembershipSale.
   def membership_purchase_kind(membership_type)
     current = current_membership
     return :new unless current
     return :upgrade if current.basic? && membership_type.circus?
-    return :renewal if current.expiring_soon?
+    return :renewal if membership_renewal_date
 
     nil
+  end
+
+  # Les cotisations valables aujourd'hui, avec des séances restantes si elles sont comptées.
+  def usable_contributions
+    contributions.usable.includes(:contribution_formula).order(:id)
+  end
+
+  # Ce qu'achète `formula` : :new (aucune cotisation en cours), :upgrade (passage à une formule plus
+  # longue, plein tarif), nil (déjà couverte). Seule règle de vente : voir People::ContributionSale.
+  # L'adhésion Cirque, qui peut être achetée dans le même passage, est vérifiée à la vente.
+  def contribution_purchase_kind(formula)
+    current = usable_contributions.to_a
+    return :new if current.empty?
+
+    :upgrade if current.all? { |contribution| contribution.upgradable_to?(formula) }
+  end
+
+  # Le tarif réduit se déclare au moment de la vente. Un motif déjà enregistré n'est jamais remplacé.
+  # Lève une erreur si le motif manque ; n'enregistre pas.
+  def declare_reduced_rate!(reason:, proof: nil)
+    return if reduced_rate_eligible?
+
+    if reason.blank? || (reason == "Autre" && proof.blank?)
+      raise I18n.t("services.errors.reduced_rate_needs_reason", name: full_name)
+    end
+
+    assign_attributes(reduced_rate_eligible: true, reduced_rate_reason: reason, reduced_rate_proof: proof.presence)
+  end
+
+  # Premier jour du renouvellement : le lendemain de la fin de l'adhésion en cours, quand elle se
+  # termine bientôt. nil s'il est trop tôt, ou si la suivante est déjà vendue.
+  def membership_renewal_date
+    current = current_membership
+    return unless current&.expiring_soon?
+    return if memberships.active.exists?(started_at: (current.ended_at + 1.day)..)
+
+    current.ended_at + 1.day
   end
 
   # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche
@@ -244,8 +294,8 @@ class Person < ApplicationRecord
   scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
   scope :search_by_contact, lambda { |query|
-    where("first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ?",
-          "%#{query}%", "%#{query}%", "%#{query}%", "%#{query}%")
+    where(id: PersonNameSearch.matching(query).select(:id))
+      .or(where("people.email LIKE :term OR people.phone LIKE :term", term: "%#{query}%"))
   }
 
   include SoftDeletable
@@ -287,6 +337,10 @@ class Person < ApplicationRecord
   # NOTE: is_minor and the associated reduced rate are recomputed on each save.
   # If a person turns 18 between two saves, the flag won't auto-update until
   # the record is next written. Consider a nightly job if real-time accuracy matters.
+  def birth_date_in_the_past
+    errors.add(:birth_date, :invalid) if birth_date.present? && birth_date > Date.current
+  end
+
   def compute_minor_status
     return unless birth_date.present?
 

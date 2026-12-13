@@ -11,17 +11,11 @@
       </div>
     </div>
 
-    <% if current_user.can?("bug_report_widget.configure") %>
-      <div class="admin-metric-card mb-6 p-6">
-        <%= form_with url: admin_bug_report_widget_setting_path, method: :patch, class: "flex flex-wrap items-center gap-4" do %>
-          <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700">
-            <%= check_box_tag :enabled, "1", @widget_setting.enabled? %>
-            <%= t("admin.bug_reports.widget_toggle.label") %>
-          </label>
-          <%= submit_tag t("admin.bug_reports.widget_toggle.submit"), class: "px-3 py-1.5 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md cursor-pointer" %>
-          <span class="text-xs text-gray-500"><%= t("admin.bug_reports.widget_toggle.hint") %></span>
-        <% end %>
-      </div>
+    <% if current_user.can?("feature_flags.manage") %>
+      <p class="admin-metric-card mb-6 p-6 text-sm text-gray-700">
+        <%= t(bug_report_widget_enabled? ? "admin.bug_reports.widget_on" : "admin.bug_reports.widget_off") %>
+        <%= link_to t("admin.bug_reports.widget_link"), admin_feature_flags_path, class: "inline-flex min-h-11 items-center font-medium text-brand-primary hover:underline" %>
+      </p>
     <% end %>
 
     <div class="admin-metric-card p-6">
@@ -140,9 +134,7 @@
           </table>
         </div>
 
-        <div class="mt-4">
-          <%== pagy_nav(@pagy) %>
-        </div>
+        <%= render "admin/shared/pagination", pagy: @pagy %>
       <% else %>
         <p class="text-sm text-gray-600"><%= t("admin.bug_reports.empty") %></p>
       <% end %>

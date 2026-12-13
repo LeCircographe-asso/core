@@ -19,6 +19,12 @@
           <%= membership_start_date %> - <%= membership_end_date %>
         </div>
       </div>
+      <% if can_correct? %>
+        <button type="button" data-modal-open="<%= Admin::Members::MembershipCorrectionComponent::DIALOG_ID %>" aria-haspopup="dialog"
+                class="mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
+          <%= t("admin.memberships.correction.open") %>
+        </button>
+      <% end %>
     <% elsif has_lapsed_membership? %>
       <div class="text-sm">
         <div class="flex items-center justify-between mb-1">
@@ -27,18 +33,18 @@
             <span class="text-gray-400 ml-2">•</span>
             <span class="text-gray-500"><%= most_recent_membership.membership_type.price_euros %>€</span>
           </div>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Expirée</span>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700"><%= t("admin.memberships.#{stopped_early? ? "stopped" : "expired"}") %></span>
         </div>
         <p class="text-gray-500 mb-3">
           <%= most_recent_membership.started_at.strftime("%d/%m/%Y") %> - <%= most_recent_membership.ended_at.strftime("%d/%m/%Y") %>
         </p>
-        <%= link_to "Renouveler l'adhésion", new_admin_member_membership_path(person),
+        <%= link_to "Renouveler l'adhésion", admin_front_desk_path(person_id: person.id),
             class: "inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
       </div>
     <% else %>
       <div class="text-center py-3">
         <p class="text-gray-500 mb-3">Aucune adhésion active</p>
-        <%= link_to "Créer une adhésion", new_admin_member_membership_path(person),
+        <%= link_to "Créer une adhésion", admin_front_desk_path(person_id: person.id),
             class: "inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
       </div>
     <% end %>
@@ -69,8 +75,7 @@
       </div>
     </div>
   <% elsif can_purchase_contributions? %>
-    <!-- Pas de bouton ici : "Acheter une cotisation" est déjà dans la barre d'actions
-         persistante (Admin::Members::MemberActionsComponent#contribution_action). -->
+    <%# Pas de bouton ici : la vente est dans la barre d'actions (MemberActionsComponent#front_desk_action). %>
     <div class="bg-white rounded-lg border border-gray-200 p-4">
       <div class="text-center">
         <p class="text-gray-500">Aucune cotisation active</p>
@@ -83,10 +88,28 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z" />
         </svg>
         <div class="text-sm text-yellow-700">
-          <span class="font-medium">Adhésion Cirque requise</span> pour les cotisations
+          <span class="font-medium">Adhésion <%= MembershipType.category_name(:circus) %> requise</span> pour les cotisations
         </div>
       </div>
     </div>
   <% end %>
 
+  <% if can_correct? %>
+    <dialog id="<%= Admin::Members::MembershipCorrectionComponent::DIALOG_ID %>" class="modal" aria-labelledby="membership-correction-title">
+      <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-xl bg-white p-5 shadow-lg">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h3 id="membership-correction-title" class="text-lg font-semibold text-gray-900"><%= t("admin.memberships.correction.title") %></h3>
+          <form method="dialog">
+            <button type="submit" class="-my-2 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                    aria-label="<%= t("admin.memberships.correction.close") %>">
+              <span class="text-xl leading-none" aria-hidden="true">&times;</span>
+            </button>
+          </form>
+        </div>
+        <div id="<%= Admin::Members::MembershipCorrectionComponent::CONTENT_ID %>">
+          <%= render Admin::Members::MembershipCorrectionComponent.new(person: person, membership: current_membership) %>
+        </div>
+      </div>
+    </dialog>
+  <% end %>
 </div>

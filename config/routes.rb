@@ -40,26 +40,39 @@ Rails.application.routes.draw do
       patch :handle, on: :member
     end
     resources :room_bookings, except: %i[destroy]
-    resources :feature_flags, only: %i[index]
-    resource :bug_report_widget_setting, only: %i[update]
-    # Legacy: "Faire un don" used GET /admin/donations?person_id=… before +new+ existed.
-    get "donations", to: redirect { |_path_params, request|
-      query = request.query_string
-      query.present? ? "/admin/donations/new?#{query}" : "/admin/donations/new"
-    }
-    resources :donations, only: %i[new create]
+    resources :feature_flags, only: %i[index update], param: :key
+    # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.
+    %w[donations donations/new].each do |former_path|
+      get former_path, to: redirect { |_path_params, request|
+        "/admin/front_desk?#{request.query_parameters.slice("person_id").merge("donation" => "1").to_query}"
+      }
+    end
     get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
     resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
       post :invite_account, on: :member
       resource :profile, module: :members, only: %i[edit update]
       resource :account, module: :members, only: %i[edit update]
-      resources :attendances, module: :members, only: %i[new create]
+      resources :attendances, module: :members, only: :create
+      get "attendances/new", to: redirect("/admin/front_desk?person_id=%{member_id}")
       resource :role, module: :members, only: %i[update]
-      resource :membership, only: %i[show new create update destroy]
+      # Les ventes se font à l'accueil ; anciennes adresses gardées pour les favoris.
+      get "membership", to: redirect("/admin/members/%{member_id}#membership")
+      get "membership/new", to: redirect("/admin/front_desk?person_id=%{member_id}")
+      resource :membership, only: %i[update destroy]
     end
     resources :roles, only: %i[index]
-    resources :events, only: %i[new create edit update destroy index]
+    # Passage au comptoir (docs/domain/happy_path_flows.md §8) : accueil habituel, ou accueil d'un événement.
+    concern :front_desk do
+      resource :front_desk, only: :show do
+        scope module: :front_desk do
+          resources :people, only: %i[index show new create]
+          resource :checkout, only: :create
+        end
+      end
+    end
+    concerns :front_desk
+    resources :events, only: %i[new create edit update destroy index], concerns: :front_desk
     resource :session, only: %i[new create destroy]
     resource :notepad, only: %i[edit update]
     resources :faqs, only: %i[index new create edit update destroy] do
@@ -72,14 +85,7 @@ Rails.application.routes.draw do
       collection { patch :reorder }
     end
     resources :attendance_lists do
-      resources :attendances, only: %i[new index create show destroy]
-    end
-    # Passage au comptoir (docs/domain/happy_path_flows.md §8).
-    resource :front_desk, only: :show do
-      scope module: :front_desk do
-        resources :people, only: %i[index show new create]
-        resource :checkout, only: :create
-      end
+      resources :attendances, only: %i[new index create destroy]
     end
     resources :payments, only: %i[show create edit update index destroy] do
       post :restore, on: :member
@@ -88,8 +94,8 @@ Rails.application.routes.draw do
       end
     end
     resources :health_reports, only: %i[index]
-    resources :attendances, only: %i[index show new create destroy]
-    resources :memberships, only: %i[index]
+    resources :attendances, only: %i[index new create destroy]
+    get "memberships", to: redirect("/admin/members")
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member
@@ -100,10 +106,7 @@ Rails.application.routes.draw do
       post :archive, on: :member
       post :unarchive, on: :member
     end
-    resources :contributions, only: %i[new create edit update] do
-      post :upgrade, on: :collection
-      get :beneficiary_search, on: :collection
-    end
+    get "contributions/new", to: redirect { |_path_params, request| "/admin/front_desk?#{request.query_parameters.slice("person_id").to_query}" }
     resources :member_numbers, only: [] do
       post :suggest, on: :collection
       patch :change, on: :member

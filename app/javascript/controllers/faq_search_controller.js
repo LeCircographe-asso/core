@@ -98,7 +98,9 @@ export default class extends Controller {
 
     this.#setActive(group.id)
     this.lockedUntil = Date.now() + 1000
-    const offset = this.chipsTarget.getBoundingClientRect().height + this.#stickyTop() + 12
+    // Shortcuts above the questions (phone, tablet) hide their top; in the left column (wide screens) they do not.
+    const beside = this.chipsTarget.getBoundingClientRect().right <= group.getBoundingClientRect().left
+    const offset = (beside ? 12 : this.chipsTarget.getBoundingClientRect().height) + this.#stickyTop() + 12
     const top = group.getBoundingClientRect().top + window.scrollY - offset
     window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" })
     history.replaceState(history.state, "", `#${group.id}`)

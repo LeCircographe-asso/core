@@ -3,9 +3,9 @@
 > **Statut** : stable (canonique)
 > **Public cible** : contributeur, métier
 > **Dernière vérification** : 2026-12-01
-> **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`, [`migrations/vocabulary_migration.md`](migrations/vocabulary_migration.md).
+> **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`.
 
-> **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue. Utilisé pendant la migration `phase0` → `phase4`.
+> **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue.
 
 ---
 
@@ -77,7 +77,7 @@
 
 #### Formule de cotisation — `ContributionFormula`
 - **Définition** : catalogue versionné des formules d'accès cirque. Quatre durées : `:day` (journée), `:trimester` (≈90 j), `:annual` (1 an), `:pack10` (10 séances). Versionnage identique à `MembershipType`.
-- **Disponibilité** : `ContributionFormula.available_for(person)` ne retourne que les formules autorisées (actuellement : exige une adhésion Cirque active).
+- **Disponibilité** : `Person#contribution_purchase_kind(formula)` dit si elle peut être vendue ; une adhésion Cirque en cours est exigée à la vente.
 - **Usage correct** :
   - « La formule Pack 10 coûte 30 € et donne 10 séances ».
   - « Trois formules sont actives : Journée (4 €), Trimestre (60 €), Annuel (120 €) ».
@@ -150,10 +150,10 @@
 - **Définition** : trace de présence d'une `Person` (entraînement libre quotidien, listes de présence). Ne pas confondre avec l'**intérêt pour un événement** (`EventInterest`), qui n'est pas une présence.
 - **Règles** :
   - Unicité `person_id + date`. Décrémente la cotisation utilisée (`Contribution#use_session!`) si applicable.
-  - Pas de lien direct vers `Event`.
+  - Lien vers `Event` par sa liste (`AttendanceList#event`).
 
 #### Liste de présence — `AttendanceList`
-- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
+- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi ; celle d'un événement par `Event#attendance_list!` (une par événement).
 
 #### Événement — `Event`
 - **Définition** : événement organisé (spectacle, atelier, bénévolat, autre) : accroche, description riche, image, début/fin, lieu, tarifs (plein, réduit ; vide = gratuit), jauge indicative.
@@ -189,6 +189,7 @@
 | `SubscriptionPlan` (en doc) | `ContributionFormula` | Nom legacy ; en doc on préfère le nom canonique avec alias entre parenthèses si nécessaire. |
 | `book_of_entry`, `BookOfEntry` (en doc) | `contribution`, `Contribution` | Legacy : ne désigne plus que les Pack 10, mais conceptuellement c'est l'instance d'une cotisation. |
 | `abonnement` | `cotisation` | Terme commercial inadapté. |
+| `web_visitor` (rôle) | `no_role` (« Aucun rôle ») | Le rôle est une fonction staff : `web_visitor` désignait l'absence de rôle. Valeur entière `3` inchangée en base. |
 | `inferior_rights` | `subordinate_roles` | Logique inversée trompeuse (ne lit pas comme « rôles subordonnés »). |
 | `item_type: "Payment"` (pour un don) | `item_type: "Donation"` | Hack polymorphique masquant la nature du don. |
 | « article d'adhésion » / « article de cotisation » | « type d'adhésion » / « formule de cotisation » | Concept non canonique introduit dans les seeds. |
@@ -218,7 +219,7 @@
 | Liste de présence | `AttendanceList` | canonique | quotidienne ou événement |
 | Événement | `Event` | canonique | likes via `EventInterest` |
 | Temps d’accueil en création | formulaire contact : `creative_hosting` (`residence` legacy) | canonique (UI FR) | env : `CONTACT_EMAIL_CREATIVE_HOSTING` (+ fallback `CONTACT_EMAIL_RESIDENCE`) |
-| Réservation de la salle | `RoomBooking` | canonique | demande suivie en backoffice, derrière `ROOM_BOOKING_ENABLED` |
+| Réservation de la salle | `RoomBooking` | canonique | demande suivie en backoffice, derrière l'interrupteur `room_booking` |
 | Intérêt pour un événement | `EventInterest` | canonique | like d'un compte web, `User × Event` unique |
 | Réservation événement | `Event#ticketing_url` | canonique | lien externe (HelloAsso), pas de table d'inscription |
 | Numéro d'adhérent | `member_number` | canonique | format `25U001` / `25C001` |
@@ -233,7 +234,7 @@
 3. **Un don n'est ni une adhésion, ni une cotisation.** C'est une `PaymentLine` à part entière.
 4. **`Person` et `User` ne fusionnent jamais implicitement.** Le compte d'une fiche naît du lien d'activation ; toute fusion passe par `People::AccountMerger`.
 5. **Newsletter ≠ cotisation.** Le mot anglais « subscription » dans ce contexte est autorisé.
-6. **Les anciens noms `SubscriptionPlan` et `BookOfEntry` ne restent utiles que pour lire l'historique de migration.**
+6. **Les anciens noms (`SubscriptionPlan`, `BookOfEntry`, `web_visitor`) ne servent qu'à lire l'historique git.** Le renommage DDD-light est terminé (2026-12) ; la correspondance est dans le tableau 1.7.
 
 ---
 
@@ -241,6 +242,5 @@
 
 - [domain_model.md](domain_model.md) — diagramme du modèle de domaine cible.
 - [payments.md](payments.md) — détail Payment / PaymentLine / Donation et dette technique.
-- [migrations/vocabulary_migration.md](migrations/vocabulary_migration.md) — mapping ancien → nouveau et statut par phase.
 - [domain/business_logic.md](domain/business_logic.md) — règles métier détaillées par domaine.
 - [architecture/services.md](architecture/services.md) — services et orchestrateurs (`People::*`).

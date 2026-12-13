@@ -1,52 +1,40 @@
 <% content_for :title, t(".title") %>
-<div class="relative min-h-screen overflow-hidden bg-white lg:flex">
-  <div class="lg:hidden absolute inset-0 z-0 opacity-20">
-    <%= image_tag("about.jpg", alt: "", class: "w-full h-full object-cover") %>
-  </div>
+<%= render layout: "shared/auth_shell" do %>
+  <h1 class="mb-2 text-center text-2xl font-bold text-gray-700"><%= t("registrations.new.title") %></h1>
+  <p class="mb-4 text-center text-sm text-gray-600"><%= t("registrations.new.intro") %></p>
 
-  <div class="hidden overflow-hidden lg:block lg:w-1/2">
-    <%= image_tag("about.jpg", alt: "", class: "w-full h-full object-cover") %>
-  </div>
-
-  <div class="relative z-10 flex w-full items-center justify-center px-4 py-8 lg:w-1/2 lg:px-6">
-    <div class="public-surface-bordered w-full max-w-md p-5 sm:p-6">
-      <h1 class="mb-2 text-center text-2xl font-bold text-gray-700"><%= t(".title") %></h1>
-      <p class="mb-4 text-center text-sm text-gray-600"><%= t(".intro") %></p>
-
-      <% if @signup.errors.any? %>
-        <ul class="mb-4 rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700" role="alert">
-          <% @signup.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
+  <% if @signup.errors.any? %>
+    <ul class="mb-4 rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700" role="alert">
+      <% @signup.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
       <% end %>
+    </ul>
+  <% end %>
 
-      <%= form_with model: @signup, scope: :signup, url: registration_path, class: "space-y-3" do |form| %>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div>
-            <%= form.label :first_name, t(".first_name"), class: "block mb-1 text-sm text-gray-800" %>
-            <%= form.text_field :first_name, required: true, maxlength: 100, autocomplete: "given-name", class: "auth-field" %>
-          </div>
-          <div>
-            <%= form.label :last_name, t(".last_name"), class: "block mb-1 text-sm text-gray-800" %>
-            <%= form.text_field :last_name, required: true, maxlength: 100, autocomplete: "family-name", class: "auth-field" %>
-          </div>
-        </div>
-        <div>
-          <%= form.label :email, t(".email"), class: "block mb-1 text-sm text-gray-800" %>
-          <%= form.email_field :email, required: true, autocomplete: "email", class: "auth-field" %>
-        </div>
-        <label class="flex items-start gap-2 text-sm text-gray-800">
-          <%= form.check_box :newsletter_subscribed, class: "mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-accent focus:ring-brand-accent" %>
-          <%= t(".newsletter") %>
-        </label>
-        <%= form.submit t(".submit"), class: "mt-2 w-full btn-primary justify-center rounded-lg shadow-lg" %>
-      <% end %>
-
-      <div class="mt-4 space-y-1 text-center text-sm text-gray-600">
-        <p><%= t(".already_member") %> <%= link_to t(".activate"), new_account_activation_path, class: "font-medium text-brand-primary hover:underline" %></p>
-        <p><%= t(".already_account") %> <%= link_to t(".sign_in"), new_session_path, class: "font-medium text-brand-primary hover:underline" %></p>
+  <%= form_with model: @signup, scope: :signup, url: registration_path, class: "space-y-3" do |form| %>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <%= form.label :first_name, t("registrations.new.first_name"), class: "block mb-1 text-sm text-gray-800" %>
+        <%= form.text_field :first_name, required: true, maxlength: 100, autocomplete: "given-name", class: "auth-field" %>
+      </div>
+      <div>
+        <%= form.label :last_name, t("registrations.new.last_name"), class: "block mb-1 text-sm text-gray-800" %>
+        <%= form.text_field :last_name, required: true, maxlength: 100, autocomplete: "family-name", class: "auth-field" %>
       </div>
     </div>
+    <div>
+      <%= form.label :email, t("registrations.new.email"), class: "block mb-1 text-sm text-gray-800" %>
+      <%= form.email_field :email, required: true, autocomplete: "email", class: "auth-field" %>
+    </div>
+    <label class="flex items-start gap-2 text-sm text-gray-800">
+      <%= form.check_box :newsletter_subscribed, class: "mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-accent focus:ring-brand-accent" %>
+      <%= t("registrations.new.newsletter") %>
+    </label>
+    <%= form.submit t("registrations.new.submit"), class: "mt-2 w-full btn-primary justify-center rounded-lg shadow-lg" %>
+  <% end %>
+
+  <div class="mt-4 space-y-1 text-center text-sm text-gray-600">
+    <p><%= t("registrations.new.already_member") %> <%= link_to t("registrations.new.activate"), new_account_activation_path, class: "font-medium text-brand-primary hover:underline" %></p>
+    <p><%= t("registrations.new.already_account") %> <%= link_to t("registrations.new.sign_in"), new_session_path, class: "font-medium text-brand-primary hover:underline" %></p>
   </div>
-</div>
+<% end %>

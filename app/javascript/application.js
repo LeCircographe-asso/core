@@ -7,7 +7,7 @@ import "global_animations"
 import "public_animations"
 import "turbo_page_reveal"
 import "confirm_modal"
-import "whatsapp_qr_modal"
+import "modal_dialogs"
 
 import "trix"
 import "@rails/actiontext"

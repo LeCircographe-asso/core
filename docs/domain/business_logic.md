@@ -15,6 +15,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 - **Person** = fiche CRM (identité, historique financier, soft delete `SoftDeletable`). **User** = compte web, toujours lié à une Person (`belongs_to :person`, NOT NULL). Une Person peut exister sans User, jamais l'inverse.
 - Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Fusion : `People::AccountMerger`.
+- **Créer une fiche depuis l'admin** (liste ou accueil, `Admin::NewPersonRules`) : nom, prénom et date de naissance obligatoires ; email et téléphone facultatifs. Refusé si une fiche a déjà le même nom (sans accents ni casse) et la même date de naissance.
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
 - **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.
@@ -28,11 +29,12 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Catégories `basic` / `circus` / `event` ; le tarif est porté par `rate_kind`, pas par la catégorie.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).
-- **Achat** (`Person#membership_purchase_kind`) :
+- **Achat** : une seule règle pour tous les écrans, `Person#membership_purchase_kind`, appliquée par `People::MembershipSale` (à l'accueil, seul endroit où l'on vend) :
   - `:new` — aucune adhésion en cours, démarre aujourd'hui ;
   - `:upgrade` — Basique → Cirque, immédiat, **plein tarif** du nouveau type (pas de prorata) ;
-  - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin ;
+  - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
   - `nil` — déjà couverte, rien à vendre. Cirque → Basique et même type : interdits.
+- **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : date de naissance pour toute adhésion ; contact d'urgence (nom et téléphone) pour un mineur qui prend une adhésion Cirque, facultatif pour une Basique. Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.
 - **Paiement** : toute adhésion vendue produit une `PaymentLine` (`People::MembershipCreator`, `People::MembershipUpgrader`).
 
 ## 3. Numéro d'adhérent
@@ -44,7 +46,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 4. Formule de cotisation (ContributionFormula) et cotisation (Contribution)
 
 - **Formules** (versionnées, rattachées à un type Cirque) : Journée 4 €, Trimestriel 60 €, Annuel 120 €, Carnet de 10 (Pack 10) 30 €. Prix en centimes ; un changement de prix passe par `create_price_change!` (jamais de mutation d'une version déjà vendue), archivage par `archive!`.
-- **Disponibilité** : `ContributionFormula.available_for(person)` exige une adhésion Cirque en cours ; `offered_to(person)` liste les formules au tarif de la personne sans cette condition (comptoir, adhésion achetée dans le même passage).
+- **Disponibilité** : `Person#contribution_purchase_kind` dit ce qu'on peut vendre ; l'adhésion Cirque en cours est vérifiée à la vente (elle peut être achetée dans le même passage). Formules aux deux tarifs : le réduit se déclare en vendant.
 - **Durées** : Journée jusqu'à la fin du jour d'achat, 1 séance ; Trimestre 90 jours ; Annuel 1 an ; Pack 10 sans expiration, 10 séances.
 - **Une seule cotisation active et utilisable** par personne : en acheter une autre passe par l'upgrade.
 - **Utilisation** (`Contribution#can_use?`) : statut actif, séances restantes si limitées, non expirée, **adhésion Cirque en cours**. Le pointage décompte une séance (Pack 10, Journée) ; Trimestre/Annuel ne décomptent rien.
@@ -54,7 +56,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 5. Paiement (Payment)
 
 - **Moyens** : espèces, carte, chèque, virement, offert. **Statuts** : `success`, `pending`, `cancel`. Aucun prestataire en ligne intégré aujourd'hui (HelloAsso à cadrer, voir `internal/todo.md`).
-- **Offert** : réservé à `items.offer` (admin), motif obligatoire (`People::OfferPolicy`).
+- **Offert** : motif obligatoire (`People::OfferPolicy`). Une adhésion (ou le passage en Cirque) : toute personne qui vend (`memberships.offer`, bénévoles compris) ; une cotisation, un don ou un paiement direct : `items.offer` (admin).
 - **Lignes** : un paiement a une ou plusieurs `PaymentLine` (`Membership`, `MembershipUpgrade`, `Contribution`, `ContributionFormula`, `MembershipType`, `Donation`). Le paiement porte le **payeur**, chaque ligne son **bénéficiaire** (`person_id`). Somme des lignes = total.
 - **Enregistrement** : toujours par `People::PaymentRecorder` (directement ou via les services d'achat), avec `recorded_by` et un `PaymentAuditLog`.
 - **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` ; adhésion, cotisation et présences liées restent (correction sur la fiche). Pas de suppression (`hard_delete!` réservé aux usages techniques).
@@ -63,11 +65,14 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 ## 6. Passage au comptoir
 
-Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire), puis le pointage : `FrontDesk::Checkout`. Tout ou rien ; le pointage n'annule jamais la vente. Règles détaillées (D1–D10) : [`happy_path_flows.md`](happy_path_flows.md) §8.
+Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire), puis le pointage : `FrontDesk::Checkout`. Tout ou rien ; le pointage n'annule jamais la vente. Sans rien à régler, le passage se résume au pointage, sans paiement. Règles détaillées (D1–D10) : [`happy_path_flows.md`](happy_path_flows.md) §8.
+
+**Accueil d'un événement** (`/admin/events/:id/front_desk`) : même passage, autre contexte (`FrontDesk::EventVisit` au lieu de `TrainingVisit`). Un adhérent en cours, Cirque compris, est seulement pointé, sans séance décomptée ; les autres prennent l'adhésion Basique d'un an. Ni Cirque ni cotisation.
 
 ## 7. Présence (Attendance)
 
-- **Une présence par personne et par jour** (index unique).
+- **Un entraînement par personne et par jour**, et une présence par liste et par jour pour un événement ou une réunion (index uniques).
+- Un événement a une seule liste (`Event#attendance_list!`, créée au premier pointage) ; supprimer l'événement garde la liste.
 - Entraînement libre : liste d'émargement « training » du jour créée à la demande au premier pointage (`AttendanceListManagement::DailyListGenerator`), **tous les jours, lundi compris** (décision 2026-12-01).
 - `AttendanceManagement::CheckInService` choisit la cotisation utilisable (ou celle passée, y compris un carnet prêté) et délègue à `AttendanceCreator` ; `AttendanceRemover` supprime la présence et recrédite la séance.
 

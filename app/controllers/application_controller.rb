@@ -63,7 +63,7 @@ class ApplicationController < ActionController::Base
   end
 
   def bug_report_widget_enabled?
-    BugReportWidgetSetting.current.enabled?
+    FeatureFlag.enabled?(:bug_report_widget)
   end
 
   # Nil in development/test and whenever the site isn't configured yet in Umami's
@@ -89,12 +89,5 @@ class ApplicationController < ActionController::Base
   # scope restriction to revisit in code, not a toggle to flip per environment.
   def umami_session_replay_enabled?
     Rails.env.staging?
-  end
-
-  def navigation_streams
-    [
-      turbo_stream.replace("navigation", render_to_string(partial: "shared/navbar")),
-      turbo_stream.replace("flash", render_to_string(partial: "shared/flash"))
-    ]
   end
 end

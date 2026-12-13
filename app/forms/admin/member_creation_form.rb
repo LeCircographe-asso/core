@@ -43,8 +43,8 @@ module Admin
     # ID de personne existante (si on crée un compte pour une personne existante)
     attribute :person_id, :integer
 
-    validates :first_name, presence: true, if: -> { person_id.blank? }
-    validates :last_name, presence: true, if: -> { person_id.blank? }
+    include NewPersonRules
+
     validates :email_address, presence: true, if: -> { create_web_account == true }
     validates :system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }
     validates :membership_type_id, presence: true, if: :membership_requested?
@@ -78,6 +78,10 @@ module Admin
     end
 
     private
+
+    def new_person?
+      person_id.blank?
+    end
 
     def person_attributes
       {

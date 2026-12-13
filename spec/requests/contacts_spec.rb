@@ -27,6 +27,8 @@ RSpec.describe "Contacts", type: :request do
                                        person: person, status: "pending")
     expect(message.recipient_email).to eq("general@example.com")
     expect(response.body).to include(I18n.t("contacts.create.success_title"))
+    # Clears the error left by a previous attempt.
+    expect(response.body).to include(%(<turbo-stream action="update" target="#{ProfileSectionDomIds::FLASH_FRAME}"><template></template>))
   end
 
   it "routes to the category inbox when configured, legacy residence included" do
@@ -61,6 +63,16 @@ RSpec.describe "Contacts", type: :request do
     end.not_to change(ContactMessage, :count)
 
     expect(response.body).to include(%(action="update" target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+  end
+
+  it "keeps what was typed when the hourly limit refuses the message" do
+    5.times { post submit_contact_path, params: params, as: :turbo_stream }
+
+    expect do
+      post submit_contact_path, params: params.merge(message: "Mon long message"), as: :turbo_stream
+    end.not_to change(ContactMessage, :count)
+
+    expect(response.body).to include(I18n.t("contacts.create.rate_limited"), 'value="Jane Doe"', "Mon long message")
   end
 
   it "fakes success for bots that fill the honeypot" do

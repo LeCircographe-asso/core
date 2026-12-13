@@ -258,6 +258,11 @@ class User < ApplicationRecord
     email_change_code_sent_at < EMAIL_CHANGE_CODE_TTL.ago
   end
 
+  # A code was sent and can still be typed.
+  def email_change_pending?
+    pending_email_address.present? && !email_change_code_expired?
+  end
+
   def clear_email_change_request!
     update!(
       pending_email_address: nil,

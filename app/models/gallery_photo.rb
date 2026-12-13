@@ -48,7 +48,8 @@ class GalleryPhoto < ApplicationRecord
   end
 
   # Moves the uploaded file to the HD archive and replaces the served image with a web
-  # master (WebP, max WEB_MASTER_SIZE px, metadata stripped: no GPS location published).
+  # master (WebP, max WEB_MASTER_SIZE px, EXIF/XMP/IPTC removed: no GPS location published;
+  # the ICC colour profile is kept so wide-gamut phone photos keep their colours).
   # GIFs are left untouched to keep animations.
   # Both files are stored before the photo points to them: a failed upload changes nothing,
   # so the job can retry and the uploaded file stays in place.
@@ -63,7 +64,7 @@ class GalleryPhoto < ApplicationRecord
     end
     update!(original: stored.first, image: stored.last)
   rescue StandardError
-    discard_blobs(stored) if stored
+    GalleryPhotos::DiscardBlobsJob.perform_later(stored.map(&:id)) if stored.present?
     raise
   end
 
@@ -80,20 +81,11 @@ class GalleryPhoto < ApplicationRecord
     blob.upload_without_unfurling(io)
   end
 
-  # TODO: delete in a background job. When the bucket refuses, each delete blocks a job thread for 60 s.
-  def discard_blobs(blobs)
-    blobs.each do |blob|
-      blob.reload.purge unless blob.attachments.exists?
-    rescue StandardError => e
-      Rails.logger.warn("[GalleryPhoto] could not discard blob #{blob.id}: #{e.class}")
-    end
-  end
-
   def web_master(file)
     ImageProcessing::Vips.source(file.path)
                          .resize_to_limit(WEB_MASTER_SIZE, WEB_MASTER_SIZE)
                          .convert("webp")
-                         .saver(quality: 85, strip: true)
+                         .saver(quality: 85, keep: :icc)
                          .call
   end
 

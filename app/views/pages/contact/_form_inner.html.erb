@@ -23,7 +23,9 @@
     </div>
 
     <div>
-      <%= form.label :category, t("views.pages.contact.form.category_label"), class: "block mb-1.5 text-sm font-medium text-gray-700" %>
+      <%= form.label :category, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
+        <%= t("views.pages.contact.form.category_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
+      <% end %>
       <%= form.select :category,
           options_for_select([
             [t("views.pages.contact.form.categories.general"), "general"],
