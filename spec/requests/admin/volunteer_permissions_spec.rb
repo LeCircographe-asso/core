@@ -285,6 +285,20 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
     end
   end
 
+  describe "attendance lists (Admin::AttendanceListsController)" do
+    it "can create a list but cannot delete a whole one" do
+      expect do
+        post admin_attendance_lists_path, params: { attendance_list: { name: "Créneau du soir", list_type: "training", status: "open", start_date: Date.current } }
+      end.to change(AttendanceList, :count).by(1)
+
+      list = AttendanceList.last
+      delete admin_attendance_list_path(list)
+
+      expect(response).to redirect_to(admin_dashboard_index_path)
+      expect(AttendanceList.exists?(list.id)).to be(true)
+    end
+  end
+
   describe "notepad (Admin::NotepadsController)" do
     it "can write in the notepad" do
       Rails.cache.write("notepad", "Original")

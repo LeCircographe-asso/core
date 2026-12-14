@@ -33,7 +33,11 @@
 - [ ] **Colonnes sensibles visibles sur `/admin/payments` et `/admin/members`** : accès bénévole voulu (`docs/domain/role_permissions.md`), mais sur-affichage possible sur un écran d'accueil partagé. À traiter avec une repasse UI/UX du dashboard admin, pas isolément.
 
 ## Sécurité
-- [ ] **Audit sécurité complet (prod + staging + code)** : Brakeman approfondi, dépendances, secrets, mass assignment, validations d'upload ActiveStorage ; config prod (`production.rb`, `deploy.yml`, en-têtes, TLS/HSTS réel) ; staging (`StagingAuth`, `config.hosts.clear` dans `staging.rb`). Préalable à CSP / Permissions-Policy.
+- [ ] **Suites de l'audit sécurité du 2026-12-14** (envoi direct réservé au personnel, bloc-notes échappé, Permissions-Policy, suppression de liste réservée aux admins : faits) :
+  - `config.hosts.clear` en prod et staging : kamal-proxy ne laisse passer que le bon domaine, donc risque faible. Le remplacer par le domaine (avec `host_authorization` qui exclut `/up`) au prochain déploiement surveillé.
+  - CSP : `script-src` garde `'unsafe-inline'` (ignoré quand un nonce est présent, mais à retirer une fois les scripts en ligne passés au nonce).
+  - Prod : ancienne `secret_key_base` toujours en place jusqu'à la réconciliation (voir `production_checklist.md`).
+  - Bloc-notes stocké dans `Rails.cache` (Solid Cache) : il peut être effacé par l'éviction du cache. Le passer en base.
 - [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
 
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.

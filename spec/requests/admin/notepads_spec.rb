@@ -25,5 +25,17 @@ RSpec.describe "Admin::Notepads", type: :request do
       expect(Rails.cache.read("notepad")).to eq("Nouveau contenu")
       expect(response).to redirect_to(admin_dashboard_index_path)
     end
+
+    # Le bloc-notes est écrit par l'accueil et lu par les admins : du HTML saisi doit rester du texte.
+    it "shows HTML written by a volunteer as plain text on the dashboard" do
+      login_as(create(:user, :volunteer))
+      patch admin_notepad_path, params: { notepad: %(Clés au bureau <a href="https://example.test">ici</a>) }
+
+      login_as(admin)
+      get admin_dashboard_index_path
+
+      expect(response.body).to include("Clés au bureau &lt;a href=&quot;https://example.test&quot;&gt;ici&lt;/a&gt;")
+      expect(Nokogiri::HTML(response.body).at_css(%(a[href="https://example.test"]))).to be_nil
+    end
   end
 end

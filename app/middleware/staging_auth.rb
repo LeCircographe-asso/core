@@ -57,10 +57,13 @@ class StagingAuth
       ENV["STAGING_MODE"] == "true"
   end
 
+  # Comparaison en temps constant : la durée de la réponse ne dit rien du mot de passe.
   def valid_credentials?(username, password)
-    username == "staging" &&
-      password == ENV["STAGING_PASSWORD"] &&
-      ENV["STAGING_PASSWORD"].present?
+    expected = ENV["STAGING_PASSWORD"].to_s
+    return false if expected.empty?
+
+    ActiveSupport::SecurityUtils.secure_compare(username.to_s, "staging") &
+      ActiveSupport::SecurityUtils.secure_compare(password.to_s, expected)
   end
 
   def unauthorized_response

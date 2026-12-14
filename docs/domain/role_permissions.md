@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-12-01
+> **Dernière vérification** : 2026-12-14
 > **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/permissions.rb`, `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/user_management/role_changer.rb`, `app/services/people/offer_policy.rb`, `app/services/people/payment_recorder.rb`, `spec/requests/admin/volunteer_permissions_spec.rb`.
 
 ---
@@ -134,6 +134,8 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Voir les présences | ✅ | ✅ | ✅ |
 | Enregistrer une présence | ✅ | ✅ | ✅ |
 | Supprimer une présence | ✅ | ✅ | ✅ |
+| Créer / modifier une liste de présence | ✅ | ✅ | ✅ |
+| Supprimer une liste entière, avec toutes ses présences (`attendance_lists.delete`) | ✅ | ✅ | ❌ |
 
 ### Outils d'administration
 
