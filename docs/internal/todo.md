@@ -42,7 +42,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 ## Import membres & historique
 - [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `CheckInService`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
-- [ ] Exports CRM ([`data_exports.md`](../operations/data_exports.md)) : aligner les colonnes sur l'import pour un cycle export → correction → réimport.
 
 ## UI / DRY
 - [ ] **Admin à harmoniser** : quatre façons de gérer une petite liste de référence (boutons outline, liens texte, glisser-déposer sans action visible…) à unifier sur un composant. Repasse UI/UX du dashboard à cadrer (voir « Colonnes sensibles »).
