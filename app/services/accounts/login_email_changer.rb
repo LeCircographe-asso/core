@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module UserManagement
+module Accounts
   # Change l'email de connexion d'un compte depuis l'administration.
   # Règles (cf. docs/domain/role_permissions.md) :
   # - éditeur admin/super_admin de rang strictement supérieur (User#can_manage_account_of?) ;

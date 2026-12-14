@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe UserManagement::LoginEmailChanger do
+RSpec.describe Accounts::LoginEmailChanger do
   include ActiveJob::TestHelper
 
   let(:admin) { create(:user, :admin) }

@@ -26,7 +26,7 @@ class SettingsController < ApplicationController
     person_params = user_params
     newsletter_subscribed_value = extract_newsletter_subscribed!(source_params: person_params, person_params:)
 
-    updater = UserManagement::UserUpdater.new(
+    updater = Accounts::Updater.new(
       user_id: @user.id,
       person_attributes: person_params,
       newsletter_subscribed: newsletter_subscribed_value,

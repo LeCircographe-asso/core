@@ -3,7 +3,7 @@
 > **Statut** : stable
 > **Public cible** : contributeur
 > **Dernière vérification** : 2026-08-10
-> **Sources de vérité** : `app/services/people/`, `app/services/attendances/`, `app/services/user_management/`.
+> **Sources de vérité** : `app/services/people/`, `app/services/attendances/`, `app/services/accounts/`.
 
 **Création initiale:** 2025-01-31  
 **Dernière revue contenu:** 2025-11-09  
@@ -84,9 +84,11 @@ Cette séparation “Entity / Account” garantit :
 ### ✅ PersonManagement — supprimé
 - ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Les fusions passent par `People::AccountMerger`.
 
-### ✅ UserManagement (Stable)
-- `UserDeleter` - Suppression d'utilisateurs (Person)
-- `UserUpdater` - Mise à jour User/Person (newsletter, rôles)
+### ✅ Accounts (Stable)
+- `Accounts::Deleter` - Archivage d'une fiche (Person), bloqué s'il existe des données financières (sauf super_admin)
+- `Accounts::Updater` - Mise à jour User/Person (newsletter, rôles)
+- `Accounts::RoleChanger` - Changement de rôle d'un compte
+- `Accounts::LoginEmailChanger` - Changement de l'e-mail de connexion par le staff
 
 ### ❌ EventManagement (Retiré côté admin)
 - Flux admin géré en CRUD inline par `Admin::EventsController` (validation au modèle, `Event#title` virtuel)

@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe UserManagement::UserDeleter do
+RSpec.describe Accounts::Deleter do
   let(:super_admin) { create(:user, :super_admin) }
   let(:admin) { create(:user, :admin) }
 

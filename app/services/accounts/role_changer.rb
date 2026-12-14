@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module UserManagement
+module Accounts
   # Change le system_role d'un compte (promotion ou retrait de rôle).
   # Règles (cf. docs/domain/role_permissions.md) :
   # - l'éditeur doit être de rang strictement supérieur au compte visé (User#can_change_role_of?) ;

@@ -150,7 +150,7 @@ class User < ApplicationRecord
   # super_admin peut distribuer tout sauf super_admin ; admin peut distribuer
   # volunteer/no_role uniquement ; les autres rôles ne peuvent rien assigner.
   # Seule source de vérité : utilisée à la fois pour peupler un <select> et pour
-  # valider côté serveur (Admin::MemberCreationForm, UserManagement::UserUpdater).
+  # valider côté serveur (Admin::MemberCreationForm, Accounts::Updater).
   def assignable_roles
     return User.system_roles.keys - %w[super_admin] if super_admin?
     return %w[volunteer no_role] if admin?
