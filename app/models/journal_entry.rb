@@ -36,7 +36,10 @@ class JournalEntry < ApplicationRecord
   AUDIENCES = %w[admin super_admin].freeze
 
   # Clés de payload qui désignent l'auteur, par ordre de préférence. Sinon : Current.user.
-  ACTOR_KEYS = %i[actor_id recorded_by_id changed_by_id updated_by_id created_by_id deleted_by_id restored_by_id].freeze
+  ACTOR_KEYS = %i[actor_id recorded_by_id changed_by_id updated_by_id created_by_id deleted_by_id restored_by_id invited_by_id].freeze
+  # Enregistrés seulement quand le payload nomme un membre de l'équipe : l'invitation partie d'une
+  # inscription publique ou d'une demande depuis la page de connexion n'est pas une action d'équipe.
+  STAFF_ONLY_EVENTS = %w[account.invitation_sent].freeze
   # Clés qui désignent la fiche concernée.
   PERSON_KEYS = %i[person_id target_person_id payer_id].freeze
   # Jamais stocké, à n'importe quel niveau du payload.
@@ -56,10 +59,13 @@ class JournalEntry < ApplicationRecord
     return unless EVENTS.key?(name)
 
     payload = payload.to_h.symbolize_keys
+    named_actor_id = payload.values_at(*ACTOR_KEYS).compact.first
+    return if named_actor_id.nil? && STAFF_ONLY_EVENTS.include?(name)
+
     create!(
       event: name,
       audience: EVENTS.fetch(name),
-      actor_id: payload.values_at(*ACTOR_KEYS).compact.first || Current.user&.id,
+      actor_id: named_actor_id || Current.user&.id,
       person_id: payload.values_at(*PERSON_KEYS).compact.first,
       data: clean(payload.except(*ACTOR_KEYS, *PERSON_KEYS))
     )

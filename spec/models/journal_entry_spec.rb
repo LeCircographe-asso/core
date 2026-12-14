@@ -23,6 +23,14 @@ RSpec.describe JournalEntry do
       expect(described_class.last.audience).to eq("super_admin")
     end
 
+    it "keeps staff invitations and leaves out the ones sent by a public sign-up" do
+      ActiveSupport::Notifications.instrument("account.invitation_sent", person_id: person.id, invited_by_id: nil)
+      expect(described_class.count).to eq(0)
+
+      ActiveSupport::Notifications.instrument("account.invitation_sent", person_id: person.id, invited_by_id: actor.id)
+      expect(described_class.last).to have_attributes(event: "account.invitation_sent", actor: actor, person: person)
+    end
+
     it "ignores events that are not listed" do
       expect { ActiveSupport::Notifications.instrument("attendance.created", person_id: person.id) }
         .not_to change(described_class, :count)
