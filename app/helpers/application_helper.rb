@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
-  include Pagy::Frontend
   include MembershipCardHelper
 
   # `offer_permission` : ce qu'on vend sur cet écran décide qui peut l'offrir (People::OfferPolicy).

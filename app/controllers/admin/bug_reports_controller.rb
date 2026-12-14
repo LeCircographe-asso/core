@@ -11,7 +11,7 @@ module Admin
       @bug_reports = @bug_reports.where(status: params[:status]) if params[:status].present?
       @bug_reports = @bug_reports.where(source: params[:source]) if params[:source].present?
 
-      @pagy, @bug_reports = pagy(@bug_reports, items: 20)
+      @pagy, @bug_reports = pagy(@bug_reports, limit: 20)
 
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_breadcrumb I18n.t("admin.bug_reports.breadcrumb"), nil

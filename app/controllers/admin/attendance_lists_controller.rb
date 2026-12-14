@@ -35,7 +35,7 @@ module Admin
       scope = scope.order(start_date: sort)
 
       # Pagination
-      @pagy, @attendance_list = pagy(scope, items: 20)
+      @pagy, @attendance_list = pagy(scope, limit: 20)
 
       add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.lists"), nil
     end

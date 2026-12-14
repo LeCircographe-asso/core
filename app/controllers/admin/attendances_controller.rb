@@ -23,7 +23,7 @@ module Admin
       end
 
       # Pagination
-      @pagy, @attendances = pagy(@attendances.order(date: :desc), items: 20)
+      @pagy, @attendances = pagy(@attendances.order(date: :desc), limit: 20)
 
       add_breadcrumb I18n.t("breadcrumbs.admin.attendances.management"), nil
     end
