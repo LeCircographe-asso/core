@@ -28,6 +28,7 @@ module Accounts
           # Archive the person (soft delete); never report success when nothing was archived.
           return failure(I18n.t("services.errors.person_not_archived")) unless person.archive!
 
+          ActiveSupport::Notifications.instrument("person.archived", person_id: person.id, deleted_by_id: deleted_by.id, reason: reason)
           success(person: person, message: "User deleted successfully")
         end
       rescue ActiveRecord::RecordNotFound => e

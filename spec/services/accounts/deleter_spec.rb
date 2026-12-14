@@ -17,6 +17,7 @@ RSpec.describe Accounts::Deleter do
 
     expect(result).to be_success
     expect(person.reload).to be_archived
+    expect(JournalEntry.last).to have_attributes(event: "person.archived", person: person, actor: admin, audience: "super_admin")
   end
 
   it "refuses an admin deleting a person with payments" do

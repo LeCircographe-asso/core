@@ -23,6 +23,8 @@ module Imports
       end
 
       run.update!(status: :completed, processed_rows: rows.size, finished_at: Time.current, years: years_covered)
+      ActiveSupport::Notifications.instrument("import.completed", import_run_id: run.id, filename: run.filename,
+                                                                  rows: rows.size, actor_id: run.user_id)
     rescue CSV::MalformedCSVError => e
       run.update!(status: :failed, error_message: e.message, finished_at: Time.current)
     rescue StandardError => e
