@@ -9,7 +9,7 @@ module Admin
     def index
       @membership_types = MembershipType.current_versions.order(:category, :price_cents)
       @archived_membership_types = MembershipType.where.not(effective_until: nil).order(effective_until: :desc)
-      add_breadcrumb I18n.t("breadcrumbs.admin.membership_types.types"), nil
+      @membership_counts = Membership.where(membership_type_id: @membership_types.map(&:id)).group(:membership_type_id).count
     end
 
     def show

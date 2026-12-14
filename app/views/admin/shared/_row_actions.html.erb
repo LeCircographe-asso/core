@@ -5,7 +5,9 @@
   <% if local_assigns[:edit_path] %>
     <%= link_to local_assigns[:edit_text] || "Modifier", edit_path, data: local_assigns[:edit_data] || {}, class: "inline-flex items-center justify-center max-sm:min-h-11 max-sm:min-w-11 text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-white hover:border-gray-300 transition-colors" %>
   <% end %>
+  <%= local_assigns[:extra_actions] %>
   <% if local_assigns[:delete_path] %>
-    <%= button_to local_assigns[:delete_text] || "✕", delete_path, method: :delete, data: { turbo_confirm: local_assigns[:confirm_delete_text] }, class: "inline-flex items-center justify-center max-sm:min-h-11 max-sm:min-w-11 text-xs px-2 py-1 rounded-md border border-transparent text-red-400 hover:border-red-100 hover:bg-red-50 bg-transparent cursor-pointer transition-colors" %>
+    <%# delete_label : nom lu par les lecteurs d'écran quand le bouton n'affiche que « ✕ ». %>
+    <%= button_to local_assigns[:delete_text] || "✕", delete_path, method: :delete, data: { turbo_confirm: local_assigns[:confirm_delete_text] }, aria: { label: local_assigns[:delete_label] }, title: local_assigns[:delete_label], class: "inline-flex items-center justify-center max-sm:min-h-11 max-sm:min-w-11 text-xs px-2 py-1 rounded-md border border-transparent text-red-400 hover:border-red-100 hover:bg-red-50 bg-transparent cursor-pointer transition-colors" %>
   <% end %>
 </div>

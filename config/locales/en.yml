@@ -69,6 +69,20 @@ en:
     update:
       success: "Your account is active. Welcome!"
   admin:
+    shared:
+      archived_versions:
+        summary:
+          one: "History (1 archived version)"
+          other: "History (%{count} archived versions)"
+        unarchive: Unarchive
+      list:
+        reorder_hint: "drag or use ↑ ↓ to reorder"
+        edit: Edit
+        delete: "Delete %{label}"
+        move_up: "Move %{label} up"
+        move_down: "Move %{label} down"
+        moved: "Moved to position %{position} of %{count}"
+        reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
       index:
         clear_search: Clear search
