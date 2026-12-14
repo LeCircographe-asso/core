@@ -34,6 +34,11 @@ RSpec.describe Exports::Catalog do
         payment_line_id payment_uuid donated_at payment_status payment_method amount_euros description
         donor_person_id donor_member_number donor_last_name donor_first_name
         receipt_number receipt_issued_at anonymized
+      ] ],
+      # Headers of the members spreadsheet: the import reads by position (Imports::MemberRow::COLUMNS).
+      Exports::MemberSheet => [ 1, [
+        "N°", "N° adhérent", "Nom", "Prénom", "Naissance", "Adresse", "CP", "Ville", "Téléphone", "Email",
+        "Profession", "Spécialité", "Droit image", "Newsletter", "Implication", "Montant", "Méthode", "Date paiement"
       ] ]
     }.each do |export, (version, headers)|
       it "locks #{export.key} v#{version} headers" do
@@ -43,7 +48,7 @@ RSpec.describe Exports::Catalog do
     end
 
     it "registers every export" do
-      expect(described_class::ALL.map(&:key)).to eq(%w[payment_lines memberships contributions attendances donations])
+      expect(described_class::ALL.map(&:key)).to eq(%w[payment_lines memberships contributions attendances donations member_sheet])
     end
   end
 

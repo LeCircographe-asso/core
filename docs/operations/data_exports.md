@@ -13,9 +13,21 @@
 | `contributions` | une cotisation | `purchased_at` |
 | `attendances` | une présence | `date` |
 | `donations` | un don (donateur + n° de reçu de don, non fiscal) | `payments.created_at` |
+| `member_sheet` | une adhésion Cirque, au format du tableur importé | `started_at` |
 
 URL : `/admin/exports/<clé>.csv?from=AAAA-MM-JJ&to=AAAA-MM-JJ` (bornes optionnelles, incluses).
 Fichier : `<clé>_v<version>[_<from>_<to>]_<date du jour>.csv`, UTF-8 avec BOM (Excel), séparateur virgule.
+
+## Tableur des adhérents (`member_sheet`)
+
+Mêmes colonnes, même ordre et mêmes formats que le fichier lu par l'import (`Imports::MemberRow::COLUMNS`) :
+dates `JJ/MM/AAAA`, `oui`/`non`, montant `10` ou `19,99`, méthode en français. Les en-têtes sont ceux du
+tableur (l'import lit par position). Numéro : celui de l'année où l'adhésion commence. Adhésions en
+attente et autres catégories exclues.
+
+Usage : remplir une base vide (staging → production) ou démarrer le tableur de l'année suivante.
+Au réimport, **rien n'est corrigé** : un numéro déjà connu est classé « déjà importé » (décision du
+2026-12-14). Une correction se fait sur la fiche. L'apostrophe anti-formule (`'+33…`) est retirée à la relecture.
 
 ## Faire évoluer un export (les données vont changer)
 
