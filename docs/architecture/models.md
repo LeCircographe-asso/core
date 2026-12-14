@@ -78,7 +78,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Les priorités du mom
 - **Zone 1, à couvrir** : `Admin::PaymentsService`, `People::NewsletterSignup`.
 - **Zone 2** : `Web::Signup`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `UserManagement::UserDeleter`, `People::AccountMerger`.
 
-Contrôleurs : [`controllers.md`](controllers.md).
+Contrôleurs : [`overview.md`, section Contrôleurs](overview.md#️-contrôleurs).
 
 ## 4. Dettes techniques
 

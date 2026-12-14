@@ -40,7 +40,7 @@ Les pages publiques ont une **photo de fond fixe** : elle ne défile pas, ce son
 
 ## Comportement
 
-- **JavaScript seulement si le natif ne suffit pas** : penser d'abord à Turbo, `<dialog>`, `<details>`, la validation HTML5 et le CSS. Détails et exceptions : [`../development/frontend_native.md`](../development/frontend_native.md).
+- **JavaScript seulement si le natif ne suffit pas** : penser d'abord à Turbo, `<dialog>`, `<details>`, la validation HTML5 et le CSS. Détails et exceptions : [`../development/frontend.md`](../development/frontend.md).
 - **Pas de `onclick`, `onchange` ni `style="…"`** dans une vue : la CSP les bloque sans message visible.
 - Une modale est une `<dialog class="modal">` : ne jamais lui donner de `display` (`flex`, `block`…), sinon elle reste visible fermée.
 - Téléphone d'abord : cibles d'au moins 44 px, champs à 16 px, `min-w-0` sur les `fieldset` (sinon ils débordent).

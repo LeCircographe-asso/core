@@ -85,10 +85,9 @@ Un document dont le sujet est clos (migration faite, plan exécuté) est **suppr
 
 ## Architecture
 
-- [`architecture/overview.md`](architecture/overview.md) — Person/User, RGPD, ViewComponents.
+- [`architecture/overview.md`](architecture/overview.md) — Person/User, RGPD, ViewComponents ; conventions des contrôleurs.
 - [`architecture/services.md`](architecture/services.md) — catalogue des services `People::*`.
 - [`architecture/models.md`](architecture/models.md) — modèles, concerns, zones de stabilité, dettes techniques.
-- [`architecture/controllers.md`](architecture/controllers.md) — conventions des contrôleurs (accès, paramètres, erreurs, tests).
 
 ## Tests
 
@@ -97,17 +96,14 @@ Un document dont le sujet est clos (migration faite, plan exécuté) est **suppr
 
 ## Frontend, UX et design
 
-- [`development/turbo.md`](development/turbo.md) — diagnostic Turbo / Frames / Streams / Importmap.
-- [`development/assets.md`](development/assets.md) — règles Propshaft / Tailwind / Importmap, polices.
-- [`development/frontend_native.md`](development/frontend_native.md) — natif d'abord : ce qui est en HTML/CSS, ce qui reste en JS et pourquoi.
+- [`development/frontend.md`](development/frontend.md) — natif d'abord (HTML/CSS, ce qui reste en JS et pourquoi), assets Propshaft / Tailwind / Importmap, polices, Turbo.
 - [`design/color_system.md`](design/color_system.md) — couleurs, règles de design, mobile.
 
 ## Operations
 
 - [`operations/production_checklist.md`](operations/production_checklist.md) — **document unique jusqu'à l'ouverture** : accès, comptes et clés à préparer (GitHub, VPS, Scaleway, pCloud, Mailjet, DNS, Umami, Google, Tailscale…), puis étapes dans l'ordre.
-- [`operations/deployment.md`](operations/deployment.md) — workflow Kamal dev → staging → prod + règles d'or et troubleshooting (source de vérité).
+- [`operations/deployment.md`](operations/deployment.md) — workflow Kamal dev → staging → prod + règles d'or et troubleshooting (source de vérité) ; premier démarrage, seeds, premier super-admin (§10).
 - [`operations/logs.md`](operations/logs.md) — diagnostic staging/prod : Rapports de bug (requêtes + jobs), compte SSH `logs` en lecture seule, logs persistants dans journald.
-- [`operations/cold_start.md`](operations/cold_start.md) — cold start dev/staging/prod, profils de seeds, premier super-admin, structure des bases Solid*.
 - [`operations/analytics.md`](operations/analytics.md) — Umami self-hosted (validé en staging, prod à activer).
 - [`operations/data_exports.md`](operations/data_exports.md) — exports CSV CRM (lignes de paiement, adhésions, cotisations, présences, dons), permission `exports.run`.
 - [`operations/new_association.md`](operations/new_association.md) — installer le logiciel pour une autre association : règles métier fixes, ce qui se change depuis l'admin, dans un fichier ou dans le code, étapes d'installation.
@@ -120,6 +116,6 @@ Un document dont le sujet est clos (migration faite, plan exécuté) est **suppr
 
 ## Documentation interne (équipe)
 
-> Vivant, en évolution. Versionné dans `dev` mais hors de la doc publique. Voir [`internal/README.md`](internal/README.md).
+> Vivant, en évolution. Versionné dans `dev` mais hors de la doc publique. Le dépôt est public : rien de sensible (ni secret, ni IP, ni donnée de membre). Un élément fait est retiré de la todo, un plan clos est supprimé.
 
 - [`internal/todo.md`](internal/todo.md) — backlog produit + dette technique.

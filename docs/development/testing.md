@@ -121,4 +121,4 @@ Une migration qui supprime une table ou une colonne (ou réécrit des données) 
 
 ## Documentation liée
 
-[`../domain/business_logic.md`](../domain/business_logic.md) · [`../domain/happy_path_flows.md`](../domain/happy_path_flows.md) · [`../architecture/services.md`](../architecture/services.md) · [`../architecture/controllers.md`](../architecture/controllers.md) · [`../architecture/models.md`](../architecture/models.md)
+[`../domain/business_logic.md`](../domain/business_logic.md) · [`../domain/happy_path_flows.md`](../domain/happy_path_flows.md) · [`../architecture/services.md`](../architecture/services.md) · [`../architecture/overview.md`](../architecture/overview.md) · [`../architecture/models.md`](../architecture/models.md)

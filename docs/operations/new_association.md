@@ -61,7 +61,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
    - `.github/workflows/deploy-*.yml` : nom de l'image et adresse vérifiée après déploiement ;
    - `config/application.rb` (`config.hosts`), `config/initializers/action_cable.rb` (origines autorisées), `config/initializers/content_security_policy.rb` (domaine des statistiques Umami, ou rien) ;
    - accès et clés à créer : liste complète dans [`production_checklist.md`](production_checklist.md) (serveur, stockage, sauvegardes, envoi d'emails, DNS) ; jamais dans le dépôt, toujours dans `credentials` ou les secrets Kamal.
-6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`cold_start.md`](cold_start.md).
+6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`deployment.md` §10](deployment.md#10-premier-démarrage-et-seeds-dev--staging--production).
 7. **Depuis l'admin** : types d'adhésion et formules de cotisation avec leurs prix, horaires, FAQ, conseil d'administration, partenaires, interrupteurs.
 
 ## 4. Pour les contributeurs : garder le code duplicable

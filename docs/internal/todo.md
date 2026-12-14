@@ -53,7 +53,7 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 
 ## UI / DRY
-- [ ] **Repasse UI/UX du dashboard admin** à cadrer (voir « Colonnes sensibles »). Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend_native.md`).
+- [ ] **Repasse UI/UX du dashboard admin** à cadrer (voir « Colonnes sensibles »). Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 
 ## To verify
