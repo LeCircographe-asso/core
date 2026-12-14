@@ -52,4 +52,46 @@ RSpec.describe "Consent gate", type: :request do
     expect(response).to have_http_status(:redirect)
     expect(response).not_to redirect_to(edit_consent_path)
   end
+
+  context "when a legal text changed after the account accepted it" do
+    let(:user) do
+      create(:user, terms_accepted_at: LegalTexts.consent_since(:terms) - 1.minute,
+                    privacy_accepted_at: LegalTexts.consent_since(:privacy) + 1.minute)
+    end
+
+    it "asks again, naming only the changed text and its version" do
+      get user_path(user)
+      expect(response).to redirect_to(edit_consent_path)
+
+      follow_redirect!
+      version = I18n.l(LegalTexts.consent_since(:terms).to_date, format: :long)
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("consents.edit.texts.terms", date: version)))
+      expect(response.body).not_to include(CGI.escapeHTML(I18n.t("consents.edit.texts.privacy", date: version)))
+    end
+
+    it "lets the account through once accepted again" do
+      patch consent_path, params: { terms: "1", privacy: "1" }
+
+      get user_path(user)
+      expect(response).not_to redirect_to(edit_consent_path)
+    end
+  end
+
+  it "does not ask again after an edit that keeps the version" do
+    login_as(create(:user, terms_accepted_at: LegalTexts.consent_since(:terms) + 1.minute,
+                           privacy_accepted_at: LegalTexts.consent_since(:privacy) + 1.minute))
+
+    get edit_consent_path
+
+    expect(response).not_to redirect_to(edit_consent_path)
+    expect(response).to have_http_status(:redirect)
+  end
+
+  it "shows each text's last update on its page" do
+    get page_path("terms")
+    expect(response.body).to include("Dernière mise à jour le #{I18n.l(LegalTexts.updated_on(:terms), format: :long, locale: :fr)}")
+
+    get page_path("privacy_policy")
+    expect(response.body).to include("Dernière mise à jour le #{I18n.l(LegalTexts.updated_on(:privacy), format: :long, locale: :fr)}")
+  end
 end

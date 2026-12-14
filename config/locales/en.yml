@@ -32,6 +32,10 @@ en:
     edit:
       title: "Before you continue"
       intro: "To use your space, please accept our terms of use and confirm you have read our privacy policy."
+      intro_updated: "Since you last agreed, we have changed %{texts}. Please read them again, then confirm to continue."
+      texts:
+        terms: "the terms of use (version of %{date})"
+        privacy: "the privacy policy (version of %{date})"
       submit: "Accept and continue"
       required: "Please tick both boxes to continue."
       decline: "Don't want to accept? Sign out and write to contact@lecircographe.fr to close your account."
