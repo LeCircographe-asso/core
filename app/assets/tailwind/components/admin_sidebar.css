@@ -81,6 +81,19 @@
     color: #fff;
   }
 
+  /* Current page: brand green tint, violet bar on the left (aria-current set by nav_current). */
+  .sidebar-link[aria-current="page"] {
+    background-color: color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+    color: var(--color-brand-primary);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--color-brand-accent);
+  }
+
+  .sidebar-link[aria-current="page"]:hover {
+    background-color: var(--color-brand-primary);
+    color: #fff;
+  }
+
   .sidebar-link:focus {
     outline: none;
     box-shadow: 0 0 0 2px rgba(31, 92, 85, 0.3);

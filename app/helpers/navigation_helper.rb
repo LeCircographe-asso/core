@@ -14,4 +14,11 @@ module NavigationHelper
 
     current.start_with?("#{path.chomp('/')}/")
   end
+
+  # Valeur d'aria-current pour une entrée de menu : "page" si la page en cours est ce chemin
+  # ou une page en dessous, nil sinon (l'attribut n'est alors pas rendu).
+  # also: autres chemins rattachés à cette entrée (pages ouvertes depuis un hub).
+  def nav_current(path, also: [])
+    "page" if [ path, *also ].any? { |candidate| nav_link_active?(candidate, section: true) }
+  end
 end
