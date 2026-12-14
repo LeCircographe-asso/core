@@ -34,4 +34,17 @@ RSpec.describe NavigationHelper, type: :helper do
       expect(helper.nav_link_active?("/", section: true)).to be(false)
     end
   end
+
+  describe "#nav_current" do
+    before { allow(helper.request).to receive(:path).and_return("/admin/faqs/3/edit") }
+
+    it "marks the entry of the current section as the page" do
+      expect(helper.nav_current("/admin/faqs")).to eq("page")
+      expect(helper.nav_current("/admin/members")).to be_nil
+    end
+
+    it "also marks a hub entry for the pages opened from it" do
+      expect(helper.nav_current("/admin/hubs/pages", also: [ "/admin/faqs" ])).to eq("page")
+    end
+  end
 end
