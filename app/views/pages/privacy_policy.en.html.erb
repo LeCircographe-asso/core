@@ -24,7 +24,11 @@
       <br />
       <strong>Association name:</strong> <%= association.name %>
       <br />
-      <strong>Address:</strong> <%= association.address %>
+      <strong>Registered office:</strong> <%= association.registered_office %>
+      <% if association.registered_office != association.address %>
+      <br />
+      <strong>Venue:</strong> <%= association.address %>
+      <% end %>
       <br />
       <strong>Email contact:</strong> <%= association.email %>
       <br /><br />
