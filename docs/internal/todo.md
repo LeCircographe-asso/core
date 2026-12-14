@@ -54,7 +54,7 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 
 ## UI / DRY
-- [ ] **Repasse UI/UX du dashboard admin** à cadrer (voir « Colonnes sensibles »). Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`). Y régler aussi les deux classes de statistiques qui se recoupent (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`).
+- [ ] **Repasse UI/UX du dashboard admin** (2026-12-14 : menu actif, cartes de statistiques sobres, tableaux Membres / Paiements à 1280 px, filtres des paiements, doublons de totaux et de calculs : faits). Reste : la décision sur les « Colonnes sensibles » ci-dessus. Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 
 ## To verify

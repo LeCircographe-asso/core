@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe Admin::DashboardStatisticsService do
+RSpec.describe Admin::MemberListStats do
   describe "#call" do
     it "counts active memberships by category, matching MembershipType#category (not #name)" do
       create(:membership, :active, membership_type: create(:membership_type, :basic))

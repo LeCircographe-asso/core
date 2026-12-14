@@ -42,7 +42,7 @@ Cette séparation “Entity / Account” garantit :
 1. Le dossier porte le nom du domaine, au pluriel, sans « Management » : `AttendanceLists::`, `MemberNumbers::`, `Accounts::` (pas `Users::`, déjà pris par les vues).
 2. La classe ne répète pas le dossier ; elle dit ce qu'elle fait : `AttendanceLists::Creator`, pas `AttendanceListManagement::AttendanceListCreator`.
 3. Pas de suffixe `Service`, sauf si le nom devient ambigu sans lui.
-4. Les anciens `*Management` ont été renommés (PR #775 à #779, une par dossier, sans alias). Restent hors règle : `Admin::DashboardStatisticsService` et `Admin::DashboardStatsBuilder`, à régler avec la repasse du dashboard admin.
+4. Les anciens `*Management` ont été renommés (PR #775 à #779, une par dossier, sans alias). `Admin::DashboardStatisticsService` est devenu `Admin::MemberListStats` (repasse du dashboard admin).
 
 ### ✅ People::Membership* (Stable)
 - `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
@@ -143,14 +143,14 @@ Cette séparation “Entity / Account” garantit :
 
 **Services non-standard (pas dans *Management):**
 - `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
-- `Admin::DashboardStatisticsService` - Service pour calculer les statistiques du dashboard admin (utilisé dans `Admin::MembersController#index`)
+- `Admin::MemberListStats` - Chiffres de la page Membres (`Admin::MembersController#index`) ; les totaux de personnes suivent les filtres. Les adhésions en cours viennent de `Membership.ongoing_counts`, comme pour `Admin::DashboardStatsBuilder` (accueil du tableau de bord)
 - `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). `FrontDesk::TrainingVisit` (accueil habituel) et `FrontDesk::EventVisit` (événement) disent ce qu'on y vend et où on pointe. Voir `domain/happy_path_flows.md` §8
 - `MemberNumbers` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
 - `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)
 
 **Note:** Ces services ne suivent pas encore les règles de nommage ci-dessus mais sont acceptables car:
-- Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::DashboardStatisticsService)
+- Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::MemberListStats)
 - Services legacy maintenus pour compatibilité
 - Services web spécifiques (Web::Signup)
 

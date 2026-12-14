@@ -47,16 +47,6 @@ module Admin
       def total_offered_formatted
         format_currency(total_offered)
       end
-
-      # « Montant total » est déjà la somme des +Payment.total_cents+ encaissés, hors offerts (adhésion + cotisation + don, etc.).
-      # « Donations » est une ventilation (somme des lignes don) — elle ne doit pas s’ajouter aux revenus.
-      def total_revenue
-        total_amount
-      end
-
-      def total_revenue_formatted
-        format_currency(total_revenue)
-      end
     end
   end
 end
