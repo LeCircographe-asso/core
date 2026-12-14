@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -395,6 +395,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
     t.index ["unsubscribe_token"], name: "index_newsletter_subscribers_on_unsubscribe_token", unique: true
   end
 
+  create_table "notepads", force: :cascade do |t|
+    t.text "body", default: "", null: false
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["updated_by_id"], name: "index_notepads_on_updated_by_id"
+  end
+
   create_table "opening_hours", force: :cascade do |t|
     t.time "close_at"
     t.boolean "closed", default: false, null: false
@@ -633,6 +641,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_150000) do
   add_foreign_key "memberships", "membership_types"
   add_foreign_key "memberships", "people"
   add_foreign_key "newsletter_subscribers", "people", on_delete: :nullify
+  add_foreign_key "notepads", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "opening_hours", "users", column: "updated_by_user_id"
   add_foreign_key "payment_audit_logs", "payments"
   add_foreign_key "payment_audit_logs", "users"

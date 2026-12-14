@@ -113,14 +113,6 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
   describe "payments (Admin::PaymentsController)" do
     let(:person) { create(:person) }
 
-    it "can record a payment" do
-      expect do
-        post admin_payments_path, params: {
-          payment: { person_id: person.id, total_cents: "10", payment_method: "cash" }
-        }
-      end.to change(Payment, :count).by(1)
-    end
-
     it "cannot update a payment" do
       payment = create(:payment, :success, person: person, total_cents: 1500)
 
@@ -155,18 +147,6 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
           checkout: { payer_id: person.id, payment_method: "cash", donation_euros: "5" }
         }
       end.to change(Payment, :count).by(1)
-    end
-  end
-
-  describe "offered payments (Admin::PaymentsController)" do
-    it "cannot record an offered payment" do
-      person = create(:person)
-
-      expect do
-        post admin_payments_path, params: {
-          payment: { person_id: person.id, total_cents: "0", payment_method: "offered", offer_reason: "Solidarity" }
-        }
-      end.not_to change(Payment, :count)
     end
   end
 
@@ -301,11 +281,12 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
 
   describe "notepad (Admin::NotepadsController)" do
     it "can write in the notepad" do
-      Rails.cache.write("notepad", "Original")
+      Notepad.current.update!(body: "Original")
 
       patch admin_notepad_path, params: { notepad: "Changed by volunteer" }
 
-      expect(Rails.cache.read("notepad")).to eq("Changed by volunteer")
+      expect(Notepad.current.body).to eq("Changed by volunteer")
+      expect(Notepad.current.updated_by).to eq(volunteer)
     end
   end
 end

@@ -90,7 +90,7 @@ Rails.application.routes.draw do
     resources :attendance_lists do
       resources :attendances, only: %i[new index create destroy]
     end
-    resources :payments, only: %i[show create edit update index destroy] do
+    resources :payments, only: %i[show edit update index destroy] do
       post :restore, on: :member
       resource :donation_receipt, only: %i[show create], controller: "donation_receipts" do
         post :resend

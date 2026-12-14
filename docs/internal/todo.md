@@ -8,7 +8,7 @@
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché. Dépôt public : jamais de nom, d'email ou d'adresse de membre ici.*
 
 ## Now
-- [ ] **Scaleway, photos HD (staging)** : la clé de staging avait été collée avec « < > » ; corrigé par la PR #717, à fusionner puis vérifier (envoi et suppression). Pas de vraies photos avant.
+- [ ] **Scaleway, photos HD (staging)** : clé corrigée par la PR #717 (fusionnée le 2026-12-13) ; reste à vérifier sur staging l'envoi et la suppression d'une photo. Pas de vraies photos avant.
 - [ ] **Avant la production** : accès Scaleway (photos, Litestream). Depuis #700, Litestream et le snapshot de nuit démarrent vraiment ; si Litestream s'arrête, Puma s'arrête aussi.
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
 - [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
@@ -21,7 +21,6 @@
 
 ## Feuille de route (ordre décidé le 2026-12-01)
 3. **Événements** : reste l'API HelloAsso (voir Later) ; supprimer la colonne `events.picture_url` (ignorée depuis le 2026-12-14) une fois ce code déployé sur staging et en production, branche `chore/drop-event-picture-url-later`.
-5. **Contact & emails** (C1–C8) : PR A faite (messages conservés, boîte admin, anti-spam) ; PR B en cours (objets `[Le Circographe]` / `[Contact · Sujet]`, From / Reply-To, `CONTACT_EMAIL_GENERAL` dans le déploiement, filtres Gmail documentés).
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Vue planning faite (semaine). Emails au demandeur faits (accusé de réception, confirmée, refusée, annulée). Reste : envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
@@ -37,7 +36,6 @@
   - `config.hosts.clear` en prod et staging : kamal-proxy ne laisse passer que le bon domaine, donc risque faible. Le remplacer par le domaine (avec `host_authorization` qui exclut `/up`) au prochain déploiement surveillé.
   - CSP : `script-src` garde `'unsafe-inline'` (ignoré quand un nonce est présent, mais à retirer une fois les scripts en ligne passés au nonce).
   - Prod : ancienne `secret_key_base` toujours en place jusqu'à la réconciliation (voir `production_checklist.md`).
-  - Bloc-notes stocké dans `Rails.cache` (Solid Cache) : il peut être effacé par l'éviction du cache. Le passer en base.
 - [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
 
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
@@ -58,7 +56,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 - [ ] Noms de services qui répètent leur namespace (`OpeningHoursManagement::OpeningHoursUpdater`, `AttendanceListManagement::AttendanceListCreator` / `DailyListGenerator`) : passe de renommage dédiée ; ne pas reproduire le pattern.
 
 ## Later
-- [ ] **Création directe d'un paiement** (`Admin::PaymentsController#create`) : enregistre toujours une ligne `Donation` (« Paiement direct ») ; bouton désactivé, mais la route répond sans contrôle de droits propre. Laissé tel quel (2026-12-03).
 - [ ] Ancien backlog : dire « adhérent » plutôt qu'« utilisateur » dans les textes ; regrouper « Le lieu » et « À propos » (à décider) ; protéger le mot de passe Docker sur le VPS (`docker-credential-pass`).
 - [ ] **Galerie, phase 2/3** : modération des photos de profil membres (pas la galerie admin).
 - [ ] **Billetterie HelloAsso** : l'API publique ne crée pas de formulaire (double saisie obligatoire : `Event` chez nous + formulaire HelloAsso, liés à la main). Paiement via `POST /v5/organizations/{slug}/checkout-intents` (`metadata` : `event_id`, `person_id`) puis webhook signé HMAC-SHA256, avec idempotence (jusqu'à ~16 essais). Table de réservations propre (`event_id`, `person_id`, `payment_id`, référence HelloAsso) ; en attendant, `Event#ticketing_url`. À lever avant : places restantes non exposées par l'endpoint public ; paiement invité ou compte HelloAsso obligatoire (tester en sandbox). Client HTTP maison (Faraday), pas de gem communautaire.

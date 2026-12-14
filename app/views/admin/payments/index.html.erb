@@ -15,15 +15,6 @@
       </div>
 
       <div class="p-6">
-        <!-- Actions principales -->
-        <div class="flex flex-wrap gap-3 mb-6">
-          <%= render Ui::DisabledButtonComponent.new(
-              text: "Nouveau paiement",
-              disabled: true,
-              disabled_reason: "Création de paiement temporairement désactivée"
-            ) %>
-        </div>
-        
         <!-- Barre de recherche et filtres -->
         <div class="admin-filter-panel">
           <%= form_with url: admin_payments_path, method: :get, local: true, class: "flex flex-col md:flex-row gap-4" do |form| %>
