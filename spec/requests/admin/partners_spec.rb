@@ -20,6 +20,17 @@ RSpec.describe "Admin::Partners", type: :request do
       expect(link["data-turbo-frame"]).to eq("modal")
     end
 
+    # Réordonner sans souris (téléphone, clavier) : ↑ ↓ sur chaque ligne, nommés pour les lecteurs d'écran.
+    it "gives each row labelled move up and move down buttons" do
+      create(:partner, name: "Partenaire Un")
+
+      get admin_partners_path
+
+      row = Nokogiri::HTML(response.body).at_css("[data-sortable-row]")
+      expect(row.at_css(%(button[data-action="sortable#moveUp"]))["aria-label"]).to eq("Monter Partenaire Un")
+      expect(row.at_css(%(button[data-action="sortable#moveDown"]))["aria-label"]).to eq("Descendre Partenaire Un")
+    end
+
     it "redirects a volunteer away from the list and the form" do
       login_as(create(:user, :volunteer))
 

@@ -7,7 +7,7 @@
     Politique de Confidentialité
   </h1>
             <p class="mb-5 text-sm font-bold text-center sm:text-base">
-                Dernière mise à jour le 18 Mars 2025
+                Dernière mise à jour le <%= l(LegalTexts.updated_on(:privacy), format: :long) %>
             </p>
             <p class="mb-8 text-sm sm:text-base">
                 La confidentialité et la sécurité de vos données personnelles sont primordiales pour <%= association.name %>. Cette Politique de Confidentialité détaille les types de données que nous collectons, leur utilisation et les mesures que nous mettons en place pour les protéger, conformément au RGPD (Règlement Général sur la Protection des Données).
@@ -21,7 +21,11 @@
                     <br />
                     <strong>Nom de l'association :</strong> <%= association.name %>
                     <br />
-                    <strong>Adresse physique :</strong> <%= association.address %>
+                    <strong>Siège social :</strong> <%= association.registered_office %>
+                    <% if association.registered_office != association.address %>
+                    <br />
+                    <strong>Lieu d'activité :</strong> <%= association.address %>
+                    <% end %>
                     <br />
                     <strong>Contact e-mail :</strong> <%= association.email %>
                     <br /><br />

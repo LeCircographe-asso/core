@@ -124,6 +124,18 @@ RSpec.describe "Contacts", type: :request do
         )
       end
 
+      it "sends the requester an acknowledgement with the request's summary" do
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }
+          .to have_enqueued_mail(RoomBookingMailer, :received)
+
+        expect(RoomBooking.last).to have_attributes(requester_notified_status: "received", requester_notified_at: be_present)
+      end
+
+      it "sends no acknowledgement for a plain message" do
+        expect { post submit_contact_path, params: params.merge(category: "creative_hosting"), as: :turbo_stream }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+      end
+
       it "cannot be confirmed by the visitor" do
         hosting_params[:room_booking] = booking_params.merge(status: "confirmed", internal_notes: "x")
 

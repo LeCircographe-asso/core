@@ -88,7 +88,7 @@
           </article>
 
           <div class="flex flex-col gap-5" data-gsap-reveal-item>
-            <turbo-frame id="events_upcoming" loading="lazy" src="<%= upcoming_events_path %>" class="block">
+            <turbo-frame id="events_upcoming" loading="lazy" src="<%= upcoming_events_path %>" target="_top" class="block">
           <%= render "home/upcoming_events", events: @upcoming_events %>
         </turbo-frame>
             <div class="text-center">

@@ -59,7 +59,7 @@ class Person < ApplicationRecord
   def formatted_member_number
     return "Non assigné" if member_number.blank?
 
-    parsed = MemberNumberManagement.parse(member_number)
+    parsed = MemberNumbers.parse(member_number)
     return member_number unless parsed
 
     "#{parsed[:year]} - #{parsed[:type]} - ##{parsed[:number]}"
@@ -68,7 +68,7 @@ class Person < ApplicationRecord
   def member_number_details
     return nil if member_number.blank?
 
-    MemberNumberManagement.parse(member_number)
+    MemberNumbers.parse(member_number)
   end
 
   def member_number_history
@@ -98,7 +98,7 @@ class Person < ApplicationRecord
     current_history = current_member_number_history
     current_history&.mark_as_replaced!
 
-    new_number = MemberNumberManagement.generate(new_membership_type)
+    new_number = MemberNumbers.generate(new_membership_type)
 
     member_number_histories.create!(
       member_number: new_number,

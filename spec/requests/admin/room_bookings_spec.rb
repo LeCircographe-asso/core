@@ -58,6 +58,57 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       expect(booking.daily_end_time.strftime("%H:%M")).to eq("17:30")
     end
 
+    describe "emails to the requester" do
+      let(:confirm) { { status: "confirmed", daily_start_time: "09:00", daily_end_time: "17:30" } }
+
+      before { login_as(admin) }
+
+      it "sends the new status's email when the box is left checked" do
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", room_booking: confirm } }
+          .to have_enqueued_mail(RoomBookingMailer, :confirmed)
+
+        expect(booking.reload.requester_notified_status).to eq("confirmed")
+        follow_redirect!
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.notified", status: "Confirmée", email: booking.contact_email)))
+      end
+
+      it "sends nothing when the box is unchecked, the status is unchanged or has no email" do
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "0", room_booking: confirm } }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", room_booking: { project_name: "Autre" } } }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", room_booking: { status: "option" } } }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+      end
+
+      it "sends or sends again the current status's email from the booking page" do
+        booking.update!(status: :declined)
+
+        get admin_room_booking_path(booking)
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.not_notified")))
+
+        expect { post notify_requester_admin_room_booking_path(booking) }.to have_enqueued_mail(RoomBookingMailer, :declined)
+        follow_redirect!
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.notify_again", status: "Refusée")))
+      end
+
+      it "notes nothing as sent while deliveries are switched off" do
+        booking.update!(status: :confirmed, daily_start_time: "09:00", daily_end_time: "17:30")
+        allow(RoomBookingMailer).to receive(:perform_deliveries).and_return(false)
+
+        expect { post notify_requester_admin_room_booking_path(booking) }.not_to have_enqueued_mail(RoomBookingMailer)
+        expect(booking.reload.requester_notified_at).to be_nil
+        expect(flash[:alert]).to eq(I18n.t("admin.room_bookings.notify_requester.failed"))
+      end
+
+      it "has no email to send while the request is under discussion" do
+        booking.update!(status: :in_discussion)
+
+        expect { post notify_requester_admin_room_booking_path(booking) }.not_to have_enqueued_mail(RoomBookingMailer)
+        expect(flash[:alert]).to eq(I18n.t("admin.room_bookings.notify_requester.failed"))
+      end
+    end
+
     it "shows the message and the needs to an admin" do
       booking.update!(description: "Un duo", technical_needs: "Trapèze fixe", participants_count: 4)
       login_as(admin)
@@ -132,6 +183,24 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       expect { post admin_room_bookings_path, params: { room_booking: valid_params } }.to change(RoomBooking, :count).by(1)
     end
 
+    it "shows the week's planning and moves from week to week" do
+      monday = Date.current.next_week
+      create(:room_booking, project_name: "Duo aérien", status: :confirmed, starts_on: monday + 2, ends_on: monday + 2,
+                            daily_start_time: "09:00", daily_end_time: "12:00")
+      create(:event, name: "Soirée cabaret", date: (monday + 3).in_time_zone.change(hour: 20))
+      login_as(admin)
+
+      get planning_admin_room_bookings_path(week: monday + 4)
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Duo aérien", "09:00 – 12:00", I18n.t("admin.room_bookings.planning.opening_hours"))
+      expect(response.body).to include("Soirée cabaret", I18n.t("admin.room_bookings.planning.from", time: "20:00"))
+      expect(response.body).to include(planning_admin_room_bookings_path(week: monday - 7), planning_admin_room_bookings_path(week: monday + 7))
+      expect(response.body).not_to match(/translation missing/i)
+
+      get planning_admin_room_bookings_path(week: "pas une date")
+      expect(response.body).to include(I18n.l(Date.current.beginning_of_week, format: :long))
+    end
+
     describe "for a volunteer" do
       before { login_as(create(:user, :volunteer)) }
 
@@ -142,6 +211,11 @@ RSpec.describe "Admin::RoomBookings", type: :request do
 
         get admin_room_bookings_path
         expect(response).to have_http_status(:success)
+
+        get planning_admin_room_bookings_path(week: booking.starts_on)
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include(booking.project_name)
+        expect(response.body).not_to include(booking.contact_email)
 
         get admin_room_booking_path(booking)
         expect(response.body).to include(booking.project_name, "10:00 – 18:00", I18n.t("room_bookings.day_unused"))
@@ -154,6 +228,7 @@ RSpec.describe "Admin::RoomBookings", type: :request do
         expect(booking.reload).to be_received
 
         expect { post admin_room_bookings_path, params: { room_booking: valid_params } }.not_to change(RoomBooking, :count)
+        expect { post notify_requester_admin_room_booking_path(booking) }.not_to have_enqueued_mail(RoomBookingMailer)
       end
     end
   end

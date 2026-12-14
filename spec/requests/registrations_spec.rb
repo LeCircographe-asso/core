@@ -63,6 +63,18 @@ RSpec.describe "Registrations", type: :request do
       expect(flash[:info]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
+    it "accepts 30 sign-ups an hour from one network, then refuses" do
+      30.times { |i| post registration_path, params: { signup: params[:signup].merge(email: "person#{i}@example.com") } }
+
+      expect(Person.where("email LIKE ?", "person%@example.com").count).to eq(30)
+
+      expect do
+        post registration_path, params: { signup: params[:signup].merge(email: "late@example.com") }
+      end.not_to change(Person, :count)
+      expect(response).to redirect_to(new_registration_path)
+      expect(flash[:alert]).to eq(I18n.t("registrations.rate_limited_alert"))
+    end
+
     it "shows validation errors without creating anything" do
       expect do
         post registration_path, params: { signup: { first_name: "", last_name: "Dupont", email: "not-an-email" } }

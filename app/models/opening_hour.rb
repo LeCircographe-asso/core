@@ -32,6 +32,11 @@ class OpeningHour < ApplicationRecord
 
   scope :ordered, -> { order(:day) }
 
+  # Clé du jour courant (« lundi »…). Pas strftime("%A") : il donne le nom anglais (« monday »).
+  def self.today_key(date = Date.current)
+    DAYS.key((date.wday - 1) % 7).to_s
+  end
+
   def self.schedule_hash
     schedule = DEFAULT_SCHEDULE.dup
 

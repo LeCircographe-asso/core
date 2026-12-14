@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Passwords", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe "GET /passwords/new" do
     it "renders the reset request page" do
       get new_password_path
@@ -96,6 +98,28 @@ RSpec.describe "Passwords", type: :request do
       }
 
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "accepts the 7-day link of a welcome email, once" do
+      user = create(:user)
+      token = user.generate_token_for(:account_setup)
+
+      travel 6.days do
+        patch password_path(token), params: { password: "new-password", password_confirmation: "new-password" }
+        expect(response).to redirect_to(new_session_path)
+
+        get edit_password_path(token)
+        expect(response).to redirect_to(new_password_path)
+      end
+    end
+
+    it "refuses a common password" do
+      user = create(:user)
+
+      patch password_path(user.generate_token_for(:password_reset)), params: { password: "azertyuiop123", password_confirmation: "azertyuiop123" }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("activerecord.errors.models.user.attributes.password.too_common")))
     end
 
     it "redirects invalid tokens to the reset request page" do

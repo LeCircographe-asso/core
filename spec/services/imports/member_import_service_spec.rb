@@ -24,6 +24,7 @@ RSpec.describe Imports::MemberImportService do
     expect(payment).to have_attributes(total_cents: 1999, recorded_by_id: admin.id)
     expect(payment.created_at.to_date).to eq(Date.new(2025, 8, 10))
     expect(run).to have_attributes(status: "completed", total_rows: 1, processed_rows: 1)
+    expect(JournalEntry.find_by(event: "import.completed")).to have_attributes(actor: admin, data: include("import_run_id" => run.id, "rows" => 1))
   end
 
   it "keeps a re-import idempotent: same number is a duplicate, nothing is written" do

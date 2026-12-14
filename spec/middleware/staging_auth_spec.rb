@@ -53,6 +53,24 @@ RSpec.describe StagingAuth do
       status, = call_with("/service-worker.js")
       expect(status).to eq(200)
     end
+
+    it "lets the right user and password through, and nothing else" do
+      basic = ->(user, password) { { "HTTP_AUTHORIZATION" => "Basic #{Base64.strict_encode64("#{user}:#{password}")}" } }
+      call = ->(headers) { middleware.call(Rack::MockRequest.env_for("/", "HTTP_HOST" => "staging.lecircographe.fr", **headers)).first }
+
+      expect(call.(basic.("staging", "secret"))).to eq(200)
+      expect(call.(basic.("staging", "secreT"))).to eq(401)
+      expect(call.(basic.("other", "secret"))).to eq(401)
+      expect(call.(basic.("staging", ""))).to eq(401)
+    end
+
+    it "refuses everyone when no staging password is set" do
+      ENV.delete("STAGING_PASSWORD")
+      env = Rack::MockRequest.env_for("/", "HTTP_HOST" => "staging.lecircographe.fr",
+                                           "HTTP_AUTHORIZATION" => "Basic #{Base64.strict_encode64("staging:")}")
+
+      expect(middleware.call(env).first).to eq(401)
+    end
   end
 
   context "when host is not staging" do

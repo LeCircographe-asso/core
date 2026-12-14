@@ -36,8 +36,9 @@ RSpec.describe Session, type: :model do
       expect(session_for(:volunteer, idle_for: 29.minutes)).not_to be_idle_expired
     end
 
-    it "never expires web visitor sessions" do
-      expect(session_for(:no_role, idle_for: 30.days)).not_to be_idle_expired
+    it "expires member sessions after a week without visit" do
+      expect(session_for(:no_role, idle_for: 6.days)).not_to be_idle_expired
+      expect(session_for(:no_role, idle_for: 8.days)).to be_idle_expired
     end
   end
 

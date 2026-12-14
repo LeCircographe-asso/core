@@ -1,3 +1,6 @@
-<div class="divide-y divide-gray-50" data-controller="sortable" data-sortable-url-value="<%= reorder_url %>">
+<div class="divide-y divide-gray-100" data-controller="sortable" data-sortable-url-value="<%= reorder_url %>"
+     data-sortable-moved-message-value="<%= t("admin.shared.list.moved") %>"
+     data-sortable-failed-message-value="<%= t("admin.shared.list.reorder_failed") %>">
   <%= yield %>
+  <p class="sr-only" aria-live="polite" data-sortable-target="status"></p>
 </div>

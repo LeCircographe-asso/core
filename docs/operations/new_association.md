@@ -29,15 +29,15 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 
 | Module | Depuis l'admin | Dans un fichier | Code à modifier |
 | --- | --- | --- | --- |
-| **Identité** (nom, adresse, email, site, SIRET, carte, réseaux) | — | `config/association.yml` | — |
+| **Identité** (nom, adresse du lieu, siège social, email, site, SIRET, carte, réseaux) | — | `config/association.yml` | — |
 | **CRM** : fiches, comptes, import CSV, exports | fiches, rôles, import et exports (`/admin/members`, `/admin/imports`) | — | colonnes du fichier d'import (`Imports::MemberImportService`) si le tableur source est différent |
 | **Adhésions** | types, prix et versions (`/admin/membership_types`) | noms des catégories : `membership_types.categories` dans `config/locales/fr.yml` et `en.yml`, puis les phrases qui les citent (étape 3) | règles (§1) |
 | **Cotisations** | formules, prix et versions (`/admin/contribution_formulas`) | — | durées et types de formule (§1) |
-| **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
+| **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu (siège social) : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
 | **Accueil et présences** | passage, listes de présence, accueil d'événement | — | règles (§1) |
 | **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb` | — |
 | **Pages publiques** (accueil, le lieu, activités, adhérer, contact) | — | textes : `views.pages.*` dans `config/locales/` ; images : `app/assets/images/` | mise en page (`app/views/pages/`) |
-| **Pages légales** (CGU, confidentialité) | — | identité et SIRET viennent de `config/association.yml` | le reste du texte, à faire relire : `app/views/pages/terms*.html.erb`, `privacy_policy*.html.erb` |
+| **Pages légales** (CGU, confidentialité) | — | identité et SIRET viennent de `config/association.yml` | le reste du texte, à faire relire : `app/views/pages/terms*.html.erb`, `privacy_policy*.html.erb` ; leurs dates (mise à jour, accord à redemander) dans `app/models/legal_texts.rb` |
 | **Emails** | messages de contact reçus | expéditeur et contact : `config/association.yml` ; textes : `config/locales/` et `app/views/*_mailer/` | — |
 | **Interrupteurs** (inscription publique, réservation de salle) | `/admin/feature_flags` | valeur par défaut : `PUBLIC_REGISTRATION_ENABLED`, `ROOM_BOOKING_ENABLED` dans `config/deploy.*.yml` | — |
 | **Apparence** | — | logo `app/assets/images/logo.webp`, icône `public/icon.png` et `icon.svg`, couleurs `--color-brand-*` dans `app/assets/tailwind/application.css`, police `app/assets/images/fonts/` | — |
@@ -49,7 +49,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
 ## 3. Installer une nouvelle association, dans l'ordre
 
 1. **Copier le projet** dans le dépôt de l'association.
-2. **Identité** : remplir `config/association.yml` (nom, nom court, description, emails, site, adresse, SIRET, coordonnées de la carte, réseaux). Un SIRET vide affiche un texte d'attente dans les CGU.
+2. **Identité** : remplir `config/association.yml` (nom, nom court, description, emails, site, adresse du lieu, siège social (celui de l'INSEE : pages légales et reçus de don), SIRET, coordonnées de la carte, réseaux). Un SIRET vide affiche un texte d'attente dans les CGU.
 3. **Noms des catégories** : `membership_types.categories` dans `config/locales/fr.yml` et `en.yml` si « Basique » et « Cirque » ne conviennent pas. Ces clés donnent le nom seul (listes, compteurs, formulaires, erreurs des services) ; une dizaine de phrases de l'accueil, de la fiche et de l'espace membre citent encore la catégorie en toutes lettres (« adhésion Cirque », « Passage en Cirque », « cotisation cirque ») et sont à réécrire aussi, de même que les pages publiques. Pour les trouver :
 
    ```bash
@@ -61,7 +61,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
    - `.github/workflows/deploy-*.yml` : nom de l'image et adresse vérifiée après déploiement ;
    - `config/application.rb` (`config.hosts`), `config/initializers/action_cable.rb` (origines autorisées), `config/initializers/content_security_policy.rb` (domaine des statistiques Umami, ou rien) ;
    - accès et clés à créer : liste complète dans [`production_checklist.md`](production_checklist.md) (serveur, stockage, sauvegardes, envoi d'emails, DNS) ; jamais dans le dépôt, toujours dans `credentials` ou les secrets Kamal.
-6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`cold_start.md`](cold_start.md).
+6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`deployment.md` §10](deployment.md#10-premier-démarrage-et-seeds-dev--staging--production).
 7. **Depuis l'admin** : types d'adhésion et formules de cotisation avec leurs prix, horaires, FAQ, conseil d'administration, partenaires, interrupteurs.
 
 ## 4. Pour les contributeurs : garder le code duplicable

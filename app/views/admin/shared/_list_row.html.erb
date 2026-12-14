@@ -1,0 +1,34 @@
+<%# Une ligne de liste de référence de l'admin. Le contenu vient du bloc ; les boutons restent toujours visibles.
+    sortable: true ajoute la poignée (glisser à la souris) et ↑ ↓ (doigt, clavier) ; la ligne doit alors être dans
+    admin/shared/sortable_list. label : nom de l'élément, lu par les lecteurs d'écran sur ↑ ↓ et ✕. %>
+<% sortable = local_assigns.fetch(:sortable, false) %>
+<% label = local_assigns[:label].to_s %>
+<% chip = "inline-flex items-center justify-center max-sm:min-h-11 max-sm:min-w-11 text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-white hover:border-gray-300 transition-colors disabled:opacity-30 disabled:pointer-events-none" %>
+<%= tag.div class: "flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 px-3 py-3 hover:bg-gray-50/60 transition-colors",
+            draggable: (sortable ? "true" : nil),
+            data: (sortable ? { sortable_row: "", id: item.id, action: "dragstart->sortable#dragstart dragend->sortable#dragend dragover->sortable#dragover dragleave->sortable#dragleave drop->sortable#drop" } : {}) do %>
+  <% if sortable %>
+    <span class="shrink-0 text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing select-none text-base leading-none [@media(hover:none)]:hidden" aria-hidden="true">⠿</span>
+    <span class="shrink-0 text-xs font-mono text-gray-300 w-4 text-right select-none tabular-nums" data-sortable-number><%= local_assigns[:index].to_i + 1 %></span>
+  <% end %>
+  <%= yield %>
+  <div class="flex items-center gap-1 shrink-0 max-sm:w-full max-sm:justify-end">
+    <% if sortable %>
+      <button type="button" class="<%= chip %>" data-sortable-move="up" data-action="sortable#moveUp"
+              aria-label="<%= t("admin.shared.list.move_up", label:) %>" title="<%= t("admin.shared.list.move_up", label:) %>">↑</button>
+      <button type="button" class="<%= chip %>" data-sortable-move="down" data-action="sortable#moveDown"
+              aria-label="<%= t("admin.shared.list.move_down", label:) %>" title="<%= t("admin.shared.list.move_down", label:) %>">↓</button>
+    <% end %>
+    <%= render "admin/shared/row_actions",
+               show_path: local_assigns[:show_path],
+               show_text: local_assigns[:show_text],
+               edit_path: local_assigns[:edit_path],
+               edit_text: local_assigns[:edit_text] || t("admin.shared.list.edit"),
+               edit_data: local_assigns.fetch(:edit_data, {}),
+               extra_actions: local_assigns[:extra_actions],
+               delete_path: local_assigns[:delete_path],
+               delete_text: "✕",
+               delete_label: t("admin.shared.list.delete", label:),
+               confirm_delete_text: local_assigns[:confirm_delete_text] %>
+  </div>
+<% end %>

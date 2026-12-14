@@ -13,19 +13,15 @@ module Admin
     def index
       people_scope = Admin::Members::IndexQuery.new(params).call
 
-      items_per_page = params[:items]&.to_i || 15
-      @pagy, @people = pagy(people_scope, items: items_per_page)
+      @pagy, @people = pagy(people_scope, limit: per_page_limit(params[:items]))
 
-      statistics_service = Admin::DashboardStatisticsService.new(base_people: people_scope)
-      statistics = statistics_service.call
+      statistics = Admin::MemberListStats.new(base_people: people_scope).call
       @total_people = statistics[:total_people]
-      @people_with_user = statistics[:people_with_user]
       @people_without_user = statistics[:people_without_user]
       @new_users_yesterday = statistics[:new_users_yesterday]
       @basic_memberships = statistics[:basic_memberships]
       @circus_memberships = statistics[:circus_memberships]
       @active_memberships = statistics[:active_memberships]
-      @users_this_month = statistics[:users_this_month]
 
       add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), nil
     end
@@ -70,7 +66,7 @@ module Admin
     end
 
     def destroy
-      deleter = UserManagement::UserDeleter.new(
+      deleter = Accounts::Deleter.new(
         person_id: @person.id,
         deleted_by_id: current_user.id,
         reason: "Suppression via interface admin"

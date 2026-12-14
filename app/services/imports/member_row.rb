@@ -12,10 +12,21 @@ module Imports
       newsletter: 13, get_involved: 14, amount: 15, payment_method: 16, payment_date: 17
     }.freeze
 
+    # En-têtes du tableur, pour l'export au même format (Exports::MemberSheet) ; l'import ne les lit pas.
+    SHEET_HEADERS = {
+      row_index: "N°", member_number: "N° adhérent", last_name: "Nom", first_name: "Prénom", birth_date: "Naissance",
+      address: "Adresse", zip_code: "CP", town: "Ville", phone: "Téléphone", email: "Email", occupation: "Profession",
+      specialty: "Spécialité", image_rights: "Droit image", newsletter: "Newsletter", get_involved: "Implication",
+      amount: "Montant", payment_method: "Méthode", payment_date: "Date paiement"
+    }.freeze
+
+    # Protection contre les formules ajoutée par nos exports (« '+33… ») : retirée à la relecture.
+    EXPORT_FORMULA_GUARD = /\A'(?=[=+\-@])/
+
     attr_reader :data
 
     def self.from_csv(csv_row)
-      new(COLUMNS.to_h { |key, index| [ key.to_s, csv_row[index].to_s.strip.presence ] })
+      new(COLUMNS.to_h { |key, index| [ key.to_s, csv_row[index].to_s.strip.sub(EXPORT_FORMULA_GUARD, "").presence ] })
     end
 
     def initialize(data)
@@ -28,7 +39,7 @@ module Imports
 
     # Année du numéro d'adhérent (« 26C014 » → 2026) : le numéro change à chaque année civile d'adhésion.
     def number_year
-      MemberNumberManagement::Policy.parse(member_number)&.dig(:year)&.to_i
+      MemberNumbers::Policy.parse(member_number)&.dig(:year)&.to_i
     end
 
     def email
@@ -56,6 +67,7 @@ module Imports
       when /chèque|cheque|check/ then "cheque"
       when /carte|card|cb/ then "card"
       when /virement|transfer/ then "transfer"
+      when /offert|offered/ then "offered"
       else "cash"
       end
     end

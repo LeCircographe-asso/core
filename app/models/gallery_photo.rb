@@ -21,6 +21,15 @@ class GalleryPhoto < ApplicationRecord
   after_create_commit -> { GalleryPhotos::ArchiveOriginalJob.perform_later(self) }
 
   scope :ordered, -> { order(:position, :created_at) }
+  # Quelques photos au hasard tirées par la base, sans charger toute la galerie.
+  scope :random_sample, ->(count) { reorder(Arel.sql("RANDOM()")).limit(count) }
+
+  # Première photo de chaque album (ordre de l'album), en une requête : la couverture des cartes.
+  def self.album_covers(albums)
+    ranked = where(gallery_album_id: albums.map(&:id))
+             .select("gallery_photos.*, ROW_NUMBER() OVER (PARTITION BY gallery_album_id ORDER BY position, created_at) AS album_rank")
+    from(ranked, :gallery_photos).where(album_rank: 1)
+  end
   scope :without_album, -> { where(gallery_album_id: nil) }
   # Galerie publique : photos hors album ou dans un album publié (un brouillon ne publie rien).
   scope :publicly_visible, -> { without_album.or(where(gallery_album_id: GalleryAlbum.published.select(:id))) }

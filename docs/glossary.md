@@ -56,7 +56,7 @@
 
 #### Adhésion — `Membership`
 - **Définition** : contrat annuel donnant à une `Person` le statut de membre de l'association, lié à un `MembershipType` (Basic / Cirque Plein / Cirque Réduit). Statuts : `pending → active → inactive → expired`. Une seule adhésion active par personne (validation d'overlap).
-- **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `People::MembershipCreator` + `MemberNumberManagement.reissue!` (nouveau numéro d'adhérent annuel).
+- **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `People::MembershipCreator` + `MemberNumbers.reissue!` (nouveau numéro d'adhérent annuel).
 - **Usage correct** :
   - « Adhésion Cirque Tarif Réduit active jusqu'au 31/12/2026 ».
   - « Upgrade Basic → Circus : 7 € (plein tarif Cirque Réduit) ».
@@ -153,7 +153,7 @@
   - Lien vers `Event` par sa liste (`AttendanceList#event`).
 
 #### Liste de présence — `AttendanceList`
-- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi ; celle d'un événement par `Event#attendance_list!` (une par événement).
+- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceLists::DailyGenerator`, tous les jours y compris le lundi ; celle d'un événement par `Event#attendance_list!` (une par événement).
 
 #### Événement — `Event`
 - **Définition** : événement organisé (spectacle, atelier, bénévolat, autre) : accroche, description riche, image, début/fin, lieu, tarifs (plein, réduit ; vide = gratuit), jauge indicative.

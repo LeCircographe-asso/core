@@ -46,6 +46,7 @@ class FeatureFlag
 
       FeatureFlagChange.create!(flag: key.to_s, enabled:, changed_by_user: by)
       Current.feature_flag_states = nil
+      ActiveSupport::Notifications.instrument("feature_flag.switched", flag: key.to_s, enabled:, actor_id: by&.id)
       true
     end
 

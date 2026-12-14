@@ -6,7 +6,7 @@ module Admin
 
     # POST /admin/member_numbers/suggest
     def suggest
-      suggester = MemberNumberManagement::MemberNumberSuggester.new(
+      suggester = MemberNumbers::Suggester.new(
         membership_type: params[:membership_type] || "BASIQUE"
       )
 
@@ -28,7 +28,7 @@ module Admin
 
     # PATCH /admin/member_numbers/:id/change
     def change
-      changer = MemberNumberManagement::MemberNumberChanger.new(
+      changer = MemberNumbers::Changer.new(
         person_id: @person.id,
         new_member_number: params[:member_number],
         new_membership_type: params[:new_membership_type],

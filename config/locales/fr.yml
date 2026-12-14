@@ -34,6 +34,10 @@ fr:
     edit:
       title: "Avant de continuer"
       intro: "Pour utiliser votre espace, merci d'accepter nos conditions générales d'utilisation et de confirmer avoir lu notre politique de confidentialité."
+      intro_updated: "Depuis votre dernier accord, nous avons modifié %{texts}. Merci de relire, puis de confirmer pour continuer."
+      texts:
+        terms: "les conditions générales d'utilisation (version du %{date})"
+        privacy: "la politique de confidentialité (version du %{date})"
       submit: "J'accepte et je continue"
       required: "Merci de cocher les deux cases pour continuer."
       decline: "Vous ne souhaitez pas accepter ? Déconnectez-vous et écrivez-nous à contact@lecircographe.fr pour fermer votre compte."
@@ -218,7 +222,23 @@ fr:
               must_accept: Vous devez accepter les CGU pour continuer.
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
+            password:
+              too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : choisissez-en un autre"
   admin:
+    shared:
+      archived_versions:
+        summary:
+          one: "Historique (1 version archivée)"
+          other: "Historique (%{count} versions archivées)"
+        unarchive: Désarchiver
+      list:
+        reorder_hint: "glisser ou ↑ ↓ pour réordonner"
+        edit: Modifier
+        delete: "Supprimer %{label}"
+        move_up: "Monter %{label}"
+        move_down: "Descendre %{label}"
+        moved: "Déplacé en position %{position} sur %{count}"
+        reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
       index:
         clear_search: Effacer la recherche
@@ -231,6 +251,7 @@ fr:
         close: "Fermé"
         archived: "Archivé"
     sidebar:
+      journal: "Journal"
       dashboard: "Tableau de bord"
       menu: "Menu"
       view_site: "Voir le site"
@@ -424,6 +445,39 @@ fr:
         create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
         ignore: "Ignorer la ligne"
         hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
+    journal_entries:
+      index:
+        title: "Journal"
+        subtitle_super_admin: "Les actions sensibles de l'équipe, comptes et fonctionnalités compris. Effacées après 2 ans."
+        subtitle_admin: "Les actions sensibles du travail courant : paiements, présences, numéros, exports. Effacées après 2 ans."
+        filter_event: "Type d'action"
+        all_events: "Toutes les actions"
+        filter: "Filtrer"
+        no_actor: "Système"
+        empty: "Aucune action enregistrée."
+        events:
+          payment_created: "Paiement enregistré"
+          payment_updated: "Paiement modifié"
+          payment_cancelled: "Paiement annulé"
+          payment_restored: "Paiement restauré"
+          membership_upgraded: "Adhésion passée en Cirque"
+          contribution_upgraded: "Cotisation changée"
+          attendance_deleted: "Présence supprimée"
+          attendance_list_created: "Liste de présence créée"
+          attendance_list_updated: "Liste de présence modifiée"
+          attendance_list_deleted: "Liste de présence supprimée"
+          member_number_changed: "Numéro d'adhérent changé"
+          donation_receipt_issued: "Reçu de don émis"
+          export_admin: "Export de données"
+          newsletter_updated: "Newsletter modifiée"
+          account_invitation_sent: "Invitation à activer le compte"
+          user_role_changed: "Rôle changé"
+          user_login_email_changed: "E-mail de connexion changé"
+          user_updated: "Compte modifié"
+          people_account_merged: "Fiches fusionnées"
+          person_archived: "Fiche archivée"
+          import_completed: "Import terminé"
+          feature_flag_switched: "Fonctionnalité changée"
     feature_flags:
       index:
         title: Fonctionnalités
@@ -446,7 +500,7 @@ fr:
         flags:
           room_booking:
             name: "Réservation de la salle"
-            description: "Demandes de salle depuis le formulaire de contact et suivi dans l'admin. Encore en construction : pas d'email de confirmation ni de planning."
+            description: "Demandes de salle depuis le formulaire de contact, suivi et planning de la semaine dans l'admin, emails au demandeur. Reste à faire : l'envoi vers Google Agenda."
           public_registration:
             name: Inscriptions publiques
             description: Création de compte depuis le site. La connexion reste possible quand c'est désactivé.
@@ -490,6 +544,9 @@ fr:
           donations:
             title: Dons
             description: Une ligne par don, avec le donateur et le numéro de reçu de don s'il a été émis. Filtré sur la date du don.
+          member_sheet:
+            title: Tableur des adhérents (format de l'import)
+            description: "Une ligne par adhésion Cirque, dans les colonnes et l'ordre du fichier d'import : pour remplir une base vide ou démarrer le tableur de l'année suivante. Au réimport, un numéro déjà connu est ignoré ; corriger plutôt sur la fiche. Filtré sur la date de début."
     base:
       unauthorized_alert: Vous n'avez pas accès à cette page.
       sign_in_required_alert: Connecte-toi avec un compte autorisé pour accéder à l’administration.
@@ -596,6 +653,9 @@ fr:
         success: Photo supprimée de la galerie
     room_bookings:
       disabled: "La réservation de la salle n'est pas activée."
+      notified: "Email « %{status} » envoyé à %{email}."
+      notify_requester:
+        failed: "Email non envoyé : aucun email n'est prévu pour ce statut, ou les envois sont coupés sur ce serveur, ou il n'a pas pu partir. Réessayez plus tard."
       index:
         title: "Réservations de salle"
         intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."
@@ -607,12 +667,32 @@ fr:
           all: "Toutes"
         new: "Nouvelle demande"
         empty: "Aucune demande à afficher."
+        planning: "Planning"
+      planning:
+        title: "Planning de la salle"
+        intro: "Ce qui occupe la salle, jour par jour : réservations, événements et ouverture au public. Les demandes pas encore tenues sont en pointillés."
+        list: "Liste des demandes"
+        week: "Du %{from} au %{to}"
+        previous: "Semaine précédente"
+        current: "Cette semaine"
+        next: "Semaine suivante"
+        nav_label: "Changer de semaine"
+        free: "Salle libre"
+        whole_day: "toute la journée"
+        from: "dès %{time}"
+        event: "Événement"
+        opening_hours: "Ouverture au public"
       show:
         contact_message: "Voir le message d'origine"
         updated_by: "Modifiée par %{name} le %{date}"
         edit: "Modifier"
         reply: "Écrire un email"
         reply_subject: "Votre demande de salle : %{project}"
+        notified: "Dernier email au demandeur : « %{status} », le %{date}."
+        not_notified: "Aucun email envoyé au demandeur pour l'instant."
+        notify: "Envoyer l'email « %{status} »"
+        notify_again: "Renvoyer l'email « %{status} »"
+        notify_confirm: "Envoyer l'email « %{status} » à %{email} ?"
       new:
         title: "Nouvelle demande de salle"
       edit:
@@ -622,7 +702,8 @@ fr:
       update:
         success: "Demande mise à jour."
       form:
-        status_hint: "« Option » et « Confirmée » demandent les heures. Aucun email n'est envoyé au contact."
+        status_hint: "« Option » et « Confirmée » demandent les heures."
+        notify_requester: "Prévenir le demandeur par email si le statut passe à « Confirmée », « Refusée » ou « Annulée »"
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
         add_day: "+ Ajouter un jour"
@@ -911,9 +992,6 @@ fr:
       show:
         use_inline_notice: Utilisez l'édition inline pour modifier les paiements
       not_found_alert: Paiement introuvable.
-      create:
-        created_notice: Paiement créé avec succès
-        failure_alert: 'Erreur lors de la création du paiement: %{message}'
       update:
         success_notice: Mise à jour réussie
         failure_alert: 'Échec de la mise à jour: %{message}'
@@ -1447,6 +1525,25 @@ fr:
       not_you: "Ce n'est pas vous ?"
       link: "Écrivez-nous depuis la page contact du site"
       no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
+    room_booking_mailer:
+      greeting: "Bonjour %{name},"
+      summary_title: Votre demande
+      venue: "Adresse de la salle : %{address}"
+      reply: Pour toute question ou précision, répondez simplement à cet email.
+      signature: À bientôt, l'équipe du Circographe
+      received:
+        subject: "Demande de salle reçue : %{project}"
+        intro: "Nous avons bien reçu votre demande de réservation de la salle pour « %{project} ». L'équipe l'étudie et revient vers vous ; la salle n'est pas encore réservée."
+      confirmed:
+        subject: "Réservation confirmée : %{project}"
+        summary_title: Votre réservation
+        intro: "Bonne nouvelle : la salle est réservée pour « %{project} », aux dates et heures ci-dessous."
+      declined:
+        subject: "Votre demande de salle : %{project}"
+        intro: "Merci pour votre demande pour « %{project} ». Nous ne pouvons malheureusement pas accueillir votre projet aux dates demandées. N'hésitez pas à nous proposer d'autres dates."
+      cancelled:
+        subject: "Réservation annulée : %{project}"
+        intro: "La réservation de la salle pour « %{project} » est annulée."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
@@ -1499,8 +1596,10 @@ fr:
       login_email_changed:
         subject: Votre email de connexion a été modifié
         greeting: "Bonjour %{name},"
-        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas."
-        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas."
+        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
+        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
+        body_self: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
+        body_self_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
         not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !
@@ -1631,6 +1730,7 @@ fr:
         about: À Propos
         contact: Nous contacter
         faq: FAQ
+        logo_alt: "Le Circographe, accueil"
         my_space: Mon Espace
         user: Utilisateur
         profile: Profil
@@ -1685,8 +1785,8 @@ fr:
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
-          basic_memberships: Adhésions Basic
-          circus_memberships: Adhésions Circus
+          basic_memberships: Adhésions Basique
+          circus_memberships: Adhésions Cirque
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
@@ -1718,8 +1818,8 @@ fr:
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
-          basic_memberships: Adhésions Basic
-          circus_memberships: Adhésions Circus
+          basic_memberships: Adhésions Basique
+          circus_memberships: Adhésions Cirque
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre

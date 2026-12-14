@@ -39,8 +39,12 @@ Rails.application.routes.draw do
     resources :contact_messages, only: %i[index show] do
       patch :handle, on: :member
     end
-    resources :room_bookings, except: %i[destroy]
+    resources :room_bookings, except: %i[destroy] do
+      get :planning, on: :collection
+      post :notify_requester, on: :member
+    end
     resources :feature_flags, only: %i[index update], param: :key
+    resources :journal_entries, only: :index, path: "journal"
     # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.
     %w[donations donations/new].each do |former_path|
       get former_path, to: redirect { |_path_params, request|
@@ -87,7 +91,7 @@ Rails.application.routes.draw do
     resources :attendance_lists do
       resources :attendances, only: %i[new index create destroy]
     end
-    resources :payments, only: %i[show create edit update index destroy] do
+    resources :payments, only: %i[show edit update index destroy] do
       post :restore, on: :member
       resource :donation_receipt, only: %i[show create], controller: "donation_receipts" do
         post :resend

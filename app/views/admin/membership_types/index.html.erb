@@ -1,100 +1,44 @@
-<div class="min-h-screen bg-gray-50 py-6">
-  <div class="page-container-wide">
+<% can_manage = Current.user&.can?("pricing.manage") %>
+<div class="min-h-screen bg-gray-50/40 py-6 px-4">
+  <div class="max-w-3xl mx-auto space-y-5">
     <%= render 'shared/breadcrumbs' %>
 
-    <!-- Header -->
-    <div class="admin-page-header">
-      <div class="px-6 py-4 flex justify-between items-center">
-        <div>
-          <h1 class="text-2xl font-bold text-white">Types d'Adhésion</h1>
-          <p class="text-green-100 mt-1">Gérer les types d'adhésion et leurs prix</p>
-        </div>
-        <% if Current.user&.can?("pricing.manage") %>
-          <div>
-            <%= link_to "Nouveau type", new_admin_membership_type_path,
-                class: "inline-flex items-center px-4 py-2 border border-white rounded-md shadow-sm text-sm font-medium text-brand-primary bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" %>
-          </div>
-        <% end %>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/list_header",
+               locals: { title: "Types d'adhésion", subtitle: "#{pluralize(@membership_types.size, "type actif", plural: "types actifs")} · prix et catégories" } do %>
+      <% if can_manage %>
+        <%= link_to "Nouveau type", new_admin_membership_type_path, class: "btn-primary text-sm" %>
+      <% end %>
+    <% end %>
 
-    <div class="grid grid-cols-1 gap-4 max-w-4xl mx-auto">
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm divide-y divide-gray-100">
       <% @membership_types.each do |membership_type| %>
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-4 hover:shadow-lg transition-shadow duration-200">
-          <div class="flex justify-between items-start mb-3">
-            <div class="flex-1">
-              <h3 class="text-lg font-semibold text-gray-900 mb-1"><%= membership_type.name %></h3>
-              <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                  <%= case membership_type.category
-                      when 'basic' then 'bg-blue-100 text-blue-800'
-                      when 'circus' then 'bg-green-100 text-green-800'
-                      when 'event' then 'bg-yellow-100 text-yellow-800'
-                      else 'bg-gray-100 text-gray-800'
-                      end %>">
-                  <%= membership_type.category_humanized %>
-                </span>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= membership_type.rate_kind_badge_class %>">
-                  <%= membership_type.rate_kind_humanized %>
-                </span>
-                <span class="text-sm text-gray-500">
-                  <%= membership_type.memberships.count %> membres
-                </span>
-              </div>
+        <% members = @membership_counts.fetch(membership_type.id, 0) %>
+        <%= render "admin/shared/list_row", label: membership_type.name,
+                   edit_path: (edit_admin_membership_type_path(membership_type) if can_manage),
+                   delete_path: (admin_membership_type_path(membership_type) if can_manage && members.zero?),
+                   confirm_delete_text: "Supprimer le type d'adhésion « #{membership_type.name} » ?" do %>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900 leading-snug">
+              <%= link_to membership_type.name, admin_membership_type_path(membership_type), class: "hover:text-brand-primary hover:underline" %>
+            </p>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full font-medium <%= { "basic" => "bg-blue-100 text-blue-800", "circus" => "bg-green-100 text-green-800", "event" => "bg-yellow-100 text-yellow-800" }.fetch(membership_type.category, "bg-gray-100 text-gray-800") %>">
+                <%= membership_type.category_humanized %>
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full font-medium <%= membership_type.rate_kind_badge_class %>">
+                <%= membership_type.rate_kind_humanized %>
+              </span>
+              <span class="text-gray-500"><%= pluralize(members, "adhésion") %></span>
             </div>
-            <div class="text-right">
-              <div class="text-xl font-bold text-brand-primary"><%= membership_type.price_euros %>€</div>
-            </div>
+            <% if membership_type.description.present? %>
+              <p class="text-xs text-gray-500 mt-1 line-clamp-1"><%= membership_type.description %></p>
+            <% end %>
           </div>
-
-          <div class="mb-4">
-            <p class="text-sm text-gray-600 leading-relaxed"><%= membership_type.description %></p>
-          </div>
-
-          <% if Current.user&.can?("pricing.manage") %>
-            <div class="flex justify-end">
-              <%= render "admin/shared/row_actions",
-                  edit_path: edit_admin_membership_type_path(membership_type),
-                  edit_text: "Modifier",
-                  delete_path: membership_type.memberships.empty? ? admin_membership_type_path(membership_type) : nil,
-                  delete_text: "Supprimer",
-                  confirm_delete_text: "Êtes-vous sûr de vouloir supprimer ce type d'adhésion ?" %>
-            </div>
-          <% end %>
-        </div>
+          <span class="shrink-0 text-base font-bold text-brand-primary tabular-nums"><%= euros(membership_type.price_cents) %></span>
+        <% end %>
       <% end %>
     </div>
 
-    <% if @archived_membership_types.any? %>
-      <details class="mt-6 max-w-4xl mx-auto">
-        <summary class="cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900">
-          Historique (<%= @archived_membership_types.count %> version<%= "s" if @archived_membership_types.count > 1 %> archivée<%= "s" if @archived_membership_types.count > 1 %>)
-        </summary>
-        <div class="mt-3 space-y-2">
-          <% @archived_membership_types.each do |archived| %>
-            <div class="bg-gray-50 rounded-lg border border-gray-200 p-3 flex justify-between items-center text-sm text-gray-600">
-              <span>
-                <%= archived.name %> — v<%= archived.version %> — <%= archived.price_euros %>€
-                (<%= archived.effective_from&.strftime("%d/%m/%Y") %> → <%= archived.effective_until&.strftime("%d/%m/%Y") %>)
-              </span>
-              <div class="flex items-center space-x-3">
-                <% if Current.user&.can?("pricing.manage") %>
-                  <%= button_to "Désarchiver", unarchive_admin_membership_type_path(archived),
-                      method: :post,
-                      class: "text-brand-primary hover:underline" %>
-                <% end %>
-                <%= link_to "Voir", admin_membership_type_path(archived), class: "text-brand-primary hover:underline" %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      </details>
-    <% end %>
-
-    <!-- Actions -->
-    <div class="mt-6 flex justify-between">
-      <%= link_to "Retour au tableau de bord", admin_dashboard_index_path,
-          class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent" %>
-    </div>
+    <%= render "admin/shared/archived_versions", versions: @archived_membership_types, can_manage: %>
   </div>
 </div>

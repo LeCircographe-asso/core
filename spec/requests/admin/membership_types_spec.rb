@@ -34,6 +34,41 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).to include("Tarif réduit")
     end
+
+    it "shows prices in euros and counts in French" do
+      membership_type = create(:membership_type, name: "Adhésion Prix Test", price_cents: 750)
+      create_list(:membership, 2, membership_type:)
+
+      get admin_membership_types_path
+
+      row = Nokogiri::HTML(response.body).css("a").find { |a| a.text == "Adhésion Prix Test" }.ancestors("div").find { |d| d.text.include?("€") }
+      expect(row.text.squish).to include("7,50 €", "2 adhésions")
+      expect(response.body).not_to include("7.5€")
+    end
+
+    it "lists archived versions with an unarchive button and a link to each one" do
+      membership_type = create(:membership_type, name: "Adhésion Archivée Test")
+      membership_type.archive!(user: admin)
+
+      get admin_membership_types_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("details summary").text).to include("Historique (1 version archivée)")
+      expect(page.at_css(%(form[action="#{unarchive_admin_membership_type_path(membership_type)}"]))).to be_present
+      expect(page.at_css(%(details a[href="#{admin_membership_type_path(membership_type)}"]))).to be_present
+    end
+
+    it "offers delete only for a type nobody has bought" do
+      unused = create(:membership_type, name: "Adhésion Jamais Vendue")
+      used = create(:membership_type, name: "Adhésion Déjà Vendue")
+      create(:membership, membership_type: used)
+
+      get admin_membership_types_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css(%(form[action="#{admin_membership_type_path(unused)}"] button[aria-label="Supprimer Adhésion Jamais Vendue"]))).to be_present
+      expect(page.at_css(%(form[action="#{admin_membership_type_path(used)}"]))).to be_nil
+    end
   end
 
   describe "POST /admin/membership_types" do

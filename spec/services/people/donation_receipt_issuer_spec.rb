@@ -61,6 +61,12 @@ RSpec.describe People::DonationReceiptIssuer do
       expect(result.donation_receipt.number).to eq("2026-001")
     end
 
+    it "prints the registered office as the issuer's address" do
+      result = described_class.new(payment_line: donation_line).call
+
+      expect(result.donation_receipt.issuer_address).to eq(AssociationProfile.registered_office)
+    end
+
     it "reads the issuer from ASSOCIATION_RECEIPT_ISSUER when set" do
       original = ENV["ASSOCIATION_RECEIPT_ISSUER"]
       ENV["ASSOCIATION_RECEIPT_ISSUER"] = "Le Circographe - 12 rue du Cirque, 75000 Paris"

@@ -21,6 +21,33 @@ RSpec.describe "Gallery albums", type: :request do
     expect(response.body).not_to include("Album en préparation")
   end
 
+  it "shows each album card with its first photo and its number of photos" do
+    first_album = GalleryAlbum.create!(title: "Gala 2026", status: :published)
+    covers = [ photo_in(first_album, caption: "Ouverture"), photo_in(first_album) ]
+    covers.last.update!(position: -1)
+    other = GalleryAlbum.create!(title: "Stage d'été", status: :published)
+    other_cover = photo_in(other)
+
+    get page_path("gallery")
+
+    cards = Nokogiri::HTML(response.body).css("a[href^='/galerie/']")
+    card = ->(album) { cards.find { |link| link["href"] == gallery_album_path(album) } }
+    expect(card.call(first_album).text).to include(I18n.t("gallery_albums.card.photos", count: 2))
+    expect(card.call(first_album).at_css("img")["src"]).to include(covers.last.image.blob.signed_id)
+    expect(card.call(other).at_css("img")["src"]).to include(other_cover.image.blob.signed_id)
+  end
+
+  it "never shows a draft album's photo in the news page carousel" do
+    draft = GalleryAlbum.create!(title: "Album en préparation")
+    hidden = photo_in(draft)
+    published = photo_in(GalleryAlbum.create!(title: "Gala 2026", status: :published))
+
+    get page_path("news")
+
+    expect(response.body).to include(published.image.blob.signed_id)
+    expect(response.body).not_to include(hidden.image.blob.signed_id)
+  end
+
   # A transform on an ancestor makes position: fixed relative to it: the enlarged photo opened off screen.
   it "keeps the lightbox out of animated blocks" do
     get page_path("gallery")

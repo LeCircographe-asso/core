@@ -39,27 +39,20 @@ module Admin
       @blog.assign_attributes(blog_params)
       @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
 
-      respond_to do |format|
-        if @blog.save
-          format.html { redirect_to admin_blogs_path, notice: t(".updated") }
-          format.json { render :show, status: :ok, location: @blog }
-        else
-          @tags = Tag.all
-          format.html { render :edit, status: :unprocessable_content, alert: @blog.errors.full_messages.to_sentence }
-          format.json { render json: { errors: @blog.errors.full_messages }, status: :unprocessable_content }
-        end
+      if @blog.save
+        redirect_to admin_blogs_path, notice: t(".updated")
+      else
+        @tags = Tag.all
+        flash.now[:alert] = @blog.errors.full_messages.to_sentence
+        render :edit, status: :unprocessable_content
       end
     end
 
     def destroy
-      respond_to do |format|
-        if @blog.destroy
-          format.html { redirect_to admin_blogs_path, status: :see_other, notice: t(".destroyed") }
-          format.json { head :no_content }
-        else
-          format.html { redirect_to admin_blogs_path, alert: @blog.errors.full_messages.to_sentence }
-          format.json { render json: { errors: @blog.errors.full_messages }, status: :unprocessable_content }
-        end
+      if @blog.destroy
+        redirect_to admin_blogs_path, status: :see_other, notice: t(".destroyed")
+      else
+        redirect_to admin_blogs_path, alert: @blog.errors.full_messages.to_sentence
       end
     end
 

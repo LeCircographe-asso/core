@@ -79,7 +79,7 @@ module Imports
 
     def known_years(person)
       numbers = person.member_number_histories.pluck(:member_number) << person.member_number
-      numbers.compact.filter_map { |number| MemberNumberManagement::Policy.parse(number)&.dig(:year)&.to_i }
+      numbers.compact.filter_map { |number| MemberNumbers::Policy.parse(number)&.dig(:year)&.to_i }
     end
 
     # Même nom et même date de naissance, contacts différents (email ou téléphone changé) : à arbitrer.
@@ -116,7 +116,7 @@ module Imports
     def record_member_number(person)
       return if row.member_number.blank? || person.member_number_histories.exists?(member_number: row.member_number)
 
-      parsed = MemberNumberManagement::Policy.parse(row.member_number)
+      parsed = MemberNumbers::Policy.parse(row.member_number)
       person.member_number_histories.create!(
         member_number: row.member_number, membership_type: parsed&.dig(:type) || "Cirque",
         year: parsed&.dig(:year)&.to_i || row.payment_date.year,
@@ -130,7 +130,7 @@ module Imports
       number = person.member_number
       return if number.blank? || person.member_number_histories.exists?(member_number: number)
 
-      parsed = MemberNumberManagement::Policy.parse(number)
+      parsed = MemberNumbers::Policy.parse(number)
       year = parsed&.dig(:year)&.to_i || person.created_at.year
       first_start = person.memberships.where(started_at: Date.new(year).all_year).minimum(:started_at)
       person.member_number_histories.create!(
@@ -160,7 +160,7 @@ module Imports
       ended_at = started_at + 1.year
       membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
                                                status: ended_at >= Date.current ? :active : :expired)
-      record_payment(person, membership, type) if row.amount_cents.positive?
+      record_payment(person, membership, type) if row.amount_cents.positive? || offered?
     end
 
     # Comme au comptoir (Person#membership_purchase_kind, :renewal) : payé avant la fin de l'adhésion
@@ -170,11 +170,15 @@ module Imports
       previous_end ? previous_end.to_date + 1 : row.payment_date
     end
 
+    def offered? = row.payment_method == "offered"
+
+    # « Offert » : le montant du fichier désigne le tarif, rien n'est encaissé (paiement offert à 0).
     def record_payment(person, membership, type)
+      cents = offered? ? 0 : row.amount_cents
       result = People::PaymentRecorder.new(
         person: person, recorded_by_id: recorded_by.id, payment_method: row.payment_method, status: "success",
-        total_cents: row.amount_cents, notes: "Import CSV",
-        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: row.amount_cents, description: type.name } ]
+        total_cents: cents, notes: "Import CSV", offer_reason: ("Import CSV" if offered?),
+        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: cents, description: type.name } ]
       ).call
       raise Error, result.message unless result.success?
 

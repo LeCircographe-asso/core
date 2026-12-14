@@ -16,3 +16,13 @@
 # ActiveSupport::Inflector.inflections(:en) do |inflect|
 #   inflect.acronym "RESTful"
 # end
+
+# Pluriel français pour le helper de vue pluralize(count, "cotisation"), qui passe I18n.locale.
+# Sans règle :fr il rendait le mot tel quel (« 2 cotisation »). Les noms de tables et de classes
+# restent en :en (String#pluralize), ces règles ne les touchent pas.
+ActiveSupport::Inflector.inflections(:fr) do |inflect|
+  inflect.plural(/$/, "s")
+  inflect.plural(/(s|x|z)$/i, '\1')
+  inflect.plural(/(eau|eu)$/i, '\1x')
+  inflect.plural(/al$/i, "aux")
+end

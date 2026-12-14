@@ -8,7 +8,7 @@
     Terms of Use
   </h1>
   <p class="mb-5 text-sm font-bold text-center sm:text-base">
-    Last updated on 18 March 2025
+    Last updated on <%= l(LegalTexts.updated_on(:terms), format: :long) %>
   </p>
   <p class="mb-8 rounded-lg border border-brand-primary/20 bg-brand-primary/5 px-4 py-3 text-sm sm:text-base">
     This English version is an indicative translation. Only the French version of these terms is legally binding.
@@ -24,7 +24,11 @@
       <br />
       <strong>Association name:</strong> <%= association.name %>
       <br />
-      <strong>Address:</strong> <%= association.address %>
+      <strong>Registered office:</strong> <%= association.registered_office %>
+      <% if association.registered_office != association.address %>
+      <br />
+      <strong>Venue:</strong> <%= association.address %>
+      <% end %>
       <br />
       <strong>SIRET number:</strong> <%= association.siret || "[Association number]" %>
     </p>

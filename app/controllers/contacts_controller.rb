@@ -21,6 +21,7 @@ class ContactsController < ApplicationController
 
     save_submission
     notify_team
+    @room_booking&.notify_requester! # accusé de réception
     respond_with_success
   end
 

@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe "Idle session timeout", type: :request do
-  let(:admin) { create(:user, :admin, email_address: "desk@example.com", password: "password123") }
+  let(:admin) { create(:user, :admin, email_address: "desk@example.com", password: "piste-aux-etoiles-42") }
 
   before { login_as(admin) }
 
@@ -33,7 +33,7 @@ RSpec.describe "Idle session timeout", type: :request do
       get new_session_path
       expect(response.body).to include('value="desk@example.com"')
 
-      post session_path, params: { email_address: "desk@example.com", password: "password123" }
+      post session_path, params: { email_address: "desk@example.com", password: "piste-aux-etoiles-42" }
       expect(response).to redirect_to(admin_exports_url)
     end
 
@@ -41,18 +41,21 @@ RSpec.describe "Idle session timeout", type: :request do
       post restore_admin_member_path(create(:person)), headers: { "HTTP_REFERER" => admin_exports_url }
       logout
 
-      post session_path, params: { email_address: "desk@example.com", password: "password123" }
+      post session_path, params: { email_address: "desk@example.com", password: "piste-aux-etoiles-42" }
       expect(response).to redirect_to(admin_exports_url)
     end
   end
 
-  it "does not expire a web visitor" do
+  it "lets a member through after six days away, not after eight" do
     logout
     login_as(create(:user))
-    @current_session.update!(updated_at: 30.days.ago)
+    @current_session.update!(updated_at: 6.days.ago)
 
     get settings_path
+    expect(response).to have_http_status(:ok)
 
-    expect(response).not_to redirect_to(new_session_path)
+    @current_session.update!(updated_at: 8.days.ago)
+    get settings_path
+    expect(response).to redirect_to(new_session_path)
   end
 end

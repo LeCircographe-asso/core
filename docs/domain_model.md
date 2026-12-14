@@ -55,7 +55,7 @@ erDiagram
 - **Méthodes métier** :
   - `People::MembershipCreator` — adhésion + paiement + numéro d'adhérent.
   - `People::MembershipUpgrader` — plein tarif du nouveau type.
-  - `MemberNumberManagement.reissue!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
+  - `MemberNumbers.reissue!` — nouveau numéro annuel à la reprise (appelé par `People::MembershipCreator`).
   - `People::ContributionCreator` — création cotisation + paiement.
   - `People::ContributionUpgrader` — upgrade cotisation + paiement.
   - `Person#archive!` / `Person#restore!`.
@@ -133,7 +133,7 @@ erDiagram
 
 #### `AttendanceList`
 - **Statuts** : `:open | :close | :archived`.
-- **Génération quotidienne** : `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
+- **Génération quotidienne** : `AttendanceLists::DailyGenerator`, tous les jours y compris le lundi.
 
 #### `Event` & `EventInterest`
 - **Event** : `name`, `summary` (≤ 160), `description` (ActionText), `image` (Active Storage, variantes WebP), `date` (début) / `ends_at`, `location`, `category` (`show`, `workshop`, `volunteering`, `other`), `price_cents` / `reduced_price_cents` (nil = gratuit), `capacity`, `ticketing_url` (https), `status` (`draft` / `published`).
@@ -150,6 +150,7 @@ erDiagram
 - Demande de réservation de la salle (temps d'accueil en création) : `contact_name`, `contact_email`, `project_name`, `description`, `participants_count`, `technical_needs`, `starts_on` / `ends_on` (plage de jours), `daily_start_time` / `daily_end_time` (heures habituelles), `internal_notes` (admins seulement), `contact_message` optionnel (une demande par message), `updated_by_user`.
 - **Statuts** : `received`, `in_discussion`, `option`, `confirmed`, `declined`, `cancelled`. `option` et `confirmed` exigent les heures. Dès qu'une demande quitte `received`, son message de contact passe `handled`.
 - **Création** : formulaire de contact (sujet `creative_hosting`) ou saisie admin (`Admin::RoomBookingsController`). Derrière l'interrupteur `room_booking` (`/admin/feature_flags`), désactivé par défaut.
+- **Emails au demandeur** (`RoomBookingMailer`, un gabarit) : accusé de réception à la demande publique ; « Confirmée », « Refusée », « Annulée » au changement de statut si la case « Prévenir le demandeur » reste cochée (par défaut), ou depuis le bouton de la fiche (envoyer / renvoyer l'email du statut actuel). Dernier envoi noté dans `requester_notified_status` / `requester_notified_at`. « Répondre » écrit à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`).
 - **Jours particuliers** : `RoomBookingDay` (`date`, `start_time` / `end_time`, ou `unused`) remplace les heures habituelles d'un jour. Un jour par date, dans la période, au moins un jour utilisé. Période de 366 jours au plus.
 - **Conflits** (`RoomBookingConflicts`) : une réservation `option` ou `confirmed` qui chevauche une autre est refusée, sauf case « Garder ce créneau » (`allow_overlap`, redemandée si le créneau change). Les événements (brouillons compris) et les horaires d'ouverture actuels avertissent sans bloquer. Sans heures, une demande compte pour la journée entière.
 - **Pas encore fait** : email de confirmation, Google Agenda.

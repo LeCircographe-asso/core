@@ -4,6 +4,14 @@ require "rails_helper"
 
 RSpec.describe "BugReports", type: :request do
   describe "POST /bug_reports" do
+    it "cuts an oversized note sent without an account" do
+      post bug_reports_path, params: { note: "x" * 20_000, page_url: "/#{"p" * 5_000}" }, as: :turbo_stream
+
+      report = BugReport.last
+      expect(report.note.length).to eq(BugReportsController::NOTE_MAX_LENGTH)
+      expect(report.page_url.length).to eq(BugReportsController::URL_MAX_LENGTH)
+    end
+
     it "does not require authentication" do
       expect do
         post bug_reports_path, params: { note: "Le bouton ne répond pas." }, as: :turbo_stream

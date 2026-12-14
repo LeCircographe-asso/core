@@ -2,6 +2,9 @@
 
 module Admin
   class AttendanceListsController < BaseController
+    # Supprimer une liste efface toutes ses présences (dont le registre d'un événement) : réservé aux admins.
+    # L'accueil garde créer, modifier, ajouter et retirer une présence.
+    require_permission "attendance_lists.delete", only: :destroy
     before_action :set_attendance_list, only: %i[show edit update destroy]
     before_action :set_breadcrumbs
 
@@ -35,7 +38,7 @@ module Admin
       scope = scope.order(start_date: sort)
 
       # Pagination
-      @pagy, @attendance_list = pagy(scope, items: 20)
+      @pagy, @attendance_list = pagy(scope, limit: 20)
 
       add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.lists"), nil
     end
@@ -57,7 +60,7 @@ module Admin
     end
 
     def create
-      creator = AttendanceListManagement::AttendanceListCreator.new(
+      creator = AttendanceLists::Creator.new(
         name: attendance_list_params[:name],
         status: attendance_list_params[:status],
         list_type: attendance_list_params[:list_type],
@@ -76,7 +79,7 @@ module Admin
     end
 
     def update
-      updater = AttendanceListManagement::AttendanceListUpdater.new(
+      updater = AttendanceLists::Updater.new(
         attendance_list_id: @attendance_list.id,
         name: attendance_list_params[:name],
         status: attendance_list_params[:status],
@@ -96,7 +99,7 @@ module Admin
     end
 
     def destroy
-      deleter = AttendanceListManagement::AttendanceListDeleter.new(
+      deleter = AttendanceLists::Deleter.new(
         attendance_list_id: @attendance_list.id,
         deleted_by_id: Current.user.id
       )

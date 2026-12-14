@@ -37,10 +37,10 @@ RSpec.describe 'Admin::Payments', type: :request do
         expect(response).to have_http_status(:success)
       end
 
-      it 'does not render the disabled creation modal anymore' do
+      it 'offers no direct payment creation' do
         get admin_payments_path
 
-        expect(response.body).to include('Création de paiement temporairement désactivée')
+        expect(response.body).not_to include('Nouveau paiement')
         expect(response.body).not_to include('id="modal-title"')
         expect(response.body).not_to include('data-controller="payment-form offer-fields"')
       end
@@ -89,173 +89,39 @@ RSpec.describe 'Admin::Payments', type: :request do
     end
   end
 
-  describe 'POST /admin/payments' do
+  describe 'GET /admin/payments/:id' do
     let(:admin) { create(:user, :admin) }
-    let(:person) { create(:person) }
+    let(:payment) { create(:payment) }
 
     before { login_as(admin) }
 
-    context 'with valid attributes' do
-      it 'creates a payment' do
-        expect do
-          post admin_payments_path, params: {
-            payment: {
-              person_id: person.id,
-              total_cents: 5000,
-              payment_method: 'cash',
-              notes: 'Test payment'
-            }
-          }
-        end.to change { Payment.count }.by(1)
-      end
+    # « Annuler » dans le formulaire en ligne : le cadre de la ligne doit revenir, sur n'importe quelle page de la liste.
+    it 'renders the row actions in their frame for a frame request' do
+      get admin_payment_path(payment, status: 'success'), headers: { 'Turbo-Frame' => "payment_#{payment.id}_actions" }
 
-      it 'sets recorded_by to current user' do
-        post admin_payments_path, params: {
-          payment: {
-            person_id: person.id,
-            total_cents: 5000,
-            payment_method: 'cash'
-          }
-        }
-
-        payment = Payment.last
-        expect(payment.recorded_by).to eq(admin)
-      end
-
-      it 'converts euros to cents' do
-        post admin_payments_path, params: {
-          payment: {
-            person_id: person.id,
-            total_cents: 50.50, # euros
-            payment_method: 'cash'
-          }
-        }
-
-        payment = Payment.last
-        expect(payment.total_cents).to eq(5050) # centimes
-      end
-
-      it 'redirects to payments index with success notice' do
-        post admin_payments_path, params: {
-          payment: {
-            person_id: person.id,
-            total_cents: 5000,
-            payment_method: 'cash'
-          }
-        }
-
-        expect(response).to redirect_to(admin_payments_path)
-        follow_redirect!
-        expect(response.body).to include('succès')
-      end
-
-      it 'creates a direct donation payment line' do
-        post admin_payments_path, params: {
-          payment: {
-            person_id: person.id,
-            total_cents: 15.00,
-            payment_method: 'card',
-            notes: 'Donation test'
-          }
-        }
-
-        payment = Payment.order(:created_at).last
-        expect(payment.total_cents).to eq(1500)
-        expect(payment.payment_lines.count).to eq(1)
-        line = payment.payment_lines.first
-        expect(line.item_type).to eq('Donation')
-        expect(line.item_id).to eq(payment.id)
-        expect(line.amount_cents).to eq(1500)
-        expect(line.description).to eq('Paiement direct')
-      end
-
-      it 'creates the direct payment through the canonical payment recorder flow' do
-        post admin_payments_path, params: {
-          payment: {
-            person_id: person.id,
-            total_cents: 25.00,
-            payment_method: 'cash',
-            notes: 'Direct payment'
-          }
-        }
-
-        payment = Payment.order(:created_at).last
-        line = payment.payment_lines.sole
-
-        expect(payment.status).to eq('success')
-        expect(payment.recorded_by).to eq(admin)
-        expect(line.item_type).to eq('Donation')
-        expect(line.item_id).to eq(payment.id)
-      end
-
-      it 'persists offer_reason on an offered payment' do
-        post admin_payments_path, params: {
-          payment: {
-            person_id: person.id,
-            total_cents: 0,
-            payment_method: 'offered',
-            offer_reason: 'Solidarity'
-          }
-        }
-
-        payment = Payment.order(:created_at).last
-        expect(payment.offer_reason).to eq('Solidarity')
-      end
-
-      it 'rejects an offered payment without offer_reason' do
-        expect do
-          post admin_payments_path, params: {
-            payment: {
-              person_id: person.id,
-              total_cents: 0,
-              payment_method: 'offered',
-              offer_reason: ''
-            }
-          }
-        end.not_to change(Payment, :count)
-
-        expect(response).to redirect_to(admin_payments_path)
-      end
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(<turbo-frame id="payment_#{payment.id}_actions">))
+      expect(response.body).to include(edit_admin_payment_path(payment, status: 'success'))
     end
 
-    context 'with invalid attributes' do
-      it 'does not create a payment without person_id' do
-        expect do
-          post admin_payments_path, params: {
-            payment: {
-              total_cents: 5000,
-              payment_method: 'cash'
-            }
-          }
-        end.not_to(change { Payment.count })
-      end
+    it 'redirects to the list row otherwise' do
+      get admin_payment_path(payment)
 
-      it 'redirects with error message' do
-        post admin_payments_path, params: {
-          payment: {
-            total_cents: 5000,
-            payment_method: 'cash'
-          }
-        }
+      expect(response).to redirect_to(admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"))
+    end
+  end
 
-        expect(response).to redirect_to(admin_payments_path)
-        follow_redirect!
-        expect(response.body).to include('Erreur')
-      end
+  # La création directe (bouton jamais terminé, tout enregistré en don) a été retirée le 2026-12-14 :
+  # paiements et dons passent par l'accueil (Admin::FrontDesk::CheckoutsController).
+  describe 'POST /admin/payments' do
+    it 'no longer exists' do
+      login_as(create(:user, :admin))
+      person = create(:person)
 
-      it 'does not create a cash payment with a zero amount' do
-        expect do
-          post admin_payments_path, params: {
-            payment: {
-              person_id: person.id,
-              total_cents: 0,
-              payment_method: 'cash'
-            }
-          }
-        end.not_to change(Payment, :count)
-
-        expect(response).to redirect_to(admin_payments_path)
-      end
+      expect do
+        post admin_payments_path, params: { payment: { person_id: person.id, total_cents: '10', payment_method: 'cash' } }
+      end.not_to change(Payment, :count)
+      expect(response).to have_http_status(:not_found)
     end
   end
 

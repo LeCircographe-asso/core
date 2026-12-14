@@ -2,75 +2,68 @@
 
 > **Statut** : internal
 > **Public cible** : équipe dev
-> **Dernière vérification** : 2026-12-13 (« passage » unique et code duplicable terminés, voir `operations/new_association.md`)
+> **Dernière vérification** : 2026-12-14 (flux de connexion revus : liens, sessions, mots de passe courants ; import : rapport persistant et arbitrage des doublons faits depuis le 2026-12-02, voir `admin/import_runs`)
 > **Sources de vérité** : `app/`, historique git, `docs/`.
 
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché. Dépôt public : jamais de nom, d'email ou d'adresse de membre ici.*
 
 ## Now
-- [ ] **Scaleway, photos HD (staging)** : la clé de staging avait été collée avec « < > » ; corrigé par la PR #717, à fusionner puis vérifier (envoi et suppression). Pas de vraies photos avant.
+- [ ] **Scaleway, photos HD (staging)** : clé corrigée par la PR #717 (fusionnée le 2026-12-13) ; reste à vérifier sur staging l'envoi et la suppression d'une photo. Pas de vraies photos avant.
 - [ ] **Avant la production** : accès Scaleway (photos, Litestream). Depuis #700, Litestream et le snapshot de nuit démarrent vraiment ; si Litestream s'arrête, Puma s'arrête aussi.
-- [ ] **Déploiement production** : même accélération que staging (`--skip-push` + label `service`).
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
-- [ ] **Pagy 6 → 9** : PR Dependabot isolée (majeure hors groupe) ; `pagy/extras/items` n'existe plus, migrer l'initializer et les appels `items:`.
 - [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
 ## Feuille de route (ordre décidé le 2026-12-01)
-2. **Connexion / première connexion** : reste la version des CGU (redemander le consentement quand le texte change).
-3. **Événements** : reste la suppression de `picture_url` et l'API HelloAsso (voir Later).
-5. **Contact & emails** (C1–C8) : PR A faite (messages conservés, boîte admin, anti-spam) ; PR B en cours (objets `[Le Circographe]` / `[Contact · Sujet]`, From / Reply-To, `CONTACT_EMAIL_GENERAL` dans le déploiement, filtres Gmail documentés).
+3. **Événements** : reste l'API HelloAsso (voir Later) ; supprimer la colonne `events.picture_url` (ignorée depuis le 2026-12-14) une fois ce code déployé sur staging et en production, branche `chore/drop-event-picture-url-later`.
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
-7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Reste : vue planning ; email de confirmation ; envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
+7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Vue planning faite (semaine). Emails au demandeur faits (accusé de réception, confirmée, refusée, annulée). Reste : envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
-**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision) ; vues JSON de l'admin des articles (`admin/blogs/*.json.jbuilder`) : elles appellent un partiel `blogs/blog` absent et pointent vers les vues JSON publiques supprimées, donc cassées ; à supprimer ou réparer.
+**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision) ; la gem `jbuilder` ne sert plus (vues JSON de l'admin des articles supprimées le 2026-12-14), à retirer du `Gemfile`.
 
 **RGPD** (en pause ; décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ? conservation des messages de contact (proposé : 2 ans) ? État du code : voir « Flux RGPD » dans Later.
 
-## Retours utilisateurs (2026-08-19)
-- [ ] **Colonnes sensibles visibles sur `/admin/payments` et `/admin/members`** : accès bénévole voulu (`docs/domain/role_permissions.md`), mais sur-affichage possible sur un écran d'accueil partagé. À traiter avec une repasse UI/UX du dashboard admin, pas isolément.
-- [ ] **« Content is missing » (Turbo Frame) par intermittence** : un cas connu (`users/_coordinates_form.html.erb`, voir « Turbo Streams » dans Later), le reste demande un audit dédié.
-
 ## Sécurité
-- [ ] **Audit sécurité complet (prod + staging + code)** : Brakeman approfondi, dépendances, secrets, mass assignment, validations d'upload ActiveStorage ; config prod (`production.rb`, `deploy.yml`, en-têtes, TLS/HSTS réel) ; staging (`StagingAuth`, `config.hosts.clear` dans `staging.rb`). Préalable à CSP / Permissions-Policy.
-- [ ] **Flux d'authentification sensibles** : reset password, changement d'email, création de session, contre OWASP ASVS (expiration des tokens, énumération d'email, invalidation des sessions au changement de mot de passe/email, notification du changement). À traiter avec le rate limiting.
+- [ ] **Suites de l'audit sécurité du 2026-12-14** (envoi direct réservé au personnel, bloc-notes échappé, Permissions-Policy, suppression de liste réservée aux admins : faits) :
+  - `config.hosts.clear` en prod et staging : kamal-proxy ne laisse passer que le bon domaine, donc risque faible. Le remplacer par le domaine (avec `host_authorization` qui exclut `/up`) au prochain déploiement surveillé.
+  - CSP : `script-src` garde `'unsafe-inline'` (ignoré quand un nonce est présent, mais à retirer une fois les scripts en ligne passés au nonce).
+  - Prod : secrets à renouveler lors de la réconciliation (voir `production_checklist.md`).
+- [ ] **Veille chiffrement 2026 (rapport du 2026-12-14)** : dev et staging sont à jour (bundle-audit et importmap propres, Ruby 4.0.10, bcrypt 3.1.22). La prod (ancien main) : versions et secrets à mettre à jour lors de la réconciliation main ← dev. À faire plus tard :
+  - sur le VPS : `uname -r` et mises à jour du noyau (Copy Fail, CVE-2026-31431, exploitée) ; version de kamal-proxy (`docker exec kamal-proxy kamal-proxy --version`, Go ≥ 1.26.10 pour GO-2026-6809) ;
+  - image Docker : ajouter `apt-get upgrade` et forcer une image de base récente au build, pour prendre les correctifs OpenSSL (dernier avis : 1er décembre 2026, 3.5.10).
+  - post-quantique (avis NSA du 1er décembre 2026) : l'échange de clés hybride X25519MLKEM768 est déjà négocié en TLS 1.3 sur les trois sites (défaut de kamal-proxy, testé le 2026-12-14). Les certificats Let's Encrypt restent classiques (clé publique ECDSA P-256, signés en ECDSA SHA-384 par l'intermédiaire YE2) : rien à faire tant que Let's Encrypt ne propose pas de certificats post-quantiques. Reste à vérifier SSH vers les serveurs avec le noyau (`ssh -v … 2>&1 | grep "kex: algorithm"`, attendu : `mlkem768x25519-sha256` ou `sntrup761x25519-sha512`).
+- [ ] **Certificats HTTPS : suivi des durées qui raccourcissent.** Plafond des certificats publics : 200 jours depuis le 15 mars 2026, 100 jours en 2027, 47 jours en 2029. Let's Encrypt passe de 90 à 64 jours le 10 février 2027, puis à 45 jours le 16 février 2028. État au 2026-12-14 : `lecircographe.fr`, `staging.` et `analytics.` ont des certificats Let's Encrypt de 90 jours, renouvelés les 2 au 6 décembre, et le port 80 répond (redirection 301). À vérifier :
+  - le renouvellement automatique par kamal-proxy (version installée sur chaque serveur, renouvellement avant l'échéance du 5-6 mars 2027) ;
+  - le port 80 ouvert sur les serveurs (pare-feu, validation Let's Encrypt HTTP-01) ;
+  - une alerte avant l'expiration d'un certificat (par exemple Uptime Kuma ou un contrôle planifié qui prévient à 14 jours) ;
+  - le certificat de `analytics.lecircographe.fr` : même kamal-proxy, mais route ajoutée à la main (`kamal-proxy deploy analytics … --tls`, voir [`analytics.md`](../operations/analytics.md)). Vérifier qu'elle survit à un `kamal proxy reboot` ou une mise à jour de kamal-proxy.
 - [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
 
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
 
 ## Import membres & historique
-- [ ] **Doublons entre personnes** : à remonter pour **arbitrage manuel**, jamais résolus automatiquement (décision actée). Deux cas vus à l'import réel du 2026-08-18 : deux fiches distinctes (parent et enfant) partageant un email, que la contrainte unique `people.email` fait rejeter en entier ; deux adhésions Cirque la même année pour une même personne (deux numéros, deux paiements à une semaine d'écart). Suite : `MemberImportService` classe ces lignes en « conflit », avec les fiches en collision, et l'admin choisit ligne par ligne (créer quand même / fusionner / ignorer).
-- [ ] **Rapport d'import persistant** : les erreurs ne vivent aujourd'hui que dans la modale. Constat du 2026-08-19 (27 numéros manquants sur 400) : aucune erreur de notre parseur ; un trou de numérotation dans le fichier source, des emails mal saisis dans le tableur (adresse postale dans la cellule, espace ou `€` à la place de `@`), une ligne vide, un doublon. Il faut un rapport qui liste chaque ligne rejetée et pourquoi, pour corriger le tableur.
-- [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `CheckInService`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
+- [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `Attendances::CheckIn`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
-- [ ] Exports CRM ([`data_exports.md`](../operations/data_exports.md)) : aligner les colonnes sur l'import pour un cycle export → correction → réimport.
 
 ## UI / DRY
-- [ ] **Admin à harmoniser** : quatre façons de gérer une petite liste de référence (boutons outline, liens texte, glisser-déposer sans action visible…) à unifier sur un composant. Repasse UI/UX du dashboard à cadrer (voir « Colonnes sensibles »).
+- [ ] **Repasse UI/UX du dashboard admin** (2026-12-14 : menu actif, cartes de statistiques sobres, tableaux Membres / Paiements à 1280 px, filtres des paiements, doublons de totaux et de calculs : faits). Colonnes sensibles (e-mail, téléphone) : restent visibles pour les bénévoles, décision du 2026-12-14. Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
-- [ ] **Passe de performance** : poids CSS/JS, latence des pages publiques, requêtes lentes.
 
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.
-- [ ] Clavier / focus / navigation par ancre de la FAQ, mobile et desktop.
-- [ ] Rendu des horaires compacts sur toutes les vues qui embarquent `shared/_opening_hours`.
 - [ ] Derniers termes legacy du renommage DDD-light (hors « newsletter subscription ») : correspondance dans [`glossary.md`](../glossary.md) §1.7.
-- [ ] Noms de services qui répètent leur namespace (`OpeningHoursManagement::OpeningHoursUpdater`, `AttendanceListManagement::AttendanceListCreator` / `DailyListGenerator`) : passe de renommage dédiée ; ne pas reproduire le pattern.
 
 ## Later
-- [ ] **Création directe d'un paiement** (`Admin::PaymentsController#create`) : enregistre toujours une ligne `Donation` (« Paiement direct ») ; bouton désactivé, mais la route répond sans contrôle de droits propre. Laissé tel quel (2026-12-03).
 - [ ] Ancien backlog : dire « adhérent » plutôt qu'« utilisateur » dans les textes ; regrouper « Le lieu » et « À propos » (à décider) ; protéger le mot de passe Docker sur le VPS (`docker-credential-pass`).
 - [ ] **Galerie, phase 2/3** : modération des photos de profil membres (pas la galerie admin).
 - [ ] **Billetterie HelloAsso** : l'API publique ne crée pas de formulaire (double saisie obligatoire : `Event` chez nous + formulaire HelloAsso, liés à la main). Paiement via `POST /v5/organizations/{slug}/checkout-intents` (`metadata` : `event_id`, `person_id`) puis webhook signé HMAC-SHA256, avec idempotence (jusqu'à ~16 essais). Table de réservations propre (`event_id`, `person_id`, `payment_id`, référence HelloAsso) ; en attendant, `Event#ticketing_url`. À lever avant : places restantes non exposées par l'endpoint public ; paiement invité ou compte HelloAsso obligatoire (tester en sandbox). Client HTTP maison (Faraday), pas de gem communautaire.
-- [ ] **Flux RGPD d'anonymisation `Person` / `User`** (audité 2026-08-26, rien codé) : la fermeture de compte est un archivage réversible (`User#archive!`) ; `Person#archive!` ne pose que `deleted_at`, aucune donnée personnelle n'est effacée. `UserManagement::UserDeleter` exige `reason` / `deleted_by_id` mais ne les écrit nulle part, et `Admin::MembersController#destroy` passe une raison générique. La politique de confidentialité promet un droit à l'effacement non implémenté. `has_financial_data?` bloque l'archivage (sauf super_admin) sans jamais anonymiser ; `Payment#anonymize!` existe mais n'est jamais appelé. Pas de journal d'audit dédié (généraliser `PaymentAuditLog`). Décisions préalables : voir « RGPD » plus haut.
+- [ ] **Flux RGPD d'anonymisation `Person` / `User`** (audité 2026-08-26, rien codé) : la fermeture de compte est un archivage réversible (`User#archive!`) ; `Person#archive!` ne pose que `deleted_at`, aucune donnée personnelle n'est effacée. `Accounts::Deleter` exige `reason` / `deleted_by_id` mais ne les écrit nulle part, et `Admin::MembersController#destroy` passe une raison générique. La politique de confidentialité promet un droit à l'effacement non implémenté. `has_financial_data?` bloque l'archivage (sauf super_admin) sans jamais anonymiser ; `Payment#anonymize!` existe mais n'est jamais appelé. Archivage tracé dans le journal (`person.archived`). Décisions préalables : voir « RGPD » plus haut.
 - [ ] **Connexion Google (OAuth)** : PR #539 en brouillon ; cadrer le flux de rattachement `User` / `Person` et les points d'entrée avant l'UI.
 - [ ] **Hub d'événements admin en temps réel** : nouveaux adhérents, paiements, événements en direct sur le dashboard (Turbo Streams + `ActiveSupport::Notifications` ou SolidCable). À cadrer : quels événements, où, rétention.
-- [ ] **Journal des actions sensibles pour super admin** : généraliser `PaymentAuditLog` (`Membership`, `Contribution`, changements de rôle) + écran filtrable réservé super_admin.
 - [ ] **Turbo Streams** : sur les formulaires d'édition (ex. `users/_coordinates_form.html.erb`), le rendu renvoyé n'a pas la même structure que le rendu initial. Auditer cibles et réponses (partielles vs complètes) avant toute refonte du rendu.
 - [ ] **PWA avancée** : notifications Web Push, hors-ligne (Background Sync), manifest enrichi, Web Share. `service_worker.js` reste minimal. À cadrer : priorités, navigateurs, coût (VAPID maison vs FCM), impact du Service Worker.

@@ -20,7 +20,7 @@ class UsersController < ApplicationController
 
   # User profile update (postal / phone coordinates only; account email & prefs → Settings)
   def update
-    updater = UserManagement::UserUpdater.new(
+    updater = Accounts::Updater.new(
       user_id: @user.id,
       person_attributes: coordinate_params,
       updated_by_id: @user.id
