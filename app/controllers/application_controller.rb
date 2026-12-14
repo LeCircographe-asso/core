@@ -3,7 +3,7 @@
 class ApplicationController < ActionController::Base
   include Authentication
   include BreadcrumbsHelper
-  include Pagy::Backend
+  include Pagy::Method
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -33,7 +33,15 @@ class ApplicationController < ActionController::Base
     render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
   end
 
+  # Page sizes offered by the admin lists (?items=, admin/shared/_pagination).
+  PER_PAGE_CHOICES = [ 10, 15, 25, 50 ].freeze
+
   private
+
+  # One of the offered sizes, 15 otherwise: an odd value cannot ask for 0 or a million rows.
+  def per_page_limit(value)
+    PER_PAGE_CHOICES.include?(value.to_i) ? value.to_i : 15
+  end
 
   # Tant que Rails.application.config.x.seo_indexable est false (défaut), on
   # demande explicitement aux moteurs de recherche de ne pas indexer le site,

@@ -34,4 +34,10 @@ RSpec.describe "Admin pagination", type: :request do
 
     expect(page_links).to be_empty
   end
+
+  it "falls back to 15 rows for a page size it does not offer" do
+    get admin_members_path(search: "Trapeze", items: 0)
+
+    expect(Nokogiri::HTML(response.body).at_css("select[name=items] option[selected]")["value"]).to eq("15")
+  end
 end

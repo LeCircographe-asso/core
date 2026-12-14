@@ -13,8 +13,7 @@ module Admin
     def index
       people_scope = Admin::Members::IndexQuery.new(params).call
 
-      items_per_page = params[:items]&.to_i || 15
-      @pagy, @people = pagy(people_scope, items: items_per_page)
+      @pagy, @people = pagy(people_scope, limit: per_page_limit(params[:items]))
 
       statistics_service = Admin::DashboardStatisticsService.new(base_people: people_scope)
       statistics = statistics_service.call

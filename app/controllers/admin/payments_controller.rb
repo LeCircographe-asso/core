@@ -15,8 +15,7 @@ module Admin
       sorted_payments = service_result[:payments]
       @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)
 
-      items_per_page = @filter_params[:items]&.to_i || 15
-      @pagy, @payments = pagy(sorted_payments, items: items_per_page)
+      @pagy, @payments = pagy(sorted_payments, limit: per_page_limit(@filter_params[:items]))
 
       set_payments_breadcrumbs
     end
