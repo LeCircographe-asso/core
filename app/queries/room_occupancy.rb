@@ -12,10 +12,13 @@ module RoomOccupancy
          .order(:date)
   end
 
-  # Un événement sans heure de fin est supposé durer jusqu'à la fin de sa journée.
+  # Un événement sans heure de fin est supposé durer jusqu'à la fin de sa journée. S'il finit à
+  # minuit pile un autre jour, ce jour-là n'est pas occupé : pas de créneau 00:00 – 00:00.
   def event_slots(event)
     finish = event.ends_at || event.date.end_of_day
-    (event.date.to_date..finish.to_date).map do |date|
+    last_day = finish.to_date
+    last_day -= 1 if finish > event.date && finish == finish.beginning_of_day
+    (event.date.to_date..last_day).map do |date|
       TimeSlot.new(date: date,
                    from: date == event.date.to_date ? TimeSlot.minutes(event.date) : 0,
                    to: date == finish.to_date ? TimeSlot.minutes(finish) : 24 * 60)

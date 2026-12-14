@@ -32,6 +32,13 @@ RSpec.describe RoomPlanning do
     expect(entry).to be_whole_day
   end
 
+  it "does not show an event ending at midnight on the next day" do
+    create(:event, date: (monday + 1).in_time_zone.change(hour: 20), ends_at: (monday + 2).in_time_zone)
+
+    expect(entries_on(monday + 1)).to include([ :event, 20, 24 ])
+    expect(entries_on(monday + 2).map(&:first)).not_to include(:event)
+  end
+
   it "keeps only the days of the week for a longer booking" do
     create(:room_booking, status: :option, starts_on: monday - 3, ends_on: monday + 1,
                           daily_start_time: "09:00", daily_end_time: "12:00")
