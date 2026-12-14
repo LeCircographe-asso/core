@@ -3,7 +3,8 @@
 # Inscription publique : fiche + lien d'activation (docs/domain/happy_path_flows.md §2 et §9).
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
-  rate_limit to: 5, within: 1.hour, only: :create,
+  # Per IP. 30 so that a whole group signing up on one network (a class, the venue's Wi-Fi) is not refused.
+  rate_limit to: 30, within: 1.hour, only: :create,
              with: -> { redirect_to new_registration_path, alert: I18n.t("registrations.rate_limited_alert") }
 
   before_action :ensure_public_registration_enabled!, only: %i[new create]
