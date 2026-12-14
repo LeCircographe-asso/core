@@ -5,6 +5,14 @@ require "rails_helper"
 RSpec.describe OpeningHour, type: :model do
   include ActiveSupport::Testing::TimeHelpers
 
+  describe ".today_key" do
+    it "names the day in French, Monday to Sunday" do
+      expect(described_class.today_key(Date.new(2026, 12, 14))).to eq("lundi")
+      expect(described_class.today_key(Date.new(2026, 12, 19))).to eq("samedi")
+      expect(described_class.today_key(Date.new(2026, 12, 20))).to eq("dimanche")
+    end
+  end
+
   describe ".schedule_hash" do
     it "returns all weekdays and marks missing rows as closed" do
       create(:opening_hour, day: :mardi, open_at: "14:00", close_at: "22:00")

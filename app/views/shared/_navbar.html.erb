@@ -4,12 +4,12 @@
         <!-- Logo and profile combined for mobile -->
         <div class="flex shrink-0 items-center justify-between w-full min-[844px]:w-auto min-[844px]:justify-start">
             <!-- Logo -->
-            <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= image_tag("logo.webp", alt: "le-circographe Logo", class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
+            <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= image_tag("logo.webp", alt: t("views.shared.navbar.logo_alt"), class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
 
             <!-- Elements grouped on the right for mobile: never shown next to the desktop menu (hence the !) -->
             <div class="flex items-center min-[844px]:hidden!">
                 <% if authenticated? && Current.user %>
-                <%= link_to user_path(Current.user), class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: "photo de profil", class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
+                <%= link_to user_path(Current.user), class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: t("views.shared.navbar.my_space"), class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
                 <% end %>
 
                 <!-- Hamburger button (mobile and tablet) -->
@@ -238,7 +238,7 @@
             <div class="flex flex-col w-full mt-4 space-y-3">
                 <% if authenticated? && Current.user %>
                 <div class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
-                    <%= image_tag("users.png", alt: "photo de profil", class: "w-10 h-10 rounded-full") %>
+                    <%= image_tag("users.png", alt: "", class: "w-10 h-10 rounded-full") %>
                     <div>
                         <div class="font-medium">
                             <% if Current.user.first_name.present? || Current.user.last_name.present? %>
