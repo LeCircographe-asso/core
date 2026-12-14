@@ -21,7 +21,11 @@
                     <br />
                     <strong>Nom de l'association :</strong> <%= association.name %>
                     <br />
-                    <strong>Adresse physique :</strong> <%= association.address %>
+                    <strong>Siège social :</strong> <%= association.registered_office %>
+                    <% if association.registered_office != association.address %>
+                    <br />
+                    <strong>Lieu d'activité :</strong> <%= association.address %>
+                    <% end %>
                     <br />
                     <strong>Contact e-mail :</strong> <%= association.email %>
                     <br /><br />

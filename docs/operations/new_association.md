@@ -29,11 +29,11 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 
 | Module | Depuis l'admin | Dans un fichier | Code à modifier |
 | --- | --- | --- | --- |
-| **Identité** (nom, adresse, email, site, SIRET, carte, réseaux) | — | `config/association.yml` | — |
+| **Identité** (nom, adresse du lieu, siège social, email, site, SIRET, carte, réseaux) | — | `config/association.yml` | — |
 | **CRM** : fiches, comptes, import CSV, exports | fiches, rôles, import et exports (`/admin/members`, `/admin/imports`) | — | colonnes du fichier d'import (`Imports::MemberImportService`) si le tableur source est différent |
 | **Adhésions** | types, prix et versions (`/admin/membership_types`) | noms des catégories : `membership_types.categories` dans `config/locales/fr.yml` et `en.yml`, puis les phrases qui les citent (étape 3) | règles (§1) |
 | **Cotisations** | formules, prix et versions (`/admin/contribution_formulas`) | — | durées et types de formule (§1) |
-| **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
+| **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu (siège social) : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
 | **Accueil et présences** | passage, listes de présence, accueil d'événement | — | règles (§1) |
 | **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb` | — |
 | **Pages publiques** (accueil, le lieu, activités, adhérer, contact) | — | textes : `views.pages.*` dans `config/locales/` ; images : `app/assets/images/` | mise en page (`app/views/pages/`) |
@@ -49,7 +49,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
 ## 3. Installer une nouvelle association, dans l'ordre
 
 1. **Copier le projet** dans le dépôt de l'association.
-2. **Identité** : remplir `config/association.yml` (nom, nom court, description, emails, site, adresse, SIRET, coordonnées de la carte, réseaux). Un SIRET vide affiche un texte d'attente dans les CGU.
+2. **Identité** : remplir `config/association.yml` (nom, nom court, description, emails, site, adresse du lieu, siège social (celui de l'INSEE : pages légales et reçus de don), SIRET, coordonnées de la carte, réseaux). Un SIRET vide affiche un texte d'attente dans les CGU.
 3. **Noms des catégories** : `membership_types.categories` dans `config/locales/fr.yml` et `en.yml` si « Basique » et « Cirque » ne conviennent pas. Ces clés donnent le nom seul (listes, compteurs, formulaires, erreurs des services) ; une dizaine de phrases de l'accueil, de la fiche et de l'espace membre citent encore la catégorie en toutes lettres (« adhésion Cirque », « Passage en Cirque », « cotisation cirque ») et sont à réécrire aussi, de même que les pages publiques. Pour les trouver :
 
    ```bash
