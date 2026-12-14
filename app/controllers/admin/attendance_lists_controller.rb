@@ -2,6 +2,9 @@
 
 module Admin
   class AttendanceListsController < BaseController
+    # Supprimer une liste efface toutes ses présences (dont le registre d'un événement) : réservé aux admins.
+    # L'accueil garde créer, modifier, ajouter et retirer une présence.
+    require_permission "attendance_lists.delete", only: :destroy
     before_action :set_attendance_list, only: %i[show edit update destroy]
     before_action :set_breadcrumbs
 

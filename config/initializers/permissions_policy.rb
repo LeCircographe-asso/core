@@ -29,3 +29,8 @@ Rails.application.configure do
     # policy.gyroscope :self
   end
 end
+
+# Rails n'envoie que l'ancien en-tête Feature-Policy, que les navigateurs actuels ignorent. Même règles,
+# sous le nom et la syntaxe de Permissions-Policy.
+Rails.application.config.action_dispatch.default_headers["Permissions-Policy"] =
+  "camera=(), microphone=(), geolocation=(), payment=(self), usb=()"
