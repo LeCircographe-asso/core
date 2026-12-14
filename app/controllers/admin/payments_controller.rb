@@ -16,6 +16,7 @@ module Admin
       @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)
 
       @pagy, @payments = pagy(sorted_payments, limit: per_page_limit(@filter_params[:items]))
+      PaymentLine.preload_for_display(@payments.flat_map(&:payment_lines))
 
       set_payments_breadcrumbs
     end

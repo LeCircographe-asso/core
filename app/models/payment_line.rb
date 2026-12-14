@@ -25,6 +25,17 @@ class PaymentLine < ApplicationRecord
   # payeur et bénéficiaire peuvent diverger (paiement multi-bénéficiaires).
   validates :person_id, presence: true, if: -> { item_type == "Contribution" }
 
+  # Ce qu'affiche une liste de lignes (item_description, reçu de don) en quelques requêtes au lieu de
+  # plusieurs par ligne. Les lignes « MembershipUpgrade » n'ont plus de modèle : leur item n'est pas chargé.
+  def self.preload_for_display(lines)
+    resolvable = lines.reject { |line| line.item_type == "MembershipUpgrade" }
+    ActiveRecord::Associations::Preloader.new(records: resolvable, associations: :item).call
+    ActiveRecord::Associations::Preloader.new(records: lines, associations: :donation_receipt).call
+    items = resolvable.filter_map(&:item)
+    ActiveRecord::Associations::Preloader.new(records: items.grep(Contribution), associations: :contribution_formula).call
+    ActiveRecord::Associations::Preloader.new(records: items.grep(Membership), associations: :membership_type).call
+  end
+
   # Méthodes
   def item_description
     case item_type

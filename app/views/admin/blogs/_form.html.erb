@@ -1,3 +1,4 @@
+<%= render "shared/rich_text_editor_js" %>
 <%= form_with model: blog, url: (blog.new_record? ? admin_blogs_path : admin_blog_path(blog)), method: (blog.new_record? ? :post : :patch), local: true, class: "contents" do |form| %>
 
 
