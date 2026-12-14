@@ -101,10 +101,11 @@ Cette séparation “Entity / Account” garantit :
 **Utilisé dans:**
 - `Admin::AttendancesController` (create)
 
-### ✅ AttendanceListManagement (Stable)
-- `AttendanceListCreator` - Création de listes de présence (avec gestion dates par défaut)
-- `AttendanceListUpdater` - Mise à jour de listes de présence
-- `AttendanceListDeleter` - Suppression de listes de présence
+### ✅ AttendanceLists (Stable)
+- `AttendanceLists::Creator` - Création de listes de présence (avec gestion dates par défaut)
+- `AttendanceLists::Updater` - Mise à jour de listes de présence
+- `AttendanceLists::Deleter` - Suppression de listes de présence
+- `AttendanceLists::DailyGenerator` - Liste « training » du jour, créée au premier pointage (`AttendanceManagement::CheckInService`)
 
 **Utilisé dans:**
 - `Admin::AttendanceListsController` (create, update, destroy)

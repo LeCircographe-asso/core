@@ -73,7 +73,7 @@ Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire
 
 - **Un entraînement par personne et par jour**, et une présence par liste et par jour pour un événement ou une réunion (index uniques).
 - Un événement a une seule liste (`Event#attendance_list!`, créée au premier pointage) ; supprimer l'événement garde la liste.
-- Entraînement libre : liste d'émargement « training » du jour créée à la demande au premier pointage (`AttendanceListManagement::DailyListGenerator`), **tous les jours, lundi compris** (décision 2026-12-01).
+- Entraînement libre : liste d'émargement « training » du jour créée à la demande au premier pointage (`AttendanceLists::DailyGenerator`), **tous les jours, lundi compris** (décision 2026-12-01).
 - `AttendanceManagement::CheckInService` choisit la cotisation utilisable (ou celle passée, y compris un carnet prêté) et délègue à `AttendanceCreator` ; `AttendanceRemover` supprime la présence et recrédite la séance.
 
 ## 8. Événements, CMS, newsletter

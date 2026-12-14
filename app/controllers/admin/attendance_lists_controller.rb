@@ -60,7 +60,7 @@ module Admin
     end
 
     def create
-      creator = AttendanceListManagement::AttendanceListCreator.new(
+      creator = AttendanceLists::Creator.new(
         name: attendance_list_params[:name],
         status: attendance_list_params[:status],
         list_type: attendance_list_params[:list_type],
@@ -79,7 +79,7 @@ module Admin
     end
 
     def update
-      updater = AttendanceListManagement::AttendanceListUpdater.new(
+      updater = AttendanceLists::Updater.new(
         attendance_list_id: @attendance_list.id,
         name: attendance_list_params[:name],
         status: attendance_list_params[:status],
@@ -99,7 +99,7 @@ module Admin
     end
 
     def destroy
-      deleter = AttendanceListManagement::AttendanceListDeleter.new(
+      deleter = AttendanceLists::Deleter.new(
         attendance_list_id: @attendance_list.id,
         deleted_by_id: Current.user.id
       )

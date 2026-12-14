@@ -153,7 +153,7 @@
   - Lien vers `Event` par sa liste (`AttendanceList#event`).
 
 #### Liste de présence — `AttendanceList`
-- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi ; celle d'un événement par `Event#attendance_list!` (une par événement).
+- **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceLists::DailyGenerator`, tous les jours y compris le lundi ; celle d'un événement par `Event#attendance_list!` (une par événement).
 
 #### Événement — `Event`
 - **Définition** : événement organisé (spectacle, atelier, bénévolat, autre) : accroche, description riche, image, début/fin, lieu, tarifs (plein, réduit ; vide = gratuit), jauge indicative.

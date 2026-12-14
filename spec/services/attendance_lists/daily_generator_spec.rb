@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceListManagement::DailyListGenerator do
+RSpec.describe AttendanceLists::DailyGenerator do
   include ActiveSupport::Testing::TimeHelpers
 
   describe '#call' do

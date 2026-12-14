@@ -32,7 +32,7 @@ RSpec.describe "Application time zone" do
       end
 
       it "reads the typed time of a new attendance list as Paris time" do
-        result = AttendanceListManagement::AttendanceListCreator.new(
+        result = AttendanceLists::Creator.new(
           name: "Répétition", list_type: "training", start_date: "2026-07-14T20:00", created_by_id: create(:user, :admin).id
         ).call
 
@@ -43,7 +43,7 @@ RSpec.describe "Application time zone" do
 
       it "reads the typed time of an edited attendance list as Paris time" do
         list = create(:attendance_list, start_date: paris.local(2026, 7, 1, 18), end_date: paris.local(2026, 7, 14, 23))
-        AttendanceListManagement::AttendanceListUpdater.new(
+        AttendanceLists::Updater.new(
           attendance_list_id: list.id, start_date: "2026-07-14T20:00", updated_by_id: create(:user, :admin).id
         ).call
 

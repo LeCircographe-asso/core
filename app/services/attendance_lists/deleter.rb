@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module AttendanceListManagement
-  class AttendanceListDeleter < BaseService
+module AttendanceLists
+  class Deleter < BaseService
     attribute :attendance_list_id, :integer
     attribute :deleted_by_id, :integer
 
@@ -31,7 +31,7 @@ module AttendanceListManagement
       rescue ActiveRecord::RecordNotFound => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[AttendanceListDeleter] Error: #{e.message}"
+        Rails.logger.error "[AttendanceLists::Deleter] Error: #{e.message}"
         failure(ErrorMessage.for(e))
       end
     end

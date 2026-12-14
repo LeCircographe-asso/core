@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceListManagement::AttendanceListUpdater do
+RSpec.describe AttendanceLists::Updater do
   let(:admin_user) { create(:user, :admin) }
   let(:attendance_list) { create(:attendance_list, name: 'Liste initiale', status: :open, list_type: :training) }
 
