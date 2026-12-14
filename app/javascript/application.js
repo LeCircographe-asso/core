@@ -9,9 +9,6 @@ import "turbo_page_reveal"
 import "confirm_modal"
 import "modal_dialogs"
 
-import "trix"
-import "@rails/actiontext"
-
 // Register once on first load (idempotent but no need to re-run on Turbo navigations)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

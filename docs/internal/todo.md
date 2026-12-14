@@ -46,7 +46,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 ## UI / DRY
 - [ ] **Admin à harmoniser** : quatre façons de gérer une petite liste de référence (boutons outline, liens texte, glisser-déposer sans action visible…) à unifier sur un composant. Repasse UI/UX du dashboard à cadrer (voir « Colonnes sensibles »).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
-- [ ] **Passe de performance** : poids CSS/JS, latence des pages publiques, requêtes lentes.
 
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.

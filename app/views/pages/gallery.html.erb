@@ -37,7 +37,7 @@
     <h2 id="gallery-albums-heading" class="mb-4 text-xl font-semibold text-gray-900"><%= t("views.pages.gallery.albums") %></h2>
     <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
       <% @gallery_albums.each do |album| %>
-        <li><%= render "gallery_albums/card", album: album %></li>
+        <li><%= render "gallery_albums/card", album: album, cover: @album_covers[album.id], photo_count: @album_photo_counts.fetch(album.id, 0) %></li>
       <% end %>
     </ul>
   </section>
