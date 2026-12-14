@@ -27,43 +27,13 @@ class RoomBookingConflicts
                              .order(:starts_on).filter_map { |other| conflict(:booking, other, other.slots) }
   end
 
-  # Un événement sans heure de fin est supposé durer jusqu'à la fin de sa journée.
   def events
-    first = @slots.first.date.beginning_of_day
-    last = @slots.last.date.end_of_day
-    Event.where(date: ..last)
-         .where("COALESCE(events.ends_at, events.date) >= ?", first)
-         .order(:date).filter_map { |event| conflict(:event, event, event_slots(event)) }
-  end
-
-  def event_slots(event)
-    finish = event.ends_at || event.date.end_of_day
-    (event.date.to_date..finish.to_date).map do |date|
-      TimeSlot.new(date: date,
-                   from: date == event.date.to_date ? TimeSlot.minutes(event.date) : 0,
-                   to: date == finish.to_date ? TimeSlot.minutes(finish) : 24 * 60)
-    end
+    RoomOccupancy.events_between(@slots.first.date, @slots.last.date)
+                 .filter_map { |event| conflict(:event, event, RoomOccupancy.event_slots(event)) }
   end
 
   def opening_hours
-    closure = ExceptionalClosure.first
-    ranges = weekly_ranges
-    slots = @slots.filter_map do |slot|
-      range = ranges[(slot.date.wday - 1) % 7]
-      TimeSlot.for(slot.date, *range) if range && !closed_on?(closure, slot.date)
-    end
-    [ conflict(:opening_hours, nil, slots) ].compact
-  end
-
-  # Index 0 = lundi, comme OpeningHour::DAYS ; nil = fermé.
-  def weekly_ranges
-    OpeningHour.schedule_hash.values_at(*OpeningHour::DAYS.keys.map(&:to_s)).map do |value|
-      OpeningHour.parse_range!(value) unless value == "Fermé"
-    end
-  end
-
-  def closed_on?(closure, date)
-    closure&.active? && date >= Date.current && (closure.ends_on.nil? || date <= closure.ends_on)
+    [ conflict(:opening_hours, nil, RoomOccupancy.opening_slots(@slots.map(&:date))) ].compact
   end
 
   def conflict(kind, record, other_slots)

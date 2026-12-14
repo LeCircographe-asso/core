@@ -7,7 +7,7 @@ module Admin
     FILTERS = %w[open confirmed closed all].freeze
 
     before_action :ensure_room_booking_enabled
-    require_permission "room_bookings.manage", except: %i[index show]
+    require_permission "room_bookings.manage", except: %i[index show planning]
     before_action :set_room_booking, only: %i[show edit update]
     before_action :set_breadcrumbs
 
@@ -17,6 +17,11 @@ module Admin
     end
 
     def show; end
+
+    # Une semaine de la salle (?week=AAAA-MM-JJ, n'importe quel jour de la semaine), celle d'aujourd'hui sinon.
+    def planning
+      @planning = RoomPlanning.week_of(requested_week)
+    end
 
     def new
       contact_message = ContactMessage.find_by(id: params[:contact_message_id])
@@ -63,6 +68,12 @@ module Admin
       end
     end
 
+    def requested_week
+      Date.iso8601(params[:week].to_s)
+    rescue Date::Error
+      Date.current
+    end
+
     def set_room_booking
       @room_booking = RoomBooking.find(params.expect(:id))
     end
@@ -70,6 +81,7 @@ module Admin
     def set_breadcrumbs
       add_breadcrumb t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_breadcrumb t("admin.room_bookings.index.title"), (admin_room_bookings_path unless action_name == "index")
+      add_breadcrumb t("admin.room_bookings.planning.title"), nil if action_name == "planning"
       add_breadcrumb @room_booking.project_name_was, nil if @room_booking
     end
 
