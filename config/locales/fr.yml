@@ -605,6 +605,9 @@ fr:
         success: Photo supprimée de la galerie
     room_bookings:
       disabled: "La réservation de la salle n'est pas activée."
+      notified: "Email « %{status} » envoyé à %{email}."
+      notify_requester:
+        failed: "Email non envoyé : aucun email n'est prévu pour ce statut, ou les envois sont coupés sur ce serveur, ou il n'a pas pu partir. Réessayez plus tard."
       index:
         title: "Réservations de salle"
         intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."
@@ -637,6 +640,11 @@ fr:
         edit: "Modifier"
         reply: "Écrire un email"
         reply_subject: "Votre demande de salle : %{project}"
+        notified: "Dernier email au demandeur : « %{status} », le %{date}."
+        not_notified: "Aucun email envoyé au demandeur pour l'instant."
+        notify: "Envoyer l'email « %{status} »"
+        notify_again: "Renvoyer l'email « %{status} »"
+        notify_confirm: "Envoyer l'email « %{status} » à %{email} ?"
       new:
         title: "Nouvelle demande de salle"
       edit:
@@ -646,7 +654,8 @@ fr:
       update:
         success: "Demande mise à jour."
       form:
-        status_hint: "« Option » et « Confirmée » demandent les heures. Aucun email n'est envoyé au contact."
+        status_hint: "« Option » et « Confirmée » demandent les heures."
+        notify_requester: "Prévenir le demandeur par email si le statut passe à « Confirmée », « Refusée » ou « Annulée »"
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
         add_day: "+ Ajouter un jour"
@@ -1471,6 +1480,25 @@ fr:
       not_you: "Ce n'est pas vous ?"
       link: "Écrivez-nous depuis la page contact du site"
       no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
+    room_booking_mailer:
+      greeting: "Bonjour %{name},"
+      summary_title: Votre demande
+      venue: "Adresse de la salle : %{address}"
+      reply: Pour toute question ou précision, répondez simplement à cet email.
+      signature: À bientôt, l'équipe du Circographe
+      received:
+        subject: "Demande de salle reçue : %{project}"
+        intro: "Nous avons bien reçu votre demande de réservation de la salle pour « %{project} ». L'équipe l'étudie et revient vers vous ; la salle n'est pas encore réservée."
+      confirmed:
+        subject: "Réservation confirmée : %{project}"
+        summary_title: Votre réservation
+        intro: "Bonne nouvelle : la salle est réservée pour « %{project} », aux dates et heures ci-dessous."
+      declined:
+        subject: "Votre demande de salle : %{project}"
+        intro: "Merci pour votre demande pour « %{project} ». Nous ne pouvons malheureusement pas accueillir votre projet aux dates demandées. N'hésitez pas à nous proposer d'autres dates."
+      cancelled:
+        subject: "Réservation annulée : %{project}"
+        intro: "La réservation de la salle pour « %{project} » est annulée."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"

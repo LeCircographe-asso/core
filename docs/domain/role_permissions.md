@@ -146,7 +146,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 | Demandes de réservation de la salle : voir projet, dates, heures et statut (`Admin::RoomBookingsController`) | ✅ | ✅ | ✅ |
-| Demandes de réservation : voir le message, les besoins, les coordonnées et les notes, créer, modifier, valider (`room_bookings.manage`) | ✅ | ✅ | ❌ |
+| Demandes de réservation : voir le message, les besoins, les coordonnées et les notes, créer, modifier, valider, envoyer les emails au demandeur (`room_bookings.manage`) | ✅ | ✅ | ❌ |
 
 ---
 

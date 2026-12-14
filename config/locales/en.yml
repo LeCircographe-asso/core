@@ -598,6 +598,9 @@ en:
         success: Photo removed from the gallery
     room_bookings:
       disabled: "Room booking is not enabled."
+      notified: "“%{status}” email sent to %{email}."
+      notify_requester:
+        failed: "Email not sent: no email is planned for this status, or sending is switched off on this server, or it could not be sent. Try again later."
       index:
         title: "Room bookings"
         intro: "Requests received. Adjust the dates as you exchange emails, then confirm."
@@ -630,6 +633,11 @@ en:
         edit: "Edit"
         reply: "Write an email"
         reply_subject: "Your room request: %{project}"
+        notified: "Last email to the requester: “%{status}”, on %{date}."
+        not_notified: "No email sent to the requester yet."
+        notify: "Send the “%{status}” email"
+        notify_again: "Send the “%{status}” email again"
+        notify_confirm: "Send the “%{status}” email to %{email}?"
       new:
         title: "New room request"
       edit:
@@ -639,7 +647,8 @@ en:
       update:
         success: "Request updated."
       form:
-        status_hint: "\"On hold\" and \"Confirmed\" need the hours. No email is sent to the contact."
+        status_hint: "\"On hold\" and \"Confirmed\" need the hours."
+        notify_requester: "Email the requester if the status becomes “Confirmed”, “Declined” or “Cancelled”"
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
         add_day: "+ Add a day"
@@ -1871,6 +1880,25 @@ en:
       not_you: "Not you?"
       link: "Write to us from the website contact page"
       no_reply: "Do not reply to this email: it is sent from an unattended address."
+    room_booking_mailer:
+      greeting: "Hello %{name},"
+      summary_title: Your request
+      venue: "Venue address: %{address}"
+      reply: For any question or detail, just reply to this email.
+      signature: See you soon, the Circographe team
+      received:
+        subject: "Room request received: %{project}"
+        intro: "We received your request to book the room for “%{project}”. The team is looking at it and will get back to you; the room is not booked yet."
+      confirmed:
+        subject: "Booking confirmed: %{project}"
+        summary_title: Your booking
+        intro: "Good news: the room is booked for “%{project}”, on the dates and hours below."
+      declined:
+        subject: "Your room request: %{project}"
+        intro: "Thank you for your request for “%{project}”. Unfortunately we cannot host your project on the requested dates. Feel free to suggest other dates."
+      cancelled:
+        subject: "Booking cancelled: %{project}"
+        intro: "The room booking for “%{project}” is cancelled."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
