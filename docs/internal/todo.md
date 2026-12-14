@@ -50,7 +50,7 @@
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
 
 ## Import membres & historique
-- [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `CheckInService`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
+- [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `Attendances::CheckIn`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 
 ## UI / DRY
@@ -60,7 +60,7 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.
 - [ ] Derniers termes legacy du renommage DDD-light (hors « newsletter subscription ») : correspondance dans [`glossary.md`](../glossary.md) §1.7.
-- [ ] **Renommage des services** (règles : [`services.md`](../architecture/services.md) « Nommage », une PR par dossier) : `AttendanceManagement` → `Attendances`, `UserManagement` → `Accounts`, `MemberNumberManagement` → `MemberNumbers`, `NewsletterManagement::NewsletterUpdater` → `People::`. Les deux classes de statistiques du dashboard (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`) se règlent avec la repasse du dashboard admin.
+- [ ] **Renommage des services** (règles : [`services.md`](../architecture/services.md) « Nommage », une PR par dossier) : `UserManagement` → `Accounts`, `MemberNumberManagement` → `MemberNumbers`, `NewsletterManagement::NewsletterUpdater` → `People::`. Les deux classes de statistiques du dashboard (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`) se règlent avec la repasse du dashboard admin.
 
 ## Later
 - [ ] Ancien backlog : dire « adhérent » plutôt qu'« utilisateur » dans les textes ; regrouper « Le lieu » et « À propos » (à décider) ; protéger le mot de passe Docker sur le VPS (`docker-credential-pass`).

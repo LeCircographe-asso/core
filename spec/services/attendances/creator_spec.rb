@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceManagement::AttendanceCreator do
+RSpec.describe Attendances::Creator do
   let(:person) { create(:person, :with_basic_membership) }
 
   describe '#call' do

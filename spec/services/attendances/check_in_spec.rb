@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceManagement::CheckInService do
+RSpec.describe Attendances::CheckIn do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:attendance_list) { create(:attendance_list, status: :open, list_type: :training) }
@@ -120,7 +120,7 @@ RSpec.describe AttendanceManagement::CheckInService do
       attendance = check_in(contribution_id: pack.id).attendance
       pack.reload.update!(status: :suspended)
 
-      AttendanceManagement::AttendanceRemover.new(attendance_id: attendance.id).call
+      Attendances::Remover.new(attendance_id: attendance.id).call
 
       expect(pack.reload).to have_attributes(status: 'suspended', sessions_remaining: 4)
     end

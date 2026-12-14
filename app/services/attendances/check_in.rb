@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module AttendanceManagement
-  class CheckInService < BaseService
+module Attendances
+  class CheckIn < BaseService
     attribute :person_id, :integer
     attribute :contribution_id, :integer
     attribute :attendance_list_date, :date
@@ -20,7 +20,7 @@ module AttendanceManagement
       end
 
       list = find_or_create_attendance_list
-      creator = AttendanceCreator.new(
+      creator = Creator.new(
         person_id: person.id,
         attendance_list_id: list.id,
         contribution_id: contribution&.id,
@@ -31,14 +31,14 @@ module AttendanceManagement
     rescue ActiveRecord::RecordNotFound => e
       failure(ErrorMessage.for(e))
     rescue StandardError => e
-      Rails.logger.error "[CheckInService] Error: #{e.message}"
+      Rails.logger.error "[Attendances::CheckIn] Error: #{e.message}"
       failure(ErrorMessage.for(e))
     end
 
     private
 
     # Training with a Circus membership needs a usable contribution. A Basic visitor does not; someone
-    # without any membership is refused by AttendanceCreator.
+    # without any membership is refused by Attendances::Creator.
     def needs_contribution?(person)
       return false if person.basic_visitor?
 

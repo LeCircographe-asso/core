@@ -66,8 +66,8 @@ Checklist des invariants qui ne doivent jamais être violés. Chaque règle indi
 |-------|-------|
 | Unicité `person_id + event_id` pour les présences événements | Validation `uniqueness` sur `Attendance` |
 | Unicité `person_id + date` pour les présences libres (sans event_id) | Validation conditionnelle sur `Attendance` |
-| `use_session!` uniquement si `can_use?` retourne `true` | `AttendanceManagement::CheckInService` vérifie avant de créer |
-| Suppression présence → recrédite le carnet si applicable | `AttendanceManagement::AttendanceRemover#refund_session!` |
+| `use_session!` uniquement si `can_use?` retourne `true` | `Attendances::CheckIn` vérifie avant de créer |
+| Suppression présence → recrédite le carnet si applicable | `Attendances::Remover#refund_session!` |
 
 ---
 
