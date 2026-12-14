@@ -160,7 +160,7 @@ module Imports
       ended_at = started_at + 1.year
       membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
                                                status: ended_at >= Date.current ? :active : :expired)
-      record_payment(person, membership, type) if row.amount_cents.positive?
+      record_payment(person, membership, type) if row.amount_cents.positive? || offered?
     end
 
     # Comme au comptoir (Person#membership_purchase_kind, :renewal) : payé avant la fin de l'adhésion
@@ -170,11 +170,15 @@ module Imports
       previous_end ? previous_end.to_date + 1 : row.payment_date
     end
 
+    def offered? = row.payment_method == "offered"
+
+    # « Offert » : le montant du fichier désigne le tarif, rien n'est encaissé (paiement offert à 0).
     def record_payment(person, membership, type)
+      cents = offered? ? 0 : row.amount_cents
       result = People::PaymentRecorder.new(
         person: person, recorded_by_id: recorded_by.id, payment_method: row.payment_method, status: "success",
-        total_cents: row.amount_cents, notes: "Import CSV",
-        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: row.amount_cents, description: type.name } ]
+        total_cents: cents, notes: "Import CSV", offer_reason: ("Import CSV" if offered?),
+        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: cents, description: type.name } ]
       ).call
       raise Error, result.message unless result.success?
 

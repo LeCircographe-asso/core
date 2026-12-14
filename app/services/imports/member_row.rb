@@ -67,6 +67,7 @@ module Imports
       when /chèque|cheque|check/ then "cheque"
       when /carte|card|cb/ then "card"
       when /virement|transfer/ then "transfer"
+      when /offert|offered/ then "offered"
       else "cash"
       end
     end

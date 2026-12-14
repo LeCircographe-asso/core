@@ -22,8 +22,10 @@ Fichier : `<clé>_v<version>[_<from>_<to>]_<date du jour>.csv`, UTF-8 avec BOM (
 
 Mêmes colonnes, même ordre et mêmes formats que le fichier lu par l'import (`Imports::MemberRow::COLUMNS`) :
 dates `JJ/MM/AAAA`, `oui`/`non`, montant `10` ou `19,99`, méthode en français. Les en-têtes sont ceux du
-tableur (l'import lit par position). Numéro : celui de l'année où l'adhésion commence. Adhésions en
-attente et autres catégories exclues.
+tableur (l'import lit par position). Numéro : le numéro Cirque de l'année où l'adhésion commence.
+Adhésions en attente et autres catégories exclues ; seuls les paiements réussis sont repris. Une adhésion
+offerte sort avec le prix de son tarif et la méthode « Offert » : l'import retrouve le tarif et enregistre
+une adhésion offerte (paiement offert à 0, motif « Import CSV »).
 
 Usage : remplir une base vide (staging → production) ou démarrer le tableur de l'année suivante.
 Au réimport, **rien n'est corrigé** : un numéro déjà connu est classé « déjà importé » (décision du
