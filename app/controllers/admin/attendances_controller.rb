@@ -61,7 +61,7 @@ module Admin
     def destroy
       redirect_target = @attendance.attendance_list_id ? admin_attendance_list_path(@attendance.attendance_list_id) : admin_attendances_path
 
-      result = AttendanceManagement::AttendanceRemover.new(
+      result = Attendances::Remover.new(
         attendance_id: @attendance.id,
         deleted_by_id: Current.user.id
       ).call
@@ -81,14 +81,14 @@ module Admin
       person_id = attendance_params[:person_id]
 
       if list.nil? || list.training?
-        AttendanceManagement::CheckInService.new(
+        Attendances::CheckIn.new(
           person_id: person_id,
           contribution_id: attendance_params[:contribution_id].presence,
           attendance_list_id: list&.id,
           attendance_list_date: attendance_params[:date].presence
         ).call
       else
-        AttendanceManagement::AttendanceCreator.new(person_id: person_id, attendance_list_id: list.id, date: list.start_date.to_date).call
+        Attendances::Creator.new(person_id: person_id, attendance_list_id: list.id, date: list.start_date.to_date).call
       end
     end
 

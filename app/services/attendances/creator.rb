@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module AttendanceManagement
-  class AttendanceCreator < BaseService
+module Attendances
+  class Creator < BaseService
     attribute :person_id, :integer
     attribute :attendance_list_id, :integer
     attribute :contribution_id, :integer
@@ -37,8 +37,8 @@ module AttendanceManagement
       rescue ActiveRecord::RecordInvalid => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[AttendanceCreator] Error: #{e.message}"
-        Rails.logger.error "[AttendanceCreator] Backtrace: #{e.backtrace.first(5).join('\n')}"
+        Rails.logger.error "[Attendances::Creator] Error: #{e.message}"
+        Rails.logger.error "[Attendances::Creator] Backtrace: #{e.backtrace.first(5).join('\n')}"
         failure(ErrorMessage.for(e))
       end
     end

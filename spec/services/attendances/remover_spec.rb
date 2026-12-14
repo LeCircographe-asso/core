@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceManagement::AttendanceRemover do
+RSpec.describe Attendances::Remover do
   let(:attendance_list) { create(:attendance_list) }
   let(:admin_user) { create(:user, :admin) }
 

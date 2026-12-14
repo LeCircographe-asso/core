@@ -112,7 +112,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
    - cotisation selon `Person#contribution_purchase_kind` : `:new` (aucune utilisable), `:upgrade` (formule plus longue, remplace celle en cours), sinon refus ; adhésion Cirque en cours requise ;
    - un seul `People::PaymentRecorder` avec toutes les lignes (don compris).
-4. Après validation de la vente : pointage via `AttendanceManagement::CheckInService` sur la cotisation utilisable de chaque personne cochée.
+4. Après validation de la vente : pointage via `Attendances::CheckIn` sur la cotisation utilisable de chaque personne cochée.
 
 ### Invariants
 

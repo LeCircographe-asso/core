@@ -39,7 +39,7 @@ module FrontDesk
     end
 
     def check_in(person, **)
-      result = AttendanceManagement::AttendanceCreator.new(person_id: person.id, attendance_list_id: event.attendance_list!.id, date: date).call
+      result = Attendances::Creator.new(person_id: person.id, attendance_list_id: event.attendance_list!.id, date: date).call
       result.success? ? [ result.attendance, nil ] : [ nil, result.message ]
     end
   end

@@ -3,7 +3,7 @@
 > **Statut** : stable
 > **Public cible** : contributeur
 > **Dernière vérification** : 2026-08-10
-> **Sources de vérité** : `app/services/people/`, `app/services/attendance_management/`, `app/services/user_management/`.
+> **Sources de vérité** : `app/services/people/`, `app/services/attendances/`, `app/services/user_management/`.
 
 **Création initiale:** 2025-01-31  
 **Dernière revue contenu:** 2025-11-09  
@@ -95,17 +95,20 @@ Cette séparation “Entity / Account” garantit :
 - `People::AccountInviter` - Envoie le lien « Activer mon espace » et horodate l'envoi (fiche membre, comptoir, inscription, page de connexion)
 - `People::AccountActivator` - Crée le `User` au clic sur le lien (email de la fiche, consentement horodaté). Voir `domain/happy_path_flows.md` §9
 
-### ✅ AttendanceManagement (Stable)
-- `AttendanceCreator` - Création de présences
+### ✅ Attendances (Stable)
+- `Attendances::Creator` - Création de présences
+- `Attendances::CheckIn` - Pointage : choisit la cotisation utilisable puis délègue à `Creator`
+- `Attendances::Remover` - Suppression d'une présence (recrédite la séance)
 
 **Utilisé dans:**
-- `Admin::AttendancesController` (create)
+- `Admin::AttendancesController` (create, destroy), `FrontDesk::TrainingVisit`, `FrontDesk::EventVisit`
+- À ne pas confondre avec `Exports::Attendances` (export CSV)
 
 ### ✅ AttendanceLists (Stable)
 - `AttendanceLists::Creator` - Création de listes de présence (avec gestion dates par défaut)
 - `AttendanceLists::Updater` - Mise à jour de listes de présence
 - `AttendanceLists::Deleter` - Suppression de listes de présence
-- `AttendanceLists::DailyGenerator` - Liste « training » du jour, créée au premier pointage (`AttendanceManagement::CheckInService`)
+- `AttendanceLists::DailyGenerator` - Liste « training » du jour, créée au premier pointage (`Attendances::CheckIn`)
 
 **Utilisé dans:**
 - `Admin::AttendanceListsController` (create, update, destroy)
