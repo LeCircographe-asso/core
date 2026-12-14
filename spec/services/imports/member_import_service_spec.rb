@@ -23,6 +23,8 @@ RSpec.describe Imports::MemberImportService do
     payment = person.payments.sole
     expect(payment).to have_attributes(total_cents: 1999, recorded_by_id: admin.id)
     expect(payment.created_at.to_date).to eq(Date.new(2025, 8, 10))
+    expect(person.memberships.sole.created_at.to_date).to eq(Date.new(2025, 8, 10))
+    expect(person.created_at.to_date).to eq(Date.new(2025, 8, 10))
     expect(run).to have_attributes(status: "completed", total_rows: 1, processed_rows: 1)
     expect(JournalEntry.find_by(event: "import.completed")).to have_attributes(actor: admin, data: include("import_run_id" => run.id, "rows" => 1))
   end
@@ -89,6 +91,17 @@ RSpec.describe Imports::MemberImportService do
     run = run_import(import_csv_line(member_number: "C-??"))
 
     expect(run.import_rows.sole).to have_attributes(status: "conflict", message: include("C-??"))
+  end
+
+  it "dates a known record from its oldest imported payment, never from a later one" do
+    person = run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026")).import_rows.sole.person
+    expect(person.created_at.to_date).to eq(Date.new(2026, 1, 15))
+
+    run_import(import_csv_line(member_number: "25C001"))
+    expect(person.reload.created_at.to_date).to eq(Date.new(2025, 8, 10))
+
+    run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
+    expect(person.reload.created_at.to_date).to eq(Date.new(2025, 8, 10))
   end
 
   it "keeps the most recent number when an older year is imported afterwards" do
