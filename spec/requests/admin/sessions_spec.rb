@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Admin::Sessions", type: :request do
   let(:person) { create(:person) }
-  let(:admin)  { create(:user, :admin, person: person, password: "password123") }
+  let(:admin)  { create(:user, :admin, person: person, password: "piste-aux-etoiles-42") }
 
   describe "GET /admin/session/new" do
     context "non authentifié" do
@@ -27,7 +27,7 @@ RSpec.describe "Admin::Sessions", type: :request do
   describe "POST /admin/session" do
     context "avec des identifiants valides" do
       it "connecte l'utilisateur et redirige vers le dashboard admin" do
-        post admin_session_path, params: { email_address: admin.email_address, password: "password123" }
+        post admin_session_path, params: { email_address: admin.email_address, password: "piste-aux-etoiles-42" }
         expect(response).to redirect_to(admin_root_path)
       end
     end

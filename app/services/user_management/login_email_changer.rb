@@ -6,6 +6,7 @@ module UserManagement
   # - éditeur admin/super_admin de rang strictement supérieur (User#can_manage_account_of?) ;
   #   son propre email se change dans Mon espace, avec code de vérification ;
   # - une demande de changement en cours côté Mon espace est annulée ;
+  # - le compte est déconnecté partout : il se reconnecte avec la nouvelle adresse ;
   # - l'ancienne adresse est prévenue, l'événement d'audit ne contient que des identifiants.
   class LoginEmailChanger < BaseService
     attribute :user_id, :integer
@@ -28,6 +29,7 @@ module UserManagement
       User.transaction do
         user.save!
         user.clear_email_change_request!
+        user.sessions.destroy_all
       end
       notify(user, previous_email, changed_by)
 
