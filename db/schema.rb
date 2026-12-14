@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_200000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -326,6 +326,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
     t.index ["user_id"], name: "index_import_runs_on_user_id"
   end
 
+  create_table "journal_entries", force: :cascade do |t|
+    t.string "event", null: false
+    t.string "audience", default: "admin", null: false
+    t.integer "actor_id"
+    t.integer "person_id"
+    t.json "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["actor_id"], name: "index_journal_entries_on_actor_id"
+    t.index ["audience", "created_at"], name: "index_journal_entries_on_audience_and_created_at"
+    t.index ["event"], name: "index_journal_entries_on_event"
+    t.index ["person_id"], name: "index_journal_entries_on_person_id"
+  end
+
   create_table "member_number_histories", force: :cascade do |t|
     t.datetime "assigned_at", null: false
     t.datetime "created_at", null: false
@@ -636,6 +649,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
   add_foreign_key "import_rows", "people"
   add_foreign_key "import_rows", "users", column: "resolved_by_user_id"
   add_foreign_key "import_runs", "users"
+  add_foreign_key "journal_entries", "people", on_delete: :nullify
+  add_foreign_key "journal_entries", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "member_number_histories", "people"
   add_foreign_key "membership_types", "users", column: "created_by_user_id"
   add_foreign_key "memberships", "membership_types"

@@ -154,6 +154,14 @@ Cette séparation “Entity / Account” garantit :
 - Services legacy maintenus pour compatibilité
 - Services web spécifiques (Web::Signup)
 
+## Journal des actions sensibles
+
+Les services émettent des événements (`ActiveSupport::Notifications.instrument("payment.cancelled", …)`). Ceux listés dans `JournalEntry::EVENTS` sont écrits dans `journal_entries` par `config/initializers/journal.rb`, avec leur public (`admin` ou `super_admin`).
+- Auteur : la première clé trouvée parmi `JournalEntry::ACTOR_KEYS` (`actor_id`, `recorded_by_id`, `changed_by_id`…), sinon `Current.user`. Fiche : `person_id`, `target_person_id` ou `payer_id`.
+- Le reste du payload va dans `data`, sans objets ni clés de secret (`password`, `digest`, `token`, `secret`).
+- Une action sensible nouvelle : émettre un événement avec ces clés, puis l'ajouter à `JournalEntry::EVENTS`. L'écriture ne fait jamais échouer l'action.
+- Effacement après 2 ans : `JournalPurgeJob`, chaque nuit en staging et en production.
+
 ## View Components & Helpers
 
 L'application utilise **ViewComponent** pour les composants réutilisables (20 composants actifs).

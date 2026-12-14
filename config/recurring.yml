@@ -7,9 +7,17 @@ production:
     class: Backups::NightlySnapshotJob
     queue: default
     schedule: every day at 3am
+  journal_purge:
+    class: JournalPurgeJob
+    queue: default
+    schedule: every day at 4am
 
 staging:
   membership_expiration_reminder:
     class: MembershipExpirationReminderJob
     queue: default
     schedule: every day at 8am
+  journal_purge:
+    class: JournalPurgeJob
+    queue: default
+    schedule: every day at 4am
