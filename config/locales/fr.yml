@@ -1751,8 +1751,8 @@ fr:
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
-          basic_memberships: Adhésions Basic
-          circus_memberships: Adhésions Circus
+          basic_memberships: Adhésions Basique
+          circus_memberships: Adhésions Cirque
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
@@ -1784,8 +1784,8 @@ fr:
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
-          basic_memberships: Adhésions Basic
-          circus_memberships: Adhésions Circus
+          basic_memberships: Adhésions Basique
+          circus_memberships: Adhésions Cirque
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
