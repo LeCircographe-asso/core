@@ -29,9 +29,7 @@
 **RGPD** (en pause ; décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ? conservation des messages de contact (proposé : 2 ans) ? État du code : voir « Flux RGPD » dans Later.
 
 ## Sécurité
-- [ ] **Suites de l'audit sécurité du 2026-12-14** (envoi direct réservé au personnel, bloc-notes échappé, Permissions-Policy, suppression de liste réservée aux admins : faits) :
-  - `config.hosts.clear` en prod et staging : kamal-proxy ne laisse passer que le bon domaine, donc risque faible. Le remplacer par le domaine (avec `host_authorization` qui exclut `/up`) au prochain déploiement surveillé.
-  - CSP : `script-src` garde `'unsafe-inline'` (ignoré quand un nonce est présent, mais à retirer une fois les scripts en ligne passés au nonce).
+- [ ] **Suites de l'audit sécurité du 2026-12-14** (envoi direct réservé au personnel, bloc-notes échappé, Permissions-Policy, suppression de liste réservée aux admins, `config.hosts` limité au domaine, `script-src` sans `'unsafe-inline'` : faits) :
   - Prod : secrets à renouveler lors de la réconciliation (voir `production_checklist.md`).
 - [ ] **Veille chiffrement 2026 (rapport du 2026-12-14)** : dev et staging sont à jour (bundle-audit et importmap propres, Ruby 4.0.10, bcrypt 3.1.22). La prod (ancien main) : versions et secrets à mettre à jour lors de la réconciliation main ← dev. À faire plus tard :
   - sur le VPS : `uname -r` et mises à jour du noyau (Copy Fail, CVE-2026-31431, exploitée) ; version de kamal-proxy (`docker exec kamal-proxy kamal-proxy --version`, Go ≥ 1.26.10 pour GO-2026-6809) ;
