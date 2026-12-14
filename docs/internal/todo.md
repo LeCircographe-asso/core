@@ -2,7 +2,7 @@
 
 > **Statut** : internal
 > **Public cible** : équipe dev
-> **Dernière vérification** : 2026-12-13 (« passage » unique et code duplicable terminés, voir `operations/new_association.md`)
+> **Dernière vérification** : 2026-12-14 (import : rapport persistant et arbitrage des doublons faits depuis le 2026-12-02, voir `admin/import_runs`)
 > **Sources de vérité** : `app/`, historique git, `docs/`.
 
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché. Dépôt public : jamais de nom, d'email ou d'adresse de membre ici.*
@@ -41,8 +41,6 @@
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
 
 ## Import membres & historique
-- [ ] **Doublons entre personnes** : à remonter pour **arbitrage manuel**, jamais résolus automatiquement (décision actée). Deux cas vus à l'import réel du 2026-08-18 : deux fiches distinctes (parent et enfant) partageant un email, que la contrainte unique `people.email` fait rejeter en entier ; deux adhésions Cirque la même année pour une même personne (deux numéros, deux paiements à une semaine d'écart). Suite : `MemberImportService` classe ces lignes en « conflit », avec les fiches en collision, et l'admin choisit ligne par ligne (créer quand même / fusionner / ignorer).
-- [ ] **Rapport d'import persistant** : les erreurs ne vivent aujourd'hui que dans la modale. Constat du 2026-08-19 (27 numéros manquants sur 400) : aucune erreur de notre parseur ; un trou de numérotation dans le fichier source, des emails mal saisis dans le tableur (adresse postale dans la cellule, espace ou `€` à la place de `@`), une ligne vide, un doublon. Il faut un rapport qui liste chaque ligne rejetée et pourquoi, pour corriger le tableur.
 - [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `CheckInService`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 - [ ] Exports CRM ([`data_exports.md`](../operations/data_exports.md)) : aligner les colonnes sur l'import pour un cycle export → correction → réimport.
