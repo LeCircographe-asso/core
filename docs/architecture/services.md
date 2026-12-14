@@ -38,6 +38,12 @@ Cette séparation “Entity / Account” garantit :
 
 ## Organisation par Domaine
 
+### Nommage (règles du 2026-12-14)
+1. Le dossier porte le nom du domaine, au pluriel, sans « Management » : `AttendanceLists::`, `MemberNumbers::`, `Accounts::` (pas `Users::`, déjà pris par les vues).
+2. La classe ne répète pas le dossier ; elle dit ce qu'elle fait : `AttendanceLists::Creator`, pas `AttendanceListManagement::AttendanceListCreator`.
+3. Pas de suffixe `Service`, sauf si le nom devient ambigu sans lui.
+4. Renommage des anciens `*Management` : une PR par dossier, sans alias vers l'ancien nom. Les sections ci-dessous gardent l'ancien nom jusqu'à leur PR.
+
 ### ✅ People::Membership* (Stable)
 - `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
 - `People::MembershipCreator` - Création d'adhésions
@@ -122,7 +128,6 @@ Cette séparation “Entity / Account” garantit :
 ### ✅ OpeningHours (Modèle `OpeningHour`, DB)
 - `Admin::OpeningHoursController#update` délègue à `OpeningHour.replace_schedule!(schedule_hash:, updated_by_user:)`.
 - Persisté en base (table `opening_hours`, un enregistrement par jour), plus de `Rails.cache.fetch("opening_hours")`.
-- Service `OpeningHoursManagement::OpeningHoursUpdater` (`app/services/opening_hours_management/`).
 
 ### ✅ Newsletter
 - Public: `People::NewsletterSignup` (instrumentation: `people.newsletter_signed_up`, `people.newsletter_signup.skipped`, `people.newsletter_signup.failed`)
@@ -138,7 +143,7 @@ Cette séparation “Entity / Account” garantit :
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
 - `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)
 
-**Note:** Ces services ne suivent pas le pattern DomainManagement standard mais sont acceptables car:
+**Note:** Ces services ne suivent pas encore les règles de nommage ci-dessus mais sont acceptables car:
 - Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::DashboardStatisticsService)
 - Services legacy maintenus pour compatibilité
 - Services web spécifiques (Web::Signup)
@@ -165,8 +170,8 @@ L'application utilise **ViewComponent** pour les composants réutilisables (20 c
 ## Pattern Service Object
 
 ```ruby
-module DomainManagement
-  class ResourceCreator
+module Resources
+  class Creator
     include ActiveModel::Model
     include ActiveModel::Attributes
 
@@ -204,7 +209,7 @@ module DomainManagement
       rescue ActiveRecord::RecordNotFound => e
         failure("Record not found: #{e.message}")
       rescue => e
-        Rails.logger.error "[ResourceCreator] Error: #{e.message}"
+        Rails.logger.error "[Resources::Creator] Error: #{e.message}"
         failure("Error: #{e.message}")
       end
     end
@@ -247,7 +252,7 @@ end
 
 ```ruby
 def create
-  creator = DomainManagement::ResourceCreator.new(
+  creator = Resources::Creator.new(
     resource: @resource,
     param_id: params[:param_id],
     recorded_by_id: Current.user.id
