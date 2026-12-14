@@ -12,6 +12,6 @@ RSpec.describe "Admin sidebar current page", type: :request do
 
     sidebar = Nokogiri::HTML(response.body).at_css("#admin-sidebar")
     current = sidebar.css("a[aria-current='page']")
-    expect(current.map { |link| link["href"] }).to eq([ admin_payments_path ])
+    expect(current.pluck("href")).to eq([ admin_payments_path ])
   end
 end
