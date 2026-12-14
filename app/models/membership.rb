@@ -107,6 +107,13 @@ class Membership < ApplicationRecord
   scope :basic, -> { joins(:membership_type).where(membership_types: { category: :basic }) }
   scope :circus, -> { joins(:membership_type).where(membership_types: { category: :circus }) }
 
+  # Adhésions en cours par catégorie, en une requête : { active:, basic:, circus: }.
+  # Une seule adhésion en cours par personne, donc active = nombre d'adhérents.
+  def self.ongoing_counts
+    by_category = ongoing.joins(:membership_type).group("membership_types.category").count
+    { active: by_category.values.sum, basic: by_category.fetch("basic", 0), circus: by_category.fetch("circus", 0) }
+  end
+
   private
 
   def broadcast_profile_tiles
