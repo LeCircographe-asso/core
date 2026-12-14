@@ -15,7 +15,7 @@ RSpec.describe People::Register do
         create_user_account: true,
         user_params: {
           email_address: "ada.register@example.com",
-          password: "password123",
+          password: "piste-aux-etoiles-42",
           system_role: "no_role",
           created_by_admin: true
         }

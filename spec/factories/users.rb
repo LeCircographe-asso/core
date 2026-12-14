@@ -3,8 +3,8 @@
 FactoryBot.define do
   factory :user do
     sequence(:email_address) { |n| "user#{n}@example.com" }
-    password { 'password123' }
-    password_confirmation { 'password123' }
+    password { 'piste-aux-etoiles-42' }
+    password_confirmation { 'piste-aux-etoiles-42' }
     cgu { true }
     privacy_policy { true }
     terms_accepted_at { Time.current }

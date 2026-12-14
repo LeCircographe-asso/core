@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe 'basic functionality' do
     it 'can be created' do
       user = User.new(email: 'test@example.com')
@@ -175,6 +177,55 @@ RSpec.describe User, type: :model do
       expect { user.welcome_send }.not_to raise_error
       expect(UserMailer).to have_received(:welcome_by_admin)
         .with(user, %r{\Ahttps?://example\.com/passwords/.+/edit})
+    end
+
+    it "sends a link that still works a week later, not an hour" do
+      user = create(:user, system_role: "admin", created_by_admin: true)
+      allow(Rails).to receive(:env).and_return(ActiveSupport::StringInquirer.new("production"))
+      allow(UserMailer).to receive(:welcome_by_admin).and_return(instance_double(ActionMailer::MessageDelivery, deliver_later: true))
+      user.welcome_send
+      token = nil
+      expect(UserMailer).to have_received(:welcome_by_admin) { |_, url| token = url[%r{/passwords/(.+)/edit}, 1] }
+
+      travel(6.days) { expect(User.find_by_token_for(:account_setup, token)).to eq(user) }
+      travel(8.days) { expect(User.find_by_token_for(:account_setup, token)).to be_nil }
+    end
+  end
+
+  describe "password reset link" do
+    let(:user) { create(:user) }
+
+    it "lasts an hour, as the email says" do
+      token = user.generate_token_for(:password_reset)
+
+      travel(59.minutes) { expect(User.find_by_token_for(:password_reset, token)).to eq(user) }
+      travel(61.minutes) { expect(User.find_by_token_for(:password_reset, token)).to be_nil }
+    end
+
+    it "dies when the login email changes, since it went to the old address" do
+      token = user.generate_token_for(:password_reset)
+
+      user.update!(email_address: "elsewhere-#{user.id}@example.com")
+
+      expect(User.find_by_token_for(:password_reset, token)).to be_nil
+    end
+  end
+
+  describe "common passwords" do
+    it "refuses a new password among the most leaked ones, whatever the case" do
+      user = build(:user, password: "AzertyUiop123", password_confirmation: "AzertyUiop123")
+
+      expect(user).not_to be_valid
+      expect(user.errors.details[:password]).to include(error: :too_common)
+    end
+
+    it "still lets an existing account with such a password sign in and be saved" do
+      user = create(:user)
+      user.update_columns(password_digest: BCrypt::Password.create("azertyuiop123")) # rubocop:disable Rails/SkipsModelValidations
+
+      reloaded = User.find(user.id)
+      expect(reloaded.authenticate("azertyuiop123")).to eq(reloaded)
+      expect(reloaded).to be_valid
     end
   end
 end

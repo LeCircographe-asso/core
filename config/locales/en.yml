@@ -1905,8 +1905,10 @@ en:
       login_email_changed:
         subject: Your login email was changed
         greeting: "Hello %{name},"
-        body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same."
-        body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same."
+        body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same; sign in again with this new address."
+        body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same; sign in again with this new address."
+        body_self: "The login email of your Le Circographe account was changed to %{new_email} from your account page. Your other devices were signed out; your password stays the same."
+        body_self_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> from your account page. Your other devices were signed out; your password stays the same."
         not_you: If you did not ask for this, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Your membership is about to expire!
@@ -2062,6 +2064,8 @@ en:
               must_accept: "You must accept the terms of use to continue."
             privacy_policy:
               must_accept: "You must accept the privacy policy to continue."
+            password:
+              too_common: "is one of the most used, the first ones attackers try: choose another one"
   payment_line:
     item_description:
       membership_fallback: Adhésion

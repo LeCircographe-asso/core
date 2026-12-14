@@ -14,13 +14,20 @@ class User < ApplicationRecord
 
   before_validation :ensure_person_for_new_record, on: :create
 
-  # Configuration du token de réinitialisation de mot de passe
+  # Liens « choisir un mot de passe » : usage unique (le sel change avec le mot de passe) et
+  # morts si l'email de connexion change (le lien est parti à l'ancienne adresse).
+  # Mot de passe oublié : une heure, comme le dit l'email.
   generates_token_for :password_reset, expires_in: 1.hour do
-    # On utilise le salt du mot de passe pour invalider le token si le mot de passe change
-    password_salt&.last(10)
+    [ password_salt&.last(10), email_address ]
   end
 
-  has_secure_password
+  # Compte créé par l'équipe : le lien de l'email de bienvenue, lu parfois des jours plus tard.
+  generates_token_for :account_setup, expires_in: 7.days do
+    [ password_salt&.last(10), email_address ]
+  end
+
+  # reset_token: false, sinon Rails 8 remplace le jeton ci-dessus par le sien (15 minutes).
+  has_secure_password reset_token: false
 
   enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, no_role: 3 }
 
@@ -59,6 +66,7 @@ class User < ApplicationRecord
   validates :person, presence: true
   # nil when the password is not being changed: older, shorter passwords still sign in.
   validates :password, length: { minimum: MIN_PASSWORD_LENGTH }, allow_nil: true
+  validate :password_not_common
   validate :email_uniqueness_and_identity_consistency
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
   validates :privacy_policy, acceptance: { message: :must_accept }, unless: :created_by_admin?
@@ -72,7 +80,7 @@ class User < ApplicationRecord
       # Generate password reset URL for admin-created users
       # Hors requête (rake, console, service), les url_helpers n'ont aucun hôte : on réutilise celui du mailer.
       reset_url = Rails.application.routes.url_helpers.edit_password_url(
-        token: password_reset_token, **Rails.application.config.action_mailer.default_url_options.to_h
+        token: generate_token_for(:account_setup), **Rails.application.config.action_mailer.default_url_options.to_h
       )
       UserMailer.welcome_by_admin(self, reset_url).deliver_later
     else
@@ -81,12 +89,13 @@ class User < ApplicationRecord
   end
 
   # Accès à la zone /admin (super_admin, admin, volunteer) ; les droits fins passent par #can?.
-  # Forced re-authentication after inactivity on shared front-desk computers.
-  # nil means no idle timeout (public visitors).
+  # Forced re-authentication after inactivity: short on shared front-desk computers for staff,
+  # a week for members (a forgotten phone or shared computer does not stay signed in for good).
   IDLE_TIMEOUTS = { "super_admin" => 15.minutes, "admin" => 15.minutes, "volunteer" => 30.minutes }.freeze
+  MEMBER_IDLE_TIMEOUT = 7.days
 
   def idle_timeout
-    IDLE_TIMEOUTS[system_role]
+    IDLE_TIMEOUTS.fetch(system_role, MEMBER_IDLE_TIMEOUT)
   end
 
   # CGU et politique de confidentialité acceptées (horodatées) depuis leur dernière version
@@ -284,6 +293,11 @@ class User < ApplicationRecord
   end
 
   private
+
+  # Only a password being set is checked: older ones still sign in.
+  def password_not_common
+    errors.add(:password, :too_common) if password.present? && CommonPassword.include?(password)
+  end
 
   def ensure_person_for_new_record
     return if person.present?

@@ -50,10 +50,12 @@ class UserMailer < ApplicationMailer
     )
   end
 
-  # Prévient l'ancienne adresse qu'un admin a changé l'email de connexion du compte.
-  def login_email_changed(user, previous_email)
+  # Prévient l'ancienne adresse que l'email de connexion du compte a changé, par un admin ou par
+  # le membre lui-même (Mon espace) : si ce n'était pas lui, il peut encore le signaler.
+  def login_email_changed(user, previous_email, by_staff: true)
     @user = user
     @new_email = user.email_address
+    @body_key = by_staff ? "body" : "body_self"
 
     # Le texte invite à répondre en cas de doute : la réponse doit arriver à l'équipe.
     mail(to: previous_email, subject: I18n.t("mailers.user_mailer.login_email_changed.subject"), reply_to: REPLY_TO)
