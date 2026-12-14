@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module NewsletterManagement
+module People
   class NewsletterUpdater < BaseService
     attribute :person_id, :integer
     attribute :email, :string
@@ -54,7 +54,7 @@ module NewsletterManagement
       rescue ActiveRecord::RecordNotFound => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[NewsletterUpdater] Error: #{e.message}"
+        Rails.logger.error "[People::NewsletterUpdater] Error: #{e.message}"
         failure(ErrorMessage.for(e))
       end
     end

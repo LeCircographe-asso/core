@@ -54,13 +54,12 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 
 ## UI / DRY
-- [ ] **Repasse UI/UX du dashboard admin** à cadrer (voir « Colonnes sensibles »). Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`).
+- [ ] **Repasse UI/UX du dashboard admin** à cadrer (voir « Colonnes sensibles »). Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`). Y régler aussi les deux classes de statistiques qui se recoupent (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.
 - [ ] Derniers termes legacy du renommage DDD-light (hors « newsletter subscription ») : correspondance dans [`glossary.md`](../glossary.md) §1.7.
-- [ ] **Renommage des services** (règles : [`services.md`](../architecture/services.md) « Nommage », une PR par dossier) : `NewsletterManagement::NewsletterUpdater` → `People::`. Les deux classes de statistiques du dashboard (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`) se règlent avec la repasse du dashboard admin.
 
 ## Later
 - [ ] Ancien backlog : dire « adhérent » plutôt qu'« utilisateur » dans les textes ; regrouper « Le lieu » et « À propos » (à décider) ; protéger le mot de passe Docker sur le VPS (`docker-credential-pass`).
