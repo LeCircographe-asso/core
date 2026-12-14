@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceListManagement::AttendanceListDeleter do
+RSpec.describe AttendanceLists::Deleter do
   let(:admin_user) { create(:user, :admin) }
   let!(:attendance_list) { create(:attendance_list) }
 

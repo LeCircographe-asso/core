@@ -68,7 +68,7 @@ module AttendanceManagement
                            .first
       return list if list
 
-      result = AttendanceListManagement::DailyListGenerator.new(date: target_date).call
+      result = AttendanceLists::DailyGenerator.new(date: target_date).call
       # `result` est un OpenStruct de succès/échec (BaseService) : sur échec (ex. liste déjà
       # existante créée entre-temps), `.attendance_list` n'existe pas et vaudrait nil sans
       # ce garde-fou — mieux vaut remonter la vraie raison que planter plus loin sur `nil.id`.

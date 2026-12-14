@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module AttendanceListManagement
-  class AttendanceListCreator < BaseService
+module AttendanceLists
+  class Creator < BaseService
     attribute :name, :string
     attribute :status, :string
     attribute :list_type, :string
@@ -52,7 +52,7 @@ module AttendanceListManagement
       rescue ActiveRecord::RecordInvalid => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[AttendanceListCreator] Error: #{e.message}"
+        Rails.logger.error "[AttendanceLists::Creator] Error: #{e.message}"
         failure(ErrorMessage.for(e))
       end
     end

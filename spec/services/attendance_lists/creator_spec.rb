@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe AttendanceListManagement::AttendanceListCreator do
+RSpec.describe AttendanceLists::Creator do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:admin_user) { create(:user, :admin) }

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module AttendanceListManagement
-  class AttendanceListUpdater < BaseService
+module AttendanceLists
+  class Updater < BaseService
     attribute :attendance_list_id, :integer
     attribute :name, :string
     attribute :status, :string
@@ -48,7 +48,7 @@ module AttendanceListManagement
       rescue ActiveRecord::RecordInvalid => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[AttendanceListUpdater] Error: #{e.message}"
+        Rails.logger.error "[AttendanceLists::Updater] Error: #{e.message}"
         failure(ErrorMessage.for(e))
       end
     end

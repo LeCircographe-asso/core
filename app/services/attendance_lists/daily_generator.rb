@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module AttendanceListManagement
-  class DailyListGenerator < BaseService
+module AttendanceLists
+  class DailyGenerator < BaseService
     attribute :date, :date
     attribute :created_by_id, :integer
 
@@ -31,7 +31,7 @@ module AttendanceListManagement
     rescue ActiveRecord::RecordInvalid => e
       failure(ErrorMessage.for(e))
     rescue StandardError => e
-      Rails.logger.error "[DailyListGenerator] Error: #{e.message}"
+      Rails.logger.error "[AttendanceLists::DailyGenerator] Error: #{e.message}"
       failure(ErrorMessage.for(e))
     end
 

@@ -133,7 +133,7 @@ erDiagram
 
 #### `AttendanceList`
 - **Statuts** : `:open | :close | :archived`.
-- **Génération quotidienne** : `AttendanceListManagement::DailyListGenerator`, tous les jours y compris le lundi.
+- **Génération quotidienne** : `AttendanceLists::DailyGenerator`, tous les jours y compris le lundi.
 
 #### `Event` & `EventInterest`
 - **Event** : `name`, `summary` (≤ 160), `description` (ActionText), `image` (Active Storage, variantes WebP), `date` (début) / `ends_at`, `location`, `category` (`show`, `workshop`, `volunteering`, `other`), `price_cents` / `reduced_price_cents` (nil = gratuit), `capacity`, `ticketing_url` (https), `status` (`draft` / `published`).
