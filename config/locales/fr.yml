@@ -222,6 +222,8 @@ fr:
               must_accept: Vous devez accepter les CGU pour continuer.
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
+            password:
+              too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : choisissez-en un autre"
   admin:
     attendance_lists:
       index:
@@ -1521,8 +1523,10 @@ fr:
       login_email_changed:
         subject: Votre email de connexion a été modifié
         greeting: "Bonjour %{name},"
-        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas."
-        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas."
+        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
+        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
+        body_self: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
+        body_self_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
         not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !

@@ -47,7 +47,7 @@ class PasswordsController < ApplicationController
   private
 
   def set_user_by_token
-    @user = User.find_by_token_for(:password_reset, params[:token])
+    @user = User.find_by_token_for(:password_reset, params[:token]) || User.find_by_token_for(:account_setup, params[:token])
     redirect_to new_password_path, alert: I18n.t("passwords.invalid_token_alert") unless @user
   end
 end

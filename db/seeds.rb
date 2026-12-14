@@ -204,7 +204,7 @@ puts "\nComptes de test:"
 SYSTEM_ACCOUNTS.each do |label, email, password|
   puts "  - #{label}: #{email} / #{password}"
 end
-puts "  - Comptes web population seed: *@seed.example.com / password123"
+puts "  - Comptes web population seed: *@seed.example.com / piste-aux-etoiles-42"
 puts "\nOption: SEED_VERBOSE=true | SEED_FAST_TEST=true | SEED_LEAN=true (defaut moins de lignes)"
 puts "        SEED_POPULATION_COUNT=N | SEED_RANDOM_SEED=chaîne (fixe le tirage)"
 

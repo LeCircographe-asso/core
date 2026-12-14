@@ -159,4 +159,6 @@ Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la 
 - Consentement horodaté sur le `User`. Un compte sans horodatage (antérieur à l'activation par lien, ou créé par le staff) passe par `/consent` à sa page suivante (GET HTML, staff compris) ; connexion, mot de passe, activation et pages légales restent accessibles. Refus : déconnexion + demande de fermeture par email.
 - Espace membre : bannière « Bienvenue » listant les premiers pas manquants (coordonnées, adhésion, `User#welcome_steps`) jusqu'à ce qu'ils soient faits ou qu'elle soit masquée (`welcome_dismissed_at`).
 - Après connexion (tous parcours) : staff → tableau de bord admin, membre → son espace, sauf page demandée avant la connexion.
-- Mot de passe oublié : lien valable 1 h, email normalisé, comptes fermés ignorés.
+- Mot de passe oublié : lien valable 1 h, usage unique, mort si l'email de connexion change ; email normalisé, comptes fermés ignorés. Compte créé par l'équipe : lien de l'email de bienvenue valable 7 jours, usage unique.
+- Mot de passe : 10 caractères au moins, et hors de la liste des plus fuités (`CommonPassword`, ~9 000 entrées sans casse). Seul un nouveau mot de passe est vérifié.
+- Sessions : déconnexion après inactivité, 15 min (admin, super_admin), 30 min (bénévole), 7 jours (adhérent). Nouveau mot de passe : déconnecté partout. Email de connexion changé : l'ancienne adresse est prévenue ; changé par le membre, ses autres appareils sont déconnectés ; changé par l'équipe, le compte est déconnecté partout.
