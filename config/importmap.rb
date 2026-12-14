@@ -15,6 +15,7 @@ pin "public_animations", to: "public_animations.js"
 pin "turbo_page_reveal", to: "turbo_page_reveal.js"
 pin "confirm_modal", to: "confirm_modal.js"
 pin "modal_dialogs", to: "modal_dialogs.js"
+pin "turbo_frame_missing", to: "turbo_frame_missing.js"
 pin "leaflet" # @1.9.4
 # GSAP 3 — bundle ESM unique (Propshaft + imports relatifs multi-fichiers = 404 sans bundle).
 # Régénérer : bundle exec rake gsap:bootstrap (npx esbuild)

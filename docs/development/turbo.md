@@ -17,6 +17,8 @@ Règle : Turbo d'abord, Stimulus ensuite (voir [`../design/color_system.md`](../
 ## Règles
 
 - La réponse à une frame contient le même `id`. Prévoir aussi la page complète quand `turbo_frame_request?` est faux.
+- Un cadre dont les liens ouvrent d'autres pages (cartes chargées à la demande, carte d'événement admin) porte `target="_top"`. Seuls les liens qui doivent rester dans le cadre portent `data-turbo-frame` avec son `id`.
+- Filet de sécurité (`turbo_frame_missing.js`) : si une réponse n'a pas le cadre attendu (erreur 500, jeton CSRF expiré, page de connexion), la page reçue s'affiche en entier au lieu de « Content missing ». Ce filet n'est pas une raison d'oublier la règle ci-dessus.
 - Limiter chaque flux à son public (`turbo_stream_from [:events, current_user.id]`) pour ne pas montrer des données au mauvais rôle.
 - Retirer dans `disconnect()` tout écouteur posé dans `connect()`. `bind(this)` crée une nouvelle fonction : la garder dans une variable, ou utiliser `data-action`.
 - Importmap : `bin/importmap pin nom` / `unpin nom`, puis importer exactement ce nom.
@@ -26,6 +28,6 @@ Règle : Turbo d'abord, Stimulus ensuite (voir [`../design/color_system.md`](../
 | Message | Cause | Solution |
 | --- | --- | --- |
 | `Failed to register controller … bare specifier` | Bibliothèque absente d'importmap | `bin/importmap pin …` |
-| `response (200) did not contain the expected <turbo-frame>` | `id` de frame absent | Ajouter la frame, ou `data-turbo-frame="_top"` |
+| `response (200) did not contain the expected <turbo-frame>` (la page entière s'affiche alors) | `id` de frame absent | Ajouter la frame, ou `data-turbo-frame="_top"` |
 | `NetworkError` pendant une visite | Route, erreur 500 ou CSP | Onglet Réseau, puis `log/development.log` |
 | Barre de chargement sans fin | Requête de frame bloquée | Onglet Réseau, filtre Fetch |

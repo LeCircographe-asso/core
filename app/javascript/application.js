@@ -8,6 +8,7 @@ import "public_animations"
 import "turbo_page_reveal"
 import "confirm_modal"
 import "modal_dialogs"
+import "turbo_frame_missing"
 
 import "trix"
 import "@rails/actiontext"
