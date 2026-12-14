@@ -41,7 +41,6 @@ gem "solid_queue" # Database-backed job queue
 gem "pagy", "~> 43.8"
 
 # API and External Services
-gem "jbuilder" # JSON API builder
 gem "json", ">= 2.19.2" # Pin patched version for security advisories
 gem "mailjet" # Email service
 gem "rack-cors" # Cross-Origin Resource Sharing

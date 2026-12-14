@@ -31,9 +31,10 @@ Rails.application.configure do
     "Cache-Control" => "public, max-age=#{1.hour.to_i}"
   }
 
-  # Host Authorization - Allow kamal-proxy container hostnames
-  # kamal-proxy uses Docker container IDs as hostnames (e.g., f4753d38178e)
-  config.hosts.clear # Allow all hosts in staging for Docker container communication
+  # Host Authorization : seul le domaine du site est accepté (kamal-proxy le transmet tel quel).
+  # /up reste ouvert pour le contrôle de santé de kamal-proxy, qui n'envoie pas ce domaine.
+  config.hosts = [ "staging.lecircographe.fr" ]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
   # SSL configuration
   config.force_ssl = true

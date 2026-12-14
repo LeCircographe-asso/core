@@ -24,14 +24,12 @@
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Vue planning faite (semaine). Emails au demandeur faits (accusé de réception, confirmée, refusée, annulée). Reste : envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
-**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision) ; la gem `jbuilder` ne sert plus (vues JSON de l'admin des articles supprimées le 2026-12-14), à retirer du `Gemfile`.
+**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision).
 
 **RGPD** (en pause ; décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ? conservation des messages de contact (proposé : 2 ans) ? État du code : voir « Flux RGPD » dans Later.
 
 ## Sécurité
-- [ ] **Suites de l'audit sécurité du 2026-12-14** (envoi direct réservé au personnel, bloc-notes échappé, Permissions-Policy, suppression de liste réservée aux admins : faits) :
-  - `config.hosts.clear` en prod et staging : kamal-proxy ne laisse passer que le bon domaine, donc risque faible. Le remplacer par le domaine (avec `host_authorization` qui exclut `/up`) au prochain déploiement surveillé.
-  - CSP : `script-src` garde `'unsafe-inline'` (ignoré quand un nonce est présent, mais à retirer une fois les scripts en ligne passés au nonce).
+- [ ] **Suites de l'audit sécurité du 2026-12-14** (envoi direct réservé au personnel, bloc-notes échappé, Permissions-Policy, suppression de liste réservée aux admins, `config.hosts` limité au domaine, `script-src` sans `'unsafe-inline'` : faits) :
   - Prod : secrets à renouveler lors de la réconciliation (voir `production_checklist.md`).
 - [ ] **Veille chiffrement 2026 (rapport du 2026-12-14)** : dev et staging sont à jour (bundle-audit et importmap propres, Ruby 4.0.10, bcrypt 3.1.22). La prod (ancien main) : versions et secrets à mettre à jour lors de la réconciliation main ← dev. À faire plus tard :
   - sur le VPS : `uname -r` et mises à jour du noyau (Copy Fail, CVE-2026-31431, exploitée) ; version de kamal-proxy (`docker exec kamal-proxy kamal-proxy --version`, Go ≥ 1.26.10 pour GO-2026-6809) ;
@@ -51,7 +49,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 
 ## UI / DRY
-- [ ] **Repasse UI/UX du dashboard admin** (2026-12-14 : menu actif, cartes de statistiques sobres, tableaux Membres / Paiements à 1280 px, filtres des paiements, doublons de totaux et de calculs : faits). Colonnes sensibles (e-mail, téléphone) : restent visibles pour les bénévoles, décision du 2026-12-14. Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 
 ## To verify

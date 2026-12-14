@@ -40,7 +40,7 @@
                   <% end %>
                 </p>
                 <% if entry.data.present? %>
-                  <p class="text-xs text-gray-500 [overflow-wrap:anywhere]"><%= entry.data.map { |key, value| "#{key} : #{value.is_a?(Hash) || value.is_a?(Array) ? value.to_json : value}" }.join(" · ") %></p>
+                  <p class="text-xs text-gray-500 [overflow-wrap:anywhere]"><%= journal_details(entry) %></p>
                 <% end %>
               </div>
               <p class="shrink-0 text-sm text-gray-600 sm:text-right">

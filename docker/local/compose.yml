@@ -114,6 +114,8 @@ configs:
         self.perform_deliveries = false
         self.delivery_method = :test
       end
+      # The images only accept their real domain; Caddy above forwards these local hosts.
+      Rails.application.config.hosts.push("127.0.0.1", "localhost", "proxy")
 
 volumes:
   staging_storage:
