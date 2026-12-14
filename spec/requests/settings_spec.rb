@@ -150,6 +150,20 @@ RSpec.describe "Settings", type: :request do
                                              email_change_code_digest: nil, email_change_code_sent_at: nil)
     end
 
+    it "warns the old address and signs out the other devices, not this one" do
+      old_email = user.email_address
+      other_device = user.sessions.create!(user_agent: "phone", ip_address: "10.0.0.2")
+      start_change
+
+      expect { email_change("confirm", code: "123456") }
+        .to have_enqueued_mail(UserMailer, :login_email_changed).with(user, old_email, by_staff: false)
+
+      expect(Session.exists?(other_device.id)).to be(false)
+      expect(user.sessions.count).to eq(1)
+      get settings_path
+      expect(response).to have_http_status(:ok)
+    end
+
     it "refuses even the right code after 5 wrong ones" do
       start_change
 

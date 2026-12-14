@@ -41,6 +41,7 @@ Rails.application.routes.draw do
     end
     resources :room_bookings, except: %i[destroy] do
       get :planning, on: :collection
+      post :notify_requester, on: :member
     end
     resources :feature_flags, only: %i[index update], param: :key
     # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.

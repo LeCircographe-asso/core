@@ -69,7 +69,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 
 > Un admin ne peut pas supprimer un user avec un rôle ≥ au sien (`has_higher_permissions?`).
 >
-> Email de connexion : `User#can_manage_account_of?` — rang strictement supérieur, jamais son propre compte (Mon espace, avec code). L'ancienne adresse est prévenue (`UserMailer#login_email_changed`), toute demande en cours dans Mon espace est annulée, événement `user.login_email_changed` (identifiants seulement).
+> Email de connexion : `User#can_manage_account_of?` — rang strictement supérieur, jamais son propre compte (Mon espace, avec code). L'ancienne adresse est prévenue (`UserMailer#login_email_changed`), le compte est déconnecté partout, toute demande en cours dans Mon espace est annulée, événement `user.login_email_changed` (identifiants seulement).
 >
 > Création par un bénévole : `Admin::MemberCreationForm` accepte toujours `no_role` (« aucun rôle », pas un privilège) ; tout autre rôle passe par `User#can_assign_role?`.
 
@@ -146,7 +146,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 | Demandes de réservation de la salle : voir projet, dates, heures et statut (`Admin::RoomBookingsController`) | ✅ | ✅ | ✅ |
-| Demandes de réservation : voir le message, les besoins, les coordonnées et les notes, créer, modifier, valider (`room_bookings.manage`) | ✅ | ✅ | ❌ |
+| Demandes de réservation : voir le message, les besoins, les coordonnées et les notes, créer, modifier, valider, envoyer les emails au demandeur (`room_bookings.manage`) | ✅ | ✅ | ❌ |
 
 ---
 

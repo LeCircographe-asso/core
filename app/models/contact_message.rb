@@ -32,7 +32,9 @@ class ContactMessage < ApplicationRecord
 
   scope :recent, -> { order(created_at: :desc) }
 
-  def recipient_email
+  def recipient_email = self.class.recipient_email_for(category)
+
+  def self.recipient_email_for(category)
     keys = RECIPIENT_ENV_KEYS.fetch(category, []) + %w[CONTACT_EMAIL_GENERAL]
     keys.lazy.filter_map { |key| ENV[key].presence }.first
   end

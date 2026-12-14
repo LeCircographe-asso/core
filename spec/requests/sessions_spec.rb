@@ -36,7 +36,7 @@ RSpec.describe 'Sessions', type: :request do
   end
 
   describe 'POST /sessions' do
-    let(:user) { create(:user, password: 'password123') }
+    let(:user) { create(:user, password: 'piste-aux-etoiles-42') }
 
     context 'when already authenticated' do
       before { login_as(user) }
@@ -58,7 +58,7 @@ RSpec.describe 'Sessions', type: :request do
         expect do
           post session_path, params: {
             email_address: user.email_address,
-            password: 'password123'
+            password: 'piste-aux-etoiles-42'
           }
         end.to change { Session.count }.by(1)
       end
@@ -66,7 +66,7 @@ RSpec.describe 'Sessions', type: :request do
       it 'sets the session cookie' do
         post session_path, params: {
           email_address: user.email_address,
-          password: 'password123'
+          password: 'piste-aux-etoiles-42'
         }
 
         cookie_header = response.headers['Set-Cookie']
@@ -78,7 +78,7 @@ RSpec.describe 'Sessions', type: :request do
       it 'redirects a member to their space with success notice' do
         post session_path, params: {
           email_address: user.email_address,
-          password: 'password123'
+          password: 'piste-aux-etoiles-42'
         }
 
         expect(response).to redirect_to(user_path(user))
@@ -86,9 +86,9 @@ RSpec.describe 'Sessions', type: :request do
       end
 
       it 'redirects staff to the admin dashboard' do
-        staff = create(:user, :volunteer, password: 'password123')
+        staff = create(:user, :volunteer, password: 'piste-aux-etoiles-42')
 
-        post session_path, params: { email_address: staff.email_address, password: 'password123' }
+        post session_path, params: { email_address: staff.email_address, password: 'piste-aux-etoiles-42' }
 
         expect(response).to redirect_to(admin_dashboard_index_path)
       end
@@ -99,7 +99,7 @@ RSpec.describe 'Sessions', type: :request do
 
         post session_path, params: {
           email_address: user.email_address,
-          password: 'password123'
+          password: 'piste-aux-etoiles-42'
         }
 
         expect(response).to redirect_to(admin_members_path)
@@ -142,7 +142,7 @@ RSpec.describe 'Sessions', type: :request do
         expect do
           post session_path, params: {
             email_address: 'nonexistent@example.com',
-            password: 'password123'
+            password: 'piste-aux-etoiles-42'
           }
         end.not_to(change { Session.count })
       end
@@ -150,7 +150,7 @@ RSpec.describe 'Sessions', type: :request do
       it 'redirects with error message' do
         post session_path, params: {
           email_address: 'nonexistent@example.com',
-          password: 'password123'
+          password: 'piste-aux-etoiles-42'
         }
 
         expect(response).to redirect_to(new_session_path)

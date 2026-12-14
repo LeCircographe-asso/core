@@ -159,7 +159,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       expect(user.person.reload.deleted_at).to be_nil
 
       logout
-      post session_path, params: { email_address: user.email_address, password: "password123" }
+      post session_path, params: { email_address: user.email_address, password: "piste-aux-etoiles-42" }
       expect(user.sessions.reload).to be_empty
     end
 

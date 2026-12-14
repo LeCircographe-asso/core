@@ -222,6 +222,8 @@ fr:
               must_accept: Vous devez accepter les CGU pour continuer.
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
+            password:
+              too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : choisissez-en un autre"
   admin:
     attendance_lists:
       index:
@@ -494,6 +496,9 @@ fr:
           donations:
             title: Dons
             description: Une ligne par don, avec le donateur et le numéro de reçu de don s'il a été émis. Filtré sur la date du don.
+          member_sheet:
+            title: Tableur des adhérents (format de l'import)
+            description: "Une ligne par adhésion Cirque, dans les colonnes et l'ordre du fichier d'import : pour remplir une base vide ou démarrer le tableur de l'année suivante. Au réimport, un numéro déjà connu est ignoré ; corriger plutôt sur la fiche. Filtré sur la date de début."
     base:
       unauthorized_alert: Vous n'avez pas accès à cette page.
       sign_in_required_alert: Connecte-toi avec un compte autorisé pour accéder à l’administration.
@@ -600,6 +605,9 @@ fr:
         success: Photo supprimée de la galerie
     room_bookings:
       disabled: "La réservation de la salle n'est pas activée."
+      notified: "Email « %{status} » envoyé à %{email}."
+      notify_requester:
+        failed: "Email non envoyé : aucun email n'est prévu pour ce statut, ou les envois sont coupés sur ce serveur, ou il n'a pas pu partir. Réessayez plus tard."
       index:
         title: "Réservations de salle"
         intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."
@@ -632,6 +640,11 @@ fr:
         edit: "Modifier"
         reply: "Écrire un email"
         reply_subject: "Votre demande de salle : %{project}"
+        notified: "Dernier email au demandeur : « %{status} », le %{date}."
+        not_notified: "Aucun email envoyé au demandeur pour l'instant."
+        notify: "Envoyer l'email « %{status} »"
+        notify_again: "Renvoyer l'email « %{status} »"
+        notify_confirm: "Envoyer l'email « %{status} » à %{email} ?"
       new:
         title: "Nouvelle demande de salle"
       edit:
@@ -641,7 +654,8 @@ fr:
       update:
         success: "Demande mise à jour."
       form:
-        status_hint: "« Option » et « Confirmée » demandent les heures. Aucun email n'est envoyé au contact."
+        status_hint: "« Option » et « Confirmée » demandent les heures."
+        notify_requester: "Prévenir le demandeur par email si le statut passe à « Confirmée », « Refusée » ou « Annulée »"
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
         add_day: "+ Ajouter un jour"
@@ -1466,6 +1480,25 @@ fr:
       not_you: "Ce n'est pas vous ?"
       link: "Écrivez-nous depuis la page contact du site"
       no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
+    room_booking_mailer:
+      greeting: "Bonjour %{name},"
+      summary_title: Votre demande
+      venue: "Adresse de la salle : %{address}"
+      reply: Pour toute question ou précision, répondez simplement à cet email.
+      signature: À bientôt, l'équipe du Circographe
+      received:
+        subject: "Demande de salle reçue : %{project}"
+        intro: "Nous avons bien reçu votre demande de réservation de la salle pour « %{project} ». L'équipe l'étudie et revient vers vous ; la salle n'est pas encore réservée."
+      confirmed:
+        subject: "Réservation confirmée : %{project}"
+        summary_title: Votre réservation
+        intro: "Bonne nouvelle : la salle est réservée pour « %{project} », aux dates et heures ci-dessous."
+      declined:
+        subject: "Votre demande de salle : %{project}"
+        intro: "Merci pour votre demande pour « %{project} ». Nous ne pouvons malheureusement pas accueillir votre projet aux dates demandées. N'hésitez pas à nous proposer d'autres dates."
+      cancelled:
+        subject: "Réservation annulée : %{project}"
+        intro: "La réservation de la salle pour « %{project} » est annulée."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
@@ -1518,8 +1551,10 @@ fr:
       login_email_changed:
         subject: Votre email de connexion a été modifié
         greeting: "Bonjour %{name},"
-        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas."
-        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas."
+        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
+        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
+        body_self: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
+        body_self_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
         not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
       membership_expiration_reminder:
         subject: Votre adhésion arrive à expiration !

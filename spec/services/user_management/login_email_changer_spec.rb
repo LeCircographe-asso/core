@@ -25,6 +25,14 @@ RSpec.describe UserManagement::LoginEmailChanger do
     ActiveSupport::Notifications.unsubscribe(subscriber)
   end
 
+  it "signs the account out everywhere" do
+    target.sessions.create!(user_agent: "phone", ip_address: "10.0.0.2")
+
+    change(user: target, by: admin)
+
+    expect(target.sessions.count).to eq(0)
+  end
+
   it "cancels a pending self-service email change" do
     target.update!(pending_email_address: "pending@example.com")
 

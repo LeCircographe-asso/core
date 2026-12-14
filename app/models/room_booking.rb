@@ -8,6 +8,10 @@ class RoomBooking < ApplicationRecord
   CLOSED_STATUSES = %w[declined cancelled].freeze
   # Statuts qui bloquent le créneau : les heures doivent être connues.
   HOLDING_STATUSES = %w[option confirmed].freeze
+  # Statuts qui ont un email pour le demandeur (RoomBookingMailer). L'accusé de réception part avec la
+  # demande publique ; les autres, au changement de statut si l'équipe le laisse coché, ou depuis la fiche.
+  REQUESTER_EMAIL_STATUSES = %w[received confirmed declined cancelled].freeze
+  STATUS_CHANGE_EMAIL_STATUSES = %w[confirmed declined cancelled].freeze
   # Borne les calculs jour par jour (le formulaire est public).
   MAX_DAYS = 366
   TEXT_MAX_LENGTH = ContactMessage::BODY_MAX_LENGTH
@@ -55,6 +59,26 @@ class RoomBooking < ApplicationRecord
 
   def holds_slot?
     HOLDING_STATUSES.include?(status)
+  end
+
+  def requester_email?
+    REQUESTER_EMAIL_STATUSES.include?(status)
+  end
+
+  # Envoie au demandeur l'email du statut actuel et le note sur la demande. false s'il n'y en a pas
+  # pour ce statut, si les envois sont coupés (MAILER_DELIVERIES_ENABLED : rien ne partirait, rien n'est
+  # noté) ou si la mise en file échoue (Active Job renvoie false sans lever).
+  def notify_requester!
+    return false unless requester_email? && RoomBookingMailer.perform_deliveries
+    return false unless RoomBookingMailer.with(room_booking: self).public_send(status).deliver_later
+
+    update_columns(requester_notified_status: status, requester_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    true
+  end
+
+  # « Répondre » écrit à l'adresse qui reçoit les demandes de salle.
+  def team_email
+    contact_message&.recipient_email || ContactMessage.recipient_email_for("creative_hosting") || AssociationProfile.email
   end
 
   # Créneaux réels, un par jour utilisé ; vide tant que la période n'est pas exploitable.
