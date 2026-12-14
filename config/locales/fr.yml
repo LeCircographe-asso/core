@@ -34,6 +34,10 @@ fr:
     edit:
       title: "Avant de continuer"
       intro: "Pour utiliser votre espace, merci d'accepter nos conditions générales d'utilisation et de confirmer avoir lu notre politique de confidentialité."
+      intro_updated: "Depuis votre dernier accord, nous avons modifié %{texts}. Merci de relire, puis de confirmer pour continuer."
+      texts:
+        terms: "les conditions générales d'utilisation (version du %{date})"
+        privacy: "la politique de confidentialité (version du %{date})"
       submit: "J'accepte et je continue"
       required: "Merci de cocher les deux cases pour continuer."
       decline: "Vous ne souhaitez pas accepter ? Déconnectez-vous et écrivez-nous à contact@lecircographe.fr pour fermer votre compte."

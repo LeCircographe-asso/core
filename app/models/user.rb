@@ -89,10 +89,22 @@ class User < ApplicationRecord
     IDLE_TIMEOUTS[system_role]
   end
 
-  # CGU et politique de confidentialité acceptées (horodatées) : sinon la prochaine page demande
-  # le consentement (ConsentsController). Comptes créés avant l'activation par lien, ou par le staff.
+  # CGU et politique de confidentialité acceptées (horodatées) depuis leur dernière version
+  # (LegalTexts) : sinon la prochaine page demande le consentement (ConsentsController).
+  # Comptes créés avant l'activation par lien, par le staff, ou textes modifiés depuis.
   def consent_required?
-    terms_accepted_at.nil? || privacy_accepted_at.nil?
+    outdated_legal_texts.any?
+  end
+
+  # Déjà accepté une fois, mais un texte a changé depuis : la page le dit.
+  def consent_renewal?
+    terms_accepted_at.present? && privacy_accepted_at.present? && consent_required?
+  end
+
+  def outdated_legal_texts
+    { terms: terms_accepted_at, privacy: privacy_accepted_at }
+      .select { |text, accepted_at| accepted_at.nil? || accepted_at < LegalTexts.consent_since(text) }
+      .keys
   end
 
   def accept_terms_and_privacy(terms:, privacy:)

@@ -37,7 +37,7 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 | **Accueil et présences** | passage, listes de présence, accueil d'événement | — | règles (§1) |
 | **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb` | — |
 | **Pages publiques** (accueil, le lieu, activités, adhérer, contact) | — | textes : `views.pages.*` dans `config/locales/` ; images : `app/assets/images/` | mise en page (`app/views/pages/`) |
-| **Pages légales** (CGU, confidentialité) | — | identité et SIRET viennent de `config/association.yml` | le reste du texte, à faire relire : `app/views/pages/terms*.html.erb`, `privacy_policy*.html.erb` |
+| **Pages légales** (CGU, confidentialité) | — | identité et SIRET viennent de `config/association.yml` | le reste du texte, à faire relire : `app/views/pages/terms*.html.erb`, `privacy_policy*.html.erb` ; leurs dates (mise à jour, accord à redemander) dans `app/models/legal_texts.rb` |
 | **Emails** | messages de contact reçus | expéditeur et contact : `config/association.yml` ; textes : `config/locales/` et `app/views/*_mailer/` | — |
 | **Interrupteurs** (inscription publique, réservation de salle) | `/admin/feature_flags` | valeur par défaut : `PUBLIC_REGISTRATION_ENABLED`, `ROOM_BOOKING_ENABLED` dans `config/deploy.*.yml` | — |
 | **Apparence** | — | logo `app/assets/images/logo.webp`, icône `public/icon.png` et `icon.svg`, couleurs `--color-brand-*` dans `app/assets/tailwind/application.css`, police `app/assets/images/fonts/` | — |
