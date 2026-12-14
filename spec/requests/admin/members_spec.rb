@@ -402,7 +402,7 @@ RSpec.describe 'Admin::Members', type: :request do
 
     before { login_as(admin) }
 
-    it 'archives the person via UserDeleter' do
+    it 'archives the person via Accounts::Deleter' do
       person = create(:person)
 
       expect do

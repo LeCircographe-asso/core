@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe UserManagement::RoleChanger do
+RSpec.describe Accounts::RoleChanger do
   let(:super_admin) { create(:user, :super_admin) }
   let(:admin) { create(:user, :admin) }
   let(:no_role) { create(:user) }

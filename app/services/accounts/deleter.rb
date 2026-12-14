@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module UserManagement
-  class UserDeleter < BaseService
+module Accounts
+  class Deleter < BaseService
     attribute :person_id, :integer
     attribute :deleted_by_id, :integer
     attribute :reason, :string

@@ -3,7 +3,7 @@
 > **Statut** : stable
 > **Public cible** : contributeur
 > **Dernière vérification** : 2026-12-14
-> **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/permissions.rb`, `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/user_management/role_changer.rb`, `app/services/people/offer_policy.rb`, `app/services/people/payment_recorder.rb`, `spec/requests/admin/volunteer_permissions_spec.rb`.
+> **Sources de vérité** : `app/models/user.rb` (enum `system_role`, `assignable_roles`, `can_change_role_of?`), `app/models/permissions.rb`, `app/models/concerns/roleable.rb`, `app/controllers/admin/base_controller.rb`, `app/controllers/admin/members_controller.rb`, `app/services/accounts/role_changer.rb`, `app/services/people/offer_policy.rb`, `app/services/people/payment_recorder.rb`, `spec/requests/admin/volunteer_permissions_spec.rb`.
 
 ---
 
@@ -47,7 +47,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 
 ## Assignation de rôle
 
-`User#assignable_roles` est la source unique pour « quels rôles cet utilisateur a-t-il le droit d'attribuer à un autre compte » — `super_admin` peut tout distribuer sauf `super_admin` ; `admin` peut distribuer `volunteer`/`no_role` uniquement. Utilisée à la fois pour peupler les `<select>` de rôle (formulaires membre) **et** revalidée côté serveur dans `UserManagement::UserUpdater` et `Admin::MemberCreationForm` (`User#can_assign_role?(role)`) — avant le 2026-08-10, la règle n'existait qu'en vue, ce qui permettait à un `admin` de s'auto-promouvoir `super_admin` en forgeant la requête.
+`User#assignable_roles` est la source unique pour « quels rôles cet utilisateur a-t-il le droit d'attribuer à un autre compte » — `super_admin` peut tout distribuer sauf `super_admin` ; `admin` peut distribuer `volunteer`/`no_role` uniquement. Utilisée à la fois pour peupler les `<select>` de rôle (formulaires membre) **et** revalidée côté serveur dans `Accounts::Updater` et `Admin::MemberCreationForm` (`User#can_assign_role?(role)`) — avant le 2026-08-10, la règle n'existait qu'en vue, ce qui permettait à un `admin` de s'auto-promouvoir `super_admin` en forgeant la requête.
 
 ---
 
@@ -161,7 +161,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | `admin` | `volunteer`, `no_role` |
 | `volunteer` / `no_role` | Aucun |
 
-Deux conditions cumulatives pour changer le rôle d'un compte existant (`UserManagement::RoleChanger`, et `UserManagement::UserUpdater` pour un changement de rôle) :
+Deux conditions cumulatives pour changer le rôle d'un compte existant (`Accounts::RoleChanger`, et `Accounts::Updater` pour un changement de rôle) :
 
 1. **Le compte visé** : `User#can_change_role_of?(other)`. Il faut être de rang strictement supérieur au rôle actuel du compte (`has_higher_permissions?`), et ce n'est jamais possible sur son propre compte. Un admin ne touche donc ni aux autres admins ni aux super_admins, et un super_admin n'est jamais rétrogradable depuis l'interface (ce qui protège aussi contre la perte du dernier super_admin).
 2. **Le nouveau rôle** : `User#can_assign_role?(role)` (tableau ci-dessus).

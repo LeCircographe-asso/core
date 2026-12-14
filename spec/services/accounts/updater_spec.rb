@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe UserManagement::UserUpdater do
+RSpec.describe Accounts::Updater do
   let(:admin) { create(:user, :admin) }
   let(:person) { create(:person, email: 'person@example.com', phone: '0700000000') }
   let(:user) { create(:user, person: person, system_role: :volunteer) }

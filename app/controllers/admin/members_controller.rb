@@ -69,7 +69,7 @@ module Admin
     end
 
     def destroy
-      deleter = UserManagement::UserDeleter.new(
+      deleter = Accounts::Deleter.new(
         person_id: @person.id,
         deleted_by_id: current_user.id,
         reason: "Suppression via interface admin"

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-module UserManagement
+module Accounts
   # Login email is never changed here: self-service goes through the verification-code flow
   # (SettingsController), staff through LoginEmailChanger.
-  class UserUpdater < BaseService
+  class Updater < BaseService
     attribute :user_id, :integer
     attribute :system_role, :string
     attribute :person_attributes, hash: true
@@ -61,7 +61,7 @@ module UserManagement
       rescue ActiveRecord::RecordNotFound => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[UserUpdater] Error: #{e.message}"
+        Rails.logger.error "[Accounts::Updater] Error: #{e.message}"
         failure(ErrorMessage.for(e))
       end
     end

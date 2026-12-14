@@ -13,7 +13,7 @@ module Admin
       def edit; end
 
       def update
-        result = UserManagement::LoginEmailChanger.new(
+        result = Accounts::LoginEmailChanger.new(
           user_id: @user.id,
           email_address: account_params[:email_address],
           changed_by_id: Current.user.id
