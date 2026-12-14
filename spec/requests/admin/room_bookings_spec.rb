@@ -132,6 +132,24 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       expect { post admin_room_bookings_path, params: { room_booking: valid_params } }.to change(RoomBooking, :count).by(1)
     end
 
+    it "shows the week's planning and moves from week to week" do
+      monday = Date.current.next_week
+      create(:room_booking, project_name: "Duo aérien", status: :confirmed, starts_on: monday + 2, ends_on: monday + 2,
+                            daily_start_time: "09:00", daily_end_time: "12:00")
+      create(:event, name: "Soirée cabaret", date: (monday + 3).in_time_zone.change(hour: 20))
+      login_as(admin)
+
+      get planning_admin_room_bookings_path(week: monday + 4)
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Duo aérien", "09:00 – 12:00", I18n.t("admin.room_bookings.planning.opening_hours"))
+      expect(response.body).to include("Soirée cabaret", I18n.t("admin.room_bookings.planning.from", time: "20:00"))
+      expect(response.body).to include(planning_admin_room_bookings_path(week: monday - 7), planning_admin_room_bookings_path(week: monday + 7))
+      expect(response.body).not_to match(/translation missing/i)
+
+      get planning_admin_room_bookings_path(week: "pas une date")
+      expect(response.body).to include(I18n.l(Date.current.beginning_of_week, format: :long))
+    end
+
     describe "for a volunteer" do
       before { login_as(create(:user, :volunteer)) }
 
@@ -142,6 +160,11 @@ RSpec.describe "Admin::RoomBookings", type: :request do
 
         get admin_room_bookings_path
         expect(response).to have_http_status(:success)
+
+        get planning_admin_room_bookings_path(week: booking.starts_on)
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include(booking.project_name)
+        expect(response.body).not_to include(booking.contact_email)
 
         get admin_room_booking_path(booking)
         expect(response.body).to include(booking.project_name, "10:00 – 18:00", I18n.t("room_bookings.day_unused"))

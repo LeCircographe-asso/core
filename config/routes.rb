@@ -39,7 +39,9 @@ Rails.application.routes.draw do
     resources :contact_messages, only: %i[index show] do
       patch :handle, on: :member
     end
-    resources :room_bookings, except: %i[destroy]
+    resources :room_bookings, except: %i[destroy] do
+      get :planning, on: :collection
+    end
     resources :feature_flags, only: %i[index update], param: :key
     # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.
     %w[donations donations/new].each do |former_path|
