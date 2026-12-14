@@ -102,7 +102,7 @@ SECRET_KEY_BASE=${SECRET_KEY_BASE:-}              # optionnel locally
 | Règle | Raison | Fix |
 |-------|--------|-----|
 | `/up` toujours accessible (no auth, no redirects) | Kamal teste `/up` pour santé. 401/301 = down = la nouvelle image n'est pas mise en ligne. | `return @app.call(env) if request.path == "/up"` |
-| `config.hosts.clear` en staging/prod | Container ID Docker est hostname pour healthcheck | Ajout dans `config/environments/{staging,production}.rb` |
+| `config.hosts` = le domaine, sauf `/up` | Le healthcheck arrive avec l'ID du conteneur comme hostname | `config.host_authorization = { exclude: ->(request) { request.path == "/up" } }` dans `config/environments/{staging,production}.rb` |
 | `SSL exclude /up` | Force SSL redirige /up en 301 = healthcheck fail | `config.ssl_options = { redirect: { exclude: ->(req) { req.path == "/up" } } }` |
 | Assets precompiled + `public/assets` in Docker | Missing assets = crash | `SECRET_KEY_BASE=dummy RAILS_ENV=staging bundle exec rails assets:precompile` |
 | Single image, dual env | One image for staging + prod (RAILS_ENV at runtime) | Don’t hardcode RAILS_ENV in Dockerfile |
@@ -113,7 +113,7 @@ SECRET_KEY_BASE=${SECRET_KEY_BASE:-}              # optionnel locally
 |----------|-------|-----------|
 | `Propshaft::MissingAssetError` | Assets not compiled | Check Dockerfile + `.dockerignore` |
 | `HTTP 401/301 on /up` | Auth middleware blocks healthcheck | Exclude `/up` in middleware |
-| `Blocked hosts: <container-id>` | Host Authorization issue | `config.hosts.clear` missing |
+| `Blocked hosts: <container-id>` | Host Authorization issue | `/up` absent de `host_authorization.exclude`, ou domaine absent de `config.hosts` |
 | Healthcheck timeout | SSL redirect on /up | Add exclude in `ssl_options` |
 | `Exit 255` / no healthy container | App crashed during startup | Check logs in `.github/workflows/deploy-*.yml` |
 | `Missing secret_key_base` | Credentials not loaded | Verify GitHub Secrets set |

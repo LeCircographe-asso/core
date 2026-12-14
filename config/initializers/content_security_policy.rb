@@ -11,8 +11,9 @@ Rails.application.configure do
     # Default: only allow same-origin resources
     policy.default_src :self
 
-    # Scripts: self + Umami analytics (self-hosted, see docs/operations/analytics.md)
-    policy.script_src :self, :unsafe_inline, "analytics.lecircographe.fr"
+    # Scripts: self + Umami analytics (self-hosted, see docs/operations/analytics.md).
+    # Inline scripts need the nonce (no 'unsafe-inline').
+    policy.script_src :self, "analytics.lecircographe.fr"
 
     # Styles: self + CDN (FontAwesome, Leaflet)
     policy.style_src :self, :unsafe_inline, "cdn.jsdelivr.net", "cdnjs.cloudflare.com"
