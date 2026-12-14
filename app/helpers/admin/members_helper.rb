@@ -36,8 +36,8 @@ module Admin
           person.member_number
         end
 
-        # Historique si disponible
-        history_count = person.member_number_history.count
+        # Historique si disponible (préchargé par la liste : pas de requête par ligne)
+        history_count = person.member_number_histories.size
         if history_count > 1
           history_badge = content_tag :span,
                                       class: "member-number-history px-1 inline-flex text-xs leading-4 font-medium rounded bg-gray-100 text-gray-600 ml-1",

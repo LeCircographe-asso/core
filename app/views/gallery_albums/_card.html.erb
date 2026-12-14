@@ -1,6 +1,9 @@
+<%# cover / photo_count : préchargés par la page (une requête pour toutes les cartes), sinon lus sur l'album. %>
+<% cover = local_assigns.fetch(:cover) { album.photos.first } %>
+<% photo_count = local_assigns.fetch(:photo_count) { album.photos.size } %>
 <%= link_to gallery_album_path(album), class: "group block overflow-hidden rounded-2xl bg-white shadow-md" do %>
   <div class="aspect-[4/3] overflow-hidden bg-gray-100">
-    <% if (cover = album.photos.first) %>
+    <% if cover %>
       <%= image_tag cover.thumb, alt: "", loading: "lazy", decoding: "async",
             class: "h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" %>
     <% end %>
@@ -8,7 +11,7 @@
   <div class="p-4">
     <p class="font-semibold text-gray-900 line-clamp-2"><%= album.title %></p>
     <p class="mt-1 text-xs text-gray-500">
-      <%= t("gallery_albums.card.photos", count: album.photos.size) %><% if album.taken_on %> · <%= l(album.taken_on, format: :long) %><% end %>
+      <%= t("gallery_albums.card.photos", count: photo_count) %><% if album.taken_on %> · <%= l(album.taken_on, format: :long) %><% end %>
     </p>
   </div>
 <% end %>
