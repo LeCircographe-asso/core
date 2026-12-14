@@ -99,6 +99,16 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.reply_to).to eq([ "contact@lecircographe.fr" ])
       expect(mail.from).to eq([ "no-reply@lecircographe.fr" ])
     end
+
+    it "says who changed it: the team, or the member from their account page" do
+      user = create(:user, email_address: "new@example.com")
+
+      by_staff = described_class.login_email_changed(user, "old@example.com").text_part.body.decoded
+      by_self = described_class.login_email_changed(user, "old@example.com", by_staff: false).text_part.body.decoded
+
+      expect(by_staff).to include("par l'équipe de l'association")
+      expect(by_self).to include("depuis votre espace", "Vos autres appareils ont été déconnectés")
+    end
   end
 
   describe "#membership_expiration_reminder" do

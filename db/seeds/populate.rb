@@ -4,7 +4,7 @@
 # présences, quelques revendications. Pas de gem Faker (compatible staging/production Docker).
 puts "\n🎲 Population aléatoire (adhésions + cotisations + volume)..."
 
-SEED_DEFAULT_PASSWORD = "password123".freeze unless defined?(SEED_DEFAULT_PASSWORD)
+SEED_DEFAULT_PASSWORD = "piste-aux-etoiles-42".freeze unless defined?(SEED_DEFAULT_PASSWORD)
 
 def seed_register_person(person_attributes, create_user: false, user_role: "no_role", created_by_admin: true)
   attrs = person_attributes.dup

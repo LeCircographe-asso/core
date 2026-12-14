@@ -2,7 +2,7 @@
 
 > **Statut** : internal
 > **Public cible** : équipe dev
-> **Dernière vérification** : 2026-12-14 (import : rapport persistant et arbitrage des doublons faits depuis le 2026-12-02, voir `admin/import_runs`)
+> **Dernière vérification** : 2026-12-14 (flux de connexion revus : liens, sessions, mots de passe courants ; import : rapport persistant et arbitrage des doublons faits depuis le 2026-12-02, voir `admin/import_runs`)
 > **Sources de vérité** : `app/`, historique git, `docs/`.
 
 *Liste des éléments **ouverts** uniquement. Un élément fait est retiré (le commit/PR le trace), pas coché. Dépôt public : jamais de nom, d'email ou d'adresse de membre ici.*
@@ -35,7 +35,6 @@
 
 ## Sécurité
 - [ ] **Audit sécurité complet (prod + staging + code)** : Brakeman approfondi, dépendances, secrets, mass assignment, validations d'upload ActiveStorage ; config prod (`production.rb`, `deploy.yml`, en-têtes, TLS/HSTS réel) ; staging (`StagingAuth`, `config.hosts.clear` dans `staging.rb`). Préalable à CSP / Permissions-Policy.
-- [ ] **Flux d'authentification sensibles** : reset password, changement d'email, création de session, contre OWASP ASVS (expiration des tokens, énumération d'email, invalidation des sessions au changement de mot de passe/email, notification du changement). À traiter avec le rate limiting.
 - [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
 
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
@@ -43,7 +42,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 ## Import membres & historique
 - [ ] Import des séances antérieures et des présences (`AttendanceList` / `Attendance` en écriture directe, pas via `CheckInService`). À trancher : décrémentent-elles un Pack 10 rétroactivement, ou tracent-elles seulement le fait ?
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
-- [ ] Exports CRM ([`data_exports.md`](../operations/data_exports.md)) : aligner les colonnes sur l'import pour un cycle export → correction → réimport.
 
 ## UI / DRY
 - [ ] **Admin à harmoniser** : quatre façons de gérer une petite liste de référence (boutons outline, liens texte, glisser-déposer sans action visible…) à unifier sur un composant. Repasse UI/UX du dashboard à cadrer (voir « Colonnes sensibles »).
