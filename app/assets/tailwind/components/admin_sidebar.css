@@ -211,6 +211,11 @@
     padding: 25px 25px 25px calc(25px + 260px);
   }
 
+  /* .admin-main already pads the page: no second side padding from the page container. */
+  .admin-main .page-container-wide {
+    padding-inline: 0;
+  }
+
   .admin-content.expanded .admin-main {
     padding-left: calc(25px + 70px);
   }
