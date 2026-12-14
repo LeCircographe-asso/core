@@ -597,7 +597,7 @@ en:
       disabled: "Room booking is not enabled."
       notified: "“%{status}” email sent to %{email}."
       notify_requester:
-        failed: "No email is planned for this status, or it could not be sent. Try again later."
+        failed: "Email not sent: no email is planned for this status, or sending is switched off on this server, or it could not be sent. Try again later."
       index:
         title: "Room bookings"
         intro: "Requests received. Adjust the dates as you exchange emails, then confirm."

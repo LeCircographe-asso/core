@@ -602,7 +602,7 @@ fr:
       disabled: "La réservation de la salle n'est pas activée."
       notified: "Email « %{status} » envoyé à %{email}."
       notify_requester:
-        failed: "Aucun email n'est prévu pour ce statut, ou il n'a pas pu partir. Réessayez plus tard."
+        failed: "Email non envoyé : aucun email n'est prévu pour ce statut, ou les envois sont coupés sur ce serveur, ou il n'a pas pu partir. Réessayez plus tard."
       index:
         title: "Réservations de salle"
         intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."

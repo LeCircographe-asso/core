@@ -92,6 +92,15 @@ RSpec.describe "Admin::RoomBookings", type: :request do
         expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.notify_again", status: "Refusée")))
       end
 
+      it "notes nothing as sent while deliveries are switched off" do
+        booking.update!(status: :confirmed, daily_start_time: "09:00", daily_end_time: "17:30")
+        allow(RoomBookingMailer).to receive(:perform_deliveries).and_return(false)
+
+        expect { post notify_requester_admin_room_booking_path(booking) }.not_to have_enqueued_mail(RoomBookingMailer)
+        expect(booking.reload.requester_notified_at).to be_nil
+        expect(flash[:alert]).to eq(I18n.t("admin.room_bookings.notify_requester.failed"))
+      end
+
       it "has no email to send while the request is under discussion" do
         booking.update!(status: :in_discussion)
 

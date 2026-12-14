@@ -66,9 +66,11 @@ class RoomBooking < ApplicationRecord
   end
 
   # Envoie au demandeur l'email du statut actuel et le note sur la demande. false s'il n'y en a pas
-  # pour ce statut, ou si la mise en file échoue (Active Job renvoie false sans lever).
+  # pour ce statut, si les envois sont coupés (MAILER_DELIVERIES_ENABLED : rien ne partirait, rien n'est
+  # noté) ou si la mise en file échoue (Active Job renvoie false sans lever).
   def notify_requester!
-    return false unless requester_email? && RoomBookingMailer.with(room_booking: self).public_send(status).deliver_later
+    return false unless requester_email? && RoomBookingMailer.perform_deliveries
+    return false unless RoomBookingMailer.with(room_booking: self).public_send(status).deliver_later
 
     update_columns(requester_notified_status: status, requester_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     true
