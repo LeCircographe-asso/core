@@ -8,6 +8,7 @@ import "public_animations"
 import "turbo_page_reveal"
 import "confirm_modal"
 import "modal_dialogs"
+import "turbo_frame_missing"
 
 // Register once on first load (idempotent but no need to re-run on Turbo navigations)
 if ("serviceWorker" in navigator) {
