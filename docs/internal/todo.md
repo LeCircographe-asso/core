@@ -60,7 +60,7 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.
 - [ ] Derniers termes legacy du renommage DDD-light (hors « newsletter subscription ») : correspondance dans [`glossary.md`](../glossary.md) §1.7.
-- [ ] **Renommage des services** (règles : [`services.md`](../architecture/services.md) « Nommage », une PR par dossier) : `MemberNumberManagement` → `MemberNumbers`, `NewsletterManagement::NewsletterUpdater` → `People::`. Les deux classes de statistiques du dashboard (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`) se règlent avec la repasse du dashboard admin.
+- [ ] **Renommage des services** (règles : [`services.md`](../architecture/services.md) « Nommage », une PR par dossier) : `NewsletterManagement::NewsletterUpdater` → `People::`. Les deux classes de statistiques du dashboard (`Admin::DashboardStatisticsService`, `Admin::DashboardStatsBuilder`) se règlent avec la repasse du dashboard admin.
 
 ## Later
 - [ ] Ancien backlog : dire « adhérent » plutôt qu'« utilisateur » dans les textes ; regrouper « Le lieu » et « À propos » (à décider) ; protéger le mot de passe Docker sur le VPS (`docker-credential-pass`).

@@ -62,7 +62,7 @@ module Exports
       person = membership.person
       year = membership.started_at.year
       person.member_number_histories.find { |history| history.year == year && history.membership_type == CIRCUS }&.member_number ||
-        (person.member_number if MemberNumberManagement::Policy.parse(person.member_number)&.values_at(:year, :type) == [ year.to_s, CIRCUS ])
+        (person.member_number if MemberNumbers::Policy.parse(person.member_number)&.values_at(:year, :type) == [ year.to_s, CIRCUS ])
     end
 
     # Une adhésion offerte garde le prix de son tarif, avec la méthode « Offert » : le réimport retrouve le

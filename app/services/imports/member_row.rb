@@ -39,7 +39,7 @@ module Imports
 
     # Année du numéro d'adhérent (« 26C014 » → 2026) : le numéro change à chaque année civile d'adhésion.
     def number_year
-      MemberNumberManagement::Policy.parse(member_number)&.dig(:year)&.to_i
+      MemberNumbers::Policy.parse(member_number)&.dig(:year)&.to_i
     end
 
     def email

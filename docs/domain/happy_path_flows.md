@@ -71,7 +71,7 @@ Une seule façon de vendre : le **passage à l'accueil** (§8). La fiche d'un me
 ### Invariants
 
 - Une vente crée toujours un `Payment`, même offerte (0 €).
-- Adhésion : Basique → Cirque au plein tarif du nouveau type ; Cirque → Basique interdit ; un numéro d'adhérent est attribué ou réémis (`MemberNumberManagement`), et affiché à la fin du passage.
+- Adhésion : Basique → Cirque au plein tarif du nouveau type ; Cirque → Basique interdit ; un numéro d'adhérent est attribué ou réémis (`MemberNumbers`), et affiché à la fin du passage.
 - Cotisation : adhésion Cirque en cours obligatoire ; un Pack 10 démarre avec `sessions_count` séances.
 - Changement de formule : Pack 10 → Trimestre ou Annuel, Trimestre → Annuel (`Contribution::UPGRADES`) ; plein tarif, sans prorata ni crédit (décision 2026-08-19). L'ancienne cotisation est suspendue ; un Pack 10 garde ses séances et redevient actif à la fin de la nouvelle.
 

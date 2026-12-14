@@ -41,7 +41,7 @@ class MemberNumberHistory < ApplicationRecord
 
   # Retourne les détails du numéro
   def parsed_number
-    MemberNumberManagement.parse(member_number)
+    MemberNumbers.parse(member_number)
   end
 
   # Affiche le numéro de manière lisible

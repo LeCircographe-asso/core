@@ -74,7 +74,7 @@ RSpec.describe People::MembershipCreator do
 
         person.reload
         expect(person.member_number).to eq(result.new_member_number)
-        expect(MemberNumberManagement::Policy.valid_format?(person.member_number)).to be(true)
+        expect(MemberNumbers::Policy.valid_format?(person.member_number)).to be(true)
 
         histories = person.member_number_histories.order(:id)
         expect(histories.map(&:member_number)).to eq([ old_number, result.new_member_number ])

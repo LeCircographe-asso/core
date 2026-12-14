@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module MemberNumberManagement
-  class MemberNumberChanger < BaseService
+module MemberNumbers
+  class Changer < BaseService
     attribute :person_id, :integer
     attribute :new_member_number, :string
     attribute :new_membership_type, :string
@@ -63,7 +63,7 @@ module MemberNumberManagement
       rescue ActiveRecord::RecordInvalid => e
         failure(ErrorMessage.for(e))
       rescue StandardError => e
-        Rails.logger.error "[MemberNumberChanger] Error: #{e.message}"
+        Rails.logger.error "[MemberNumbers::Changer] Error: #{e.message}"
         failure(ErrorMessage.for(e))
       end
     end
@@ -71,7 +71,7 @@ module MemberNumberManagement
     private
 
     def valid_member_number_format
-      return if MemberNumberManagement.valid_format?(new_member_number)
+      return if MemberNumbers.valid_format?(new_member_number)
 
       errors.add(:new_member_number, "Format invalide. Utilisez le format YYTNNN (ex: 25C001)")
     end

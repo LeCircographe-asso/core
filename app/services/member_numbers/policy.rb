@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module MemberNumberManagement
+module MemberNumbers
   class Policy
     TYPE_CODE_BY_INPUT = {
       "CIRQUE" => "C",
