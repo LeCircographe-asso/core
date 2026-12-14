@@ -4,7 +4,7 @@
     searchable (cible du contrôleur faq-search, page /faq). %>
 <% anchors = local_assigns.fetch(:anchors) { Set.new } %>
 <% searchable = local_assigns.fetch(:searchable, false) %>
-<div class="divide-y divide-gray-200 border-b border-gray-200">
+<%= tag.div class: "divide-y divide-gray-200 border-b border-gray-200", data: (searchable ? {} : { controller: "details-anchor" }) do %>
   <% faqs.each do |faq| %>
     <%# Ancre = question en slug (/faq#horaires) ; en cas de doublon (questions identiques ou qui ne
         diffèrent que par la ponctuation), on ajoute l'id pour garder chaque lien unique. %>
@@ -23,4 +23,4 @@
       </div>
     </details>
   <% end %>
-</div>
+<% end %>

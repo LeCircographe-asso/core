@@ -36,6 +36,11 @@
   - `config.hosts.clear` en prod et staging : kamal-proxy ne laisse passer que le bon domaine, donc risque faible. Le remplacer par le domaine (avec `host_authorization` qui exclut `/up`) au prochain déploiement surveillé.
   - CSP : `script-src` garde `'unsafe-inline'` (ignoré quand un nonce est présent, mais à retirer une fois les scripts en ligne passés au nonce).
   - Prod : ancienne `secret_key_base` toujours en place jusqu'à la réconciliation (voir `production_checklist.md`).
+- [ ] **Certificats HTTPS : suivi des durées qui raccourcissent.** Plafond des certificats publics : 200 jours depuis le 15 mars 2026, 100 jours en 2027, 47 jours en 2029. Let's Encrypt passe de 90 à 64 jours le 10 février 2027, puis à 45 jours le 16 février 2028. État au 2026-12-14 : `lecircographe.fr`, `staging.` et `analytics.` ont des certificats Let's Encrypt de 90 jours, renouvelés les 2 au 6 décembre, et le port 80 répond (redirection 301). À vérifier :
+  - le renouvellement automatique par kamal-proxy (version installée sur chaque serveur, renouvellement avant l'échéance du 5-6 mars 2027) ;
+  - le port 80 ouvert sur les serveurs (pare-feu, validation Let's Encrypt HTTP-01) ;
+  - une alerte avant l'expiration d'un certificat (par exemple Uptime Kuma ou un contrôle planifié qui prévient à 14 jours) ;
+  - le certificat de `analytics.lecircographe.fr` : même kamal-proxy, mais route ajoutée à la main (`kamal-proxy deploy analytics … --tls`, voir [`analytics.md`](../operations/analytics.md)). Vérifier qu'elle survit à un `kamal proxy reboot` ou une mise à jour de kamal-proxy.
 - [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
 
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
@@ -50,8 +55,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.
-- [ ] Clavier / focus / navigation par ancre de la FAQ, mobile et desktop.
-- [ ] Rendu des horaires compacts sur toutes les vues qui embarquent `shared/_opening_hours`.
 - [ ] Derniers termes legacy du renommage DDD-light (hors « newsletter subscription ») : correspondance dans [`glossary.md`](../glossary.md) §1.7.
 - [ ] Noms de services qui répètent leur namespace (`OpeningHoursManagement::OpeningHoursUpdater`, `AttendanceListManagement::AttendanceListCreator` / `DailyListGenerator`) : passe de renommage dédiée ; ne pas reproduire le pattern.
 
