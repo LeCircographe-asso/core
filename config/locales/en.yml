@@ -299,6 +299,10 @@ en:
         filter: "Filter"
         "yes": "Yes"
         "no": "No"
+        event_fields:
+          export_admin:
+            from: "From"
+            to: "To"
         fields:
           payment_id: "Payment no."
           amount_cents: "Amount"

@@ -455,6 +455,10 @@ fr:
         filter: "Filtrer"
         "yes": "Oui"
         "no": "Non"
+        event_fields:
+          export_admin:
+            from: "Du"
+            to: "Au"
         fields:
           payment_id: "N° de paiement"
           amount_cents: "Montant"
