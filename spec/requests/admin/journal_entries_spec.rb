@@ -27,8 +27,8 @@ RSpec.describe "Admin::JournalEntries", type: :request do
     expect(response.body).to include("Paiement annulé", "Rôle changé")
 
     get admin_journal_entries_path(event: "user.role_changed")
-    expect(response.body).to include("from : volunteer")
-    expect(response.body).not_to include("payment_id : 7")
+    expect(response.body).to include("Avant : volunteer")
+    expect(response.body).not_to include("N° de paiement : 7")
   end
 
   it "ignores a filter on an action the user may not see" do
@@ -37,7 +37,7 @@ RSpec.describe "Admin::JournalEntries", type: :request do
     get admin_journal_entries_path(event: "user.role_changed")
 
     expect(response.body).to include("Paiement annulé")
-    expect(response.body).not_to include("from : volunteer")
+    expect(response.body).not_to include("Avant : volunteer")
   end
 
   it "is closed to volunteers" do
