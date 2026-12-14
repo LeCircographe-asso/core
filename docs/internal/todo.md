@@ -24,7 +24,7 @@
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Vue planning faite (semaine). Emails au demandeur faits (accusé de réception, confirmée, refusée, annulée). Reste : envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 
-**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision) ; la gem `jbuilder` ne sert plus (vues JSON de l'admin des articles supprimées le 2026-12-14), à retirer du `Gemfile`.
+**Audit du site public (2026-12-01), reste** : `gsap-bootstrap.js` non minifié (491 Ko, réglé sur la branche `gsap-explore`, en attente de décision).
 
 **RGPD** (en pause ; décisions proposées R1–R10 le 2026-12-01, non validées) : anonymisation définitive (pas de suppression physique), paiements gardés et `Payment#anonymize!` déclenché, reçus de don conservés 6 ans, compte web supprimé, permission `members.anonymize` (super_admin), motif + auteur dans une table `audit_logs`, à la demande + liste des fiches inactives > 3 ans, export JSON des données d'une personne, politique de confidentialité avec durées concrètes. Ouvert : garder ville/code postal ? qui peut exporter ? conservation des messages de contact (proposé : 2 ans) ? État du code : voir « Flux RGPD » dans Later.
 
@@ -51,7 +51,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 - [ ] Import rétroactif des cotisations (le fichier actuel ne couvre que l'adhésion Cirque).
 
 ## UI / DRY
-- [ ] **Repasse UI/UX du dashboard admin** (2026-12-14 : menu actif, cartes de statistiques sobres, tableaux Membres / Paiements à 1280 px, filtres des paiements, doublons de totaux et de calculs : faits). Colonnes sensibles (e-mail, téléphone) : restent visibles pour les bénévoles, décision du 2026-12-14. Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend.md`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
 
 ## To verify
