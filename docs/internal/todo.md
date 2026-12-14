@@ -31,7 +31,6 @@
 
 ## Retours utilisateurs (2026-08-19)
 - [ ] **Colonnes sensibles visibles sur `/admin/payments` et `/admin/members`** : accès bénévole voulu (`docs/domain/role_permissions.md`), mais sur-affichage possible sur un écran d'accueil partagé. À traiter avec une repasse UI/UX du dashboard admin, pas isolément.
-- [ ] **« Content is missing » (Turbo Frame) par intermittence** : un cas connu (`users/_coordinates_form.html.erb`, voir « Turbo Streams » dans Later), le reste demande un audit dédié.
 
 ## Sécurité
 - [ ] **Audit sécurité complet (prod + staging + code)** : Brakeman approfondi, dépendances, secrets, mass assignment, validations d'upload ActiveStorage ; config prod (`production.rb`, `deploy.yml`, en-têtes, TLS/HSTS réel) ; staging (`StagingAuth`, `config.hosts.clear` dans `staging.rb`). Préalable à CSP / Permissions-Policy.
@@ -46,7 +45,6 @@ Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.
 ## UI / DRY
 - [ ] **Repasse UI/UX du dashboard admin** à cadrer (voir « Colonnes sensibles »). Les listes de référence sont unifiées (`admin/shared/list_row`, voir `development/frontend_native.md`).
 - [ ] Shells / layouts : une seule autorité de scroll par shell, pas de logique hauteur / overflow dupliquée dans les sous-vues ; ajouter ici les patterns repérés à chaque passe.
-- [ ] **Passe de performance** : poids CSS/JS, latence des pages publiques, requêtes lentes.
 
 ## To verify
 - [ ] En production : plus aucune `PaymentLine` de don en `item_type: "Payment"` ; plus de `payments.user_id`, présence de `payments.recorded_by_id` ; aucune donnée ou export ne dépend encore de `people.newsletter_subscribed`.

@@ -82,19 +82,19 @@
 
     <div class="space-y-6">
       <div id="news-panel-avenir" aria-labelledby="news-tab-avenir" data-tabs-target="panel" data-tabs-name-value="avenir" class="space-y-6" role="tabpanel">
-        <turbo-frame id="activities-upcoming" loading="lazy" src="<%= upcoming_events_path %>">
+        <turbo-frame id="activities-upcoming" target="_top" loading="lazy" src="<%= upcoming_events_path %>">
           <%= render "pages/news/events_grid", events: @upcoming_events %>
         </turbo-frame>
       </div>
 
       <div id="news-panel-passes" aria-labelledby="news-tab-passes" data-tabs-target="panel" data-tabs-name-value="passes" class="space-y-6 hidden" role="tabpanel" aria-hidden="true">
-        <turbo-frame id="activities-past" loading="lazy" src="<%= past_events_path %>">
+        <turbo-frame id="activities-past" target="_top" loading="lazy" src="<%= past_events_path %>">
           <%= render "pages/news/events_grid", events: @past_events %>
         </turbo-frame>
       </div>
 
       <div id="news-panel-actus" aria-labelledby="news-tab-actus" data-tabs-target="panel" data-tabs-name-value="actus" class="space-y-6 hidden" role="tabpanel" aria-hidden="true">
-        <turbo-frame id="activities-blogs" loading="lazy" src="<%= latest_blogs_path %>">
+        <turbo-frame id="activities-blogs" target="_top" loading="lazy" src="<%= latest_blogs_path %>">
           <%= render "pages/news/blog_grid", blogs: @latest_posts %>
         </turbo-frame>
       </div>

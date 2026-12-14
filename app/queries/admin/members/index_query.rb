@@ -18,6 +18,7 @@ module Admin
       def base_query
         Person.active.includes(
           :user,
+          :member_number_histories,
           memberships: :membership_type,
           contributions: :contribution_formula
         )

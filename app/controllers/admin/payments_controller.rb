@@ -16,12 +16,20 @@ module Admin
       @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)
 
       @pagy, @payments = pagy(sorted_payments, limit: per_page_limit(@filter_params[:items]))
+      PaymentLine.preload_for_display(@payments.flat_map(&:payment_lines))
 
       set_payments_breadcrumbs
     end
 
+    # « Annuler » dans le formulaire en ligne : rend les actions de cette ligne dans son cadre. Rediriger vers
+    # la liste perdait page et filtres ; un paiement absent de la page 1 donnait « Content missing ».
     def show
       payment = Payment.find(params.expect(:id))
+      if turbo_frame_request?
+        return render partial: "payment_actions",
+                      locals: { payment: payment_for_ui_row(payment), list_filter_params: payments_index_filter_params.to_unsafe_h }
+      end
+
       redirect_to admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"),
                   notice: t(".use_inline_notice")
     end
