@@ -81,6 +81,10 @@
                   <% if row.resolved_by_user %>
                     <p class="text-xs text-gray-500"><%= t("#{scope}.resolved_by", name: row.resolved_by_user.person&.full_name, date: l(row.resolved_at, format: :short)) %></p>
                   <% end %>
+                  <% if row.rejected? %>
+                    <%= link_to t("#{scope}.correct"), edit_admin_import_row_correction_path(row),
+                          class: "mt-2 inline-flex items-center gap-1 rounded border border-brand-primary/30 bg-white px-2 py-1 text-xs font-medium text-brand-primary hover:bg-brand-primary/5" %>
+                  <% end %>
                   <% if row.conflict? %>
                     <%= render "admin/import_runs/arbitration", row: row %>
                   <% end %>

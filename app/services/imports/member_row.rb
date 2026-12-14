@@ -58,6 +58,13 @@ module Imports
       parse_date(data["payment_date"]) || Date.current
     end
 
+    def payment_date_given? = parse_date(data["payment_date"]).present?
+
+    # Un numéro « 25C… » se paie en 2025, ou fin 2024 pour un renouvellement anticipé.
+    def payment_years
+      (number_year - 1)..number_year if number_year
+    end
+
     def amount_cents
       Priceable.euros_to_cents(data["amount"])
     end

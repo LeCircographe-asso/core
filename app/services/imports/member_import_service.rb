@@ -45,18 +45,7 @@ module Imports
     end
 
     def import(row, line_number)
-      importer = MemberRowImporter.new(row: row, recorded_by: run.user)
-      status, message, person_ids = importer.classify
-      person =
-        case status
-        when nil then importer.create_person!
-        when :renewal then importer.renew!(Person.find(person_ids.first))
-        end
-      status = { nil => :created, renewal: :renewed }.fetch(status, status)
-      message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
-      store(line_number, row, status, message, person_ids, person)
-    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique, MemberRowImporter::Error => e
-      store(line_number, row, :error, e.message, [], nil)
+      store(line_number, row, *MemberRowImporter.new(row: row, recorded_by: run.user).import!)
     end
 
     # H5 : années des numéros présents dans le fichier (25C… → 2025).

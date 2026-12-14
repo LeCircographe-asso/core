@@ -16,6 +16,11 @@ module Imports
     # sur une simple ressemblance : un doute devient un conflit à arbitrer.
     def classify
       return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
+      return [ :error, I18n.t("imports.rows.missing_payment_date") ] unless row.payment_date_given?
+      if row.payment_years && !row.payment_years.cover?(row.payment_date.year)
+        return [ :error, I18n.t("imports.rows.payment_date_out_of_range", date: I18n.l(row.payment_date), number: row.member_number,
+                                                                            from: row.payment_years.first, to: row.payment_years.last) ]
+      end
 
       if row.member_number && (owner = number_owner)
         return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ]
@@ -29,6 +34,21 @@ module Imports
 
       lookalikes = lookalike_people
       [ :conflict, I18n.t("imports.rows.lookalike"), lookalikes.map(&:id) ] if lookalikes.any?
+    end
+
+    # Classe puis écrit la ligne : [statut, message, ids des fiches concernées, fiche créée ou complétée].
+    def import!
+      status, message, person_ids = classify
+      person =
+        case status
+        when nil then create_person!
+        when :renewal then renew!(Person.find(person_ids.first))
+        end
+      status = { nil => :created, renewal: :renewed }.fetch(status, status)
+      message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
+      [ status, message, Array(person_ids), person ]
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique, Error => e
+      [ :error, e.message, [], nil ]
     end
 
     # drop_conflicting_contacts : arbitrage « créer sans l'email / le téléphone déjà pris » (ex. enfant inscrit
