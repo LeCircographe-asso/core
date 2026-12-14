@@ -95,6 +95,7 @@ en:
         close: "Closed"
         archived: "Archived"
     sidebar:
+      journal: "Journal"
       dashboard: "Dashboard"
       menu: "Menu"
       view_site: "View site"
@@ -288,6 +289,39 @@ en:
         create_without_contact: "Create a new record without the email / phone already used"
         ignore: "Ignore the line"
         hint: "Parent / child sharing an email: create without contact, then fill in the emergency contact on the record."
+    journal_entries:
+      index:
+        title: "Journal"
+        subtitle_super_admin: "Sensitive team actions, including accounts and features. Deleted after 2 years."
+        subtitle_admin: "Sensitive day-to-day actions: payments, attendance, member numbers, exports. Deleted after 2 years."
+        filter_event: "Action type"
+        all_events: "All actions"
+        filter: "Filter"
+        no_actor: "System"
+        empty: "No action recorded."
+        events:
+          payment_created: "Payment recorded"
+          payment_updated: "Payment edited"
+          payment_cancelled: "Payment cancelled"
+          payment_restored: "Payment restored"
+          membership_upgraded: "Membership upgraded"
+          contribution_upgraded: "Contribution upgraded"
+          attendance_deleted: "Attendance removed"
+          attendance_list_created: "Attendance list created"
+          attendance_list_updated: "Attendance list edited"
+          attendance_list_deleted: "Attendance list deleted"
+          member_number_changed: "Member number changed"
+          donation_receipt_issued: "Donation receipt issued"
+          export_admin: "Data export"
+          newsletter_updated: "Newsletter updated"
+          account_invitation_sent: "Account invitation sent"
+          user_role_changed: "Role changed"
+          user_login_email_changed: "Login email changed"
+          user_updated: "Account edited"
+          people_account_merged: "Records merged"
+          person_archived: "Record archived"
+          import_completed: "Import completed"
+          feature_flag_switched: "Feature switched"
     feature_flags:
       index:
         title: Features

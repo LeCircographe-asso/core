@@ -251,6 +251,7 @@ fr:
         close: "Fermé"
         archived: "Archivé"
     sidebar:
+      journal: "Journal"
       dashboard: "Tableau de bord"
       menu: "Menu"
       view_site: "Voir le site"
@@ -444,6 +445,39 @@ fr:
         create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
         ignore: "Ignorer la ligne"
         hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
+    journal_entries:
+      index:
+        title: "Journal"
+        subtitle_super_admin: "Les actions sensibles de l'équipe, comptes et fonctionnalités compris. Effacées après 2 ans."
+        subtitle_admin: "Les actions sensibles du travail courant : paiements, présences, numéros, exports. Effacées après 2 ans."
+        filter_event: "Type d'action"
+        all_events: "Toutes les actions"
+        filter: "Filtrer"
+        no_actor: "Système"
+        empty: "Aucune action enregistrée."
+        events:
+          payment_created: "Paiement enregistré"
+          payment_updated: "Paiement modifié"
+          payment_cancelled: "Paiement annulé"
+          payment_restored: "Paiement restauré"
+          membership_upgraded: "Adhésion passée en Cirque"
+          contribution_upgraded: "Cotisation changée"
+          attendance_deleted: "Présence supprimée"
+          attendance_list_created: "Liste de présence créée"
+          attendance_list_updated: "Liste de présence modifiée"
+          attendance_list_deleted: "Liste de présence supprimée"
+          member_number_changed: "Numéro d'adhérent changé"
+          donation_receipt_issued: "Reçu de don émis"
+          export_admin: "Export de données"
+          newsletter_updated: "Newsletter modifiée"
+          account_invitation_sent: "Invitation à activer le compte"
+          user_role_changed: "Rôle changé"
+          user_login_email_changed: "E-mail de connexion changé"
+          user_updated: "Compte modifié"
+          people_account_merged: "Fiches fusionnées"
+          person_archived: "Fiche archivée"
+          import_completed: "Import terminé"
+          feature_flag_switched: "Fonctionnalité changée"
     feature_flags:
       index:
         title: Fonctionnalités
