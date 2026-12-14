@@ -10,7 +10,6 @@
 ## Now
 - [ ] **Scaleway, photos HD (staging)** : la clé de staging avait été collée avec « < > » ; corrigé par la PR #717, à fusionner puis vérifier (envoi et suppression). Pas de vraies photos avant.
 - [ ] **Avant la production** : accès Scaleway (photos, Litestream). Depuis #700, Litestream et le snapshot de nuit démarrent vraiment ; si Litestream s'arrête, Puma s'arrête aussi.
-- [ ] **Déploiement production** : même accélération que staging (`--skip-push` + label `service`).
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
 - [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
 

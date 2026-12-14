@@ -125,7 +125,7 @@ Trois filets, du moins cher au plus tardif : répétition locale avant de pousse
 
 ### Image et démarrage
 
-- Staging : GitHub construit l'image une fois (label `service`, exigé par Kamal), puis `kamal deploy --skip-push` la réutilise. La production construit encore deux fois.
+- Staging et production : GitHub construit l'image une fois (label `service`, exigé par Kamal : `circographe-staging`, `circographe-production`), puis `kamal deploy --skip-push` la réutilise.
 - Puma lit `config/puma/<env>.rb` **à la place de** `config/puma.rb`. Ne pas en créer : cela masque Solid Queue et Litestream (`spec/config/puma_config_spec.rb`).
 - L'image n'embarque ni les gems de test ni le compilateur Tailwind.
 
