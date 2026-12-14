@@ -466,7 +466,7 @@ fr:
         flags:
           room_booking:
             name: "Réservation de la salle"
-            description: "Demandes de salle depuis le formulaire de contact et suivi dans l'admin. Encore en construction : pas d'email de confirmation ni de planning."
+            description: "Demandes de salle depuis le formulaire de contact, suivi et planning de la semaine dans l'admin, emails au demandeur. Reste à faire : l'envoi vers Google Agenda."
           public_registration:
             name: Inscriptions publiques
             description: Création de compte depuis le site. La connexion reste possible quand c'est désactivé.
@@ -958,9 +958,6 @@ fr:
       show:
         use_inline_notice: Utilisez l'édition inline pour modifier les paiements
       not_found_alert: Paiement introuvable.
-      create:
-        created_notice: Paiement créé avec succès
-        failure_alert: 'Erreur lors de la création du paiement: %{message}'
       update:
         success_notice: Mise à jour réussie
         failure_alert: 'Échec de la mise à jour: %{message}'

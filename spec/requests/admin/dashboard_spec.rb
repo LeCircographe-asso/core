@@ -43,11 +43,12 @@ RSpec.describe 'Admin::Dashboard', type: :request do
         expect(response).to have_http_status(:success)
       end
 
-      it 'loads cached notepad' do
-        Rails.cache.write('notepad', 'Test notepad content')
+      it 'shows the notepad' do
+        Notepad.current.update!(body: 'Test notepad content')
 
         get admin_dashboard_index_path
         expect(response).to have_http_status(:success)
+        expect(response.body).to include('Test notepad content')
       end
 
       it 'loads opening_hours from the database' do

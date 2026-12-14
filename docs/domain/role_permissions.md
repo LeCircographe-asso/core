@@ -99,15 +99,16 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Action | super_admin | admin | volunteer |
 |--------|-------------|-------|-----------|
 | Voir les paiements | ✅ | ✅ | ✅ |
-| Enregistrer un paiement | ✅ | ✅ | ✅ |
+| Enregistrer un paiement (vente à l'accueil) | ✅ | ✅ | ✅ |
 | Enregistrer un don | ✅ | ✅ | ✅ |
 | Modifier un paiement | ✅ | ✅ | ❌ |
 | Annuler un paiement | ✅ | ✅ | ❌ |
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
 | Valider un paiement en attente | ✅ | ✅ | ❌ |
-| Créer un paiement direct "offert" | ✅ | ✅ | ❌ |
 | Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
 
+> Pas de création de paiement hors de l'accueil : l'ancienne route `POST /admin/payments` (jamais terminée, tout enregistré en don) a été retirée le 2026-12-14.
+>
 > Paiement offert (`payment_method: "offered"`) requiert un `offer_reason` obligatoire. Adhésions seules : `memberships.offer` ; tout le reste : `items.offer`. Vérifié par `People::OfferPolicy` à la vente, et par `People::PaymentRecorder` pour tous les paiements (y compris directs et dons).
 >
 > Modifier / annuler / restaurer sont refusés par les services (`PaymentUpdater`, `PaymentCanceller`, `PaymentRestorer`, permission `payments.correct`).

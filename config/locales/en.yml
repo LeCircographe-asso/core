@@ -310,7 +310,7 @@ en:
         flags:
           room_booking:
             name: "Room booking"
-            description: "Room requests from the contact form, followed up in the admin. Still in progress: no confirmation email or calendar."
+            description: "Room requests from the contact form, follow-up and weekly planning in the admin, emails to the requester. Still to do: sending to Google Calendar."
           public_registration:
             name: Public sign-up
             description: Account creation from the website. Signing in still works when it is off.
@@ -406,9 +406,6 @@ en:
         amount: Amount
         recorded_by: Recorded by
         actions: Actions
-      create:
-        failure_alert: 'Error creating payment: %{message}'
-        created_notice: "Payment created"
       update:
         failure_alert: 'Update failed: %{message}'
         success_notice: "Payment updated"

@@ -53,13 +53,6 @@ module Admin
       end
     end
 
-    def create
-      result = build_payment_create_result
-      result.success? ? respond_to_created_payment(result) : respond_to_failed_payment_create(result.message)
-    rescue ActiveRecord::RecordNotFound => e
-      respond_to_failed_payment_create(e.message)
-    end
-
     def update
       # Convertir le montant en centimes si fourni en euros
       total_cents = payment_params[:total_cents]
@@ -153,73 +146,6 @@ module Admin
 
     def redirect_payment_not_found
       redirect_to admin_payments_path, alert: t("admin.payments.not_found_alert")
-    end
-
-    def build_payment_create_result
-      person = Person.find(payment_create_params[:person_id])
-      total_cents = normalized_total_cents(payment_create_params[:total_cents])
-
-      People::PaymentRecorder.new(
-        person: person,
-        payment_method: payment_create_params[:payment_method] || "cash",
-        recorded_by: Current.user,
-        status: "success",
-        notes: payment_create_params[:notes],
-        offer_reason: payment_create_params[:offer_reason],
-        total_cents: total_cents,
-        payment_lines: direct_payment_lines(total_cents)
-      ).call
-    end
-
-    # TODO: unfinished. The button is disabled, but the route still answers: the whole amount is recorded
-    # as a donation, and no permission specific to this action is checked here. Left as is on 2026-12-03.
-    def direct_payment_lines(total_cents)
-      [
-        {
-          item_type: "Donation",
-          amount_cents: total_cents,
-          description: "Paiement direct"
-        }
-      ]
-    end
-
-    def respond_to_created_payment(result)
-      created_msg = t(".created_notice")
-
-      respond_to do |format|
-        format.html { redirect_to admin_payments_path, notice: created_msg }
-        format.turbo_stream do
-          filter_locals = payments_index_filter_params.to_unsafe_h
-          fresh = payment_for_ui_row(result.payment)
-          render turbo_stream: [
-            turbo_stream.append("payments", partial: "payment_row",
-                                           locals: { payment: fresh, list_filter_params: filter_locals }),
-            turbo_stream.replace("payment-summary", partial: "payment_summary",
-                                                   locals: payment_summary_locals(payments_index_filter_params)),
-            turbo_flash(:notice, created_msg)
-          ]
-        end
-      end
-    end
-
-    def respond_to_failed_payment_create(message)
-      fail_msg = t("admin.payments.create.failure_alert", message: message)
-      err_detail = I18n.t("flash.generic.error_detail", message: message)
-
-      respond_to do |format|
-        format.html { redirect_to admin_payments_path, alert: fail_msg }
-        format.turbo_stream { render turbo_stream: turbo_flash(:alert, err_detail) }
-      end
-    end
-
-    def payment_create_params
-      @payment_create_params ||= payment_params.to_h.symbolize_keys
-    end
-
-    def normalized_total_cents(total_cents)
-      return total_cents unless total_cents.present?
-
-      Priceable.euros_to_cents(total_cents)
     end
 
     # Filtres liste : uniquement la query string (pas le corps form PATCH), pour éviter les logs
