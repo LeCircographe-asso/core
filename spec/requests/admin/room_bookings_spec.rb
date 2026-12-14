@@ -58,6 +58,48 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       expect(booking.daily_end_time.strftime("%H:%M")).to eq("17:30")
     end
 
+    describe "emails to the requester" do
+      let(:confirm) { { status: "confirmed", daily_start_time: "09:00", daily_end_time: "17:30" } }
+
+      before { login_as(admin) }
+
+      it "sends the new status's email when the box is left checked" do
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", room_booking: confirm } }
+          .to have_enqueued_mail(RoomBookingMailer, :confirmed)
+
+        expect(booking.reload.requester_notified_status).to eq("confirmed")
+        follow_redirect!
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.notified", status: "Confirmée", email: booking.contact_email)))
+      end
+
+      it "sends nothing when the box is unchecked, the status is unchanged or has no email" do
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "0", room_booking: confirm } }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", room_booking: { project_name: "Autre" } } }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", room_booking: { status: "option" } } }
+          .not_to have_enqueued_mail(RoomBookingMailer)
+      end
+
+      it "sends or sends again the current status's email from the booking page" do
+        booking.update!(status: :declined)
+
+        get admin_room_booking_path(booking)
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.not_notified")))
+
+        expect { post notify_requester_admin_room_booking_path(booking) }.to have_enqueued_mail(RoomBookingMailer, :declined)
+        follow_redirect!
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.notify_again", status: "Refusée")))
+      end
+
+      it "has no email to send while the request is under discussion" do
+        booking.update!(status: :in_discussion)
+
+        expect { post notify_requester_admin_room_booking_path(booking) }.not_to have_enqueued_mail(RoomBookingMailer)
+        expect(flash[:alert]).to eq(I18n.t("admin.room_bookings.notify_requester.failed"))
+      end
+    end
+
     it "shows the message and the needs to an admin" do
       booking.update!(description: "Un duo", technical_needs: "Trapèze fixe", participants_count: 4)
       login_as(admin)
@@ -177,6 +219,7 @@ RSpec.describe "Admin::RoomBookings", type: :request do
         expect(booking.reload).to be_received
 
         expect { post admin_room_bookings_path, params: { room_booking: valid_params } }.not_to change(RoomBooking, :count)
+        expect { post notify_requester_admin_room_booking_path(booking) }.not_to have_enqueued_mail(RoomBookingMailer)
       end
     end
   end

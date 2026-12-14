@@ -8,7 +8,7 @@ module Admin
 
     before_action :ensure_room_booking_enabled
     require_permission "room_bookings.manage", except: %i[index show planning]
-    before_action :set_room_booking, only: %i[show edit update]
+    before_action :set_room_booking, only: %i[show edit update notify_requester]
     before_action :set_breadcrumbs
 
     def index
@@ -36,7 +36,7 @@ module Admin
       @room_booking = RoomBooking.new(contact_message_id: params[:contact_message_id])
 
       if @room_booking.review(room_booking_params, by: Current.user)
-        redirect_to admin_room_booking_path(@room_booking), notice: t(".success")
+        redirect_to admin_room_booking_path(@room_booking), notice: success_notice
       else
         render :new, status: :unprocessable_content
       end
@@ -44,13 +44,35 @@ module Admin
 
     def update
       if @room_booking.review(room_booking_params, by: Current.user)
-        redirect_to admin_room_booking_path(@room_booking), notice: t(".success"), status: :see_other
+        redirect_to admin_room_booking_path(@room_booking), notice: success_notice, status: :see_other
       else
         render :edit, status: :unprocessable_content
       end
     end
 
+    # Bouton de la fiche : (r)envoie l'email du statut actuel, par exemple après avoir décoché la case.
+    def notify_requester
+      if @room_booking.notify_requester!
+        redirect_to admin_room_booking_path(@room_booking), notice: notified_notice, status: :see_other
+      else
+        redirect_to admin_room_booking_path(@room_booking), alert: t(".failed"), status: :see_other
+      end
+    end
+
     private
+
+    # Case « Prévenir le demandeur » (cochée par défaut) : l'email part si le statut vient de changer
+    # vers confirmée, refusée ou annulée.
+    def success_notice
+      notified = params[:notify_requester] == "1" && @room_booking.saved_change_to_status? &&
+                 RoomBooking::STATUS_CHANGE_EMAIL_STATUSES.include?(@room_booking.status) && @room_booking.notify_requester!
+      [ t(".success"), (notified_notice if notified) ].compact.join(" ")
+    end
+
+    def notified_notice
+      t("admin.room_bookings.notified", email: @room_booking.contact_email,
+                                        status: t("room_bookings.statuses.#{@room_booking.status}"))
+    end
 
     def ensure_room_booking_enabled
       return if FeatureFlag.enabled?(:room_booking)

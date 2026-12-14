@@ -1,0 +1,20 @@
+<% scope = "mailers.room_booking_mailer" %>
+<% details = %w[received confirmed].include?(@status) ? room_booking_summary(@room_booking) : room_booking_schedule(@room_booking) %>
+<p><%= t("#{scope}.greeting", name: @room_booking.contact_name) %></p>
+
+<p><%= t("#{scope}.#{@status}.intro", project: @room_booking.project_name) %></p>
+
+<p style="margin-bottom: 4px; font-weight: bold;"><%= t("#{scope}.#{@status}.summary_title", default: t("#{scope}.summary_title")) %></p>
+<ul style="margin-top: 0; padding-left: 20px;">
+  <% details.each do |label, value| %>
+    <li><%= label %> : <%= simple_format(value.to_s, {}, wrapper_tag: "span") %></li>
+  <% end %>
+</ul>
+
+<% if @status == "confirmed" && association.address.present? %>
+  <p><%= t("#{scope}.venue", address: association.address) %></p>
+<% end %>
+
+<p><%= t("#{scope}.reply") %></p>
+
+<p><%= t("#{scope}.signature") %></p>
