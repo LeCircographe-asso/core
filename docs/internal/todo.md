@@ -17,7 +17,6 @@
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
-- [ ] **Adhérent** : numéro SIRET à remplir dans les CGU, que chacun doit accepter.
 - [ ] **Jamais testés sur staging** : changement de formule, packs, 3ᵉ reçu, deux comptes (seule la formule journée existe là-bas).
 - [ ] Menu mobile ouvert/fermé et hiérarchie des états actifs, sur vrai appareil.
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.

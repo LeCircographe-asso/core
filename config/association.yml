@@ -18,7 +18,7 @@ shared:
     city: "Toulouse"
     country: "France"
   # Shown in the terms of use. Empty: a placeholder is shown instead.
-  siret: ""
+  siret: "922 995 162 00018"
   # Map pin (OpenStreetMap node 11726901184).
   map:
     lat: 43.6195896
