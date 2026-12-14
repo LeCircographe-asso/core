@@ -92,7 +92,7 @@ module Accounts
     def update_newsletter(person)
       return success(message: I18n.t("services.success.newsletter_update_skipped_no_email")) if person.email.blank?
 
-      updater = NewsletterManagement::NewsletterUpdater.new(
+      updater = People::NewsletterUpdater.new(
         person_id: person.id,
         email: person.email,
         subscribed: newsletter_subscribed,

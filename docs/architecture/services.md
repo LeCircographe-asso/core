@@ -42,7 +42,7 @@ Cette séparation “Entity / Account” garantit :
 1. Le dossier porte le nom du domaine, au pluriel, sans « Management » : `AttendanceLists::`, `MemberNumbers::`, `Accounts::` (pas `Users::`, déjà pris par les vues).
 2. La classe ne répète pas le dossier ; elle dit ce qu'elle fait : `AttendanceLists::Creator`, pas `AttendanceListManagement::AttendanceListCreator`.
 3. Pas de suffixe `Service`, sauf si le nom devient ambigu sans lui.
-4. Renommage des anciens `*Management` : une PR par dossier, sans alias vers l'ancien nom. Les sections ci-dessous gardent l'ancien nom jusqu'à leur PR.
+4. Les anciens `*Management` ont été renommés (PR #775 à #779, une par dossier, sans alias). Restent hors règle : `Admin::DashboardStatisticsService` et `Admin::DashboardStatsBuilder`, à régler avec la repasse du dashboard admin.
 
 ### ✅ People::Membership* (Stable)
 - `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
@@ -137,7 +137,7 @@ Cette séparation “Entity / Account” garantit :
 
 ### ✅ Newsletter
 - Public: `People::NewsletterSignup` (instrumentation: `people.newsletter_signed_up`, `people.newsletter_signup.skipped`, `people.newsletter_signup.failed`)
-- Authentifié: `NewsletterManagement::NewsletterUpdater`
+- Authentifié: `People::NewsletterUpdater`
 
 ### Autres Services (Non-standard, Legacy)
 
