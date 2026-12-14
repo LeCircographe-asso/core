@@ -8,9 +8,13 @@ class Notepad < ApplicationRecord
 
   belongs_to :updated_by, class_name: "User", optional: true
 
+  # Toujours la ligne d'id 1 : si deux requêtes la créent en même temps, la clé primaire refuse la seconde,
+  # qui relit la première. Il ne peut donc pas exister deux bloc-notes.
+  SINGLETON_ID = 1
+
   def self.current
-    first || create!(body: Rails.cache.read(LEGACY_CACHE_KEY).to_s)
+    find_by(id: SINGLETON_ID) || create!(id: SINGLETON_ID, body: Rails.cache.read(LEGACY_CACHE_KEY).to_s)
   rescue ActiveRecord::RecordNotUnique
-    first!
+    find(SINGLETON_ID)
   end
 end
