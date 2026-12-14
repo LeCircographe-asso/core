@@ -40,7 +40,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 3. Numéro d'adhérent
 
 - Format `YYTNNN` : année sur 2 chiffres, `U` (Basique) ou `C` (Cirque), séquence sur 3 chiffres (4 ou 5 au-delà de 999). Unique, vérifié contre les fiches **et** l'historique.
-- `MemberNumberManagement` : `.assign` (première adhésion), `.reissue!` (chaque reprise d'adhésion : nouveau numéro), `.generate`, `.parse`, `.valid_format?` ; règles de format dans `MemberNumberManagement::Policy`.
+- `MemberNumbers` : `.assign` (première adhésion), `.reissue!` (chaque reprise d'adhésion : nouveau numéro), `.generate`, `.parse`, `.valid_format?` ; règles de format dans `MemberNumbers::Policy`.
 - Un passage Basique ↔ Cirque change la lettre, donc le numéro. Tout changement est tracé dans `MemberNumberHistory` (l'ancien numéro est clos, reconstitué s'il n'avait pas d'entrée).
 
 ## 4. Formule de cotisation (ContributionFormula) et cotisation (Contribution)

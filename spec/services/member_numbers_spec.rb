@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe MemberNumberManagement do
+RSpec.describe MemberNumbers do
   describe '.generate' do
     it 'generates member number in correct format' do
       number = described_class.generate('U')

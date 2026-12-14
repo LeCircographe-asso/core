@@ -79,7 +79,7 @@ module Imports
 
     def known_years(person)
       numbers = person.member_number_histories.pluck(:member_number) << person.member_number
-      numbers.compact.filter_map { |number| MemberNumberManagement::Policy.parse(number)&.dig(:year)&.to_i }
+      numbers.compact.filter_map { |number| MemberNumbers::Policy.parse(number)&.dig(:year)&.to_i }
     end
 
     # Même nom et même date de naissance, contacts différents (email ou téléphone changé) : à arbitrer.
@@ -116,7 +116,7 @@ module Imports
     def record_member_number(person)
       return if row.member_number.blank? || person.member_number_histories.exists?(member_number: row.member_number)
 
-      parsed = MemberNumberManagement::Policy.parse(row.member_number)
+      parsed = MemberNumbers::Policy.parse(row.member_number)
       person.member_number_histories.create!(
         member_number: row.member_number, membership_type: parsed&.dig(:type) || "Cirque",
         year: parsed&.dig(:year)&.to_i || row.payment_date.year,
@@ -130,7 +130,7 @@ module Imports
       number = person.member_number
       return if number.blank? || person.member_number_histories.exists?(member_number: number)
 
-      parsed = MemberNumberManagement::Policy.parse(number)
+      parsed = MemberNumbers::Policy.parse(number)
       year = parsed&.dig(:year)&.to_i || person.created_at.year
       first_start = person.memberships.where(started_at: Date.new(year).all_year).minimum(:started_at)
       person.member_number_histories.create!(

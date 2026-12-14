@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe MemberNumberManagement::Policy do
+RSpec.describe MemberNumbers::Policy do
   describe ".type_code_for" do
     it "maps circus inputs to C" do
       expect(described_class.type_code_for("CIRQUE")).to eq("C")

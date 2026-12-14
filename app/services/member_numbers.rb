@@ -2,8 +2,8 @@
 
 # Numéros d'adhérent (format YYTNNN) : génération, première assignation, réémission
 # à la reprise d'adhésion. Les règles de format vivent dans Policy ; le changement
-# manuel et la suggestion admin dans MemberNumberChanger / MemberNumberSuggester.
-module MemberNumberManagement
+# manuel et la suggestion admin dans MemberNumbers::Changer / MemberNumbers::Suggester.
+module MemberNumbers
   # Génère un numéro d'adhérent unique selon le format YYTNNN
   def self.generate(membership_type = "U")
     loop do

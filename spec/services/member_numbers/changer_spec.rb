@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe MemberNumberManagement::MemberNumberChanger do
+RSpec.describe MemberNumbers::Changer do
   let(:person) { create(:person) }
   let(:admin_user) { create(:user, :admin) }
   let(:volunteer) { create(:user, :volunteer) }
@@ -10,7 +10,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
   let(:manual_number) { format('%02dC900', Date.current.year % 100) }
 
   before do
-    MemberNumberManagement.assign(person, 'BASIQUE')
+    MemberNumbers.assign(person, 'BASIQUE')
   end
 
   describe '#call' do
@@ -26,8 +26,8 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
       end
 
       before do
-        allow(MemberNumberManagement).to receive(:generate).and_call_original
-        allow(MemberNumberManagement).to receive(:generate).with('CIRQUE').and_return(generated_number)
+        allow(MemberNumbers).to receive(:generate).and_call_original
+        allow(MemberNumbers).to receive(:generate).with('CIRQUE').and_return(generated_number)
       end
 
       it 'changes the member number and updates history' do
@@ -65,7 +65,7 @@ RSpec.describe MemberNumberManagement::MemberNumberChanger do
 
       it 'fails when new number is already taken' do
         existing_person = create(:person)
-        existing_number = MemberNumberManagement.assign(existing_person, 'CIRQUE')
+        existing_number = MemberNumbers.assign(existing_person, 'CIRQUE')
 
         result = described_class.new(
           person_id: person.id,

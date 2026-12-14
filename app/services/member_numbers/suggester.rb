@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-module MemberNumberManagement
-  class MemberNumberSuggester < BaseService
+module MemberNumbers
+  class Suggester < BaseService
     attribute :membership_type, :string, default: "BASIQUE"
 
     def call
-      suggested_number = MemberNumberManagement.generate(membership_type)
+      suggested_number = MemberNumbers.generate(membership_type)
 
       success(
         suggested_number: suggested_number,
@@ -13,7 +13,7 @@ module MemberNumberManagement
         message: "Suggested member number successfully"
       )
     rescue StandardError => e
-      Rails.logger.error "[MemberNumberSuggester] Error: #{e.message}"
+      Rails.logger.error "[MemberNumbers::Suggester] Error: #{e.message}"
       failure(ErrorMessage.for(e))
     end
 
