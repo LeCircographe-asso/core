@@ -52,6 +52,12 @@ class JournalEntry < ApplicationRecord
   validates :audience, inclusion: { in: AUDIENCES }
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
+  # Les admins voient le travail courant ; les super admins voient tout.
+  scope :visible_to, ->(user) { user.super_admin? ? all : where(audience: "admin") }
+
+  def self.events_visible_to(user)
+    user.super_admin? ? EVENTS.keys : EVENTS.select { |_name, audience| audience == "admin" }.keys
+  end
   scope :expired, -> { where(created_at: ...RETENTION.ago) }
 
   # Une entrée du journal ne doit jamais faire échouer l'action qu'elle trace.

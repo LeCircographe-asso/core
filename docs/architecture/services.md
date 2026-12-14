@@ -161,6 +161,7 @@ Les services émettent des événements (`ActiveSupport::Notifications.instrumen
 - Le reste du payload va dans `data`, sans objets ni clés de secret (`password`, `digest`, `token`, `secret`).
 - Une action sensible nouvelle : émettre un événement avec ces clés, puis l'ajouter à `JournalEntry::EVENTS`. L'écriture ne fait jamais échouer l'action.
 - Effacement après 2 ans : `JournalPurgeJob`, chaque nuit en staging et en production.
+- Lecture : `/admin/journal` (permission `journal.read`). `JournalEntry.visible_to(user)` : l'admin voit l'audience `admin`, le super admin voit tout. Pas d'accès bénévole.
 
 ## View Components & Helpers
 

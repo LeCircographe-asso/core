@@ -44,6 +44,7 @@ Rails.application.routes.draw do
       post :notify_requester, on: :member
     end
     resources :feature_flags, only: %i[index update], param: :key
+    resources :journal_entries, only: :index, path: "journal"
     # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.
     %w[donations donations/new].each do |former_path|
       get former_path, to: redirect { |_path_params, request|
