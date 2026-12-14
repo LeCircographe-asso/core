@@ -89,7 +89,7 @@ module People
     end
 
     def issuer_address_snapshot
-      ENV.fetch("ASSOCIATION_RECEIPT_ADDRESS", AssociationProfile.address)
+      ENV.fetch("ASSOCIATION_RECEIPT_ADDRESS", AssociationProfile.registered_office)
     end
 
     def address_snapshot(person)
