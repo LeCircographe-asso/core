@@ -225,6 +225,20 @@ fr:
             password:
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : choisissez-en un autre"
   admin:
+    shared:
+      archived_versions:
+        summary:
+          one: "Historique (1 version archivée)"
+          other: "Historique (%{count} versions archivées)"
+        unarchive: Désarchiver
+      list:
+        reorder_hint: "glisser ou ↑ ↓ pour réordonner"
+        edit: Modifier
+        delete: "Supprimer %{label}"
+        move_up: "Monter %{label}"
+        move_down: "Descendre %{label}"
+        moved: "Déplacé en position %{position} sur %{count}"
+        reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
       index:
         clear_search: Effacer la recherche

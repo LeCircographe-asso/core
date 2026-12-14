@@ -38,9 +38,20 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `smooth_scroll` | Les animations GSAP d'apparition décalent les blocs : un saut d'ancre natif tombe à côté. |
 | `clickable_row` (liste des adhérents) | Un lien « étiré » (`::after` sur toute la ligne) empêche de sélectionner un email ou un téléphone à la souris. Le contrôleur ignore le clic qui termine une sélection de texte. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
+| `sortable` (FAQ, partenaires, CA) | Glisser-déposer à la souris, et ↑ ↓ pour le doigt et le clavier (le glisser HTML ne marche pas au toucher). Chaque déplacement envoie l'ordre au serveur ; en cas d'échec la page se recharge. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).
+
+## Listes de référence de l'admin
+
+FAQ, partenaires, CA, types d'adhésion, formules de cotisation : une seule présentation.
+
+- En-tête : `admin/shared/list_header` (titre, ligne de résumé, boutons dans le bloc).
+- Lignes : `admin/shared/list_row`, dans un cadre blanc arrondi. Le contenu vient du bloc ; « Modifier » et « ✕ » restent visibles (pas d'apparition au survol). Passer `label:` : il nomme ↑ ↓ et ✕ pour les lecteurs d'écran.
+- Ordre manuel : `sortable: true`, et la liste dans `admin/shared/sortable_list` (action `reorder` du contrôleur).
+- Anciennes versions d'un tarif : `admin/shared/archived_versions`.
+- Prix : helper `euros(cents)` (« 1 € », « 7,50 € »). Pluriels : `pluralize`, règles françaises dans `config/initializers/inflections.rb`.
 
 ## Pièges
 

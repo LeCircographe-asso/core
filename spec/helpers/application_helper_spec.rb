@@ -3,6 +3,24 @@
 require "rails_helper"
 
 RSpec.describe ApplicationHelper, type: :helper do
+  describe "#euros" do
+    it "drops cents on round amounts and keeps two digits otherwise" do
+      expect(helper.euros(100)).to eq("1 €")
+      expect(helper.euros(750)).to eq("7,50 €")
+      expect(helper.euros(123_456)).to eq("1 234,56 €")
+    end
+  end
+
+  describe "French pluralize" do
+    it "pluralizes French words in views" do
+      I18n.with_locale(:fr) do
+        expect(helper.pluralize(2, "cotisation")).to eq("2 cotisations")
+        expect(helper.pluralize(1, "séance")).to eq("1 séance")
+        expect(helper.pluralize(3, "prix")).to eq("3 prix")
+      end
+    end
+  end
+
   describe "#responsive_image_tag" do
     it "offers the small copy of a hero photo" do
       html = helper.responsive_image_tag("hero_01.webp", sizes: "50vw", alt: "")

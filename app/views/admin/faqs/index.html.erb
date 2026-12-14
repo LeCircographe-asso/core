@@ -3,17 +3,12 @@
     <%= render 'shared/breadcrumbs' %>
 
     <%# ── En-tête ── %>
-    <div class="flex items-end justify-between gap-4">
-      <div>
-        <h1 class="text-xl font-bold text-gray-900">FAQ</h1>
-        <p class="text-sm text-gray-400 mt-0.5">
-          <%= Faq.count %> entrée<%= "s" if Faq.count != 1 %> · 4 catégories · glisser pour réordonner
-        </p>
-      </div>
+    <%= render layout: "admin/shared/list_header",
+               locals: { title: "FAQ", subtitle: "#{pluralize(Faq.count, "entrée")} · #{pluralize(@labels.size, "catégorie")} · #{t("admin.shared.list.reorder_hint")}" } do %>
       <%= link_to t("admin.faqs.index.new"), new_admin_faq_path,
             data: { turbo_frame: "modal" },
             class: "btn-primary text-sm" %>
-    </div>
+    <% end %>
 
     <%# ── Sections par catégorie ── %>
     <% @labels.each do |label| %>
@@ -42,8 +37,9 @@
         <% if entries.any? %>
           <%= render layout: "admin/shared/sortable_list", locals: { reorder_url: reorder_admin_faqs_path } do %>
             <% entries.each_with_index do |faq, i| %>
-              <%= render "admin/shared/sortable_row", item: faq, index: i,
+              <%= render "admin/shared/list_row", item: faq, index: i, sortable: true, label: faq.question,
                   edit_path: edit_admin_faq_path(faq),
+                  edit_data: { turbo_frame: "modal" },
                   edit_text: t("admin.faqs.index.edit"),
                   delete_path: admin_faq_path(faq),
                   confirm_delete_text: t("admin.faqs.index.confirm_delete") do %>

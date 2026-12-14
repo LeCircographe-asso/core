@@ -9,7 +9,7 @@ module Admin
     def index
       @contribution_formulas = ContributionFormula.current_versions.includes(:membership_type).order(:duration, :price_cents)
       @archived_contribution_formulas = ContributionFormula.where.not(effective_until: nil).includes(:membership_type).order(effective_until: :desc)
-      add_breadcrumb I18n.t("breadcrumbs.admin.contribution_formulas.catalog"), nil
+      @contribution_counts = Contribution.where(contribution_formula_id: @contribution_formulas.map(&:id)).group(:contribution_formula_id).count
     end
 
     def show

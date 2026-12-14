@@ -2,24 +2,20 @@
   <div class="max-w-3xl mx-auto space-y-5">
     <%= render 'shared/breadcrumbs' %>
 
-    <div class="flex items-end justify-between gap-4">
-      <div>
-        <h1 class="text-xl font-bold text-gray-900">Partenaires</h1>
-        <p class="text-sm text-gray-400 mt-0.5">
-          <%= Partner.count %> partenaire<%= "s" if Partner.count != 1 %> · glisser pour réordonner
-        </p>
-      </div>
+    <%= render layout: "admin/shared/list_header",
+               locals: { title: "Partenaires", subtitle: "#{pluralize(@partners.size, "partenaire")} · #{t("admin.shared.list.reorder_hint")}" } do %>
       <%= link_to t("admin.partners.index.new"), new_admin_partner_path,
             data: { turbo_frame: "modal" },
             class: "btn-primary text-sm" %>
-    </div>
+    <% end %>
 
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
       <% if @partners.any? %>
         <%= render layout: "admin/shared/sortable_list", locals: { reorder_url: reorder_admin_partners_path } do %>
           <% @partners.each_with_index do |partner, i| %>
-            <%= render "admin/shared/sortable_row", item: partner, index: i,
+            <%= render "admin/shared/list_row", item: partner, index: i, sortable: true, label: partner.name,
                 edit_path: edit_admin_partner_path(partner),
+                edit_data: { turbo_frame: "modal" },
                 edit_text: t("admin.partners.index.edit"),
                 delete_path: admin_partner_path(partner),
                 confirm_delete_text: t("admin.partners.index.confirm_delete") do %>

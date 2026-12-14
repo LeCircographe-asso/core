@@ -1,10 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Liste réordonnable de l'admin (admin/shared/sortable_list + list_row sortable: true) :
+// glisser à la souris, ou ↑ ↓ au doigt et au clavier. Chaque changement envoie le nouvel ordre au serveur.
 export default class extends Controller {
-  static values = { url: String }
+  static values = { url: String, movedMessage: String, failedMessage: String }
+  static targets = ["status"]
 
   connect() {
     this._dragging = null
+    this._renumber()
   }
 
   dragstart(event) {
@@ -51,6 +55,33 @@ export default class extends Controller {
     this._persist()
   }
 
+  moveUp(event) {
+    this._move(event.currentTarget, -1)
+  }
+
+  moveDown(event) {
+    this._move(event.currentTarget, 1)
+  }
+
+  _move(button, step) {
+    const row = button.closest("[data-sortable-row]")
+    const rows = this._rows()
+    const neighbour = rows[rows.indexOf(row) + step]
+    if (!neighbour) return
+
+    if (step < 0) neighbour.before(row)
+    else          neighbour.after(row)
+
+    this._renumber()
+    this._persist()
+    // Déplacer la ligne fait perdre le focus : on le rend au bouton, ou à l'autre flèche s'il est désormais désactivé.
+    const other = row.querySelector(`[data-sortable-move="${step < 0 ? "down" : "up"}"]`)
+    ;(button.disabled ? other : button)?.focus()
+    this._announce(this.movedMessageValue
+      .replace("%{position}", this._rows().indexOf(row) + 1)
+      .replace("%{count}", rows.length))
+  }
+
   _row(event) {
     return event.target.closest("[data-sortable-row]")
   }
@@ -64,12 +95,22 @@ export default class extends Controller {
   }
 
   _renumber() {
-    this._rows().forEach((row, i) => {
+    const rows = this._rows()
+    rows.forEach((row, i) => {
       const el = row.querySelector("[data-sortable-number]")
       if (el) el.textContent = i + 1
+      const up = row.querySelector('[data-sortable-move="up"]')
+      const down = row.querySelector('[data-sortable-move="down"]')
+      if (up) up.disabled = i === 0
+      if (down) down.disabled = i === rows.length - 1
     })
   }
 
+  _announce(message) {
+    if (this.hasStatusTarget && message) this.statusTarget.textContent = message
+  }
+
+  // Si l'enregistrement échoue, on recharge la page : l'ordre affiché redevient celui du serveur.
   _persist() {
     const ids = this._rows().map(r => r.dataset.id)
     fetch(this.urlValue, {
@@ -79,6 +120,11 @@ export default class extends Controller {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content
       },
       body: JSON.stringify({ ids })
+    }).then(response => {
+      if (!response.ok) throw new Error(response.status)
+    }).catch(() => {
+      this._announce(this.failedMessageValue)
+      window.Turbo ? window.Turbo.visit(window.location.href, { action: "replace" }) : window.location.reload()
     })
   }
 }

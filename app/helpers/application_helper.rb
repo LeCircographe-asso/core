@@ -17,6 +17,12 @@ module ApplicationHelper
   end
 
   # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
+  # 1 €, 7,50 € : montants affichés à la française (les prix sont stockés en centimes).
+  def euros(cents)
+    cents = cents.to_i
+    number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u", precision: (cents % 100).zero? ? 0 : 2)
+  end
+
   def mask_email(email)
     local, domain = email.to_s.split("@", 2)
     return email.to_s if local.blank? || domain.blank?

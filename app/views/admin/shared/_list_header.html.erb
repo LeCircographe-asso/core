@@ -1,0 +1,11 @@
+<%# En-tête des listes de référence de l'admin (FAQ, partenaires, CA, types d'adhésion, formules) :
+    titre, une ligne de résumé, et les boutons passés dans le bloc. %>
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-xl font-bold text-gray-900"><%= title %></h1>
+    <% if local_assigns[:subtitle].present? %>
+      <p class="text-sm text-gray-500 mt-0.5"><%= subtitle %></p>
+    <% end %>
+  </div>
+  <%= yield %>
+</div>
