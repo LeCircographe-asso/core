@@ -384,7 +384,8 @@ fr:
           - Adresse, Code postal, Ville, Téléphone, Email
           - Profession, Spécialité
           - Droit à l'image, Newsletter, S'investir (Oui/Non)
-          - Montant payé, Mode de paiement, Date du paiement
+          - Montant payé, Mode de paiement (Espèces, Carte, Chèque, Virement, Offert), Date du paiement
+          - "Facultatif, reconnu à l'en-tête : Contact d'urgence, Téléphone d'urgence"
           file: Fichier CSV
           submit: Lancer l'import
         export:
@@ -572,7 +573,6 @@ fr:
         unknown_author: Compte inconnu
         sources:
           env: Variable d'environnement %{setting}, prise en compte au prochain déploiement.
-          environment: Fixé par l'environnement (actif uniquement en %{setting}).
         flags:
           room_booking:
             name: "Réservation de la salle"
@@ -586,9 +586,6 @@ fr:
           bug_report_widget:
             name: Signalement de problèmes
             description: Bouton « Signaler un problème » affiché sur tout le site.
-          umami_session_replay:
-            name: Enregistrement de sessions Umami
-            description: Replay des sessions de navigation (analytics).
       update:
         enabled: "« %{name} » est activé."
         disabled: "« %{name} » est désactivé."
@@ -944,8 +941,32 @@ fr:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
+    health_reports:
+      people_to_review:
+        title: "Fiches à vérifier"
+        hint: "Surtout des données venues du tableur importé. Une fiche sort de la liste dès qu'elle est corrigée. Si un paiement était vraiment en espèces, changez sa note « Import CSV »."
+        empty: "Aucune fiche à vérifier."
+        person: "Personne"
+        number: "Numéro"
+        reasons: "À vérifier"
+        edit: "Modifier la fiche"
+        see_payments: "Voir ses paiements"
+        limited: "%{shown} fiches affichées sur %{total}."
+        no_number: "—"
+        issues:
+          birth_date_missing: "Date de naissance manquante"
+          birth_date_implausible: "Date de naissance impossible : %{value}"
+          minor_without_contact: "Mineur sans contact d'urgence"
+          no_contact: "Ni email, ni téléphone"
+          membership_without_payment: "Adhésion du %{value} sans paiement : un réimport du tableur la refuserait"
+          import_method_unknown: "Paiement du %{value} compté en espèces, mode inconnu dans le fichier"
     duplicates:
       breadcrumb: Doublons
+      same_name:
+        title: "Même nom, fiches différentes"
+        hint: "Peut-être des homonymes : comparez les dates de naissance avant de fusionner."
+        empty: "Aucune personne de même nom."
+        birth_date_unknown: "naissance inconnue"
       merge:
         missing_selection_alert: Sélectionnez une fiche à garder et au moins une fiche à fusionner.
         success_notice: "%{count} fiche(s) fusionnée(s) avec succès."
@@ -1592,6 +1613,9 @@ fr:
     rows:
       missing_name: "Prénom ou nom manquant"
       missing_payment_date: "Date de paiement manquante ou illisible (formats acceptés : AAAA-MM-JJ ou JJ/MM/AAAA)"
+      birth_date_invalid: "Date de naissance illisible ou impossible (« %{value} ») : à corriger, ou à vider si elle est inconnue"
+      payment_method_unknown: "Mode de paiement inconnu (« %{value} ») : indiquer Espèces, Carte, Chèque, Virement ou Offert"
+      amount_missing: "Montant payé manquant (« %{value} »)"
       payment_date_out_of_range: "Date de paiement %{date} incohérente avec le numéro %{number} : attendue du %{from} au %{to}"
       duplicate_number: "Numéro d'adhérent %{number} déjà en base"
       duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
@@ -1605,6 +1629,7 @@ fr:
     resolution:
       not_a_conflict: "Cette ligne n'est pas un conflit à arbitrer."
       unknown_decision: "Décision inconnue."
+      correct_first: "Corrigez d'abord la ligne. %{message}"
       done:
         create_without_contact: "Fiche créée sans le contact déjà utilisé."
         attach: "Adhésion rattachée à la fiche existante."

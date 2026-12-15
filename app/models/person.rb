@@ -27,6 +27,9 @@ class Person < ApplicationRecord
   has_many :contact_messages, dependent: :nullify
   has_one :newsletter_subscriber, dependent: :destroy
 
+  # Au-delà, c'est une faute de frappe (année du jour, « 0198 »), pas un adhérent.
+  PLAUSIBLE_AGES = 3..100
+
   attr_accessor :skip_membership_validation
 
   before_save :compute_minor_status
@@ -242,6 +245,10 @@ class Person < ApplicationRecord
   end
 
   # Moins de 18 ans aujourd'hui : règle unique (fiche, formulaire du comptoir).
+  def self.plausible_birth_date?(birth_date, on: Date.current)
+    birth_date.present? && birth_date.between?(on.years_ago(PLAUSIBLE_AGES.max + 1), on.years_ago(PLAUSIBLE_AGES.min))
+  end
+
   def self.minor_birth_date?(birth_date)
     birth_date.present? && birth_date > 18.years.ago.to_date
   end

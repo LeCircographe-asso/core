@@ -23,11 +23,6 @@ Le backoffice (authentifié) n'est pas couvert par Umami — si besoin de
 tracer l'usage des membres connectés, voir la piste Ahoy (gem Rails,
 DB SQLite séparée) discutée en parallèle.
 
-Bonus découvert dans les migrations Umami au premier démarrage : heatmap
-et session replay existent nativement dans l'édition récente (tables
-`add_heatmap` / `add_session_replay`). À explorer plus tard pour la
-"zone chaude" une fois le trafic de base validé — pas besoin de PostHog.
-
 ## Stack
 
 Fichiers : `docker/analytics/docker-compose.yml` + `docker/analytics/.env.example`
@@ -147,29 +142,12 @@ backoffice (`controller_path.start_with?("admin/")`) :
 CSP (`config/initializers/content_security_policy.rb`) mise à jour :
 `analytics.lecircographe.fr` ajouté à `script-src` (chargement du script)
 et `connect-src` (beacon d'envoi des events) — sans ça le navigateur
-bloque silencieusement le tracking. Même domaine pour `recorder.js`, pas
-d'ajout CSP supplémentaire nécessaire.
+bloque silencieusement le tracking.
 
-### Heatmap / session replay (`recorder.js`)
+### Pas d'enregistrement de sessions
 
-Capture les interactions à l'écran (clics, scroll, potentiellement du
-texte visible), pas juste des pages vues — plus sensible RGPD qu'un
-compteur de trafic. Gardé **staging uniquement pour le moment**, en dur
-dans le code (`umami_session_replay_enabled?` → `Rails.env.staging?`),
-pas via credential : c'est une restriction de scope à lever après revue
-vie privée, pas un flag à bascule par environnement.
-
-```ruby
-def umami_session_replay_enabled?
-  Rails.env.staging?
-end
-```
-
-```erb
-<% if umami_session_replay_enabled? %>
-<script defer src="https://analytics.lecircographe.fr/recorder.js" data-website-id="<%= umami_website_id %>"></script>
-<% end %>
-```
+`recorder.js` (heatmap, session replay) a tourné sur staging, puis a été retiré le 2026-12-15 : staging
+contient de vraies fiches d'adhérents, et ce script filme ce qui s'affiche à l'écran.
 
 ### Credentials
 
@@ -223,14 +201,13 @@ y referait surface.
 
 - [x] Déployer le stack sur le VPS (prod + staging partagés)
 - [x] Brancher la route `kamal-proxy` avec SSL
-- [x] Code front (helper + tag layout + CSP), tag recorder staging-only
+- [x] Code front (helper + tag layout + CSP)
 - [x] Créer le site **staging** dans l'admin Umami, récupérer le `website_id`
 - [x] Ajouter `umami.staging.website_id` aux credentials, déployer sur staging
 - [x] Fixer `.kamal/secrets` (bug RAILS_MASTER_KEY vide en CI) — sur `dev`/`staging`
 - [ ] Propager le fix `.kamal/secrets` vers `main` avant le prochain déploiement prod CI
 - [ ] Changer le mot de passe admin Umami par défaut
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
-- [ ] Revue vie privée avant d'envisager le recorder en prod
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
 - [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
 - [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/operations/backup_restore.md`)

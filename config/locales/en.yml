@@ -228,7 +228,8 @@ en:
           - Address, Postcode, Town, Phone, Email
           - Occupation, Specialty
           - Image rights, Newsletter, Get involved (Yes/No)
-          - Amount paid, Payment method, Payment date
+          - Amount paid, Payment method (Espèces, Carte, Chèque, Virement, Offert), Payment date
+          - "Optional, found by header: Contact d'urgence, Téléphone d'urgence"
           file: CSV file
           submit: Start the import
         export:
@@ -416,7 +417,6 @@ en:
         unknown_author: Unknown account
         sources:
           env: Environment variable %{setting}, applied on next deploy.
-          environment: Set by the environment (enabled only in %{setting}).
         flags:
           room_booking:
             name: "Room booking"
@@ -430,9 +430,6 @@ en:
           bug_report_widget:
             name: Problem reports
             description: '"Report a problem" button shown on the whole site.'
-          umami_session_replay:
-            name: Umami session replay
-            description: Browsing session replay (analytics).
       update:
         enabled: "\"%{name}\" is on."
         disabled: "\"%{name}\" is off."
@@ -960,8 +957,32 @@ en:
         cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
+    health_reports:
+      people_to_review:
+        title: "Records to check"
+        hint: "Mostly data from the imported spreadsheet. A record leaves the list once corrected. If a payment really was in cash, change its \"Import CSV\" note."
+        empty: "No record to check."
+        person: "Person"
+        number: "Number"
+        reasons: "To check"
+        edit: "Edit the record"
+        see_payments: "See their payments"
+        limited: "%{shown} records shown out of %{total}."
+        no_number: "—"
+        issues:
+          birth_date_missing: "Birth date missing"
+          birth_date_implausible: "Impossible birth date: %{value}"
+          minor_without_contact: "Minor without an emergency contact"
+          no_contact: "No email, no phone"
+          membership_without_payment: "Membership of %{value} without a payment: re-importing the spreadsheet would refuse it"
+          import_method_unknown: "Payment of %{value} counted as cash, method unknown in the file"
     duplicates:
       breadcrumb: Duplicates
+      same_name:
+        title: "Same name, separate records"
+        hint: "They may be namesakes: compare birth dates before merging."
+        empty: "No people sharing a name."
+        birth_date_unknown: "birth date unknown"
       merge:
         missing_selection_alert: Select a record to keep and at least one to merge.
         success_notice: "%{count} record(s) merged successfully."
@@ -1993,6 +2014,9 @@ en:
     rows:
       missing_name: "First or last name missing"
       missing_payment_date: "Payment date missing or unreadable (accepted: YYYY-MM-DD or DD/MM/YYYY)"
+      birth_date_invalid: "Birth date unreadable or impossible (\"%{value}\"): correct it, or leave it blank if unknown"
+      payment_method_unknown: "Unknown payment method (\"%{value}\"): use Espèces, Carte, Chèque, Virement or Offert"
+      amount_missing: "Amount paid missing (\"%{value}\")"
       payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected from %{from} to %{to}"
       duplicate_number: "Member number %{number} already stored"
       duplicate_person: "Same person already stored (same name, email or phone)"
@@ -2006,6 +2030,7 @@ en:
     resolution:
       not_a_conflict: "This line is not a conflict to arbitrate."
       unknown_decision: "Unknown decision."
+      correct_first: "Correct the line first. %{message}"
       done:
         create_without_contact: "Record created without the contact already in use."
         attach: "Membership attached to the existing record."

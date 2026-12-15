@@ -1,0 +1,77 @@
+# frozen_string_literal: true
+
+module Admin
+  # Fiches à relire avant d'envoyer les adhérents en production : ce que l'import a laissé passer, ou que le
+  # tableur ne disait pas. Rien n'est corrigé ici ; une fiche sort de la liste quand la donnée est corrigée.
+  class PeopleReview
+    LIMIT = 200
+    IMPORT_NOTE = "Import CSV"
+    RECORD_ISSUES = %i[birth_date_missing birth_date_implausible minor_without_contact no_contact].freeze
+
+    Issue = Data.define(:key, :date) do
+      def on_record? = RECORD_ISSUES.include?(key)
+    end
+    Entry = Data.define(:person, :issues)
+    Result = Data.define(:entries, :total)
+
+    def call
+      people = Person.active.order(:last_name, :first_name, :id).to_a
+      entries = people.filter_map do |person|
+        issues = record_issues(person) + dated_issues(person)
+        Entry.new(person:, issues:) if issues.any?
+      end
+      Result.new(entries: entries.first(LIMIT), total: entries.size)
+    end
+
+    private
+
+    def record_issues(person)
+      phone_for_emergency = person.emergency_contact_phone.presence
+      issues = [ birth_date_issue(person) ]
+      if issues.none? && Person.minor_birth_date?(person.birth_date) && !(phone_for_emergency && person.emergency_contact_name.present?)
+        issues << issue(:minor_without_contact)
+      end
+      issues << issue(:no_contact) if [ person.email, person.phone, phone_for_emergency ].all?(&:blank?)
+      issues.compact
+    end
+
+    # Comparée à la création de la fiche (datée du premier paiement par l'import), pas à aujourd'hui.
+    def birth_date_issue(person)
+      return issue(:birth_date_missing) if person.birth_date.blank?
+
+      issue(:birth_date_implausible, person.birth_date) unless Person.plausible_birth_date?(person.birth_date, on: person.created_at.to_date)
+    end
+
+    def dated_issues(person)
+      memberships_without_payment.fetch(person.id, []).map { |date| issue(:membership_without_payment, date) } +
+        guessed_cash_payments.fetch(person.id, []).map { |date| issue(:import_method_unknown, date) }
+    end
+
+    # Adhésions que le tableur exporte (Cirque, hors attente) sans paiement réussi.
+    def memberships_without_payment
+      @memberships_without_payment ||= begin
+        paid = PaymentLine.joins(:payment).merge(Payment.success).where(item_type: "Membership").select(:item_id)
+        Membership.where.not(status: :pending).where.not(id: paid).joins(:membership_type)
+                  .merge(MembershipType.where(category: :circus)).pluck(:person_id, :started_at)
+                  .group_by(&:first).transform_values { |pairs| pairs.map { |_id, started_at| started_at.to_date }.sort }
+      end
+    end
+
+    # Avant le 2026-12-15, l'import comptait en espèces un mode de paiement absent ou inconnu. La ligne
+    # d'import garde la valeur du fichier ; la note d'origine dit que personne n'a encore relu le paiement.
+    def guessed_cash_payments
+      @guessed_cash_payments ||= begin
+        unknown = ImportRow.where.not(person_id: nil).filter_map do |row|
+          member_row = Imports::MemberRow.new(row.data)
+          [ row.person_id, member_row.payment_date ] if member_row.payment_method.nil?
+        end.to_set
+        Payment.success.cash.where(notes: IMPORT_NOTE, person_id: unknown.map(&:first)).pluck(:person_id, :created_at)
+               .map { |person_id, created_at| [ person_id, created_at.to_date ] }
+               .select { |payment| unknown.include?(payment) }.uniq
+               .group_by(&:first).transform_values { |pairs| pairs.map(&:last).sort }
+      end
+    end
+
+    def issue(key, date = nil) = Issue.new(key:, date:)
+  end
+end

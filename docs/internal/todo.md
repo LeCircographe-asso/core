@@ -40,7 +40,7 @@
   - le port 80 ouvert sur les serveurs (pare-feu, validation Let's Encrypt HTTP-01) ;
   - une alerte avant l'expiration d'un certificat (par exemple Uptime Kuma ou un contrôle planifié qui prévient à 14 jours) ;
   - le certificat de `analytics.lecircographe.fr` : même kamal-proxy, mais route ajoutée à la main (`kamal-proxy deploy analytics … --tls`, voir [`analytics.md`](../operations/analytics.md)). Vérifier qu'elle survit à un `kamal proxy reboot` ou une mise à jour de kamal-proxy.
-- [ ] Umami : revue vie privée avant d'activer le recorder en prod ; sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
+- [ ] Umami : sauvegarde `pg_dump` séparée ; rétention des pageviews ([`analytics.md`](../operations/analytics.md)).
 
 Accès, comptes, sauvegardes et ouverture de la prod : **[`production_checklist.md`](../operations/production_checklist.md)**, document unique, à ne pas dupliquer ici.
 

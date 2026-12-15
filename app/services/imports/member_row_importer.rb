@@ -25,6 +25,9 @@ module Imports
       if row.member_number && (owner = number_owner)
         return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ]
       end
+      if (problem = value_problem)
+        return [ :error, problem ]
+      end
 
       matches = contact_matches.to_a
       same, others = matches.partition { |person| row.same_identity?(person) }
@@ -34,6 +37,16 @@ module Imports
 
       lookalikes = lookalike_people
       [ :conflict, I18n.t("imports.rows.lookalike"), lookalikes.map(&:id) ] if lookalikes.any?
+    end
+
+    # Valeur que le fichier ne donne pas clairement : à corriger, plutôt que d'enregistrer des espèces, une
+    # adhésion sans paiement ou une fiche sans date de naissance.
+    def value_problem
+      raw = row.data
+      return I18n.t("imports.rows.birth_date_invalid", value: raw["birth_date"]) unless row.birth_date_acceptable?
+      return I18n.t("imports.rows.payment_method_unknown", value: raw["payment_method"].presence || "∅") unless row.payment_method
+
+      I18n.t("imports.rows.amount_missing", value: raw["amount"].presence || "∅") unless row.amount_cents.positive? || offered?
     end
 
     # Classe puis écrit la ligne : [statut, message, ids des fiches concernées, fiche créée ou complétée].
@@ -58,7 +71,7 @@ module Imports
         # Datée du paiement du fichier, pas du jour de l'import : c'est ce qui construit l'historique.
         person = Person.create!(person_attributes(drop_conflicting_contacts).merge(created_at: row.payment_date))
         record_member_number(person)
-        NewsletterSubscriber.find_or_create_by(email: person.email) if row.newsletter? && person.email
+        subscribe_to_newsletter(person) if row.newsletter? && person.email
         add_membership(person)
         person
       end
@@ -81,6 +94,13 @@ module Imports
     private
 
     attr_reader :row, :recorded_by
+
+    # Une inscription déjà connue (formulaire du site, désinscription) garde son état ; on la relie à la fiche.
+    def subscribe_to_newsletter(person)
+      subscriber = NewsletterSubscriber.find_or_initialize_by(email: person.email)
+      subscriber.person ||= person
+      subscriber.save!
+    end
 
     # Le numéro est déjà connu, sur une fiche ou dans un historique : la ligne a déjà été importée.
     def number_owner
@@ -130,6 +150,7 @@ module Imports
         first_name: row.first_name, last_name: row.last_name, email: email, phone: phone, birth_date: row.birth_date,
         address: row.address, zip_code: row.zip_code, town: row.town, occupation: row.occupation,
         specialty: row.specialty, image_rights: row.image_rights?, get_involved: row.get_involved?,
+        emergency_contact_name: row.emergency_contact_name, emergency_contact_phone: row.emergency_contact_phone,
         member_number: row.member_number
       }
     end
@@ -183,7 +204,7 @@ module Imports
       membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
                                                status: ended_at >= Date.current ? :active : :expired,
                                                created_at: row.payment_date)
-      record_payment(person, membership, type) if row.amount_cents.positive? || offered?
+      record_payment(person, membership, type)
     end
 
     # Comme au comptoir (Person#membership_purchase_kind, :renewal) : payé avant la fin de l'adhésion

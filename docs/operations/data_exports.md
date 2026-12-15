@@ -31,6 +31,15 @@ Adhésions en attente et autres catégories exclues ; seuls les paiements réuss
 offerte sort avec le prix de son tarif et la méthode « Offert » : l'import retrouve le tarif et enregistre
 une adhésion offerte (paiement offert à 0, motif « Import CSV »).
 
+Deux colonnes en plus, à la fin : `Contact d'urgence` et `Téléphone d'urgence`. L'import les reconnaît à leur
+en-tête, pas à leur place (le Google Sheet a déjà une colonne « Remarques » après la date de paiement).
+
+Avant l'envoi : `/admin/health_reports` liste les « Fiches à vérifier » (naissance impossible, mineur sans contact
+d'urgence, adhésion sans paiement, mode de paiement deviné par un ancien import). À l'import, une naissance, un
+montant ou un mode de paiement illisible met la ligne en erreur : rien n'est deviné.
+
+Non repris par le tableur : adhésions basiques, cotisations, présences, notes et comptes.
+
 Usage : remplir une base vide (staging → production) ou démarrer le tableur de l'année suivante.
 Au réimport, **rien n'est corrigé** : un numéro déjà connu est classé « déjà importé » (décision du
 2026-12-14). Une correction se fait sur la fiche. L'apostrophe anti-formule (`'+33…`) est retirée à la relecture.

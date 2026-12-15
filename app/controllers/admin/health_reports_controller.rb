@@ -27,6 +27,7 @@ module Admin
       @duplicate_people_by_email_groups = report.duplicate_people_by_email.group_by { |person| person.email.to_s.downcase }
       @duplicate_people_by_phone_groups = report.duplicate_people_by_phone.group_by { |person| person.phone.to_s }
       @list_limit = Admin::HealthReport::MAX_LIST
+      @people_review = Admin::PeopleReview.new.call
 
       add_breadcrumb I18n.t("breadcrumbs.admin.health_reports.integrity_report"), nil
     end

@@ -20,7 +20,8 @@ RSpec.describe Exports::MemberSheet do
     lines = [
       import_csv_line,
       import_csv_line(member_number: "25C002", last_name: "Martin", first_name: "Bob", phone: "0611111111",
-                      email: "bob@example.test", amount: "19,99", birth_date: "02/03/1985", payment_date: "11/08/2025")
+                      email: "bob@example.test", amount: "19,99", birth_date: "02/03/1985", payment_date: "11/08/2025",
+                      emergency_contact: [ "Paul Martin", "0655555555" ])
     ]
     run_import(import_csv(*lines))
 

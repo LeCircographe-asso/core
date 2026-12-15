@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 module Exports
-  # Le tableur des adhérents, dans les colonnes et l'ordre que lit l'import (Imports::MemberRow::COLUMNS) :
+  # Le tableur des adhérents, dans les colonnes et l'ordre que lit l'import (Imports::MemberRow::KEYS) :
   # une ligne par adhésion Cirque, avec le numéro de son année et son paiement. Sert à reconstruire une base
   # vide (staging → production) ou de base au tableur de l'année suivante. Au réimport, un numéro déjà
   # connu reste « déjà importé » : les corrections se font sur la fiche, pas par le fichier.
-  # En-têtes : ceux du tableur, pas des clés techniques ; l'import lit par position.
+  # En-têtes : ceux du tableur, pas des clés techniques ; l'import lit par position, sauf les contacts d'urgence.
   class MemberSheet < Base
     export_version 1
     period_on Membership, :started_at
@@ -33,12 +33,14 @@ module Exports
       get_involved: ->(membership) { yes_no(membership.person.get_involved) },
       amount: ->(membership) { sheet_amount(amount_cents(membership)) },
       payment_method: ->(membership) { payment_method_label(@lines[membership.id]&.payment) },
-      payment_date: ->(membership) { sheet_date(@lines[membership.id]&.payment&.created_at) }
+      payment_date: ->(membership) { sheet_date(@lines[membership.id]&.payment&.created_at) },
+      emergency_contact_name: ->(membership) { membership.person.emergency_contact_name },
+      emergency_contact_phone: ->(membership) { membership.person.emergency_contact_phone }
     }.freeze
 
-    Imports::MemberRow::COLUMNS.each_key { |key| column(key, &VALUES.fetch(key)) }
+    Imports::MemberRow::KEYS.each { |key| column(key, &VALUES.fetch(key)) }
 
-    def self.headers = Imports::MemberRow::SHEET_HEADERS.values_at(*Imports::MemberRow::COLUMNS.keys)
+    def self.headers = Imports::MemberRow::SHEET_HEADERS.values_at(*Imports::MemberRow::KEYS)
 
     private
 
