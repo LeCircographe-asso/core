@@ -47,9 +47,9 @@ module Admin
 
     # Date de départ quand on change de type de période : aujourd'hui si la période affichée le contient.
     def reference_date
-      return unless range&.begin
+      return unless range
 
-      range.cover?(@today) ? @today : range.begin
+      range.cover?(@today) ? @today : range.begin || range.end
     end
 
     # Paramètres de la période voisine (-1 précédente, +1 suivante) ; nil après la période en cours.

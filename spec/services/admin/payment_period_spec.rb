@@ -20,6 +20,8 @@ RSpec.describe Admin::PaymentPeriod do
   it "starts a new kind of period from today when the shown one contains it" do
     expect(period(period: "custom", start_date: "2026-10-01", end_date: "2026-12-15").reference_date).to eq(today)
     expect(period(period: "month", start_date: "2026-02-01").reference_date).to eq(Date.new(2026, 2, 1))
+    expect(period(period: "custom", end_date: "2025-06-30").reference_date).to eq(Date.new(2025, 6, 30))
+    expect(period(period: "custom", start_date: "2026-11-01").reference_date).to eq(today)
   end
 
   it "swaps free dates given in the wrong order" do
