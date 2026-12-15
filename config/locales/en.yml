@@ -1692,6 +1692,8 @@ en:
       register_processed: "Successfully processed %{parts}"
     errors:
       same_person: "Both records are the same person."
+      merge_source_has_account: "The record of %{name} to delete has an online account: keep this one and merge the other."
+      merge_two_accounts: "Both records of %{name} have an online account: they cannot be merged."
       not_a_donation: "This line is not a donation."
       payment_not_successful: "This payment is not confirmed."
       offered_donation_no_receipt: "An offered donation has no receipt: no money was received."

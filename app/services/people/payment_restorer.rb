@@ -34,7 +34,7 @@ module People
 
         target_payment.audit_actor = restorer
         People::PaymentCoverage.new(target_payment).resume!
-        target_payment.update!(status: :success, notes: append_note(target_payment.notes, "Restored: #{reason}"))
+        target_payment.update!(status: status_before_cancellation(target_payment), notes: append_note(target_payment.notes, "Restored: #{reason}"))
 
         ActiveSupport::Notifications.instrument(
           "payment.restored",
@@ -65,6 +65,15 @@ module People
 
     def resolve_restorer
       User.find(restored_by_id)
+    end
+
+    # A payment still waiting for its money when it was cancelled is waiting again once restored.
+    def status_before_cancellation(target_payment)
+      change = target_payment.payment_audit_logs.where(action: "status_change").order(:id)
+                             .filter_map { |log| JSON.parse(log.change_data.presence || "{}")["status"] }
+                             .reverse.find { |status| status["to"] == "cancel" }
+
+      change&.fetch("from", nil) == "pending" ? :pending : :success
     end
 
     def append_note(existing_notes, suffix)

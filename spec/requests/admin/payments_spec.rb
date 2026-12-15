@@ -205,6 +205,16 @@ RSpec.describe 'Admin::Payments', type: :request do
         expect(response).to redirect_to(admin_payments_path)
       end
 
+      it 'clears the notes when the field is emptied, and keeps them when it is not sent' do
+        payment.update!(notes: 'Erreur')
+
+        patch admin_payment_path(payment), params: { payment: { status: 'success' } }
+        expect(payment.reload.notes).to eq('Erreur')
+
+        patch admin_payment_path(payment), params: { payment: { status: 'success', notes: '' } }
+        expect(payment.reload.notes).to be_nil
+      end
+
       it 'updates offer_reason' do
         patch admin_payment_path(payment), params: {
           payment: {
@@ -245,8 +255,8 @@ RSpec.describe 'Admin::Payments', type: :request do
         follow_redirect!
         expect(response).to redirect_to(admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"))
         follow_redirect!
-        # The flash from show action overwrites the error message
-        expect(response.body).to include('édition inline')
+        expect(response.body).to include('Données invalides')
+        expect(response.body).not_to include('édition inline')
       end
     end
   end
@@ -309,6 +319,9 @@ RSpec.describe 'Admin::Payments', type: :request do
 
       payment.reload
       expect(payment.notes).to include('Restored')
+      2.times { follow_redirect! }
+      expect(response.body).to include(I18n.t('admin.payments.restore.restored_notice'))
+      expect(response.body).not_to include('édition inline')
     end
 
     it 'fails gracefully when payment is not cancelled' do

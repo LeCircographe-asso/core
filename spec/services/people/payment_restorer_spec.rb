@@ -25,6 +25,28 @@ RSpec.describe People::PaymentRestorer do
         expect(cancelled_payment.reload.status).to eq('success')
       end
 
+      it 'puts a payment that was waiting for its money back to pending' do
+        payment = create(:payment, :pending, person: person, recorded_by: admin_user)
+        People::PaymentCanceller.new(payment: payment, deleted_by_id: admin_user.id, reason: 'Test').call
+
+        described_class.new(params.merge(payment: payment)).call
+
+        expect(payment.reload).to be_pending
+      end
+
+      it 'uses the last cancellation, not an older one' do
+        payment = create(:payment, :pending, person: person, recorded_by: admin_user)
+        cancel = -> { People::PaymentCanceller.new(payment: payment, deleted_by_id: admin_user.id, reason: 'Test').call }
+        restore = -> { described_class.new(params.merge(payment: payment)).call }
+        cancel.call
+        restore.call
+        payment.reload.update!(status: :success)
+        cancel.call
+        restore.call
+
+        expect(payment.reload).to be_success
+      end
+
       it 'appends reason to notes' do
         described_class.new(params).call
 

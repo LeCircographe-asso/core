@@ -62,12 +62,19 @@ module Admin
         search_term = "%#{params[:search]}%"
         query = query.joins(:person)
                      .where(
-                       "people.id IN (:names) OR people.email LIKE :term OR CAST(payments.total_cents AS TEXT) LIKE :term",
-                       names: PersonNameSearch.matching(params[:search]).select(:id), term: search_term
+                       "people.id IN (:names) OR people.email LIKE :term OR CAST(payments.total_cents AS TEXT) LIKE :term " \
+                       "OR payments.total_cents = :cents",
+                       names: PersonNameSearch.matching(params[:search]).select(:id), term: search_term,
+                       cents: searched_cents
                      )
       end
 
       query
+    end
+
+    # « 15,50 », « 15.50 » ou « 15,50 € » : le montant tel qu'affiché. nil si ce n'est pas un montant.
+    def searched_cents
+      Priceable.euros_to_cents(params[:search]).nonzero?
     end
 
     def sorted(relation)

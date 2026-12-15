@@ -7,6 +7,10 @@ production:
     class: Backups::NightlySnapshotJob
     queue: default
     schedule: every day at 3am
+  suspended_packs_return:
+    class: SuspendedPacksReturnJob
+    queue: default
+    schedule: every day at 1am
   journal_purge:
     class: JournalPurgeJob
     queue: default
@@ -17,6 +21,10 @@ staging:
     class: MembershipExpirationReminderJob
     queue: default
     schedule: every day at 8am
+  suspended_packs_return:
+    class: SuspendedPacksReturnJob
+    queue: default
+    schedule: every day at 1am
   journal_purge:
     class: JournalPurgeJob
     queue: default
