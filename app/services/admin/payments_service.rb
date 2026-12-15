@@ -10,8 +10,7 @@ module Admin
     end
 
     def call
-      @period = PaymentPeriod.from(params)
-      @filtered_payments = filtered_payments # Cache to avoid multiple evaluations
+      @filtered_payments = filtered # Cache to avoid multiple evaluations
       {
         period: @period,
         payments: sorted(@filtered_payments),
@@ -19,6 +18,12 @@ module Admin
         total_donation: calculate_total_donation,
         total_offered: calculate_total_offered
       }
+    end
+
+    # Paiements filtrés, sans tri ni totaux (aussi lu par Exports::Payments).
+    def filtered
+      @period = PaymentPeriod.from(params)
+      filtered_payments
     end
 
     private

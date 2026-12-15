@@ -2,7 +2,7 @@
 
 module Exports
   module Catalog
-    ALL = [ PaymentLines, Memberships, Contributions, Attendances, Donations, MemberSheet ].freeze
+    ALL = [ Payments, PaymentLines, Memberships, Contributions, Attendances, Donations, MemberSheet ].freeze
 
     def self.fetch(key)
       ALL.find { |export| export.key == key.to_s } || raise(ActiveRecord::RecordNotFound, "Unknown export: #{key}")

@@ -11,6 +11,11 @@ RSpec.describe Exports::Catalog do
   # consumers. Append only; anything else must bump `export_version`.
   describe "header contract" do
     {
+      Exports::Payments => [ 1, %w[
+        payment_uuid paid_at payment_status payment_method total_euros donation_euros details
+        payer_person_id payer_member_number payer_last_name payer_first_name
+        recorded_by_user_id offer_reason anonymized
+      ] ],
       Exports::PaymentLines => [ 1, %w[
         payment_line_id payment_uuid paid_at payment_status payment_method payment_total_euros
         line_type line_label line_amount_euros
@@ -48,7 +53,7 @@ RSpec.describe Exports::Catalog do
     end
 
     it "registers every export" do
-      expect(described_class::ALL.map(&:key)).to eq(%w[payment_lines memberships contributions attendances donations member_sheet])
+      expect(described_class::ALL.map(&:key)).to eq(%w[payments payment_lines memberships contributions attendances donations member_sheet])
     end
   end
 
@@ -95,6 +100,43 @@ RSpec.describe Exports::Catalog do
       create(:payment_line, payment:, person: nil)
 
       expect(rows(described_class.new).first["beneficiary_person_id"]).to eq(payer.id.to_s)
+    end
+  end
+
+  describe Exports::Payments do
+    let(:payer) { create(:person, first_name: "Paula", last_name: "Payer") }
+
+    def donation(payment, cents)
+      create(:payment_line, payment:, item: nil, item_type: "Donation", item_id: payment.id, amount_cents: cents, description: "Don")
+    end
+
+    it "exports one row per payment with its donation share and every line in the details" do
+      payment = create(:payment, :success, person: payer, total_cents: 3500, created_at: Time.zone.local(2026, 3, 2, 10))
+      create(:payment_line, payment:, amount_cents: 2500, description: "Adhésion")
+      donation(payment, 1000)
+
+      row = rows(described_class.new).sole
+
+      expect(row.to_h).to include("payment_uuid" => payment.uuid, "total_euros" => "35.00", "donation_euros" => "10.00",
+                                  "payer_last_name" => "Payer", "anonymized" => "false")
+      expect(row["details"].split(" | ").size).to eq(2)
+    end
+
+    it "applies the payments list filters and the period" do
+      kept = create(:payment, :success, :card, person: payer, total_cents: 1000, created_at: Time.zone.local(2026, 3, 2, 10))
+      donation(kept, 400)
+      create(:payment_line, payment: kept, amount_cents: 600, description: "Cotisation")
+      create(:payment, :success, :card, person: payer, total_cents: 1000, created_at: Time.zone.local(2026, 3, 3, 10))
+      create(:payment, :success, person: payer, total_cents: 900, created_at: Time.zone.local(2026, 3, 2, 11))
+      create(:payment, :success, :card, person: payer, total_cents: 700, created_at: Time.zone.local(2026, 4, 1, 10))
+
+      export = described_class.new(from: "2026-03-01", to: "2026-03-31",
+                                   filters: { "payment_method" => "card", "donations_only" => "true", "unknown" => "x" })
+      exported = rows(export)
+
+      expect(exported.pluck("payment_uuid")).to eq([ kept.uuid ])
+      expect(exported.first["details"].split(" | ").size).to eq(2) # « dons uniquement » garde tout le détail
+      expect(export.filters).to eq(payment_method: "card", donations_only: "true")
     end
   end
 
