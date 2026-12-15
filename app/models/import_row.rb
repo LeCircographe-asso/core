@@ -22,6 +22,8 @@ class ImportRow < ApplicationRecord
 
   scope :rejected, -> { where(status: REJECTED) }
 
+  def rejected? = status.in?(REJECTED)
+
   def display_name
     [ data["first_name"], data["last_name"] ].compact_blank.join(" ").presence || "?"
   end

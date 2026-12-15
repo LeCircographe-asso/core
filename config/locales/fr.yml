@@ -436,6 +436,7 @@ fr:
           person: "Personne"
           status: "Résultat"
           details: "Détail"
+        correct: "Corriger la ligne"
         resolved_by: "Arbitré par %{name} le %{date}"
         empty: "Aucune ligne dans ce filtre."
       arbitration:
@@ -445,6 +446,16 @@ fr:
         create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
         ignore: "Ignorer la ligne"
         hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
+    import_rows:
+      corrections:
+        edit:
+          title: "Corriger la ligne %{line}"
+          subtitle: "Import %{filename}. La ligne est réimportée avec les mêmes contrôles qu'au premier passage."
+          payment_date_hint: "Format AAAA-MM-JJ ou JJ/MM/AAAA : la date réelle du paiement, dans l'année du numéro (ou en décembre de l'année d'avant)."
+          hint: "Le fichier d'origine n'est pas modifié : pensez à reporter la correction dans le tableur."
+          submit: "Enregistrer et réimporter"
+          cancel: "Annuler"
+        not_rejected: "Cette ligne n'est plus à traiter."
     journal_entries:
       index:
         title: "Journal"
@@ -474,6 +485,8 @@ fr:
           rows: "Lignes"
           flag: "Fonctionnalité"
           enabled: "Activée"
+          line: "Ligne"
+          status: "Résultat"
           import_run_id: "N° d'import"
           filename: "Fichier"
           reason: "Raison"
@@ -513,6 +526,7 @@ fr:
           user_updated: "Compte modifié"
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
+          import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
           feature_flag_switched: "Fonctionnalité changée"
     feature_flags:
@@ -1516,8 +1530,13 @@ fr:
       maintenance_mode: "Mode maintenance désactivé"
       seo_indexable: "Indexation Google autorisée"
   imports:
+    corrections:
+      still_rejected: "Toujours à traiter : %{message}"
+      done: "Ligne %{line} réimportée : %{status}."
     rows:
       missing_name: "Prénom ou nom manquant"
+      missing_payment_date: "Date de paiement manquante ou illisible (formats acceptés : AAAA-MM-JJ ou JJ/MM/AAAA)"
+      payment_date_out_of_range: "Date de paiement %{date} incohérente avec le numéro %{number} : attendue du %{from} au %{to}"
       duplicate_number: "Numéro d'adhérent %{number} déjà en base"
       duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
       shared_contact: "Email ou téléphone déjà utilisé par une autre personne"

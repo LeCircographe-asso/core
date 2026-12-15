@@ -22,6 +22,7 @@ class JournalEntry < ApplicationRecord
     "member_number.changed" => "admin",
     "donation.receipt_issued" => "admin",
     "export.admin" => "admin",
+    "import.row_corrected" => "admin",
     "newsletter.updated" => "admin",
     "account.invitation_sent" => "admin",
     "user.role_changed" => "super_admin",
