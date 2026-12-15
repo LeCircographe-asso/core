@@ -15,6 +15,42 @@
       </div>
 
       <div class="p-6">
+        <!-- Période : mois en cours par défaut, flèches vers la période voisine -->
+        <% period_scope = "admin.payments.period" %>
+        <% list_filters = @filter_params.to_unsafe_h %>
+        <% anchor = @period.reference_date %>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <% [ [ -1, :previous, "M15 19l-7-7 7-7" ], [ 1, :next, "M9 5l7 7-7 7" ] ].each_with_index do |(step, name, path), index| %>
+              <% if index == 1 %>
+                <p class="min-w-0 text-lg font-semibold text-gray-900"><%= payment_period_label(@period) %></p>
+              <% end %>
+              <% if (shift = @period.shift_params(step)) %>
+                <%= link_to payments_period_path(list_filters, shift), title: t("#{period_scope}.#{name}"), aria: { label: t("#{period_scope}.#{name}") },
+                      class: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-50" do %>
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= path %>"></path></svg>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+          <nav class="flex flex-wrap gap-2 text-sm" aria-label="<%= t("#{period_scope}.label") %>">
+            <% Admin::PaymentPeriod::KINDS.each do |kind| %>
+              <%
+                period_params = { period: kind }
+                if kind == "custom"
+                  period_params.merge!(start_date: (@period.range&.begin || Date.current.beginning_of_month).iso8601, end_date: [ @period.range&.end || Date.current, Date.current ].min.iso8601)
+                elsif anchor && kind.in?(Admin::PaymentPeriod::CALENDAR)
+                  period_params[:start_date] = anchor.iso8601
+                end
+                active = @period.kind == kind
+              %>
+              <%= link_to t("#{period_scope}.kinds.#{kind}"), payments_period_path(list_filters, period_params),
+                    class: "inline-flex min-h-9 items-center rounded-full px-3 #{active ? 'bg-brand-primary text-white' : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}",
+                    aria: { current: (active ? "true" : nil) } %>
+            <% end %>
+          </nav>
+        </div>
+
         <!-- Barre de recherche et filtres -->
         <div class="admin-filter-panel">
           <%= form_with url: admin_payments_path, method: :get, local: true, class: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" do |form| %>
@@ -61,19 +97,23 @@
                   } %>
             </div>
 
-            <div>
-              <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Date début</label>
-              <%= form.date_field :start_date, 
-                  value: params[:start_date], 
-                  class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
-            </div>
+            <%# Période : portée par des champs cachés, sauf « Dates » où les bornes se saisissent. %>
+            <%= hidden_field_tag :period, @period.kind, id: nil %>
+            <% if @period.calendar? %>
+              <%= hidden_field_tag :start_date, @period.range.begin.iso8601, id: nil %>
+            <% elsif @period.kind == "custom" %>
+              <div>
+                <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1"><%= t("admin.payments.period.from") %></label>
+                <%= form.date_field :start_date, value: @period.range&.begin, max: Date.current,
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
+              </div>
 
-            <div>
-              <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">Date fin</label>
-              <%= form.date_field :end_date,
-                  value: params[:end_date],
-                  class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
-            </div>
+              <div>
+                <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1"><%= t("admin.payments.period.to") %></label>
+                <%= form.date_field :end_date, value: @period.range&.end, max: Date.current,
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
+              </div>
+            <% end %>
 
             <div>
               <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-1">Méthode</label>
@@ -142,7 +182,9 @@
                         </svg>
                         <p class="text-lg font-medium">Aucun paiement trouvé</p>
                         <p class="text-sm">
-                          <% if params[:search].present? || params[:status].present? || params[:start_date].present? || params[:payment_method].present? || params[:donations_only].present? %>
+                          <% if @period.range %>
+                            <%= t("admin.payments.period.empty") %>
+                          <% elsif params[:search].present? || params[:status].present? || params[:payment_method].present? || params[:donations_only].present? %>
                             Essayez de modifier votre recherche ou vos filtres.
                           <% else %>
                             Commencez par créer votre premier paiement.

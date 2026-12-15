@@ -144,7 +144,7 @@ Cette séparation “Entity / Account” garantit :
 ### Autres Services (Non-standard, Legacy)
 
 **Services non-standard (pas dans *Management):**
-- `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
+- `Admin::PaymentsService` - Filtres et totaux de la liste des paiements (`Admin::PaymentsController#index`). Période via `Admin::PaymentPeriod` : semaine, mois (par défaut, sauf fiche d'une personne ou recherche : tout), trimestre, année, tout ou dates libres ; flèches vers la période voisine, totaux de la période.
 - `Admin::MemberListStats` - Chiffres de la page Membres (`Admin::MembersController#index`) ; les totaux de personnes suivent les filtres. Les adhésions en cours viennent de `Membership.ongoing_counts`, comme pour `Admin::DashboardStatsBuilder` (accueil du tableau de bord)
 - `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). `FrontDesk::TrainingVisit` (accueil habituel) et `FrontDesk::EventVisit` (événement) disent ce qu'on y vend et où on pointe. Voir `domain/happy_path_flows.md` §8
 - `MemberNumbers` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)

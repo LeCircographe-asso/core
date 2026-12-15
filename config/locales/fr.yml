@@ -1052,6 +1052,29 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      period:
+        label: "Période"
+        previous: "Période précédente"
+        next: "Période suivante"
+        kinds:
+          week: "Semaine"
+          month: "Mois"
+          quarter: "Trimestre"
+          year: "Année"
+          all: "Tout"
+          custom: "Dates"
+        week: "Semaine du %{from} au %{to}"
+        quarter: "%{number}e trimestre %{year}"
+        first_quarter: "1er trimestre %{year}"
+        year: "Année %{year}"
+        all: "Toutes les dates"
+        between: "Du %{from} au %{to}"
+        since: "Depuis le %{from}"
+        until: "Jusqu'au %{to}"
+        from: "Du"
+        to: "Au"
+        apply: "Afficher"
+        empty: "Aucun paiement sur cette période avec ces filtres."
       cancel_confirm: "Annuler ce paiement ? L'adhésion ou la cotisation payée s'arrête aussi."
       summary:
         offered: "Offert, non encaissé : %{amount}"

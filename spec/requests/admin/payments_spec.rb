@@ -86,6 +86,31 @@ RSpec.describe 'Admin::Payments', type: :request do
         expect(displayed_names).to include('Alice TestA')
         expect(displayed_names).not_to include('Bob TestB')
       end
+
+      it 'shows the current month by default and moves between periods, keeping the other filters' do
+        create(:payment, :success, person: person, recorded_by: admin, total_cents: 5000)
+        old = create(:payment, :success, person: create(:person, first_name: 'Zoé', last_name: 'Ancienne'), recorded_by: admin,
+                                         total_cents: 1200, created_at: 2.months.ago.beginning_of_month + 1.day)
+
+        get admin_payments_path, params: { status: 'success' }
+
+        html = Nokogiri::HTML(response.body)
+        expect(html.text).to include(I18n.l(Date.current, format: '%B %Y').upcase_first)
+        expect(html.text).not_to include('Zoé Ancienne')
+        expect(html.at_css('a[aria-current="true"]').text.strip).to eq(I18n.t('admin.payments.period.kinds.month'))
+        previous = html.at_css("a[aria-label='#{I18n.t('admin.payments.period.previous')}']")['href']
+        expect(Rack::Utils.parse_query(URI(previous).query)).to include('status' => 'success', 'period' => 'month',
+                                                                         'start_date' => Date.current.prev_month.beginning_of_month.iso8601)
+        expect(html.css("a[aria-label='#{I18n.t('admin.payments.period.next')}']")).to be_empty
+
+        get admin_payments_path, params: { period: 'month', start_date: old.created_at.to_date.iso8601 }
+        expect(response.body).to include('Zoé Ancienne')
+
+        get admin_payments_path, params: { period: 'custom', start_date: old.created_at.to_date.iso8601 }
+        html = Nokogiri::HTML(response.body)
+        expect(html.at_css('input[name=start_date][type=date]')['value']).to eq(old.created_at.to_date.iso8601)
+        expect(html.text).to include('Zoé Ancienne', person.full_name)
+      end
     end
   end
 
