@@ -102,6 +102,9 @@ Rails.application.routes.draw do
     resources :health_reports, only: %i[index]
     resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
+    resources :memberships, only: [] do
+      resource :payment, module: :memberships, only: %i[new create]
+    end
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member

@@ -4,7 +4,7 @@ module ApplicationHelper
   include MembershipCardHelper
 
   # `offer_permission` : ce qu'on vend sur cet écran décide qui peut l'offrir (People::OfferPolicy).
-  def payment_method_options(include_pending: false, offer_permission: "items.offer")
+  def payment_method_options(include_pending: false, include_unknown: false, offer_permission: "items.offer")
     options = [
       [ t("payment_methods.cash", default: "Espèces"), "cash" ],
       [ t("payment_methods.card", default: "Carte bancaire"), "card" ],
@@ -13,6 +13,7 @@ module ApplicationHelper
     ]
     options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can?(offer_permission)
     options << [ t("payment_methods.pending", default: "À payer plus tard"), "pending" ] if include_pending
+    options << [ t("payment_methods.unknown"), "unknown" ] if include_unknown
     options
   end
 

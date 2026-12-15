@@ -50,6 +50,20 @@
     <% end %>
   </div>
 
+  <% if unpaid_memberships.any? %>
+    <section class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" aria-labelledby="unpaid-memberships-heading">
+      <h3 id="unpaid-memberships-heading" class="font-semibold"><%= t("admin.memberships.payments.missing_title") %></h3>
+      <ul class="mt-2 space-y-2">
+        <% unpaid_memberships.each do |membership| %>
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span><%= t("admin.memberships.payments.missing_item", type: membership.membership_type.name, from: l(membership.started_at.to_date), to: l(membership.ended_at.to_date)) %></span>
+            <%= link_to t("admin.memberships.payments.open"), new_admin_membership_payment_path(membership), class: "touch-target font-medium text-brand-primary underline underline-offset-2 hover:text-brand-primary-dark" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <% if person.contributions&.currently_active&.any? %>
     <div class="bg-white rounded-lg border border-gray-200 p-4">
       <h3 class="text-lg font-semibold text-gray-900 mb-3">Cotisations Actives</h3>

@@ -163,6 +163,13 @@ RSpec.describe Imports::MemberImportService do
     expect(Payment.count).to eq(1)
   end
 
+  it "records a payment whose method the file says nobody knows" do
+    row = run_import(import_csv_line(payment_method: "Inconnu")).import_rows.sole
+
+    expect(row).to be_created
+    expect(row.person.payments.sole).to have_attributes(payment_method: "unknown", status: "success")
+  end
+
   it "still skips a known number whose payment method is unreadable: it was imported before the check" do
     run_import(import_csv_line)
 
