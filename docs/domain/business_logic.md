@@ -51,7 +51,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Une seule cotisation active et utilisable** par personne : en acheter une autre passe par l'upgrade.
 - **Utilisation** (`Contribution#can_use?`) : statut actif, séances restantes si limitées, non expirée, **adhésion Cirque en cours**. Le pointage décompte une séance (Pack 10, Journée) ; Trimestre/Annuel ne décomptent rien.
 - **Prêt de carnet** : un Pack 10 actif avec séances peut couvrir la présence d'une autre personne, si celle-ci a une adhésion Cirque en cours (`#lendable_to?`).
-- **Upgrade** (`People::ContributionUpgrader`) : Pack 10 → Trimestre/Annuel, Trimestre → Annuel ; Journée → autre interdit. La nouvelle formule se paie **plein tarif, sans prorata** (décision 2026-08-19). Le Pack 10 est suspendu (séances conservées) et réactivé à l'expiration de la nouvelle cotisation.
+- **Upgrade** (`People::ContributionUpgrader`) : Pack 10 → Trimestre/Annuel, Trimestre → Annuel ; Journée → autre interdit. La nouvelle formule se paie **plein tarif, sans prorata** (décision 2026-08-19). Le Pack 10 est suspendu (séances conservées) et réactivé à l'expiration de la nouvelle cotisation (`SuspendedPacksReturnJob`, chaque nuit).
 
 ## 5. Paiement (Payment)
 

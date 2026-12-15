@@ -1515,6 +1515,8 @@ fr:
       register_processed: "Traitement réussi : %{parts}"
     errors:
       same_person: "Les deux fiches sont la même personne."
+      merge_source_has_account: "La fiche de %{name} à supprimer a un compte en ligne : gardez celle-ci et fusionnez l'autre."
+      merge_two_accounts: "Les deux fiches de %{name} ont un compte en ligne : elles ne peuvent pas être fusionnées."
       not_a_donation: "Cette ligne n'est pas un don."
       payment_not_successful: "Ce paiement n'est pas validé."
       offered_donation_no_receipt: "Un don offert ne donne pas de reçu : aucun argent n'a été reçu."

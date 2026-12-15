@@ -84,7 +84,7 @@ module People
         attrs[:total_cents] = total_cents if total_cents.present?
         attrs[:payment_method] = payment_method if payment_method.present?
         attrs[:status] = status if status.present?
-        attrs[:notes] = notes if notes.present?
+        attrs[:notes] = notes.presence unless notes.nil?
         attrs[:offer_reason] = normalized_offer_reason if should_update_offer_reason?
         attrs[:offer_reason] = nil if clears_offer_reason?
       end
