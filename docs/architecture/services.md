@@ -76,7 +76,7 @@ Cette séparation “Entity / Account” garantit :
 
 ### ✅ Imports (v2, 2026-12-02, lot 1 S1–S4)
 - `ImportRun` (fichier, auteur, statut, avancement) et `ImportRow` (donnée d'origine, résultat, fiche liée, arbitrage) : rapport persistant, page `/admin/import_runs/:id`, export CSV des lignes à reprendre (`Imports::RejectedRowsCsv`).
-- `Imports::MemberImportJob` → `Imports::MemberImportService` : traitement en arrière-plan, ligne par ligne ; la page du rapport se rafraîchit seule (`broadcasts_refreshes`).
+- `Imports::MemberImportJob` → `Imports::MemberImportService` : traitement en arrière-plan, ligne par ligne. La carte d'avancement (barre, compteurs, temps restant) est remplacée en direct au plus toutes les 0,5 s (`ImportRun#broadcast_progress`) ; la page entière se recharge à chaque changement d'étape, et la fin donne le lien vers les lignes à traiter.
 - `Imports::MemberRow` lit une ligne par position (`COLUMNS`) ; `Imports::MemberRowImporter` classe (doublon, conflit, erreur) puis crée fiche + historique de numéro + adhésion Cirque + paiement daté, enregistré au nom de l'admin qui importe.
 - **Dates** : la « Date paiement » du fichier date le paiement, l'adhésion (création et début, sauf renouvellement anticipé qui démarre le lendemain de la fin précédente) et la fiche (son plus ancien paiement importé), jamais le jour de l'import. Une date absente, illisible ou hors de l'année du numéro (`25C…` : du 1er décembre 2024 au 31 décembre 2025) refuse la ligne.
 - **Corriger une ligne refusée** : bouton « Corriger la ligne » du rapport (`Admin::ImportRows::CorrectionsController`, `Imports::RowCorrection`) ; la ligne est réimportée avec les mêmes contrôles et tracée dans le journal (`import.row_corrected`). Le fichier source n'est pas modifié.

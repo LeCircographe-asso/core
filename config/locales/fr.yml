@@ -418,10 +418,34 @@ fr:
         attached: "Rattachées"
         ignored: "Ignorées"
         renewed: "Renouvellements"
+      progress:
+        label: "Avancement de l'import"
+        queued: "En attente de démarrage… L'import commence dans quelques secondes."
+        running: "Import en cours : %{processed} / %{total} lignes"
+        live_hint: "La page se met à jour seule. Vous pouvez la quitter : l'import continue."
+        less_than_a_minute: "moins d'une minute restante"
+        minutes_left:
+          one: "environ %{count} minute restante"
+          other: "environ %{count} minutes restantes"
+        seconds:
+          one: "%{count} seconde"
+          other: "%{count} secondes"
+        minutes_seconds: "%{minutes} min %{seconds} s"
+        completed:
+          one: "Import terminé : %{count} ligne traitée"
+          other: "Import terminé : %{count} lignes traitées"
+        in: "en %{duration}"
+        to_fix:
+          one: "%{count} ligne attend une correction ou un arbitrage (erreur ou conflit)."
+          other: "%{count} lignes attendent une correction ou un arbitrage (erreurs ou conflits)."
+        fix_link:
+          one: "Traiter la ligne"
+          other: "Traiter les %{count} lignes"
+        all_done: "Tout est importé, rien à reprendre."
+        stopped_at: "Arrêté après %{processed} lignes sur %{total} : les lignes déjà traitées restent enregistrées."
       show:
         title: "Import %{filename}"
         years: "Années"
-        progress: "Traitement en cours : %{processed} / %{total} lignes. La page se met à jour seule."
         failed: "L'import s'est arrêté : %{message}"
         download_rejected: "Télécharger les lignes à reprendre (CSV)"
         filter: "Filtrer les lignes"

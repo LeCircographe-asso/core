@@ -29,6 +29,15 @@ RSpec.describe Imports::MemberImportService do
     expect(JournalEntry.find_by(event: "import.completed")).to have_attributes(actor: admin, data: include("import_run_id" => run.id, "rows" => 1))
   end
 
+  it "streams the progress card while it runs, then reloads the report once finished" do
+    run = create_import_run(import_csv(import_csv_line), user: admin)
+    stream = Turbo::StreamsChannel.send(:stream_name_from, run)
+
+    expect { described_class.new(import_run: run).call }
+      .to have_broadcasted_to(stream).with(a_string_including('target="import_run_progress"', "<progress"))
+      .and have_enqueued_job(Turbo::Streams::BroadcastStreamJob).at_least(:once)
+  end
+
   it "keeps a re-import idempotent: same number is a duplicate, nothing is written" do
     run_import(import_csv_line)
 
