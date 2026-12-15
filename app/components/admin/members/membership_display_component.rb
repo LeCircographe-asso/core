@@ -16,6 +16,13 @@ module Admin
         has_active_membership? && current_user.can?("memberships.correct")
       end
 
+      # Adhésions dont personne n'a enregistré le paiement : l'admin le complète, même pour une année passée.
+      def unpaid_memberships
+        return [] unless current_user.can?("payments.correct")
+
+        @unpaid_memberships ||= person.memberships.without_payment.includes(:membership_type).order(:started_at).to_a
+      end
+
       def current_membership
         @current_membership ||= person.current_membership
       end

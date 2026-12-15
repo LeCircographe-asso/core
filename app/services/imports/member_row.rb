@@ -83,7 +83,8 @@ module Imports
       Priceable.euros_to_cents(data["amount"])
     end
 
-    # nil quand le fichier ne le dit pas (« Autre », « ? », vide) : jamais deviné.
+    # nil quand le fichier ne le dit pas (« Autre », « ? », vide) : jamais deviné. « Inconnu », écrit exprès,
+    # veut dire que plus personne ne le sait : le paiement est enregistré tel quel.
     def payment_method
       case data["payment_method"].to_s.downcase
       when /chèque|cheque|check/ then "cheque"
@@ -91,6 +92,7 @@ module Imports
       when /virement|transfer/ then "transfer"
       when /offert|offered/ then "offered"
       when /esp[èe]ce|cash|liquide/ then "cash"
+      when /\Ainconnu/ then "unknown"
       end
     end
 

@@ -51,6 +51,12 @@ RSpec.describe Admin::PeopleReview do
     expect(issues_for(person)).to include(:membership_without_payment)
   end
 
+  it "leaves out a sale cancelled with its payment" do
+    create(:membership, person: (person = create(:person)), membership_type: circus_type, status: :inactive)
+
+    expect(issues_for(person)).to be_empty
+  end
+
   it "lists a payment an older import guessed as cash, until someone corrects it" do
     row = import!
     row.update!(data: row.data.merge("payment_method" => "Autre")) # what an import from before the check left behind

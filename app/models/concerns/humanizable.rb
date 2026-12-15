@@ -11,6 +11,7 @@ module Humanizable
     when "cheque" then "Chèque"
     when "transfer" then "Virement"
     when "offered" then "Offert"
+    when "unknown" then "Moyen inconnu"
     else payment_method.humanize
     end
   end
@@ -64,6 +65,7 @@ module Humanizable
       when "cheque" then "Chèque"
       when "transfer" then "Virement"
       when "offered" then "Offert"
+      when "unknown" then "Moyen inconnu"
       else method.to_s.humanize
       end
     end

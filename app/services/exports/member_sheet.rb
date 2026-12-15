@@ -12,7 +12,8 @@ module Exports
 
     CIRCUS = "Cirque"
     PAYMENT_METHOD_LABELS = {
-      "cash" => "Espèces", "cheque" => "Chèque", "card" => "Carte", "transfer" => "Virement", "offered" => "Offert"
+      "cash" => "Espèces", "cheque" => "Chèque", "card" => "Carte", "transfer" => "Virement", "offered" => "Offert",
+      "unknown" => "Inconnu"
     }.freeze
 
     VALUES = {

@@ -22,6 +22,9 @@
             <% if entry.issues.any?(&:on_record?) %>
               <%= link_to t("#{scope}.edit"), edit_admin_member_profile_path(entry.person), class: "text-brand-primary hover:underline" %>
             <% end %>
+            <% entry.issues.filter_map(&:membership_id).each do |membership_id| %>
+              <%= link_to t("admin.memberships.payments.open"), new_admin_membership_payment_path(membership_id), class: "text-brand-primary hover:underline" %>
+            <% end %>
             <% if entry.issues.any? { |issue| issue.key == :import_method_unknown } %>
               <%= link_to t("#{scope}.see_payments"), admin_payments_path(person_id: entry.person.id), class: "text-brand-primary hover:underline" %>
             <% end %>
