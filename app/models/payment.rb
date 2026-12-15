@@ -29,7 +29,6 @@ class Payment < ApplicationRecord
   after_update :log_status_change, if: -> { saved_change_to_status? }
   after_update :invalidate_totals_cache, if: -> { saved_change_to_total_cents? }
   before_destroy :prevent_hard_delete, unless: :allow_hard_delete?
-  before_destroy :log_hard_delete, if: :allow_hard_delete?
   before_destroy :invalidate_totals_cache
 
   # Scope to get active (non-cancelled) payments
@@ -166,13 +165,12 @@ class Payment < ApplicationRecord
   end
 
   # Intention explicite requise pour les suppressions physiques résiduelles.
-  def hard_delete!(actor: recorded_by)
+  # Son journal de paiement part avec lui : l'appelant laisse une trace ailleurs (People::Purger).
+  def hard_delete!
     self.allow_hard_delete = true
-    @hard_delete_actor = actor || recorded_by
     destroy!
   ensure
     self.allow_hard_delete = false
-    remove_instance_variable(:@hard_delete_actor) if instance_variable_defined?(:@hard_delete_actor)
   end
 
   # Anonymization for GDPR compliance
@@ -220,9 +218,5 @@ class Payment < ApplicationRecord
   def prevent_hard_delete
     errors.add(:base, "Hard delete is forbidden; use People::PaymentCanceller")
     throw(:abort)
-  end
-
-  def log_hard_delete
-    PaymentAuditLog.log(self, @hard_delete_actor || recorded_by, "delete")
   end
 end
