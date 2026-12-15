@@ -231,6 +231,18 @@ RSpec.describe "Settings", type: :request do
       expect(user.reload.email_address).not_to eq(new_email)
     end
 
+    it "moves the contact address and the newsletter when they were the login address" do
+      user.person.update_columns(email: user.email_address, first_name: "") # rubocop:disable Rails/SkipsModelValidations
+      subscriber = create(:newsletter_subscriber, :subscribed, email: user.email_address, person: user.person)
+      start_change
+
+      email_change("confirm", code: "123456")
+
+      expect(response).to have_http_status(:ok)
+      expect(user.person.reload.email).to eq(new_email)
+      expect(subscriber.reload).to have_attributes(email: new_email, subscribed: true)
+    end
+
     it "leaves the newsletter subscription alone" do
       subscriber = NewsletterSubscriber.find_or_initialize_by(email: user.person.email)
       subscriber.update!(person: user.person, subscribed: true)

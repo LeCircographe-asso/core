@@ -29,6 +29,15 @@ RSpec.describe "Admin event front desk", type: :request do
     expect(row.css("input[name$='[contribution_formula_id]']")).to be_empty
   end
 
+  it "says when the running membership started after a past event" do
+    event.update_columns(date: 3.days.ago, ends_at: nil) # rubocop:disable Rails/SkipsModelValidations
+    create(:membership, :active, person: person, membership_type: basic, started_at: 1.day.ago.to_date, ended_at: 1.year.from_now.to_date)
+
+    get admin_event_front_desk_person_path(event, person)
+
+    expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.front_desk.cart_row.event.membership_after")))
+  end
+
   it "records the visit, then links to the list of the event" do
     post admin_event_front_desk_checkout_path(event), headers: turbo_stream, params: {
       checkout: { payer_id: person.id, payment_method: "cash", items: { person.id => { person_id: person.id, membership_type_id: basic.id, check_in: "1" } } }

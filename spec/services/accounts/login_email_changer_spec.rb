@@ -41,6 +41,26 @@ RSpec.describe Accounts::LoginEmailChanger do
     expect(target.reload.pending_email_address).to be_nil
   end
 
+  it "leaves another contact address alone" do
+    target.person.update!(email: "contact@example.com")
+
+    change(user: target, by: admin)
+
+    expect(target.person.reload.email).to eq("contact@example.com")
+  end
+
+  it "keeps the newsletter choice already made with the new address" do
+    target.person.update!(email: "old@example.com")
+    create(:newsletter_subscriber, :subscribed, email: "old@example.com", person: target.person)
+    existing = create(:newsletter_subscriber, :unsubscribed, email: "new@example.com")
+
+    change(user: target, by: admin)
+
+    expect(target.person.reload.email).to eq("new@example.com")
+    expect(NewsletterSubscriber.where(email: %w[old@example.com new@example.com])).to contain_exactly(existing)
+    expect(existing.reload).to have_attributes(person: target.person, subscribed: false)
+  end
+
   it "refuses an admin on another admin or a super admin" do
     [ create(:user, :admin), create(:user, :super_admin) ].each do |peer|
       result = change(user: peer, by: admin)

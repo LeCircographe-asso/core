@@ -301,6 +301,39 @@ RSpec.describe 'Admin::Payments', type: :request do
     end
   end
 
+  describe 'what each row offers' do
+    let(:admin) { create(:user, :admin) }
+    let(:person) { create(:person) }
+    let!(:payment) { create(:payment, person: person, recorded_by: admin, total_cents: 5000, status: :success) }
+
+    it 'keeps the cancelled row, with a button to restore it' do
+      login_as(admin)
+      delete admin_payment_path(payment), headers: { 'Accept' => Mime[:turbo_stream].to_s }
+
+      row = Nokogiri::HTML(response.body).at_css("turbo-stream[action=replace][target=payment_row_#{payment.id}]").inner_html
+      expect(row).to include(restore_admin_payment_path(payment), admin_member_path(person))
+      expect(row).not_to include('Annuler le paiement')
+    end
+
+    it 'does not offer corrections to a volunteer, who may not make them' do
+      login_as(create(:user, :volunteer))
+      get admin_payments_path(period: 'all')
+
+      expect(response.body).to include("payment_row_#{payment.id}")
+      expect(response.body).not_to include('Annuler le paiement')
+      expect(response.body).not_to include(edit_admin_payment_path(payment))
+    end
+
+    it 'shows the amount of a sale as text: it is the sum of its items' do
+      create(:payment_line, payment: payment, amount_cents: 5000)
+      login_as(admin)
+      get edit_admin_payment_path(payment)
+
+      expect(response.body).to include('50,00')
+      expect(response.body).not_to include('payment[total_cents]')
+    end
+  end
+
   describe 'POST /admin/payments/:id/restore' do
     let(:admin) { create(:user, :admin) }
     let(:person) { create(:person) }

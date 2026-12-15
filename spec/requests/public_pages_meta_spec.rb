@@ -33,6 +33,21 @@ RSpec.describe "Public pages meta", type: :request do
     expect(response.body).to include("<title>#{I18n.t('views.pages.newsletter_unsubscribe_success.page_title')}</title>")
   end
 
+  it "names the browser tab of the sign-in pages" do
+    get new_session_path
+    expect(response.body).to include("<title>Se connecter</title>")
+
+    get new_password_path
+    expect(response.body).to include("<title>Mot de passe oublié</title>")
+  end
+
+  it "names an admin page without its own title after its last breadcrumb" do
+    login_as(create(:user, :admin))
+    get new_admin_event_path
+
+    expect(response.body).to include("<title>#{I18n.t('breadcrumbs.admin.events.new_event')}</title>")
+  end
+
   it "reads the opening hours only for the pages that show them" do
     expect_any_instance_of(PagesController).not_to receive(:current_opening_hours) # rubocop:disable RSpec/AnyInstance
     get page_path("faq")

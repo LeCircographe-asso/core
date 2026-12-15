@@ -98,7 +98,11 @@ module People
       lines_sum = target_payment.payment_lines.sum(:amount_cents)
       return nil if update_attrs[:total_cents].to_i == lines_sum
 
-      "La somme des lignes (#{lines_sum} cents) ne correspond pas au total (#{update_attrs[:total_cents]} cents)"
+      I18n.t("services.errors.payment_total_mismatch", lines: euros(lines_sum), total: euros(update_attrs[:total_cents]))
+    end
+
+    def euros(cents)
+      ActiveSupport::NumberHelper.number_to_currency(cents.to_i / 100.0)
     end
 
     # Cancelling and restoring also stop or give back what was bought: each has its own service.

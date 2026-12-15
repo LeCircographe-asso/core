@@ -62,10 +62,12 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e&.strip&.downcase }
 
-  validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email_address, presence: true
+  validates :email_address, format: { with: Identity::EmailPolicy::FORMAT }, allow_blank: true, if: :email_address_changed?
   validates :person, presence: true
   # nil when the password is not being changed: older, shorter passwords still sign in.
   validates :password, length: { minimum: MIN_PASSWORD_LENGTH }, allow_nil: true
+  validate :password_not_blank
   validate :password_not_common
   validate :email_uniqueness_and_identity_consistency
   validates :cgu, acceptance: { message: :must_accept }, unless: :created_by_admin?
@@ -247,10 +249,10 @@ class User < ApplicationRecord
 
   def email_uniqueness_and_identity_consistency
     return if email_address.blank?
-    errors.add(:email_address, "est deja utilise") if User.where(email_address: email_address).where.not(id: id).exists?
+    return errors.add(:email_address, "est déjà utilisé par un autre compte web") if User.where(email_address: email_address).where.not(id: id).exists?
     return unless Identity::EmailPolicy.user_email_conflicts_with_other_person?(email: email_address, current_person_id: person_id)
 
-    errors.add(:email_address, "entre en conflit avec l'email d'une autre personne")
+    errors.add(:email_address, "est déjà celui d'une autre fiche")
   end
 
   def is_interested_in?(event_id)
@@ -293,6 +295,11 @@ class User < ApplicationRecord
   end
 
   private
+
+  # has_secure_password lets ten spaces through.
+  def password_not_blank
+    errors.add(:password, :blank) if password.to_s != "" && password.blank?
+  end
 
   # Only a password being set is checked: older ones still sign in.
   def password_not_common
