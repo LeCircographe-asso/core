@@ -262,10 +262,34 @@ en:
         attached: "Attached"
         ignored: "Ignored"
         renewed: "Renewals"
+      progress:
+        label: "Import progress"
+        queued: "Waiting to start… The import begins in a few seconds."
+        running: "Import in progress: %{processed} / %{total} rows"
+        live_hint: "This page updates by itself. You can leave it: the import keeps going."
+        less_than_a_minute: "less than a minute left"
+        minutes_left:
+          one: "about %{count} minute left"
+          other: "about %{count} minutes left"
+        seconds:
+          one: "%{count} second"
+          other: "%{count} seconds"
+        minutes_seconds: "%{minutes} min %{seconds} s"
+        completed:
+          one: "Import finished: %{count} row processed"
+          other: "Import finished: %{count} rows processed"
+        in: "in %{duration}"
+        to_fix:
+          one: "%{count} row needs a fix or a decision (error or conflict)."
+          other: "%{count} rows need a fix or a decision (errors or conflicts)."
+        fix_link:
+          one: "Handle the row"
+          other: "Handle the %{count} rows"
+        all_done: "Everything is imported, nothing left to handle."
+        stopped_at: "Stopped after %{processed} of %{total} rows: rows already processed stay saved."
       show:
         title: "Import %{filename}"
         years: "Years"
-        progress: "Processing: %{processed} / %{total} lines. The page updates itself."
         failed: "The import stopped: %{message}"
         download_rejected: "Download the lines to fix (CSV)"
         filter: "Filter lines"

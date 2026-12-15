@@ -6,7 +6,7 @@ module Imports
   # Traite un ImportRun (lot 1, S1–S3) : chaque ligne du fichier devient une ImportRow avec son résultat.
   # Rien n'est jamais résolu automatiquement : un conflit attend l'arbitrage de l'admin (ConflictResolution).
   class MemberImportService
-    PROGRESS_EVERY = 10
+    PROGRESS_INTERVAL = 0.5 # secondes entre deux mises à jour de la carte d'avancement
 
     def initialize(import_run:)
       @run = import_run
@@ -16,10 +16,11 @@ module Imports
       run.update!(status: :running, started_at: Time.current)
       rows = parse(run.file.download)
       run.update!(total_rows: rows.size)
+      report_progress(0)
 
       rows.each_with_index do |csv_row, index|
         import(MemberRow.from_csv(csv_row), index + 2) # ligne 1 = en-tête
-        run.update!(processed_rows: index + 1) if ((index + 1) % PROGRESS_EVERY).zero?
+        report_progress(index + 1)
       end
 
       run.update!(status: :completed, processed_rows: rows.size, finished_at: Time.current, years: years_covered)
@@ -42,6 +43,16 @@ module Imports
       text = content.dup.force_encoding("UTF-8").delete_prefix("﻿")
       separator = text.lines.first.to_s.include?("\t") ? "\t" : ","
       CSV.parse(text, headers: true, col_sep: separator, liberal_parsing: true)
+    end
+
+    # Au plus une mise à jour par PROGRESS_INTERVAL : la barre avance en direct sans saturer la base ni le navigateur.
+    def report_progress(processed)
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      return if processed.positive? && @reported_at && now - @reported_at < PROGRESS_INTERVAL
+
+      @reported_at = now
+      run.update!(processed_rows: processed)
+      run.broadcast_progress
     end
 
     def import(row, line_number)

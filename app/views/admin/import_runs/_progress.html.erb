@@ -1,0 +1,61 @@
+<%# Carte d'avancement : remplacée en direct par Imports::MemberImportService (ImportRun#broadcast_progress). %>
+<% scope = "admin.import_runs.progress" %>
+<% counts = run.counts %>
+<% rejected = counts.slice(*ImportRow::REJECTED).values.sum %>
+<%# Une page ouverte entre deux mises à jour compte déjà les lignes enregistrées. %>
+<% processed = [ run.processed_rows.to_i, counts.values.sum ].max %>
+<% percent = run.total_rows.to_i.positive? ? (processed * 100 / run.total_rows).clamp(0, 100) : 0 %>
+<section id="import_run_progress" class="surface-card p-6 mb-6 space-y-4">
+  <% if run.queued? %>
+    <p class="font-medium text-gray-900"><%= t("#{scope}.queued") %></p>
+    <p class="text-xs text-gray-500"><%= t("#{scope}.live_hint") %></p>
+  <% elsif run.running? %>
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <p class="font-medium text-gray-900">
+        <%= t("#{scope}.running", processed: processed, total: run.total_rows.nonzero? || "…") %>
+      </p>
+      <p class="text-sm tabular-nums text-gray-600">
+        <%= percent %> %<% if (left = run.seconds_remaining) %> · <%= import_time_left(left) %><% end %>
+      </p>
+    </div>
+    <progress max="<%= [ run.total_rows, 1 ].max %>" value="<%= processed %>" aria-label="<%= t("#{scope}.label") %>"
+              class="block h-3 w-full appearance-none overflow-hidden rounded-full bg-gray-200 [&::-moz-progress-bar]:bg-brand-primary [&::-webkit-progress-bar]:bg-gray-200 [&::-webkit-progress-value]:bg-brand-primary">
+      <%= percent %> %
+    </progress>
+    <p class="text-xs text-gray-500"><%= t("#{scope}.live_hint") %></p>
+  <% elsif run.completed? %>
+    <div role="status" class="rounded-md p-4 text-sm <%= rejected.positive? ? 'bg-amber-50 text-amber-900' : 'bg-green-50 text-green-900' %>">
+      <p class="font-medium">
+        <%= t("#{scope}.completed", count: run.total_rows) %><% if run.duration %> <%= t("#{scope}.in", duration: import_duration(run.duration)) %><% end %>.
+      </p>
+      <% if rejected.positive? %>
+        <p class="mt-1"><%= t("#{scope}.to_fix", count: rejected) %></p>
+        <%= link_to t("#{scope}.fix_link", count: rejected), admin_import_run_path(run, filter: "rejected", anchor: "import_rows"),
+              class: "mt-3 inline-flex items-center gap-2 rounded-md bg-brand-primary px-3 py-2 text-sm font-medium text-white hover:bg-brand-primary/90" %>
+      <% else %>
+        <p class="mt-1"><%= t("#{scope}.all_done") %></p>
+      <% end %>
+    </div>
+  <% elsif run.failed? %>
+    <div role="alert" class="rounded-md bg-red-50 p-4 text-sm text-red-800">
+      <p class="font-medium"><%= t("admin.import_runs.show.failed", message: run.error_message) %></p>
+      <% if run.total_rows.to_i.positive? %>
+        <p class="mt-1"><%= t("#{scope}.stopped_at", processed: processed, total: run.total_rows) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+    <% ImportRow.statuses.each_key do |status| %>
+      <div class="rounded-lg border border-gray-200 bg-white p-3">
+        <dt class="text-gray-500"><%= t("admin.import_runs.row_statuses.#{status}") %></dt>
+        <dd class="text-xl font-semibold tabular-nums <%= counts.fetch(status, 0).zero? ? 'text-gray-400' : 'text-gray-900' %>"><%= counts.fetch(status, 0) %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <% if rejected.positive? && !run.in_progress? %>
+    <%= link_to t("admin.import_runs.show.download_rejected"), admin_import_run_path(run, format: :csv),
+          class: "inline-flex items-center gap-2 text-sm font-medium text-brand-primary hover:underline", data: { turbo: false } %>
+  <% end %>
+</section>
