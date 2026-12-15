@@ -28,6 +28,17 @@ RSpec.describe 'Admin::Duplicates', type: :request do
       expect(response.body).to include(person_b.full_name)
     end
 
+    it 'lists namesakes with their birth dates, whatever the accents or the case' do
+      create(:person, first_name: 'Zoé', last_name: 'Martin', birth_date: Date.new(1990, 1, 2))
+      create(:person, first_name: 'ZOE', last_name: 'MARTIN', birth_date: Date.new(1991, 3, 4))
+      create(:person, first_name: 'Paul', last_name: 'Unique')
+
+      get admin_duplicates_path
+
+      expect(response.body).to include('Zoe Martin', '02/01/1990', '04/03/1991')
+      expect(response.body).not_to include('Paul Unique')
+    end
+
     it 'blocks volunteers' do
       login_as(create(:user, :volunteer))
 

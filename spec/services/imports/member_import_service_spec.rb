@@ -149,6 +149,48 @@ RSpec.describe Imports::MemberImportService do
     expect(Membership.count).to eq(1)
   end
 
+  it "refuses a payment method, an amount or a birth date it cannot read, instead of guessing" do
+    run = run_import(import_csv_line(payment_method: "Autre"),
+                     import_csv_line(member_number: "25C002", payment_method: ""),
+                     import_csv_line(member_number: "25C003", amount: "?"),
+                     import_csv_line(member_number: "25C004", birth_date: "01/08/2025"),
+                     import_csv_line(member_number: "25C005", birth_date: "0198-10-05"),
+                     import_csv_line(member_number: "25C006", birth_date: ""))
+
+    expect(run.import_rows.map(&:status)).to eq(%w[error error error error error created])
+    expect(run.import_rows.map(&:message)).to match([ include("« Autre »"), include("Mode de paiement inconnu"), include("Montant payé manquant"),
+                                                      include("01/08/2025"), include("0198-10-05"), nil ])
+    expect(Payment.count).to eq(1)
+  end
+
+  it "still skips a known number whose payment method is unreadable: it was imported before the check" do
+    run_import(import_csv_line)
+
+    expect(run_import(import_csv_line(payment_method: "Autre")).import_rows.sole).to be_duplicate
+  end
+
+  it "reads the emergency contact by its header, never another column that comes after the date" do
+    contact = [ "Paul Dupont", "0655555555" ]
+    person = run_import(import_csv_line(birth_date: "01/01/2015", emergency_contact: contact)).import_rows.sole.person
+    expect(person).to have_attributes(emergency_contact_name: "Paul Dupont", emergency_contact_phone: "0655555555")
+
+    sheet = import_csv(import_csv_line(member_number: "25C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111",
+                                       emergency_contact: [ "à rappeler", "" ])).sub("Contact d'urgence", "Remarques")
+    run = create_import_run(sheet, user: admin)
+    described_class.new(import_run: run).call
+    expect(run.import_rows.sole.person.emergency_contact_name).to be_nil
+  end
+
+  it "links the newsletter subscription to the record and keeps an earlier unsubscription" do
+    NewsletterSubscriber.create!(email: "leo@example.test", subscribed: false)
+    run = run_import(import_csv_line(newsletter: "oui"),
+                     import_csv_line(member_number: "25C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111", newsletter: "oui"))
+
+    alice, leo = run.import_rows.map(&:person)
+    expect(alice.newsletter_subscriber).to be_subscribed
+    expect(leo.newsletter_subscriber).not_to be_subscribed
+  end
+
   it "marks the run failed instead of leaving it running on malformed CSV" do
     run = create_import_run(%(#{ImportCsvHelpers::IMPORT_CSV_HEADER}\n1,"unclosed), user: admin)
     allow(CSV).to receive(:parse).and_raise(CSV::MalformedCSVError.new("Unclosed quoted field", 2))

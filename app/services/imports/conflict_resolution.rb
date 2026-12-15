@@ -32,7 +32,12 @@ module Imports
     attr_reader :row, :decision, :by, :person_id
 
     def apply
+      return if decision == "ignore"
+
       importer = MemberRowImporter.new(row: MemberRow.new(row.data), recorded_by: by)
+      problem = importer.value_problem
+      raise MemberRowImporter::Error, I18n.t("imports.resolution.correct_first", message: problem) if problem
+
       case decision
       when "create_without_contact" then importer.create_person!(drop_conflicting_contacts: true)
       when "attach" then importer.attach_to!(row.conflicting_people.find(person_id))

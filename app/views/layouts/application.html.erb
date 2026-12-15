@@ -41,9 +41,6 @@
         cookieless, no consent banner needed. See docs/operations/analytics.md. %>
     <% if umami_website_id && !controller_path.start_with?("admin/") %>
     <%= tag.script(defer: true, src: "https://analytics.lecircographe.fr/script.js", data: { website_id: umami_website_id, domains: umami_domain }) %>
-    <% if umami_session_replay_enabled? %>
-    <%= tag.script(defer: true, src: "https://analytics.lecircographe.fr/recorder.js", data: { website_id: umami_website_id, domains: umami_domain }) %>
-    <% end %>
     <% end %>
 </head>
 

@@ -43,7 +43,8 @@ RSpec.describe Exports::Catalog do
       # Headers of the members spreadsheet: the import reads by position (Imports::MemberRow::COLUMNS).
       Exports::MemberSheet => [ 1, [
         "N°", "N° adhérent", "Nom", "Prénom", "Naissance", "Adresse", "CP", "Ville", "Téléphone", "Email",
-        "Profession", "Spécialité", "Droit image", "Newsletter", "Implication", "Montant", "Méthode", "Date paiement"
+        "Profession", "Spécialité", "Droit image", "Newsletter", "Implication", "Montant", "Méthode", "Date paiement",
+        "Contact d'urgence", "Téléphone d'urgence"
       ] ]
     }.each do |export, (version, headers)|
       it "locks #{export.key} v#{version} headers" do

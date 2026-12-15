@@ -15,6 +15,7 @@ module Admin
       :duplicate_people_by_email_count,
       :duplicate_people_by_phone,
       :duplicate_people_by_phone_count,
+      :duplicate_people_by_name,
       :payments_without_person,
       :payments_without_person_count,
       :payments_without_lines,
@@ -49,6 +50,7 @@ module Admin
         duplicate_people_by_email_count: email_keys.size,
         duplicate_people_by_phone: people_by_keys(Person.active, :phone, phone_keys, normalize: false).limit(MAX_LIST),
         duplicate_people_by_phone_count: phone_keys.size,
+        duplicate_people_by_name: people_by_same_name,
         payments_without_person: payments_without_person.limit(MAX_LIST),
         payments_without_person_count: payments_without_person.count,
         payments_without_lines: payments_without_lines.limit(MAX_LIST),
@@ -63,6 +65,17 @@ module Admin
     end
 
     private
+
+    # Même prénom et même nom (accents et casse ignorés), quelles que soient les dates de naissance : doublon
+    # ou homonymes, l'admin tranche. { "Alice Dupont" => [fiches] }, limité à MAX_LIST noms.
+    def people_by_same_name
+      names = Person.active.pluck(:id, :first_name, :last_name)
+      ids = names.group_by { |_id, first, last| Person.identity_key(first, last) }.values.select(&:many?)
+                 .first(MAX_LIST).flatten(1).map(&:first)
+      Person.where(id: ids).order(:last_name, :first_name, :id)
+            .group_by { |person| Person.identity_key(person.first_name, person.last_name) }
+            .transform_keys(&:titleize)
+    end
 
     def payment_total_mismatches
       Payment.includes(:person, :recorded_by)

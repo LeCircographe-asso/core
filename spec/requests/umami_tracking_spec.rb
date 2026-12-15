@@ -27,6 +27,14 @@ RSpec.describe "Umami tracking script", type: :request do
       expect(script["data-domains"]).to eq("staging.lecircographe.fr")
       expect(script.key?("defer")).to be(true)
     end
+
+    it "never records sessions, even on staging: real members are on screen" do
+      allow(Rails.env).to receive(:staging?).and_return(true)
+
+      get root_path
+
+      expect(response.body).not_to include("recorder.js")
+    end
   end
 
   it "derives the domain from the environment's public host" do
