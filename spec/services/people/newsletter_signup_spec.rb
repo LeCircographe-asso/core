@@ -52,6 +52,12 @@ RSpec.describe People::NewsletterSignup do
       end
     end
 
+    it "asks for a valid address when it has no domain ending" do
+      result = described_class.new(email: "lea@gmail", source: "web").call
+
+      expect(result).to have_attributes(success?: false, message: "Veuillez entrer une adresse email valide.")
+    end
+
     context "when subscriber already exists" do
       context "when subscribed" do
         let!(:subscriber) { create(:newsletter_subscriber, :subscribed, email: "existing@example.com") }

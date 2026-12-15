@@ -38,6 +38,11 @@ module Admin
         t("#{I18N_SCOPE}.#{"event." if visit.event}#{key}")
       end
 
+      # Événement passé : l'adhésion en cours a commencé après, elle ne couvrait pas ce jour-là.
+      def membership_after_visit?
+        visit.event.present? && !person.member_on?(visit.date)
+      end
+
       def kind_label(kind)
         return t("#{I18N_SCOPE}.kinds.renewal", date: l(person.membership_renewal_date)) if kind == :renewal
 

@@ -18,7 +18,7 @@ module People
     attribute :password, :string
 
     validates :email, :first_name, :last_name, presence: true
-    validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+    validates :email, format: { with: Identity::EmailPolicy::FORMAT, allow_blank: true }
     validates :password, length: { minimum: MIN_PASSWORD_LENGTH }, confirmation: true
     validate :no_super_admin_yet
 

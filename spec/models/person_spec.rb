@@ -63,6 +63,26 @@ RSpec.describe Person, type: :model do
       expect(person.errors[:email]).to include(I18n.t('errors.messages.taken'))
     end
 
+    it "refuses an address no message can reach, but leaves an older record editable" do
+      expect(build(:person, email: "lea@gmail")).not_to be_valid
+
+      person = create(:person)
+      person.update_columns(email: "lea@gmail") # rubocop:disable Rails/SkipsModelValidations
+      expect(person.reload.update(phone: "0611223344")).to be(true)
+    end
+
+    it "refuses a birth date in the future or over 120 years ago, named in French" do
+      [ 1.day.from_now, 121.years.ago ].each do |date|
+        person = build(:person, birth_date: date.to_date)
+        expect(person).not_to be_valid
+        expect(person.errors.full_messages.to_sentence).to start_with("Date de naissance")
+      end
+    end
+
+    it "refuses a name longer than 100 characters" do
+      expect(build(:person, last_name: "A" * 101)).not_to be_valid
+    end
+
     it "blocks an email already used by another user's account" do
       other_person = create(:person, email: "other.person@example.com")
       create(:user, person: other_person, email_address: "claimed@example.com")
@@ -70,7 +90,7 @@ RSpec.describe Person, type: :model do
       person = build(:person, email: "claimed@example.com")
 
       expect(person).not_to be_valid
-      expect(person.errors[:email]).to include("est deja utilisee par un autre compte utilisateur")
+      expect(person.errors[:email]).to include("est déjà utilisée par un autre compte web")
     end
 
     it "allows a person email when it matches their own user account email" do

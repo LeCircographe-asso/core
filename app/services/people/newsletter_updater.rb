@@ -9,7 +9,7 @@ module People
     attribute :updated_by_id, :integer
 
     validates :updated_by_id, presence: true
-    validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: -> { email.present? }
+    validates :email, presence: true, format: { with: Identity::EmailPolicy::FORMAT }, if: -> { email.present? }
 
     def call
       return failure(I18n.t("services.validation.invalid_data_with_details", details: errors.full_messages.join(", "))) unless valid?

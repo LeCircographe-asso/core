@@ -200,6 +200,7 @@ en:
         check_in: "Present today"
         event:
           membership_covered: "Ongoing membership: nothing to pay, just check in."
+          membership_after: "Not a member on the day of the event: the current membership started later. Nothing to sell here."
           already_present: "Already checked in for this event."
           check_in: "Present at the event"
         kinds:
@@ -530,6 +531,8 @@ en:
         to: "To"
         apply: "Show"
         empty: "No payment in this period with these filters."
+      restore_button: "Restore"
+      restore_confirm: "Restore this payment? The membership or contribution it paid for resumes too."
       cancel_confirm: "Cancel this payment? The membership or contribution it paid for stops too."
       summary:
         offered: "Offered, not received: %{amount}"
@@ -1176,7 +1179,7 @@ en:
         body_html: Are you sure you want to go ahead with this action?
         message: Are you sure you want to continue?
         confirm: Confirm
-        cancel: Cancel
+        cancel: Back
       opening_hours:
         week: Week of %{from} to %{to}
         caption: This week's opening hours
@@ -1751,6 +1754,7 @@ en:
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
       no_usable_contribution: "This person has no usable contribution (none, used up, suspended or expired): the attendance is not recorded."
       restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
+      payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
@@ -1813,6 +1817,7 @@ en:
     show:
       photos: "See the photos"
       back: "Back to events"
+      over: "This event is over."
       sign_in_for_interest: "Sign in to show your interest"
       until: "until %{time}"
     booking:
@@ -1825,6 +1830,7 @@ en:
   event_interests:
     create:
       interest_added: You are now interested in this event!
+      event_over: This event is over.
       interest_error: Could not save your interest
     destroy:
       interest_removed: You are no longer interested in this event
@@ -1837,6 +1843,10 @@ en:
       one: "%{count} interested"
       other: "%{count} interested"
   passwords:
+    new:
+      page_title: "Forgotten password"
+    edit:
+      page_title: "Choose a new password"
     create:
       reset_instructions_sent_generic: "If an account or a record matches this address, a link to choose your password has just been sent to it."
     update:
@@ -1868,6 +1878,7 @@ en:
     idle_expired_alert: "Your session expired after a period of inactivity. Sign in again to pick up where you left off."
     already_signed_in_notice: You are already signed in. Sign out first to switch accounts.
     new:
+      page_title: "Sign in"
       first_login: "First time here?"
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up
@@ -2151,6 +2162,7 @@ en:
     password: "Password"
     password_confirmation: "Password confirmation"
     phone: "Phone"
+    birth_date: "Date of birth"
     emergency_contact_phone: "Emergency contact phone"
     member_number: "Member number"
     new_member_number: "New member number"
@@ -2294,6 +2306,7 @@ en:
             privacy_policy:
               must_accept: "You must accept the privacy policy to continue."
             password:
+              password_too_long: "is too long (72 characters at most, a little less with accents)"
               too_common: "is one of the most used, the first ones attackers try: choose another one"
   payment_line:
     item_description:

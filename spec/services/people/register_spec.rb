@@ -60,7 +60,7 @@ RSpec.describe People::Register do
       ).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("est deja utilisee par un autre compte utilisateur")
+      expect(result.message).to include("est déjà utilisée par un autre compte web")
     end
   end
 end

@@ -28,6 +28,7 @@ module Accounts
 
       User.transaction do
         user.save!
+        ContactEmailSync.call(user: user, previous_email: previous_email)
         user.clear_email_change_request!
         user.sessions.destroy_all
       end

@@ -12,12 +12,16 @@ module People
     attribute :email, :string
     attribute :source, :string, default: "web"
 
-    validates :email, presence: true
+    validates :email, presence: true, format: { with: Identity::EmailPolicy::FORMAT }
+
+    def email=(value)
+      super(value.to_s.strip.downcase.presence)
+    end
 
     def call
       return failure("Veuillez entrer une adresse email valide.") unless valid?
 
-      normalized_email = email.to_s.strip.downcase
+      normalized_email = email
       person = Person.find_by(email: normalized_email)
       existing = NewsletterSubscriber.find_by(email: normalized_email)
 

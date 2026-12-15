@@ -24,7 +24,7 @@ class ContactMessage < ApplicationRecord
   normalizes :category, with: ->(value) { LEGACY_CATEGORIES.fetch(value.to_s, value.to_s) }
 
   validates :name, presence: true, length: { maximum: 120 }
-  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, format: { with: Identity::EmailPolicy::FORMAT, if: :email_changed? }
   validates :category, inclusion: { in: CATEGORIES }
   validates :body, presence: true, length: { maximum: BODY_MAX_LENGTH }
 

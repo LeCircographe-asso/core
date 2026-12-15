@@ -29,20 +29,25 @@ class Person < ApplicationRecord
 
   # Au-delà, c'est une faute de frappe (année du jour, « 0198 »), pas un adhérent.
   PLAUSIBLE_AGES = 3..100
+  # Nobody is older: a wrong century, whatever the screen.
+  MAX_AGE = 120
+  MAX_NAME_LENGTH = 100
 
   attr_accessor :skip_membership_validation
 
   before_save :compute_minor_status
 
-  validates :first_name, presence: true
-  validates :last_name, presence: true
-  validates :email, uniqueness: true, allow_blank: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+  # Length, email format and birth date are checked when they change: an older record stays editable.
+  validates :first_name, presence: true, length: { maximum: MAX_NAME_LENGTH, if: :first_name_changed? }
+  validates :last_name, presence: true, length: { maximum: MAX_NAME_LENGTH, if: :last_name_changed? }
+  validates :email, uniqueness: true, allow_blank: true
+  validates :email, format: { with: Identity::EmailPolicy::FORMAT }, allow_blank: true, if: :email_changed?
   validates :phone, uniqueness: true, allow_blank: true, format: { with: PHONE_FORMAT, allow_blank: true }
   validates :emergency_contact_phone, format: { with: PHONE_FORMAT, allow_blank: true }
   validates :member_number, uniqueness: true, allow_blank: true
   validate :email_not_used_by_other_user_account
   validate :reduced_rate_consistency
-  validate :birth_date_in_the_past, if: :birth_date_changed?
+  validate :birth_date_possible, if: :birth_date_changed?
 
   # Même prénom et même nom, sans tenir compte des accents ni de la casse.
   def self.identity_key(first_name, last_name)
@@ -344,8 +349,10 @@ class Person < ApplicationRecord
   # NOTE: is_minor and the associated reduced rate are recomputed on each save.
   # If a person turns 18 between two saves, the flag won't auto-update until
   # the record is next written. Consider a nightly job if real-time accuracy matters.
-  def birth_date_in_the_past
-    errors.add(:birth_date, :invalid) if birth_date.present? && birth_date > Date.current
+  def birth_date_possible
+    return if birth_date.blank?
+
+    errors.add(:birth_date, :invalid) unless birth_date.between?(MAX_AGE.years.ago.to_date, Date.current)
   end
 
   def compute_minor_status
@@ -368,10 +375,10 @@ class Person < ApplicationRecord
   end
 
   def email_not_used_by_other_user_account
-    return if email.blank?
+    return if email.blank? || errors[:email].any?
     return unless Identity::EmailPolicy.person_email_conflicts_with_other_user?(email: email, current_person_id: id)
 
-    errors.add(:email, "est deja utilisee par un autre compte utilisateur")
+    errors.add(:email, "est déjà utilisée par un autre compte web")
   end
 
   def reduced_rate_consistency

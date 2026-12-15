@@ -14,7 +14,7 @@ module Web
     attribute :newsletter_subscribed, :boolean, default: false
 
     validates :first_name, :last_name, presence: true, length: { maximum: 100 }
-    validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+    validates :email, presence: true, format: { with: Identity::EmailPolicy::FORMAT }
 
     def email=(value)
       super(value.to_s.strip.downcase.presence)

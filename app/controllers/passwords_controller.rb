@@ -26,6 +26,12 @@ class PasswordsController < ApplicationController
   end
 
   def update
+    # Rails ignores an empty password: without this, the page would announce a change that never happened.
+    if params[:password].blank?
+      @user.errors.add(:password, :blank)
+      return render :edit, status: :unprocessable_content
+    end
+
     if @user.update(params.permit(:password, :password_confirmation))
       PasswordsMailer.changed(@user).deliver_later
       @user.sessions.destroy_all
