@@ -60,9 +60,9 @@ module Imports
 
     def payment_date_given? = parse_date(data["payment_date"]).present?
 
-    # Un numéro « 25C… » se paie en 2025, ou fin 2024 pour un renouvellement anticipé.
-    def payment_years
-      (number_year - 1)..number_year if number_year
+    # Un numéro « 25C… » se paie en 2025, ou en décembre 2024 pour un renouvellement anticipé.
+    def payment_window
+      Date.new(number_year - 1, 12, 1)..Date.new(number_year, 12, 31) if number_year
     end
 
     def amount_cents

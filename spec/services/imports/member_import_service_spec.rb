@@ -130,11 +130,13 @@ RSpec.describe Imports::MemberImportService do
   it "refuses a payment date that does not match the member number year, or a missing one" do
     run = run_import(import_csv_line(payment_date: "26/04/1988"),
                      import_csv_line(member_number: "26C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111", payment_date: "05/12/2025"),
-                     import_csv_line(member_number: "25C003", first_name: "Zoé", email: "zoe@example.test", phone: "0622222222", payment_date: ""))
+                     import_csv_line(member_number: "25C003", first_name: "Zoé", email: "zoe@example.test", phone: "0622222222", payment_date: ""),
+                     import_csv_line(member_number: "25C004", first_name: "Max", email: "max@example.test", phone: "0633333333", payment_date: "15/03/2024"))
 
-    expect(run.import_rows.find_by(line_number: 2)).to have_attributes(status: "error", message: include("26/04/1988", "2024 ou 2025"))
+    expect(run.import_rows.find_by(line_number: 2)).to have_attributes(status: "error", message: include("26/04/1988", "du 01/12/2024 au 31/12/2025"))
     expect(run.import_rows.find_by(line_number: 3)).to be_created
     expect(run.import_rows.find_by(line_number: 4)).to have_attributes(status: "error", message: include("Date de paiement manquante"))
+    expect(run.import_rows.find_by(line_number: 5)).to have_attributes(status: "error", message: include("15/03/2024"))
     expect(Membership.count).to eq(1)
   end
 

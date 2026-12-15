@@ -17,9 +17,9 @@ module Imports
     def classify
       return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
       return [ :error, I18n.t("imports.rows.missing_payment_date") ] unless row.payment_date_given?
-      if row.payment_years && !row.payment_years.cover?(row.payment_date.year)
+      if (window = row.payment_window) && !window.cover?(row.payment_date)
         return [ :error, I18n.t("imports.rows.payment_date_out_of_range", date: I18n.l(row.payment_date), number: row.member_number,
-                                                                            from: row.payment_years.first, to: row.payment_years.last) ]
+                                                                            from: I18n.l(window.first), to: I18n.l(window.last)) ]
       end
 
       if row.member_number && (owner = number_owner)

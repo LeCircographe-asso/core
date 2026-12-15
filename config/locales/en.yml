@@ -295,7 +295,7 @@ en:
         edit:
           title: "Correct row %{line}"
           subtitle: "Import %{filename}. The row is imported again with the same checks as the first pass."
-          payment_date_hint: "Format YYYY-MM-DD or DD/MM/YYYY: the real payment date, in the number's year (or late in the year before)."
+          payment_date_hint: "Format YYYY-MM-DD or DD/MM/YYYY: the real payment date, in the number's year (or in December of the year before)."
           hint: "The source file is not changed: remember to copy the fix into the spreadsheet."
           submit: "Save and import again"
           cancel: "Cancel"
@@ -1937,7 +1937,7 @@ en:
     rows:
       missing_name: "First or last name missing"
       missing_payment_date: "Payment date missing or unreadable (accepted: YYYY-MM-DD or DD/MM/YYYY)"
-      payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected in %{from} or %{to}"
+      payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected from %{from} to %{to}"
       duplicate_number: "Member number %{number} already stored"
       duplicate_person: "Same person already stored (same name, email or phone)"
       shared_contact: "Email or phone already used by another person"
