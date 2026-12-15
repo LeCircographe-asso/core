@@ -8,6 +8,7 @@
 
 | Clé | Grain | Filtre période sur |
 |---|---|---|
+| `payments` | un paiement (montant, part de don, détail, payeur) ; aussi filtrable comme la liste des paiements | `payments.created_at` |
 | `payment_lines` | une ligne par élément payé (payeur + bénéficiaire) | `payments.created_at` |
 | `memberships` | une adhésion | `started_at` |
 | `contributions` | une cotisation | `purchased_at` |
@@ -17,6 +18,9 @@
 
 URL : `/admin/exports/<clé>.csv?from=AAAA-MM-JJ&to=AAAA-MM-JJ` (bornes optionnelles, incluses).
 Fichier : `<clé>_v<version>[_<from>_<to>]_<date du jour>.csv`, UTF-8 avec BOM (Excel), séparateur virgule.
+Filtres en plus de la période : liste blanche par export (`filter_on`). `payments` accepte ceux de la liste
+des paiements (`status`, `payment_method`, `search`, `donations_only`, `person_id`) ; le bouton « Exporter la
+liste » de `/admin/payments` les transmet avec la période affichée. Les filtres utilisés sont notés au journal.
 
 ## Tableur des adhérents (`member_sheet`)
 

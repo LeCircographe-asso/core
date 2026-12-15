@@ -338,6 +338,7 @@ en:
           export_admin:
             from: "From"
             to: "To"
+            filters: "Filters"
         fields:
           payment_id: "Payment no."
           amount_cents: "Amount"
@@ -448,6 +449,9 @@ en:
         period_from: From
         period_to: To
         crm_exports:
+          payments:
+            title: "Payments (one per row)"
+            description: "One row per payment, like the payments list: amount, donations, details, payer. Filtered on the payment date."
           payment_lines:
             title: Payments (line detail)
             description: One row per paid item (membership, contribution, donation), with payer and beneficiary. Filtered on payment date.
@@ -503,6 +507,9 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      export:
+        button: "Export the list (CSV)"
+        hint: "One payment per row, with the period and filters shown."
       period:
         label: "Period"
         previous: "Previous period"

@@ -494,6 +494,7 @@ fr:
           export_admin:
             from: "Du"
             to: "Au"
+            filters: "Filtres"
         fields:
           payment_id: "N° de paiement"
           amount_cents: "Montant"
@@ -604,6 +605,9 @@ fr:
         period_from: Du
         period_to: Au
         crm_exports:
+          payments:
+            title: "Paiements (un par ligne)"
+            description: "Une ligne par paiement, comme la liste des paiements : montant, dons, détail, payeur. Filtré sur la date du paiement."
           payment_lines:
             title: Paiements (détail par ligne)
             description: Une ligne par élément payé (adhésion, cotisation, don), avec payeur et bénéficiaire. Filtré sur la date du paiement.
@@ -1052,6 +1056,9 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      export:
+        button: "Exporter la liste (CSV)"
+        hint: "Un paiement par ligne, avec la période et les filtres affichés."
       period:
         label: "Période"
         previous: "Période précédente"
