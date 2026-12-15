@@ -503,6 +503,29 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      period:
+        label: "Period"
+        previous: "Previous period"
+        next: "Next period"
+        kinds:
+          week: "Week"
+          month: "Month"
+          quarter: "Quarter"
+          year: "Year"
+          all: "All"
+          custom: "Dates"
+        week: "Week of %{from} to %{to}"
+        quarter: "Q%{number} %{year}"
+        first_quarter: "Q1 %{year}"
+        year: "Year %{year}"
+        all: "All dates"
+        between: "From %{from} to %{to}"
+        since: "Since %{from}"
+        until: "Until %{to}"
+        from: "From"
+        to: "To"
+        apply: "Show"
+        empty: "No payment in this period with these filters."
       cancel_confirm: "Cancel this payment? The membership or contribution it paid for stops too."
       summary:
         offered: "Offered, not received: %{amount}"
