@@ -20,7 +20,6 @@ module People
     attribute :target_person_id, :integer
     attribute :actor_id, :integer
     attribute :merge_type, :string, default: "manual"
-    attribute :destroy_source, :boolean, default: true
 
     validates :source_person_id, presence: true, unless: -> { source_person.present? }
     validates :target_person_id, presence: true, unless: -> { target_person.present? }
@@ -45,14 +44,10 @@ module People
         merge_member_number_histories(source, target)
         merge_traces(source, target)
 
-        if destroy_source
-          # The unique values (email, phone, member number) are free once the source is gone.
-          attributes = attributes_to_take(source, target)
-          source.reload.destroy!
-          target.reload.update!(attributes) if attributes.any?
-        else
-          source.update!(user: nil)
-        end
+        # The unique values (email, phone, member number) are free once the source is gone.
+        attributes = attributes_to_take(source, target)
+        source.reload.destroy!
+        target.reload.update!(attributes) if attributes.any?
 
         instrument_success(source, target)
 
@@ -101,18 +96,13 @@ module People
       transfer_relation(Attendance.where(person_id: source.id), target.id)
     end
 
-    # Never two active memberships at the same time: Circus wins over Basic, then the one ending last.
-    # The other becomes inactive, as in an upgrade.
+    # One membership covers today: Circus wins over Basic, then the one ending last. The others become
+    # inactive, as in an upgrade. A membership already sold for later stays as it is.
     def keep_one_running_membership(target)
-      running = target.memberships.active.where(ended_at: Date.current..).includes(:membership_type).to_a
-      running.sort_by { |membership| [ membership.circus? ? 0 : 1, -membership.ended_at.jd ] }
-             .each_with_object([]) do |membership, kept|
-        if kept.any? { |other| other.started_at <= membership.ended_at && other.ended_at >= membership.started_at }
-          membership.update!(status: :inactive)
-        else
-          kept << membership
-        end
-      end
+      ongoing = target.memberships.ongoing.includes(:membership_type).to_a
+      kept = ongoing.max_by { |membership| [ membership.circus? ? 1 : 0, membership.ended_at ] }
+
+      (ongoing - [ kept ]).each { |membership| membership.update!(status: :inactive) }
     end
 
     # Both records checked in for the same training or event: one person came once. The attendance that
@@ -156,7 +146,7 @@ module People
 
     # A login belongs to one record: the one with an account is the one to keep.
     def account_message(source, target)
-      return unless destroy_source && source.user
+      return unless source.user
 
       key = target.user ? "merge_two_accounts" : "merge_source_has_account"
       I18n.t("services.errors.#{key}", name: source.full_name)

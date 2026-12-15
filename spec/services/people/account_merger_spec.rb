@@ -47,18 +47,6 @@ RSpec.describe People::AccountMerger do
         expect(result.success?).to be(true)
         expect(Person.exists?(source_person.id)).to be_falsey
       end
-
-      it 'keeps source person when destroy_source is false' do
-        result = described_class.new(
-          source_person: source_person,
-          target_person: target_person,
-          destroy_source: false
-        ).call
-
-        expect(result.success?).to be(true)
-        expect(Person.exists?(source_person.id)).to be_truthy
-        expect(source_person.reload.user).to be_nil
-      end
     end
 
     context 'with real records on both sides' do
@@ -152,6 +140,17 @@ RSpec.describe People::AccountMerger do
 
         expect(target_person.memberships.ongoing).to eq([ circus ])
         expect(basic.reload).to be_inactive
+      end
+
+      it 'never removes the only membership that covers today for one that starts later' do
+        later = create(:membership, membership_type: circus_type, person: source_person, started_at: 1.month.from_now, ended_at: 1.year.from_now)
+        basic = create(:membership, person: target_person, membership_type: create(:membership_type, category: :basic),
+                                    started_at: 1.month.ago, ended_at: 6.months.from_now)
+
+        merge!
+
+        expect(target_person.memberships.ongoing).to eq([ basic ])
+        expect(later.reload).to be_active
       end
 
       it 'keeps past memberships and a renewal that follows' do
