@@ -11,6 +11,7 @@ module Admin
       @total_amount = service_result[:total_amount]
       @total_donation = service_result[:total_donation]
       @total_offered = service_result[:total_offered]
+      @period = service_result[:period]
 
       sorted_payments = service_result[:payments]
       @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)

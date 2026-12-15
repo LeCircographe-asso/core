@@ -23,8 +23,19 @@ RSpec.describe Imports::MemberImportService do
     payment = person.payments.sole
     expect(payment).to have_attributes(total_cents: 1999, recorded_by_id: admin.id)
     expect(payment.created_at.to_date).to eq(Date.new(2025, 8, 10))
+    expect(person.memberships.sole.created_at.to_date).to eq(Date.new(2025, 8, 10))
+    expect(person.created_at.to_date).to eq(Date.new(2025, 8, 10))
     expect(run).to have_attributes(status: "completed", total_rows: 1, processed_rows: 1)
     expect(JournalEntry.find_by(event: "import.completed")).to have_attributes(actor: admin, data: include("import_run_id" => run.id, "rows" => 1))
+  end
+
+  it "streams the progress card while it runs, then reloads the report once finished" do
+    run = create_import_run(import_csv(import_csv_line), user: admin)
+    stream = Turbo::StreamsChannel.send(:stream_name_from, run)
+
+    expect { described_class.new(import_run: run).call }
+      .to have_broadcasted_to(stream).with(a_string_including('target="import_run_progress"', "<progress"))
+      .and have_enqueued_job(Turbo::Streams::BroadcastStreamJob).at_least(:once)
   end
 
   it "keeps a re-import idempotent: same number is a duplicate, nothing is written" do
@@ -91,6 +102,17 @@ RSpec.describe Imports::MemberImportService do
     expect(run.import_rows.sole).to have_attributes(status: "conflict", message: include("C-??"))
   end
 
+  it "dates a known record from its oldest imported payment, never from a later one" do
+    person = run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026")).import_rows.sole.person
+    expect(person.created_at.to_date).to eq(Date.new(2026, 1, 15))
+
+    run_import(import_csv_line(member_number: "25C001"))
+    expect(person.reload.created_at.to_date).to eq(Date.new(2025, 8, 10))
+
+    run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
+    expect(person.reload.created_at.to_date).to eq(Date.new(2025, 8, 10))
+  end
+
   it "keeps the most recent number when an older year is imported afterwards" do
     run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026"))
     run = run_import(import_csv_line(member_number: "25C001"))
@@ -112,6 +134,19 @@ RSpec.describe Imports::MemberImportService do
 
     expect(run.import_rows.map(&:status)).to eq(%w[error error])
     expect(run.import_rows.first.data["email"]).to eq("32.rue Brasseur 59000 lille")
+  end
+
+  it "refuses a payment date that does not match the member number year, or a missing one" do
+    run = run_import(import_csv_line(payment_date: "26/04/1988"),
+                     import_csv_line(member_number: "26C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111", payment_date: "05/12/2025"),
+                     import_csv_line(member_number: "25C003", first_name: "Zoé", email: "zoe@example.test", phone: "0622222222", payment_date: ""),
+                     import_csv_line(member_number: "25C004", first_name: "Max", email: "max@example.test", phone: "0633333333", payment_date: "15/03/2024"))
+
+    expect(run.import_rows.find_by(line_number: 2)).to have_attributes(status: "error", message: include("26/04/1988", "du 01/12/2024 au 31/12/2025"))
+    expect(run.import_rows.find_by(line_number: 3)).to be_created
+    expect(run.import_rows.find_by(line_number: 4)).to have_attributes(status: "error", message: include("Date de paiement manquante"))
+    expect(run.import_rows.find_by(line_number: 5)).to have_attributes(status: "error", message: include("15/03/2024"))
+    expect(Membership.count).to eq(1)
   end
 
   it "marks the run failed instead of leaving it running on malformed CSV" do

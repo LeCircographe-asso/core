@@ -63,6 +63,7 @@ RSpec.describe Exports::MemberSheet do
     result = People::PaymentRecorder.new(person:, recorded_by_id: admin.id, payment_method: "offered", offer_reason: "Bénévole",
                                          total_cents: 0, payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: 0 } ]).call
     expect(result).to be_success
+    result.payment.update_column(:created_at, Date.new(2025, 9, 1)) # rubocop:disable Rails/SkipsModelValidations -- paid in the number's year
     csv = described_class.new.to_csv
     row = CSV.parse(csv.delete_prefix(Exports::Base::BOM), headers: true).sole
     expect(row.values_at("Montant", "Méthode")).to eq(%w[10 Offert])

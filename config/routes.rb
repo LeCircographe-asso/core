@@ -28,7 +28,9 @@ Rails.application.routes.draw do
     resources :dashboard, only: %i[index], path: "dashboard"
     resources :imports, only: %i[index create]
     resources :import_runs, only: :show
-    resources :import_rows, only: :update
+    resources :import_rows, only: :update do
+      resource :correction, only: %i[edit update], module: :import_rows
+    end
     namespace :hubs do
       get :memberships
       get :pages

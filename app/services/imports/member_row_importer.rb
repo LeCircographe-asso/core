@@ -16,6 +16,11 @@ module Imports
     # sur une simple ressemblance : un doute devient un conflit à arbitrer.
     def classify
       return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
+      return [ :error, I18n.t("imports.rows.missing_payment_date") ] unless row.payment_date_given?
+      if (window = row.payment_window) && !window.cover?(row.payment_date)
+        return [ :error, I18n.t("imports.rows.payment_date_out_of_range", date: I18n.l(row.payment_date), number: row.member_number,
+                                                                            from: I18n.l(window.first), to: I18n.l(window.last)) ]
+      end
 
       if row.member_number && (owner = number_owner)
         return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ]
@@ -31,11 +36,27 @@ module Imports
       [ :conflict, I18n.t("imports.rows.lookalike"), lookalikes.map(&:id) ] if lookalikes.any?
     end
 
+    # Classe puis écrit la ligne : [statut, message, ids des fiches concernées, fiche créée ou complétée].
+    def import!
+      status, message, person_ids = classify
+      person =
+        case status
+        when nil then create_person!
+        when :renewal then renew!(Person.find(person_ids.first))
+        end
+      status = { nil => :created, renewal: :renewed }.fetch(status, status)
+      message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
+      [ status, message, Array(person_ids), person ]
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique, Error => e
+      [ :error, e.message, [], nil ]
+    end
+
     # drop_conflicting_contacts : arbitrage « créer sans l'email / le téléphone déjà pris » (ex. enfant inscrit
     # avec l'email du parent) ; le numéro d'adhérent reste celui du fichier.
     def create_person!(drop_conflicting_contacts: false)
       ActiveRecord::Base.transaction do
-        person = Person.create!(person_attributes(drop_conflicting_contacts))
+        # Datée du paiement du fichier, pas du jour de l'import : c'est ce qui construit l'historique.
+        person = Person.create!(person_attributes(drop_conflicting_contacts).merge(created_at: row.payment_date))
         record_member_number(person)
         NewsletterSubscriber.find_or_create_by(email: person.email) if row.newsletter? && person.email
         add_membership(person)
@@ -51,6 +72,7 @@ module Imports
         record_member_number(person)
         add_membership(person)
         rebuild_number_chain(person)
+        date_from_first_payment(person)
       end
       person
     end
@@ -159,7 +181,8 @@ module Imports
       started_at = membership_start(person)
       ended_at = started_at + 1.year
       membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
-                                               status: ended_at >= Date.current ? :active : :expired)
+                                               status: ended_at >= Date.current ? :active : :expired,
+                                               created_at: row.payment_date)
       record_payment(person, membership, type) if row.amount_cents.positive? || offered?
     end
 
@@ -171,6 +194,13 @@ module Imports
     end
 
     def offered? = row.payment_method == "offered"
+
+    # Une fiche connue reçoit un paiement plus ancien (import d'une année passée) : elle date de ce paiement.
+    def date_from_first_payment(person)
+      return unless row.payment_date < person.created_at.to_date
+
+      person.update_column(:created_at, row.payment_date) # rubocop:disable Rails/SkipsModelValidations
+    end
 
     # « Offert » : le montant du fichier désigne le tarif, rien n'est encaissé (paiement offert à 0).
     def record_payment(person, membership, type)

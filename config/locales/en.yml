@@ -262,10 +262,34 @@ en:
         attached: "Attached"
         ignored: "Ignored"
         renewed: "Renewals"
+      progress:
+        label: "Import progress"
+        queued: "Waiting to start… The import begins in a few seconds."
+        running: "Import in progress: %{processed} / %{total} rows"
+        live_hint: "This page updates by itself. You can leave it: the import keeps going."
+        less_than_a_minute: "less than a minute left"
+        minutes_left:
+          one: "about %{count} minute left"
+          other: "about %{count} minutes left"
+        seconds:
+          one: "%{count} second"
+          other: "%{count} seconds"
+        minutes_seconds: "%{minutes} min %{seconds} s"
+        completed:
+          one: "Import finished: %{count} row processed"
+          other: "Import finished: %{count} rows processed"
+        in: "in %{duration}"
+        to_fix:
+          one: "%{count} row needs a fix or a decision (error or conflict)."
+          other: "%{count} rows need a fix or a decision (errors or conflicts)."
+        fix_link:
+          one: "Handle the row"
+          other: "Handle the %{count} rows"
+        all_done: "Everything is imported, nothing left to handle."
+        stopped_at: "Stopped after %{processed} of %{total} rows: rows already processed stay saved."
       show:
         title: "Import %{filename}"
         years: "Years"
-        progress: "Processing: %{processed} / %{total} lines. The page updates itself."
         failed: "The import stopped: %{message}"
         download_rejected: "Download the lines to fix (CSV)"
         filter: "Filter lines"
@@ -280,6 +304,7 @@ en:
           person: "Person"
           status: "Result"
           details: "Details"
+        correct: "Correct the row"
         resolved_by: "Arbitrated by %{name} on %{date}"
         empty: "No line in this filter."
       arbitration:
@@ -289,6 +314,16 @@ en:
         create_without_contact: "Create a new record without the email / phone already used"
         ignore: "Ignore the line"
         hint: "Parent / child sharing an email: create without contact, then fill in the emergency contact on the record."
+    import_rows:
+      corrections:
+        edit:
+          title: "Correct row %{line}"
+          subtitle: "Import %{filename}. The row is imported again with the same checks as the first pass."
+          payment_date_hint: "Format YYYY-MM-DD or DD/MM/YYYY: the real payment date, in the number's year (or in December of the year before)."
+          hint: "The source file is not changed: remember to copy the fix into the spreadsheet."
+          submit: "Save and import again"
+          cancel: "Cancel"
+        not_rejected: "This row no longer needs fixing."
     journal_entries:
       index:
         title: "Journal"
@@ -318,6 +353,8 @@ en:
           rows: "Rows"
           flag: "Feature"
           enabled: "Enabled"
+          line: "Row"
+          status: "Result"
           import_run_id: "Import no."
           filename: "File"
           reason: "Reason"
@@ -357,6 +394,7 @@ en:
           user_updated: "Account edited"
           people_account_merged: "Records merged"
           person_archived: "Record archived"
+          import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
           feature_flag_switched: "Feature switched"
     feature_flags:
@@ -465,6 +503,29 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      period:
+        label: "Period"
+        previous: "Previous period"
+        next: "Next period"
+        kinds:
+          week: "Week"
+          month: "Month"
+          quarter: "Quarter"
+          year: "Year"
+          all: "All"
+          custom: "Dates"
+        week: "Week of %{from} to %{to}"
+        quarter: "Q%{number} %{year}"
+        first_quarter: "Q1 %{year}"
+        year: "Year %{year}"
+        all: "All dates"
+        between: "From %{from} to %{to}"
+        since: "Since %{from}"
+        until: "Until %{to}"
+        from: "From"
+        to: "To"
+        apply: "Show"
+        empty: "No payment in this period with these filters."
       cancel_confirm: "Cancel this payment? The membership or contribution it paid for stops too."
       summary:
         offered: "Offered, not received: %{amount}"
@@ -1917,8 +1978,13 @@ en:
       maintenance_mode: "Maintenance mode off"
       seo_indexable: "Google indexing allowed"
   imports:
+    corrections:
+      still_rejected: "Still to fix: %{message}"
+      done: "Row %{line} imported again: %{status}."
     rows:
       missing_name: "First or last name missing"
+      missing_payment_date: "Payment date missing or unreadable (accepted: YYYY-MM-DD or DD/MM/YYYY)"
+      payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected from %{from} to %{to}"
       duplicate_number: "Member number %{number} already stored"
       duplicate_person: "Same person already stored (same name, email or phone)"
       shared_contact: "Email or phone already used by another person"

@@ -10,8 +10,10 @@ module Admin
     end
 
     def call
+      @period = PaymentPeriod.from(params)
       @filtered_payments = filtered_payments # Cache to avoid multiple evaluations
       {
+        period: @period,
         payments: sorted(@filtered_payments),
         total_amount: calculate_total_amount,
         total_donation: calculate_total_donation,
@@ -47,10 +49,8 @@ module Admin
         query = query.joins(:payment_lines).where(payment_lines: { item_type: "Donation" }).distinct
       end
 
-      # Apply date range filter
-      start_date = parse_date(params[:start_date])
-      end_date = parse_date(params[:end_date])
-      query = query.where(created_at: start_date.beginning_of_day..end_date.end_of_day) if start_date && end_date
+      # Période (mois en cours par défaut) : la date d'un paiement est sa date de création.
+      query = query.where(created_at: @period.time_range) if @period.time_range
 
       # Apply search filter
       if params[:search].present?
@@ -71,12 +71,6 @@ module Admin
       direction = params[:direction].to_s.downcase == "asc" ? :asc : :desc
 
       relation.order(column => direction)
-    end
-
-    def parse_date(value)
-      Date.iso8601(value.to_s) if value.present?
-    rescue Date::Error
-      nil
     end
 
     # The filtered relation joins payment_lines (includes, donations_only): summing on it would count

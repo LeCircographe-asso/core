@@ -36,10 +36,33 @@ RSpec.describe "Admin imports", type: :request do
     expect(response.body).to include("adherents.csv")
 
     get admin_import_run_path(run)
-    expect(response.body).to include("Alice Dupont", I18n.t("admin.import_runs.row_statuses.error"))
+    expect(response.body).to include("Alice Dupont", I18n.t("admin.import_runs.row_statuses.error"),
+                                     I18n.t("admin.import_runs.progress.completed", count: 1),
+                                     I18n.t("admin.import_runs.progress.fix_link", count: 1))
 
     get admin_import_run_path(run, format: :csv)
     expect(response.body).to include("Ligne,Motif", "pas-un-email")
+  end
+
+  it "shows a progress bar while the import runs" do
+    login_as(admin)
+    run = create_import_run(import_csv(import_csv_line), user: admin)
+    run.update!(status: :running, started_at: 30.seconds.ago, total_rows: 40, processed_rows: 10)
+
+    get admin_import_run_path(run)
+
+    expect(response.body).to include('<progress max="40" value="10"', "25 %", I18n.t("admin.import_runs.progress.minutes_left", count: 2))
+  end
+
+  it "counts the rows already saved when an import stops" do
+    login_as(admin)
+    run = create_import_run(import_csv(import_csv_line), user: admin)
+    run.import_rows.create!(line_number: 2, status: :error, message: "x", data: {})
+    run.update!(status: :failed, error_message: "boom", total_rows: 40, processed_rows: 0)
+
+    get admin_import_run_path(run)
+
+    expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.import_runs.progress.stopped_at", processed: 1, total: 40)))
   end
 
   it "arbitrates a conflict from the report" do
