@@ -40,7 +40,7 @@
     <div role="alert" class="rounded-md bg-red-50 p-4 text-sm text-red-800">
       <p class="font-medium"><%= t("admin.import_runs.show.failed", message: run.error_message) %></p>
       <% if run.total_rows.to_i.positive? %>
-        <p class="mt-1"><%= t("#{scope}.stopped_at", processed: run.processed_rows, total: run.total_rows) %></p>
+        <p class="mt-1"><%= t("#{scope}.stopped_at", processed: processed, total: run.total_rows) %></p>
       <% end %>
     </div>
   <% end %>
