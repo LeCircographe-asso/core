@@ -11,7 +11,8 @@ module Admin
     end
 
     def show
-      export = Exports::Catalog.fetch(params[:id]).new(from: params[:from], to: params[:to])
+      export_class = Exports::Catalog.fetch(params[:id])
+      export = export_class.new(from: params[:from], to: params[:to], filters: params.permit(*export_class.filter_keys).to_h)
       csv_data = export.to_csv
       audit_export(export)
       send_data csv_data, filename: export.filename, type: "text/csv; charset=utf-8", disposition: "attachment"
@@ -36,6 +37,7 @@ module Admin
         user_id: Current.user.id, export: export.class.key, version: export.class.version,
         from: export.from, to: export.to, rows: export.row_count
       }
+      payload[:filters] = export.filters if export.filters.any?
       ActiveSupport::Notifications.instrument("export.admin", payload)
       Rails.logger.info("[export.audit] #{payload.map { |key, value| "#{key}=#{value}" }.join(' ')}")
     end

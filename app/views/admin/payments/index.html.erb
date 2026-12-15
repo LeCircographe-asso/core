@@ -140,7 +140,17 @@
                     "true", "false" %>
                 Dons uniquement
               </label>
-              <%= form.submit "Filtrer", class: "admin-btn-primary" %>
+              <div class="flex flex-wrap items-center gap-3">
+                <% if current_user.can?("exports.run") %>
+                  <%# Même période et mêmes filtres que la liste (Exports::Payments), un paiement par ligne. %>
+                  <%= link_to t("admin.payments.export.button"),
+                        admin_export_path("payments", format: :csv, from: @period.range&.begin, to: @period.range&.end,
+                                          **payments_index_query_filters(list_filters).slice(*Exports::Payments.filter_keys)),
+                        title: t("admin.payments.export.hint"), data: { turbo: false },
+                        class: "inline-flex items-center gap-2 rounded-md border border-brand-primary/30 bg-white px-3 py-2 text-sm font-medium text-brand-primary hover:bg-brand-primary/5" %>
+                <% end %>
+                <%= form.submit "Filtrer", class: "admin-btn-primary" %>
+              </div>
             </div>
           <% end %>
         </div>

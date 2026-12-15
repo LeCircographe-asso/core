@@ -87,6 +87,14 @@ RSpec.describe 'Admin::Payments', type: :request do
         expect(displayed_names).not_to include('Bob TestB')
       end
 
+      it 'offers an export of the list with the same period and filters' do
+        get admin_payments_path, params: { period: 'year', start_date: '2025-05-01', status: 'success', sort: 'total_cents' }
+
+        link = Nokogiri::HTML(response.body).at_css("a[title='#{I18n.t('admin.payments.export.hint')}']")['href']
+        expect(URI(link).path).to eq(admin_export_path('payments', format: :csv))
+        expect(Rack::Utils.parse_query(URI(link).query)).to eq('from' => '2025-01-01', 'to' => '2025-12-31', 'status' => 'success')
+      end
+
       it 'shows the current month by default and moves between periods, keeping the other filters' do
         create(:payment, :success, person: person, recorded_by: admin, total_cents: 5000)
         old = create(:payment, :success, person: create(:person, first_name: 'Zoé', last_name: 'Ancienne'), recorded_by: admin,
