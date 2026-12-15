@@ -6,7 +6,7 @@ class NewsletterSubscriber < ApplicationRecord
 
   belongs_to :person, optional: true
 
-  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, uniqueness: true, format: { with: Identity::EmailPolicy::FORMAT, if: :email_changed? }
   validates :unsubscribe_token, uniqueness: true, allow_nil: true
 
   # normalize_email maintenant dans EmailNormalizable concern (before_validation automatique)

@@ -9,19 +9,19 @@
       Informations de base
     </h3>
     <div class="space-y-2">
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Prénom</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.first_name) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.first_name) %></span>
       </div>
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Nom</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.last_name) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.last_name) %></span>
       </div>
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Date de naissance</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_date(person.birth_date) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_date(person.birth_date) %></span>
       </div>
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Rôle</span>
         <span class="text-sm font-semibold text-gray-900">
           <% if user&.system_role.present? %>
@@ -43,13 +43,13 @@
       Informations professionnelles
     </h3>
     <div class="space-y-2">
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Profession</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.occupation) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.occupation) %></span>
       </div>
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Spécialité</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.specialty) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.specialty) %></span>
       </div>
     </div>
   </div>
@@ -63,9 +63,9 @@
       Contact
     </h3>
     <div class="space-y-2">
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600"><%= t("admin.members.member_info.contact_email") %></span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.email) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.email) %></span>
       </div>
       <% if user %>
         <div class="flex justify-between items-center gap-2 py-0.5">
@@ -78,14 +78,14 @@
           </span>
         </div>
       <% end %>
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Téléphone</span>
-        <span class="text-sm font-semibold text-gray-900"><%= display_value(person.phone) %></span>
+        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.phone) %></span>
       </div>
       <% if person.address.present? %>
         <div class="py-0.5">
           <span class="text-sm font-medium text-gray-600 block mb-1">Adresse</span>
-          <span class="text-sm font-semibold text-gray-900"><%= display_address %></span>
+          <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_address %></span>
         </div>
       <% end %>
     </div>
@@ -143,12 +143,12 @@
       Tarif réduit
     </h3>
     <div class="space-y-2">
-      <div class="flex justify-between items-center py-0.5">
+      <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-blue-700">Justificatif</span>
         <span class="text-sm font-semibold text-blue-900"><%= display_value(person.reduced_rate_reason) %></span>
       </div>
       <% if person.reduced_rate_proof.present? %>
-        <div class="flex justify-between items-center py-0.5">
+        <div class="flex justify-between items-center gap-3 py-0.5">
           <span class="text-sm font-medium text-blue-700">Preuve</span>
           <span class="text-sm font-semibold text-blue-900"><%= display_value(person.reduced_rate_proof) %></span>
         </div>

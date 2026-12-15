@@ -30,6 +30,7 @@ class JournalEntry < ApplicationRecord
     "user.updated" => "super_admin",
     "people.account_merged" => "super_admin",
     "person.archived" => "super_admin",
+    "person.purged" => "super_admin",
     "import.completed" => "super_admin",
     "feature_flag.switched" => "super_admin"
   }.freeze

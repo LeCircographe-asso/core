@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_robots_header
 
-  helper_method :bug_report_widget_enabled?, :robots_meta_content, :umami_website_id, :umami_domain, :umami_session_replay_enabled?
+  helper_method :bug_report_widget_enabled?, :robots_meta_content, :umami_website_id, :umami_domain
 
   # Catch-all cible de la route "*unmatched" (doit rester la dernière route de config/routes.rb).
   # Rend la même page 404 statique que Rails sert déjà par défaut, mais en passant par un
@@ -89,13 +89,5 @@ class ApplicationController < ActionController::Base
   # credentials never pollutes the real stats.
   def umami_domain
     Rails.application.config.action_mailer.default_url_options&.dig(:host)
-  end
-
-  # Session replay/heatmap captures on-screen interaction, not just page views —
-  # deliberately staging-only until a privacy review clears it for production
-  # (public forms can show personal data on screen). Not a credential: this is a
-  # scope restriction to revisit in code, not a toggle to flip per environment.
-  def umami_session_replay_enabled?
-    Rails.env.staging?
   end
 end

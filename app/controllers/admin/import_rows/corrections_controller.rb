@@ -6,7 +6,7 @@ module Admin
     class CorrectionsController < BaseController
       require_permission "imports.run"
 
-      FIELDS = (Imports::MemberRow::COLUMNS.keys - %i[row_index]).map(&:to_s).freeze
+      FIELDS = (Imports::MemberRow::KEYS - %i[row_index]).map(&:to_s).freeze
 
       before_action :set_row
 

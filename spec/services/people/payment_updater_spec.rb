@@ -127,7 +127,7 @@ RSpec.describe People::PaymentUpdater do
         ).call
 
         expect(result.success?).to be(false)
-        expect(result.message).to include('ne correspond pas au total')
+        expect(result.message).to include('doit rester égal à la somme')
         expect(payment.reload.total_cents).to eq(2_500)
       end
 

@@ -121,6 +121,14 @@ RSpec.describe Admin::PaymentsService do
       expect(result_amount[:payments]).to match_array([ payment_pending ])
     end
 
+    it 'finds a payment by its amount as shown on the page' do
+      payment = create(:payment, person: create(:person), total_cents: 1550)
+
+      [ '15,50', '15.50', '15,50 €', '15,5' ].each do |typed|
+        expect(described_class.new(search: typed).call[:payments]).to eq([ payment ])
+      end
+    end
+
     it 'sorts by a whitelisted column and direction' do
       result = described_class.new(sort: 'created_at', direction: 'asc', period: 'all').call
 

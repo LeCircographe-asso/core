@@ -46,6 +46,8 @@
       </div>
     </div>
 
+    <%= render "people_to_review", review: @people_review %>
+
     <div class="admin-metric-card mb-6 p-6">
       <h2 class="text-lg font-semibold text-gray-900 mb-3">Utilisateurs sans Person</h2>
       <% if @users_without_person.any? %>

@@ -21,4 +21,14 @@ RSpec.describe 'Admin::HealthReports', type: :request do
     expect(response.body).to include('Lignes don legacy')
     expect(response.body).to include('Cotisations incoherentes')
   end
+
+  it 'lists the records to check with a link to fix each one' do
+    child = create(:person, first_name: 'Nina', birth_date: 10.years.ago.to_date, emergency_contact_name: nil, emergency_contact_phone: nil)
+
+    get admin_health_reports_path
+
+    section = Nokogiri::HTML(response.body).at_css('#people_to_review')
+    expect(section.text).to include('Nina', "Mineur sans contact d'urgence")
+    expect(section.at_css("a[href='#{edit_admin_member_profile_path(child)}']")).to be_present
+  end
 end

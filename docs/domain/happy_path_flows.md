@@ -55,7 +55,7 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 
 ## 3. Liaison User ↔ Person (Account linking)
 
-Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la même personne se fusionnent avec `People::AccountMerger` (admin, écran des doublons). Une `Person` a au plus un `User`.
+Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la même personne se fusionnent avec `People::AccountMerger` (admin, écran des doublons). Après une fusion : une seule adhésion en cours aujourd'hui (Cirque avant Basique, puis celle qui finit le plus tard), une seule présence par entraînement (la séance en trop est rendue), et les champs vides de la fiche gardée sont complétés. La fiche qui a un compte en ligne est celle à garder. Une `Person` a au plus un `User`.
 
 ---
 

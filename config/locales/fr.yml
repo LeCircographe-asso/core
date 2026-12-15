@@ -80,7 +80,10 @@ fr:
     password: "Mot de passe"
     password_confirmation: "Confirmation du mot de passe"
     phone: "Téléphone"
+    birth_date: "Date de naissance"
     emergency_contact_phone: "Téléphone du contact d'urgence"
+    reduced_rate_reason: "Motif du tarif réduit"
+    reduced_rate_proof: "Précision du tarif réduit"
     member_number: "Numéro d'adhérent"
     new_member_number: "Nouveau numéro d'adhérent"
     start_date: "Date de début"
@@ -223,6 +226,7 @@ fr:
             privacy_policy:
               must_accept: Vous devez accepter la politique de confidentialité pour continuer.
             password:
+              password_too_long: "est trop long (72 caractères au maximum, un peu moins avec des accents)"
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : choisissez-en un autre"
   admin:
     shared:
@@ -356,6 +360,7 @@ fr:
         check_in: "Présent aujourd'hui"
         event:
           membership_covered: "Adhésion en cours : rien à payer, il suffit de pointer."
+          membership_after: "Pas adhérent·e le jour de l'événement : l'adhésion en cours a commencé après. Rien à vendre ici."
           already_present: "Déjà pointé·e pour cet événement."
           check_in: "Présent à l'événement"
         kinds:
@@ -384,7 +389,8 @@ fr:
           - Adresse, Code postal, Ville, Téléphone, Email
           - Profession, Spécialité
           - Droit à l'image, Newsletter, S'investir (Oui/Non)
-          - Montant payé, Mode de paiement, Date du paiement
+          - Montant payé, Mode de paiement (Espèces, Carte, Chèque, Virement, Offert), Date du paiement
+          - "Facultatif, reconnu à l'en-tête : Contact d'urgence, Téléphone d'urgence"
           file: Fichier CSV
           submit: Lancer l'import
         export:
@@ -396,7 +402,7 @@ fr:
         notes:
           title: Règles de l'import
           items:
-          - Rien n'est fusionné automatiquement : une ligne qui touche une fiche existante devient un conflit à arbitrer.
+          - "Rien n'est fusionné automatiquement : une ligne qui touche une fiche existante devient un conflit à arbitrer."
           - Même personne et même numéro déjà en base = doublon, rien n'est écrit.
           - Chaque ligne créée produit une adhésion Cirque datée du paiement et un paiement à votre nom.
           - Ré-importer le même fichier ne crée pas de doublon.
@@ -517,6 +523,13 @@ fr:
           reason: "Raison"
           merge_type: "Type de fusion"
           source_person_id: "Fiche fusionnée"
+          purged_person_id: "N° de fiche"
+          numbers: "Numéros d'adhérent"
+          payment_ids: "Paiements"
+          memberships: "Adhésions"
+          contributions: "Cotisations"
+          attendances: "Présences"
+          account: "Compte en ligne"
           attendance_id: "N° de présence"
           attendance_list_id: "N° de liste"
           contribution_id: "N° de cotisation"
@@ -551,6 +564,7 @@ fr:
           user_updated: "Compte modifié"
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
+          person_purged: "Fiche de test supprimée"
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
           feature_flag_switched: "Fonctionnalité changée"
@@ -572,7 +586,6 @@ fr:
         unknown_author: Compte inconnu
         sources:
           env: Variable d'environnement %{setting}, prise en compte au prochain déploiement.
-          environment: Fixé par l'environnement (actif uniquement en %{setting}).
         flags:
           room_booking:
             name: "Réservation de la salle"
@@ -586,9 +599,6 @@ fr:
           bug_report_widget:
             name: Signalement de problèmes
             description: Bouton « Signaler un problème » affiché sur tout le site.
-          umami_session_replay:
-            name: Enregistrement de sessions Umami
-            description: Replay des sessions de navigation (analytics).
       update:
         enabled: "« %{name} » est activé."
         disabled: "« %{name} » est désactivé."
@@ -944,8 +954,32 @@ fr:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
+    health_reports:
+      people_to_review:
+        title: "Fiches à vérifier"
+        hint: "Surtout des données venues du tableur importé. Une fiche sort de la liste dès qu'elle est corrigée. Si un paiement était vraiment en espèces, changez sa note « Import CSV »."
+        empty: "Aucune fiche à vérifier."
+        person: "Personne"
+        number: "Numéro"
+        reasons: "À vérifier"
+        edit: "Modifier la fiche"
+        see_payments: "Voir ses paiements"
+        limited: "%{shown} fiches affichées sur %{total}."
+        no_number: "—"
+        issues:
+          birth_date_missing: "Date de naissance manquante"
+          birth_date_implausible: "Date de naissance impossible : %{value}"
+          minor_without_contact: "Mineur sans contact d'urgence"
+          no_contact: "Ni email, ni téléphone"
+          membership_without_payment: "Adhésion du %{value} sans paiement : un réimport du tableur la refuserait"
+          import_method_unknown: "Paiement du %{value} compté en espèces, mode inconnu dans le fichier"
     duplicates:
       breadcrumb: Doublons
+      same_name:
+        title: "Même nom, fiches différentes"
+        hint: "Peut-être des homonymes : comparez les dates de naissance avant de fusionner."
+        empty: "Aucune personne de même nom."
+        birth_date_unknown: "naissance inconnue"
       merge:
         missing_selection_alert: Sélectionnez une fiche à garder et au moins une fiche à fusionner.
         success_notice: "%{count} fiche(s) fusionnée(s) avec succès."
@@ -1082,6 +1116,8 @@ fr:
         to: "Au"
         apply: "Afficher"
         empty: "Aucun paiement sur cette période avec ces filtres."
+      restore_button: "Restaurer"
+      restore_confirm: "Restaurer ce paiement ? L'adhésion ou la cotisation payée reprend aussi."
       cancel_confirm: "Annuler ce paiement ? L'adhésion ou la cotisation payée s'arrête aussi."
       summary:
         offered: "Offert, non encaissé : %{amount}"
@@ -1272,6 +1308,7 @@ fr:
     show:
       photos: "Voir les photos"
       back: "Retour aux événements"
+      over: "Cet événement est terminé."
       sign_in_for_interest: "Se connecter pour marquer son intérêt"
       until: "jusqu’à %{time}"
     booking:
@@ -1284,6 +1321,7 @@ fr:
   event_interests:
     create:
       interest_added: Vous êtes maintenant intéressé par cet événement !
+      event_over: Cet événement est terminé.
       interest_error: Erreur lors de l'ajout de votre intérêt
     destroy:
       interest_removed: Vous n'êtes plus intéressé par cet événement
@@ -1296,6 +1334,10 @@ fr:
       one: "%{count} intéressé"
       other: "%{count} intéressés"
   passwords:
+    new:
+      page_title: "Mot de passe oublié"
+    edit:
+      page_title: "Choisir un nouveau mot de passe"
     rate_limited_alert: Trop de tentatives de réinitialisation. Veuillez réessayer dans 15 minutes.
     reset_rate_limited_alert: Trop de changements de mot de passe. Veuillez réessayer plus tard.
     create:
@@ -1327,6 +1369,7 @@ fr:
     idle_expired_alert: "Votre session a expiré après une période d'inactivité. Reconnectez-vous pour reprendre où vous en étiez."
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
     new:
+      page_title: "Se connecter"
       first_login: "Première connexion ?"
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
@@ -1513,8 +1556,18 @@ fr:
       register_membership: "adhésion"
       register_parts_joiner: " et "
       register_processed: "Traitement réussi : %{parts}"
+    person_purger:
+      missing: "Fiche introuvable : %{ids}"
+      staff: "Une de ces fiches a un compte avec un rôle d'équipe : retirer le rôle d'abord."
+      imported: "Une de ces fiches vient d'un import de fichier : ce n'est pas une fiche de test."
+      receipt: "Un reçu de don a été émis pour une de ces fiches."
+      shared: "Un paiement ou une cotisation de ces fiches concerne aussi une autre personne."
+      required: "Le compte ou la fiche est encore cité dans %{column} (%{count}), qui ne peut pas rester vide."
+      database: "Refusé par la base : %{details}"
     errors:
       same_person: "Les deux fiches sont la même personne."
+      merge_source_has_account: "La fiche de %{name} à supprimer a un compte en ligne : gardez celle-ci et fusionnez l'autre."
+      merge_two_accounts: "Les deux fiches de %{name} ont un compte en ligne : elles ne peuvent pas être fusionnées."
       not_a_donation: "Cette ligne n'est pas un don."
       payment_not_successful: "Ce paiement n'est pas validé."
       offered_donation_no_receipt: "Un don offert ne donne pas de reçu : aucun argent n'a été reçu."
@@ -1551,6 +1604,7 @@ fr:
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
       no_usable_contribution: "Cette personne n'a pas de cotisation utilisable (aucune, épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."
       restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
+      payment_total_mismatch: "Le total (%{total}) doit rester égal à la somme des articles vendus (%{lines})."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
@@ -1590,6 +1644,9 @@ fr:
     rows:
       missing_name: "Prénom ou nom manquant"
       missing_payment_date: "Date de paiement manquante ou illisible (formats acceptés : AAAA-MM-JJ ou JJ/MM/AAAA)"
+      birth_date_invalid: "Date de naissance illisible ou impossible (« %{value} ») : à corriger, ou à vider si elle est inconnue"
+      payment_method_unknown: "Mode de paiement inconnu (« %{value} ») : indiquer Espèces, Carte, Chèque, Virement ou Offert"
+      amount_missing: "Montant payé manquant (« %{value} »)"
       payment_date_out_of_range: "Date de paiement %{date} incohérente avec le numéro %{number} : attendue du %{from} au %{to}"
       duplicate_number: "Numéro d'adhérent %{number} déjà en base"
       duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
@@ -1603,6 +1660,7 @@ fr:
     resolution:
       not_a_conflict: "Cette ligne n'est pas un conflit à arbitrer."
       unknown_decision: "Décision inconnue."
+      correct_first: "Corrigez d'abord la ligne. %{message}"
       done:
         create_without_contact: "Fiche créée sans le contact déjà utilisé."
         attach: "Adhésion rattachée à la fiche existante."
@@ -1797,7 +1855,7 @@ fr:
         body_html: Êtes-vous sûr de vouloir poursuivre cette action&nbsp;?
         message: Es-tu sûr·e de vouloir continuer ?
         confirm: Confirmer
-        cancel: Annuler
+        cancel: Retour
       opening_hours:
         week: Semaine du %{from} au %{to}
         caption: Horaires d'ouverture de la semaine

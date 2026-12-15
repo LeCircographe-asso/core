@@ -2,13 +2,13 @@
 <html lang="<%= I18n.locale %>">
 
 <head>
-    <title><%= content_for(:title) || t("layouts.application.title") %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= content_for(:description) || t("layouts.application.description") %>">
     <meta name="robots" content="<%= robots_meta_content %>">
     <link rel="canonical" href="<%= request.original_url.split("?").first %>">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="<%= content_for(:title) || t("layouts.application.title") %>">
+    <meta property="og:title" content="<%= page_title %>">
     <meta property="og:description" content="<%= content_for(:description) || t("layouts.application.description") %>">
     <meta property="og:image" content="<%= content_for(:og_image) || "#{request.base_url}/icon.png" %>">
     <meta name="theme-color" content="#1F5C55">
@@ -41,9 +41,6 @@
         cookieless, no consent banner needed. See docs/operations/analytics.md. %>
     <% if umami_website_id && !controller_path.start_with?("admin/") %>
     <%= tag.script(defer: true, src: "https://analytics.lecircographe.fr/script.js", data: { website_id: umami_website_id, domains: umami_domain }) %>
-    <% if umami_session_replay_enabled? %>
-    <%= tag.script(defer: true, src: "https://analytics.lecircographe.fr/recorder.js", data: { website_id: umami_website_id, domains: umami_domain }) %>
-    <% end %>
     <% end %>
 </head>
 

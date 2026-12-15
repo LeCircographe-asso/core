@@ -4,6 +4,15 @@ require "rails_helper"
 
 RSpec.describe "Error pages", type: :request do
   describe "routing 404 (catch-all)" do
+    # The app renders this page itself: its nonce-based CSP refuses an inline <style>.
+    it "takes its styles from a file, not from an inline tag" do
+      get "/this-route-does-not-exist-xyz"
+
+      expect(response.body).to include('href="/404.css"')
+      expect(response.body).not_to include("<style")
+      expect(Rails.public_path.join("404.css")).to exist
+    end
+
     it "carries the noindex header" do
       get "/this-route-does-not-exist-xyz"
 

@@ -30,7 +30,7 @@ class RoomBooking < ApplicationRecord
   normalizes :contact_email, with: ->(value) { value.strip.downcase }
 
   validates :contact_name, :project_name, presence: true, length: { maximum: 120 }
-  validates :contact_email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :contact_email, presence: true, format: { with: Identity::EmailPolicy::FORMAT, if: :contact_email_changed? }
   validates :contact_message_id, uniqueness: true, allow_nil: true
   validates :starts_on, :ends_on, presence: true
   validates :participants_count, numericality: { only_integer: true, in: 1..500 }, allow_nil: true

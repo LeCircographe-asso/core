@@ -154,7 +154,7 @@ RSpec.describe User, type: :model do
       user = build(:user, email_address: "another.person@example.com")
 
       expect(user).not_to be_valid
-      expect(user.errors[:email_address]).to include("entre en conflit avec l'email d'une autre personne")
+      expect(user.errors[:email_address]).to include("est déjà celui d'une autre fiche")
     end
 
     it "allows a user email when it matches their own person email" do
@@ -209,6 +209,16 @@ RSpec.describe User, type: :model do
 
       expect(User.find_by_token_for(:password_reset, token)).to be_nil
     end
+  end
+
+  it "refuses a password made of spaces, or longer than bcrypt reads" do
+    user = build(:user, password: " " * 12, password_confirmation: " " * 12)
+    expect(user).not_to be_valid
+    expect(user.errors).to be_added(:password, :blank)
+
+    user = build(:user, password: "é" * 40, password_confirmation: "é" * 40)
+    expect(user).not_to be_valid
+    expect(user.errors.full_messages.to_sentence).to include("72 caractères")
   end
 
   describe "common passwords" do

@@ -12,9 +12,9 @@ module Imports
 
     def to_csv
       CSV.generate do |csv|
-        csv << [ "Ligne", "Motif", *MemberRow::COLUMNS.keys ]
+        csv << [ "Ligne", "Motif", *MemberRow::KEYS ]
         @run.import_rows.rejected.each do |row|
-          csv << [ row.line_number, row.message, *MemberRow::COLUMNS.keys.map { |key| sanitize(row.data[key.to_s]) } ]
+          csv << [ row.line_number, row.message, *MemberRow::KEYS.map { |key| sanitize(row.data[key.to_s]) } ]
         end
       end
     end

@@ -22,8 +22,7 @@ class FeatureFlag
   class << self
     def all
       SWITCHES.map { |key, setting| Entry.new(key, enabled?(key), :switch, setting) } + [
-        Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED"),
-        Entry.new(:umami_session_replay, Rails.env.staging?, :environment, "staging")
+        Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED")
       ]
     end
 

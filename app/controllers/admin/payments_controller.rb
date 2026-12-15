@@ -31,8 +31,10 @@ module Admin
                       locals: { payment: payment_for_ui_row(payment), list_filter_params: payments_index_filter_params.to_unsafe_h }
       end
 
-      redirect_to admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"),
-                  notice: t(".use_inline_notice")
+      # Un message déjà prévu (paiement restauré, modification refusée) passe avant l'aide.
+      flash.keep
+      flash[:notice] = t(".use_inline_notice") if flash.empty?
+      redirect_to admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}")
     end
 
 
@@ -109,8 +111,11 @@ module Admin
           cancelled_msg = t(".cancelled_notice")
           format.html { redirect_to admin_payments_path, notice: cancelled_msg }
           format.turbo_stream do
+            # La ligne reste, « Annulé » : elle porte le bouton « Restaurer » en cas d'erreur.
+            fresh = payment_for_ui_row(result.payment)
             render turbo_stream: [
-              turbo_stream.remove("payment_row_#{result.payment.id}"),
+              turbo_stream.replace("payment_row_#{fresh.id}", partial: "payment_row",
+                                                             locals: { payment: fresh, list_filter_params: payments_index_filter_params.to_unsafe_h }),
               turbo_stream.replace("payment-summary", partial: "payment_summary",
                                                      locals: payment_summary_locals(payments_index_filter_params)),
               turbo_flash(:notice, cancelled_msg)

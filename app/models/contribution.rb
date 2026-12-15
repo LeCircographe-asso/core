@@ -134,14 +134,13 @@ class Contribution < ApplicationRecord
   scope :lendable, -> { pack10.usable }
   scope :pack10, -> { joins(:contribution_formula).where(contribution_formulas: { duration: "pack10" }) }
 
-  def self.reactivate_suspended_packs_for_person(person)
-    return unless person.can_buy_contribution_formulas?
+  # Pack 10 mis de côté par un passage à une formule plus longue, une fois celle-ci terminée
+  # (SuspendedPacksReturnJob). Un carnet dont le paiement est annulé n'est pas rendu.
+  def self.suspended_packs_to_return
+    covered = currently_active.joins(:contribution_formula).where.not(contribution_formulas: { duration: "pack10" })
+    cancelled = PaymentLine.contributions.joins(:payment).merge(Payment.cancel)
 
-    active_plans = person.contributions.active.joins(:contribution_formula).where.not(contribution_formulas: { duration: "pack10" })
-
-    return unless active_plans.empty?
-
-    person.contributions.suspended.joins(:contribution_formula).where(contribution_formulas: { duration: "pack10" }).find_each(&:reactivate!)
+    suspended.pack10.where.not(person_id: covered.select(:person_id)).where.not(id: cancelled.select(:item_id))
   end
 
   def suspend!(reason:)

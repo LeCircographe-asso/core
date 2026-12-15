@@ -113,6 +113,16 @@ RSpec.describe "Passwords", type: :request do
       end
     end
 
+    it "refuses an empty password instead of announcing a change" do
+      user = create(:user)
+
+      expect { patch password_path(user.generate_token_for(:password_reset)), params: { password: "", password_confirmation: "" } }
+        .not_to have_enqueued_mail(PasswordsMailer, :changed)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Mot de passe doit être rempli")
+    end
+
     it "refuses a common password" do
       user = create(:user)
 

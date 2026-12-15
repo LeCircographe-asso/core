@@ -110,8 +110,8 @@
                                     <%= "#{person.first_name&.first}#{person.last_name&.first}".strip.presence || "?" %>
                                 </span>
                             </div>
-                            <div class="ml-3">
-                                <p class="text-sm font-medium text-gray-900">
+                            <div class="ml-3 min-w-0">
+                                <p class="break-words text-sm font-medium text-gray-900">
                                     <%= t("breadcrumbs.admin.members.new_member") %> : <%= person.full_name %>
                                 </p>
                                 <p class="text-xs text-gray-500"><%= time_ago_in_words(person.created_at) %></p>

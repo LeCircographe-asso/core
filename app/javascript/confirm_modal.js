@@ -38,7 +38,7 @@ function ask({ title, confirmText, cancelText, content }) {
   document.getElementById("confirm-modal-confirm").textContent =
     confirmText ?? label("confirmText", "Confirmer")
   document.getElementById("confirm-modal-cancel").textContent =
-    cancelText ?? label("cancelText", "Annuler")
+    cancelText ?? label("cancelText", "Retour")
   document.getElementById("confirm-modal-message").replaceChildren(...content)
 
   return new Promise((resolve) => {
