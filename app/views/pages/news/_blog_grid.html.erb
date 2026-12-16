@@ -1,11 +1,12 @@
 <% blogs ||= [] %>
+<% heading_tag = local_assigns.fetch(:heading_tag, :h3) %>
 
 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
   <% blogs.each do |blog| %>
     <article class="group flex flex-col h-full bg-white/95 border border-gray-200 hover:border-transparent hover:shadow-lg transition duration-300 rounded-2xl p-5">
       <% if blog.cover_image.attached? %>
         <div class="aspect-w-16 aspect-h-11 mb-4 overflow-hidden rounded-xl">
-          <%= image_tag (blog.cover_image.variable? ? blog.cover_image.variant(resize_to_limit: [ 800, 800 ], format: :webp) : blog.cover_image),
+          <%= image_tag blog_cover_source(blog, 800),
                         alt: blog.title,
                         class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500",
                         loading: "lazy",
@@ -17,11 +18,11 @@
           <p class="text-sm font-medium uppercase tracking-[0.2em] text-brand-primary/70">
             <%= l(blog.published_at.to_date, format: :long) %>
           </p>
-          <h3 class="text-xl font-semibold text-gray-900"><%= blog.title %></h3>
+          <%= content_tag heading_tag, blog.title, class: "text-xl font-semibold text-gray-900" %>
         </div>
         <p class="text-gray-600 flex-1"><%= truncate(blog.content.to_plain_text, length: 180) %></p>
         <div>
-          <%= link_to "Lire la suite", blog_path(blog), class: "inline-flex items-center justify-center w-full px-4 py-2 tracking-wide text-white font-semibold bg-brand-primary border-2 border-brand-primary rounded-full shadow hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300" %>
+          <%= link_to t("blogs.grid.read_more"), blog_path(blog), class: "inline-flex items-center justify-center w-full px-4 py-2 tracking-wide text-white font-semibold bg-brand-primary border-2 border-brand-primary rounded-full shadow hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300" %>
         </div>
       </div>
     </article>
@@ -30,6 +31,6 @@
 
 <% if blogs.blank? %>
   <div class="bg-white/95 border border-dashed border-gray-200 rounded-2xl p-10 text-center text-gray-500">
-    Aucune actualité publiée pour l'instant. Suivez-nous sur les réseaux ou abonnez-vous à la newsletter pour rester informé·e.
+    <%= t("blogs.grid.empty") %>
   </div>
 <% end %>

@@ -1,17 +1,48 @@
+<% excerpt = @blog.content.to_plain_text.squish %>
 <% content_for :title, "#{association.name} – #{@blog.title}" %>
+<% content_for :description, excerpt.truncate(160) if excerpt.present? %>
+<% content_for :og_image, rails_representation_url(blog_cover_source(@blog, 1600)) if @blog.cover_image.attached? && @blog.cover_image.variable? %>
 
-<div class="md:w-2/3 w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
+<div class="page-container mb-16 fade-in">
+  <div class="max-w-3xl mx-auto">
+    <div class="mb-5">
+      <%= link_to page_path("news"),
+            class: "inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white hover:underline transition-colors text-shadow-hero" do %>
+        <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
+        <%= t(".back") %>
+      <% end %>
+    </div>
 
-  <h1 class="font-bold text-4xl">Affichage du blog</h1>
+    <article class="public-surface-bordered overflow-hidden">
+      <% if @blog.cover_image.attached? %>
+        <div class="aspect-[16/9] overflow-hidden bg-gray-100">
+          <%= image_tag blog_cover_source(@blog, 1600), alt: "", class: "w-full h-full object-cover" %>
+        </div>
+      <% end %>
 
-  <%= render "admin/blogs/blog", blog: @blog %>
-    <%@tags.each do |tag|%>
-    <%= tag.name %>
-  <% end %>
-  
-  <%= link_to "blog-newsletter", "/blog-newsletter", class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  
+      <div class="flex flex-col gap-6 p-6 sm:p-8">
+        <header class="space-y-2">
+          <%# Un brouillon n'a pas de date : seule l'équipe arrive ici (BlogsController#set_blog). %>
+          <% if @blog.draft? %>
+            <p class="text-sm font-medium text-gray-600"><%= t(".draft") %></p>
+          <% else %>
+            <p class="text-sm text-gray-600">
+              <%= tag.time l(@blog.published_at.to_date, format: :long), datetime: @blog.published_at.to_date.iso8601 %>
+            </p>
+          <% end %>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-snug break-words"><%= @blog.title %></h1>
+        </header>
+
+        <div class="text-base leading-relaxed text-gray-700"><%= @blog.content %></div>
+
+        <% if @tags.any? %>
+          <ul class="flex flex-wrap gap-2 pt-4 border-t border-gray-100" aria-label="<%= t(".tags") %>">
+            <% @tags.each do |tag| %>
+              <li class="badge-accent"><%= tag.name %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </article>
+  </div>
 </div>

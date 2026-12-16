@@ -31,6 +31,19 @@ RSpec.describe "Admin::Blogs", type: :request do
     expect(post_created.reload).not_to be_draft
   end
 
+  it "labels the form and the article in French, without stray characters" do
+    blog.tags << Tag.create!(name: "Trapèze")
+    get edit_admin_blog_path(blog)
+    form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_blog_path(blog)}']")
+    expect(form.css("label").map { |label| label.text.strip }).to eq(%w[Titre Contenu Trapèze Statut])
+    expect(form.at_css("input[name='blog[tag_ids][]']")["checked"]).to be_present
+    expect(form.next_sibling.text.strip).to be_empty
+
+    get admin_blog_path(blog)
+    expect(response.body).to include("Titre", "Contenu")
+    expect(response.body).not_to match(/Title:|Content:/)
+  end
+
   # The JSON views were scaffold leftovers pointing at a missing partial: they are gone.
   it "serves no JSON" do
     get admin_blogs_path(format: :json)
