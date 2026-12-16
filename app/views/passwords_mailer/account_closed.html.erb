@@ -1,0 +1,8 @@
+<% scope = "mailers.passwords_mailer.account_closed" %>
+<div class="email-container">
+  <div class="content">
+    <p><%= t("#{scope}.intro") %></p>
+    <p><%= t("#{scope}.reopen") %></p>
+    <p><%= link_to contact_url, contact_url %></p>
+  </div>
+</div>

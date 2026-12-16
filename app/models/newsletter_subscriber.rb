@@ -6,6 +6,9 @@ class NewsletterSubscriber < ApplicationRecord
 
   belongs_to :person, optional: true
 
+  # Lien de confirmation d'une nouvelle inscription : il ne sert qu'une fois, et plus après un autre choix.
+  generates_token_for(:resubscription, expires_in: 7.days) { [ subscribed, unsubscribed_at.to_f ] }
+
   validates :email, presence: true, uniqueness: true, format: { with: Identity::EmailPolicy::FORMAT, if: :email_changed? }
   validates :unsubscribe_token, uniqueness: true, allow_nil: true
 
