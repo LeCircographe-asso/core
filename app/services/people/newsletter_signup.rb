@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
-require "ostruct"
-
 module People
-  class NewsletterSignup
-    include ActiveModel::Model
-    include ActiveModel::Attributes
-
-    Result = Struct.new(:success?, :message, :redirect_to, keyword_init: true)
-
+  # Inscription à la newsletter depuis le site. Une adresse valide reçoit toujours la même réponse : on ne dit
+  # pas qui est déjà inscrit. Une adresse désinscrite doit confirmer par email, n'importe qui peut la saisir.
+  class NewsletterSignup < BaseService
     attribute :email, :string
     attribute :source, :string, default: "web"
 
@@ -19,50 +14,26 @@ module People
     end
 
     def call
-      return failure("Veuillez entrer une adresse email valide.") unless valid?
+      return failure(I18n.t("users.newsletter_signup.email_blank_alert")) unless valid?
 
-      normalized_email = email
-      person = Person.find_by(email: normalized_email)
-      existing = NewsletterSubscriber.find_by(email: normalized_email)
-
-      if existing
-        ActiveSupport::Notifications.instrument(
-          "people.newsletter_signup.skipped",
-          email: normalized_email, reason: "already_subscribed", person_id: existing.person_id, source: source
-        )
-        return Result.new(success?: false, message: "Cette adresse est déjà dans notre liste. Connectez-vous pour gérer votre inscription.", redirect_to: true)
+      existing = NewsletterSubscriber.find_by(email:)
+      if existing.nil?
+        subscribe
+      elsif !existing.subscribed?
+        NewsletterMailer.confirm(existing).deliver_later
       end
 
-      subscriber = NewsletterSubscriber.new(
-        email: normalized_email,
-        subscribed: true,
-        source: source
-      )
-      subscriber.person = person if person
-
-      if subscriber.save
-        ActiveSupport::Notifications.instrument(
-          "people.newsletter_signed_up",
-          email: normalized_email, person_id: subscriber.person_id, subscriber_id: subscriber.id, source: source
-        )
-        success("Inscription à la newsletter réussie !")
-      else
-        ActiveSupport::Notifications.instrument(
-          "people.newsletter_signup.failed",
-          email: normalized_email, errors: subscriber.errors.full_messages, source: source
-        )
-        failure("Une erreur s'est produite. Veuillez réessayer.")
-      end
+      success(message: I18n.t("users.newsletter_signup.success"))
     end
 
     private
 
-    def success(message)
-      Result.new(success?: true, message: message, redirect_to: false)
-    end
-
-    def failure(message)
-      Result.new(success?: false, message: message, redirect_to: false)
+    def subscribe
+      subscriber = NewsletterSubscriber.create!(email:, subscribed: true, source:, person: Person.find_by(email:))
+      ActiveSupport::Notifications.instrument("people.newsletter_signed_up", email:, person_id: subscriber.person_id,
+                                                                             subscriber_id: subscriber.id, source:)
+    rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+      raise unless NewsletterSubscriber.exists?(email:) # sent twice: the first one did the job
     end
   end
 end

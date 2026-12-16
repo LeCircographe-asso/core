@@ -43,7 +43,7 @@ RSpec.describe "Visitor hardening", type: :request do
       body = response.body
       expect(body).not_to include("cache.put")
       expect(body).to include('const CACHE_NAME = "circographe-v2"')
-      expect(body).to include("Vous êtes hors ligne")
+      expect(body).to include("Tu es hors ligne")
       expect(body).to include("if (!isPageRequest(event.request)) return", 'request.mode === "navigate"', 'includes("text/html")')
     end
   end

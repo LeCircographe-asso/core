@@ -20,6 +20,15 @@ RSpec.describe "Account activation (first login)", type: :request do
       expect(response).to redirect_to(new_session_path)
     end
 
+    it "tells a closed account so by email, with the same answer" do
+      user = create(:user)
+      user.archive!
+
+      expect { post account_activations_path, params: { email_address: user.email_address } }
+        .to have_enqueued_mail(PasswordsMailer, :account_closed).with(user)
+      expect(flash[:info]).to eq(I18n.t("account_activations.create.sent_generic"))
+    end
+
     it "answers the same and sends nothing when the email is unknown or already has an account" do
       create(:user, person: create(:person, email: "taken@example.com"), email_address: "taken@example.com")
 

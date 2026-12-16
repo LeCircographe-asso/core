@@ -32,13 +32,27 @@ RSpec.describe "Passwords", type: :request do
       end.to have_enqueued_mail(PasswordsMailer, :reset).with(user)
     end
 
-    it "sends nothing for a closed account" do
+    it "tells a closed account so by email, with the same answer on the page and no link to reset" do
       user = create(:user)
       user.archive!
 
       expect do
         post passwords_path, params: { email_address: user.email_address }
-      end.not_to have_enqueued_mail
+      end.to have_enqueued_mail(PasswordsMailer, :account_closed).with(user)
+      expect(flash[:info]).to eq(I18n.t("passwords.create.reset_instructions_sent_generic"))
+      body = PasswordsMailer.account_closed(user).text_part.body.decoded
+      expect(body).to include("fermé", contact_path)
+      expect(body).not_to include("/passwords/")
+    end
+
+    it "counts requests apart from password changes" do
+      user = create(:user)
+      4.times { post passwords_path, params: { email_address: "missing@example.com" } }
+      7.times { patch password_path(user.generate_token_for(:password_reset)), params: { password: "" } }
+      expect(response).to have_http_status(:unprocessable_content) # 11 in all: one shared count would refuse
+
+      post passwords_path, params: { email_address: user.email_address }
+      expect(response).to redirect_to(new_session_path)
     end
 
     it "sends the activation link to a member without an account, with the same answer" do

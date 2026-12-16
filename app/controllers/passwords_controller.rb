@@ -3,9 +3,9 @@
 class PasswordsController < ApplicationController
   allow_unauthenticated_access
   skip_consent_check
-  rate_limit to: 5, within: 15.minutes, only: :create,
+  rate_limit to: 5, within: 15.minutes, only: :create, name: "request",
               with: -> { redirect_to new_password_path, alert: I18n.t("passwords.rate_limited_alert") }
-  rate_limit to: 10, within: 1.hour, only: :update,
+  rate_limit to: 10, within: 1.hour, only: :update, name: "change",
               with: -> { redirect_to new_password_path, alert: I18n.t("passwords.reset_rate_limited_alert") }
   before_action :set_user_by_token, only: %i[edit update]
 
@@ -15,10 +15,11 @@ class PasswordsController < ApplicationController
 
   def create
     email = params[:email_address].to_s.strip.downcase
-    if (user = User.not_deleted.find_by(email_address: email))
-      PasswordsMailer.reset(user).deliver_later
+    if (user = User.find_by(email_address: email))
+      # The page gives the same answer to everyone: only the email says that the account is closed.
+      (user.deleted? ? PasswordsMailer.account_closed(user) : PasswordsMailer.reset(user)).deliver_later
     elsif (person = Person.active.find_by(email: email))
-      # No account yet: the activation link, which sets a first password. Sends nothing to a closed account.
+      # No account yet: the activation link, which sets a first password.
       People::AccountInviter.new(person: person).call
     end
 
