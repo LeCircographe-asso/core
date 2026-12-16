@@ -34,7 +34,7 @@ une adhésion offerte (paiement offert à 0, motif « Import CSV »).
 Deux colonnes en plus, à la fin : `Contact d'urgence` et `Téléphone d'urgence`. L'import les reconnaît à leur
 en-tête, pas à leur place (le Google Sheet a déjà une colonne « Remarques » après la date de paiement).
 
-Avant l'envoi : `/admin/health_reports` liste les « Fiches à vérifier » (naissance impossible, mineur sans contact
+Avant l'envoi : `/admin/imports` liste les « Fiches à compléter » (naissance impossible, mineur sans contact
 d'urgence, adhésion sans paiement, mode de paiement deviné par un ancien import). À l'import, une naissance, un
 montant ou un mode de paiement illisible met la ligne en erreur : rien n'est deviné.
 

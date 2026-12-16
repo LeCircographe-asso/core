@@ -146,7 +146,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Exports (`Admin::ExportsController`) | ✅ | ✅ | ❌ |
 | Imports (`Admin::ImportsController`) | ✅ | ✅ | ❌ |
 | Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
-| Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ✅ | ❌ |
+| Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ❌ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 | Demandes de réservation de la salle : voir projet, dates, heures et statut (`Admin::RoomBookingsController`) | ✅ | ✅ | ✅ |

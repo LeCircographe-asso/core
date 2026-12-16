@@ -52,7 +52,7 @@
                   <% end %>
                   <p class="text-xs text-gray-500"><%= [ row.data["member_number"], row.data["email"], row.data["phone"] ].compact_blank.join(" · ") %></p>
                 </td>
-                <td class="px-4 py-3"><%= t("admin.import_runs.row_statuses.#{row.status}") %></td>
+                <td class="whitespace-nowrap px-4 py-3"><%= t("admin.import_runs.row_statuses.#{row.status}") %></td>
                 <td class="px-4 py-3">
                   <% if row.message %><p class="text-gray-700"><%= row.message %></p><% end %>
                   <% if row.resolved_by_user %>

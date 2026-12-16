@@ -4,15 +4,24 @@ module Admin
   # Fiches à relire avant d'envoyer les adhérents en production : ce que l'import a laissé passer, ou que le
   # tableur ne disait pas. Rien n'est corrigé ici ; une fiche sort de la liste quand la donnée est corrigée.
   class PeopleReview
-    LIMIT = 200
     IMPORT_NOTE = "Import CSV"
+    # Du plus utile à régler au moins pressé : l'ordre de la page.
+    ISSUES = %i[membership_without_payment birth_date_missing birth_date_implausible minor_without_contact no_contact import_method_unknown].freeze
     RECORD_ISSUES = %i[birth_date_missing birth_date_implausible minor_without_contact no_contact].freeze
 
     Issue = Data.define(:key, :date, :membership_id) do
       def on_record? = RECORD_ISSUES.include?(key)
     end
     Entry = Data.define(:person, :issues)
-    Result = Data.define(:entries, :total)
+    Result = Data.define(:entries) do
+      def total = entries.size
+
+      # { problème => [[personne, détail], …] }, dans l'ordre de ISSUES, sans les problèmes absents.
+      def groups
+        pairs = entries.flat_map { |entry| entry.issues.map { |found| [ entry.person, found ] } }
+        pairs.group_by { |_person, found| found.key }.sort_by { |key, _pairs| ISSUES.index(key) }.to_h
+      end
+    end
 
     def call
       people = Person.active.order(:last_name, :first_name, :id).to_a
@@ -20,7 +29,7 @@ module Admin
         issues = record_issues(person) + dated_issues(person)
         Entry.new(person:, issues:) if issues.any?
       end
-      Result.new(entries: entries.first(LIMIT), total: entries.size)
+      Result.new(entries:)
     end
 
     private
