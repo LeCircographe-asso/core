@@ -30,6 +30,13 @@
   <%= label_tag "tag_#{tag.id}", tag.name %>
 <% end %>
 
+  <div class="my-5">
+    <%= form.label :status, t("admin.blogs.publication.status_label") %>
+    <%= form.select :status, Blog::STATUSES.map { |status| [ t("admin.blogs.publication.statuses.#{status}"), status ] }, {},
+          class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full", aria: { describedby: "blog_status_hint" } %>
+    <p id="blog_status_hint" class="mt-1 text-sm text-gray-600"><%= t("admin.blogs.publication.status_hint") %></p>
+  </div>
+
   <div class="inline">
     <%= form.submit "Enregistrer", class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
   </div>

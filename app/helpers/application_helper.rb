@@ -35,6 +35,10 @@ module ApplicationHelper
     FeatureFlag.enabled?(:room_booking)
   end
 
+  def blog_enabled?
+    FeatureFlag.enabled?(:blog)
+  end
+
   def public_registration_enabled?
     FeatureFlag.enabled?(:public_registration)
   end

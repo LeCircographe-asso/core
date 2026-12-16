@@ -58,6 +58,36 @@ RSpec.describe "Admin::FeatureFlags", type: :request do
     expect(response.body).to include('data-controller="bug-report"')
   end
 
+  it "hides the blog from the website while articles can still be prepared in the admin" do
+    blog = create(:blog)
+    login_as(super_admin)
+    get page_path("news")
+    expect(response.body).to include("news-tab-actus", "news-panel-actus")
+
+    patch admin_feature_flag_path(:blog), params: { enabled: "false" }
+
+    get page_path("news")
+    expect(response).to have_http_status(:success)
+    expect(response.body).not_to include("news-tab-actus", "news-panel-actus", "accordion-actualites-body", "translation_missing")
+    expect(response.body).to include("news-panel-avenir")
+    [ blog_path(blog), newsletter_blogs_path, latest_blogs_path ].each do |path|
+      get path
+      expect(response).to have_http_status(:not_found)
+    end
+    notice = CGI.escapeHTML(I18n.t("admin.blogs.disabled"))
+    [ admin_blogs_path, new_admin_blog_path, edit_admin_blog_path(blog), admin_blog_path(blog) ].each do |path|
+      get path
+      expect(response.body).to include(notice)
+    end
+    expect { post admin_blogs_path, params: { blog: { title: "Brouillon", content: "Bientôt", status: "published" } } }.to change(Blog, :count).by(1)
+
+    patch admin_feature_flag_path(:blog), params: { enabled: "true" }
+    get blog_path(Blog.last)
+    expect(response).to have_http_status(:success)
+    get admin_blogs_path
+    expect(response.body).not_to include(notice)
+  end
+
   it "logs nothing when the switch is already in that state" do
     login_as(super_admin)
 

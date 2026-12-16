@@ -6,7 +6,8 @@ module Admin
     before_action :set_blog, only: %i[show edit update destroy]
 
     def index
-      @blogs = Blog.all
+      # Brouillons d'abord, puis les articles publiés du plus récent au plus ancien.
+      @blogs = Blog.order(Arel.sql("published_at IS NOT NULL"), published_at: :desc, id: :desc)
     end
 
     def show
@@ -63,7 +64,7 @@ module Admin
     end
 
     def blog_params
-      params.expect(blog: %i[title content])
+      params.expect(blog: %i[title content status])
     end
   end
 end
