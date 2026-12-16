@@ -11,7 +11,7 @@ RSpec.describe People::NewsletterSignup do
         result = described_class.new(email: email, source: "web").call
 
         expect(result.success?).to be true
-        expect(result.message).to eq("Inscription à la newsletter réussie !")
+        expect(result.message).to eq(I18n.t("users.newsletter_signup.success"))
 
         subscriber = NewsletterSubscriber.find_by(email: email)
         expect(subscriber).to be_present
@@ -55,38 +55,27 @@ RSpec.describe People::NewsletterSignup do
     it "asks for a valid address when it has no domain ending" do
       result = described_class.new(email: "lea@gmail", source: "web").call
 
-      expect(result).to have_attributes(success?: false, message: "Veuillez entrer une adresse email valide.")
+      expect(result).to have_attributes(success?: false, message: I18n.t("users.newsletter_signup.email_blank_alert"))
     end
 
+    # The same answer every time: the form must not tell who is already on the list.
     context "when subscriber already exists" do
-      context "when subscribed" do
-        let!(:subscriber) { create(:newsletter_subscriber, :subscribed, email: "existing@example.com") }
+      let(:new_address_message) { described_class.new(email: "someone@example.com", source: "web").call.message }
 
-        it "returns redirect_to login message" do
-          result = described_class.new(email: "existing@example.com", source: "web").call
+      it "changes nothing when subscribed" do
+        subscriber = create(:newsletter_subscriber, :subscribed, email: "existing@example.com")
 
-          expect(result.success?).to be false
-          expect(result.redirect_to).to be true
-          expect(result.message).to include("déjà dans notre liste")
-
-          subscriber.reload
-          expect(subscriber.subscribed).to be true
-        end
+        expect { expect(described_class.new(email: subscriber.email).call).to have_attributes(success?: true, message: new_address_message) }
+          .not_to have_enqueued_mail(NewsletterMailer)
+        expect(subscriber.reload).to be_subscribed
       end
 
-      context "when unsubscribed" do
-        let!(:subscriber) { create(:newsletter_subscriber, :unsubscribed, email: "unsubbed@example.com") }
+      it "asks by email to confirm when unsubscribed, and waits for it" do
+        subscriber = create(:newsletter_subscriber, :unsubscribed, email: "unsubbed@example.com")
 
-        it "returns redirect_to login message" do
-          result = described_class.new(email: "unsubbed@example.com", source: "web").call
-
-          expect(result.success?).to be false
-          expect(result.redirect_to).to be true
-          expect(result.message).to include("déjà dans notre liste")
-
-          subscriber.reload
-          expect(subscriber.subscribed).to be false
-        end
+        expect { expect(described_class.new(email: subscriber.email).call).to have_attributes(success?: true, message: new_address_message) }
+          .to have_enqueued_mail(NewsletterMailer, :confirm).with(subscriber)
+        expect(subscriber.reload).not_to be_subscribed
       end
     end
   end

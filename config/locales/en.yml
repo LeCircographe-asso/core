@@ -58,7 +58,7 @@ en:
       already_active: "Already have an account?"
       sign_in: "Sign in"
     create:
-      sent_generic: "If a member record matches this address, an activation link has just been sent to it (valid 7 days)."
+      sent_generic: "If a member record matches this address, an email has just been sent to it (activation link valid for 7 days)."
     edit:
       title: "Choose my password"
       greeting: "Hello %{first_name}, you are activating the online account linked to %{email}."
@@ -1496,7 +1496,7 @@ en:
       newsletter_unsubscribe_success:
         page_title: 'Le Circographe - Newsletter unsubscribe'
         heading: You have unsubscribed from the newsletter
-        thanks: Thank you for letting us keep you informed about our news and special offers.
+        thanks: "Thank you for reading us. You can sign up again whenever you like, at the bottom of any page."
         back: You can now go back to our website and keep browsing.
       terms:
         meta_description: 'Terms of use of the Le Circographe website and services.'
@@ -1972,7 +1972,7 @@ en:
     edit:
       page_title: "Choose a new password"
     create:
-      reset_instructions_sent_generic: "If an account or a record matches this address, a link to choose your password has just been sent to it."
+      reset_instructions_sent_generic: "If an account or a record matches this address, an email has just been sent to it with what to do next."
     update:
       password_reset_success: "The password has been reset."
     request_reset:
@@ -2007,7 +2007,7 @@ en:
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up
       registration_closed_hint: Online sign-up is unavailable for now. Sign in if you already have an account.
-    rate_limited_alert: "Please try again later"
+    rate_limited_alert: "Too many attempts. Try again in a few minutes."
     create:
       login_success_notice: "You are signed in!"
       invalid_credentials_flash: "Wrong email or password"
@@ -2122,11 +2122,15 @@ en:
       destroy_failed_alert: Your account could not be closed. Please contact the association.
       staff_account_alert: Team accounts are closed by an administrator.
     newsletter_signup:
-      honeypot_thanks_notice: "Thank you for signing up!"
+      success: "Noted! If this address had unsubscribed, it receives an email to confirm."
       email_blank_alert: "Please enter a valid email address."
       manage_newsletter_notice: "Manage your newsletter in your settings by ticking or unticking the box."
+      rate_limited: "Too many sign-ups. Try again in an hour."
     unsubscribe_by_token:
-      invalid_token_alert: "Invalid unsubscribe link."
+      invalid_token_alert: "This unsubscribe link is not valid."
+    confirm_newsletter:
+      success: "Your newsletter subscription is confirmed."
+      invalid_token_alert: "This link is no longer valid. Sign up again at the bottom of the page."
   ops:
     preflight:
       credentials_readable: "Credentials decrypted by RAILS_MASTER_KEY"
@@ -2245,6 +2249,16 @@ en:
         subject: Reset your password
       changed:
         subject: Your password has been changed
+      account_closed:
+        subject: "Your account is closed"
+        intro: "You asked for a link to sign in, but the account linked to this address is closed: no link can be sent."
+        reopen: "To reopen it, come to the front desk or write to us from the contact page of the site."
+    newsletter_mailer:
+      confirm:
+        subject: "Confirm your newsletter subscription"
+        intro: "You had unsubscribed from our newsletter, and this address has just been entered again on the site. To receive the newsletter, confirm:"
+        button: "Confirm my subscription"
+        ignore: "If this was not you, ignore this email: you will receive nothing."
     user_mailer:
       welcome_by_admin:
         subject: 'Welcome to Le Circographe!'

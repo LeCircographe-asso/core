@@ -107,7 +107,7 @@ RSpec.describe UserMailer, type: :mailer do
       by_self = described_class.login_email_changed(user, "old@example.com", by_staff: false).text_part.body.decoded
 
       expect(by_staff).to include("par l'équipe de l'association")
-      expect(by_self).to include("depuis votre espace", "Vos autres appareils ont été déconnectés")
+      expect(by_self).to include("depuis ton espace", "Tes autres appareils ont été déconnectés")
     end
   end
 

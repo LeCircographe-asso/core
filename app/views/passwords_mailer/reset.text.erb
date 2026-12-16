@@ -1,12 +1,12 @@
-Réinitialisation de votre mot de passe
+Réinitialisation de ton mot de passe
 
 Bonjour <%= @user.email_address %>,
 
-Vous avez demandé la réinitialisation de votre mot de passe. Vous pouvez le réinitialiser dans l’heure qui suit en cliquant sur le lien ci-dessous :
+Tu as demandé la réinitialisation de ton mot de passe. Tu peux le réinitialiser dans l’heure qui suit en cliquant sur le lien ci-dessous :
 
 <%= edit_password_url(@user.generate_token_for(:password_reset)) %>
 
-Si vous n'avez pas demandé cette réinitialisation, veuillez ignorer cet email.
+Si tu n'as pas demandé cette réinitialisation, ignore cet email.
 <%= render "shared/mailer/security_contact" %>
 
 Cordialement,

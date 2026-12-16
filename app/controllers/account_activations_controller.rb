@@ -5,9 +5,9 @@
 class AccountActivationsController < ApplicationController
   allow_unauthenticated_access
   skip_consent_check
-  rate_limit to: 5, within: 15.minutes, only: :create,
+  rate_limit to: 5, within: 15.minutes, only: :create, name: "request",
              with: -> { redirect_to new_account_activation_path, alert: I18n.t("account_activations.rate_limited_alert") }
-  rate_limit to: 10, within: 1.hour, only: :update,
+  rate_limit to: 10, within: 1.hour, only: :update, name: "change",
              with: -> { redirect_to new_account_activation_path, alert: I18n.t("account_activations.rate_limited_alert") }
 
   before_action :redirect_signed_in_user, only: %i[new create]
@@ -17,8 +17,12 @@ class AccountActivationsController < ApplicationController
 
   # Réponse identique que la fiche existe ou non : on ne révèle pas qui est adhérent.
   def create
-    person = Person.active.find_by(email: params[:email_address].to_s.strip.downcase)
-    People::AccountInviter.new(person: person).call if person
+    email = params[:email_address].to_s.strip.downcase
+    if (user = User.find_by(email_address: email))&.deleted?
+      PasswordsMailer.account_closed(user).deliver_later
+    elsif (person = Person.active.find_by(email: email))
+      People::AccountInviter.new(person: person).call
+    end
 
     redirect_to new_session_path, flash: { info: t(".sent_generic") }
   end

@@ -33,20 +33,20 @@ fr:
       privacy_link: "politique de confidentialité"
     edit:
       title: "Avant de continuer"
-      intro: "Pour utiliser votre espace, merci d'accepter nos conditions générales d'utilisation et de confirmer avoir lu notre politique de confidentialité."
-      intro_updated: "Depuis votre dernier accord, nous avons modifié %{texts}. Merci de relire, puis de confirmer pour continuer."
+      intro: "Pour utiliser ton espace, merci d'accepter nos conditions générales d'utilisation et de confirmer avoir lu notre politique de confidentialité."
+      intro_updated: "Depuis ton dernier accord, nous avons modifié %{texts}. Merci de relire, puis de confirmer pour continuer."
       texts:
         terms: "les conditions générales d'utilisation (version du %{date})"
         privacy: "la politique de confidentialité (version du %{date})"
       submit: "J'accepte et je continue"
       required: "Merci de cocher les deux cases pour continuer."
-      decline: "Vous ne souhaitez pas accepter ? Déconnectez-vous et écrivez-nous à contact@lecircographe.fr pour fermer votre compte."
+      decline: "Tu ne souhaites pas accepter ? Déconnecte-toi et écris-nous à contact@lecircographe.fr pour fermer ton compte."
       sign_out: "Se déconnecter"
     update:
       success: "Merci, c'est enregistré."
   account_activations:
-    rate_limited_alert: "Trop de tentatives. Réessayez dans quelques minutes."
-    invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandez-en un nouveau."
+    rate_limited_alert: "Trop de tentatives. Réessaie dans quelques minutes."
+    invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandes-en un nouveau."
     errors:
       unavailable: "Ce compte est déjà activé ou la fiche n'est plus disponible."
     inviter:
@@ -54,22 +54,22 @@ fr:
       unavailable: "Invitation impossible : la fiche a déjà un compte, n'a pas d'email ou est archivée."
     new:
       title: "Activer mon espace"
-      intro: "Adhérent·e du Circographe ? Indiquez l'email donné à l'accueil : vous recevrez un lien pour choisir votre mot de passe."
+      intro: "Adhérent·e du Circographe ? Indique l'email donné à l'accueil : tu recevras un lien pour choisir ton mot de passe."
       email: "Adresse email"
       submit: "Recevoir mon lien d'activation"
       already_active: "Déjà un compte ?"
       sign_in: "Se connecter"
     create:
-      sent_generic: "Si une fiche adhérent correspond à cette adresse, un lien d'activation vient d'y être envoyé (valable 7 jours)."
+      sent_generic: "Si une fiche adhérent correspond à cette adresse, un email vient d'y être envoyé (lien d'activation valable 7 jours)."
     edit:
       title: "Choisir mon mot de passe"
-      greeting: "Bonjour %{first_name}, vous activez l'espace en ligne lié à %{email}."
-      not_you: "Ce n'est pas vous ? Ne continuez pas et prévenez-nous à contact@lecircographe.fr."
+      greeting: "Bonjour %{first_name}, tu actives l'espace en ligne lié à %{email}."
+      not_you: "Ce n'est pas toi ? Ne continue pas et préviens-nous à contact@lecircographe.fr."
       password: "Mot de passe"
       password_confirmation: "Confirmer le mot de passe"
       submit: "Activer mon espace"
     update:
-      success: "Votre espace est activé. Bienvenue !"
+      success: "Ton espace est activé. Bienvenue !"
   # Field names in error messages, for every model and service without its own.
   attributes:
     name: "Nom"
@@ -228,12 +228,12 @@ fr:
         user:
           attributes:
             cgu:
-              must_accept: Vous devez accepter les CGU pour continuer.
+              must_accept: "Tu dois accepter les CGU pour continuer."
             privacy_policy:
-              must_accept: Vous devez accepter la politique de confidentialité pour continuer.
+              must_accept: "Tu dois accepter la politique de confidentialité pour continuer."
             password:
               password_too_long: "est trop long (72 caractères au maximum, un peu moins avec des accents)"
-              too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : choisissez-en un autre"
+              too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : il en faut un autre"
   admin:
     shared:
       archived_versions:
@@ -1373,15 +1373,15 @@ fr:
       close: Fermer
     form:
       note_label: Que se passe-t-il ?
-      note_placeholder: "Décrivez le problème rencontré…"
+      note_placeholder: "Décris le problème rencontré…"
       screenshot_label: Capture d'écran (facultatif)
       screenshot_hint: "Image uniquement, 10 Mo max."
       submit: Envoyer
     create:
       success_title: Merci !
-      success: Votre signalement a bien été envoyé.
-      rate_limited: Trop de signalements envoyés récemment. Réessayez dans quelques minutes.
-      error: Une erreur est survenue lors de l'envoi. Réessayez dans quelques instants.
+      success: "Ton signalement a bien été envoyé."
+      rate_limited: "Trop de signalements envoyés récemment. Réessaie dans quelques minutes."
+      error: "Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants."
   blogs:
     index:
       heading: "Actualités"
@@ -1393,7 +1393,7 @@ fr:
       tags: "Thèmes"
     grid:
       read_more: "Lire la suite"
-      empty: "Aucune actualité publiée pour l'instant. Suivez-nous sur les réseaux ou abonnez-vous à la newsletter pour rester informé·e."
+      empty: "Aucune actualité publiée pour l'instant. Suis-nous sur les réseaux ou abonne-toi à la newsletter pour rester informé·e."
   gallery_albums:
     card:
       photos:
@@ -1429,12 +1429,12 @@ fr:
       book: "Réserver"
   event_interests:
     create:
-      interest_added: Vous êtes maintenant intéressé par cet événement !
+      interest_added: "C'est noté : cet événement t'intéresse !"
       event_over: Cet événement est terminé.
-      interest_error: Erreur lors de l'ajout de votre intérêt
+      interest_error: "Impossible d'enregistrer ton intérêt pour le moment."
     destroy:
-      interest_removed: Vous n'êtes plus intéressé par cet événement
-      interest_remove_error: Erreur lors de la suppression de votre intérêt
+      interest_removed: "C'est noté : cet événement ne t'intéresse plus."
+      interest_remove_error: "Impossible de retirer ton intérêt pour le moment."
     button:
       add: Je suis intéressé
       remove: Ne plus être intéressé
@@ -1447,22 +1447,22 @@ fr:
       page_title: "Mot de passe oublié"
     edit:
       page_title: "Choisir un nouveau mot de passe"
-    rate_limited_alert: Trop de tentatives de réinitialisation. Veuillez réessayer dans 15 minutes.
-    reset_rate_limited_alert: Trop de changements de mot de passe. Veuillez réessayer plus tard.
+    rate_limited_alert: "Trop de tentatives de réinitialisation. Réessaie dans 15 minutes."
+    reset_rate_limited_alert: "Trop de changements de mot de passe. Réessaie plus tard."
     create:
-      reset_instructions_sent_generic: "Si un compte ou une fiche correspond à cette adresse, un lien pour choisir votre mot de passe vient d'y être envoyé."
+      reset_instructions_sent_generic: "Si un compte ou une fiche correspond à cette adresse, un email vient d'y être envoyé avec la marche à suivre."
     update:
       password_reset_success: Le mot de passe a été réinitialisé.
     request_reset:
       sent_to_email_notice: Instructions de réinitialisation du mot de passe envoyées à %{email}.
-      must_be_signed_in_alert: Vous devez être connecté pour effectuer cette action.
+      must_be_signed_in_alert: "Connecte-toi pour effectuer cette action."
     invalid_token_alert: Le lien de réinitialisation du mot de passe est invalide ou a expiré.
   registrations:
     disabled_notice: Les inscriptions publiques sont temporairement fermées.
-    rate_limited_alert: "Trop d'inscriptions. Réessayez dans une heure."
+    rate_limited_alert: "Trop d'inscriptions. Réessaie dans une heure."
     new:
       title: "S'inscrire au Circographe"
-      intro: "Vous recevrez un lien par email pour choisir votre mot de passe et activer votre espace."
+      intro: "Tu recevras un lien par email pour choisir ton mot de passe et activer ton espace."
       first_name: "Prénom"
       last_name: "Nom"
       email: "Adresse email"
@@ -1473,17 +1473,17 @@ fr:
       already_account: "Déjà un compte ?"
       sign_in: "Se connecter"
     create:
-      check_your_inbox: "Merci ! Un lien vient d'être envoyé à votre adresse pour choisir votre mot de passe (valable 7 jours). Déjà un compte ? Utilisez « Mot de passe oublié »."
+      check_your_inbox: "Merci ! Un lien vient d'être envoyé à ton adresse pour choisir ton mot de passe (valable 7 jours). Déjà un compte ? Utilise « Mot de passe oublié »."
   sessions:
-    idle_expired_alert: "Votre session a expiré après une période d'inactivité. Reconnectez-vous pour reprendre où vous en étiez."
+    idle_expired_alert: "Ta session a expiré après une période d'inactivité. Reconnecte-toi pour reprendre où tu en étais."
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
     new:
       page_title: "Se connecter"
       first_login: "Première connexion ?"
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
-      registration_closed_hint: Les inscriptions en ligne sont indisponibles pour le moment. Connectez-vous si vous avez déjà un compte.
-    rate_limited_alert: Réessayez plus tard
+      registration_closed_hint: "Les inscriptions en ligne sont indisponibles pour le moment. Connecte-toi si tu as déjà un compte."
+    rate_limited_alert: "Trop de tentatives. Réessaie dans quelques minutes."
     create:
       login_success_notice: Connexion réussie !
       invalid_credentials_flash: Email ou mot de passe invalide
@@ -1499,13 +1499,13 @@ fr:
       lead: Adresse de connexion, préférences du compte et sécurité.
       section_account: Compte
       section_preferences: Préférences
-      section_preferences_edit_hint: Cochez ou décochez pour mettre à jour, puis enregistrez.
+      section_preferences_edit_hint: "Coche ou décoche pour mettre à jour, puis enregistre."
       section_security: Sécurité
       section_danger: Zone sensible
-      email_hint: Utilisée pour vous connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe).
+      email_hint: "Utilisée pour te connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe)."
       email_change_cta: Changer l’adresse email
       email_change_modal_title: Nouvelle adresse email
-      email_change_address_intro: "Nous envoyons un code à cette adresse pour vérifier qu'elle est à vous. Elle servira ensuite à vous connecter."
+      email_change_address_intro: "Nous envoyons un code à cette adresse pour vérifier qu'elle est à toi. Elle servira ensuite à te connecter."
       email_change_address_label: Nouvelle adresse
       email_change_placeholder: nouvelle.adresse@exemple.com
       email_change_send_code: Envoyer le code
@@ -1513,7 +1513,7 @@ fr:
       email_change_code_intro: "Un code à 6 chiffres a été envoyé à %{time} à cette adresse :"
       email_change_code_label: Code reçu par email
       email_change_code_format: 6 chiffres
-      email_change_code_hint: "Valable %{minutes} minutes. Pensez à regarder dans les indésirables."
+      email_change_code_hint: "Valable %{minutes} minutes. Pense à regarder dans les indésirables."
       email_change_confirm_code: Valider le code
       email_change_resend_code: Renvoyer un code
       email_change_restart: Changer d'adresse
@@ -1527,28 +1527,28 @@ fr:
       password_reset_cta: Modifier le mot de passe
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
       destroy_account_cta: Fermer mon compte
-      destroy_confirm: Votre compte web sera fermé et vous ne pourrez plus vous connecter. Votre fiche membre et votre historique sont conservés ; contactez l'association pour le rouvrir. Continuer ?
+      destroy_confirm: "Ton compte web sera fermé et tu ne pourras plus te connecter. Ta fiche membre et ton historique sont conservés ; contacte l'association pour le rouvrir. Continuer ?"
       staff_account_hint: Un compte d'équipe est fermé par un administrateur.
       validation_errors_intro:
         one: "%{count} erreur à corriger :"
         other: "%{count} erreurs à corriger :"
     update:
-      saved_notice: Vos modifications ont été enregistrées avec succès
+      saved_notice: "Tes modifications sont enregistrées"
       email_change_code_sent_notice: "Un code de vérification a été envoyé à %{email}."
-      email_change_success_notice: "Votre adresse email est changée. Utilisez-la à votre prochaine connexion."
-      email_change_error_blank: Indiquez la nouvelle adresse.
+      email_change_success_notice: "Ton adresse email est changée. Utilise-la à ta prochaine connexion."
+      email_change_error_blank: "Indique la nouvelle adresse."
       email_change_error_invalid: "Cette adresse ne semble pas correcte."
-      email_change_error_unchanged: "C'est déjà votre adresse actuelle."
+      email_change_error_unchanged: "C'est déjà ton adresse actuelle."
       email_change_error_taken: "Cette adresse est déjà utilisée."
-      email_change_error_send_failed: "Impossible d'envoyer le code pour le moment. Réessayez dans quelques minutes."
-      email_change_error_no_request: "Aucun changement en cours. Indiquez la nouvelle adresse."
-      email_change_error_expired: "Ce code a expiré. Demandez-en un nouveau."
-      email_change_error_too_many: "Trop d'essais. Attendez 15 minutes avant de recommencer."
-      email_change_error_invalid_code: "Ce code n'est pas le bon. Vérifiez le dernier email reçu."
+      email_change_error_send_failed: "Impossible d'envoyer le code pour le moment. Réessaie dans quelques minutes."
+      email_change_error_no_request: "Aucun changement en cours. Indique la nouvelle adresse."
+      email_change_error_expired: "Ce code a expiré. Demandes-en un nouveau."
+      email_change_error_too_many: "Trop d'essais. Attends 15 minutes avant de recommencer."
+      email_change_error_invalid_code: "Ce code n'est pas le bon. Vérifie le dernier email reçu."
   users:
     welcome_banner:
       title: "Bienvenue %{first_name} !"
-      intro: "Votre espace est prêt. Pour bien commencer :"
+      intro: "Ton espace est prêt. Pour bien commencer :"
       dismiss: "Masquer"
       steps:
         coordinates: "Compléter mes coordonnées (téléphone, adresse)"
@@ -1564,12 +1564,12 @@ fr:
         member_number_label: "N° adhérent"
         section_membership: Adhésion
         section_contribution: Cotisation
-        cotisation_no_membership: Les cotisations cirque s’affichent lorsque vous avez une adhésion Basic ou Cirque active.
-        cotisation_wrong_category: Votre adhésion actuelle n’ouvre pas la cotisation cirque.
+        cotisation_no_membership: "Les cotisations cirque s’affichent quand tu as une adhésion Basic ou Cirque active."
+        cotisation_wrong_category: "Ton adhésion actuelle n’ouvre pas la cotisation cirque."
         valid_until_label: "Adhésion valable jusqu'au :"
         membership_type_label: "Type d'adhésion :"
         last_membership_ended_label: "Fin de la dernière adhésion :"
-        renew_prompt: Renouvelez votre adhésion pour participer aux activités du Circographe.
+        renew_prompt: "Renouvelle ton adhésion pour participer aux activités du Circographe."
         status_label: "Statut :"
         not_yet_member: Pas encore membre
       contact_heading: Coordonnées
@@ -1582,27 +1582,31 @@ fr:
       edit: Modifier
       accept: Enregistrer
       preview_submit_title: Vérification avant enregistrement
-      preview_contact_intro: "Vos coordonnées seront enregistrées ainsi :"
-      preview_account_intro: "Vos préférences seront enregistrées ainsi :"
+      preview_contact_intro: "Tes coordonnées seront enregistrées ainsi :"
+      preview_account_intro: "Tes préférences seront enregistrées ainsi :"
       preview_confirm: Confirmer l’enregistrement
       preview_back: Retour aux modifications
       cancel: Annuler
       'yes': Oui
       'no': Non
       saving: Enregistrement...
-      unsaved_changes_warning: Vous avez des modifications non enregistrées.
+      unsaved_changes_warning: "Des modifications ne sont pas enregistrées."
     update:
       coordinates_updated: Coordonnées enregistrées.
     destroy:
-      deleted_notice: Votre compte a été fermé.
-      destroy_failed_alert: Impossible de fermer votre compte. Contactez l'association.
+      deleted_notice: "Ton compte a été fermé."
+      destroy_failed_alert: "Impossible de fermer ton compte. Contacte l'association."
       staff_account_alert: Un compte d'équipe est fermé par un administrateur.
     newsletter_signup:
-      honeypot_thanks_notice: Merci pour votre inscription!
-      email_blank_alert: Veuillez entrer une adresse email valide.
-      manage_newsletter_notice: Gérez votre newsletter depuis vos paramètres en cochant/décochant la case.
+      success: "C'est noté ! Si cette adresse s'était désinscrite, elle reçoit un email pour confirmer."
+      email_blank_alert: "Indique une adresse email valide."
+      manage_newsletter_notice: "Gère ta newsletter depuis ton espace, en cochant ou décochant la case."
+      rate_limited: "Trop d'inscriptions. Réessaie dans une heure."
     unsubscribe_by_token:
-      invalid_token_alert: Token de désinscription invalide.
+      invalid_token_alert: "Ce lien de désinscription n'est pas valide."
+    confirm_newsletter:
+      success: "Ton inscription à la newsletter est confirmée."
+      invalid_token_alert: "Ce lien n'est plus valable. Inscris-toi à nouveau en bas de page."
   payment_line:
     item_description:
       membership_fallback: Adhésion
@@ -1804,9 +1808,9 @@ fr:
       partnership: "Partenariat"
   mailers:
     security_contact:
-      not_you: "Ce n'est pas vous ?"
-      link: "Écrivez-nous depuis la page contact du site"
-      no_reply: "Ne répondez pas à cet email : il part d'une adresse qui n'est pas lue."
+      not_you: "Ce n'est pas toi ?"
+      link: "Écris-nous depuis la page contact du site"
+      no_reply: "Ne réponds pas à cet email : il part d'une adresse qui n'est pas lue."
     room_booking_mailer:
       greeting: "Bonjour %{name},"
       summary_title: Votre demande
@@ -1833,58 +1837,68 @@ fr:
         room_booking_link: "Ouvrir la demande de salle dans l'admin"
     account_activation_mailer:
       invite:
-        subject: "Activez votre espace en ligne"
-        heading: "Activez votre espace"
+        subject: "Active ton espace en ligne"
+        heading: "Active ton espace"
         greeting: "Bonjour %{first_name},"
-        body: "Votre fiche est prête. Cliquez ci-dessous pour choisir votre mot de passe et accéder à votre espace en ligne :"
+        body: "Ta fiche est prête. Clique ci-dessous pour choisir ton mot de passe et accéder à ton espace en ligne :"
         button: "Activer mon espace"
         validity: "Ce lien est valable 7 jours et ne sert qu'une fois."
-        not_you: "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email."
+        not_you: "Si tu n'es pas à l'origine de cette demande, ignore cet email."
         signature: "L'équipe du Circographe"
     donation_mailer:
       receipt_email:
-        subject: 'Votre reçu de don n°%{number}'
+        subject: "Ton reçu de don n°%{number}"
         title: Reçu de don
         greeting: Bonjour %{name},
-        body: Vous trouverez ci-joint votre reçu de don n°%{number}. Merci pour votre soutien à l'association !
+        body: "Tu trouveras ci-joint ton reçu de don n°%{number}. Merci pour ton soutien à l'association !"
     passwords_mailer:
       reset:
-        subject: Réinitialisez votre mot de passe
+        subject: "Réinitialise ton mot de passe"
       changed:
-        subject: Votre mot de passe a été modifié
+        subject: "Ton mot de passe a été modifié"
+      account_closed:
+        subject: "Ton compte est fermé"
+        intro: "Tu as demandé un lien pour te connecter, mais le compte lié à cette adresse est fermé : aucun lien ne peut être envoyé."
+        reopen: "Pour le rouvrir, passe à l'accueil ou écris-nous depuis la page contact du site."
+    newsletter_mailer:
+      confirm:
+        subject: "Confirme ton inscription à la newsletter"
+        intro: "Tu t'étais désinscrit·e de notre newsletter, et cette adresse vient d'être saisie à nouveau sur le site. Pour recevoir la newsletter, confirme :"
+        button: "Confirmer mon inscription"
+        ignore: "Si ce n'est pas toi, ignore cet email : tu ne recevras rien."
     user_mailer:
       welcome_by_admin:
         subject: 'Bienvenue au Circographe !'
-        intro: "Notre équipe vous a créé un compte. Choisissez votre mot de passe pour vous connecter :"
+        intro: "Notre équipe t'a créé un compte. Choisis ton mot de passe pour te connecter :"
         cta: Choisir mon mot de passe
       welcome_email:
         subject: 'Bienvenue au Circographe !'
         title: Bienvenue au Circographe !
         greeting: Bonjour %{name},
         fallback_name: nouveau membre
-        intro: Merci d'avoir rejoint l'association, nous sommes ravis de vous compter parmi nous.
+        intro: "Merci d'avoir rejoint l'association, nous sommes ravis de te compter parmi nous."
         cta: Découvrir le site
       membership_info:
-        active_html: Votre adhésion <strong>%{type}</strong> est valable jusqu'au <strong>%{ended_at}</strong>.
+        active_html: "Ton adhésion <strong>%{type}</strong> est valable jusqu'au <strong>%{ended_at}</strong>."
         member_number: "Numéro d'adhérent : %{number}"
         none: Pour profiter des entraînements, une adhésion est nécessaire.
         none_link: Voir les adhésions
       newsletter:
-        subscribed: Vous êtes inscrit·e à notre newsletter.
+        subscribed: "Tu es inscrit·e à notre newsletter."
         unsubscribe: Se désinscrire
       signature: À bientôt, l'équipe du Circographe
       email_change_verification:
         subject: "Code de vérification d'adresse email"
       login_email_changed:
-        subject: Votre email de connexion a été modifié
+        subject: "Ton email de connexion a été modifié"
         greeting: "Bonjour %{name},"
-        body: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
-        body_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Votre mot de passe ne change pas ; reconnectez-vous avec cette nouvelle adresse."
-        body_self: "L'email de connexion de votre compte Le Circographe a été remplacé par %{new_email} depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
-        body_self_html: "L'email de connexion de votre compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis votre espace. Vos autres appareils ont été déconnectés ; votre mot de passe ne change pas."
-        not_you: Si vous n'êtes pas à l'origine de cette demande, répondez à cet email ou contactez l'association.
+        body: "L'email de connexion de ton compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Ton mot de passe ne change pas ; reconnecte-toi avec cette nouvelle adresse."
+        body_html: "L'email de connexion de ton compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Ton mot de passe ne change pas ; reconnecte-toi avec cette nouvelle adresse."
+        body_self: "L'email de connexion de ton compte Le Circographe a été remplacé par %{new_email} depuis ton espace. Tes autres appareils ont été déconnectés ; ton mot de passe ne change pas."
+        body_self_html: "L'email de connexion de ton compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis ton espace. Tes autres appareils ont été déconnectés ; ton mot de passe ne change pas."
+        not_you: "Si tu n'es pas à l'origine de cette demande, réponds à cet email ou contacte l'association."
       membership_expiration_reminder:
-        subject: Votre adhésion arrive à expiration !
+        subject: "Ton adhésion arrive à expiration !"
   breadcrumbs:
     label: "Fil d'Ariane"
     admin:
@@ -1965,8 +1979,8 @@ fr:
         button: Rejoindre sur WhatsApp
       confirm_modal:
         title: Confirmation
-        body: Êtes-vous sûr de vouloir poursuivre cette action ?
-        body_html: Êtes-vous sûr de vouloir poursuivre cette action&nbsp;?
+        body: "Continuer cette action ?"
+        body_html: "Continuer cette action&nbsp;?"
         message: Es-tu sûr·e de vouloir continuer ?
         confirm: Confirmer
         cancel: Retour
@@ -2186,9 +2200,9 @@ fr:
         close: Fermer
       newsletter_unsubscribe_success:
         page_title: 'Le Circographe - Désinscription de la newsletter'
-        heading: Merci de vous être désinscrit de la newsletter
-        thanks: Nous vous remercions de nous avoir donné la possibilité de vous tenir informé de nos actualités et de nos offres spéciales.
-        back: Vous pouvez maintenant revenir sur notre site pour continuer à naviguer.
+        heading: "Ta désinscription de la newsletter est faite"
+        thanks: "Merci de nous avoir lus. Tu peux te réinscrire quand tu veux, depuis le bas de chaque page."
+        back: "Tu peux maintenant revenir sur le site."
       terms:
         meta_description: 'Conditions générales d''utilisation du site et des services du Circographe.'
       privacy_policy:

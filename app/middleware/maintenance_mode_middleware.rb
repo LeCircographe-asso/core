@@ -105,7 +105,7 @@ class MaintenanceModeMiddleware
             <div class="brand">#{brand_name}</div>
             <div class="pill" aria-live="polite">Maintenance en cours</div>
             <h1>Nous revenons très vite</h1>
-            <p class="lead">Merci pour votre patience. En attendant, retrouvez‑nous sur nos réseaux&nbsp;:</p>
+            <p class="lead">Merci pour ta patience. En attendant, retrouve‑nous sur nos réseaux&nbsp;:</p>
 
             <div class="actions social">
               <a class="btn" href="#{instagram_url}" target="_blank" rel="noopener" aria-label="Nous suivre sur Instagram">

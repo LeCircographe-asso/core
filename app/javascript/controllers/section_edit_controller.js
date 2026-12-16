@@ -23,7 +23,7 @@ export default class extends Controller {
     this.beforeUnloadHandler = (event) => {
       if (!this.hasUnsavedChanges()) return
       event.preventDefault()
-      event.returnValue = this.warningMessageValue || "Vous avez des modifications non enregistrées."
+      event.returnValue = this.warningMessageValue || "Des modifications ne sont pas enregistrées."
     }
     window.addEventListener("beforeunload", this.beforeUnloadHandler)
     this.render()
