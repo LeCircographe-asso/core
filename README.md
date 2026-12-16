@@ -66,11 +66,10 @@ Déploiement Kamal automatisé via GitHub Actions :
 - Push sur `staging` → déploiement staging.
 - Production : workflow `deploy-promote-to-main` (confirmation `PROMOTE`) → merge `staging` dans `main` puis déploiement. Un push sur `main` ne déploie pas.
 
-Scripts utilitaires :
+Fermer ou rouvrir le site sans redéployer ([détails](docs/operations/deployment.md), section 8) :
 
 ```bash
-./scripts/maintenance.sh [enable|disable|status] [staging|production]
-./scripts/server-pull.sh [staging|production] [SERVER_IP]
+bin/maintenance <enable|disable|status> <production|staging|local>
 ```
 
 ---
