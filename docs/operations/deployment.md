@@ -233,6 +233,18 @@ SECRET_KEY_BASE=<secret>
 RAILS_MASTER_KEY=<master_key>
 ```
 
+### Fermer ou rouvrir sans redéployer
+
+```bash
+bin/maintenance status production    # état du site, du fichier et de MAINTENANCE_MODE
+bin/maintenance enable production    # ferme tout de suite
+bin/maintenance disable production   # rouvre
+```
+
+À lancer depuis son poste (alias SSH `circographe-deploy`, ou `MAINTENANCE_SSH_HOST`) ; `staging` et `local` marchent aussi.
+Le script écrit `/tmp/maintenance` dans le conteneur : un déploiement l'efface. Tant que `MAINTENANCE_MODE` vaut `true`,
+`disable` ne rouvre pas le site.
+
 ### Middleware (rappel)
 
 `app/middleware/maintenance_mode_middleware.rb`
