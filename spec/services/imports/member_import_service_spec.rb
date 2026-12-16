@@ -163,6 +163,13 @@ RSpec.describe Imports::MemberImportService do
     expect(Payment.count).to eq(1)
   end
 
+  it "records a payment whose method the file says nobody knows" do
+    row = run_import(import_csv_line(payment_method: "Inconnu")).import_rows.sole
+
+    expect(row).to be_created
+    expect(row.person.payments.sole).to have_attributes(payment_method: "unknown", status: "success")
+  end
+
   it "still skips a known number whose payment method is unreadable: it was imported before the check" do
     run_import(import_csv_line)
 
@@ -189,6 +196,65 @@ RSpec.describe Imports::MemberImportService do
     alice, leo = run.import_rows.map(&:person)
     expect(alice.newsletter_subscriber).to be_subscribed
     expect(leo.newsletter_subscriber).not_to be_subscribed
+  end
+
+  it "follows the most recent newsletter answer, on paper or on the site" do
+    paper = ->(year, answer) { run_import(import_csv_line(member_number: "#{year}C001", payment_date: "10/08/20#{year}", newsletter: answer)).import_rows.sole }
+    subscriber = -> { NewsletterSubscriber.find_by(email: "alice@example.test") }
+
+    paper.("24", "Oui")
+    expect(subscriber.call).to have_attributes(subscribed: true, source: "import", subscribed_at: Time.zone.local(2024, 8, 10))
+    expect(paper.("25", "Non")).to be_renewed
+    expect(subscriber.call).to have_attributes(subscribed: false, unsubscribed_at: Time.zone.local(2025, 8, 10))
+    paper.("23", "Oui") # an older file imported afterwards
+    expect(subscriber.call).not_to be_subscribed
+
+    subscriber.call.resubscribe! # on the site, after the 2026 form
+    subscriber.call.update!(subscribed_at: Time.zone.local(2026, 9, 1))
+    paper.("26", "Non")
+    expect(subscriber.call).to be_subscribed
+  end
+
+  it "subscribes someone who says yes at a renewal, and leaves an empty answer alone" do
+    run_import(import_csv_line(newsletter: "Non"))
+    run_import(import_csv_line(member_number: "26C001", payment_date: "15/01/2026", newsletter: ""))
+    expect(NewsletterSubscriber.count).to eq(0)
+
+    run_import(import_csv_line(member_number: "27C001", payment_date: "15/12/2026", newsletter: "Oui"))
+    expect(Person.find_by!(email: "alice@example.test").newsletter_subscriber).to be_subscribed
+  end
+
+  it "unsubscribes after a no, even when an older import dated the subscription from the import day" do
+    run_import(import_csv_line(newsletter: "Oui"))
+    NewsletterSubscriber.sole.update!(source: nil, subscribed_at: Time.current)
+
+    run_import(import_csv_line(member_number: "26C001", payment_date: "15/01/2026", newsletter: "Non"))
+    expect(NewsletterSubscriber.sole).not_to be_subscribed
+  end
+
+  it "has nothing to say about a line already imported, whatever its date or name became" do
+    run_import(import_csv_line)
+    Person.find_by!(email: "alice@example.test").update!(last_name: "Durand")
+
+    run = run_import(import_csv_line(payment_date: "10/08/1990"), import_csv_line(first_name: ""), import_csv_line(payment_date: ""),
+                     import_csv_line(first_name: "", birth_date: "", email: "", phone: ""))
+    expect(run.import_rows.map(&:status)).to all(eq("duplicate"))
+  end
+
+  it "reports a number already given to someone else, instead of calling that person a duplicate" do
+    leo = { last_name: "Martin", birth_date: "02/02/1992", email: "leo@example.test", phone: "0611111111" }
+    run = run_import(import_csv_line, import_csv_line(first_name: "Léo", **leo), import_csv_line(first_name: "", **leo))
+
+    expect(run.import_rows.order(:line_number).last(2)).to all(have_attributes(status: "error", message: include("25C001", "Alice Dupont")))
+    expect(Person.where(first_name: "Léo")).to be_empty
+  end
+
+  it "leaves out numbers reserved in advance, not yet given" do
+    blank = { first_name: "", birth_date: "", email: "", phone: "", amount: "", payment_date: "", payment_method: "", newsletter: "" }
+    run = run_import(import_csv_line(**blank, last_name: "?"), import_csv_line(**blank, last_name: "", member_number: "25C002"),
+                     import_csv_line(**blank, last_name: "Pupille", member_number: "25C003", amount: "10"))
+
+    expect(run.import_rows.map(&:status)).to eq(%w[ignored ignored error])
   end
 
   it "marks the run failed instead of leaving it running on malformed CSV" do

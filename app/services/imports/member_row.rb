@@ -83,7 +83,8 @@ module Imports
       Priceable.euros_to_cents(data["amount"])
     end
 
-    # nil quand le fichier ne le dit pas (« Autre », « ? », vide) : jamais deviné.
+    # nil quand le fichier ne le dit pas (« Autre », « ? », vide) : jamais deviné. « Inconnu », écrit exprès,
+    # veut dire que plus personne ne le sait : le paiement est enregistré tel quel.
     def payment_method
       case data["payment_method"].to_s.downcase
       when /chèque|cheque|check/ then "cheque"
@@ -91,11 +92,21 @@ module Imports
       when /virement|transfer/ then "transfer"
       when /offert|offered/ then "offered"
       when /esp[èe]ce|cash|liquide/ then "cash"
+      when /\Ainconnu/ then "unknown"
       end
     end
 
     %w[image_rights newsletter get_involved].each do |key|
       define_method(:"#{key}?") { data[key].to_s.downcase.in?(%w[oui yes 1 true x]) }
+    end
+
+    # « Non » écrit ; une case vide n'est pas un refus.
+    def newsletter_refused? = data["newsletter"].to_s.downcase.in?(%w[non no 0 false])
+
+    # Numéro réservé d'avance dans le tableur (« 26C325 », nom vide ou « ? ») : personne à importer.
+    def empty?
+      first_name.blank? && last_name.to_s.delete("?").blank? &&
+        data.values_at("birth_date", "email", "phone", "amount", "payment_date").all?(&:blank?)
     end
 
     # Comparaison d'identité tolérante (accents, casse, espaces) pour reconnaître la même personne.

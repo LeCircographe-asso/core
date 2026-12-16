@@ -493,6 +493,29 @@ en:
       no_current_membership_alert: This person has no ongoing membership.
       expired: "Expired"
       stopped: "Stopped"
+      payments:
+        open: "Record the payment"
+        missing_title: "Payment not recorded"
+        missing_item: "%{type}, from %{from} to %{to}"
+        new:
+          title: "Record the payment"
+          membership: "Membership"
+          membership_value: "%{type}, from %{from} to %{to} (price: %{price})"
+          file: "In the imported file"
+          file_value: "amount \"%{amount}\", method \"%{method}\", date %{date}"
+          person_notes: "Note on the record"
+          payment_method: "Payment method"
+          choose: "Choose…"
+          paid_on: "Paid on"
+          amount: "Amount paid (€)"
+          amount_hint: "The amount actually received. Leave empty for an offered membership."
+          offer_reason: "Reason for the offer (who offered it, why)"
+          notes: "Note about the payment (optional)"
+          submit: "Record the payment"
+          submitting: "Saving…"
+          cancel: "Back to the record"
+        create:
+          success: "Payment recorded."
       correction:
         open: "Correct"
         title: "Correct the membership"
@@ -971,7 +994,7 @@ en:
     health_reports:
       people_to_review:
         title: "Records to check"
-        hint: "Mostly data from the imported spreadsheet. A record leaves the list once corrected. If a payment really was in cash, change its \"Import CSV\" note."
+        hint: "Mostly data from the imported spreadsheet. A record leaves the list once corrected. If a payment really was in cash, change its \"Import CSV\" note. If nobody knows how it was paid, choose \"Unknown method\"."
         empty: "No record to check."
         person: "Person"
         number: "Number"
@@ -1694,6 +1717,7 @@ en:
     cheque: "Cheque"
     transfer: "Bank transfer"
     offered: "Offered"
+    unknown: "Unknown method"
     pending: "Pay later"
   services:
     base:
@@ -1770,6 +1794,8 @@ en:
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
       no_usable_contribution: "This person has no usable contribution (none, used up, suspended or expired): the attendance is not recorded."
       restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
+      membership_already_paid: "This membership already has a payment (perhaps cancelled: restore it from the payments list)."
+      paid_on_out_of_range: "must be between %{from} and %{to}"
       payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
@@ -2039,10 +2065,12 @@ en:
       still_rejected: "Still to fix: %{message}"
       done: "Row %{line} imported again: %{status}."
     rows:
+      empty: "Reserved number, line still empty"
+      number_of_someone_else: "Number %{number} already given to %{name}: put the right number on this line"
       missing_name: "First or last name missing"
       missing_payment_date: "Payment date missing or unreadable (accepted: YYYY-MM-DD or DD/MM/YYYY)"
       birth_date_invalid: "Birth date unreadable or impossible (\"%{value}\"): correct it, or leave it blank if unknown"
-      payment_method_unknown: "Unknown payment method (\"%{value}\"): use Espèces, Carte, Chèque, Virement or Offert"
+      payment_method_unknown: "Unknown payment method (\"%{value}\"): use Espèces, Carte, Chèque, Virement, Offert, or Inconnu if nobody knows"
       amount_missing: "Amount paid missing (\"%{value}\")"
       payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected from %{from} to %{to}"
       duplicate_number: "Member number %{number} already stored"
@@ -2218,6 +2246,7 @@ en:
     payment_method: "The payment method"
     total_cents: "The total amount"
     amount_cents: "The amount"
+    paid_on: "The payment date"
     offer_reason: "The reason for the offer"
     recorded_by: "The person recording"
     item_type: "The type of item"

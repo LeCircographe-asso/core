@@ -18,7 +18,8 @@ class Payment < ApplicationRecord
   has_many :payment_audit_logs, dependent: :destroy
 
   enum :status, { success: 0, pending: 1, cancel: 2 }, default: :pending
-  enum :payment_method, { cash: 0, card: 1, cheque: 2, transfer: 3, offered: 4 }, default: :cash
+  # « unknown » : argent bien reçu, mais personne ne sait plus comment (anciens tableurs). Jamais proposé à la vente.
+  enum :payment_method, { cash: 0, card: 1, cheque: 2, transfer: 3, offered: 4, unknown: 5 }, default: :cash
 
   validates :offer_reason, presence: true, if: :is_offered?
 

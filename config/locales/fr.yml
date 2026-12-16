@@ -120,6 +120,7 @@ fr:
     payment_method: "Le moyen de paiement"
     total_cents: "Le montant total"
     amount_cents: "Le montant"
+    paid_on: "La date de paiement"
     offer_reason: "La raison de l'offre"
     recorded_by: "La personne qui enregistre"
     item_type: "Le type d'article"
@@ -957,7 +958,7 @@ fr:
     health_reports:
       people_to_review:
         title: "Fiches à vérifier"
-        hint: "Surtout des données venues du tableur importé. Une fiche sort de la liste dès qu'elle est corrigée. Si un paiement était vraiment en espèces, changez sa note « Import CSV »."
+        hint: "Surtout des données venues du tableur importé. Une fiche sort de la liste dès qu'elle est corrigée. Si un paiement était vraiment en espèces, changez sa note « Import CSV ». Si personne ne sait comment il a été payé, choisissez « Moyen inconnu »."
         empty: "Aucune fiche à vérifier."
         person: "Personne"
         number: "Numéro"
@@ -1059,6 +1060,29 @@ fr:
       no_current_membership_alert: Cette personne n'a pas d'adhésion en cours.
       expired: "Expirée"
       stopped: "Arrêtée"
+      payments:
+        open: "Enregistrer le paiement"
+        missing_title: "Paiement non enregistré"
+        missing_item: "%{type}, du %{from} au %{to}"
+        new:
+          title: "Enregistrer le paiement"
+          membership: "Adhésion"
+          membership_value: "%{type}, du %{from} au %{to} (tarif : %{price})"
+          file: "Dans le fichier importé"
+          file_value: "montant « %{amount} », moyen « %{method} », date %{date}"
+          person_notes: "Note de la fiche"
+          payment_method: "Moyen de paiement"
+          choose: "Choisir…"
+          paid_on: "Payé le"
+          amount: "Montant payé (€)"
+          amount_hint: "Le montant réellement reçu. Rien à saisir pour une adhésion offerte."
+          offer_reason: "Raison de l'offre (qui l'a offerte, pourquoi)"
+          notes: "Note sur le paiement (facultatif)"
+          submit: "Enregistrer le paiement"
+          submitting: "Enregistrement…"
+          cancel: "Retour à la fiche"
+        create:
+          success: "Paiement enregistré."
       correction:
         open: "Corriger"
         title: "Corriger l'adhésion"
@@ -1528,6 +1552,7 @@ fr:
     cheque: "Chèque"
     transfer: "Virement"
     offered: "Offert"
+    unknown: "Moyen inconnu"
     pending: "À payer plus tard"
   services:
     base:
@@ -1604,6 +1629,8 @@ fr:
       super_admin_already_exists: "Un super-admin existe déjà : les autres comptes se créent depuis l'interface d'administration."
       no_usable_contribution: "Cette personne n'a pas de cotisation utilisable (aucune, épuisée, suspendue ou expirée) : la présence n'est pas enregistrée."
       restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
+      membership_already_paid: "Cette adhésion a déjà un paiement (peut-être annulé : il se restaure depuis la liste des paiements)."
+      paid_on_out_of_range: "doit être entre le %{from} et le %{to}"
       payment_total_mismatch: "Le total (%{total}) doit rester égal à la somme des articles vendus (%{lines})."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
@@ -1642,10 +1669,12 @@ fr:
       still_rejected: "Toujours à traiter : %{message}"
       done: "Ligne %{line} réimportée : %{status}."
     rows:
+      empty: "Numéro réservé, ligne encore vide"
+      number_of_someone_else: "Numéro %{number} déjà donné à %{name} : mettre le bon numéro sur cette ligne"
       missing_name: "Prénom ou nom manquant"
       missing_payment_date: "Date de paiement manquante ou illisible (formats acceptés : AAAA-MM-JJ ou JJ/MM/AAAA)"
       birth_date_invalid: "Date de naissance illisible ou impossible (« %{value} ») : à corriger, ou à vider si elle est inconnue"
-      payment_method_unknown: "Mode de paiement inconnu (« %{value} ») : indiquer Espèces, Carte, Chèque, Virement ou Offert"
+      payment_method_unknown: "Mode de paiement inconnu (« %{value} ») : indiquer Espèces, Carte, Chèque, Virement, Offert, ou Inconnu si personne ne le sait"
       amount_missing: "Montant payé manquant (« %{value} »)"
       payment_date_out_of_range: "Date de paiement %{date} incohérente avec le numéro %{number} : attendue du %{from} au %{to}"
       duplicate_number: "Numéro d'adhérent %{number} déjà en base"

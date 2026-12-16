@@ -22,7 +22,7 @@ module People
     validates :updated_by_id, presence: true
     validate :payment_identifier_present
     validates :total_cents, numericality: { greater_than: 0 }, allow_nil: true
-    validates :payment_method, inclusion: { in: %w[cash card cheque transfer offered] }, allow_nil: true
+    validates :payment_method, inclusion: { in: Payment.payment_methods.keys }, allow_nil: true
     validates :status, inclusion: { in: %w[pending success cancel] }, allow_nil: true
     validate :offer_reason_required_for_offered_update
 

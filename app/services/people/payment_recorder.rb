@@ -20,7 +20,7 @@ module People
     # Sent by the form: the same form sent twice gives the same uuid, so one payment only (unique index).
     attribute :request_uuid, :string
 
-    validates :payment_method, presence: true, inclusion: { in: %w[cash card cheque transfer offered] }
+    validates :payment_method, presence: true, inclusion: { in: Payment.payment_methods.keys }
     validates :status, presence: true, inclusion: { in: %w[pending success cancel] }
     validate :person_present
     validate :recorded_by_present

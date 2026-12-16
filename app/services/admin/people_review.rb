@@ -8,7 +8,7 @@ module Admin
     IMPORT_NOTE = "Import CSV"
     RECORD_ISSUES = %i[birth_date_missing birth_date_implausible minor_without_contact no_contact].freeze
 
-    Issue = Data.define(:key, :date) do
+    Issue = Data.define(:key, :date, :membership_id) do
       def on_record? = RECORD_ISSUES.include?(key)
     end
     Entry = Data.define(:person, :issues)
@@ -43,17 +43,17 @@ module Admin
     end
 
     def dated_issues(person)
-      memberships_without_payment.fetch(person.id, []).map { |date| issue(:membership_without_payment, date) } +
+      memberships_without_payment.fetch(person.id, []).map { |id, date| issue(:membership_without_payment, date, membership_id: id) } +
         guessed_cash_payments.fetch(person.id, []).map { |date| issue(:import_method_unknown, date) }
     end
 
-    # Adhésions que le tableur exporte (Cirque, hors attente) sans paiement réussi.
+    # Adhésions que le tableur exporte (Cirque, hors attente) sans paiement réussi. Une vente annulée n'en est pas une.
     def memberships_without_payment
       @memberships_without_payment ||= begin
         paid = PaymentLine.joins(:payment).merge(Payment.success).where(item_type: "Membership").select(:item_id)
-        Membership.where.not(status: :pending).where.not(id: paid).joins(:membership_type)
-                  .merge(MembershipType.where(category: :circus)).pluck(:person_id, :started_at)
-                  .group_by(&:first).transform_values { |pairs| pairs.map { |_id, started_at| started_at.to_date }.sort }
+        to_record = Membership.without_payment.ids.to_set
+        Membership.where.not(status: %i[pending inactive]).where.not(id: paid).circus.order(:started_at).pluck(:person_id, :id, :started_at)
+                  .group_by(&:first).transform_values { |rows| rows.map { |_person_id, id, date| [ (id if to_record.include?(id)), date.to_date ] } }
       end
     end
 
@@ -72,6 +72,6 @@ module Admin
       end
     end
 
-    def issue(key, date = nil) = Issue.new(key:, date:)
+    def issue(key, date = nil, membership_id: nil) = Issue.new(key:, date:, membership_id:)
   end
 end
