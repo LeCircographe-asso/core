@@ -630,6 +630,9 @@ fr:
           room_booking:
             name: "Réservation de la salle"
             description: "Demandes de salle depuis le formulaire de contact, suivi et planning de la semaine dans l'admin, emails au demandeur. Reste à faire : l'envoi vers Google Agenda."
+          blog:
+            name: Blog et actualités
+            description: "Articles publics et onglet « Actualités » de la page Nos activités. Désactivé, les articles ne sont plus visibles sur le site, mais on peut toujours les préparer dans l'admin."
           public_registration:
             name: Inscriptions publiques
             description: Création de compte depuis le site. La connexion reste possible quand c'est désactivé.
@@ -735,6 +738,13 @@ fr:
         create: Créer
         cancel: Annuler
     blogs:
+      disabled: "Le blog est désactivé : vous pouvez préparer des articles, mais ils ne sont pas visibles sur le site."
+      publication:
+        status_label: "Statut"
+        statuses:
+          draft: "Brouillon"
+          published: "Publié"
+        status_hint: "Un brouillon n'est visible que dans l'admin. La date affichée sur le site est celle de la publication."
       create:
         created: Blog créé avec succès
       update:
@@ -2296,7 +2306,9 @@ fr:
         events:
           eyebrow: Moments partagés
           heading: Événements et actualités
+          heading_without_news: Événements
           intro: Tout au long de l’année, le Circographe propose des expositions, des plateaux partagés, des soirées d’ouverture de piste et des rendez-vous associatifs ouverts au quartier. Filtre les actualités pour préparer ta prochaine venue.
+          intro_without_news: Tout au long de l’année, le Circographe propose des expositions, des plateaux partagés, des soirées d’ouverture de piste et des rendez-vous associatifs ouverts au quartier.
           filter_eyebrow: Programmation
           filter_heading: Filtre les activités qui t'intéressent
           filter_label: Filtres des activités

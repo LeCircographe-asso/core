@@ -12,10 +12,11 @@ class FeatureFlag
     def switchable? = source == :switch
   end
 
-  # key => ENV variable of the server default (nil: off by default).
+  # key => ENV variable of the server default (nil: fixed default, see .default).
   SWITCHES = {
     public_registration: "PUBLIC_REGISTRATION_ENABLED",
     room_booking: "ROOM_BOOKING_ENABLED",
+    blog: nil,
     bug_report_widget: nil
   }.freeze
 
@@ -34,6 +35,7 @@ class FeatureFlag
       case key.to_sym
       when :public_registration then Rails.application.config.x.public_registration_enabled
       when :room_booking then Rails.application.config.x.room_booking_enabled
+      when :blog then true
       when :bug_report_widget then false
       else raise ArgumentError, "Unknown switch: #{key}"
       end

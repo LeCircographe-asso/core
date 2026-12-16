@@ -469,6 +469,9 @@ en:
           room_booking:
             name: "Room booking"
             description: "Room requests from the contact form, follow-up and weekly planning in the admin, emails to the requester. Still to do: sending to Google Calendar."
+          blog:
+            name: Blog and news
+            description: "Public articles and the \"News\" tab of the Our activities page. When off, articles are no longer visible on the website, but they can still be prepared in the admin."
           public_registration:
             name: Public sign-up
             description: Account creation from the website. Signing in still works when it is off.
@@ -771,6 +774,13 @@ en:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
     blogs:
+      disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
+      publication:
+        status_label: "Status"
+        statuses:
+          draft: "Draft"
+          published: "Published"
+        status_hint: "A draft is only visible in the admin. The date shown on the website is the publication date."
       create:
         created: "Blog created"
       update:
@@ -1622,7 +1632,9 @@ en:
         events:
           eyebrow: Shared moments
           heading: Events and news
+          heading_without_news: Events
           intro: All year round, Le Circographe hosts exhibitions, shared stages, open ring nights and community gatherings open to the neighbourhood. Filter the news to plan your next visit.
+          intro_without_news: All year round, Le Circographe hosts exhibitions, shared stages, open ring nights and community gatherings open to the neighbourhood.
           filter_eyebrow: Programme
           filter_heading: Filter the activities you're interested in
           filter_label: Activity filters
