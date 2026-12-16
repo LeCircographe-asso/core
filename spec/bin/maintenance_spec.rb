@@ -76,6 +76,15 @@ RSpec.describe "bin/maintenance" do
     expect(err).to include("config/deploy.production.yml")
   end
 
+  it "does not mistake the shell's MAINTENANCE_MODE for the local server's" do
+    fake("curl", "printf 503")
+    out, err, status = run("disable", "local")
+
+    expect(status).not_to be_success
+    expect(out).to include("unknown (set in the server process)")
+    expect(err).to include("restart bin/dev")
+  end
+
   it "fails when no container is running" do
     _out, err, status = run("enable", "production", containers: "")
 

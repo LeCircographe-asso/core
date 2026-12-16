@@ -30,15 +30,16 @@ case "$target" in
   *) usage ;;
 esac
 
-# Prints "flag=<on|off>" and "env=<value>".
+# Prints "flag=<on|off>" and "env=<value>". Locally the server is another process: this shell's
+# MAINTENANCE_MODE says nothing about it, so it is not reported.
 run_local() {
   local flag="${APP_ROOT}/tmp/maintenance.flag"
   case "$action" in
     enable)  mkdir -p "${APP_ROOT}/tmp"; echo true > "$flag" ;;
-    disable) rm -f "$flag" ;;
+    disable) rm -f "$flag" /tmp/maintenance ;;
   esac
-  if [[ -f "$flag" ]]; then echo "flag=on"; else echo "flag=off"; fi
-  echo "env=${MAINTENANCE_MODE:-}"
+  if [[ -f "$flag" || -f /tmp/maintenance ]]; then echo "flag=on"; else echo "flag=off"; fi
+  echo "env=unknown (set in the server process)"
 }
 
 run_remote() {
@@ -78,7 +79,9 @@ if [[ "$action" == "enable" && "$code" != "503" ]]; then
 fi
 
 if [[ "$action" == "disable" && "$code" == "503" ]]; then
-  if [[ "$(tr '[:upper:]' '[:lower:]' <<< "$env_mode")" == "true" ]]; then
+  if [[ "$target" == "local" ]]; then
+    echo "Still closed: the server was started with MAINTENANCE_MODE=true. Set it to false, then restart bin/dev." >&2
+  elif [[ "$(tr '[:upper:]' '[:lower:]' <<< "$env_mode")" == "true" ]]; then
     echo "Still closed: MAINTENANCE_MODE is true. Set it to false in config/deploy.${target}.yml, then deploy." >&2
   else
     echo "Still answering 503 although maintenance is off: check the app logs." >&2
