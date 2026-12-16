@@ -236,14 +236,16 @@ RSpec.describe Imports::MemberImportService do
     run_import(import_csv_line)
     Person.find_by!(email: "alice@example.test").update!(last_name: "Durand")
 
-    run = run_import(import_csv_line(payment_date: "10/08/1990"), import_csv_line(first_name: ""), import_csv_line(payment_date: ""))
+    run = run_import(import_csv_line(payment_date: "10/08/1990"), import_csv_line(first_name: ""), import_csv_line(payment_date: ""),
+                     import_csv_line(first_name: "", birth_date: "", email: "", phone: ""))
     expect(run.import_rows.map(&:status)).to all(eq("duplicate"))
   end
 
   it "reports a number already given to someone else, instead of calling that person a duplicate" do
-    run = run_import(import_csv_line, import_csv_line(first_name: "Léo", last_name: "Martin", birth_date: "02/02/1992", email: "leo@example.test", phone: "0611111111"))
+    leo = { last_name: "Martin", birth_date: "02/02/1992", email: "leo@example.test", phone: "0611111111" }
+    run = run_import(import_csv_line, import_csv_line(first_name: "Léo", **leo), import_csv_line(first_name: "", **leo))
 
-    expect(run.import_rows.last).to have_attributes(status: "error", message: include("25C001", "Alice Dupont"))
+    expect(run.import_rows.order(:line_number).last(2)).to all(have_attributes(status: "error", message: include("25C001", "Alice Dupont")))
     expect(Person.where(first_name: "Léo")).to be_empty
   end
 

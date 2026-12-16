@@ -127,10 +127,12 @@ module Imports
     end
 
     # Une seule information commune suffit : un nom ou un contact a pu être corrigé sur la fiche depuis.
+    # Sans nom complet ni rien d'autre à comparer, rien ne dit que c'est quelqu'un d'autre.
     def already_imported?(owner)
-      return true if row.first_name.blank? || row.last_name.blank? || row.same_identity?(owner)
+      return true if row.same_identity?(owner)
 
-      %i[birth_date email phone].any? { |field| (value = row.public_send(field)).present? && value == owner.public_send(field) }
+      known = %i[birth_date email phone].filter_map { |field| [ row.public_send(field), owner.public_send(field) ].then { |pair| pair if pair.all?(&:present?) } }
+      known.any? { |value, stored| value == stored } || (known.empty? && (row.first_name.blank? || row.last_name.blank?))
     end
 
     # Le numéro est déjà connu, sur une fiche ou dans un historique : la ligne a déjà été importée.
