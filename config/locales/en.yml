@@ -2065,6 +2065,8 @@ en:
       still_rejected: "Still to fix: %{message}"
       done: "Row %{line} imported again: %{status}."
     rows:
+      empty: "Reserved number, line still empty"
+      number_of_someone_else: "Number %{number} already given to %{name}: put the right number on this line"
       missing_name: "First or last name missing"
       missing_payment_date: "Payment date missing or unreadable (accepted: YYYY-MM-DD or DD/MM/YYYY)"
       birth_date_invalid: "Birth date unreadable or impossible (\"%{value}\"): correct it, or leave it blank if unknown"

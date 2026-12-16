@@ -15,6 +15,14 @@ module Imports
     # même personne et numéro d'une autre année, l'adhésion s'ajoute à sa fiche (renew!). Rien n'est fusionné
     # sur une simple ressemblance : un doute devient un conflit à arbitrer.
     def classify
+      return [ :ignored, I18n.t("imports.rows.empty") ] if row.empty?
+      # Avant tout contrôle de valeur : une ligne déjà importée n'a plus rien à corriger, sauf si son numéro
+      # est celui d'une autre personne (donné deux fois dans le fichier), qui manquerait alors sans bruit.
+      if row.member_number && (owner = number_owner)
+        return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ] if already_imported?(owner)
+
+        return [ :error, I18n.t("imports.rows.number_of_someone_else", number: row.member_number, name: owner.full_name) ]
+      end
       return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
       return [ :error, I18n.t("imports.rows.missing_payment_date") ] unless row.payment_date_given?
       if (window = row.payment_window) && !window.cover?(row.payment_date)
@@ -22,9 +30,6 @@ module Imports
                                                                             from: I18n.l(window.first), to: I18n.l(window.last)) ]
       end
 
-      if row.member_number && (owner = number_owner)
-        return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ]
-      end
       if (problem = value_problem)
         return [ :error, problem ]
       end
@@ -71,7 +76,7 @@ module Imports
         # Datée du paiement du fichier, pas du jour de l'import : c'est ce qui construit l'historique.
         person = Person.create!(person_attributes(drop_conflicting_contacts).merge(created_at: row.payment_date))
         record_member_number(person)
-        subscribe_to_newsletter(person) if row.newsletter? && person.email
+        apply_newsletter_answer(person)
         add_membership(person)
         person
       end
@@ -83,6 +88,7 @@ module Imports
       ActiveRecord::Base.transaction do
         track_current_number(person)
         record_member_number(person)
+        apply_newsletter_answer(person)
         add_membership(person)
         rebuild_number_chain(person)
         date_from_first_payment(person)
@@ -95,11 +101,36 @@ module Imports
 
     attr_reader :row, :recorded_by
 
-    # Une inscription déjà connue (formulaire du site, désinscription) garde son état ; on la relie à la fiche.
-    def subscribe_to_newsletter(person)
-      subscriber = NewsletterSubscriber.find_or_initialize_by(email: person.email)
-      subscriber.person ||= person
-      subscriber.save!
+    # Le choix le plus récent compte, sur le papier ou sur le site : « Oui » inscrit, « Non » désinscrit, vide ne
+    # change rien. Un formulaire plus ancien qu'une adhésion déjà en base ne change rien non plus.
+    def apply_newsletter_answer(person)
+      return if person.email.blank? || person.memberships.exists?(created_at: (row.payment_date + 1).beginning_of_day..)
+
+      subscriber = NewsletterSubscriber.find_by(email: person.email)
+      subscriber&.update!(person:) if subscriber && subscriber.person.nil?
+      return if subscriber && !chosen_before_this_form?(subscriber)
+
+      if row.newsletter? && !subscriber&.subscribed?
+        subscriber ||= NewsletterSubscriber.new(email: person.email, person:, source: "import")
+        subscriber.update!(subscribed: true, subscribed_at: row.payment_date, unsubscribed_at: nil)
+      elsif row.newsletter_refused? && subscriber&.subscribed?
+        subscriber.update!(subscribed: false, unsubscribed_at: row.payment_date)
+      end
+    end
+
+    # Sans origine : inscrit par un ancien import, daté du jour de l'import et non du formulaire.
+    def chosen_before_this_form?(subscriber)
+      return true if subscriber.subscribed? && subscriber.source.blank?
+
+      chosen_at = subscriber.subscribed? ? subscriber.subscribed_at : subscriber.unsubscribed_at
+      chosen_at.present? && chosen_at.to_date < row.payment_date
+    end
+
+    # Une seule information commune suffit : un nom ou un contact a pu être corrigé sur la fiche depuis.
+    def already_imported?(owner)
+      return true if row.first_name.blank? || row.last_name.blank? || row.same_identity?(owner)
+
+      %i[birth_date email phone].any? { |field| (value = row.public_send(field)).present? && value == owner.public_send(field) }
     end
 
     # Le numéro est déjà connu, sur une fiche ou dans un historique : la ligne a déjà été importée.

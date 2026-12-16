@@ -100,6 +100,15 @@ module Imports
       define_method(:"#{key}?") { data[key].to_s.downcase.in?(%w[oui yes 1 true x]) }
     end
 
+    # « Non » écrit ; une case vide n'est pas un refus.
+    def newsletter_refused? = data["newsletter"].to_s.downcase.in?(%w[non no 0 false])
+
+    # Numéro réservé d'avance dans le tableur (« 26C325 », nom vide ou « ? ») : personne à importer.
+    def empty?
+      first_name.blank? && last_name.to_s.delete("?").blank? &&
+        data.values_at("birth_date", "email", "phone", "amount", "payment_date").all?(&:blank?)
+    end
+
     # Comparaison d'identité tolérante (accents, casse, espaces) pour reconnaître la même personne.
     def same_identity?(person)
       Person.identity_key(first_name, last_name) == Person.identity_key(person.first_name, person.last_name)
