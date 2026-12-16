@@ -775,6 +775,9 @@ en:
         failure: "The attendance could not be deleted"
     blogs:
       disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
+      form:
+        save: "Save"
+        cover_hint: "Optional. JPEG, PNG, WebP or GIF, %{max} MB max."
       publication:
         status_label: "Status"
         statuses:
@@ -1903,6 +1906,18 @@ en:
       success: Your report was sent successfully.
       rate_limited: Too many reports sent recently. Please try again in a few minutes.
       error: Something went wrong while sending. Please try again in a moment.
+  blogs:
+    index:
+      heading: "News"
+      back: "Back to our activities"
+      meta_description: "Articles and news from Le Circographe, a place for circus and graphic arts."
+    show:
+      back: "Back to news"
+      draft: "Draft: only the team can see this page."
+      tags: "Topics"
+    grid:
+      read_more: "Read more"
+      empty: "No news published yet. Follow us on social media or subscribe to the newsletter to stay informed."
   gallery_albums:
     card:
       photos:
@@ -2319,6 +2334,11 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      blog:
+        title: "Title"
+        content: "Content"
+        cover_image: "Cover image"
+        tags: "Topics"
       attendance:
         person: "This person"
         person_id: "This person"

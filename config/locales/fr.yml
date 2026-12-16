@@ -126,6 +126,11 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      blog:
+        title: "Titre"
+        content: "Contenu"
+        cover_image: "Image de couverture"
+        tags: "Thèmes"
       attendance:
         person: "Cette personne"
         person_id: "Cette personne"
@@ -739,6 +744,9 @@ fr:
         cancel: Annuler
     blogs:
       disabled: "Le blog est désactivé : vous pouvez préparer des articles, mais ils ne sont pas visibles sur le site."
+      form:
+        save: "Enregistrer"
+        cover_hint: "Facultatif. JPEG, PNG, WebP ou GIF, %{max} Mo maximum."
       publication:
         status_label: "Statut"
         statuses:
@@ -1374,6 +1382,18 @@ fr:
       success: Votre signalement a bien été envoyé.
       rate_limited: Trop de signalements envoyés récemment. Réessayez dans quelques minutes.
       error: Une erreur est survenue lors de l'envoi. Réessayez dans quelques instants.
+  blogs:
+    index:
+      heading: "Actualités"
+      back: "Retour à nos activités"
+      meta_description: "Les articles et les nouvelles du Circographe, lieu de cirque et d'arts graphiques."
+    show:
+      back: "Retour aux actualités"
+      draft: "Brouillon : seule l'équipe voit cette page."
+      tags: "Thèmes"
+    grid:
+      read_more: "Lire la suite"
+      empty: "Aucune actualité publiée pour l'instant. Suivez-nous sur les réseaux ou abonnez-vous à la newsletter pour rester informé·e."
   gallery_albums:
     card:
       photos:

@@ -3,12 +3,16 @@
 # Article public. Brouillon tant qu'il n'a pas de date de publication : invisible du public
 # (blogs_controller, /actualites). L'interrupteur `blog` (FeatureFlag) masque tout, publié ou non.
 class Blog < ApplicationRecord
+  include AttachedImageValidatable
+
   STATUSES = %w[draft published].freeze
 
   has_rich_text :content
   has_one_attached :cover_image
-  has_many :tag_blogs
+  has_many :tag_blogs, dependent: :destroy
   has_many :tags, through: :tag_blogs
+
+  validate -> { validate_image_attachment(cover_image) }
 
   scope :published, -> { where.not(published_at: nil) }
   scope :latest_first, -> { order(published_at: :desc, id: :desc) }
