@@ -777,6 +777,7 @@ en:
       disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
       form:
         save: "Save"
+        cover_hint: "Optional. JPEG, PNG, WebP or GIF, %{max} MB max."
       publication:
         status_label: "Status"
         statuses:
@@ -2336,6 +2337,7 @@ en:
       blog:
         title: "Title"
         content: "Content"
+        cover_image: "Cover image"
         tags: "Topics"
       attendance:
         person: "This person"

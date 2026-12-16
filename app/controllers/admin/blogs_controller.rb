@@ -37,10 +37,14 @@ module Admin
     end
 
     def update
-      @blog.assign_attributes(blog_params)
-      @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
+      # `tag_ids=` écrit tout de suite en base : annulé si l'article est refusé (image non valide).
+      saved = Blog.transaction do
+        @blog.assign_attributes(blog_params)
+        @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
+        @blog.save || raise(ActiveRecord::Rollback)
+      end
 
-      if @blog.save
+      if saved
         redirect_to admin_blogs_path, notice: t(".updated")
       else
         @tags = Tag.all
@@ -64,7 +68,7 @@ module Admin
     end
 
     def blog_params
-      params.expect(blog: %i[title content status])
+      params.expect(blog: %i[title content status cover_image])
     end
   end
 end

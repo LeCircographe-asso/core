@@ -18,6 +18,16 @@
     <%= form.rich_textarea :content, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": blog.errors[:content].none?, "border-red-400 focus:outline-red-600": blog.errors[:content].any?}] %>
   </div>
 
+  <div class="my-5">
+    <%= form.label :cover_image %>
+    <%# Un envoi refusé n'est pas enregistré : il n'a pas d'adresse à afficher. %>
+    <% if blog.cover_image.attached? && blog.cover_image.blob.persisted? %>
+      <%= image_tag blog_cover_source(blog, 800), alt: "", class: "mt-2 h-32 w-auto rounded-md object-cover" %>
+    <% end %>
+    <%= form.file_field :cover_image, accept: AttachedImageValidatable::ALLOWED_CONTENT_TYPES.join(","), class: "mt-2 block w-full text-sm", aria: { describedby: "blog_cover_image_hint" } %>
+    <p id="blog_cover_image_hint" class="mt-1 text-sm text-gray-600"><%= t("admin.blogs.form.cover_hint", max: AttachedImageValidatable::MAX_UPLOAD_SIZE / 1.megabyte) %></p>
+  </div>
+
   <% if @tags.any? %>
     <fieldset class="my-5">
       <legend><%= Blog.human_attribute_name(:tags) %></legend>

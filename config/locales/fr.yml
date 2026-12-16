@@ -129,6 +129,7 @@ fr:
       blog:
         title: "Titre"
         content: "Contenu"
+        cover_image: "Image de couverture"
         tags: "Thèmes"
       attendance:
         person: "Cette personne"
@@ -745,6 +746,7 @@ fr:
       disabled: "Le blog est désactivé : vous pouvez préparer des articles, mais ils ne sont pas visibles sur le site."
       form:
         save: "Enregistrer"
+        cover_hint: "Facultatif. JPEG, PNG, WebP ou GIF, %{max} Mo maximum."
       publication:
         status_label: "Statut"
         statuses:
