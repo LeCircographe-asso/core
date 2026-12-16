@@ -33,15 +33,41 @@ RSpec.describe "Admin imports", type: :request do
     Imports::MemberImportService.new(import_run: run).call
 
     get admin_imports_path
-    expect(response.body).to include("adherents.csv")
+    expect(response.body).to include("adherents.csv", "1 ligne à traiter")
 
     get admin_import_run_path(run)
     expect(response.body).to include("Alice Dupont", I18n.t("admin.import_runs.row_statuses.error"),
-                                     I18n.t("admin.import_runs.progress.completed", count: 1),
-                                     I18n.t("admin.import_runs.progress.fix_link", count: 1))
+                                     I18n.t("admin.import_runs.progress.completed", count: 1))
 
     get admin_import_run_path(run, format: :csv)
     expect(response.body).to include("Ligne,Motif", "pas-un-email")
+  end
+
+  it "sorts the lines into added, already known and to handle" do
+    login_as(admin)
+    2.times do
+      run = create_import_run(import_csv(import_csv_line), user: admin)
+      Imports::MemberImportService.new(import_run: run).call
+    end
+
+    first, again = ImportRun.order(:id).to_a
+    get admin_import_run_path(first) # nothing to handle: opens on what was added
+    expect(response.body).to include("Alice Dupont")
+    get admin_import_run_path(again, filter: "added")
+    expect(response.body).not_to include("Alice Dupont")
+    get admin_import_run_path(again, filter: "known")
+    expect(response.body).to include("Alice Dupont")
+  end
+
+  it "lists the records to complete by problem, each with its link" do
+    login_as(admin)
+    child = create(:person, first_name: "Nina", birth_date: 10.years.ago.to_date, emergency_contact_name: nil, emergency_contact_phone: nil)
+
+    get admin_imports_path
+
+    group = Nokogiri::HTML5(response.body).css("#people_to_review details").find { |details| details.text.include?("Mineur sans contact d'urgence") }
+    expect(group.text).to include("Nina")
+    expect(group.at_css("a[href='#{edit_admin_member_profile_path(child)}']")).to be_present
   end
 
   it "shows a progress bar while the import runs" do

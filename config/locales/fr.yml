@@ -261,26 +261,24 @@ fr:
       menu: "Menu"
       view_site: "Voir le site"
       management: "Gestion"
-      members: "Liste d'adhérents"
+      members: "Adhérents"
       payments: "Paiements"
-      attendance: "Registre de présence"
-      memberships_hub: "Adhésions & Cotisations"
-      duplicates: "Doublons"
-      events_news: "Événements & Actualités"
+      attendance: "Présences"
+      memberships_hub: "Tarifs"
       events: "Événements"
       room_bookings: "Réservations"
       blog: "Blog / Actualités"
-      public_content: "Contenu Public"
+      public_content: "Site public"
       gallery: "Galerie photos"
       contact_messages: "Messages reçus"
-      static_pages: "Pages statiques"
-      tools: "Outils"
-      notepad: "Bloc notes"
-      import_export: "Import/Export"
+      static_pages: "Pages du site"
+      tools: "Technique"
+      import_export: "Import et export"
       bug_reports: "Rapports de bug"
-      navigation: "Navigation"
-      profile: "Votre Profil"
+      profile: "Mon profil"
       sign_out: "Se déconnecter"
+    dashboard:
+      edit_notepad: "Modifier"
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
@@ -378,19 +376,34 @@ fr:
           payment: "Voir le paiement"
     imports:
       index:
-        title: Import/Export
-        subtitle: Gérer les données en masse
+        title: "Import et export"
+        subtitle: "Envoyer le fichier des adhérents, compléter les fiches, télécharger les données"
         import:
           title: Import adhérents
-          description: Fichier CSV du Google Sheet des adhérents (virgules ou tabulations). L'import tourne en arrière-plan ; chaque ligne garde son résultat dans un rapport.
-          columns_title: 'Colonnes, dans cet ordre :'
+          steps:
+          - "Dans le Google Sheet, ouvrez l'onglet à importer, puis Fichier → Télécharger → Valeurs séparées par des virgules (.csv)."
+          - "Choisissez ce fichier ci-dessous et lancez l'import. Le site n'est pas relié à Google : il ne lit que ce fichier."
+          - "À la fin, le rapport montre les lignes qui ont besoin de vous, s'il y en a."
+          outcome_title: "Ce que devient chaque ligne"
+          outcomes:
+          - line: "Nouvelle personne"
+            result: "sa fiche, son adhésion Cirque et son paiement sont créés."
+          - line: "Personne connue, nouveau numéro de l'année"
+            result: "l'adhésion et le paiement s'ajoutent à sa fiche."
+          - line: "Numéro déjà importé"
+            result: "rien ne change, même si la ligne a été modifiée dans le tableur. Corrigez la fiche sur le site."
+          - line: "Doute, ou information manquante"
+            result: "rien n'est enregistré : la ligne attend votre choix dans le rapport."
+          - line: "Numéro sans nom"
+            result: "la ligne est ignorée jusqu'à ce qu'elle soit remplie."
+          columns_title: "Voir les colonnes du fichier"
           columns:
           - N° de ligne, N° adhérent (ex. 25C001, optionnel)
           - Nom, Prénom (obligatoires), Date de naissance (JJ/MM/AAAA)
           - Adresse, Code postal, Ville, Téléphone, Email
           - Profession, Spécialité
           - Droit à l'image, Newsletter, S'investir (Oui/Non)
-          - Montant payé, Mode de paiement (Espèces, Carte, Chèque, Virement, Offert), Date du paiement
+          - Montant payé, Mode de paiement (Espèces, Carte, Chèque, Virement, Offert, Inconnu), Date du paiement
           - "Facultatif, reconnu à l'en-tête : Contact d'urgence, Téléphone d'urgence"
           file: Fichier CSV
           submit: Lancer l'import
@@ -400,16 +413,38 @@ fr:
           button: Ouvrir les exports
         history: Imports précédents
         empty: Aucun import pour l'instant.
-        notes:
-          title: Règles de l'import
-          items:
-          - "Rien n'est fusionné automatiquement : une ligne qui touche une fiche existante devient un conflit à arbitrer."
-          - Même personne et même numéro déjà en base = doublon, rien n'est écrit.
-          - Chaque ligne créée produit une adhésion Cirque datée du paiement et un paiement à votre nom.
-          - Ré-importer le même fichier ne crée pas de doublon.
-          - Tester d'abord en staging avant la production.
+        lines_to_fix:
+          one: "%{count} ligne à traiter"
+          other: "%{count} lignes à traiter"
       create:
         file_required: Choisissez un fichier CSV.
+      people_to_review:
+        title: "Fiches à compléter"
+        hint: "Des fiches déjà enregistrées où il manque quelque chose. Elles sortent de la liste une fois complétées. Rien n'est urgent : on peut le faire quand la personne passe à l'accueil."
+        empty: "Toutes les fiches sont complètes."
+        edit: "Modifier la fiche"
+        see_payments: "Voir ses paiements"
+        limited: "Seules les %{shown} premières sont affichées."
+        duplicates: "Chercher les personnes inscrites deux fois"
+        issues:
+          membership_without_payment:
+            title: "Adhésion sans paiement"
+            hint: "Le montant ou le moyen n'était pas dans le fichier : l'argent manque dans les totaux."
+          birth_date_missing:
+            title: "Date de naissance manquante"
+            hint: "À demander à la personne."
+          birth_date_implausible:
+            title: "Date de naissance impossible"
+            hint: "Souvent une année mal tapée dans le fichier."
+          minor_without_contact:
+            title: "Mineur sans contact d'urgence"
+            hint: "Il faut un nom et un téléphone."
+          no_contact:
+            title: "Ni email, ni téléphone"
+            hint: "Impossible de joindre ces personnes."
+          import_method_unknown:
+            title: "Moyen de paiement à confirmer"
+            hint: "Le fichier ne disait pas comment c'était payé, et un ancien import a noté « Espèces ». Modifiez le paiement : choisissez le bon moyen ou « Moyen inconnu ». Si c'était bien en espèces, changez la note « Import CSV »."
     import_runs:
       statuses:
         queued: "En attente"
@@ -417,14 +452,24 @@ fr:
         completed: "Terminé"
         failed: "Échoué"
       row_statuses:
-        created: "Créées"
-        duplicate: "Doublons"
-        conflict: "Conflits"
-        error: "Erreurs"
-        created_without_contact: "Créées sans contact"
-        attached: "Rattachées"
-        ignored: "Ignorées"
-        renewed: "Renouvellements"
+        created: "Créée"
+        duplicate: "Déjà connue"
+        conflict: "À trancher"
+        error: "À corriger"
+        created_without_contact: "Créée sans contact"
+        attached: "Adhésion ajoutée"
+        ignored: "Ignorée"
+        renewed: "Adhésion ajoutée"
+      outcomes:
+        added:
+          title: "Ajoutées"
+          hint: "Nouvelles fiches et nouvelles adhésions"
+        known:
+          title: "Déjà connues"
+          hint: "Rien n'a changé"
+        rejected:
+          title: "À traiter"
+          hint: "Rien n'est enregistré sans votre choix"
       progress:
         label: "Avancement de l'import"
         queued: "En attente de démarrage… L'import commence dans quelques secondes."
@@ -442,12 +487,7 @@ fr:
           one: "Import terminé : %{count} ligne traitée"
           other: "Import terminé : %{count} lignes traitées"
         in: "en %{duration}"
-        to_fix:
-          one: "%{count} ligne attend une correction ou un arbitrage (erreur ou conflit)."
-          other: "%{count} lignes attendent une correction ou un arbitrage (erreurs ou conflits)."
-        fix_link:
-          one: "Traiter la ligne"
-          other: "Traiter les %{count} lignes"
+        to_fix: "Les lignes à traiter sont ci-dessous : pour chacune, corrigez-la ou dites si c'est la même personne."
         all_done: "Tout est importé, rien à reprendre."
         stopped_at: "Arrêté après %{processed} lignes sur %{total} : les lignes déjà traitées restent enregistrées."
       show:
@@ -458,10 +498,9 @@ fr:
         filter: "Filtrer les lignes"
         filters:
           rejected: "À traiter"
+          added: "Ajoutées"
+          known: "Déjà connues"
           all: "Toutes"
-          created: "Créées"
-          renewed: "Renouvellements"
-          duplicate: "Doublons"
         columns:
           line: "Ligne"
           person: "Personne"
@@ -471,12 +510,12 @@ fr:
         resolved_by: "Arbitré par %{name} le %{date}"
         empty: "Aucune ligne dans ce filtre."
       arbitration:
-        existing: "Fiche(s) déjà en base :"
-        attach: "Rattacher l'adhésion à cette fiche"
+        existing: "Est-ce la même personne ?"
+        attach: "Oui, ajouter l'adhésion à cette fiche"
         attach_confirm: "Ajouter l'adhésion et le paiement de cette ligne à la fiche de %{name} ?"
-        create_without_contact: "Créer une nouvelle fiche sans l'email / téléphone déjà pris"
+        create_without_contact: "Non, créer une autre fiche"
         ignore: "Ignorer la ligne"
-        hint: "Cas parent / enfant avec le même email : créer sans contact, puis renseigner le contact d'urgence sur la fiche."
+        hint: "La nouvelle fiche n'aura pas l'email ou le téléphone déjà pris. Parent et enfant avec le même email : choisissez « Non », puis ajoutez le contact d'urgence sur la fiche."
     import_rows:
       corrections:
         edit:
@@ -956,24 +995,40 @@ fr:
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
     health_reports:
-      people_to_review:
-        title: "Fiches à vérifier"
-        hint: "Surtout des données venues du tableur importé. Une fiche sort de la liste dès qu'elle est corrigée. Si un paiement était vraiment en espèces, changez sa note « Import CSV ». Si personne ne sait comment il a été payé, choisissez « Moyen inconnu »."
-        empty: "Aucune fiche à vérifier."
-        person: "Personne"
-        number: "Numéro"
-        reasons: "À vérifier"
-        edit: "Modifier la fiche"
-        see_payments: "Voir ses paiements"
-        limited: "%{shown} fiches affichées sur %{total}."
-        no_number: "—"
-        issues:
-          birth_date_missing: "Date de naissance manquante"
-          birth_date_implausible: "Date de naissance impossible : %{value}"
-          minor_without_contact: "Mineur sans contact d'urgence"
-          no_contact: "Ni email, ni téléphone"
-          membership_without_payment: "Adhésion du %{value} sans paiement : un réimport du tableur la refuserait"
-          import_method_unknown: "Paiement du %{value} compté en espèces, mode inconnu dans le fichier"
+      index:
+        subtitle: "Outil technique : des erreurs que le site ne devrait jamais laisser passer. Pour les fiches à compléter, voir Import et export."
+        all_good: "Tout va bien : les %{count} contrôles sont bons."
+        failing:
+          one: "%{count} contrôle à regarder."
+          other: "%{count} contrôles à regarder."
+        ok: "Aucun problème"
+        found:
+          one: "%{count} trouvé"
+          other: "%{count} trouvés"
+        limited: "Seuls les %{shown} premiers sont affichés."
+        lines_total: "lignes : %{total}"
+        checks:
+          users_without_person:
+            title: "Comptes web sans fiche"
+            hint: "Chaque compte doit être relié à une personne."
+          payments_without_lines:
+            title: "Paiements vides"
+            hint: "Un paiement doit dire ce qui a été acheté."
+          payments_with_mismatched_totals:
+            title: "Totaux incohérents"
+            hint: "Le total du paiement doit être la somme de ses lignes."
+          legacy_donation_lines:
+            title: "Dons à l'ancien format"
+            hint: "Des lignes de don jamais converties."
+          contribution_invariant_issues:
+            title: "Cotisations incohérentes"
+            hint: "Nombre de séances ou date de fin contraires à la formule."
+          duplicate_people_by_email:
+            title: "Même email sur plusieurs fiches"
+            hint: "À fusionner sur la page Doublons."
+          duplicate_people_by_phone:
+            title: "Même téléphone sur plusieurs fiches"
+            hint: "À fusionner sur la page Doublons."
     duplicates:
       breadcrumb: Doublons
       same_name:

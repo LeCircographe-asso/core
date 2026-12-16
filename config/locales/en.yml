@@ -102,24 +102,22 @@ en:
       management: "Management"
       members: "Members"
       payments: "Payments"
-      attendance: "Attendance register"
-      memberships_hub: "Memberships & Contributions"
-      duplicates: "Duplicates"
-      events_news: "Events & News"
+      attendance: "Attendances"
+      memberships_hub: "Prices"
       events: "Events"
       room_bookings: "Bookings"
       blog: "Blog / News"
-      public_content: "Public content"
+      public_content: "Public site"
       gallery: "Photo gallery"
       contact_messages: "Messages received"
-      static_pages: "Static pages"
-      tools: "Tools"
-      notepad: "Notepad"
-      import_export: "Import/Export"
+      static_pages: "Site pages"
+      tools: "Technical"
+      import_export: "Import and export"
       bug_reports: "Bug reports"
-      navigation: "Navigation"
-      profile: "Your profile"
+      profile: "My profile"
       sign_out: "Sign out"
+    dashboard:
+      edit_notepad: "Edit"
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
@@ -217,19 +215,34 @@ en:
           payment: "View the payment"
     imports:
       index:
-        title: Import/Export
-        subtitle: Bulk data management
+        title: "Import and export"
+        subtitle: "Send the members file, complete records, download data"
         import:
           title: Member import
-          description: CSV file from the members Google Sheet (commas or tabs). The import runs in the background; every line keeps its result in a report.
-          columns_title: 'Columns, in this order:'
+          steps:
+          - "In the Google Sheet, open the tab to import, then File → Download → Comma-separated values (.csv)."
+          - "Choose that file below and start the import. The site is not connected to Google: it only reads this file."
+          - "At the end, the report shows the lines that need you, if any."
+          outcome_title: "What happens to each line"
+          outcomes:
+          - line: "New person"
+            result: "their record, Circus membership and payment are created."
+          - line: "Known person, new number for the year"
+            result: "the membership and payment are added to their record."
+          - line: "Number already imported"
+            result: "nothing changes, even if the line was edited in the spreadsheet. Correct the record on the site."
+          - line: "Doubt, or missing information"
+            result: "nothing is saved: the line waits for your choice in the report."
+          - line: "Number without a name"
+            result: "the line is ignored until it is filled in."
+          columns_title: "See the columns of the file"
           columns:
           - Line number, Member number (e.g. 25C001, optional)
           - Last name, First name (required), Birth date (DD/MM/YYYY)
           - Address, Postcode, Town, Phone, Email
           - Occupation, Specialty
           - Image rights, Newsletter, Get involved (Yes/No)
-          - Amount paid, Payment method (Espèces, Carte, Chèque, Virement, Offert), Payment date
+          - Amount paid, Payment method (Espèces, Carte, Chèque, Virement, Offert, Inconnu), Payment date
           - "Optional, found by header: Contact d'urgence, Téléphone d'urgence"
           file: CSV file
           submit: Start the import
@@ -239,16 +252,38 @@ en:
           button: Open exports
         history: Previous imports
         empty: No import yet.
-        notes:
-          title: Import rules
-          items:
-          - Nothing is merged automatically; a line touching an existing record becomes a conflict to arbitrate.
-          - Same person and same number already stored = duplicate, nothing is written.
-          - Each created line produces a Circus membership dated from the payment and a payment in your name.
-          - Re-importing the same file creates no duplicate.
-          - Test on staging before production.
+        lines_to_fix:
+          one: "%{count} line to handle"
+          other: "%{count} lines to handle"
       create:
         file_required: Choose a CSV file.
+      people_to_review:
+        title: "Records to complete"
+        hint: "Stored records where something is missing. They leave the list once completed. Nothing is urgent: it can wait until the person comes to the front desk."
+        empty: "Every record is complete."
+        edit: "Edit the record"
+        see_payments: "See their payments"
+        limited: "Only the first %{shown} are shown."
+        duplicates: "Look for people registered twice"
+        issues:
+          membership_without_payment:
+            title: "Membership without a payment"
+            hint: "The amount or the method was not in the file: the money is missing from the totals."
+          birth_date_missing:
+            title: "Birth date missing"
+            hint: "To ask the person."
+          birth_date_implausible:
+            title: "Impossible birth date"
+            hint: "Often a mistyped year in the file."
+          minor_without_contact:
+            title: "Minor without an emergency contact"
+            hint: "A name and a phone number are needed."
+          no_contact:
+            title: "No email, no phone"
+            hint: "These people cannot be reached."
+          import_method_unknown:
+            title: "Payment method to confirm"
+            hint: "The file did not say how it was paid, and an older import wrote \"Cash\". Edit the payment: choose the right method or \"Unknown method\". If it really was cash, change the \"Import CSV\" note."
     import_runs:
       statuses:
         queued: "Queued"
@@ -257,13 +292,23 @@ en:
         failed: "Failed"
       row_statuses:
         created: "Created"
-        duplicate: "Duplicates"
-        conflict: "Conflicts"
-        error: "Errors"
+        duplicate: "Already known"
+        conflict: "To decide"
+        error: "To correct"
         created_without_contact: "Created without contact"
-        attached: "Attached"
+        attached: "Membership added"
         ignored: "Ignored"
-        renewed: "Renewals"
+        renewed: "Membership added"
+      outcomes:
+        added:
+          title: "Added"
+          hint: "New records and new memberships"
+        known:
+          title: "Already known"
+          hint: "Nothing changed"
+        rejected:
+          title: "To handle"
+          hint: "Nothing is saved without your choice"
       progress:
         label: "Import progress"
         queued: "Waiting to start… The import begins in a few seconds."
@@ -281,12 +326,7 @@ en:
           one: "Import finished: %{count} row processed"
           other: "Import finished: %{count} rows processed"
         in: "in %{duration}"
-        to_fix:
-          one: "%{count} row needs a fix or a decision (error or conflict)."
-          other: "%{count} rows need a fix or a decision (errors or conflicts)."
-        fix_link:
-          one: "Handle the row"
-          other: "Handle the %{count} rows"
+        to_fix: "The lines to handle are below: for each one, correct it or say whether it is the same person."
         all_done: "Everything is imported, nothing left to handle."
         stopped_at: "Stopped after %{processed} of %{total} rows: rows already processed stay saved."
       show:
@@ -297,10 +337,9 @@ en:
         filter: "Filter lines"
         filters:
           rejected: "To handle"
+          added: "Added"
+          known: "Already known"
           all: "All"
-          created: "Created"
-          renewed: "Renewals"
-          duplicate: "Duplicates"
         columns:
           line: "Line"
           person: "Person"
@@ -310,12 +349,12 @@ en:
         resolved_by: "Arbitrated by %{name} on %{date}"
         empty: "No line in this filter."
       arbitration:
-        existing: "Existing record(s):"
-        attach: "Attach the membership to this record"
+        existing: "Is it the same person?"
+        attach: "Yes, add the membership to this record"
         attach_confirm: "Add this line's membership and payment to %{name}'s record?"
-        create_without_contact: "Create a new record without the email / phone already used"
+        create_without_contact: "No, create another record"
         ignore: "Ignore the line"
-        hint: "Parent / child sharing an email: create without contact, then fill in the emergency contact on the record."
+        hint: "The new record will not have the email or phone already taken. Parent and child with the same email: choose \"No\", then add the emergency contact on the record."
     import_rows:
       corrections:
         edit:
@@ -992,24 +1031,40 @@ en:
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
     health_reports:
-      people_to_review:
-        title: "Records to check"
-        hint: "Mostly data from the imported spreadsheet. A record leaves the list once corrected. If a payment really was in cash, change its \"Import CSV\" note. If nobody knows how it was paid, choose \"Unknown method\"."
-        empty: "No record to check."
-        person: "Person"
-        number: "Number"
-        reasons: "To check"
-        edit: "Edit the record"
-        see_payments: "See their payments"
-        limited: "%{shown} records shown out of %{total}."
-        no_number: "—"
-        issues:
-          birth_date_missing: "Birth date missing"
-          birth_date_implausible: "Impossible birth date: %{value}"
-          minor_without_contact: "Minor without an emergency contact"
-          no_contact: "No email, no phone"
-          membership_without_payment: "Membership of %{value} without a payment: re-importing the spreadsheet would refuse it"
-          import_method_unknown: "Payment of %{value} counted as cash, method unknown in the file"
+      index:
+        subtitle: "Technical tool: errors the site should never let through. For records to complete, see Import and export."
+        all_good: "All good: the %{count} checks pass."
+        failing:
+          one: "%{count} check to look at."
+          other: "%{count} checks to look at."
+        ok: "No problem"
+        found:
+          one: "%{count} found"
+          other: "%{count} found"
+        limited: "Only the first %{shown} are shown."
+        lines_total: "lines: %{total}"
+        checks:
+          users_without_person:
+            title: "Web accounts without a record"
+            hint: "Each account must be linked to a person."
+          payments_without_lines:
+            title: "Empty payments"
+            hint: "A payment must say what was bought."
+          payments_with_mismatched_totals:
+            title: "Mismatched totals"
+            hint: "The payment total must be the sum of its lines."
+          legacy_donation_lines:
+            title: "Donations in the old format"
+            hint: "Donation lines never converted."
+          contribution_invariant_issues:
+            title: "Inconsistent contributions"
+            hint: "Session count or end date contrary to the formula."
+          duplicate_people_by_email:
+            title: "Same email on several records"
+            hint: "To merge on the Duplicates page."
+          duplicate_people_by_phone:
+            title: "Same phone on several records"
+            hint: "To merge on the Duplicates page."
     duplicates:
       breadcrumb: Duplicates
       same_name:

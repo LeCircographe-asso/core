@@ -18,7 +18,11 @@ class ImportRow < ApplicationRecord
     renewed: 7      # même personne, numéro d'une autre année : adhésion ajoutée à sa fiche
   }
 
+  # Les trois résultats montrés à l'admin : ajouté, déjà connu (rien d'écrit), à traiter.
+  ADDED = %w[created renewed attached created_without_contact].freeze
+  KNOWN = %w[duplicate ignored].freeze
   REJECTED = %w[conflict error].freeze
+  OUTCOMES = { "rejected" => REJECTED, "added" => ADDED, "known" => KNOWN }.freeze
 
   scope :rejected, -> { where(status: REJECTED) }
 

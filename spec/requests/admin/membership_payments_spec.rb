@@ -23,13 +23,13 @@ RSpec.describe "Admin::Memberships::Payments", type: :request do
 
     it "is offered on the member page and on the review list, until the payment is recorded" do
       link = %(href="#{new_admin_membership_payment_path(membership)}")
-      [ admin_member_path(person), admin_health_reports_path ].each do |page|
+      [ admin_member_path(person), admin_imports_path ].each do |page|
         get page
         expect(response.body).to include(link)
       end
 
       record
-      [ admin_member_path(person), admin_health_reports_path ].each do |page|
+      [ admin_member_path(person), admin_imports_path ].each do |page|
         get page
         expect(response.body).not_to include(link)
       end
