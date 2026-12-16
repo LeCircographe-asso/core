@@ -1669,6 +1669,8 @@ fr:
       still_rejected: "Toujours à traiter : %{message}"
       done: "Ligne %{line} réimportée : %{status}."
     rows:
+      empty: "Numéro réservé, ligne encore vide"
+      number_of_someone_else: "Numéro %{number} déjà donné à %{name} : mettre le bon numéro sur cette ligne"
       missing_name: "Prénom ou nom manquant"
       missing_payment_date: "Date de paiement manquante ou illisible (formats acceptés : AAAA-MM-JJ ou JJ/MM/AAAA)"
       birth_date_invalid: "Date de naissance illisible ou impossible (« %{value} ») : à corriger, ou à vider si elle est inconnue"

@@ -12,6 +12,7 @@ class NewsletterSubscriber < ApplicationRecord
   # normalize_email maintenant dans EmailNormalizable concern (before_validation automatique)
   before_create :generate_unsubscribe_token
   before_create :set_subscribed_at
+  before_update :date_resubscription, if: -> { subscribed_changed?(to: true) && !subscribed_at_changed? }
 
   scope :subscribed, -> { where(subscribed: true) }
   scope :unsubscribed, -> { where(subscribed: false) }
@@ -37,6 +38,11 @@ class NewsletterSubscriber < ApplicationRecord
 
   def generate_unsubscribe_token
     self.unsubscribe_token ||= SecureRandom.urlsafe_base64(32)
+  end
+
+  # L'import compare cette date à celle du formulaire papier : elle doit être celle du dernier « oui ».
+  def date_resubscription
+    self.subscribed_at = Time.current
   end
 
   def set_subscribed_at
