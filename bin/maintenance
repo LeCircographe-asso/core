@@ -1,14 +1,90 @@
 #!/usr/bin/env bash
+# Close or reopen the site without a deploy, or show its state. Run it from your machine:
+#
+#   bin/maintenance <enable|disable|status> <production|staging|local>
+#
+# It writes /tmp/maintenance in the running container, which MaintenanceModeMiddleware reads on
+# each request. A deploy replaces the container, so it also removes the flag: for a long closure,
+# set MAINTENANCE_MODE in config/deploy.<env>.yml (docs/operations/deployment.md, section 8).
+# Uses the `circographe-deploy` SSH alias; override it with MAINTENANCE_SSH_HOST.
 
 set -euo pipefail
 
 APP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCRIPT_PATH="${APP_ROOT}/scripts/maintenance.sh"
+SSH_HOST="${MAINTENANCE_SSH_HOST:-circographe-deploy}"
 
-if [[ ! -x "${SCRIPT_PATH}" ]]; then
-  echo "Error: maintenance script not found or not executable at ${SCRIPT_PATH}" >&2
+usage() {
+  echo "Usage: bin/maintenance <enable|disable|status> <production|staging|local>" >&2
+  exit 2
+}
+
+[[ $# -eq 2 ]] || usage
+action="$1"
+target="$2"
+
+case "$action" in enable|disable|status) ;; *) usage ;; esac
+case "$target" in
+  production) url="https://lecircographe.fr" ;;
+  staging)    url="https://staging.lecircographe.fr" ;;
+  local)      url="http://127.0.0.1:3000" ;;
+  *) usage ;;
+esac
+
+# Prints "flag=<on|off>" and "env=<value>". Locally the server is another process: this shell's
+# MAINTENANCE_MODE says nothing about it, so it is not reported.
+run_local() {
+  local flag="${APP_ROOT}/tmp/maintenance.flag"
+  case "$action" in
+    enable)  mkdir -p "${APP_ROOT}/tmp"; echo true > "$flag" ;;
+    disable) rm -f "$flag" /tmp/maintenance ;;
+  esac
+  if [[ -f "$flag" || -f /tmp/maintenance ]]; then echo "flag=on"; else echo "flag=off"; fi
+  echo "env=unknown (set in the server process)"
+}
+
+run_remote() {
+  ssh "$SSH_HOST" sh -s -- "$action" "$target" <<'REMOTE'
+set -eu
+cids="$(docker ps -q --filter "label=service=circographe-$2" --filter label=role=web)"
+[ -n "$cids" ] || { echo "No running circographe-$2 container" >&2; exit 1; }
+# Two containers can be up for a moment during a deploy: treat them all.
+for cid in $cids; do
+  case "$1" in
+    enable)  docker exec "$cid" sh -c 'echo true > /tmp/maintenance' ;;
+    disable) docker exec "$cid" rm -f /tmp/maintenance tmp/maintenance.flag ;;
+  esac
+done
+docker exec "$cid" sh -c 'if [ -f /tmp/maintenance ] || [ -f tmp/maintenance.flag ]; then echo flag=on; else echo flag=off; fi; echo "env=${MAINTENANCE_MODE:-}"'
+REMOTE
+}
+
+if [[ "$target" == "local" ]]; then state="$(run_local)"; else state="$(run_remote)"; fi
+flag="$(sed -n 's/^flag=//p' <<< "$state")"
+env_mode="$(sed -n 's/^env=//p' <<< "$state")"
+code="$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$url" || true)"
+
+case "$code" in
+  503)     site="closed (maintenance, HTTP 503)" ;;
+  200|401) site="open (HTTP ${code})" ;; # 401: staging password prompt
+  *)       site="unknown (HTTP ${code:-000})" ;;
+esac
+
+echo "Site:             ${site}  ${url}"
+echo "Flag file:        ${flag}"
+echo "MAINTENANCE_MODE: ${env_mode:-not set}"
+
+if [[ "$action" == "enable" && "$code" != "503" ]]; then
+  echo "The flag is set but the site does not answer 503." >&2
   exit 1
 fi
 
-exec "${SCRIPT_PATH}" "$@"
-
+if [[ "$action" == "disable" && "$code" == "503" ]]; then
+  if [[ "$target" == "local" ]]; then
+    echo "Still closed: the server was started with MAINTENANCE_MODE=true. Set it to false, then restart bin/dev." >&2
+  elif [[ "$(tr '[:upper:]' '[:lower:]' <<< "$env_mode")" == "true" ]]; then
+    echo "Still closed: MAINTENANCE_MODE is true. Set it to false in config/deploy.${target}.yml, then deploy." >&2
+  else
+    echo "Still answering 503 although maintenance is off: check the app logs." >&2
+  fi
+  exit 1
+fi
