@@ -6,7 +6,8 @@ module Admin
     before_action :set_blog, only: %i[show edit update destroy]
 
     def index
-      @blogs = Blog.all
+      # Brouillons d'abord, puis les articles publiés du plus récent au plus ancien.
+      @blogs = Blog.order(Arel.sql("published_at IS NOT NULL"), published_at: :desc, id: :desc)
     end
 
     def show
@@ -36,10 +37,14 @@ module Admin
     end
 
     def update
-      @blog.assign_attributes(blog_params)
-      @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
+      # `tag_ids=` écrit tout de suite en base : annulé si l'article est refusé (image non valide).
+      saved = Blog.transaction do
+        @blog.assign_attributes(blog_params)
+        @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
+        @blog.save || raise(ActiveRecord::Rollback)
+      end
 
-      if @blog.save
+      if saved
         redirect_to admin_blogs_path, notice: t(".updated")
       else
         @tags = Tag.all
@@ -63,7 +68,7 @@ module Admin
     end
 
     def blog_params
-      params.expect(blog: %i[title content])
+      params.expect(blog: %i[title content status cover_image])
     end
   end
 end

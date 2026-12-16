@@ -146,7 +146,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Exports (`Admin::ExportsController`) | ✅ | ✅ | ❌ |
 | Imports (`Admin::ImportsController`) | ✅ | ✅ | ❌ |
 | Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
-| Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ✅ | ❌ |
+| Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ❌ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 | Demandes de réservation de la salle : voir projet, dates, heures et statut (`Admin::RoomBookingsController`) | ✅ | ✅ | ✅ |
@@ -189,6 +189,7 @@ Les feature flags contrôlent *si* la fonctionnalité est disponible dans l'app.
 |------|----------------|--------|
 | Inscriptions publiques | `public_registration` | `PUBLIC_REGISTRATION_ENABLED` (activé si absent) |
 | Réservation de la salle | `room_booking` | `ROOM_BOOKING_ENABLED` (désactivé si absent) |
+| Blog et actualités | `blog` | activé |
 | Signalement de problèmes | `bug_report_widget` | désactivé |
 
 - **Dans le code** : `FeatureFlag.enabled?(:room_booking)`. Un nouvel interrupteur s'ajoute dans `FeatureFlag::SWITCHES`, `FeatureFlag.default` et les textes `admin.feature_flags.index.flags`.

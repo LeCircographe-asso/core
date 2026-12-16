@@ -32,7 +32,7 @@ class PagesController < ApplicationController
     if params[:id] == "news"
       @upcoming_events = Event.published.upcoming.by_date.limit(6)
       @past_events = Event.published.past.order(date: :desc).limit(6)
-      @latest_posts = Blog.order(created_at: :desc).limit(6)
+      @latest_posts = Blog.published.latest_first.limit(6) if FeatureFlag.enabled?(:blog)
       # Même repli que la page galerie (voir plus bas) : vraies photos si la
       # galerie a été peuplée, sinon le pool d'images génériques existant.
       # Albums publiés seulement, tirés au hasard par la base.

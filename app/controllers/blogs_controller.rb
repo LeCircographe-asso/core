@@ -2,14 +2,15 @@
 
 class BlogsController < ApplicationController
   skip_before_action :require_authentication, only: %i[latest index show]
+  before_action :ensure_blog_enabled
   before_action :set_blog, only: %i[show]
 
   def index
-    @blogs = Blog.all
+    @blogs = Blog.published.latest_first
   end
 
   def latest
-    @blogs = Blog.order(created_at: :desc).limit(6)
+    @blogs = Blog.published.latest_first.limit(6)
     frame_id = request.headers["Turbo-Frame"].presence
     respond_to do |format|
       format.html do
@@ -33,9 +34,15 @@ class BlogsController < ApplicationController
 
   private
 
+  # Switched off, the articles are kept but answer 404 like a page that does not exist.
+  def ensure_blog_enabled
+    raise ActiveRecord::RecordNotFound unless FeatureFlag.enabled?(:blog)
+  end
+
   # Use callbacks to share common setup or constraints between actions.
   def set_blog
     @blog = Blog.find(params.expect(:id))
+    raise ActiveRecord::RecordNotFound if @blog.draft? && !current_user&.can_access_admin_zone?
   end
 
   # Only allow a list of trusted parameters through.

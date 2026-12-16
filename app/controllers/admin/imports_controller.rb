@@ -6,7 +6,10 @@ module Admin
     require_permission "imports.run"
 
     def index
-      @import_runs = ImportRun.recent.includes(:user).limit(20)
+      @import_runs = ImportRun.recent.includes(user: :person).limit(5)
+      # Seul le dernier import compte : le fichier grandit, un import plus ancien est dépassé.
+      @to_fix = ImportRow.rejected.where(import_run_id: @import_runs.first&.id).group(:import_run_id).count
+      @people_review = Admin::PeopleReview.new.call
       add_breadcrumb t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_breadcrumb t("admin.imports.index.title"), nil
     end

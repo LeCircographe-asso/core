@@ -6,7 +6,9 @@
   <% end %>
 
   <h1 class="font-bold text-4xl">Affichage du Blog</h1>
+  <%= render "admin/blogs/disabled_notice" %>
 
+  <%= render "admin/blogs/status_badge", blog: @blog %>
   <%= render @blog %>
   <%@tags.each do |tag|%>
   <%= tag.name %>
@@ -17,4 +19,3 @@
     <%= button_to "Supprimer cette actualité", admin_blog_path(@blog), method: :delete, class: "w-full rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", form: { data: { turbo_confirm: "Supprimer définitivement cette actualité ?" } } %>
   </div>
 </div>
-  

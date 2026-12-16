@@ -31,16 +31,6 @@
             <span class="text-sm font-medium"><%= t("breadcrumbs.admin.members.new_member") %></span>
           <% end %>
         </div>
-        <div class="mt-2 flex justify-center items-center space-x-2 2xl:mt-0 2xl:absolute 2xl:top-4 2xl:right-4">
-          <% if current_user.can?("data_health.review") %>
-            <%= link_to admin_health_reports_path, class: "group bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-200 flex items-center" do %>
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5l5 5v11a2 2 0 01-2 2z"></path>
-              </svg>
-              <span class="text-sm font-medium">Rapport intégrité</span>
-            <% end %>
-          <% end %>
-        </div>
       </div>
     </div>
 
@@ -75,13 +65,16 @@
 
         <!-- Notepad Section -->
         <div class="surface-card">
-            <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3">
+            <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3 flex items-center justify-between">
                 <h3 class="text-base font-semibold text-white flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
                     </svg>
                     Bloc-note
                 </h3>
+                <% if current_user.can?("notepad.write") %>
+                    <%= link_to t("admin.dashboard.edit_notepad"), edit_admin_notepad_path, class: "text-sm text-white underline underline-offset-2" %>
+                <% end %>
             </div>
             <div class="p-4">
                 <div class="bg-gray-50 rounded-lg p-3 min-h-[150px] max-h-[180px] overflow-y-auto border border-gray-200">

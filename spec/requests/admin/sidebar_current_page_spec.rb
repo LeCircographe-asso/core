@@ -13,5 +13,21 @@ RSpec.describe "Admin sidebar current page", type: :request do
     sidebar = Nokogiri::HTML(response.body).at_css("#admin-sidebar")
     current = sidebar.css("a[aria-current='page']")
     expect(current.pluck("href")).to eq([ admin_payments_path ])
+    expect(sidebar.css("details[open]")).to be_empty
+  end
+
+  it "opens only the group of the current page, even from a page reached through it" do
+    get admin_duplicates_path
+
+    sidebar = Nokogiri::HTML(response.body).at_css("#admin-sidebar")
+    expect(sidebar.at_css("details[open] a[aria-current='page']")["href"]).to eq(admin_imports_path)
+    expect(sidebar.css("details[open]").size).to eq(1)
+  end
+
+  it "shows a volunteer no empty group" do
+    login_as(create(:user, :volunteer))
+    get admin_payments_path
+
+    expect(Nokogiri::HTML(response.body).css("#admin-sidebar details")).to be_empty
   end
 end

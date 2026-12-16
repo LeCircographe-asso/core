@@ -11,11 +11,16 @@
     <%= link_to "Nouveau blog", new_admin_blog_path	, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
   </div>
 
+  <%= render "admin/blogs/disabled_notice" %>
+
   <div id="blogs" class="min-w-full divide-y divide-gray-200 space-y-5">
     <% if @blogs.any? %>
       <% @blogs.each do |blog| %>
         <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <%= render blog %>
+          <div class="w-full sm:w-auto">
+            <%= render blog %>
+            <div class="mb-5"><%= render "admin/blogs/status_badge", blog: blog %></div>
+          </div>
           <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
             <%= link_to "voir", admin_blog_path(blog), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
             <%= link_to "modifier", edit_admin_blog_path(blog), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
@@ -30,4 +35,3 @@
     <% end %>
   </div>
 </div>
- 

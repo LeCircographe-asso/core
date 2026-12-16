@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Validation partagée pour les attachments ActiveStorage image (GalleryPhoto#image,
-# BoardMember#avatar, Partner#logo). Taille et types acceptés identiques partout.
+# BoardMember#avatar, Partner#logo, Blog#cover_image). Taille et types acceptés identiques partout.
 module AttachedImageValidatable
   extend ActiveSupport::Concern
 

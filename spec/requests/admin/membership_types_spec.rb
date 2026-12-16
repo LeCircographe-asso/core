@@ -53,7 +53,7 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
       get admin_membership_types_path
 
       page = Nokogiri::HTML(response.body)
-      expect(page.at_css("details summary").text).to include("Historique (1 version archivée)")
+      expect(page.at_css("#main-content details summary").text).to include("Historique (1 version archivée)")
       expect(page.at_css(%(form[action="#{unarchive_admin_membership_type_path(membership_type)}"]))).to be_present
       expect(page.at_css(%(details a[href="#{admin_membership_type_path(membership_type)}"]))).to be_present
     end
