@@ -40,7 +40,7 @@
     <%# Umami analytics — public site only, not the admin backoffice. Self-hosted,
         cookieless, no consent banner needed. See docs/operations/analytics.md. %>
     <% if umami_website_id && !controller_path.start_with?("admin/") %>
-    <%= tag.script(defer: true, src: "https://analytics.lecircographe.fr/script.js", data: { website_id: umami_website_id, domains: umami_domain }) %>
+    <%= tag.script(defer: true, src: "#{Umami::URL}/script.js", data: { website_id: umami_website_id, domains: umami_domain }) %>
     <% end %>
 </head>
 

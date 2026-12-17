@@ -78,9 +78,7 @@ class ApplicationController < ActionController::Base
   # admin — keeps the layout's script tag opt-in per environment without a separate
   # feature flag.
   def umami_website_id
-    return nil unless Rails.env.staging? || Rails.env.production?
-
-    Rails.application.credentials.dig(:umami, Rails.env.to_sym, :website_id)
+    Umami.tracked_website_id
   end
 
   # Public host of the environment (staging.lecircographe.fr / lecircographe.fr), passed
@@ -88,6 +86,6 @@ class ApplicationController < ActionController::Base
   # of the image running elsewhere (docker on a laptop, a test container) with the same
   # credentials never pollutes the real stats.
   def umami_domain
-    Rails.application.config.action_mailer.default_url_options&.dig(:host)
+    Umami.domain
   end
 end

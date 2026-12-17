@@ -46,6 +46,7 @@
       <%= sidebar_group t("admin.sidebar.tools"), icon: "wrench" do %>
         <%= sidebar_link t("admin.sidebar.bug_reports"), admin_bug_reports_path, icon: "bug" if current_user.can?("bug_reports.review") %>
         <%= sidebar_link t("breadcrumbs.admin.health_reports.integrity_report"), admin_health_reports_path, icon: "stethoscope" if current_user.can?("data_health.review") %>
+        <%= sidebar_link t("admin.audiences.show.title"), admin_audience_path, icon: "chart-line" if current_user.can?("audience.read") %>
         <%= sidebar_link t("admin.feature_flags.index.title"), admin_feature_flags_path, icon: "toggle-on" if current_user.can?("feature_flags.manage") %>
       <% end %>
     </div>

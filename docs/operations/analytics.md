@@ -117,27 +117,13 @@ Login initial Umami : `admin` / `umami` — **à changer immédiatement**
 
 ## Intégration front (faite)
 
-Helper `umami_website_id` dans `app/controllers/application_controller.rb` :
-nil hors staging/production, ou si le credential n'est pas encore défini
-pour l'environnement courant — le tag ne s'affiche simplement pas tant
-que ce n'est pas configuré, pas besoin de feature flag séparé.
+Les réglages sont dans le module `Umami` (`app/services/umami.rb`). `Umami.tracked_website_id` est
+nil hors staging/production, ou si le credential n'est pas encore défini : le tag ne s'affiche
+simplement pas, pas besoin de feature flag séparé. Le script est présent :
 
-```ruby
-def umami_website_id
-  return nil unless Rails.env.staging? || Rails.env.production?
-
-  Rails.application.credentials.dig(:umami, Rails.env.to_sym, :website_id)
-end
-```
-
-Tag dans `app/views/layouts/application.html.erb` (`<head>`), exclu du
-backoffice (`controller_path.start_with?("admin/")`) :
-
-```erb
-<% if umami_website_id && !controller_path.start_with?("admin/") %>
-<script defer src="https://analytics.lecircographe.fr/script.js" data-website-id="<%= umami_website_id %>"></script>
-<% end %>
-```
+- sur le site public (`app/views/layouts/application.html.erb`), jamais dans le backoffice ;
+- sur la page de maintenance (`MaintenanceModeMiddleware`), avec `data-tag="maintenance"` pour
+  compter ces visites à part. Elles restent comprises dans le total du site.
 
 CSP (`config/initializers/content_security_policy.rb`) mise à jour :
 `analytics.lecircographe.fr` ajouté à `script-src` (chargement du script)
@@ -182,6 +168,46 @@ les mêmes credentials n'envoie donc rien dans les vraies statistiques.
 une fois la branche déployée — l'édition écrit dans `config/credentials.yml.enc`,
 à committer et déployer ensuite.
 
+## Page « Fréquentation » du backoffice
+
+`/admin/audience` (menu Technique, super admin seulement, permission `audience.read`) affiche les
+chiffres d'Umami sans y aller : visiteurs, pages vues, visites de la page de maintenance, courbe par
+jour, pages les plus vues, provenance, sur 7, 30 ou 90 jours.
+
+- **Chemin des données** : navigateur du visiteur → Umami ; puis Rails → API Umami
+  (`Umami::Client`, `Admin::AudienceReport`) → page admin. La clé ne quitte jamais le serveur.
+- **Cache** : 5 minutes. Une panne d'Umami affiche un message et n'est pas mise en cache.
+- **Deux sites** : le choix Production / Staging apparaît dès que les deux `website_id` existent.
+  Pendant la maintenance, `/admin` répond 503 en production : lire les chiffres de la production
+  depuis le staging.
+
+### Créer la clé API (une seule fois, pour les deux sites)
+
+La clé hérite des droits de son compte : ne pas la créer avec `admin`, qui peut tout modifier.
+Dans Umami, un compte ne voit que ses sites et ceux de ses équipes, d'où l'équipe ci-dessous.
+Dans https://analytics.lecircographe.fr, connecté en `admin` :
+
+1. Créer le site `production` (domaine `lecircographe.fr`) et noter son `website_id`.
+2. Créer un utilisateur `monitor`, rôle « View only ».
+3. Créer une équipe « Le Circographe » et y ajouter cet utilisateur, rôle « View only ».
+4. Transférer les sites `staging` et `production` à cette équipe (réglages du site). Les `website_id` et
+   l'historique ne changent pas.
+5. Se connecter avec `monitor`, créer une clé API dans ses réglages : elle commence par
+   `umami_` et n'est affichée qu'une fois.
+6. La ranger dans les credentials (`bin/rails credentials:edit`), jamais dans une conversation ou un fichier en clair :
+
+```yaml
+umami:
+  api_key: umami_…
+  staging:
+    website_id: 6a944fd7-3168-4fdc-b1a9-735479b90af5
+  production:
+    website_id: 706acfce-02ca-4d5d-9217-86d9b6ef0901
+```
+
+`bin/rails ops:preflight` signale une clé ou un site manquant. Messages de la page : « pas encore
+configurées » = étape 6 ; « refuse l'accès » = clé révoquée, ou étapes 3-4 ; « ne répond pas » = Umami arrêté.
+
 ## Bug infra découvert en route : `.kamal/secrets`
 
 En validant le déploiement staging, `RAILS_MASTER_KEY` arrivait vide dans
@@ -209,6 +235,7 @@ y referait surface.
 - [ ] Changer le mot de passe admin Umami par défaut
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
-- [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
+- [x] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
+- [x] Créer la clé API en lecture seule et l'ajouter aux credentials (page « Fréquentation »)
 - [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/operations/backup_restore.md`)
 - [ ] Définir une politique de rétention des pageviews dans l'admin Umami
