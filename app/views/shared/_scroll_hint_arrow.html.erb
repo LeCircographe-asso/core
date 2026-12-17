@@ -1,5 +1,5 @@
 <% position_class ||= "" %>
-<% extra_classes = "z-20 opacity-0 transition-opacity duration-500 scroll-arrow-container #{position_class}".strip %>
+<% extra_classes = "z-20 opacity-0 noscript:opacity-100 transition-opacity duration-500 scroll-arrow-container #{position_class}".strip %>
 
 <div class="<%= extra_classes %>"
      data-controller="scroll-hint"
