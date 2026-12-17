@@ -239,7 +239,7 @@ y referait surface.
 - [x] Ajouter `umami.staging.website_id` aux credentials, déployer sur staging
 - [x] Fixer `.kamal/secrets` (bug RAILS_MASTER_KEY vide en CI) — sur `dev`/`staging`
 - [ ] Propager le fix `.kamal/secrets` vers `main` avant le prochain déploiement prod CI
-- [ ] Changer le mot de passe admin Umami par défaut
+- [x] Changer le mot de passe admin Umami par défaut (2026-12-17)
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
 - [x] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
