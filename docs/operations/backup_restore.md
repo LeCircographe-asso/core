@@ -112,7 +112,20 @@ géré automatiquement (upload + purge des fichiers > 14 jours).
 #### Google Drive de l'asso (`gdrive` + `gdrive-crypt`)
 
 Même principe que pCloud, avec le compte Google de l'asso (pas un compte perso : la sauvegarde
-doit survivre au départ d'un bénévole). En local :
+doit survivre au départ d'un bénévole).
+
+**Client OAuth propre à l'asso (obligatoire)** : l'identifiant partagé de rclone est saturé
+(`Erreur 403 : rate_limit_exceeded`). Dans Google Cloud, compte de l'asso, projet dédié
+`circographe-backups` (séparé de `circographe-dev` / `circographe-prod`) : activer *Google
+Drive API* ; *Google Auth Platform* → Branding (nom, email, page d'accueil
+`https://lecircographe.fr`, confidentialité `https://lecircographe.fr/confidentialite`, pas de
+logo) → Audience *Externe* → Clients → *Application de bureau* ; garder l'ID et le secret (le
+secret ne s'affiche qu'une fois) ; puis Audience → **Publier l'application**. En mode *Test*,
+Google révoque l'accès au bout de 7 jours et les sauvegardes échouent dès la 2e semaine. Le
+scope `drive.file` n'étant pas sensible, la publication ne demande aucune validation Google.
+Supprimer le projet révoque tout.
+
+En local (WSL), en collant l'ID et le secret aux questions `client_id` / `client_secret` :
 
 ```
 rclone config
@@ -253,7 +266,13 @@ le bucket n'est jamais exposé.
   en local avec le `rclone.conf` du serveur, déchiffré, extrait ; `PRAGMA integrity_check` → `ok`,
   665 personnes, 714 adhésions, 707 paiements, dernière migration `20261216100000`. Originaux HD
   présents dans `staging-test/originals`. Copie locale supprimée après le test.
-  Reste à faire : même test sur `gdrive-crypt`, puis restauration Litestream en production.
+- **2026-12-17, Drive de l'asso** : remotes `gdrive` (client OAuth propre au projet Google Cloud
+  `circographe-backups`, publié « En production », scope `drive.file`) et `gdrive-crypt` créés ;
+  aller-retour chiffré d'un fichier de test OK (noms illisibles côté Google). `rclone.conf` à
+  4 remotes déployé dans les dossiers `rclone/` de staging et de production ; depuis le
+  conteneur staging, `rclone lsf` répond sur `gdrive-crypt:` et `pcloud-crypt:staging-test`.
+  Reste à faire : relecture d'un vrai snapshot depuis `gdrive-crypt`, puis restauration
+  Litestream en production.
 
 ## Restauration réelle (disaster recovery)
 
