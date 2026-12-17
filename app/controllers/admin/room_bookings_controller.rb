@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 module Admin
-  # Demandes de réservation de la salle : l'équipe voit projet, dates, heures et statut ;
-  # message, besoins, coordonnées, notes et modifications sont réservées à room_bookings.manage.
+  # Demandes de réservation de la salle, réservées à room_bookings.manage : un bénévole ne traite pas
+  # les demandes des compagnies (règle du 2026-12-17). Il voit seulement le planning, pour savoir à
+  # l'accueil si la salle est prise : réservations confirmées, sans lien vers les demandes.
   class RoomBookingsController < BaseController
     FILTERS = %w[open confirmed closed all].freeze
 
     before_action :ensure_room_booking_enabled
-    require_permission "room_bookings.manage", except: %i[index show planning]
+    require_permission "room_bookings.manage", except: :planning
     before_action :set_room_booking, only: %i[show edit update notify_requester]
     before_action :set_breadcrumbs
 
@@ -20,7 +21,8 @@ module Admin
 
     # Une semaine de la salle (?week=AAAA-MM-JJ, n'importe quel jour de la semaine), celle d'aujourd'hui sinon.
     def planning
-      @planning = RoomPlanning.week_of(requested_week)
+      @can_manage = Current.user.can?("room_bookings.manage")
+      @planning = RoomPlanning.week_of(requested_week, statuses: (%w[confirmed] unless @can_manage))
     end
 
     def new
@@ -102,7 +104,9 @@ module Admin
 
     def set_breadcrumbs
       add_breadcrumb t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
-      add_breadcrumb t("admin.room_bookings.index.title"), (admin_room_bookings_path unless action_name == "index")
+      if Current.user.can?("room_bookings.manage")
+        add_breadcrumb t("admin.room_bookings.index.title"), (admin_room_bookings_path unless action_name == "index")
+      end
       add_breadcrumb t("admin.room_bookings.planning.title"), nil if action_name == "planning"
       add_breadcrumb @room_booking.project_name_was, nil if @room_booking
     end

@@ -149,8 +149,10 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ❌ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
-| Demandes de réservation de la salle : voir projet, dates, heures et statut (`Admin::RoomBookingsController`) | ✅ | ✅ | ✅ |
-| Demandes de réservation : voir le message, les besoins, les coordonnées et les notes, créer, modifier, valider, envoyer les emails au demandeur (`room_bookings.manage`) | ✅ | ✅ | ❌ |
+| Planning de la salle (`Admin::RoomBookingsController#planning`) : le bénévole n'y voit que les réservations confirmées, sans lien vers la demande | ✅ | ✅ | ✅ |
+| Demandes de réservation : liste, fiche, message, besoins, coordonnées, notes, créer, modifier, valider, envoyer les emails au demandeur (`room_bookings.manage`) | ✅ | ✅ | ❌ |
+
+> Règle métier du 2026-12-17 : un bénévole ne traite pas les demandes de salle des compagnies. Il garde le planning pour savoir, à l'accueil, si la salle est prise. L'accueil et les flux de personnes ont leurs propres droits.
 
 ---
 

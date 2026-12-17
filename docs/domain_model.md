@@ -153,7 +153,8 @@ erDiagram
 - **Emails au demandeur** (`RoomBookingMailer`, un gabarit) : accusé de réception à la demande publique ; « Confirmée », « Refusée », « Annulée » au changement de statut si la case « Prévenir le demandeur » reste cochée (par défaut), ou depuis le bouton de la fiche (envoyer / renvoyer l'email du statut actuel). Dernier envoi noté dans `requester_notified_status` / `requester_notified_at`. « Répondre » écrit à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`).
 - **Jours particuliers** : `RoomBookingDay` (`date`, `start_time` / `end_time`, ou `unused`) remplace les heures habituelles d'un jour. Un jour par date, dans la période, au moins un jour utilisé. Période de 366 jours au plus.
 - **Conflits** (`RoomBookingConflicts`) : une réservation `option` ou `confirmed` qui chevauche une autre est refusée, sauf case « Garder ce créneau » (`allow_overlap`, redemandée si le créneau change). Les événements (brouillons compris) et les horaires d'ouverture actuels avertissent sans bloquer. Sans heures, une demande compte pour la journée entière.
-- **Pas encore fait** : email de confirmation, Google Agenda.
+- **Accès** : demandes réservées à `room_bookings.manage` (admin, super admin). Le bénévole ne voit que le planning de la semaine (`RoomPlanning`), avec les seules réservations confirmées et sans lien vers la demande.
+- **Pas encore fait** : Google Agenda.
 
 ---
 
