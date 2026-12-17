@@ -20,7 +20,7 @@
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
 ## Feuille de route (ordre décidé le 2026-12-01)
-3. **Événements** : reste l'API HelloAsso (voir Later).
+3. **Événements** : reste l'API HelloAsso (voir Later) ; supprimer la colonne `events.picture_url` (ignorée depuis le 2026-12-14) une fois ce code déployé sur staging et en production, branche `chore/drop-event-picture-url-later`.
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Vue planning faite (semaine). Emails au demandeur faits (accusé de réception, confirmée, refusée, annulée). Reste : envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 

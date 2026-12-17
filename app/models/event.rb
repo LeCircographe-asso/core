@@ -7,6 +7,10 @@ class Event < ApplicationRecord
   include Dateable
   include AttachedImageValidatable
 
+  # Ancienne adresse d'image, plus lue : ignorée tant que la colonne existe, pour qu'un site
+  # déjà déployé ne la cherche plus quand une migration ultérieure la supprimera.
+  self.ignored_columns += %w[picture_url]
+
   SUMMARY_MAX_LENGTH = 160
   PAPER_LIST_DAYS = 30
 

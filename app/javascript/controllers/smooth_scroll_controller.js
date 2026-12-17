@@ -17,7 +17,7 @@ export default class extends Controller {
   }
 
   // Position in the page layout, ignoring transforms: sections with a reveal animation
-  // (.fade-in, translated until shown) would otherwise make the scroll overshoot.
+  // (data-gsap-reveal, translated until shown) would otherwise make the scroll overshoot.
   #layoutTop (element) {
     let top = 0
     for (let el = element; el; el = el.offsetParent) top += el.offsetTop

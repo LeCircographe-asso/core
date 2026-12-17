@@ -33,7 +33,7 @@
 %>
 
 <% if @gallery_albums.present? %>
-  <section class="mb-12 fade-in" aria-labelledby="gallery-albums-heading">
+  <section class="mb-12" data-gsap-reveal="self" aria-labelledby="gallery-albums-heading">
     <h2 id="gallery-albums-heading" class="mb-4 text-xl font-semibold text-gray-900"><%= t("views.pages.gallery.albums") %></h2>
     <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
       <% @gallery_albums.each do |album| %>
