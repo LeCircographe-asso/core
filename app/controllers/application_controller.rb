@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_robots_header
 
-  helper_method :bug_report_widget_enabled?, :robots_meta_content, :umami_website_id, :umami_domain
+  helper_method :bug_report_widget_enabled?, :robots_meta_content, :umami_website_id, :umami_domain, :audience_page?
 
   # Catch-all cible de la route "*unmatched" (doit rester la dernière route de config/routes.rb).
   # Rend la même page 404 statique que Rails sert déjà par défaut, mais en passant par un
@@ -72,6 +72,14 @@ class ApplicationController < ActionController::Base
 
   def bug_report_widget_enabled?
     FeatureFlag.enabled?(:bug_report_widget)
+  end
+
+  # Only these public pages are counted in Umami. An allowlist: the admin zone, member pages and
+  # links holding a token (password, activation, newsletter) must never reach it.
+  AUDIENCE_CONTROLLERS = %w[home pages blogs events gallery_albums partners registrations].freeze
+
+  def audience_page?
+    umami_website_id.present? && AUDIENCE_CONTROLLERS.include?(controller_path)
   end
 
   # Nil in development/test and whenever the site isn't configured yet in Umami's

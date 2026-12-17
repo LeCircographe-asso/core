@@ -43,7 +43,11 @@ RSpec.describe MaintenanceModeMiddleware do
     it 'counts the visit apart in Umami when the environment has a website' do
       allow(Umami).to receive_messages(tracked_website_id: 'site-id', domain: 'lecircographe.fr')
 
-      script = Nokogiri::HTML(call_with('/').last.first).at_css('script')
+      html = call_with('/passwords/secret-token/edit').last.first
+      script = Nokogiri::HTML(html).at_css('script')
+      expect(html).to include('url: "/maintenance"')
+      expect(html).not_to include('secret-token')
+      expect(script['data-auto-track']).to eq('false')
       expect(script['src']).to eq('https://analytics.lecircographe.fr/script.js')
       expect(script['data-website-id']).to eq('site-id')
       expect(script['data-domains']).to eq('lecircographe.fr')
