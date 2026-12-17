@@ -52,7 +52,7 @@ env:
     RAILS_SERVE_STATIC_FILES: true
     SOLID_QUEUE_IN_PUMA: true
     # Réplication continue SQLite → Scaleway Object Storage (config/initializers/litestream.rb).
-    # Credentials via config/credentials.yml.enc (litestream:), déchiffrées avec RAILS_MASTER_KEY
+    # Credentials via config/credentials.yml.enc (litestream.production), déchiffrées avec RAILS_MASTER_KEY
     # déjà présent ci-dessus — pas de nouveau secret Kamal à ajouter.
     LITESTREAM_REPLICATE_IN_PUMA: true
     # Optimisations pour VPS M
