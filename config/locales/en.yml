@@ -1043,6 +1043,40 @@ en:
         cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
+    audiences:
+      show:
+        title: Audience
+        subtitle: Visits to the public site, measured by Umami.
+        open_umami: Open Umami
+        period: Period
+        days: "%{count} days"
+        site: Site
+        sites:
+          production: Production
+          staging: Staging
+        visitors: Visitors
+        pageviews: Page views
+        maintenance: Maintenance page visitors
+        previous: "%{count} over the previous period"
+        maintenance_hint:
+          one: "%{count} page view, included in the total"
+          other: "%{count} page views, included in the total"
+        visitors_count:
+          one: "%{count} visitor"
+          other: "%{count} visitors"
+        per_day: Visitors per day
+        max_per_day: "Maximum: %{count}"
+        see_table: See the figures day by day
+        day: Day
+        top_pages: Most viewed pages
+        top_referrers: Where visitors come from
+        direct: Direct or unknown
+        empty: No visits over this period.
+        notes: "Figures refresh every 5 minutes. The back office is not counted, and an ad blocker can hide a visit."
+        status:
+          not_configured: "Statistics are not set up yet: the Umami API key or website ID is missing (see docs/operations/analytics.md)."
+          access_denied: "Umami refused access: the API key was revoked, or its account cannot see this site."
+          unavailable: "Statistics unavailable: Umami is not responding. Try again in a few minutes."
     health_reports:
       index:
         subtitle: "Technical tool: errors the site should never let through. For records to complete, see Import and export."
@@ -2141,6 +2175,7 @@ en:
       nightly_snapshot_schedule: "Nightly snapshot scheduled"
       rclone_remote: "rclone remote for the nightly snapshot"
       umami_website: "Umami website configured"
+      umami_api_key: "Umami API key (Audience page)"
       pending_migrations: "No pending migration"
       reference_data: "Reference data (membership types, formulas)"
       super_admin: "At least one active super admin"

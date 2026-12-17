@@ -1,0 +1,9 @@
+<%# options : [[valeur, libellé, paramètres d'URL]] %>
+<nav aria-label="<%= label %>" class="flex items-center gap-2 text-sm">
+  <span class="text-gray-600" aria-hidden="true"><%= label %></span>
+  <% options.each do |value, text, query| %>
+    <% selected = value == current %>
+    <%= link_to text, admin_audience_path(query), aria: { current: ("true" if selected) },
+          class: "whitespace-nowrap rounded-md border px-3 py-2 font-medium #{selected ? "border-brand-primary bg-brand-primary text-white" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"}" %>
+  <% end %>
+</nav>

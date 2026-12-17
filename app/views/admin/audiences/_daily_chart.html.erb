@@ -1,0 +1,41 @@
+<%# Une seule série (visiteurs) : pas de légende. Le tableau en dessous donne les mêmes valeurs sans survol. %>
+<% max = days.map(&:visitors).max %>
+<section class="surface-card p-4" aria-labelledby="daily_chart_title">
+  <h2 id="daily_chart_title" class="text-base font-semibold text-gray-900"><%= t("admin.audiences.show.per_day") %></h2>
+  <div class="mt-4" aria-hidden="true">
+    <p class="text-xs text-gray-600"><%= t("admin.audiences.show.max_per_day", count: max) %></p>
+    <div class="mt-1 flex h-40 items-stretch gap-[2px] border-b border-t border-b-gray-300 border-t-gray-200">
+      <% days.each do |day| %>
+        <div class="group flex min-w-0 flex-1 items-end justify-center hover:bg-gray-100"
+             title="<%= l(day.date, format: :long) %> : <%= t("admin.audiences.show.visitors_count", count: day.visitors) %>">
+          <div class="w-full max-w-6 rounded-t bg-brand-primary" style="height: <%= max.zero? ? 0 : (day.visitors * 100.0 / max).round(1) %>%"></div>
+        </div>
+      <% end %>
+    </div>
+    <div class="mt-1 flex justify-between text-xs text-gray-600">
+      <span><%= l(days.first.date, format: :short) %></span>
+      <span><%= l(days.last.date, format: :short) %></span>
+    </div>
+  </div>
+  <details class="mt-4 text-sm">
+    <summary class="cursor-pointer text-brand-primary"><%= t("admin.audiences.show.see_table") %></summary>
+    <table class="mt-2 w-full text-left">
+      <thead>
+        <tr class="border-b border-gray-200 text-gray-600">
+          <th scope="col" class="py-1 font-medium"><%= t("admin.audiences.show.day") %></th>
+          <th scope="col" class="py-1 text-right font-medium"><%= t("admin.audiences.show.visitors") %></th>
+          <th scope="col" class="py-1 text-right font-medium"><%= t("admin.audiences.show.pageviews") %></th>
+        </tr>
+      </thead>
+      <tbody class="tabular-nums">
+        <% days.reverse_each do |day| %>
+          <tr class="border-b border-gray-100">
+            <th scope="row" class="py-1 font-normal"><%= l(day.date, format: :long) %></th>
+            <td class="py-1 text-right"><%= day.visitors %></td>
+            <td class="py-1 text-right"><%= day.pageviews %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </details>
+</section>

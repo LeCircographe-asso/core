@@ -66,6 +66,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 - Réconciliation faite : PR #671 (`merge -s ours`, décision S6) mergée dans `staging` le 2026-12-02 ; `main` est désormais ancêtre de `staging`, sans conflit à la promotion.
 - [ ] Promotion `staging` → `main` (Actions → `deploy-promote-main` → `PROMOTE`), déploiement `deploy-production` vert. Le bot doit pouvoir pousser sur `main` (restriction de push) : sinon le promote échoue.
 - [ ] Après déploiement : `curl -fsS https://lecircographe.fr/up` → 200 ; `curl -I https://lecircographe.fr` → 503 (maintenance) ; logs sans erreur `secret_key_base`, `Blocked hosts`, `Propshaft::MissingAssetError` ; 4 fichiers `production*.sqlite3` ; `bundle exec kamal create_super_admin -c config/deploy.production.yml`.
+- [ ] Umami : site `production` et clé API en lecture seule dans les credentials **avant** le déploiement, pour compter les visites dès la page de maintenance ([`analytics.md`](analytics.md), « Créer la clé API »).
 - [ ] Pré-vol sur le serveur :
   ```bash
   bin/kamal app exec -c config/deploy.production.yml "bin/rails ops:preflight"

@@ -40,6 +40,26 @@ RSpec.describe MaintenanceModeMiddleware do
       expect(status).to eq(503)
     end
 
+    it 'counts the visit apart in Umami when the environment has a website' do
+      allow(Umami).to receive_messages(tracked_website_id: 'site-id', domain: 'lecircographe.fr')
+
+      script = Nokogiri::HTML(call_with('/').last.first).at_css('script')
+      expect(script['src']).to eq('https://analytics.lecircographe.fr/script.js')
+      expect(script['data-website-id']).to eq('site-id')
+      expect(script['data-domains']).to eq('lecircographe.fr')
+      expect(script['data-tag']).to eq('maintenance')
+    end
+
+    it 'still shows the page without tracking when Umami is not configured or fails' do
+      expect(call_with('/').last.first).not_to include('<script')
+
+      allow(Umami).to receive(:tracked_website_id).and_raise(StandardError)
+      status, _headers, body = call_with('/')
+      expect(status).to eq(503)
+      expect(body.first).to include('Nous revenons très vite')
+      expect(body.first).not_to include('<script')
+    end
+
     it 'allows manifest requests' do
       status, _headers, _body = call_with('/manifest')
       expect(status).to eq(200)
