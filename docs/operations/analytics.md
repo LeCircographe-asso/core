@@ -42,7 +42,7 @@ l'ancien binaire `docker-compose` (v1.29.2) : sur ce Docker il plante en
 recréant un conteneur (`KeyError: 'ContainerConfig'`) et laisse Umami
 arrêté (incident du 26/11/2026, stack basculée sur v2 le même jour).
 
-**Prod et staging tournent sur le même VPS Ionos (82.165.63.129) → une
+**Prod et staging tournent sur le même VPS Ionos (adresse : voir les alias SSH locaux `circographe-deploy`, `circographe-root`, `circographe-logs` dans `~/.ssh/config`, gérés par le dépôt dotfiles privé) → une
 seule instance Umami pour les deux**, pas de duplication d'infra. Umami
 gère plusieurs sites depuis une seule instance : un site "staging" pour
 tester, un site "prod" créé seulement une fois validé.
