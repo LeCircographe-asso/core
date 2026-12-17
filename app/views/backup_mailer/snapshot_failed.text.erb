@@ -1,0 +1,9 @@
+<%= t("mailers.backup_mailer.snapshot_failed.intro", environment: @environment, date: l(Time.current, format: :long)) %>
+
+<% @errors.each do |error| %>
+- <%= error %>
+<% end %>
+
+<%= t("mailers.backup_mailer.snapshot_failed.what_it_means") %>
+
+<%= t("mailers.backup_mailer.snapshot_failed.next_step") %> : <%= admin_bug_reports_url %>
