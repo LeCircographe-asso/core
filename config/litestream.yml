@@ -10,16 +10,17 @@
 #
 # For more details, see: https://litestream.io/reference/config/
 dbs:
-  # Seule production.sqlite3 (données membres/paiements/cotisations) est répliquée en continu.
+  # Seule la base principale de l'environnement (storage/production.sqlite3 ou storage/staging.sqlite3 :
+  # données membres/paiements/cotisations) est répliquée en continu. Litestream remplace ${RAILS_ENV}.
   # production_cache/_queue/_cable sont régénérables (cache, jobs en cours, pub/sub Action Cable) —
   # pas de perte de données réelle à les exclure, et ça évite de payer/répliquer du bruit.
-  - path: storage/production.sqlite3
+  - path: storage/${RAILS_ENV}.sqlite3
     replicas:
       - type: s3
         bucket: $LITESTREAM_REPLICA_BUCKET
         region: $LITESTREAM_REPLICA_REGION
         endpoint: $LITESTREAM_REPLICA_ENDPOINT
         force-path-style: true
-        path: storage/production.sqlite3
+        path: storage/${RAILS_ENV}.sqlite3
         access-key-id: $LITESTREAM_ACCESS_KEY_ID
         secret-access-key: $LITESTREAM_SECRET_ACCESS_KEY

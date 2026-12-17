@@ -75,4 +75,12 @@ RSpec.describe Ops::Preflight do
   it "lists blocking failures only" do
     expect(described_class.new.blocking_failures).to all(be_blocking)
   end
+
+  it "reads the Litestream keys of its own environment" do
+    keys = { replica_bucket: "b", replica_key_id: "k", replica_access_key: "s", replica_region: "fr-par", replica_endpoint: "https://e" }
+    allow(Rails.application.credentials).to receive(:dig).and_call_original
+    allow(Rails.application.credentials).to receive(:dig).with(:litestream, Rails.env.to_sym, anything) { |*path| keys[path.last] }
+
+    expect(result(:litestream_replica)).to be_ok
+  end
 end

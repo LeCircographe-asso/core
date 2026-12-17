@@ -8,7 +8,7 @@ fi
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  # Disaster recovery : volume perdu/VPS recréé en prod (storage/production.sqlite3 absent).
+  # Disaster recovery : volume perdu/VPS recréé (storage/<env>.sqlite3 absent, production ou staging).
   # Restaure depuis Scaleway Object Storage via Litestream avant db:prepare plutôt que de repartir d'une base vide.
   # -if-replica-exists : tout premier déploiement (bucket joignable mais vide) = simple INFO
   # « no matching backups found », db:prepare crée alors la base.
@@ -18,12 +18,13 @@ if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   # vraies données.
   # LITESTREAM_RESTORE_ON_BOOT=false (docker/local/compose.yml) : une image prod lancée hors du
   # VPS ne doit jamais aller lire la réplique de production. Défaut true : rien ne change sur le VPS.
-  if [ "${RAILS_ENV:-}" == "production" ] && [ "${LITESTREAM_RESTORE_ON_BOOT:-true}" == "true" ] && [ ! -f storage/production.sqlite3 ]; then
-    echo "[production] storage/production.sqlite3 absent — restauration Litestream depuis Scaleway (si une réplique existe)..."
-    restore_log=$(./bin/rails litestream:restore -- -database=storage/production.sqlite3 -if-replica-exists 2>&1) || true
+  database="storage/${RAILS_ENV:-}.sqlite3"
+  if [[ "${RAILS_ENV:-}" =~ ^(production|staging)$ ]] && [ "${LITESTREAM_RESTORE_ON_BOOT:-true}" == "true" ] && [ ! -f "${database}" ]; then
+    echo "[${RAILS_ENV}] ${database} absent — restauration Litestream depuis Scaleway (si une réplique existe)..."
+    restore_log=$(./bin/rails litestream:restore -- -database="${database}" -if-replica-exists 2>&1) || true
     echo "${restore_log}"
     if grep -q "level=ERROR" <<< "${restore_log}"; then
-      echo "[production] restauration Litestream en erreur — arrêt pour ne pas créer une base vide à la place des données réelles." >&2
+      echo "[${RAILS_ENV}] restauration Litestream en erreur — arrêt pour ne pas créer une base vide à la place des données réelles." >&2
       exit 1
     fi
   fi
