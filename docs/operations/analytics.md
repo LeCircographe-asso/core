@@ -121,9 +121,15 @@ Les réglages sont dans le module `Umami` (`app/services/umami.rb`). `Umami.trac
 nil hors staging/production, ou si le credential n'est pas encore défini : le tag ne s'affiche
 simplement pas, pas besoin de feature flag séparé. Le script est présent :
 
-- sur le site public (`app/views/layouts/application.html.erb`), jamais dans le backoffice ;
+- sur les pages publiques de la liste `ApplicationController::AUDIENCE_CONTROLLERS`, et elles seules ;
 - sur la page de maintenance (`MaintenanceModeMiddleware`), avec `data-tag="maintenance"` pour
-  compter ces visites à part. Elles restent comprises dans le total du site.
+  compter ces visites à part, sous l'adresse `/maintenance`. Elles restent comprises dans le total du site.
+
+Le suivi automatique d'Umami est coupé (`data-auto-track="false"`) : `app/javascript/audience.js` compte
+chaque page marquée publique par le serveur. Ne pas le réactiver : il s'accroche à l'historique du
+navigateur, et Turbo lui faisait suivre aussi `/admin`, recherches de noms comprises (corrigé le
+17/12/2026). Ne sont jamais envoyés : les paramètres d'adresse, la page précédente du site, les
+espaces membre et admin, les liens à code secret (mot de passe, activation, newsletter).
 
 CSP (`config/initializers/content_security_policy.rb`) mise à jour :
 `analytics.lecircographe.fr` ajouté à `script-src` (chargement du script)
@@ -225,6 +231,7 @@ y referait surface.
 
 ## Reste à faire
 
+- [ ] Effacer les visites de staging antérieures au 17/12/2026 (elles contiennent des pages d'admin et des noms cherchés), une fois le correctif déployé
 - [x] Déployer le stack sur le VPS (prod + staging partagés)
 - [x] Brancher la route `kamal-proxy` avec SSL
 - [x] Code front (helper + tag layout + CSP)
