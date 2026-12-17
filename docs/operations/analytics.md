@@ -239,10 +239,10 @@ y referait surface.
 - [x] Ajouter `umami.staging.website_id` aux credentials, déployer sur staging
 - [x] Fixer `.kamal/secrets` (bug RAILS_MASTER_KEY vide en CI) — sur `dev`/`staging`
 - [ ] Propager le fix `.kamal/secrets` vers `main` avant le prochain déploiement prod CI
-- [ ] Changer le mot de passe admin Umami par défaut
+- [x] Changer le mot de passe admin Umami par défaut (2026-12-17)
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
 - [x] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
 - [x] Créer la clé API en lecture seule et l'ajouter aux credentials (page « Fréquentation »)
-- [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/operations/backup_restore.md`)
+- [x] Backup : service `umami-backup` (`pg_dump` toutes les 6 h), embarqué par le snapshot nocturne vers pCloud et le Drive de l'asso (voir `docs/operations/backup_restore.md`) — à démarrer sur le VPS
 - [ ] Définir une politique de rétention des pageviews dans l'admin Umami
