@@ -1,8 +1,9 @@
-# Backup & restauration — production
+# Backup & restauration — production et staging
 
 > **Statut** : internal — équipe dev/infra
-> **Scope** : production uniquement. Staging est volontairement volatile (`reset_db`,
-> reseed à chaque usage — voir `config/deploy.staging.yml`) et n'est pas sauvegardée.
+> **Scope** : production, et staging tant qu'il porte les vraies données de l'asso (depuis le
+> 2026-12-15 : CSV 2025 + 2026, corrections à la main). Staging n'a pas Litestream, seulement le
+> snapshot nocturne (3 h 30, dossier `staging-test`). Ne plus lancer `reset_db` sur staging.
 
 ## Architecture
 
@@ -11,14 +12,33 @@ container Kamal que Rails, sur le volume Docker `circographe_production_storage`
 (`/rails/storage`). Ce volume contient à la fois les fichiers SQLite et les fichiers
 Active Storage (galerie, logos CA/partenaires, avatars).
 
-Deux mécanismes indépendants, pas redondants entre eux :
+### Qui est sauvegardé, où, en combien de copies (production)
+
+| Donnée | Copie 1 | Copie 2 | Copie 3 | Copie 4 |
+|---|---|---|---|---|
+| Base principale (`production.sqlite3`) | disque du VPS | Scaleway, en continu (Litestream) | pCloud, chaque nuit | Drive de l'asso, chaque nuit |
+| Images du site (WebP, logos, avatars : Active Storage sur le volume) | disque du VPS | pCloud, chaque nuit | Drive de l'asso, chaque nuit | — |
+| Originaux HD de la galerie | Scaleway (bucket `archive`, hors VPS) | pCloud, chaque nuit | Drive de l'asso, chaque nuit | — |
+| Statistiques Umami (Postgres) | disque du VPS | dump toutes les 6 h sur le VPS (`/srv/www/umami-backups`) | pCloud, chaque nuit | Drive de l'asso, chaque nuit |
+| Cache, file de jobs, cable | disque du VPS | aucune (régénérable) | — | — |
+
+Snapshots nocturnes : gardés 14 jours sur chaque destination, chiffrés côté client (remotes
+`crypt`). Litestream : restauration à la seconde près sur sa période de rétention.
+
+### Mécanismes
 
 | | Couvre | Fréquence | Destination |
 |---|---|---|---|
 | **Litestream** (gem `litestream`, plugin Puma) | `storage/production.sqlite3` uniquement | Continu (quasi temps réel) | Scaleway Object Storage (S3-compatible, région `fr-par`) |
-| **`Backups::NightlySnapshotJob`** (SolidQueue recurring) | `production.sqlite3` (copie sûre) + tous les fichiers Active Storage | Nocturne (3h) | pCloud (via `rclone`) |
+| **`Backups::NightlySnapshotJob`** (SolidQueue recurring) | `production.sqlite3` (copie sûre, vérifiée par `PRAGMA integrity_check`) + tous les fichiers Active Storage + dernier dump Umami | Nocturne (3 h ; staging 3 h 30) | `pcloud-crypt` **et** `gdrive-crypt` (via `rclone`) |
 | **Bucket `archive`** (service Active Storage) | Originaux HD de la galerie (`GalleryPhoto#original`), hors volume | À l'upload | Bucket S3 privé dédié |
-| **`Backups::NightlySnapshotJob`** (étape `sync_originals`) | Copie du bucket `archive` (sync incrémentale, suppressions gardées 14 j) | Nocturne (3h) | pCloud (`pcloud-crypt:production/originals`) |
+| **`Backups::NightlySnapshotJob`** (étape `sync_originals`) | Copie du bucket `archive` (sync incrémentale, suppressions gardées 14 j) | Nocturne | `<remote>:production/originals` sur chaque destination |
+| **Service `umami-backup`** (`docker/analytics/docker-compose.yml`) | `pg_dump` de la base Umami | Toutes les 6 h | `/srv/www/umami-backups/umami.sql.gz` sur le VPS, monté en lecture seule dans les conteneurs Rails |
+
+Les deux destinations sont indépendantes : si l'une est en panne, l'autre reçoit quand même
+sa copie. **Tout échec**, même partiel (une destination, dump Umami absent ou de plus de 24 h,
+copie de base qui échoue au contrôle d'intégrité), fait échouer le job : il apparaît dans
+l'écran admin « Rapports de bug » (`config/initializers/automatic_bug_reporting.rb`).
 
 Galerie : à l'upload, `GalleryPhotos::ArchiveOriginalJob` déplace le fichier envoyé vers le
 bucket `archive` et le remplace sur le volume par un master web (WebP 2048 px, EXIF/GPS
@@ -89,6 +109,26 @@ rclone mkdir "pcloud:DevOps/circographe-backups/staging-test"
 pas planifié, seulement lancé à la main, cf. §3) — à ne pas confondre avec `production`,
 géré automatiquement (upload + purge des fichiers > 14 jours).
 
+#### Google Drive de l'asso (`gdrive` + `gdrive-crypt`)
+
+Même principe que pCloud, avec le compte Google de l'asso (pas un compte perso : la sauvegarde
+doit survivre au départ d'un bénévole). En local :
+
+```
+rclone config
+# n) New remote → name: gdrive → Storage: drive → scope: drive.file
+#    (rclone ne voit que les fichiers qu'il a créés, pas le reste du Drive de l'asso)
+#    → se connecter avec le compte Google de l'asso
+# n) New remote → name: gdrive-crypt → Storage: crypt → remote: gdrive:circographe-backups
+#    → mots de passe générés par rclone, différents de ceux de pcloud-crypt
+rclone mkdir gdrive-crypt:production
+rclone mkdir gdrive-crypt:staging-test
+```
+
+Les deux mots de passe de `gdrive-crypt` vont dans le gestionnaire de mots de passe, à côté
+de ceux de `pcloud-crypt`. Le `rclone.conf` déployé sur le serveur contient alors les quatre
+sections (`pcloud`, `pcloud-crypt`, `gdrive`, `gdrive-crypt`).
+
 #### Chiffrement au repos (`crypt`)
 
 L'OAuth pCloud donne accès à tout le compte, sans scope par dossier (contrairement à
@@ -157,14 +197,14 @@ les originaux sur son volume (`storage/archive`).
    ```
 
 2. Vérifier : objets dans le bucket, lien **HD** de l'admin galerie, photo publique en WebP.
-3. Répéter la sauvegarde à la main (non planifiée sur staging) vers `pcloud-crypt:staging-test` :
+3. Lancer la sauvegarde à la main (planifiée chaque nuit à 3 h 30, utile pour vérifier tout de suite) vers `staging-test` sur chaque destination :
 
    ```
    bundle exec kamal app exec -c config/deploy.staging.yml --reuse \
      "bin/rails runner 'puts Backups::NightlySnapshotJob.perform_now.inspect'"
    ```
 
-   puis `rclone size pcloud-crypt:staging-test/originals` en local.
+   puis `rclone size pcloud-crypt:staging-test/originals` et `rclone size gdrive-crypt:staging-test/originals` en local.
 
 Un `reset_db` staging ne vide pas le bucket : les originaux deviennent orphelins. Vider
 le bucket staging en même temps (console Scaleway) si besoin.
@@ -202,7 +242,8 @@ le bucket n'est jamais exposé.
     "bin/rails runner 'puts Backups::NightlySnapshotJob.perform_now.inspect'"
   ```
 
-  Puis vérifier l'apparition du fichier daté dans le dossier pCloud.
+  Puis vérifier l'apparition du fichier daté sur les deux destinations
+  (`rclone lsf pcloud-crypt:production` et `rclone lsf gdrive-crypt:production`).
   Vérifier aussi que `pcloud-crypt:production/originals` contient les objets du bucket
   `archive` (`rclone size pcloud-crypt:production/originals`).
 
@@ -217,6 +258,20 @@ Pour une restauration ciblée (erreur humaine, pas perte du volume) : utiliser
 `litestream:restore` vers un fichier temporaire, vérifier son contenu, puis remplacer
 manuellement `storage/production.sqlite3` (jamais en écrasant à l'aveugle sans avoir
 vérifié la copie restaurée d'abord).
+
+Restaurer les statistiques Umami (sur le VPS, depuis `~/circographe-tools/docker/analytics`),
+à partir d'un snapshot ramené en local puis copié sur le serveur :
+
+```bash
+rclone copy pcloud-crypt:production/AAAA-MM-JJ.tar.gz .   # ou gdrive-crypt:
+tar -xzf AAAA-MM-JJ.tar.gz snapshot/umami.sql.gz
+docker compose stop umami
+gunzip -c snapshot/umami.sql.gz | docker compose exec -T umami-db psql -U umami umami
+docker compose start umami
+```
+
+Sur une base Umami neuve (volume perdu) : `docker compose up -d umami-db` seul, restaurer, puis
+`docker compose up -d`.
 
 ## Hors scope de ce mécanisme
 

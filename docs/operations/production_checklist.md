@@ -20,10 +20,10 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 | **Rails** | `credentials.yml.enc` | même fichier ; vérifier que la clé de prod le déchiffre (§2) | `config/master.key` (gestionnaire de mots de passe) |
 | **Scaleway** — originaux HD | bucket `circographe-originals-staging`, projet `lecircographe-staging`, application IAM dédiée : fait. Clé régénérée après son exposition : à confirmer | bucket `circographe-originals-prod` dans le projet de prod, application IAM dédiée, condition IP du VPS : **à faire** | `archive.staging` / `archive.production` |
 | **Scaleway** — Litestream | — (pas de Litestream en staging) | bucket `circographe-litestream-prod`, application IAM dédiée : **à faire** | `litestream` |
-| **pCloud** (snapshot nocturne, `rclone`) | `rclone.conf` monté (`/srv/www/lecircographe_staging/rclone`), dossier `staging-test` | `rclone.conf` déployé (`/srv/www/lecircographe_production/rclone`) : **à vérifier** | `rclone.conf` sur le serveur (hors dépôt) ; mots de passe `crypt` dans le gestionnaire (sans eux, sauvegardes illisibles) |
+| **pCloud + Drive de l'asso** (snapshot nocturne, `rclone`, remotes `pcloud-crypt` et `gdrive-crypt`) | `rclone.conf` monté (`/srv/www/lecircographe_staging/rclone`), dossier `staging-test`, chaque nuit à 3 h 30 ; remote `gdrive-crypt` : **à faire** | `rclone.conf` déployé (`/srv/www/lecircographe_production/rclone`) avec les deux remotes : **à faire** | `rclone.conf` sur le serveur (hors dépôt) ; mots de passe `crypt` des deux remotes dans le gestionnaire (sans eux, sauvegardes illisibles) |
 | **Mailjet** | compte perso, `mailjet.sandbox`, `StagingMailGuard` | compte Circographe, `mailjet.production` : **à faire** ; envoi éteint tant que `MAILER_DELIVERIES_ENABLED` ≠ `true` | `mailjet.<compte>` |
 | **DNS** `lecircographe.fr` | sous-domaine `staging` | SPF / DKIM Mailjet : **à vérifier** (en-têtes `pass`) | registrar |
-| **Umami** | site staging | site `lecircographe.fr` + `umami.production.website_id` : **à faire** ; changer le mot de passe admin par défaut | `umami.<env>` (pas un secret) |
+| **Umami** | site staging ; service `umami-backup` (dump toutes les 6 h dans `/srv/www/umami-backups`) : **à démarrer** (`docker compose up -d`) | site `lecircographe.fr` + `umami.production.website_id` : **à faire** ; changer le mot de passe admin par défaut | `umami.<env>` (pas un secret) |
 | **Google** | — | Gmail : filtres de la boîte contact ([`../mailers/mailjet.md`](../mailers/mailjet.md)) ; Search Console : soumettre le sitemap (§5) ; Agenda : compte technique pour la réservation de salle, accès **à tester** (étape 3 de la feuille de route) | compte Google de l'asso |
 | **HelloAsso** | — | plus tard (billetterie API, voir [`../internal/todo.md`](../internal/todo.md) *Later*) : compte sandbox à créer pour tester | — |
 
@@ -44,12 +44,13 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
   ```
   Une erreur `InvalidMessage` = la clé ne correspond pas : recréer les credentials avant la promotion.
 - [ ] Renseignés : `mailjet.production` (`api_key`, `secret_key`), `litestream` (bucket, clés, endpoint, région), `archive.production` (bucket des originaux HD : **sans elle la production ne démarre pas**), `umami.production.website_id`, `secret_key_base`.
-- [ ] `rclone.conf` déployé sur le serveur avec le remote `pcloud-crypt` (voir [`backup_restore.md`](backup_restore.md)).
+- [ ] `rclone.conf` déployé sur le serveur avec les remotes `pcloud-crypt` et `gdrive-crypt` (voir [`backup_restore.md`](backup_restore.md)).
+- [ ] Service `umami-backup` démarré : `/srv/www/umami-backups/umami.sql.gz` présent et de moins de 24 h (le pré-vol le vérifie).
 
 ## 3. Sauvegardes
 
 - [ ] Réplication Litestream active (`LITESTREAM_REPLICATE_IN_PUMA: true`, dashboard Litestream accessible).
-- [ ] Snapshot nocturne présent dans `config/recurring.yml` et premier fichier visible sur pCloud le lendemain (`pcloud-crypt:production`, originaux HD dans `production/originals`).
+- [ ] Snapshot nocturne présent dans `config/recurring.yml` et premier fichier visible le lendemain sur les deux destinations (`pcloud-crypt:production` et `gdrive-crypt:production`, originaux HD dans `production/originals`), sans entrée `Backups::NightlySnapshotJob` dans « Rapports de bug ».
 - [ ] **Restauration testée** : section « Restauration testée réellement » de [`backup_restore.md`](backup_restore.md), résultat noté ici avec la date.
 
 ## 4. Code en production

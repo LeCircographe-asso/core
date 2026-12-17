@@ -210,5 +210,5 @@ y referait surface.
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
 - [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
-- [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/operations/backup_restore.md`)
+- [x] Backup : service `umami-backup` (`pg_dump` toutes les 6 h), embarqué par le snapshot nocturne vers pCloud et le Drive de l'asso (voir `docs/operations/backup_restore.md`) — à démarrer sur le VPS
 - [ ] Définir une politique de rétention des pageviews dans l'admin Umami

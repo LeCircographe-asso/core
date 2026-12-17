@@ -88,10 +88,13 @@ aliases:
 # Volumes pour les logs et données (staging)
 volumes:
   - "circographe_staging_storage:/rails/storage"
-  # rclone.conf — pour répéter en conditions réelles la sauvegarde pCloud avant la prod
-  # (voir docs/operations/backup_restore.md §3). NightlySnapshotJob n'est pas planifié sur staging :
-  # lancé uniquement à la main via `kamal app exec`, vers `pcloud-crypt:staging-test`.
+  # rclone.conf (remotes pcloud-crypt et gdrive-crypt) : staging porte les vraies données de l'asso
+  # tant que la prod n'a pas pris le relais, NightlySnapshotJob y tourne chaque nuit à 3 h 30
+  # vers le dossier staging-test (voir docs/operations/backup_restore.md).
   - "/srv/www/lecircographe_staging/rclone:/home/rails/.config/rclone:ro"
+  # Latest Umami dump (umami-backup service, docker/analytics/docker-compose.yml), shipped by
+  # the nightly snapshot. One Umami instance serves both environments: same folder.
+  - "/srv/www/umami-backups:/rails/backups/umami:ro"
 
 # Bridge fingerprinted assets
 asset_path: /rails/public/assets

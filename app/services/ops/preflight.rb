@@ -14,7 +14,7 @@ module Ops
 
     CHECKS = %i[
       credentials_readable mailjet_keys mail_deliveries contact_inbox litestream_replica nightly_snapshot_schedule
-      rclone_remote umami_website pending_migrations reference_data super_admin maintenance_mode seo_indexable
+      rclone_remote umami_dump umami_website pending_migrations reference_data super_admin maintenance_mode seo_indexable
     ].freeze
 
     def call
@@ -64,12 +64,21 @@ module Ops
       check(:nightly_snapshot_schedule, false, detail: "config/recurring.yml has no #{Rails.env} section")
     end
 
+    # Every destination of the nightly snapshot (pCloud and the association's Google Drive).
     def rclone_remote
-      remote = Backups::NightlySnapshotService::RCLONE_REMOTE_NAME
+      expected = Backups::NightlySnapshotService::RCLONE_REMOTE_NAMES
       output, status = Open3.capture2("rclone", "listremotes")
-      check(:rclone_remote, status.success? && output.lines.map(&:strip).include?("#{remote}:"), detail: remote)
+      missing = status.success? ? expected - output.lines.map { it.strip.delete_suffix(":") } : expected
+      check(:rclone_remote, missing.empty?, detail: missing.any? ? "missing: #{missing.join(", ")}" : expected.join(", "))
     rescue Errno::ENOENT
       check(:rclone_remote, false, detail: "rclone is not installed")
+    end
+
+    # Umami statistics are kept from day one: the umami-backup service must be writing its dump.
+    def umami_dump
+      dump = Backups::NightlySnapshotService.umami_dump_path
+      fresh = dump.exist? && dump.mtime >= Backups::NightlySnapshotService::UMAMI_DUMP_MAX_AGE.ago
+      check(:umami_dump, fresh, detail: dump.exist? ? dump.mtime.iso8601 : "missing")
     end
 
     def umami_website

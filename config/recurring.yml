@@ -17,6 +17,12 @@ production:
     schedule: every day at 4am
 
 staging:
+  # Staging holds the association's real data until production takes over: backed up too,
+  # into its own folder, half an hour after production to avoid two archives at once.
+  nightly_snapshot:
+    class: Backups::NightlySnapshotJob
+    queue: default
+    schedule: every day at 3:30am
   membership_expiration_reminder:
     class: MembershipExpirationReminderJob
     queue: default
