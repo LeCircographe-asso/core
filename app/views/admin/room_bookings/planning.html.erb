@@ -6,7 +6,7 @@
     <div class="admin-page-header">
       <div class="px-6 py-4">
         <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
-        <p class="text-green-100 mt-1"><%= t(".intro") %></p>
+        <p class="text-green-100 mt-1"><%= t(@can_manage ? ".intro" : ".intro_confirmed") %></p>
       </div>
     </div>
 
@@ -23,7 +23,7 @@
           <%= link_to t(".next"), planning_admin_room_bookings_path(week: @planning.week_start + 7),
                 class: "rounded-full border border-gray-200 bg-white px-3 py-1 text-gray-700 hover:bg-gray-50" %>
         </nav>
-        <%= link_to t(".list"), admin_room_bookings_path, class: "text-brand-primary hover:underline" %>
+        <%= link_to t(".list"), admin_room_bookings_path, class: "text-brand-primary hover:underline" if @can_manage %>
       </div>
     </div>
 
@@ -41,7 +41,11 @@
                   <p class="text-xs font-medium tabular-nums"><%= room_planning_hours(entry) %></p>
                   <% case entry.kind %>
                   <% when :booking %>
-                    <%= link_to entry.record.project_name, admin_room_booking_path(entry.record), class: "block font-medium hover:underline" %>
+                    <% if @can_manage %>
+                      <%= link_to entry.record.project_name, admin_room_booking_path(entry.record), class: "block font-medium hover:underline" %>
+                    <% else %>
+                      <p class="font-medium"><%= entry.record.project_name %></p>
+                    <% end %>
                     <p class="text-xs"><%= t("room_bookings.statuses.#{entry.record.status}") %></p>
                   <% when :event %>
                     <%= link_to entry.record.name, event_path(entry.record), class: "block font-medium hover:underline" %>

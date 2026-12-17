@@ -818,6 +818,7 @@ fr:
       planning:
         title: "Planning de la salle"
         intro: "Ce qui occupe la salle, jour par jour : réservations, événements et ouverture au public. Les demandes pas encore tenues sont en pointillés."
+        intro_confirmed: "Ce qui occupe la salle, jour par jour : réservations confirmées, événements et ouverture au public."
         list: "Liste des demandes"
         week: "Du %{from} au %{to}"
         previous: "Semaine précédente"

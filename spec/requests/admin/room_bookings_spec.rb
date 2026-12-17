@@ -204,23 +204,27 @@ RSpec.describe "Admin::RoomBookings", type: :request do
     describe "for a volunteer" do
       before { login_as(create(:user, :volunteer)) }
 
-      it "shows the project and schedule, without the message, needs, contact details or notes" do
-        booking.update!(description: "Mon numéro : 0600000000", technical_needs: "Trapèze fixe", participants_count: 47,
-                        daily_start_time: "10:00", daily_end_time: "18:00")
-        booking.days.create!(date: booking.ends_on, unused: true)
-
+      it "keeps the requests away: no list, no booking page, only the planning in the menu" do
         get admin_room_bookings_path
-        expect(response).to have_http_status(:success)
+        expect(response).to redirect_to(admin_dashboard_index_path)
+
+        get admin_room_booking_path(booking)
+        expect(response).to redirect_to(admin_dashboard_index_path)
+
+        get planning_admin_room_bookings_path
+        expect(response.body).to include(planning_admin_room_bookings_path)
+        expect(response.body).not_to include(%(href="#{admin_room_bookings_path}"))
+      end
+
+      it "shows confirmed bookings only on the planning, without a link to the request" do
+        booking.update!(daily_start_time: "10:00", daily_end_time: "18:00")
+        confirmed = create(:room_booking, project_name: "Cie confirmée", status: :confirmed, starts_on: booking.starts_on,
+                                          ends_on: booking.starts_on, daily_start_time: "19:00", daily_end_time: "22:00")
 
         get planning_admin_room_bookings_path(week: booking.starts_on)
         expect(response).to have_http_status(:success)
-        expect(response.body).to include(booking.project_name)
-        expect(response.body).not_to include(booking.contact_email)
-
-        get admin_room_booking_path(booking)
-        expect(response.body).to include(booking.project_name, "10:00 – 18:00", I18n.t("room_bookings.day_unused"))
-        [ booking.contact_name, booking.contact_email, "Note secrète", "0600000000", "Trapèze fixe",
-          RoomBooking.human_attribute_name(:participants_count) ].each { |hidden| expect(response.body).not_to include(hidden) }
+        expect(response.body).to include("Cie confirmée", "19:00 – 22:00", I18n.t("admin.room_bookings.planning.intro_confirmed"))
+        expect(response.body).not_to include(booking.project_name, admin_room_booking_path(confirmed), confirmed.contact_email)
       end
 
       it "refuses every write" do
