@@ -28,6 +28,25 @@ RSpec.describe "Umami tracking script", type: :request do
       expect(script.key?("defer")).to be(true)
     end
 
+    it "leaves the counting to audience.js, on public pages only" do
+      counted = lambda do |path|
+        get path
+        page = Nokogiri::HTML(response.body)
+        [ page.at_css('meta[name="audience-page"]'), page.at_css("script[data-website-id]") ].map(&:present?)
+      end
+
+      %w[/ /contact /faq /actualites /registration/new].each { |path| expect(counted.call(path)).to eq([ true, true ]), path }
+      expect(Nokogiri::HTML(response.body).at_css("script[data-website-id]")["data-auto-track"]).to eq("false")
+
+      user = create(:user, :super_admin)
+      private_paths = [ new_session_path, new_password_path, edit_password_path(user.generate_token_for(:account_setup)) ]
+      private_paths.each { |path| expect(counted.call(path)).to eq([ false, false ]), path }
+      login_as(user)
+      [ user_path(user), settings_path, admin_dashboard_index_path, admin_members_path ].each do |path|
+        expect(counted.call(path)).to eq([ false, false ]), path
+      end
+    end
+
     it "never records sessions, even on staging: real members are on screen" do
       allow(Rails.env).to receive(:staging?).and_return(true)
 

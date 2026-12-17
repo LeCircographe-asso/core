@@ -207,7 +207,7 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       it "shows the project and schedule, without the message, needs, contact details or notes" do
         booking.update!(description: "Mon numéro : 0600000000", technical_needs: "Trapèze fixe", participants_count: 47,
                         daily_start_time: "10:00", daily_end_time: "18:00")
-        booking.days.create!(date: booking.starts_on, unused: true)
+        booking.days.create!(date: booking.ends_on, unused: true)
 
         get admin_room_bookings_path
         expect(response).to have_http_status(:success)

@@ -1,0 +1,13 @@
+<dl class="mb-6 grid gap-4 sm:grid-cols-3">
+  <% [
+       [ "visitors", report.visitors, t("admin.audiences.show.previous", count: report.previous_visitors) ],
+       [ "pageviews", report.pageviews, t("admin.audiences.show.previous", count: report.previous_pageviews) ],
+       [ "maintenance", report.maintenance_visitors, t("admin.audiences.show.maintenance_hint", count: report.maintenance_pageviews) ]
+     ].each do |key, value, hint| %>
+    <div id="audience_<%= key %>" class="surface-card p-4">
+      <dt class="text-sm text-gray-600"><%= t("admin.audiences.show.#{key}") %></dt>
+      <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= number_with_delimiter(value) %></dd>
+      <dd class="mt-1 text-sm text-gray-600"><%= hint %></dd>
+    </div>
+  <% end %>
+</dl>

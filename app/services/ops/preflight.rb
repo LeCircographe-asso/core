@@ -14,7 +14,7 @@ module Ops
 
     CHECKS = %i[
       credentials_readable mailjet_keys mail_deliveries contact_inbox litestream_replica nightly_snapshot_schedule
-      rclone_remote umami_dump umami_website pending_migrations reference_data super_admin maintenance_mode seo_indexable
+      rclone_remote umami_dump umami_website umami_api_key pending_migrations reference_data super_admin maintenance_mode seo_indexable
     ].freeze
 
     def call
@@ -83,6 +83,10 @@ module Ops
 
     def umami_website
       check(:umami_website, credential(:umami, Rails.env.to_sym, :website_id).present?, blocking: false)
+    end
+
+    def umami_api_key
+      check(:umami_api_key, credential(:umami, :api_key).present?, blocking: false)
     end
 
     def pending_migrations

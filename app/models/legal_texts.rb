@@ -11,7 +11,7 @@ module LegalTexts
 
   TEXTS = {
     terms: Text.new(updated_on: Date.new(2026, 12, 14), consent_since: Date.new(2025, 3, 18)),
-    privacy: Text.new(updated_on: Date.new(2026, 12, 14), consent_since: Date.new(2025, 3, 18))
+    privacy: Text.new(updated_on: Date.new(2026, 12, 17), consent_since: Date.new(2025, 3, 18))
   }.freeze
 
   module_function

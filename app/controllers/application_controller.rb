@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_robots_header
 
-  helper_method :bug_report_widget_enabled?, :robots_meta_content, :umami_website_id, :umami_domain
+  helper_method :bug_report_widget_enabled?, :robots_meta_content, :umami_website_id, :umami_domain, :audience_page?
 
   # Catch-all cible de la route "*unmatched" (doit rester la dernière route de config/routes.rb).
   # Rend la même page 404 statique que Rails sert déjà par défaut, mais en passant par un
@@ -74,13 +74,19 @@ class ApplicationController < ActionController::Base
     FeatureFlag.enabled?(:bug_report_widget)
   end
 
+  # Only these public pages are counted in Umami. An allowlist: the admin zone, member pages and
+  # links holding a token (password, activation, newsletter) must never reach it.
+  AUDIENCE_CONTROLLERS = %w[home pages blogs events gallery_albums partners registrations].freeze
+
+  def audience_page?
+    umami_website_id.present? && AUDIENCE_CONTROLLERS.include?(controller_path)
+  end
+
   # Nil in development/test and whenever the site isn't configured yet in Umami's
   # admin — keeps the layout's script tag opt-in per environment without a separate
   # feature flag.
   def umami_website_id
-    return nil unless Rails.env.staging? || Rails.env.production?
-
-    Rails.application.credentials.dig(:umami, Rails.env.to_sym, :website_id)
+    Umami.tracked_website_id
   end
 
   # Public host of the environment (staging.lecircographe.fr / lecircographe.fr), passed
@@ -88,6 +94,6 @@ class ApplicationController < ActionController::Base
   # of the image running elsewhere (docker on a laptop, a test container) with the same
   # credentials never pollutes the real stats.
   def umami_domain
-    Rails.application.config.action_mailer.default_url_options&.dig(:host)
+    Umami.domain
   end
 end

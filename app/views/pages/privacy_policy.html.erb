@@ -15,7 +15,7 @@
 
             <!-- Term -->
             <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">1. Responsabilité et Contact</p>
+                <h2 class="font-bold uppercase sm:text-base">1. Responsabilité et Contact</h2>
                 <p class="text-sm sm:text-base">
                     Le responsable du traitement des données collectées sur <%= association.name %> est :
                     <br />
@@ -33,159 +33,118 @@
                 </p>
             </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">2. Données Collectées</p>
-                <p class="text-sm sm:text-base">
-                    <strong>2.1. Données fournies par l'utilisateur</strong>
-                    <br />
-                    Lors de votre adhésion ou de votre participation à nos activités, nous collectons :
-                    <br />
-                    • Nom et prénom : Pour l'inscription et la gestion des adhérents.
-                    <br />
-                    • Adresse e-mail : Pour les communications et la gestion de votre adhésion.
-                    <br />
-                    • Informations relatives à l'adhésion : Type d'adhésion et statut, dates liées à l'adhésion.
-                    <br /><br />
-                    <strong>2.2. Données collectées automatiquement</strong>
-                    <br />
-                    Lorsque vous utilisez notre site ou nos systèmes, nous collectons automatiquement certaines données :
-                    <br />
-                    • Données de navigation : Adresse IP, type de navigateur, pages visitées, durée de session.
-                    <br />
-                    • Cookies : Utilisés pour assurer le bon fonctionnement du site et mémoriser vos préférences.
-                    <br /><br />
-                    <strong>2.3. Données anonymisées</strong>
-                    <br />
-                    Nous collectons des données anonymes pour analyser la fréquentation de nos activités et améliorer nos services.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">2. Données collectées</h2>
+    <p class="text-sm sm:text-base"><strong>2.1. Données que vous nous donnez</strong></p>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>Adhérents :</strong> nom, prénom, date de naissance, e-mail, téléphone, adresse, et selon les cas profession, pratique artistique, personne à prévenir en cas d'urgence, motif du tarif réduit et accord sur le droit à l'image.</li>
+      <li><strong>Vie associative :</strong> adhésions, cotisations, présences, dons et paiements (montant, date, moyen de paiement). Le site n'enregistre aucun numéro de carte bancaire.</li>
+      <li><strong>Compte en ligne :</strong> adresse e-mail de connexion et mot de passe, conservé sous une forme qui ne permet pas de le relire.</li>
+      <li><strong>Échanges :</strong> messages du formulaire de contact, demandes de réservation de la salle, inscription à la newsletter, signalements de problèmes.</li>
+    </ul>
+    <p class="text-sm sm:text-base"><strong>2.2. Données enregistrées automatiquement</strong></p>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>Connexion à un compte :</strong> adresse IP et type de navigateur, pour protéger votre compte.</li>
+      <li><strong>Journaux du serveur :</strong> adresse IP et pages demandées, pour la sécurité et le dépannage.</li>
+      <li><strong>Journal interne :</strong> actions de l'équipe sur les fiches, les paiements et les comptes.</li>
+    </ul>
+    <p class="text-sm sm:text-base"><strong>2.3. Mesure de fréquentation</strong></p>
+    <p class="text-sm sm:text-base">Nous comptons les visites des pages publiques avec Umami, un outil libre installé sur notre propre serveur. Il enregistre la page vue, la date, le site de provenance, le type de navigateur et d'appareil, la taille de l'écran, la langue et la localisation approximative (pays, région, ville). Votre adresse IP sert à cette localisation et au calcul d'un identifiant technique renouvelé chaque mois ; elle n'est pas enregistrée dans l'outil. Aucun cookie n'est déposé, l'espace membre et l'administration ne sont pas mesurés, et ces chiffres ne sont ni reliés à votre compte, ni partagés.</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">3. Finalités de la Collecte des Données</p>
-                <p class="text-sm sm:text-base">
-                    • <strong>Gestion des adhésions :</strong> Inscription et suivi des adhésions et cotisations, organisation des activités et événements.
-                    <br />
-                    • <strong>Communication :</strong> Envoi d'informations relatives à l'association et à ses activités.
-                    <br />
-                    • <strong>Sécurité :</strong> Protection contre les activités frauduleuses ou non autorisées.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">3. Pourquoi nous utilisons ces données</h2>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>Gérer les adhésions, cotisations, présences et activités :</strong> nécessaire à votre adhésion à l'association.</li>
+      <li><strong>Tenir la comptabilité et délivrer les reçus de don :</strong> obligation légale.</li>
+      <li><strong>Répondre à vos messages et à vos demandes de réservation :</strong> à votre demande.</li>
+      <li><strong>Envoyer la newsletter, utiliser votre image :</strong> avec votre accord, que vous pouvez retirer à tout moment.</li>
+      <li><strong>Protéger le site et mesurer sa fréquentation :</strong> intérêt légitime de l'association à disposer d'un site sûr et utile.</li>
+    </ul>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">4. Durée de Conservation des Données</p>
-                <p class="text-sm sm:text-base">
-                    Nous conservons vos données personnelles uniquement pendant la durée nécessaire aux finalités mentionnées ci-dessus :
-                    <br />
-                    • <strong>Données d'adhésion :</strong> Conservées tant que votre adhésion est active. Supprimées sur demande ou après la fin de la durée légale de conservation.
-                    <br />
-                    • <strong>Données de navigation :</strong> Conservées pendant 12 mois à des fins de sécurité et d'analyse.
-                    <br />
-                    • <strong>Données anonymisées :</strong> Conservées indéfiniment pour des analyses statistiques.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">4. Durée de conservation</h2>
+    <p class="text-sm sm:text-base">Nous conservons vos données le temps nécessaire à l'usage prévu :</p>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>Fiche adhérent :</strong> pendant votre adhésion, puis tant qu'elle est utile au suivi de l'association ou jusqu'à votre demande d'effacement.</li>
+      <li><strong>Paiements et reçus de don :</strong> pendant la durée imposée par la loi, même après une demande d'effacement.</li>
+      <li><strong>Messages et demandes de réservation :</strong> le temps de les traiter et d'en assurer le suivi.</li>
+      <li><strong>Newsletter :</strong> jusqu'à votre désinscription, possible à tout moment.</li>
+      <li><strong>Données de connexion :</strong> supprimées à la déconnexion. Une session membre n'est plus valable après sept jours sans activité.</li>
+      <li><strong>Journaux du serveur :</strong> un mois au plus.</li>
+      <li><strong>Journal interne :</strong> deux ans.</li>
+      <li><strong>Mesure de fréquentation :</strong> le temps utile pour comparer la fréquentation d'une année à l'autre.</li>
+    </ul>
+    <p class="text-sm sm:text-base">Une donnée effacée du site peut rester quelque temps dans les sauvegardes, jusqu'à leur remplacement.</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">5. Partage des Données</p>
-                <p class="text-sm sm:text-base">
-                    Vos données personnelles ne sont jamais vendues à des tiers. Elles peuvent toutefois être partagées dans les cas suivants :
-                    <br />
-                    • <strong>Prestataires de services :</strong> Hébergement de données, maintenance technique.
-                    <br />
-                    • <strong>Obligations légales :</strong> Transmission aux autorités compétentes en cas d'obligation légale.
-                    <br /><br />
-                    Tous les prestataires sont contractuellement tenus de respecter la confidentialité et la sécurité de vos données.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">5. Partage des données</h2>
+    <p class="text-sm sm:text-base">Vos données personnelles ne sont jamais vendues. Seuls y ont accès les membres de l'équipe qui en ont besoin, selon leur rôle, et les prestataires qui font fonctionner le site :</p>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>IONOS :</strong> hébergement du site et de la mesure de fréquentation.</li>
+      <li><strong>Scaleway (France) :</strong> stockage des photos et copie de secours de la base de données.</li>
+      <li><strong>Mailjet :</strong> envoi des e-mails.</li>
+      <li><strong>pCloud et Google Drive :</strong> sauvegardes, chiffrées avant leur envoi.</li>
+    </ul>
+    <p class="text-sm sm:text-base">Certaines pages chargent aussi des éléments fournis par d'autres services, qui reçoivent alors votre adresse IP : Cloudflare (icônes), jsDelivr et OpenStreetMap (carte de la page contact), et la Base Adresse Nationale, qui reçoit l'adresse que vous tapez dans votre profil. La billetterie de certains événements se trouve sur un site extérieur, comme HelloAsso, qui applique sa propre politique.</p>
+    <p class="text-sm sm:text-base">Cloudflare et Google sont des entreprises américaines : des données peuvent être traitées hors de l'Union européenne. Nous pouvons enfin devoir transmettre des données aux autorités lorsque la loi l'exige.</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">6. Cookies</p>
-                <p class="text-sm sm:text-base">
-                    <strong>6.1. Types de cookies utilisés</strong>
-                    <br />
-                    • Cookies fonctionnels : Essentiels au fonctionnement du site (connexion, navigation).
-                    <br />
-                    • Cookies d'analyse : Pour évaluer les tendances générales et améliorer l'expérience utilisateur.
-                    <br /><br />
-                    <strong>6.2. Consentement</strong>
-                    <br />
-                    Les cookies fonctionnels ne nécessitent pas de consentement. Pour tout autre type de cookie, un bandeau de consentement sera affiché, conforme au RGPD.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">6. Cookies</h2>
+    <p class="text-sm sm:text-base">Le site n'utilise que des cookies nécessaires à son fonctionnement :</p>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>Cookie de navigation :</strong> sécurise les formulaires et affiche les messages du site. Il disparaît à la fermeture du navigateur.</li>
+      <li><strong>Cookie de connexion (<code>session_id</code>) :</strong> vous garde connecté à votre compte. Il est supprimé à la déconnexion.</li>
+    </ul>
+    <p class="text-sm sm:text-base">Votre navigateur garde aussi quelques préférences d'affichage, comme la fermeture du message proposant d'installer le site. Elles ne nous sont pas transmises.</p>
+    <p class="text-sm sm:text-base">Il n'y a ni cookie publicitaire, ni cookie de mesure d'audience : c'est pourquoi aucun bandeau de consentement n'est affiché.</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">7. Vos Droits</p>
-                <p class="text-sm sm:text-base">
-                    Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles :
-                    <br />
-                    • <strong>Droit d'accès :</strong> Vous pouvez demander une copie des données personnelles que nous détenons à votre sujet.
-                    <br />
-                    • <strong>Droit de rectification :</strong> Si vos données sont inexactes ou incomplètes, vous pouvez demander leur modification.
-                    <br />
-                    • <strong>Droit à l'effacement :</strong> Vous avez le droit de demander la suppression de vos données personnelles.
-                    <br />
-                    • <strong>Droit à la portabilité :</strong> Vos données peuvent vous être fournies dans un format lisible et transférable.
-                    <br />
-                    • <strong>Droit d'opposition :</strong> Vous pouvez vous opposer au traitement de vos données dans certains cas.
-                    <br /><br />
-                    Pour exercer vos droits, contactez-nous à <%= association.email %>. Une preuve d'identité pourra être demandée.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">7. Vos droits</h2>
+    <p class="text-sm sm:text-base">Vous pouvez à tout moment :</p>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li><strong>Accès :</strong> demander une copie de vos données.</li>
+      <li><strong>Rectification :</strong> faire corriger des données inexactes ou incomplètes.</li>
+      <li><strong>Effacement :</strong> demander la suppression de vos données. Celles que la loi nous oblige à garder, comme les pièces comptables, sont conservées.</li>
+      <li><strong>Limitation et opposition :</strong> demander de suspendre ou d'arrêter certains usages.</li>
+      <li><strong>Portabilité :</strong> recevoir vos données dans un format réutilisable.</li>
+      <li><strong>Retrait de votre accord :</strong> pour la newsletter ou le droit à l'image.</li>
+    </ul>
+    <p class="text-sm sm:text-base">Écrivez-nous à <%= association.email %>. Nous répondons dans un délai d'un mois. Une preuve d'identité peut être demandée en cas de doute. Fermer votre compte en ligne ne supprime pas votre fiche d'adhérent : précisez-le dans votre demande.</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">8. Sécurité des Données</p>
-                <p class="text-sm sm:text-base">
-                    Nous mettons en œuvre des mesures techniques et organisationnelles strictes pour protéger vos données personnelles :
-                    <br />
-                    • Chiffrement des données sensibles.
-                    <br />
-                    • Protocole HTTPS/SSL pour sécuriser les échanges.
-                    <br />
-                    • Sauvegardes régulières pour prévenir les pertes de données.
-                    <br />
-                    • Contrôle d'accès réservé aux administrateurs autorisés.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">8. Sécurité</h2>
+    <ul class="list-disc space-y-1 pl-5 text-sm sm:text-base">
+      <li>Échanges chiffrés (HTTPS).</li>
+      <li>Mots de passe conservés sous une forme qui ne permet pas de les relire.</li>
+      <li>Accès de l'équipe limité selon le rôle, avec déconnexion automatique.</li>
+      <li>Sauvegardes régulières, chiffrées avant leur envoi vers un service de stockage.</li>
+    </ul>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">9. Protection des Enfants</p>
-                <p class="text-sm sm:text-base">
-                    Notre plateforme n'est pas spécifiquement destinée aux enfants. Si nous détectons qu'un mineur utilise nos services, nous prendrons les mesures nécessaires pour protéger ses données.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">9. Mineurs</h2>
+    <p class="text-sm sm:text-base">L'association accueille des mineurs. Leur fiche peut contenir les coordonnées d'une personne à prévenir en cas d'urgence. Leurs parents ou responsables légaux peuvent exercer en leur nom tous les droits décrits ci-dessus.</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">10. Litiges et Contact</p>
-                <p class="text-sm sm:text-base">
-                    En cas de litige lié à vos données personnelles, nous vous encourageons à nous contacter à <%= association.email %>. Nous ferons notre possible pour résoudre vos préoccupations. Si vous estimez que vos droits n'ont pas été respectés, vous pouvez également déposer une plainte auprès de la CNIL.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">10. Réclamation</h2>
+    <p class="text-sm sm:text-base">En cas de difficulté, écrivez-nous d'abord à <%= association.email %>. Vous pouvez aussi déposer une réclamation auprès de la CNIL (<%= link_to "cnil.fr", "https://www.cnil.fr", class: "text-brand-primary underline" %>).</p>
+  </div>
 
-            <!-- Term -->
-            <div class="mb-6 flex flex-col items-start gap-y-3">
-                <p class="font-bold uppercase sm:text-base">11. Modifications de la Politique</p>
-                <p class="text-sm sm:text-base">
-                    Cette Politique de Confidentialité est susceptible d'être modifiée pour refléter :
-                    <br />
-                    • Les évolutions légales ou réglementaires.
-                    <br />
-                    • Les modifications de nos activités ou services.
-                    <br /><br />
-                    Nous informerons les utilisateurs des modifications par e-mail ou via une notification sur le site.
-                </p>
-            </div>
+  <div class="mb-6 flex flex-col items-start gap-y-3">
+    <h2 class="font-bold uppercase sm:text-base">11. Modifications</h2>
+    <p class="text-sm sm:text-base">Cette politique évolue avec la loi et avec nos activités. La date de mise à jour figure en haut de la page. Les changements importants sont annoncés par e-mail ou sur le site.</p>
+  </div>
 
   <!-- Term -->
   <div class="my-8 min-h-[1px] min-w-full bg-gray-300"></div>
   <p class="mb-6 text-sm sm:text-base">
-    En utilisant nos services, vous acceptez cette Politique de Confidentialité dans son intégralité. Si vous avez des questions, n'hésitez pas à nous contacter.
+    Une question sur vos données ? Écrivez-nous, nous vous répondrons.
   </p>
 <% end %>

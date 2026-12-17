@@ -23,7 +23,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 | **pCloud + Drive de l'asso** (snapshot nocturne, `rclone`, remotes `pcloud-crypt` et `gdrive-crypt`) | `rclone.conf` monté (`/srv/www/lecircographe_staging/rclone`), dossier `staging-test`, chaque nuit à 3 h 30 ; `rclone.conf` à 4 remotes déployé le 2026-12-17 | `rclone.conf` à 4 remotes déployé (`/srv/www/lecircographe_production/rclone`) le 2026-12-17 | `rclone.conf` sur le serveur (hors dépôt) ; mots de passe `crypt` des deux remotes dans le gestionnaire (sans eux, sauvegardes illisibles) |
 | **Mailjet** | compte perso, `mailjet.sandbox`, `StagingMailGuard` | compte Circographe, `mailjet.production` : **à faire** ; envoi éteint tant que `MAILER_DELIVERIES_ENABLED` ≠ `true` | `mailjet.<compte>` |
 | **DNS** `lecircographe.fr` | sous-domaine `staging` | SPF / DKIM Mailjet : **à vérifier** (en-têtes `pass`) | registrar |
-| **Umami** | site staging ; service `umami-backup` (dump toutes les 6 h dans `/srv/www/umami-backups`) : **à démarrer** (`docker compose up -d`) | site `lecircographe.fr` + `umami.production.website_id` : **à faire** ; changer le mot de passe admin par défaut | `umami.<env>` (pas un secret) |
+| **Umami** | site staging ; service `umami-backup` (dump toutes les 6 h dans `/srv/www/umami-backups`) : **à démarrer** (`docker compose up -d`) | site `lecircographe.fr` + `umami.production.website_id` + clé API en lecture seule : faits (#804) ; changer le mot de passe admin par défaut | `umami.<env>` (pas un secret) |
 | **Google** | — | Gmail : filtres de la boîte contact ([`../mailers/mailjet.md`](../mailers/mailjet.md)) ; Search Console : soumettre le sitemap (§5) ; Agenda : compte technique pour la réservation de salle, accès **à tester** (étape 3 de la feuille de route) | compte Google de l'asso |
 | **HelloAsso** | — | plus tard (billetterie API, voir [`../internal/todo.md`](../internal/todo.md) *Later*) : compte sandbox à créer pour tester | — |
 
@@ -67,6 +67,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 - Réconciliation faite : PR #671 (`merge -s ours`, décision S6) mergée dans `staging` le 2026-12-02 ; `main` est désormais ancêtre de `staging`, sans conflit à la promotion.
 - [ ] Promotion `staging` → `main` (Actions → `deploy-promote-main` → `PROMOTE`), déploiement `deploy-production` vert. Le bot doit pouvoir pousser sur `main` (restriction de push) : sinon le promote échoue.
 - [ ] Après déploiement : `curl -fsS https://lecircographe.fr/up` → 200 ; `curl -I https://lecircographe.fr` → 503 (maintenance) ; logs sans erreur `secret_key_base`, `Blocked hosts`, `Propshaft::MissingAssetError` ; 4 fichiers `production*.sqlite3` ; `bundle exec kamal create_super_admin -c config/deploy.production.yml`.
+- [x] Umami : site `production` et clé API en lecture seule dans les credentials **avant** le déploiement, pour compter les visites dès la page de maintenance ([`analytics.md`](analytics.md), « Créer la clé API »).
 - [ ] Pré-vol sur le serveur :
   ```bash
   bin/kamal app exec -c config/deploy.production.yml "bin/rails ops:preflight"
