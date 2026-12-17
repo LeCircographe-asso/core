@@ -38,7 +38,10 @@ Snapshots nocturnes : gardés 14 jours sur chaque destination, chiffrés côté 
 Les deux destinations sont indépendantes : si l'une est en panne, l'autre reçoit quand même
 sa copie. **Tout échec**, même partiel (une destination, dump Umami absent ou de plus de 24 h,
 copie de base qui échoue au contrôle d'intégrité), fait échouer le job : il apparaît dans
-l'écran admin « Rapports de bug » (`config/initializers/automatic_bug_reporting.rb`).
+l'écran admin « Rapports de bug » (`config/initializers/automatic_bug_reporting.rb`), et les
+super admins actifs reçoivent un email « Sauvegarde de la nuit en échec » (`BackupMailer`)
+avec la liste des erreurs. En production, ce mail ne part qu'une fois
+`MAILER_DELIVERIES_ENABLED: true` (ouverture) ; avant, seul le rapport de bug signale l'échec.
 
 Galerie : à l'upload, `GalleryPhotos::ArchiveOriginalJob` déplace le fichier envoyé vers le
 bucket `archive` et le remplace sur le volume par un master web (WebP 2048 px, EXIF/GPS

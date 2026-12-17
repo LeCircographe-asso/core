@@ -1852,6 +1852,12 @@ fr:
       creative_hosting: "Temps d’accueil en création"
       partnership: "Partenariat"
   mailers:
+    backup_mailer:
+      snapshot_failed:
+        subject: "Sauvegarde de la nuit en échec (%{environment})"
+        intro: "La sauvegarde de la nuit (%{environment}, %{date}) ne s'est pas faite entièrement :"
+        what_it_means: "Les sauvegardes précédentes restent disponibles (14 jours) et Litestream continue en production. Une destination qui a fonctionné a bien reçu sa copie. Procédure : docs/operations/backup_restore.md."
+        next_step: "Voir le détail dans les rapports de bug"
     security_contact:
       not_you: "Ce n'est pas toi ?"
       link: "Écris-nous depuis la page contact du site"
