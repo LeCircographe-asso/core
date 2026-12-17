@@ -236,7 +236,7 @@
   }
 
   html::-webkit-scrollbar {
-    width: 4px;
+    width: 5px;
   }
 
   html::-webkit-scrollbar-thumb {
