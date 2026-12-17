@@ -1,0 +1,11 @@
+<p><%= t("mailers.backup_mailer.snapshot_failed.intro", environment: @environment, date: l(Time.current, format: :long)) %></p>
+
+<ul>
+  <% @errors.each do |error| %>
+    <li><code><%= error %></code></li>
+  <% end %>
+</ul>
+
+<p><%= t("mailers.backup_mailer.snapshot_failed.what_it_means") %></p>
+
+<p><%= link_to t("mailers.backup_mailer.snapshot_failed.next_step"), admin_bug_reports_url %></p>

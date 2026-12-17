@@ -11,10 +11,12 @@ class RoomPlanning
 
   attr_reader :week_start
 
-  def self.week_of(date) = new(date.beginning_of_week(:monday))
+  # statuses : réservations à montrer (toutes celles qui ne sont ni refusées ni annulées par défaut).
+  def self.week_of(date, statuses: nil) = new(date.beginning_of_week(:monday), statuses:)
 
-  def initialize(week_start)
+  def initialize(week_start, statuses: nil)
     @week_start = week_start
+    @statuses = statuses
   end
 
   def dates = (week_start..week_end).to_a
@@ -31,8 +33,8 @@ class RoomPlanning
   private
 
   def bookings
-    RoomBooking.where.not(status: RoomBooking::CLOSED_STATUSES).where(starts_on: ..week_end, ends_on: week_start..)
-               .includes(:days).order(:starts_on, :id).flat_map do |booking|
+    scope = @statuses ? RoomBooking.where(status: @statuses) : RoomBooking.where.not(status: RoomBooking::CLOSED_STATUSES)
+    scope.where(starts_on: ..week_end, ends_on: week_start..).includes(:days).order(:starts_on, :id).flat_map do |booking|
       in_week(booking.slots).map { |slot| Entry.new(kind: :booking, record: booking, slot:) }
     end
   end

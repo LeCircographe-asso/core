@@ -849,6 +849,7 @@ en:
       planning:
         title: "Room planning"
         intro: "What uses the room, day by day: bookings, events and public opening hours. Requests not held yet are dashed."
+        intro_confirmed: "What uses the room, day by day: confirmed bookings, events and public opening hours."
         list: "List of requests"
         week: "%{from} to %{to}"
         previous: "Previous week"
@@ -1946,6 +1947,7 @@ en:
       success_title: Thank you!
       success: Your report was sent successfully.
       rate_limited: Too many reports sent recently. Please try again in a few minutes.
+      disabled: Problem reporting is closed for now. Please reload the page.
       error: Something went wrong while sending. Please try again in a moment.
   blogs:
     index:
@@ -2243,6 +2245,12 @@ en:
       creative_hosting: "Creative hosting"
       partnership: "Partnership"
   mailers:
+    backup_mailer:
+      snapshot_failed:
+        subject: "Nightly backup failed (%{environment})"
+        intro: "Last night's backup (%{environment}, %{date}) did not complete:"
+        what_it_means: "Earlier backups are still available (14 days) and Litestream keeps running in production. A destination that worked did receive its copy. Procedure: docs/operations/backup_restore.md."
+        next_step: "See the details in the bug reports"
     security_contact:
       not_you: "Not you?"
       link: "Write to us from the website contact page"

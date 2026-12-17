@@ -19,6 +19,9 @@ class Attendance < ApplicationRecord
 
   before_create :set_date_if_missing
   after_create :decrement_contribution, if: -> { attendance_list_id.present? }
+  # An open register page (admin/attendance_lists#show) reloads itself when someone checks in or is removed,
+  # e.g. at the front desk while another volunteer watches the list.
+  after_commit :broadcast_register_refresh, on: %i[create destroy]
 
   scope :by_person, ->(person) { where(person: person) }
 
@@ -27,6 +30,10 @@ class Attendance < ApplicationRecord
 
   def copy_list_type
     self.list_type = attendance_list.list_type if attendance_list
+  end
+
+  def broadcast_register_refresh
+    broadcast_refresh_later_to(attendance_list) if attendance_list
   end
 
   def set_date_if_missing

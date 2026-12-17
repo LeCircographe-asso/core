@@ -3,11 +3,20 @@
 module Admin
   # Entrées et groupes du menu latéral. Un groupe est un <details> natif : fermé, sauf sur une de ses pages.
   module SidebarHelper
-    def sidebar_link(label, path, icon:, also: [], badge: 0)
+    # live_badge: the counter is refreshed without reloading the page (see BroadcastsSidebarBadge).
+    def sidebar_link(label, path, icon:, also: [], badge: 0, live_badge: nil)
+      badge_tag = live_badge ? sidebar_badge_slot(live_badge, badge) : (sidebar_badge(badge) if badge.positive?)
       tag.li do
         link_to path, class: "sidebar-link flex items-center", title: label, aria: { current: nav_current(path, also:) } do
-          safe_join([ sidebar_icon(icon), sidebar_text(label), (sidebar_badge(badge) if badge.positive?) ].compact)
+          safe_join([ sidebar_icon(icon), sidebar_text(label), badge_tag ].compact)
         end
+      end
+    end
+
+    # Always on the page, empty at zero, so that a broadcast has something to replace.
+    def sidebar_badge_slot(key, count)
+      tag.span(id: BroadcastsSidebarBadge.target(key), class: "sidebar-text ml-auto") do
+        tag.span(count, class: SIDEBAR_BADGE_PILL) if count.positive?
       end
     end
 
@@ -34,8 +43,10 @@ module Admin
 
     def sidebar_text(label) = tag.span(label, class: "sidebar-text", data: { sidebar_target: "text" })
 
+    SIDEBAR_BADGE_PILL = "rounded-full bg-brand-accent px-2 text-xs font-semibold text-white"
+
     def sidebar_badge(count)
-      tag.span(count, class: "sidebar-text ml-auto rounded-full bg-brand-accent px-2 text-xs font-semibold text-white")
+      tag.span(count, class: "sidebar-text ml-auto #{SIDEBAR_BADGE_PILL}")
     end
   end
 end

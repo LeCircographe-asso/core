@@ -178,4 +178,27 @@ RSpec.describe Attendance, type: :model do
       expect(attendance).to be_valid
     end
   end
+
+  describe 'live register' do
+    let(:list) { create(:attendance_list) }
+
+    def refresh_of(list)
+      have_enqueued_job(Turbo::Streams::BroadcastStreamJob)
+        .with(list.to_gid_param, content: a_string_including('action="refresh"'))
+    end
+
+    it 'refreshes the open register page on a check-in' do
+      expect { create(:attendance, attendance_list: list) }.to refresh_of(list)
+    end
+
+    it 'refreshes the open register page when a presence is removed' do
+      attendance = create(:attendance, attendance_list: list)
+
+      expect { attendance.destroy }.to refresh_of(list)
+    end
+
+    it 'broadcasts nothing for a presence outside any register' do
+      expect { create(:attendance, attendance_list: nil) }.not_to have_enqueued_job(Turbo::Streams::BroadcastStreamJob)
+    end
+  end
 end

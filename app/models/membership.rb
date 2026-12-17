@@ -15,9 +15,11 @@ class Membership < ApplicationRecord
   validates :ended_at, presence: true
   validates :status, presence: true
 
-  after_create_commit  :broadcast_profile_tiles
-  after_update_commit  :broadcast_profile_tiles, if: -> { saved_change_to_status? || saved_change_to_ended_at? || saved_change_to_started_at? }
-  after_destroy_commit :broadcast_profile_tiles
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_tiles, on: %i[create update destroy], if: lambda {
+    previously_new_record? || destroyed? || saved_change_to_status? || saved_change_to_ended_at? || saved_change_to_started_at?
+  }
 
   # Statuts — voir docs/glossary.md.
   enum :status, {
@@ -118,13 +120,17 @@ class Membership < ApplicationRecord
 
   private
 
+  # The person may be gone by the time of the commit (People::Purger deletes the memberships, then the
+  # person, in one transaction): no profile left to refresh, but the dashboard still has to.
   def broadcast_profile_tiles
-    broadcast_replace_to(
-      person,
-      target: "membership-status-#{person_id}",
-      partial: "shared/membership_status_tiles",
-      locals: { person: person.reload }
-    )
+    if (current_person = Person.find_by(id: person_id))
+      broadcast_replace_to(
+        current_person,
+        target: "membership-status-#{person_id}",
+        partial: "shared/membership_status_tiles",
+        locals: { person: current_person }
+      )
+    end
     broadcast_dashboard_stats
   rescue => e
     Rails.logger.warn("[Membership] broadcast skipped: #{e.message}")

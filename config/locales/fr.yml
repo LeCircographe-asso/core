@@ -818,6 +818,7 @@ fr:
       planning:
         title: "Planning de la salle"
         intro: "Ce qui occupe la salle, jour par jour : réservations, événements et ouverture au public. Les demandes pas encore tenues sont en pointillés."
+        intro_confirmed: "Ce qui occupe la salle, jour par jour : réservations confirmées, événements et ouverture au public."
         list: "Liste des demandes"
         week: "Du %{from} au %{to}"
         previous: "Semaine précédente"
@@ -1422,6 +1423,7 @@ fr:
       success_title: Merci !
       success: "Ton signalement a bien été envoyé."
       rate_limited: "Trop de signalements envoyés récemment. Réessaie dans quelques minutes."
+      disabled: "Le signalement de problèmes est fermé pour le moment. Recharge la page."
       error: "Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants."
   blogs:
     index:
@@ -1850,6 +1852,12 @@ fr:
       creative_hosting: "Temps d’accueil en création"
       partnership: "Partenariat"
   mailers:
+    backup_mailer:
+      snapshot_failed:
+        subject: "Sauvegarde de la nuit en échec (%{environment})"
+        intro: "La sauvegarde de la nuit (%{environment}, %{date}) ne s'est pas faite entièrement :"
+        what_it_means: "Les sauvegardes précédentes restent disponibles (14 jours) et Litestream continue en production. Une destination qui a fonctionné a bien reçu sa copie. Procédure : docs/operations/backup_restore.md."
+        next_step: "Voir le détail dans les rapports de bug"
     security_contact:
       not_you: "Ce n'est pas toi ?"
       link: "Écris-nous depuis la page contact du site"
