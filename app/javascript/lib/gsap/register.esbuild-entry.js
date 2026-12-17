@@ -4,13 +4,12 @@
  */
 import gsap from "../../../../vendor/javascript/gsap/index.js"
 import ScrollTrigger from "../../../../vendor/javascript/gsap/ScrollTrigger.js"
-import Flip from "../../../../vendor/javascript/gsap/Flip.js"
 import Draggable from "../../../../vendor/javascript/gsap/Draggable.js"
 
 // Only the plugins the app uses: each one weighs on every page.
-//   ScrollTrigger → public_animations.js   Draggable → carousel, sortable   Flip → sortable
+//   ScrollTrigger → public_animations.js   Draggable → carousel_controller.js
 // To add one, import and register it here, then rebuild (bundle exec rake gsap:bootstrap).
-gsap.registerPlugin(ScrollTrigger, Flip, Draggable)
+gsap.registerPlugin(ScrollTrigger, Draggable)
 
 const trackedContexts = []
 
@@ -50,4 +49,4 @@ export function installGsapTurboLifecycle () {
 
 installGsapTurboLifecycle()
 
-export { gsap, ScrollTrigger, Flip, Draggable }
+export { gsap, ScrollTrigger, Draggable }
