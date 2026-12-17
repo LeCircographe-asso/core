@@ -8,6 +8,9 @@ class AttendanceList < ApplicationRecord
   has_many :attendances, dependent: :destroy
   has_many :users, through: :attendances
 
+  # Name, status or date changed by someone else: an open register page reloads itself.
+  broadcasts_refreshes
+
   enum :list_type, { training: 0, event: 1, meeting: 2 }, default: :training
 
   enum :status, { open: 0, close: 1, archived: 2 }, default: :open

@@ -31,7 +31,7 @@
         <%# ── Icônes réseaux sociaux ── %>
         <div class="shrink-0 flex items-center gap-2 pt-1">
           <%= link_to association.social(:facebook),
-                target: "_blank", rel: "noopener",
+                target: "_blank", rel: "noopener", data: { audience_event: "facebook" },
                 class: "w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:border-[#1877F2] hover:text-[#1877F2] hover:bg-blue-50 transition-colors",
                 aria: { label: t("views.pages.contact.facebook_label") } do %>
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -40,7 +40,7 @@
           <% end %>
 
           <%= link_to association.social(:instagram),
-                target: "_blank", rel: "noopener",
+                target: "_blank", rel: "noopener", data: { audience_event: "instagram" },
                 class: "w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:border-[#E1306C] hover:text-[#E1306C] hover:bg-pink-50 transition-colors",
                 aria: { label: t("views.pages.contact.instagram_label") } do %>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,7 +50,7 @@
             </svg>
           <% end %>
 
-          <button type="button" data-modal-open="whatsapp-qr-modal" aria-haspopup="dialog"
+          <button type="button" data-modal-open="whatsapp-qr-modal" data-audience-event="whatsapp" aria-haspopup="dialog"
                   class="w-11 h-11 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:border-[#25D366] hover:text-[#25D366] hover:bg-green-50 transition-colors"
                   aria-label="<%= t("views.pages.contact.whatsapp_label") %>">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

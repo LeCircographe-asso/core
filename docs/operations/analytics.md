@@ -42,7 +42,7 @@ l'ancien binaire `docker-compose` (v1.29.2) : sur ce Docker il plante en
 recréant un conteneur (`KeyError: 'ContainerConfig'`) et laisse Umami
 arrêté (incident du 26/11/2026, stack basculée sur v2 le même jour).
 
-**Prod et staging tournent sur le même VPS Ionos (82.165.63.129) → une
+**Prod et staging tournent sur le même VPS Ionos (adresse : voir les alias SSH locaux `circographe-deploy`, `circographe-root`, `circographe-logs` dans `~/.ssh/config`, gérés par le dépôt dotfiles privé) → une
 seule instance Umami pour les deux**, pas de duplication d'infra. Umami
 gère plusieurs sites depuis une seule instance : un site "staging" pour
 tester, un site "prod" créé seulement une fois validé.
@@ -186,6 +186,10 @@ jour, pages les plus vues, provenance, sur 7, 30 ou 90 jours.
 - **Deux sites** : le choix Production / Staging apparaît dès que les deux `website_id` existent.
   Pendant la maintenance, `/admin` répond 503 en production : lire les chiffres de la production
   depuis le staging.
+
+- **Clics importants** : `data-audience-event="nom"` sur un lien ou un bouton d'une page publique. Le nom doit
+  être dans `Umami::EVENTS` et avoir son texte (`admin.audiences.show.events`). On ne suit que les clics
+  absents de notre base : messages reçus et inscriptions à la newsletter s'y comptent déjà.
 
 ### Créer la clé API (une seule fois, pour les deux sites)
 

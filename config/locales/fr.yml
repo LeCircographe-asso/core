@@ -818,6 +818,7 @@ fr:
       planning:
         title: "Planning de la salle"
         intro: "Ce qui occupe la salle, jour par jour : réservations, événements et ouverture au public. Les demandes pas encore tenues sont en pointillés."
+        intro_confirmed: "Ce qui occupe la salle, jour par jour : réservations confirmées, événements et ouverture au public."
         list: "Liste des demandes"
         week: "Du %{from} au %{to}"
         previous: "Semaine précédente"
@@ -1040,6 +1041,13 @@ fr:
         top_pages: Pages les plus vues
         top_referrers: Provenance
         direct: Accès direct ou inconnu
+        clicks: Clics importants
+        events:
+          signup: "S'inscrire"
+          ticketing: "Billetterie d'un événement"
+          whatsapp: WhatsApp
+          instagram: Instagram
+          facebook: Facebook
         empty: Aucune visite sur cette période.
         notes: "Chiffres actualisés toutes les 5 minutes. Le backoffice n'est pas compté, et un bloqueur de publicité peut masquer une visite."
         status:
@@ -1415,6 +1423,7 @@ fr:
       success_title: Merci !
       success: "Ton signalement a bien été envoyé."
       rate_limited: "Trop de signalements envoyés récemment. Réessaie dans quelques minutes."
+      disabled: "Le signalement de problèmes est fermé pour le moment. Recharge la page."
       error: "Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants."
   blogs:
     index:

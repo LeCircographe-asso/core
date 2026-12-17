@@ -11,7 +11,7 @@
     </div>
   <% end %>
   <% if event.ticketing_url %>
-    <%= link_to t("events.booking.book"), event.ticketing_url, target: "_blank", rel: "noopener",
+    <%= link_to t("events.booking.book"), event.ticketing_url, target: "_blank", rel: "noopener", data: { audience_event: "ticketing" },
           class: "public-cta mt-1 block w-full text-center" %>
   <% end %>
 </div>

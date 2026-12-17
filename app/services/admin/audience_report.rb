@@ -36,6 +36,12 @@ module Admin
     def top_pages = rows("pages")
     def top_referrers = rows("referrers")
 
+    # [[clic, nombre]], tous les clics suivis, même à zéro.
+    def clicks
+      counts = rows("events").to_h
+      Umami::EVENTS.map { |event| [ event, counts.fetch(event, 0) ] }.sort_by.with_index { |(_event, count), index| [ -count, index ] }
+    end
+
     # Umami omet les jours sans visite : on les remet à zéro.
     def days
       visitors_by_day = by_day("sessions")
@@ -51,7 +57,7 @@ module Admin
       return :not_configured if @site.nil? || Umami.api_key.blank?
 
       # Une erreur n'est pas mise en cache : la page se rétablit dès qu'Umami répond.
-      @data = Rails.cache.fetch([ "admin/audience", @site, @period, Date.current.iso8601 ], expires_in: CACHE_TTL) { fetch_data }
+      @data = Rails.cache.fetch([ "admin/audience/v2", @site, @period, Date.current.iso8601 ], expires_in: CACHE_TTL) { fetch_data }
       :ok
     rescue Umami::Client::AccessDenied => e
       log_failure(e, :access_denied)
@@ -70,7 +76,8 @@ module Admin
         "maintenance" => get("stats", tag: Umami::MAINTENANCE_TAG),
         "series" => get("pageviews", unit: "day"),
         "pages" => get("metrics", type: "path", limit: TOP_LIMIT),
-        "referrers" => get("metrics", type: "referrer", limit: TOP_LIMIT)
+        "referrers" => get("metrics", type: "referrer", limit: TOP_LIMIT),
+        "events" => get("metrics", type: "event")
       }
     end
 

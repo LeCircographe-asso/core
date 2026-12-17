@@ -2,8 +2,8 @@
 
 > **Statut** : internal — équipe dev/infra
 > **Scope** : production, et staging tant qu'il porte les vraies données de l'asso (depuis le
-> 2026-12-15 : CSV 2025 + 2026, corrections à la main). Staging n'a pas Litestream, seulement le
-> snapshot nocturne (3 h 30, dossier `staging-test`). Ne plus lancer `reset_db` sur staging.
+> 2026-12-15 : CSV 2025 + 2026, corrections à la main). Staging a sa propre réplication
+> Litestream (bucket `circographe-litestream-staging`) et le snapshot nocturne (3 h 30, dossier `staging-test`). Ne plus lancer `reset_db` sur staging.
 
 ## Architecture
 
@@ -29,7 +29,7 @@ Snapshots nocturnes : gardés 14 jours sur chaque destination, chiffrés côté 
 
 | | Couvre | Fréquence | Destination |
 |---|---|---|---|
-| **Litestream** (gem `litestream`, plugin Puma) | `storage/production.sqlite3` uniquement | Continu (quasi temps réel) | Scaleway Object Storage (S3-compatible, région `fr-par`) |
+| **Litestream** (gem `litestream`, plugin Puma) | base principale de l'environnement (`storage/production.sqlite3`, `storage/staging.sqlite3`) | Continu (quasi temps réel) | Scaleway Object Storage (S3-compatible, région `fr-par`) |
 | **`Backups::NightlySnapshotJob`** (SolidQueue recurring) | `production.sqlite3` (copie sûre, vérifiée par `PRAGMA integrity_check`) + tous les fichiers Active Storage + dernier dump Umami | Nocturne (3 h ; staging 3 h 30) | `pcloud-crypt` **et** `gdrive-crypt` (via `rclone`) |
 | **Bucket `archive`** (service Active Storage) | Originaux HD de la galerie (`GalleryPhoto#original`), hors volume | À l'upload | Bucket S3 privé dédié |
 | **`Backups::NightlySnapshotJob`** (étape `sync_originals`) | Copie du bucket `archive` (sync incrémentale, suppressions gardées 14 j) | Nocturne | `<remote>:production/originals` sur chaque destination |
@@ -58,33 +58,41 @@ Cable sans donnée persistante — aucune perte réelle, ça évite de réplique
 Choisi le 2026-09-23 à la place d'IONOS Object Storage (le VPS, lui, reste chez IONOS).
 
 1. Console Scaleway → **Object Storage** → créer un bucket dans la région **Paris
-   (`fr-par`)**, ex. `circographe-litestream-prod` (nom unique dans la région), visibilité
+   (`fr-par`)**, un par environnement : `circographe-litestream-prod` (projet `lecircographe-prod`) et
+   `circographe-litestream-staging` (projet du staging), visibilité
    **privée**, versioning désactivé (Litestream gère ses propres générations).
    Garder la classe de stockage par défaut **Standard** : pas de **Glacier**, sinon la
    restauration n'est pas immédiate.
-2. **IAM → Applications** → créer une application dédiée (ex. `circographe-litestream-prod`)
+2. **IAM → Applications** → une application par environnement (`circographe-prod-storage`,
+   `circographe-staging-storage`), qui sert aussi pour le bucket des originaux du même projet,
    avec une politique limitée au projet du bucket et au jeu de permissions
    `ObjectStorageFullAccess`. Ne pas utiliser la clé d'un compte humain.
 3. Sur cette application → **API keys** → générer une clé, en choisissant le projet du bucket
    comme *Preferred Project for Object Storage*. Noter l'**access key** (`SCW…`) et la
    **secret key**, affichée une seule fois.
-4. Remplir la section `litestream:` de `credentials.yml.enc` (fichier unique staging +
-   production, décision S5–S7 ; Litestream ne tourne qu'en production) :
-
-   ```
-   bin/rails credentials:edit
-   ```
+4. Remplir `litestream.<env>` dans `credentials.yml.enc` (fichier unique staging + production,
+   décision S5–S7 ; chaque environnement ne lit que sa section). Le plus sûr : l'outil de saisie
+   guidée, qui teste le bucket avant d'écrire ; sinon `bin/rails credentials:edit` :
 
    ```yaml
    litestream:
-     replica_bucket: circographe-litestream-prod
-     replica_region: fr-par
-     replica_endpoint: https://s3.fr-par.scw.cloud
-     replica_key_id: SCWXXXXXXXXXXXXXXXXX
-     replica_access_key: 00000000-0000-0000-0000-000000000000
-     dashboard_username: admin
-     dashboard_password: mot-de-passe-du-dashboard
+     staging:
+       replica_bucket: circographe-litestream-staging
+       replica_region: fr-par
+       replica_endpoint: https://s3.fr-par.scw.cloud
+       replica_key_id: SCWXXXXXXXXXXXXXXXXX
+       replica_access_key: 00000000-0000-0000-0000-000000000000
+       dashboard_username: admin
+       dashboard_password: mot-de-passe-du-dashboard
+     production:
+       replica_bucket: circographe-litestream-prod
+       # … mêmes clés, avec celles du projet de production
    ```
+
+   `config/litestream.yml` réplique `storage/${RAILS_ENV}.sqlite3` (Litestream remplace la variable).
+   `LITESTREAM_REPLICATE_IN_PUMA: true` dans `deploy.staging.yml` et `deploy.production.yml`. **Si
+   Litestream s'arrête (clé refusée, bucket introuvable), le plugin arrête Puma, donc le site** : ne
+   déployer qu'après avoir rangé des clés valides.
 
    `config/litestream.yml` force le *path-style* (`force-path-style: true`), accepté par
    Scaleway : pas d'autre réglage à faire.

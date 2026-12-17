@@ -24,8 +24,10 @@ class Payment < ApplicationRecord
   validates :offer_reason, presence: true, if: :is_offered?
 
   before_create :generate_uuid
-  after_create_commit :broadcast_profile_payments
-  after_update_commit :broadcast_profile_payments, if: -> { saved_change_to_status? || saved_change_to_total_cents? }
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_payments, on: %i[create update],
+                                            if: -> { previously_new_record? || saved_change_to_status? || saved_change_to_total_cents? }
   # Callbacks legacy supprimés : la création/mise à jour cascade passe désormais par les services People::*.
   after_update :log_status_change, if: -> { saved_change_to_status? }
   after_update :invalidate_totals_cache, if: -> { saved_change_to_total_cents? }

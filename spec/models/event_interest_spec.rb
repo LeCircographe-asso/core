@@ -38,4 +38,18 @@ RSpec.describe EventInterest, type: :model do
 
     expect { create(:event_interest, user: user, event: event) }.not_to change(Attendance, :count)
   end
+
+  describe 'live count' do
+    let(:stream) { event.to_gid_param }
+
+    it 'broadcasts the new count when someone likes the event' do
+      expect { create(:event_interest, user: user, event: event) }.to have_broadcasted_to(stream).once
+    end
+
+    it 'broadcasts the new count when someone takes the like back' do
+      interest = create(:event_interest, user: user, event: event)
+
+      expect { interest.destroy }.to have_broadcasted_to(stream).once
+    end
+  end
 end

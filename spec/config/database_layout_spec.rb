@@ -53,10 +53,14 @@ RSpec.describe "config/database.yml layout of staging and production" do
     end
   end
 
-  it "keeps the replicated production primary database at the path Litestream watches" do
-    primary = configs_for("production").find { |config| config.name == "primary" }
-    litestream_paths = YAML.safe_load(ERB.new(Rails.root.join("config/litestream.yml").read).result)["dbs"].pluck("path")
+  # Litestream itself replaces ${RAILS_ENV} in config/litestream.yml.
+  %w[production staging].each do |env|
+    it "keeps the replicated #{env} primary database at the path Litestream watches" do
+      primary = configs_for(env).find { |config| config.name == "primary" }
+      litestream = YAML.safe_load(Rails.root.join("config/litestream.yml").read.gsub("${RAILS_ENV}", env))["dbs"]
 
-    expect(litestream_paths).to eq([ primary.database ])
+      expect(litestream.pluck("path")).to eq([ primary.database ])
+      expect(litestream.first["replicas"].pluck("path")).to eq([ primary.database ])
+    end
   end
 end

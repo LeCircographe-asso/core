@@ -3,6 +3,10 @@
 # Demande de réservation de la salle (temps d'accueil en création). Créée depuis le formulaire de contact
 # ou à la main par un admin, puis ajustée au fil des échanges. Une plage de jours aux mêmes heures, sauf jours particuliers (RoomBookingDay).
 class RoomBooking < ApplicationRecord
+  include BroadcastsSidebarBadge
+
+  broadcasts_sidebar_badge :room_bookings, -> { received.count }
+
   # Demandes en cours / terminées, dans l'ordre du parcours.
   OPEN_STATUSES = %w[received in_discussion option].freeze
   CLOSED_STATUSES = %w[declined cancelled].freeze

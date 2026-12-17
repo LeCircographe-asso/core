@@ -56,6 +56,19 @@ RSpec.describe "Umami tracking script", type: :request do
     end
   end
 
+  it "only marks clicks that the audience page knows" do
+    allow(FeatureFlag).to receive(:enabled?).and_call_original
+    allow(FeatureFlag).to receive(:enabled?).with(:public_registration).and_return(true)
+    event = create(:event, status: :published, date: 3.days.from_now, ticketing_url: "https://www.helloasso.com/x")
+
+    marked = [ contact_path, event_path(event) ].flat_map do |path|
+      get path
+      Nokogiri::HTML(response.body).css("[data-audience-event]").pluck("data-audience-event")
+    end
+
+    expect(marked.uniq).to match_array(Umami::EVENTS)
+  end
+
   it "derives the domain from the environment's public host" do
     allow(Rails.application.config.action_mailer).to receive(:default_url_options).and_return({ host: "lecircographe.fr" })
 

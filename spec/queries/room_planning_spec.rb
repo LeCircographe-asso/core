@@ -32,6 +32,17 @@ RSpec.describe RoomPlanning do
     expect(entry).to be_whole_day
   end
 
+  it "shows only the given statuses when asked, as for a volunteer" do
+    create(:room_booking, project_name: "Demande", starts_on: monday, ends_on: monday)
+    create(:room_booking, project_name: "En option", status: :option, starts_on: monday, ends_on: monday,
+                          daily_start_time: "09:00", daily_end_time: "10:00")
+    create(:room_booking, project_name: "Confirmée", status: :confirmed, starts_on: monday, ends_on: monday,
+                          daily_start_time: "10:00", daily_end_time: "12:00")
+
+    confirmed_only = described_class.week_of(monday, statuses: %w[confirmed])
+    expect(confirmed_only.days.fetch(monday).map { |entry| entry.record.project_name }).to eq([ "Confirmée" ])
+  end
+
   it "does not show an event ending at midnight on the next day" do
     create(:event, date: (monday + 1).in_time_zone.change(hour: 20), ends_at: (monday + 2).in_time_zone)
 

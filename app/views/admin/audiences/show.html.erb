@@ -28,9 +28,11 @@
     <% if @report.status == :ok %>
       <%= render "figures", report: @report %>
       <%= render "daily_chart", days: @report.days %>
-      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <div class="mt-6 grid items-start gap-6 lg:grid-cols-3">
         <%= render "ranking", id: "top_pages", title: t(".top_pages"), count_label: t(".visitors"), rows: @report.top_pages, blank_label: "/" %>
         <%= render "ranking", id: "top_referrers", title: t(".top_referrers"), count_label: t(".visitors"), rows: @report.top_referrers, blank_label: t(".direct") %>
+        <%= render "ranking", id: "clicks", title: t(".clicks"), count_label: t(".clicks"), blank_label: nil,
+              rows: @report.clicks.map { |event, count| [ t(".events.#{event}"), count ] } %>
       </div>
       <p class="mt-6 text-sm text-gray-600"><%= t(".notes") %></p>
     <% else %>

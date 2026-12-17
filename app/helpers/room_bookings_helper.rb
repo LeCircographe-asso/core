@@ -55,7 +55,7 @@ module RoomBookingsHelper
     ).compact
   end
 
-  # Quand la salle est prise : la seule partie visible des bénévoles.
+  # Quand la salle est prise : le récapitulatif court des emails de refus et d'annulation.
   def room_booking_schedule(booking)
     {
       RoomBooking.human_attribute_name(:dates) => room_booking_dates(booking),

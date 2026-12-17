@@ -1,4 +1,6 @@
 <% content_for :title, "Registre de présence" %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<%= turbo_stream_from @attendance_list %>
 
 <div class="min-h-screen py-6">
   <div class="page-container-wide">
