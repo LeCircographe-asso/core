@@ -247,6 +247,14 @@ le bucket n'est jamais exposé.
   Vérifier aussi que `pcloud-crypt:production/originals` contient les objets du bucket
   `archive` (`rclone size pcloud-crypt:production/originals`).
 
+### Tests de relecture faits
+
+- **2026-12-17, staging** : snapshot `pcloud-crypt:staging-test/2026-12-17.tar.gz` (9,4 Mo) téléchargé
+  en local avec le `rclone.conf` du serveur, déchiffré, extrait ; `PRAGMA integrity_check` → `ok`,
+  665 personnes, 714 adhésions, 707 paiements, dernière migration `20261216100000`. Originaux HD
+  présents dans `staging-test/originals`. Copie locale supprimée après le test.
+  Reste à faire : même test sur `gdrive-crypt`, puis restauration Litestream en production.
+
 ## Restauration réelle (disaster recovery)
 
 Le cas volume perdu/VPS recréé est géré automatiquement par `bin/docker-entrypoint` :
