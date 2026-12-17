@@ -17,15 +17,16 @@ Rails.application.configure do
   #     replica_access_key: 00000000-0000-0000-0000-000000000000
   #     dashboard_username: ...
   #     dashboard_password: ...
-  litestream_credentials = Rails.application.credentials.litestream
+  # Une section par environnement (litestream.staging, litestream.production), chacune son bucket.
+  litestream_credentials = Rails.application.credentials.dig(:litestream, Rails.env.to_sym) || {}
 
-  config.litestream.replica_bucket = litestream_credentials&.replica_bucket
-  config.litestream.replica_key_id = litestream_credentials&.replica_key_id
-  config.litestream.replica_access_key = litestream_credentials&.replica_access_key
-  config.litestream.replica_region = litestream_credentials&.replica_region
-  config.litestream.replica_endpoint = litestream_credentials&.replica_endpoint
+  config.litestream.replica_bucket = litestream_credentials[:replica_bucket]
+  config.litestream.replica_key_id = litestream_credentials[:replica_key_id]
+  config.litestream.replica_access_key = litestream_credentials[:replica_access_key]
+  config.litestream.replica_region = litestream_credentials[:replica_region]
+  config.litestream.replica_endpoint = litestream_credentials[:replica_endpoint]
 
   # Dashboard Litestream (montée par le gem) protégée par auth basique.
-  config.litestream.username = litestream_credentials&.dashboard_username
-  config.litestream.password = litestream_credentials&.dashboard_password
+  config.litestream.username = litestream_credentials[:dashboard_username]
+  config.litestream.password = litestream_credentials[:dashboard_password]
 end

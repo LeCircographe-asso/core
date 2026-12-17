@@ -25,6 +25,7 @@ services:
     environment:
       RAILS_ENV: staging
       STAGING_MODE: "true"
+      LITESTREAM_RESTORE_ON_BOOT: "false"   # never read the real staging replica from a laptop
       PUBLIC_REGISTRATION_ENABLED: "false"
       SEED_LEAN: ${SEED_LEAN:-true}
       SEED_DEMO: ${SEED_DEMO:-false}   # `bin/docker-local upgrade` sets true: rich fake data (refused in production)
