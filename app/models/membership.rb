@@ -120,13 +120,17 @@ class Membership < ApplicationRecord
 
   private
 
+  # The person may be gone by the time of the commit (People::Purger deletes the memberships, then the
+  # person, in one transaction): no profile left to refresh, but the dashboard still has to.
   def broadcast_profile_tiles
-    broadcast_replace_to(
-      person,
-      target: "membership-status-#{person_id}",
-      partial: "shared/membership_status_tiles",
-      locals: { person: person.reload }
-    )
+    if (current_person = Person.find_by(id: person_id))
+      broadcast_replace_to(
+        current_person,
+        target: "membership-status-#{person_id}",
+        partial: "shared/membership_status_tiles",
+        locals: { person: current_person }
+      )
+    end
     broadcast_dashboard_stats
   rescue => e
     Rails.logger.warn("[Membership] broadcast skipped: #{e.message}")

@@ -30,4 +30,11 @@ RSpec.describe BroadcastsDashboardStats, type: :model do
 
     expect { payment.update!(updated_at: 1.minute.from_now) }.not_to have_broadcasted_to(stream)
   end
+
+  it "still refreshes the dashboard when the person is purged with their membership" do
+    membership = create(:membership, :active)
+
+    expect { People::Purger.new(person_ids: [ membership.person_id ], confirm: true).call }
+      .to have_broadcasted_to(stream).at_least(:once)
+  end
 end
