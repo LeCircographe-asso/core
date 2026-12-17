@@ -232,7 +232,6 @@ y referait surface.
 ## Reste à faire
 
 - [ ] Effacer les visites de staging antérieures au 17/12/2026 (elles contiennent des pages d'admin et des noms cherchés), une fois le correctif déployé
-
 - [x] Déployer le stack sur le VPS (prod + staging partagés)
 - [x] Brancher la route `kamal-proxy` avec SSL
 - [x] Code front (helper + tag layout + CSP)

@@ -26,4 +26,20 @@ RSpec.describe "Legal pages by locale", type: :request do
       end
     end
   end
+
+  it "describes the same privacy facts in both languages" do
+    french, english = [ :fr, :en ].map do |locale|
+      I18n.with_locale(locale) { get page_path("privacy_policy") }
+      Nokogiri::HTML5(response.body)
+    end
+
+    [ french, english ].each do |page|
+      expect(page.text).to include("Umami", "IONOS", "Scaleway", "Mailjet", "session_id")
+      expect(page.at_css("a[href='https://www.cnil.fr']")).to be_present
+    end
+    expect(french.text).to include("aucun bandeau de consentement n'est affiché")
+    expect(french.text).not_to include("Cookies d'analyse")
+    expect(english.css("main h2, main li").size).to eq(french.css("main h2, main li").size)
+    expect(french.css("main h2").size).to be >= 11
+  end
 end
