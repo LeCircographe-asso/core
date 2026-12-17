@@ -5,53 +5,75 @@ require "tmpdir"
 
 module Backups
   # Deuxième backup indépendant de Litestream (qui ne couvre que production.sqlite3
-  # vers Scaleway) : copie sûre de la base principale + fichiers Active Storage,
-  # poussée vers pCloud via rclone, chiffrée côté client (remote `pcloud-crypt`,
-  # cf. docs/operations/backup_restore.md) — pCloud lui-même ne peut pas lire le contenu.
-  # Couvre ce que Litestream ne couvre pas (fichiers uploadés) et sert de filet
-  # si Scaleway/Litestream a un problème.
+  # vers Scaleway) : copie sûre de la base principale + fichiers Active Storage + dump
+  # Umami, poussée via rclone vers deux destinations (pCloud et le Google Drive de
+  # l'asso), chacune chiffrée côté client par un remote `crypt` : ni pCloud ni Google
+  # ne peuvent lire le contenu (cf. docs/operations/backup_restore.md).
+  # Une destination en panne n'empêche pas l'autre de recevoir sa copie ; tout échec,
+  # même partiel, rend le résultat en échec pour que le job le fasse remonter.
   class NightlySnapshotService
     include ActiveModel::Model
 
-    Result = Struct.new(:success?, :remote_path, :errors, :message, keyword_init: true)
+    Result = Struct.new(:success?, :remote_paths, :errors, :message, keyword_init: true)
 
     RETENTION_DAYS = 14
-    # Scheduled in production only (config/recurring.yml); staging runs it by hand to
-    # rehearse the backup, into its own folder.
-    RCLONE_REMOTE_NAME = "pcloud-crypt"
-    RCLONE_REMOTES = {
-      "production" => "#{RCLONE_REMOTE_NAME}:production",
-      "staging" => "#{RCLONE_REMOTE_NAME}:staging-test"
+    # rclone remotes (sections of rclone.conf on the server), each a `crypt` remote
+    # stacked on its storage. Both must exist: a missing one fails every night.
+    RCLONE_REMOTE_NAMES = %w[pcloud-crypt gdrive-crypt].freeze
+    # Scheduled in production and staging (config/recurring.yml), one folder each.
+    FOLDERS = {
+      "production" => "production",
+      "staging" => "staging-test"
     }.freeze
+    # Written every 6 h by the umami-backup service (docker/analytics/docker-compose.yml)
+    # into a host folder mounted read-only here (config/deploy.*.yml).
+    UMAMI_DUMP_PATH = "backups/umami/umami.sql.gz"
+    UMAMI_DUMP_MAX_AGE = 1.day
+
+    def self.umami_dump_path
+      Rails.root.join(UMAMI_DUMP_PATH)
+    end
+
+    def self.remote_paths
+      RCLONE_REMOTE_NAMES.map { |name| "#{name}:#{FOLDERS.fetch(Rails.env)}" }
+    end
 
     def call
-      return failure("Only runs in production or staging") unless RCLONE_REMOTES.key?(Rails.env)
+      return failure([ "Only runs in production or staging" ]) unless FOLDERS.key?(Rails.env)
 
-      remote_path = nil
+      errors = []
+      uploaded = []
 
       Dir.mktmpdir("circographe-snapshot") do |tmp_dir|
-        staging_dir = build_staging_dir(tmp_dir)
+        staging_dir = build_staging_dir(tmp_dir, errors)
         archive_path = build_archive(tmp_dir, staging_dir)
-        remote_path = upload(archive_path)
+
+        self.class.remote_paths.each do |remote|
+          uploaded << upload(archive_path, remote)
+          prune_old_snapshots(remote)
+          sync_originals(remote)
+        rescue StandardError => e
+          errors << "#{remote}: #{e.message}"
+        end
       end
 
-      prune_old_snapshots
-      sync_originals
-
-      ActiveSupport::Notifications.instrument("backups.nightly_snapshot_uploaded", remote_path: remote_path)
-      success(remote_path: remote_path, message: "Snapshot uploaded to #{remote_path}")
+      ActiveSupport::Notifications.instrument("backups.nightly_snapshot_uploaded", remote_paths: uploaded)
+      errors.empty? ? success(uploaded) : failure(errors, remote_paths: uploaded)
     rescue StandardError => e
-      failure("Snapshot failed: #{e.message}")
+      failure([ "Snapshot failed: #{e.message}" ])
     end
 
     private
 
-    def build_staging_dir(tmp_dir)
+    def build_staging_dir(tmp_dir, errors)
       staging_dir = File.join(tmp_dir, "snapshot")
       FileUtils.mkdir_p(staging_dir)
 
-      safe_copy_database(File.join(staging_dir, "production.sqlite3"))
+      database_copy = File.join(staging_dir, "production.sqlite3")
+      safe_copy_database(database_copy)
+      check_integrity(database_copy, errors)
       copy_active_storage_files(staging_dir)
+      copy_umami_dump(staging_dir, errors)
 
       staging_dir
     end
@@ -63,6 +85,13 @@ module Backups
       run!("sqlite3", db_path.to_s, ".backup #{destination}")
     end
 
+    # A damaged copy is still uploaded (it may be partly recoverable, and older snapshots
+    # stay), but the night is reported as failed.
+    def check_integrity(database_copy, errors)
+      output = run!("sqlite3", database_copy, "PRAGMA integrity_check;").strip
+      errors << "Database integrity check: #{output.truncate(200)}" unless output == "ok"
+    end
+
     def copy_active_storage_files(staging_dir)
       Dir.glob(Rails.root.join("storage/*")).each do |entry|
         next if File.basename(entry).include?(".sqlite3")
@@ -71,60 +100,64 @@ module Backups
       end
     end
 
+    def copy_umami_dump(staging_dir, errors)
+      dump = self.class.umami_dump_path
+      unless dump.exist?
+        errors << "Umami dump missing (#{UMAMI_DUMP_PATH})"
+        return
+      end
+
+      errors << "Umami dump older than #{UMAMI_DUMP_MAX_AGE.inspect}" if dump.mtime < UMAMI_DUMP_MAX_AGE.ago
+      FileUtils.cp(dump, File.join(staging_dir, "umami.sql.gz"))
+    end
+
     def build_archive(tmp_dir, staging_dir)
       archive_path = File.join(tmp_dir, "#{Date.current.iso8601}.tar.gz")
       run!("tar", "-czf", archive_path, "-C", tmp_dir, File.basename(staging_dir))
       archive_path
     end
 
-    def upload(archive_path)
-      remote_path = "#{rclone_remote}/#{Date.current.iso8601}.tar.gz"
+    def upload(archive_path, remote)
+      remote_path = "#{remote}/#{Date.current.iso8601}.tar.gz"
       run!("rclone", "copyto", archive_path, remote_path)
       remote_path
     end
 
-    def prune_old_snapshots
+    def prune_old_snapshots(remote)
       cutoff = Date.current - RETENTION_DAYS
 
-      list_output = run!("rclone", "lsf", "--files-only", rclone_remote)
+      list_output = run!("rclone", "lsf", "--files-only", remote)
       list_output.each_line(chomp: true) do |filename|
         next unless filename.match?(/\A\d{4}-\d{2}-\d{2}\.tar\.gz\z/)
 
         date = Date.iso8601(filename.delete_suffix(".tar.gz"))
-        run!("rclone", "deletefile", "#{rclone_remote}/#{filename}") if date < cutoff
+        run!("rclone", "deletefile", "#{remote}/#{filename}") if date < cutoff
       end
-    end
-
-    def rclone_remote
-      RCLONE_REMOTES.fetch(Rails.env)
     end
 
     # HD originals (GalleryPhoto#original) live in the archive bucket, not in the volume:
     # synced incrementally instead of being re-archived every night. Deleted originals are
     # kept RETENTION_DAYS (human error), then purged (GDPR erasure).
-    def sync_originals
+    def sync_originals(remote)
       bucket = archive_credentials[:bucket]
       return if bucket.blank? && !Rails.env.production?
 
-      run!("rclone", "sync", "archive:#{bucket}", "#{rclone_remote}/originals",
-           "--backup-dir", "#{deleted_originals_remote}/#{Date.current.iso8601}", env: archive_remote_env)
-      prune_deleted_originals
-    end
-
-    def deleted_originals_remote
-      "#{rclone_remote}/originals-deleted"
+      run!("rclone", "sync", "archive:#{bucket}", "#{remote}/originals",
+           "--backup-dir", "#{remote}/originals-deleted/#{Date.current.iso8601}", env: archive_remote_env)
+      prune_deleted_originals(remote)
     end
 
     # Dated folders, not --min-age: moved files keep their upload date as modtime.
-    def prune_deleted_originals
+    def prune_deleted_originals(remote)
+      deleted_originals = "#{remote}/originals-deleted"
       cutoff = Date.current - RETENTION_DAYS
-      run!("rclone", "mkdir", deleted_originals_remote) # lsf fails on a missing folder (first runs)
+      run!("rclone", "mkdir", deleted_originals) # lsf fails on a missing folder (first runs)
 
-      run!("rclone", "lsf", "--dirs-only", deleted_originals_remote).each_line(chomp: true) do |dirname|
+      run!("rclone", "lsf", "--dirs-only", deleted_originals).each_line(chomp: true) do |dirname|
         next unless dirname.match?(%r{\A\d{4}-\d{2}-\d{2}/\z})
 
         date = Date.iso8601(dirname.delete_suffix("/"))
-        run!("rclone", "purge", "#{deleted_originals_remote}/#{date.iso8601}") if date < cutoff
+        run!("rclone", "purge", "#{deleted_originals}/#{date.iso8601}") if date < cutoff
       end
     end
 
@@ -154,12 +187,13 @@ module Backups
       output
     end
 
-    def success(remote_path:, message:)
-      Result.new(success?: true, remote_path: remote_path, errors: [], message: message)
+    def success(remote_paths)
+      Result.new(success?: true, remote_paths: remote_paths, errors: [],
+                 message: "Snapshot uploaded to #{remote_paths.to_sentence}")
     end
 
-    def failure(message)
-      Result.new(success?: false, remote_path: nil, errors: [ message ], message: message)
+    def failure(errors, remote_paths: [])
+      Result.new(success?: false, remote_paths: remote_paths, errors: errors, message: errors.join(" | "))
     end
   end
 end
