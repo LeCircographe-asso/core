@@ -100,6 +100,13 @@
     }
   }
 
+  /* Un balayage horizontal change de photo (GSAP Observer) : le navigateur ne doit pas le prendre pour
+     un défilement, qui déclencherait « page précédente ». Défilement vertical et zoom à deux doigts gardés. */
+  dialog.modal.modal-fullscreen {
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior: contain;
+  }
+
   /* Pendant que la photo retourne à sa vignette : le fond et les boutons s'effacent déjà. */
   dialog.modal.modal-fullscreen[data-closing]::backdrop {
     background: rgb(0 0 0 / 0);
