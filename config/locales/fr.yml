@@ -1040,6 +1040,13 @@ fr:
         top_pages: Pages les plus vues
         top_referrers: Provenance
         direct: Accès direct ou inconnu
+        clicks: Clics importants
+        events:
+          signup: "S'inscrire"
+          ticketing: "Billetterie d'un événement"
+          whatsapp: WhatsApp
+          instagram: Instagram
+          facebook: Facebook
         empty: Aucune visite sur cette période.
         notes: "Chiffres actualisés toutes les 5 minutes. Le backoffice n'est pas compté, et un bloqueur de publicité peut masquer une visite."
         status:

@@ -187,6 +187,10 @@ jour, pages les plus vues, provenance, sur 7, 30 ou 90 jours.
   Pendant la maintenance, `/admin` répond 503 en production : lire les chiffres de la production
   depuis le staging.
 
+- **Clics importants** : `data-audience-event="nom"` sur un lien ou un bouton d'une page publique. Le nom doit
+  être dans `Umami::EVENTS` et avoir son texte (`admin.audiences.show.events`). On ne suit que les clics
+  absents de notre base : messages reçus et inscriptions à la newsletter s'y comptent déjà.
+
 ### Créer la clé API (une seule fois, pour les deux sites)
 
 La clé hérite des droits de son compte : ne pas la créer avec `admin`, qui peut tout modifier.
