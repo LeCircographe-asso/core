@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 class MaintenanceModeMiddleware
+  # L'adresse demandée n'est pas envoyée : elle peut contenir un code secret (mot de passe oublié…).
+  COUNT_MAINTENANCE_VISIT = <<~JS.squish
+    addEventListener("DOMContentLoaded", () => window.umami?.track((page) => {
+      const referrer = document.referrer ? new URL(document.referrer).origin : "";
+      return { ...page, url: "/maintenance", referrer: referrer === location.origin ? "" : referrer };
+    }))
+  JS
+
   def initialize(app)
     @app = app
   end
@@ -98,6 +106,7 @@ class MaintenanceModeMiddleware
             .small { font-size: .86rem; color: #5b677a; margin-top: 22px; }
             .icon { width: 22px; height: 22px; display: inline-block; overflow: visible; }
           </style>
+          #{analytics_tag}
         </head>
         <body>
           <div class="card">
@@ -144,6 +153,21 @@ class MaintenanceModeMiddleware
     }
 
     [ 503, headers, [ body ] ]
+  end
+
+  # Umami compte aussi les visites reçues pendant la maintenance, marquées à part (data-tag).
+  # Une mesure en panne ne doit jamais empêcher la page de s'afficher.
+  def analytics_tag
+    website_id = Umami.tracked_website_id
+    return "" if website_id.blank?
+
+    script = ActionController::Base.helpers.tag.script(
+      defer: true, src: "#{Umami::URL}/script.js",
+      data: { website_id: website_id, domains: Umami.domain, tag: Umami::MAINTENANCE_TAG, auto_track: false }
+    )
+    "#{script}<script>#{COUNT_MAINTENANCE_VISIT}</script>"
+  rescue StandardError
+    ""
   end
 
   def maintenance_flag_enabled?

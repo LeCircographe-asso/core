@@ -1012,6 +1012,47 @@ fr:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
+    audiences:
+      show:
+        title: Fréquentation
+        subtitle: Visites du site public, mesurées par Umami.
+        open_umami: Ouvrir Umami
+        period: Période
+        days: "%{count} jours"
+        site: Site
+        sites:
+          production: Production
+          staging: Staging
+        visitors: Visiteurs
+        pageviews: Pages vues
+        maintenance: Visiteurs de la page de maintenance
+        previous: "%{count} sur la période précédente"
+        maintenance_hint:
+          one: "%{count} page vue, comprise dans le total"
+          other: "%{count} pages vues, comprises dans le total"
+        visitors_count:
+          one: "%{count} visiteur"
+          other: "%{count} visiteurs"
+        per_day: Visiteurs par jour
+        max_per_day: "Maximum : %{count}"
+        see_table: Voir les chiffres jour par jour
+        day: Jour
+        top_pages: Pages les plus vues
+        top_referrers: Provenance
+        direct: Accès direct ou inconnu
+        clicks: Clics importants
+        events:
+          signup: "S'inscrire"
+          ticketing: "Billetterie d'un événement"
+          whatsapp: WhatsApp
+          instagram: Instagram
+          facebook: Facebook
+        empty: Aucune visite sur cette période.
+        notes: "Chiffres actualisés toutes les 5 minutes. Le backoffice n'est pas compté, et un bloqueur de publicité peut masquer une visite."
+        status:
+          not_configured: "Les statistiques ne sont pas encore configurées : il manque la clé API ou l'identifiant du site Umami (voir docs/operations/analytics.md)."
+          access_denied: "Umami refuse l'accès : la clé API est révoquée, ou son compte n'a pas accès à ce site."
+          unavailable: "Statistiques indisponibles : Umami ne répond pas. Réessaie dans quelques minutes."
     health_reports:
       index:
         subtitle: "Outil technique : des erreurs que le site ne devrait jamais laisser passer. Pour les fiches à compléter, voir Import et export."
@@ -1746,8 +1787,10 @@ fr:
       contact_inbox: "Boîte du formulaire de contact (CONTACT_EMAIL_GENERAL)"
       litestream_replica: "Réplication Litestream configurée (bucket, clés, région, endpoint)"
       nightly_snapshot_schedule: "Snapshot nocturne planifié"
-      rclone_remote: "Remote rclone du snapshot nocturne"
+      rclone_remote: "Remotes rclone du snapshot nocturne (pCloud et Drive de l'asso)"
+      umami_dump: "Dump Umami récent (service umami-backup)"
       umami_website: "Site Umami configuré"
+      umami_api_key: "Clé API Umami (page Fréquentation)"
       pending_migrations: "Aucune migration en attente"
       reference_data: "Données de référence (types d'adhésion, formules)"
       super_admin: "Au moins un super admin actif"

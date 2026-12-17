@@ -52,5 +52,36 @@ services:
       # Public access goes through kamal-proxy (see docs/operations/analytics.md).
       - "127.0.0.1:3001:3000"
 
+  # Dump of the statistics every 6 h into a host folder that the Rails containers mount
+  # read-only: the nightly snapshot ships it, encrypted, to pCloud and the association's
+  # Drive (app/services/backups/nightly_snapshot_service.rb). Only the latest dump is kept
+  # here; history lives in the snapshots (14 days).
+  umami-backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging:
+      driver: journald
+      options:
+        tag: umami-backup
+    environment:
+      PGPASSWORD: ${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD in .env}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -o pipefail
+        while true; do
+          if pg_dump -h umami-db -U umami umami | gzip > /backups/umami.sql.gz.tmp; then
+            mv /backups/umami.sql.gz.tmp /backups/umami.sql.gz && echo "umami dump written"
+          else
+            echo "umami dump FAILED" >&2
+          fi
+          sleep 21600
+        done
+    volumes:
+      - ${UMAMI_BACKUP_DIR:-/srv/www/umami-backups}:/backups
+    depends_on:
+      umami-db:
+        condition: service_healthy
+
 volumes:
   umami_db_data:
