@@ -2236,6 +2236,12 @@ en:
       creative_hosting: "Creative hosting"
       partnership: "Partnership"
   mailers:
+    backup_mailer:
+      snapshot_failed:
+        subject: "Nightly backup failed (%{environment})"
+        intro: "Last night's backup (%{environment}, %{date}) did not complete:"
+        what_it_means: "Earlier backups are still available (14 days) and Litestream keeps running in production. A destination that worked did receive its copy. Procedure: docs/operations/backup_restore.md."
+        next_step: "See the details in the bug reports"
     security_contact:
       not_you: "Not you?"
       link: "Write to us from the website contact page"
