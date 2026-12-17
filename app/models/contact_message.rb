@@ -3,6 +3,10 @@
 # Message du formulaire de contact (lot 2, C1–C3) : conservé avant toute notification, pour qu'un
 # email qui échoue ou une adresse non configurée ne perde jamais une demande. Traité depuis l'admin.
 class ContactMessage < ApplicationRecord
+  include BroadcastsSidebarBadge
+
+  broadcasts_sidebar_badge :contact_messages, -> { pending.count }
+
   CATEGORIES = %w[general technical creative_hosting partnership].freeze
   LEGACY_CATEGORIES = { "residence" => "creative_hosting" }.freeze
   BODY_MAX_LENGTH = 5000

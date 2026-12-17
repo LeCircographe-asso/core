@@ -1,4 +1,5 @@
 <aside class="admin-sidebar" id="admin-sidebar" data-sidebar-target="sidebar">
+    <%= turbo_stream_from BroadcastsSidebarBadge::STREAM %>
     <!-- Bouton retour au site en haut -->
     <div class="px-4 py-1 border-b border-gray-200">
       <button type="button" id="sidebar-toggle" class="sidebar-link flex items-center mb-1 w-full" data-action="click->sidebar#toggle">
@@ -24,11 +25,11 @@
         <%= sidebar_link t("admin.sidebar.attendance"), admin_attendance_lists_path, icon: "clipboard-list" if current_user.can?("attendances.manage") %>
         <%= sidebar_link t("admin.sidebar.events"), admin_events_path, icon: "calendar-alt" if current_user.can?("events.manage") %>
         <% if room_booking_enabled? && current_user.can?("room_bookings.manage") %>
-          <%= sidebar_link t("admin.sidebar.room_bookings"), admin_room_bookings_path, icon: "door-open", badge: RoomBooking.received.count %>
+          <%= sidebar_link t("admin.sidebar.room_bookings"), admin_room_bookings_path, icon: "door-open", badge: RoomBooking.received.count, live_badge: :room_bookings %>
         <% elsif room_booking_enabled? %>
           <%= sidebar_link t("admin.room_bookings.planning.title"), planning_admin_room_bookings_path, icon: "door-open" %>
         <% end %>
-        <%= sidebar_link t("admin.sidebar.contact_messages"), admin_contact_messages_path, icon: "envelope", badge: ContactMessage.pending.count if current_user.can?("contact_messages.manage") %>
+        <%= sidebar_link t("admin.sidebar.contact_messages"), admin_contact_messages_path, icon: "envelope", badge: ContactMessage.pending.count, live_badge: :contact_messages if current_user.can?("contact_messages.manage") %>
       </ul>
     </div>
 
