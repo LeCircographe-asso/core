@@ -2,6 +2,8 @@
 
 class BugReportsController < ApplicationController
   allow_unauthenticated_access only: :create
+  # Turned off while a page was still open: the button is still on screen, the server says no.
+  before_action :ensure_bug_report_widget_enabled!, only: :create
 
   rate_limit to: 5, within: 15.minutes, only: :create,
               with: -> { respond_with_bug_report_error(I18n.t("bug_reports.create.rate_limited")) }
@@ -37,6 +39,12 @@ class BugReportsController < ApplicationController
   end
 
   private
+
+  def ensure_bug_report_widget_enabled!
+    return if bug_report_widget_enabled?
+
+    respond_with_bug_report_error(I18n.t("bug_reports.create.disabled"))
+  end
 
   def respond_with_bug_report_error(message)
     render turbo_stream: turbo_stream.update("bug_report_modal_body",

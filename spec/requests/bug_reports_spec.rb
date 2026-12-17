@@ -4,6 +4,18 @@ require "rails_helper"
 
 RSpec.describe "BugReports", type: :request do
   describe "POST /bug_reports" do
+    before { FeatureFlag.switch!(:bug_report_widget, enabled: true, by: nil) }
+
+    it "refuses the report once the switch is off, even from a page opened before" do
+      FeatureFlag.switch!(:bug_report_widget, enabled: false, by: nil)
+
+      expect do
+        post bug_reports_path, params: { note: "Le bouton ne répond pas." }, as: :turbo_stream
+      end.not_to change(BugReport, :count)
+
+      expect(response.body).to include(I18n.t("bug_reports.create.disabled"))
+    end
+
     it "cuts an oversized note sent without an account" do
       post bug_reports_path, params: { note: "x" * 20_000, page_url: "/#{"p" * 5_000}" }, as: :turbo_stream
 

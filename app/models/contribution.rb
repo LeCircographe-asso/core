@@ -20,8 +20,10 @@ class Contribution < ApplicationRecord
   validate :day_pass_single_use_validation
   validate :day_pass_expiration_validation
 
-  after_create_commit :broadcast_profile_tiles
-  after_update_commit :broadcast_profile_tiles, if: -> { saved_change_to_status? || saved_change_to_sessions_remaining? }
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_tiles, on: %i[create update],
+                                         if: -> { previously_new_record? || saved_change_to_status? || saved_change_to_sessions_remaining? }
 
   enum :status, {
     inactive: 0,

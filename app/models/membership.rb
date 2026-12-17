@@ -15,9 +15,11 @@ class Membership < ApplicationRecord
   validates :ended_at, presence: true
   validates :status, presence: true
 
-  after_create_commit  :broadcast_profile_tiles
-  after_update_commit  :broadcast_profile_tiles, if: -> { saved_change_to_status? || saved_change_to_ended_at? || saved_change_to_started_at? }
-  after_destroy_commit :broadcast_profile_tiles
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_tiles, on: %i[create update destroy], if: lambda {
+    previously_new_record? || destroyed? || saved_change_to_status? || saved_change_to_ended_at? || saved_change_to_started_at?
+  }
 
   # Statuts — voir docs/glossary.md.
   enum :status, {

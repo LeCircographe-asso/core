@@ -1423,6 +1423,7 @@ fr:
       success_title: Merci !
       success: "Ton signalement a bien été envoyé."
       rate_limited: "Trop de signalements envoyés récemment. Réessaie dans quelques minutes."
+      disabled: "Le signalement de problèmes est fermé pour le moment. Recharge la page."
       error: "Une erreur est survenue lors de l'envoi. Réessaie dans quelques instants."
   blogs:
     index:
