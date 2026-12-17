@@ -188,11 +188,11 @@ Dans Umami, un compte ne voit que ses sites et ceux de ses équipes, d'où l'éq
 Dans https://analytics.lecircographe.fr, connecté en `admin` :
 
 1. Créer le site `production` (domaine `lecircographe.fr`) et noter son `website_id`.
-2. Créer un utilisateur `circographe-site`, rôle « View only ».
+2. Créer un utilisateur `monitor`, rôle « View only ».
 3. Créer une équipe « Le Circographe » et y ajouter cet utilisateur, rôle « View only ».
 4. Transférer les sites `staging` et `production` à cette équipe (réglages du site). Les `website_id` et
    l'historique ne changent pas.
-5. Se connecter avec `circographe-site`, créer une clé API dans ses réglages : elle commence par
+5. Se connecter avec `monitor`, créer une clé API dans ses réglages : elle commence par
    `umami_` et n'est affichée qu'une fois.
 6. La ranger dans les credentials (`bin/rails credentials:edit`), jamais dans une conversation ou un fichier en clair :
 
@@ -202,7 +202,7 @@ umami:
   staging:
     website_id: 6a944fd7-3168-4fdc-b1a9-735479b90af5
   production:
-    website_id: <uuid du site production>
+    website_id: 706acfce-02ca-4d5d-9217-86d9b6ef0901
 ```
 
 `bin/rails ops:preflight` signale une clé ou un site manquant. Messages de la page : « pas encore
@@ -235,7 +235,7 @@ y referait surface.
 - [ ] Changer le mot de passe admin Umami par défaut
 - [ ] Valider quelques jours de trafic staging dans le dashboard Umami
 - [x] Verrouiller le comptage au domaine de chaque environnement (`data-domains`)
-- [ ] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
-- [ ] Créer la clé API en lecture seule et l'ajouter aux credentials (page « Fréquentation »)
+- [x] Créer le site **prod** (`lecircographe.fr`) dans l'admin Umami, ajouter `umami.production.website_id` à `credentials.yml.enc`
+- [x] Créer la clé API en lecture seule et l'ajouter aux credentials (page « Fréquentation »)
 - [ ] Backup `pg_dump` cron séparé des backups SQLite existants (voir `docs/operations/backup_restore.md`)
 - [ ] Définir une politique de rétention des pageviews dans l'admin Umami
