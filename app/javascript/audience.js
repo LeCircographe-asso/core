@@ -5,6 +5,12 @@
 let lastPath = null
 let referrerSent = false
 
+// Le script Umami est différé : ce qui arrive avant son chargement attend, au lieu d'être perdu.
+function whenUmamiReady(script, send) {
+  if (window.umami) return send()
+  script.addEventListener("load", () => window.umami && send(), { once: true })
+}
+
 function externalReferrer() {
   if (referrerSent || !document.referrer) return ""
   const { origin } = new URL(document.referrer)
@@ -17,24 +23,23 @@ function countPage() {
     lastPath = null
     return
   }
-  if (!window.umami) {
-    script.addEventListener("load", countPage, { once: true })
-    return
-  }
   if (location.pathname === lastPath) return
 
   lastPath = location.pathname
+  const url = location.pathname
   const referrer = externalReferrer()
   referrerSent = true
-  window.umami.track((page) => ({ ...page, url: location.pathname, referrer }))
+  whenUmamiReady(script, () => window.umami.track((page) => ({ ...page, url, referrer })))
 }
 
 // Clics importants : data-audience-event="…" sur un lien ou un bouton, avec un nom de Umami::EVENTS.
 function countClick(event) {
   const name = event.target.closest?.("[data-audience-event]")?.dataset.audienceEvent
-  if (!name || !window.umami || !document.querySelector('meta[name="audience-page"]')) return
+  const script = document.querySelector("script[data-website-id]")
+  if (!name || !script || !document.querySelector('meta[name="audience-page"]')) return
 
-  window.umami.track((page) => ({ ...page, name, url: location.pathname, referrer: "" }))
+  const url = location.pathname
+  whenUmamiReady(script, () => window.umami.track((page) => ({ ...page, name, url, referrer: "" })))
 }
 
 document.addEventListener("turbo:load", countPage)
