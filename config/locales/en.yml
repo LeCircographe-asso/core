@@ -1071,6 +1071,13 @@ en:
         top_pages: Most viewed pages
         top_referrers: Where visitors come from
         direct: Direct or unknown
+        clicks: Key clicks
+        events:
+          signup: Sign up
+          ticketing: Event ticketing
+          whatsapp: WhatsApp
+          instagram: Instagram
+          facebook: Facebook
         empty: No visits over this period.
         notes: "Figures refresh every 5 minutes. The back office is not counted, and an ad blocker can hide a visit."
         status:

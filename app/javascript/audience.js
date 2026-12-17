@@ -29,4 +29,13 @@ function countPage() {
   window.umami.track((page) => ({ ...page, url: location.pathname, referrer }))
 }
 
+// Clics importants : data-audience-event="…" sur un lien ou un bouton, avec un nom de Umami::EVENTS.
+function countClick(event) {
+  const name = event.target.closest?.("[data-audience-event]")?.dataset.audienceEvent
+  if (!name || !window.umami || !document.querySelector('meta[name="audience-page"]')) return
+
+  window.umami.track((page) => ({ ...page, name, url: location.pathname, referrer: "" }))
+}
+
 document.addEventListener("turbo:load", countPage)
+document.addEventListener("click", countClick, { capture: true })

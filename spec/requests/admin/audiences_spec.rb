@@ -25,7 +25,9 @@ RSpec.describe "Admin::Audiences", type: :request do
       point = { "x" => "#{Date.current.iso8601}T00:00:00Z", "y" => 7 }
       { "pageviews" => [ point.merge("y" => 9) ], "sessions" => [ point ] }
     when "metrics"
-      params[:type] == "path" ? [ { "x" => "/<b>horaires</b>", "y" => 12 } ] : [ { "x" => "", "y" => 6 }, { "x" => "google.com", "y" => 2 } ]
+      { "path" => [ { "x" => "/<b>horaires</b>", "y" => 12 } ],
+        "referrer" => [ { "x" => "", "y" => 6 }, { "x" => "google.com", "y" => 2 } ],
+        "event" => [ { "x" => "unknown", "y" => 9 }, { "x" => "ticketing", "y" => 3 } ] }.fetch(params[:type])
     end
   end
 
@@ -60,6 +62,10 @@ RSpec.describe "Admin::Audiences", type: :request do
       expect(rows.last.css("td").map(&:text)).to eq(%w[0 0])
       expect(page.at_css("#top_pages").text).to include("/<b>horaires</b>")
       expect(page.at_css("#top_referrers").text).to include("Accès direct ou inconnu", "google.com")
+      clicks = page.css("#clicks tbody tr").map { |row| row.text.squish }
+      expect(clicks.size).to eq(Umami::EVENTS.size)
+      expect(clicks.first).to eq("Billetterie d'un événement 3")
+      expect(clicks).to include("WhatsApp 0")
       expect(page.at_css(".admin-sidebar a[href='#{admin_audience_path}']")).to be_present
     end
 
@@ -75,7 +81,7 @@ RSpec.describe "Admin::Audiences", type: :request do
     it "asks Umami once per period while the figures are fresh" do
       2.times { get admin_audience_path }
 
-      expect(client).to have_received(:get).exactly(5).times
+      expect(client).to have_received(:get).exactly(6).times
     end
 
     it "stays up when Umami is down, and recovers without waiting for the cache" do

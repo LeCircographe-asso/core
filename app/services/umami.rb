@@ -10,6 +10,8 @@ module Umami
   # Marque les visites reçues par la page de maintenance, pour les compter à part.
   MAINTENANCE_TAG = "maintenance"
   SITES = %w[production staging].freeze
+  # Clics comptés (data-audience-event, app/javascript/audience.js) : ceux que notre base ne voit pas.
+  EVENTS = %w[signup ticketing whatsapp instagram facebook].freeze
 
   def self.website_id(site)
     credential(site.to_sym, :website_id)
