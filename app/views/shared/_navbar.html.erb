@@ -4,12 +4,12 @@
         <!-- Logo and profile combined for mobile -->
         <div class="flex shrink-0 items-center justify-between w-full min-[844px]:w-auto min-[844px]:justify-start">
             <!-- Logo -->
-            <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= image_tag("logo.webp", alt: "le-circographe Logo", class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
+            <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= image_tag("logo.webp", alt: t("views.shared.navbar.logo_alt"), class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
 
             <!-- Elements grouped on the right for mobile: never shown next to the desktop menu (hence the !) -->
             <div class="flex items-center min-[844px]:hidden!">
                 <% if authenticated? && Current.user %>
-                <%= link_to user_path(Current.user), class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: "photo de profil", class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
+                <%= link_to user_path(Current.user), class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: t("views.shared.navbar.my_space"), class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
                 <% end %>
 
                 <!-- Hamburger button (mobile and tablet) -->
@@ -125,7 +125,7 @@
             <div class="flex items-center space-x-2">
                 <%= link_to t("views.shared.navbar.sign_in"), new_session_path, class: "btn-tertiary text-sm" %>
                 <% if public_registration_enabled? %>
-                  <%= link_to t("views.shared.navbar.sign_up"), new_registration_path, class: "btn-primary text-sm shadow-lg" %>
+                  <%= link_to t("views.shared.navbar.sign_up"), new_registration_path, data: { audience_event: "signup" }, class: "btn-primary text-sm shadow-lg" %>
                 <% else %>
                   <%= render Ui::DisabledButtonComponent.new(
                         text: t("views.shared.navbar.sign_up"),
@@ -175,6 +175,7 @@
                 </details>
 
                 <!-- Our accordion news -->
+                <% if blog_enabled? %>
                 <details class="border-b border-gray-200">
                     <summary class="mobile-nav-toggle accordion-summary">
                         <span><%= t("views.shared.navbar.news") %></span>
@@ -195,6 +196,11 @@
                         </div>
                     </div>
                 </details>
+                <% else %>
+                <div class="border-b border-gray-200">
+                    <%= link_to t("views.shared.navbar.photo_gallery"), page_path("gallery"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('gallery'))) %>
+                </div>
+                <% end %>
 
                 <!-- Our events (simple link) -->
                 <div class="border-b border-gray-200">
@@ -238,7 +244,7 @@
             <div class="flex flex-col w-full mt-4 space-y-3">
                 <% if authenticated? && Current.user %>
                 <div class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
-                    <%= image_tag("users.png", alt: "photo de profil", class: "w-10 h-10 rounded-full") %>
+                    <%= image_tag("users.png", alt: "", class: "w-10 h-10 rounded-full") %>
                     <div>
                         <div class="font-medium">
                             <% if Current.user.first_name.present? || Current.user.last_name.present? %>
@@ -270,7 +276,7 @@
                 <div class="grid grid-cols-2 gap-3 items-stretch">
                     <%= link_to t("views.shared.navbar.sign_in"), new_session_path, class: "flex h-full min-h-[2.75rem] w-full items-center justify-center text-center text-sm font-bold px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50" %>
                     <% if public_registration_enabled? %>
-                      <%= link_to t("views.shared.navbar.sign_up"), new_registration_path, class: "flex h-full min-h-[2.75rem] w-full items-center justify-center text-center text-sm font-bold px-3 py-2 tracking-wide text-white bg-brand-primary border-2 border-brand-primary rounded-lg shadow-lg hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300" %>
+                      <%= link_to t("views.shared.navbar.sign_up"), new_registration_path, data: { audience_event: "signup" }, class: "flex h-full min-h-[2.75rem] w-full items-center justify-center text-center text-sm font-bold px-3 py-2 tracking-wide text-white bg-brand-primary border-2 border-brand-primary rounded-lg shadow-lg hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300" %>
                     <% else %>
                       <%= render Ui::DisabledButtonComponent.new(
                             text: t("views.shared.navbar.sign_up"),

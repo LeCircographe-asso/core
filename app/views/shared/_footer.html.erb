@@ -33,7 +33,7 @@
                 </div>
             </div>
             <%# 3 colonnes dès le mobile : le pied de page tient sur un écran %>
-            <div class="grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-8 md:gap-x-8 md:gap-y-6 md:px-0 w-full lg:flex-1 lg:max-w-3xl min-w-0">
+            <div class="grid grid-cols-3 max-sm:[.dyslexic-font-enabled_&]:grid-cols-2 break-words gap-x-3 gap-y-6 sm:gap-x-8 md:gap-x-8 md:gap-y-6 md:px-0 w-full lg:flex-1 lg:max-w-3xl min-w-0">
                 <div class="min-w-0 text-left">
                     <h2 class="mb-2 text-sm font-semibold text-gray-900 uppercase"><%= t("views.shared.footer.discover") %></h2>
                     <ul class="text-gray-500 text-sm space-y-1 max-md:space-y-0 max-md:leading-tight [&_a]:inline-flex [&_a]:items-center max-md:[&_a]:min-h-11">
@@ -61,7 +61,8 @@
             </div>
         </div>
         <hr class="my-8 border-gray-200 mx-auto max-w-full max-md:w-full" />
-        <div class="flex flex-col items-center gap-2 md:gap-4 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-6 sm:gap-y-3">
+        <%# Place laissée au bouton rond « Signaler un problème » (fixé en bas à droite) : sans elle, il cache la dernière icône. %>
+        <div class="<%= class_names("flex flex-col items-center gap-2 md:gap-4 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-6 sm:gap-y-3", "md:pr-16" => bug_report_widget_enabled?) %>">
             <div class="flex justify-center order-1 sm:order-none">
                 <%= link_to root_path, class: "inline-flex min-h-11 items-center" do %>
                 <%= image_tag "logo.webp", alt: "Logo Circographe", class: "h-8 md:h-10" %>

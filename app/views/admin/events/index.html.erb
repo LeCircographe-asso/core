@@ -31,7 +31,8 @@
         <!-- Events grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <% @events.each do |event| %>
-            <%= turbo_frame_tag dom_id(event) do %>
+            <%# Le cadre ne sert qu'à retirer la carte après suppression (turbo_stream.remove) : ses liens ouvrent la page entière. %>
+            <%= turbo_frame_tag dom_id(event), target: "_top" do %>
               <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                 <div class="p-5">
                   <div class="flex items-start justify-between gap-2 mb-2">

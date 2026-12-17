@@ -1,3 +1,4 @@
+<% content_for :title, t(".page_title") %>
 <%# Reached from a Turbo Frame after an expired session: render as a full page, not a missing frame.
     Only then: the reload asks for the page twice, and the second one has lost the flash message. %>
 <% if turbo_frame_request? %>

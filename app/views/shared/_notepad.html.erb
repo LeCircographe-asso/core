@@ -1,5 +1,3 @@
-<%# Remove leading newlines while preserving internal line breaks %>
-<% sanitized_notepad = (@notepad || "").to_s.sub(/\A[\r\n]+/, "") %>
-<div class="prose max-w-none whitespace-pre-line">
-  <%= sanitized_notepad.html_safe %>
-</div>
+<%# Texte saisi par l'accueil : affiché tel quel, échappé (jamais html_safe). Les retours à la ligne restent
+    visibles grâce à whitespace-pre-line ; seuls ceux du début sont retirés. %>
+<div class="prose max-w-none whitespace-pre-line"><%= @notepad.to_s.sub(/\A[\r\n]+/, "") %></div>

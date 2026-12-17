@@ -25,6 +25,7 @@ services:
     environment:
       RAILS_ENV: staging
       STAGING_MODE: "true"
+      LITESTREAM_RESTORE_ON_BOOT: "false"   # never read the real staging replica from a laptop
       PUBLIC_REGISTRATION_ENABLED: "false"
       SEED_LEAN: ${SEED_LEAN:-true}
       SEED_DEMO: ${SEED_DEMO:-false}   # `bin/docker-local upgrade` sets true: rich fake data (refused in production)
@@ -114,6 +115,8 @@ configs:
         self.perform_deliveries = false
         self.delivery_method = :test
       end
+      # The images only accept their real domain; Caddy above forwards these local hosts.
+      Rails.application.config.hosts.push("127.0.0.1", "localhost", "proxy")
 
 volumes:
   staging_storage:

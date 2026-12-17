@@ -12,7 +12,9 @@ class UsersController < ApplicationController
   # - RegistrationsController: Creating new accounts
   # - UsersController: Managing existing accounts
   # - SessionsController: Handling login/logout
-  before_action :require_authentication, except: %i[newsletter_signup unsubscribe_by_token]
+  rate_limit to: 10, within: 1.hour, only: :newsletter_signup,
+             with: -> { redirect_back_or_to root_path, alert: I18n.t("users.newsletter_signup.rate_limited") }
+  before_action :require_authentication, except: %i[newsletter_signup confirm_newsletter unsubscribe_by_token]
   before_action :set_user, only: %i[show update destroy]
 
   # User profile view
@@ -20,7 +22,7 @@ class UsersController < ApplicationController
 
   # User profile update (postal / phone coordinates only; account email & prefs → Settings)
   def update
-    updater = UserManagement::UserUpdater.new(
+    updater = Accounts::Updater.new(
       user_id: @user.id,
       person_attributes: coordinate_params,
       updated_by_id: @user.id
@@ -74,7 +76,7 @@ class UsersController < ApplicationController
     # Check honeypot - if filled, it's likely a bot
     if params.dig(:user, :website).present?
       # Don't show an error, just silently redirect to avoid tipping off bots
-      redirect_back_or_to(root_path, notice: t(".honeypot_thanks_notice"))
+      redirect_back_or_to(root_path, notice: t(".success"))
       return
     end
 
@@ -94,15 +96,16 @@ class UsersController < ApplicationController
 
     result = People::NewsletterSignup.new(email: email, source: "web").call
 
-    if result.redirect_to
-      redirect_to new_session_path, alert: result.message
-    elsif result.success?
-      flash[:notice] = result.message
-      redirect_back_or_to(root_path)
-    else
-      flash[:alert] = result.message
-      redirect_back_or_to(root_path)
-    end
+    redirect_back_or_to(root_path, flash: { (result.success? ? :notice : :alert) => result.message })
+  end
+
+  # Lien de l'email envoyé à une adresse désinscrite qui veut revenir (People::NewsletterSignup).
+  def confirm_newsletter
+    subscriber = NewsletterSubscriber.find_by_token_for(:resubscription, params[:token])
+    return redirect_to(root_path, alert: t(".invalid_token_alert")) unless subscriber
+
+    subscriber.resubscribe!
+    redirect_to root_path, notice: t(".success")
   end
 
   # Handle token-based unsubscription (public access from emails)

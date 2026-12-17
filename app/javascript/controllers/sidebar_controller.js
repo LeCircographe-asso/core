@@ -5,7 +5,6 @@ const MOBILE_MAX_WIDTH = 768
 
 export default class extends Controller {
   static targets = ["sidebar", "content", "text", "backdrop", "mobileToggle"]
-  static outlets = ["submenu"]
 
   connect() {
     this.isAnimating = false
@@ -89,20 +88,6 @@ export default class extends Controller {
     }
 
     setTimeout(() => { this.isAnimating = false }, 350)
-  }
-
-  toggleSubmenu(event) {
-    event.preventDefault()
-    const button = event.currentTarget
-    const submenu = button.nextElementSibling
-    const chevron = button.querySelector('.submenu-chevron')
-
-    if (!submenu) return
-
-    submenu.classList.toggle('hidden')
-    if (chevron) {
-      chevron.classList.toggle('rotate-90')
-    }
   }
 
   checkInitialState() {

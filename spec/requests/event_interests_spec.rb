@@ -32,6 +32,17 @@ RSpec.describe "EventInterests", type: :request do
       expect(user.is_interested_in?(event.id)).to be(true)
     end
 
+    it "refuse de liker un événement terminé, et la page ne le propose plus" do
+      event.update_columns(date: 2.days.ago, ends_at: nil) # rubocop:disable Rails/SkipsModelValidations
+
+      expect { post event_interests_path, params: { id: event.id } }.not_to change(EventInterest, :count)
+      expect(flash[:alert]).to eq("Cet événement est terminé.")
+
+      get event_path(event)
+      expect(response.body).to include("Cet événement est terminé.")
+      expect(response.body).not_to include("Je suis intéressé")
+    end
+
     it "refuse de liker un brouillon" do
       draft = create(:event, status: :draft)
 

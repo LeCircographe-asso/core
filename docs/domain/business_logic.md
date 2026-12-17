@@ -19,10 +19,10 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
 - **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.
-- **Fermeture de compte** : `User#archive!` (réversible : `deleted`/`deleted_at`, sessions détruites ; restauration super_admin). Interdite au staff. Archivage d'une Person : `UserManagement::UserDeleter`, bloqué s'il existe des données financières (sauf super_admin). Aucune anonymisation des PII aujourd'hui (voir `internal/todo.md`).
+- **Fermeture de compte** : `User#archive!` (réversible : `deleted`/`deleted_at`, sessions détruites ; restauration super_admin). Interdite au staff. Archivage d'une Person : `Accounts::Deleter`, bloqué s'il existe des données financières (sauf super_admin). Aucune anonymisation des PII aujourd'hui (voir `internal/todo.md`).
 - Rôles : `super_admin`, `admin`, `volunteer`, `no_role` ; ce qu'ils peuvent faire vient du catalogue `Permissions` (`User#can?`).
 - Email de bienvenue : `User#welcome_send` à la création de compte (pas pour `no_role`) ; les seeds passent `send_welcome_email: false`.
-- **Activation du compte** : une fiche sans compte reçoit un lien signé (7 jours, usage unique, invalidé si l'email change) ; le `User` est créé au clic avec l'email de la fiche et le consentement horodaté (`terms_accepted_at`, `privacy_accepted_at`). Flux : [`happy_path_flows.md`](happy_path_flows.md) §9. Lien « mot de passe oublié » : 1 h.
+- **Activation du compte** : une fiche sans compte reçoit un lien signé (7 jours, usage unique, invalidé si l'email change) ; le `User` est créé au clic avec l'email de la fiche et le consentement horodaté (`terms_accepted_at`, `privacy_accepted_at`). Flux : [`happy_path_flows.md`](happy_path_flows.md) §9. Lien « mot de passe oublié » : 1 h ; lien de l'email de bienvenue d'un compte créé par l'équipe : 7 jours. Règles de mot de passe et de session : même section.
 
 ## 2. Adhésion (Membership)
 
@@ -40,7 +40,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 ## 3. Numéro d'adhérent
 
 - Format `YYTNNN` : année sur 2 chiffres, `U` (Basique) ou `C` (Cirque), séquence sur 3 chiffres (4 ou 5 au-delà de 999). Unique, vérifié contre les fiches **et** l'historique.
-- `MemberNumberManagement` : `.assign` (première adhésion), `.reissue!` (chaque reprise d'adhésion : nouveau numéro), `.generate`, `.parse`, `.valid_format?` ; règles de format dans `MemberNumberManagement::Policy`.
+- `MemberNumbers` : `.assign` (première adhésion), `.reissue!` (chaque reprise d'adhésion : nouveau numéro), `.generate`, `.parse`, `.valid_format?` ; règles de format dans `MemberNumbers::Policy`.
 - Un passage Basique ↔ Cirque change la lettre, donc le numéro. Tout changement est tracé dans `MemberNumberHistory` (l'ancien numéro est clos, reconstitué s'il n'avait pas d'entrée).
 
 ## 4. Formule de cotisation (ContributionFormula) et cotisation (Contribution)
@@ -51,7 +51,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Une seule cotisation active et utilisable** par personne : en acheter une autre passe par l'upgrade.
 - **Utilisation** (`Contribution#can_use?`) : statut actif, séances restantes si limitées, non expirée, **adhésion Cirque en cours**. Le pointage décompte une séance (Pack 10, Journée) ; Trimestre/Annuel ne décomptent rien.
 - **Prêt de carnet** : un Pack 10 actif avec séances peut couvrir la présence d'une autre personne, si celle-ci a une adhésion Cirque en cours (`#lendable_to?`).
-- **Upgrade** (`People::ContributionUpgrader`) : Pack 10 → Trimestre/Annuel, Trimestre → Annuel ; Journée → autre interdit. La nouvelle formule se paie **plein tarif, sans prorata** (décision 2026-08-19). Le Pack 10 est suspendu (séances conservées) et réactivé à l'expiration de la nouvelle cotisation.
+- **Upgrade** (`People::ContributionUpgrader`) : Pack 10 → Trimestre/Annuel, Trimestre → Annuel ; Journée → autre interdit. La nouvelle formule se paie **plein tarif, sans prorata** (décision 2026-08-19). Le Pack 10 est suspendu (séances conservées) et réactivé à l'expiration de la nouvelle cotisation (`SuspendedPacksReturnJob`, chaque nuit).
 
 ## 5. Paiement (Payment)
 
@@ -73,13 +73,13 @@ Un passage = **un paiement** (payeur) avec une ligne par article (bénéficiaire
 
 - **Un entraînement par personne et par jour**, et une présence par liste et par jour pour un événement ou une réunion (index uniques).
 - Un événement a une seule liste (`Event#attendance_list!`, créée au premier pointage) ; supprimer l'événement garde la liste.
-- Entraînement libre : liste d'émargement « training » du jour créée à la demande au premier pointage (`AttendanceListManagement::DailyListGenerator`), **tous les jours, lundi compris** (décision 2026-12-01).
-- `AttendanceManagement::CheckInService` choisit la cotisation utilisable (ou celle passée, y compris un carnet prêté) et délègue à `AttendanceCreator` ; `AttendanceRemover` supprime la présence et recrédite la séance.
+- Entraînement libre : liste d'émargement « training » du jour créée à la demande au premier pointage (`AttendanceLists::DailyGenerator`), **tous les jours, lundi compris** (décision 2026-12-01).
+- `Attendances::CheckIn` choisit la cotisation utilisable (ou celle passée, y compris un carnet prêté) et délègue à `Attendances::Creator` ; `Attendances::Remover` supprime la présence et recrédite la séance.
 
 ## 8. Événements, CMS, newsletter
 
 - **Événements** : catégorie, statut `draft` / `published` (seul critère de visibilité publique), début/fin, accroche + description riche, image WebP, tarifs (vide = gratuit), jauge indicative, lien de réservation externe en https (HelloAsso). Intérêt par compte web (unicité compte + événement). Gestion : `Admin::EventsController`, permission `events.manage` (bénévoles compris).
-- **Blog** : articles et tags (`Blog`, `Tag`, `TagBlog`), gérés par `blog.manage`.
+- **Blog** : articles et tags (`Blog`, `Tag`, `TagBlog`), gérés par `blog.manage`. Brouillon tant que `published_at` est vide ; l'interrupteur `blog` masque tout le blog.
 - **Newsletter** : table `newsletter_subscribers` indépendante de Person (inscription sans compte), rattachée à la Person de même email ; source tracée (web, admin, import, seed) ; `People::NewsletterSignup`, désinscription par lien.
 
 ## 9. Activation du compte

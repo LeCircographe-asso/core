@@ -30,6 +30,16 @@ RSpec.describe Imports::ConflictResolution do
     expect(conflict.reload).to have_attributes(status: "attached", person: parent)
   end
 
+  it "asks to correct an unreadable value first, even on a conflict left by an older import" do
+    conflict.update!(data: conflict.data.merge("payment_method" => "Autre"))
+
+    result = described_class.new(row: conflict, decision: "create_without_contact", by: admin).call
+
+    expect(result).not_to be_success
+    expect(result.message).to include("Corrigez d'abord la ligne", "« Autre »")
+    expect(conflict.reload).to be_conflict
+  end
+
   it "ignores the line without writing anything" do
     expect { described_class.new(row: conflict, decision: "ignore", by: admin).call }.not_to change(Person, :count)
 

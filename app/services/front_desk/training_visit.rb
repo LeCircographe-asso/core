@@ -60,7 +60,7 @@ module FrontDesk
       contribution = lent_contribution || own_contribution(person) unless visitor
       return [ nil, I18n.t("services.front_desk_checkout.no_usable_contribution", name: person.full_name) ] unless contribution || visitor
 
-      result = AttendanceManagement::CheckInService.new(person_id: person.id, contribution_id: contribution&.id).call
+      result = Attendances::CheckIn.new(person_id: person.id, contribution_id: contribution&.id).call
       return [ result.attendance, nil ] if result.success?
 
       [ nil, I18n.t("services.front_desk_checkout.check_in_failed", name: person.full_name, message: result.message) ]

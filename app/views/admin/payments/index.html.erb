@@ -15,20 +15,47 @@
       </div>
 
       <div class="p-6">
-        <!-- Actions principales -->
-        <div class="flex flex-wrap gap-3 mb-6">
-          <%= render Ui::DisabledButtonComponent.new(
-              text: "Nouveau paiement",
-              disabled: true,
-              disabled_reason: "Création de paiement temporairement désactivée"
-            ) %>
+        <!-- Période : mois en cours par défaut, flèches vers la période voisine -->
+        <% period_scope = "admin.payments.period" %>
+        <% list_filters = @filter_params.to_unsafe_h %>
+        <% anchor = @period.reference_date %>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <% [ [ -1, :previous, "M15 19l-7-7 7-7" ], [ 1, :next, "M9 5l7 7-7 7" ] ].each_with_index do |(step, name, path), index| %>
+              <% if index == 1 %>
+                <p class="min-w-0 text-lg font-semibold text-gray-900"><%= payment_period_label(@period) %></p>
+              <% end %>
+              <% if (shift = @period.shift_params(step)) %>
+                <%= link_to payments_period_path(list_filters, shift), title: t("#{period_scope}.#{name}"), aria: { label: t("#{period_scope}.#{name}") },
+                      class: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 hover:bg-gray-50" do %>
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= path %>"></path></svg>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+          <nav class="flex flex-wrap gap-2 text-sm" aria-label="<%= t("#{period_scope}.label") %>">
+            <% Admin::PaymentPeriod::KINDS.each do |kind| %>
+              <%
+                period_params = { period: kind }
+                if kind == "custom"
+                  period_params.merge!(start_date: (@period.range&.begin || Date.current.beginning_of_month).iso8601, end_date: [ @period.range&.end || Date.current, Date.current ].min.iso8601)
+                elsif anchor && kind.in?(Admin::PaymentPeriod::CALENDAR)
+                  period_params[:start_date] = anchor.iso8601
+                end
+                active = @period.kind == kind
+              %>
+              <%= link_to t("#{period_scope}.kinds.#{kind}"), payments_period_path(list_filters, period_params),
+                    class: "inline-flex min-h-9 items-center rounded-full px-3 #{active ? 'bg-brand-primary text-white' : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}",
+                    aria: { current: (active ? "true" : nil) } %>
+            <% end %>
+          </nav>
         </div>
-        
+
         <!-- Barre de recherche et filtres -->
         <div class="admin-filter-panel">
-          <%= form_with url: admin_payments_path, method: :get, local: true, class: "flex flex-col md:flex-row gap-4" do |form| %>
-            <!-- Recherche -->
-            <div class="flex-1">
+          <%= form_with url: admin_payments_path, method: :get, local: true, class: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" do |form| %>
+            <!-- Recherche (pleine largeur, les filtres en dessous) -->
+            <div class="sm:col-span-2 xl:col-span-4">
               <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -54,7 +81,7 @@
             </div>
             
             <!-- Filtres -->
-            <div class="md:w-48">
+            <div>
               <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
               <%= form.select :status, 
                   options_for_select([
@@ -70,21 +97,25 @@
                   } %>
             </div>
 
-            <div class="md:w-48">
-              <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Date début</label>
-              <%= form.date_field :start_date, 
-                  value: params[:start_date], 
-                  class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
-            </div>
+            <%# Période : portée par des champs cachés, sauf « Dates » où les bornes se saisissent. %>
+            <%= hidden_field_tag :period, @period.kind, id: nil %>
+            <% if @period.calendar? %>
+              <%= hidden_field_tag :start_date, @period.range.begin.iso8601, id: nil %>
+            <% elsif @period.kind == "custom" %>
+              <div>
+                <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1"><%= t("admin.payments.period.from") %></label>
+                <%= form.date_field :start_date, value: @period.range&.begin, max: Date.current,
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
+              </div>
 
-            <div class="md:w-48">
-              <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">Date fin</label>
-              <%= form.date_field :end_date,
-                  value: params[:end_date],
-                  class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
-            </div>
+              <div>
+                <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1"><%= t("admin.payments.period.to") %></label>
+                <%= form.date_field :end_date, value: @period.range&.end, max: Date.current,
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
+              </div>
+            <% end %>
 
-            <div class="md:w-48">
+            <div>
               <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-1">Méthode</label>
               <%= form.select :payment_method,
                   options_for_select([
@@ -93,7 +124,8 @@
                     [ 'Carte bancaire', 'card' ],
                     [ 'Chèque', 'cheque' ],
                     [ 'Virement', 'transfer' ],
-                    [ 'Offert', 'offered' ]
+                    [ 'Offert', 'offered' ],
+                    [ 'Moyen inconnu', 'unknown' ]
                   ], params[:payment_method]),
                   {},
                   {
@@ -102,18 +134,24 @@
                   } %>
             </div>
 
-            <div class="flex items-end pb-2">
+            <div class="flex flex-wrap items-center justify-between gap-4 sm:col-span-2 xl:col-span-4">
               <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <%= form.check_box :donations_only,
                     { checked: ActiveModel::Type::Boolean.new.cast(params[:donations_only]), data: { controller: "auto-submit", action: "change->auto-submit#submit" } },
                     "true", "false" %>
                 Dons uniquement
               </label>
-            </div>
-
-            <!-- Bouton de recherche -->
-            <div class="flex items-end">
-              <%= form.submit "Filtrer", class: "admin-btn-primary" %>
+              <div class="flex flex-wrap items-center gap-3">
+                <% if current_user.can?("exports.run") %>
+                  <%# Même période et mêmes filtres que la liste (Exports::Payments), un paiement par ligne. %>
+                  <%= link_to t("admin.payments.export.button"),
+                        admin_export_path("payments", format: :csv, from: @period.range&.begin, to: @period.range&.end,
+                                          **payments_index_query_filters(list_filters).slice(*Exports::Payments.filter_keys)),
+                        title: t("admin.payments.export.hint"), data: { turbo: false },
+                        class: "inline-flex items-center gap-2 rounded-md border border-brand-primary/30 bg-white px-3 py-2 text-sm font-medium text-brand-primary hover:bg-brand-primary/5" %>
+                <% end %>
+                <%= form.submit "Filtrer", class: "admin-btn-primary" %>
+              </div>
             </div>
           <% end %>
         </div>
@@ -131,14 +169,14 @@
             <table class="table-cards min-w-full divide-y divide-gray-200">
               <thead class="bg-gray-50">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.date") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.person") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.status") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.method") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.details") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.amount") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.recorded_by") %></th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.actions") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.date") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.person") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.status") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.method") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.details") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.amount") %></th>
+                  <th class="md:max-2xl:hidden px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.recorded_by") %></th>
+                  <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t("admin.payments.columns.actions") %></th>
                 </tr>
               </thead>
               <tbody id="payments" class="bg-white divide-y divide-gray-200">
@@ -155,7 +193,9 @@
                         </svg>
                         <p class="text-lg font-medium">Aucun paiement trouvé</p>
                         <p class="text-sm">
-                          <% if params[:search].present? || params[:status].present? || params[:start_date].present? || params[:payment_method].present? || params[:donations_only].present? %>
+                          <% if @period.range %>
+                            <%= t("admin.payments.period.empty") %>
+                          <% elsif params[:search].present? || params[:status].present? || params[:payment_method].present? || params[:donations_only].present? %>
                             Essayez de modifier votre recherche ou vos filtres.
                           <% else %>
                             Commencez par créer votre premier paiement.

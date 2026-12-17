@@ -26,7 +26,7 @@ class SettingsController < ApplicationController
     person_params = user_params
     newsletter_subscribed_value = extract_newsletter_subscribed!(source_params: person_params, person_params:)
 
-    updater = UserManagement::UserUpdater.new(
+    updater = Accounts::Updater.new(
       user_id: @user.id,
       person_attributes: person_params,
       newsletter_subscribed: newsletter_subscribed_value,
@@ -87,7 +87,7 @@ class SettingsController < ApplicationController
 
   def email_change_address_error(new_email)
     return t("settings.update.email_change_error_blank") if new_email.blank?
-    return t("settings.update.email_change_error_invalid") unless new_email.match?(URI::MailTo::EMAIL_REGEXP)
+    return t("settings.update.email_change_error_invalid") unless new_email.match?(Identity::EmailPolicy::FORMAT)
     return t("settings.update.email_change_error_unchanged") if new_email == @user.email_address
 
     t("settings.update.email_change_error_taken") if User.where.not(id: @user.id).exists?(email_address: new_email)
@@ -102,10 +102,15 @@ class SettingsController < ApplicationController
       return render_email_change_step(:code, error: t("settings.update.email_change_error_invalid_code"))
     end
 
+    previous_email = @user.email_address
     @user.transaction do
       @user.update!(email_address: pending_email)
+      Accounts::ContactEmailSync.call(user: @user, previous_email:)
       @user.clear_email_change_request!
+      # Signed in elsewhere with the old address: those devices sign in again, this one stays.
+      @user.sessions.where.not(id: Current.session.id).destroy_all
     end
+    UserMailer.login_email_changed(@user, previous_email, by_staff: false).deliver_later
 
     render_profile_section_success(t("settings.update.email_change_success_notice"), profile_context, reload_user: true)
   rescue ActiveRecord::RecordInvalid => e

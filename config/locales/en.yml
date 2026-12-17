@@ -58,7 +58,7 @@ en:
       already_active: "Already have an account?"
       sign_in: "Sign in"
     create:
-      sent_generic: "If a member record matches this address, an activation link has just been sent to it (valid 7 days)."
+      sent_generic: "If a member record matches this address, an email has just been sent to it (activation link valid for 7 days)."
     edit:
       title: "Choose my password"
       greeting: "Hello %{first_name}, you are activating the online account linked to %{email}."
@@ -69,6 +69,20 @@ en:
     update:
       success: "Your account is active. Welcome!"
   admin:
+    shared:
+      archived_versions:
+        summary:
+          one: "History (1 archived version)"
+          other: "History (%{count} archived versions)"
+        unarchive: Unarchive
+      list:
+        reorder_hint: "drag or use ↑ ↓ to reorder"
+        edit: Edit
+        delete: "Delete %{label}"
+        move_up: "Move %{label} up"
+        move_down: "Move %{label} down"
+        moved: "Moved to position %{position} of %{count}"
+        reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
       index:
         clear_search: Clear search
@@ -81,30 +95,29 @@ en:
         close: "Closed"
         archived: "Archived"
     sidebar:
+      journal: "Journal"
       dashboard: "Dashboard"
       menu: "Menu"
       view_site: "View site"
       management: "Management"
       members: "Members"
       payments: "Payments"
-      attendance: "Attendance register"
-      memberships_hub: "Memberships & Contributions"
-      duplicates: "Duplicates"
-      events_news: "Events & News"
+      attendance: "Attendances"
+      memberships_hub: "Prices"
       events: "Events"
       room_bookings: "Bookings"
       blog: "Blog / News"
-      public_content: "Public content"
+      public_content: "Public site"
       gallery: "Photo gallery"
       contact_messages: "Messages received"
-      static_pages: "Static pages"
-      tools: "Tools"
-      notepad: "Notepad"
-      import_export: "Import/Export"
+      static_pages: "Site pages"
+      tools: "Technical"
+      import_export: "Import and export"
       bug_reports: "Bug reports"
-      navigation: "Navigation"
-      profile: "Your profile"
+      profile: "My profile"
       sign_out: "Sign out"
+    dashboard:
+      edit_notepad: "Edit"
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
@@ -185,6 +198,7 @@ en:
         check_in: "Present today"
         event:
           membership_covered: "Ongoing membership: nothing to pay, just check in."
+          membership_after: "Not a member on the day of the event: the current membership started later. Nothing to sell here."
           already_present: "Already checked in for this event."
           check_in: "Present at the event"
         kinds:
@@ -201,19 +215,35 @@ en:
           payment: "View the payment"
     imports:
       index:
-        title: Import/Export
-        subtitle: Bulk data management
+        title: "Import and export"
+        subtitle: "Send the members file, complete records, download data"
         import:
           title: Member import
-          description: CSV file from the members Google Sheet (commas or tabs). The import runs in the background; every line keeps its result in a report.
-          columns_title: 'Columns, in this order:'
+          steps:
+          - "In the Google Sheet, open the tab to import, then File → Download → Comma-separated values (.csv)."
+          - "Choose that file below and start the import. The site is not connected to Google: it only reads this file."
+          - "At the end, the report shows the lines that need you, if any."
+          outcome_title: "What happens to each line"
+          outcomes:
+          - line: "New person"
+            result: "their record, Circus membership and payment are created."
+          - line: "Known person, new number for the year"
+            result: "the membership and payment are added to their record."
+          - line: "Number already imported"
+            result: "nothing changes, even if the line was edited in the spreadsheet. Correct the record on the site."
+          - line: "Doubt, or missing information"
+            result: "nothing is saved: the line waits for your choice in the report."
+          - line: "Number without a name"
+            result: "the line is ignored until it is filled in."
+          columns_title: "See the columns of the file"
           columns:
           - Line number, Member number (e.g. 25C001, optional)
           - Last name, First name (required), Birth date (DD/MM/YYYY)
           - Address, Postcode, Town, Phone, Email
           - Occupation, Specialty
           - Image rights, Newsletter, Get involved (Yes/No)
-          - Amount paid, Payment method, Payment date
+          - Amount paid, Payment method (Espèces, Carte, Chèque, Virement, Offert, Inconnu), Payment date
+          - "Optional, found by header: Contact d'urgence, Téléphone d'urgence"
           file: CSV file
           submit: Start the import
         export:
@@ -222,16 +252,38 @@ en:
           button: Open exports
         history: Previous imports
         empty: No import yet.
-        notes:
-          title: Import rules
-          items:
-          - Nothing is merged automatically; a line touching an existing record becomes a conflict to arbitrate.
-          - Same person and same number already stored = duplicate, nothing is written.
-          - Each created line produces a Circus membership dated from the payment and a payment in your name.
-          - Re-importing the same file creates no duplicate.
-          - Test on staging before production.
+        lines_to_fix:
+          one: "%{count} line to handle"
+          other: "%{count} lines to handle"
       create:
         file_required: Choose a CSV file.
+      people_to_review:
+        title: "Records to complete"
+        hint: "Stored records where something is missing. They leave the list once completed. Nothing is urgent: it can wait until the person comes to the front desk."
+        empty: "Every record is complete."
+        edit: "Edit the record"
+        see_payments: "See their payments"
+        limited: "Only the first %{shown} are shown."
+        duplicates: "Look for people registered twice"
+        issues:
+          membership_without_payment:
+            title: "Membership without a payment"
+            hint: "The amount or the method was not in the file: the money is missing from the totals."
+          birth_date_missing:
+            title: "Birth date missing"
+            hint: "To ask the person."
+          birth_date_implausible:
+            title: "Impossible birth date"
+            hint: "Often a mistyped year in the file."
+          minor_without_contact:
+            title: "Minor without an emergency contact"
+            hint: "A name and a phone number are needed."
+          no_contact:
+            title: "No email, no phone"
+            hint: "These people cannot be reached."
+          import_method_unknown:
+            title: "Payment method to confirm"
+            hint: "The file did not say how it was paid, and an older import wrote \"Cash\". Edit the payment: choose the right method or \"Unknown method\". If it really was cash, change the \"Import CSV\" note."
     import_runs:
       statuses:
         queued: "Queued"
@@ -240,40 +292,161 @@ en:
         failed: "Failed"
       row_statuses:
         created: "Created"
-        duplicate: "Duplicates"
-        conflict: "Conflicts"
-        error: "Errors"
+        duplicate: "Already known"
+        conflict: "To decide"
+        error: "To correct"
         created_without_contact: "Created without contact"
-        attached: "Attached"
+        attached: "Membership added"
         ignored: "Ignored"
-        renewed: "Renewals"
+        renewed: "Membership added"
+      outcomes:
+        added:
+          title: "Added"
+          hint: "New records and new memberships"
+        known:
+          title: "Already known"
+          hint: "Nothing changed"
+        rejected:
+          title: "To handle"
+          hint: "Nothing is saved without your choice"
+      progress:
+        label: "Import progress"
+        queued: "Waiting to start… The import begins in a few seconds."
+        running: "Import in progress: %{processed} / %{total} rows"
+        live_hint: "This page updates by itself. You can leave it: the import keeps going."
+        less_than_a_minute: "less than a minute left"
+        minutes_left:
+          one: "about %{count} minute left"
+          other: "about %{count} minutes left"
+        seconds:
+          one: "%{count} second"
+          other: "%{count} seconds"
+        minutes_seconds: "%{minutes} min %{seconds} s"
+        completed:
+          one: "Import finished: %{count} row processed"
+          other: "Import finished: %{count} rows processed"
+        in: "in %{duration}"
+        to_fix: "The lines to handle are below: for each one, correct it or say whether it is the same person."
+        all_done: "Everything is imported, nothing left to handle."
+        stopped_at: "Stopped after %{processed} of %{total} rows: rows already processed stay saved."
       show:
         title: "Import %{filename}"
         years: "Years"
-        progress: "Processing: %{processed} / %{total} lines. The page updates itself."
         failed: "The import stopped: %{message}"
         download_rejected: "Download the lines to fix (CSV)"
         filter: "Filter lines"
         filters:
           rejected: "To handle"
+          added: "Added"
+          known: "Already known"
           all: "All"
-          created: "Created"
-          renewed: "Renewals"
-          duplicate: "Duplicates"
         columns:
           line: "Line"
           person: "Person"
           status: "Result"
           details: "Details"
+        correct: "Correct the row"
         resolved_by: "Arbitrated by %{name} on %{date}"
         empty: "No line in this filter."
       arbitration:
-        existing: "Existing record(s):"
-        attach: "Attach the membership to this record"
+        existing: "Is it the same person?"
+        attach: "Yes, add the membership to this record"
         attach_confirm: "Add this line's membership and payment to %{name}'s record?"
-        create_without_contact: "Create a new record without the email / phone already used"
+        create_without_contact: "No, create another record"
         ignore: "Ignore the line"
-        hint: "Parent / child sharing an email: create without contact, then fill in the emergency contact on the record."
+        hint: "The new record will not have the email or phone already taken. Parent and child with the same email: choose \"No\", then add the emergency contact on the record."
+    import_rows:
+      corrections:
+        edit:
+          title: "Correct row %{line}"
+          subtitle: "Import %{filename}. The row is imported again with the same checks as the first pass."
+          payment_date_hint: "Format YYYY-MM-DD or DD/MM/YYYY: the real payment date, in the number's year (or in December of the year before)."
+          hint: "The source file is not changed: remember to copy the fix into the spreadsheet."
+          submit: "Save and import again"
+          cancel: "Cancel"
+        not_rejected: "This row no longer needs fixing."
+    journal_entries:
+      index:
+        title: "Journal"
+        subtitle_super_admin: "Sensitive team actions, including accounts and features. Deleted after 2 years."
+        subtitle_admin: "Sensitive day-to-day actions: payments, attendance, member numbers, exports. Deleted after 2 years."
+        filter_event: "Action type"
+        all_events: "All actions"
+        filter: "Filter"
+        "yes": "Yes"
+        "no": "No"
+        event_fields:
+          export_admin:
+            from: "From"
+            to: "To"
+            filters: "Filters"
+        fields:
+          payment_id: "Payment no."
+          amount_cents: "Amount"
+          total_cents: "Amount"
+          old_number: "Old number"
+          new_number: "New number"
+          from: "Before"
+          to: "After"
+          user_id: "Account"
+          changes: "Changes"
+          export: "Export"
+          version: "Version"
+          rows: "Rows"
+          flag: "Feature"
+          enabled: "Enabled"
+          line: "Row"
+          status: "Result"
+          import_run_id: "Import no."
+          filename: "File"
+          reason: "Reason"
+          merge_type: "Merge type"
+          source_person_id: "Merged record"
+          purged_person_id: "Record no."
+          numbers: "Member numbers"
+          payment_ids: "Payments"
+          memberships: "Memberships"
+          contributions: "Contributions"
+          attendances: "Attendances"
+          account: "Online account"
+          attendance_id: "Attendance no."
+          attendance_list_id: "List no."
+          contribution_id: "Contribution no."
+          membership_id: "Membership no."
+          payment_method: "Payment method"
+          name: "Name"
+          email: "Email"
+          subscribed: "Subscribed"
+          source: "Source"
+          donation_receipt_id: "Receipt no."
+          date: "Date"
+        no_actor: "System"
+        empty: "No action recorded."
+        events:
+          payment_created: "Payment recorded"
+          payment_updated: "Payment edited"
+          payment_cancelled: "Payment cancelled"
+          payment_restored: "Payment restored"
+          membership_upgraded: "Membership upgraded"
+          contribution_upgraded: "Contribution upgraded"
+          attendance_deleted: "Attendance removed"
+          attendance_list_created: "Attendance list created"
+          attendance_list_updated: "Attendance list edited"
+          attendance_list_deleted: "Attendance list deleted"
+          member_number_changed: "Member number changed"
+          donation_receipt_issued: "Donation receipt issued"
+          export_admin: "Data export"
+          newsletter_updated: "Newsletter updated"
+          account_invitation_sent: "Account invitation sent"
+          user_role_changed: "Role changed"
+          user_login_email_changed: "Login email changed"
+          user_updated: "Account edited"
+          people_account_merged: "Records merged"
+          person_archived: "Record archived"
+          person_purged: "Test record deleted"
+          import_row_corrected: "Import row corrected"
+          import_completed: "Import completed"
+          feature_flag_switched: "Feature switched"
     feature_flags:
       index:
         title: Features
@@ -292,11 +465,13 @@ en:
         unknown_author: Unknown account
         sources:
           env: Environment variable %{setting}, applied on next deploy.
-          environment: Set by the environment (enabled only in %{setting}).
         flags:
           room_booking:
             name: "Room booking"
-            description: "Room requests from the contact form, followed up in the admin. Still in progress: no confirmation email or calendar."
+            description: "Room requests from the contact form, follow-up and weekly planning in the admin, emails to the requester. Still to do: sending to Google Calendar."
+          blog:
+            name: Blog and news
+            description: "Public articles and the \"News\" tab of the Our activities page. When off, articles are no longer visible on the website, but they can still be prepared in the admin."
           public_registration:
             name: Public sign-up
             description: Account creation from the website. Signing in still works when it is off.
@@ -306,9 +481,6 @@ en:
           bug_report_widget:
             name: Problem reports
             description: '"Report a problem" button shown on the whole site.'
-          umami_session_replay:
-            name: Umami session replay
-            description: Browsing session replay (analytics).
       update:
         enabled: "\"%{name}\" is on."
         disabled: "\"%{name}\" is off."
@@ -325,6 +497,9 @@ en:
         period_from: From
         period_to: To
         crm_exports:
+          payments:
+            title: "Payments (one per row)"
+            description: "One row per payment, like the payments list: amount, donations, details, payer. Filtered on the payment date."
           payment_lines:
             title: Payments (line detail)
             description: One row per paid item (membership, contribution, donation), with payer and beneficiary. Filtered on payment date.
@@ -340,6 +515,9 @@ en:
           donations:
             title: Donations
             description: One row per donation, with the donor and the donation receipt number when issued. Filtered on donation date.
+          member_sheet:
+            title: Members spreadsheet (import format)
+            description: "One row per Circus membership, in the columns and order of the import file: to fill an empty database or start next year's spreadsheet. On re-import, a known number is skipped; correct the record instead. Filtered on start date."
     base:
       unauthorized_alert: You do not have access to this page.
       sign_in_required_alert: Sign in with an authorized account to access the administration area.
@@ -357,6 +535,29 @@ en:
       no_current_membership_alert: This person has no ongoing membership.
       expired: "Expired"
       stopped: "Stopped"
+      payments:
+        open: "Record the payment"
+        missing_title: "Payment not recorded"
+        missing_item: "%{type}, from %{from} to %{to}"
+        new:
+          title: "Record the payment"
+          membership: "Membership"
+          membership_value: "%{type}, from %{from} to %{to} (price: %{price})"
+          file: "In the imported file"
+          file_value: "amount \"%{amount}\", method \"%{method}\", date %{date}"
+          person_notes: "Note on the record"
+          payment_method: "Payment method"
+          choose: "Choose…"
+          paid_on: "Paid on"
+          amount: "Amount paid (€)"
+          amount_hint: "The amount actually received. Leave empty for an offered membership."
+          offer_reason: "Reason for the offer (who offered it, why)"
+          notes: "Note about the payment (optional)"
+          submit: "Record the payment"
+          submitting: "Saving…"
+          cancel: "Back to the record"
+        create:
+          success: "Payment recorded."
       correction:
         open: "Correct"
         title: "Correct the membership"
@@ -377,6 +578,34 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      export:
+        button: "Export the list (CSV)"
+        hint: "One payment per row, with the period and filters shown."
+      period:
+        label: "Period"
+        previous: "Previous period"
+        next: "Next period"
+        kinds:
+          week: "Week"
+          month: "Month"
+          quarter: "Quarter"
+          year: "Year"
+          all: "All"
+          custom: "Dates"
+        week: "Week of %{from} to %{to}"
+        quarter: "Q%{number} %{year}"
+        first_quarter: "Q1 %{year}"
+        year: "Year %{year}"
+        all: "All dates"
+        between: "From %{from} to %{to}"
+        since: "Since %{from}"
+        until: "Until %{to}"
+        from: "From"
+        to: "To"
+        apply: "Show"
+        empty: "No payment in this period with these filters."
+      restore_button: "Restore"
+      restore_confirm: "Restore this payment? The membership or contribution it paid for resumes too."
       cancel_confirm: "Cancel this payment? The membership or contribution it paid for stops too."
       summary:
         offered: "Offered, not received: %{amount}"
@@ -389,9 +618,6 @@ en:
         amount: Amount
         recorded_by: Recorded by
         actions: Actions
-      create:
-        failure_alert: 'Error creating payment: %{message}'
-        created_notice: "Payment created"
       update:
         failure_alert: 'Update failed: %{message}'
         success_notice: "Payment updated"
@@ -548,6 +774,16 @@ en:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
     blogs:
+      disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
+      form:
+        save: "Save"
+        cover_hint: "Optional. JPEG, PNG, WebP or GIF, %{max} MB max."
+      publication:
+        status_label: "Status"
+        statuses:
+          draft: "Draft"
+          published: "Published"
+        status_hint: "A draft is only visible in the admin. The date shown on the website is the publication date."
       create:
         created: "Blog created"
       update:
@@ -595,6 +831,9 @@ en:
         success: Photo removed from the gallery
     room_bookings:
       disabled: "Room booking is not enabled."
+      notified: "“%{status}” email sent to %{email}."
+      notify_requester:
+        failed: "Email not sent: no email is planned for this status, or sending is switched off on this server, or it could not be sent. Try again later."
       index:
         title: "Room bookings"
         intro: "Requests received. Adjust the dates as you exchange emails, then confirm."
@@ -606,12 +845,33 @@ en:
           all: "All"
         new: "New request"
         empty: "No request to show."
+        planning: "Planning"
+      planning:
+        title: "Room planning"
+        intro: "What uses the room, day by day: bookings, events and public opening hours. Requests not held yet are dashed."
+        intro_confirmed: "What uses the room, day by day: confirmed bookings, events and public opening hours."
+        list: "List of requests"
+        week: "%{from} to %{to}"
+        previous: "Previous week"
+        current: "This week"
+        next: "Next week"
+        nav_label: "Change week"
+        free: "Room free"
+        whole_day: "all day"
+        from: "from %{time}"
+        event: "Event"
+        opening_hours: "Open to the public"
       show:
         contact_message: "View the original message"
         updated_by: "Updated by %{name} on %{date}"
         edit: "Edit"
         reply: "Write an email"
         reply_subject: "Your room request: %{project}"
+        notified: "Last email to the requester: “%{status}”, on %{date}."
+        not_notified: "No email sent to the requester yet."
+        notify: "Send the “%{status}” email"
+        notify_again: "Send the “%{status}” email again"
+        notify_confirm: "Send the “%{status}” email to %{email}?"
       new:
         title: "New room request"
       edit:
@@ -621,7 +881,8 @@ en:
       update:
         success: "Request updated."
       form:
-        status_hint: "\"On hold\" and \"Confirmed\" need the hours. No email is sent to the contact."
+        status_hint: "\"On hold\" and \"Confirmed\" need the hours."
+        notify_requester: "Email the requester if the status becomes “Confirmed”, “Declined” or “Cancelled”"
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
         add_day: "+ Add a day"
@@ -783,8 +1044,89 @@ en:
         cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
+    audiences:
+      show:
+        title: Audience
+        subtitle: Visits to the public site, measured by Umami.
+        open_umami: Open Umami
+        period: Period
+        days: "%{count} days"
+        site: Site
+        sites:
+          production: Production
+          staging: Staging
+        visitors: Visitors
+        pageviews: Page views
+        maintenance: Maintenance page visitors
+        previous: "%{count} over the previous period"
+        maintenance_hint:
+          one: "%{count} page view, included in the total"
+          other: "%{count} page views, included in the total"
+        visitors_count:
+          one: "%{count} visitor"
+          other: "%{count} visitors"
+        per_day: Visitors per day
+        max_per_day: "Maximum: %{count}"
+        see_table: See the figures day by day
+        day: Day
+        top_pages: Most viewed pages
+        top_referrers: Where visitors come from
+        direct: Direct or unknown
+        clicks: Key clicks
+        events:
+          signup: Sign up
+          ticketing: Event ticketing
+          whatsapp: WhatsApp
+          instagram: Instagram
+          facebook: Facebook
+        empty: No visits over this period.
+        notes: "Figures refresh every 5 minutes. The back office is not counted, and an ad blocker can hide a visit."
+        status:
+          not_configured: "Statistics are not set up yet: the Umami API key or website ID is missing (see docs/operations/analytics.md)."
+          access_denied: "Umami refused access: the API key was revoked, or its account cannot see this site."
+          unavailable: "Statistics unavailable: Umami is not responding. Try again in a few minutes."
+    health_reports:
+      index:
+        subtitle: "Technical tool: errors the site should never let through. For records to complete, see Import and export."
+        all_good: "All good: the %{count} checks pass."
+        failing:
+          one: "%{count} check to look at."
+          other: "%{count} checks to look at."
+        ok: "No problem"
+        found:
+          one: "%{count} found"
+          other: "%{count} found"
+        limited: "Only the first %{shown} are shown."
+        lines_total: "lines: %{total}"
+        checks:
+          users_without_person:
+            title: "Web accounts without a record"
+            hint: "Each account must be linked to a person."
+          payments_without_lines:
+            title: "Empty payments"
+            hint: "A payment must say what was bought."
+          payments_with_mismatched_totals:
+            title: "Mismatched totals"
+            hint: "The payment total must be the sum of its lines."
+          legacy_donation_lines:
+            title: "Donations in the old format"
+            hint: "Donation lines never converted."
+          contribution_invariant_issues:
+            title: "Inconsistent contributions"
+            hint: "Session count or end date contrary to the formula."
+          duplicate_people_by_email:
+            title: "Same email on several records"
+            hint: "To merge on the Duplicates page."
+          duplicate_people_by_phone:
+            title: "Same phone on several records"
+            hint: "To merge on the Duplicates page."
     duplicates:
       breadcrumb: Duplicates
+      same_name:
+        title: "Same name, separate records"
+        hint: "They may be namesakes: compare birth dates before merging."
+        empty: "No people sharing a name."
+        birth_date_unknown: "birth date unknown"
       merge:
         missing_selection_alert: Select a record to keep and at least one to merge.
         success_notice: "%{count} record(s) merged successfully."
@@ -978,7 +1320,7 @@ en:
         body_html: Are you sure you want to go ahead with this action?
         message: Are you sure you want to continue?
         confirm: Confirm
-        cancel: Cancel
+        cancel: Back
       opening_hours:
         week: Week of %{from} to %{to}
         caption: This week's opening hours
@@ -1021,6 +1363,7 @@ en:
         about: About
         contact: Contact us
         faq: FAQ
+        logo_alt: "Le Circographe, home"
         my_space: My Space
         user: User
         profile: Profile
@@ -1195,7 +1538,7 @@ en:
       newsletter_unsubscribe_success:
         page_title: 'Le Circographe - Newsletter unsubscribe'
         heading: You have unsubscribed from the newsletter
-        thanks: Thank you for letting us keep you informed about our news and special offers.
+        thanks: "Thank you for reading us. You can sign up again whenever you like, at the bottom of any page."
         back: You can now go back to our website and keep browsing.
       terms:
         meta_description: 'Terms of use of the Le Circographe website and services.'
@@ -1334,7 +1677,9 @@ en:
         events:
           eyebrow: Shared moments
           heading: Events and news
+          heading_without_news: Events
           intro: All year round, Le Circographe hosts exhibitions, shared stages, open ring nights and community gatherings open to the neighbourhood. Filter the news to plan your next visit.
+          intro_without_news: All year round, Le Circographe hosts exhibitions, shared stages, open ring nights and community gatherings open to the neighbourhood.
           filter_eyebrow: Programme
           filter_heading: Filter the activities you're interested in
           filter_label: Activity filters
@@ -1484,6 +1829,7 @@ en:
     cheque: "Cheque"
     transfer: "Bank transfer"
     offered: "Offered"
+    unknown: "Unknown method"
     pending: "Pay later"
   services:
     base:
@@ -1512,8 +1858,18 @@ en:
       register_membership: "membership"
       register_parts_joiner: " and "
       register_processed: "Successfully processed %{parts}"
+    person_purger:
+      missing: "Record not found: %{ids}"
+      staff: "One of these records has an account with a staff role: remove the role first."
+      imported: "One of these records comes from a file import: it is not a test record."
+      receipt: "A donation receipt was issued for one of these records."
+      shared: "A payment or a contribution of these records also concerns someone else."
+      required: "The account or record is still named in %{column} (%{count}), which cannot be left empty."
+      database: "Refused by the database: %{details}"
     errors:
       same_person: "Both records are the same person."
+      merge_source_has_account: "The record of %{name} to delete has an online account: keep this one and merge the other."
+      merge_two_accounts: "Both records of %{name} have an online account: they cannot be merged."
       not_a_donation: "This line is not a donation."
       payment_not_successful: "This payment is not confirmed."
       offered_donation_no_receipt: "An offered donation has no receipt: no money was received."
@@ -1550,6 +1906,9 @@ en:
       super_admin_already_exists: "A super admin already exists: create other accounts from the admin interface."
       no_usable_contribution: "This person has no usable contribution (none, used up, suspended or expired): the attendance is not recorded."
       restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
+      membership_already_paid: "This membership already has a payment (perhaps cancelled: restore it from the payments list)."
+      paid_on_out_of_range: "must be between %{from} and %{to}"
+      payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
@@ -1588,7 +1947,20 @@ en:
       success_title: Thank you!
       success: Your report was sent successfully.
       rate_limited: Too many reports sent recently. Please try again in a few minutes.
+      disabled: Problem reporting is closed for now. Please reload the page.
       error: Something went wrong while sending. Please try again in a moment.
+  blogs:
+    index:
+      heading: "News"
+      back: "Back to our activities"
+      meta_description: "Articles and news from Le Circographe, a place for circus and graphic arts."
+    show:
+      back: "Back to news"
+      draft: "Draft: only the team can see this page."
+      tags: "Topics"
+    grid:
+      read_more: "Read more"
+      empty: "No news published yet. Follow us on social media or subscribe to the newsletter to stay informed."
   gallery_albums:
     card:
       photos:
@@ -1612,6 +1984,7 @@ en:
     show:
       photos: "See the photos"
       back: "Back to events"
+      over: "This event is over."
       sign_in_for_interest: "Sign in to show your interest"
       until: "until %{time}"
     booking:
@@ -1624,6 +1997,7 @@ en:
   event_interests:
     create:
       interest_added: You are now interested in this event!
+      event_over: This event is over.
       interest_error: Could not save your interest
     destroy:
       interest_removed: You are no longer interested in this event
@@ -1636,8 +2010,12 @@ en:
       one: "%{count} interested"
       other: "%{count} interested"
   passwords:
+    new:
+      page_title: "Forgotten password"
+    edit:
+      page_title: "Choose a new password"
     create:
-      reset_instructions_sent_generic: "If an account or a record matches this address, a link to choose your password has just been sent to it."
+      reset_instructions_sent_generic: "If an account or a record matches this address, an email has just been sent to it with what to do next."
     update:
       password_reset_success: "The password has been reset."
     request_reset:
@@ -1667,11 +2045,12 @@ en:
     idle_expired_alert: "Your session expired after a period of inactivity. Sign in again to pick up where you left off."
     already_signed_in_notice: You are already signed in. Sign out first to switch accounts.
     new:
+      page_title: "Sign in"
       first_login: "First time here?"
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up
       registration_closed_hint: Online sign-up is unavailable for now. Sign in if you already have an account.
-    rate_limited_alert: "Please try again later"
+    rate_limited_alert: "Too many attempts. Try again in a few minutes."
     create:
       login_success_notice: "You are signed in!"
       invalid_credentials_flash: "Wrong email or password"
@@ -1786,11 +2165,15 @@ en:
       destroy_failed_alert: Your account could not be closed. Please contact the association.
       staff_account_alert: Team accounts are closed by an administrator.
     newsletter_signup:
-      honeypot_thanks_notice: "Thank you for signing up!"
+      success: "Noted! If this address had unsubscribed, it receives an email to confirm."
       email_blank_alert: "Please enter a valid email address."
       manage_newsletter_notice: "Manage your newsletter in your settings by ticking or unticking the box."
+      rate_limited: "Too many sign-ups. Try again in an hour."
     unsubscribe_by_token:
-      invalid_token_alert: "Invalid unsubscribe link."
+      invalid_token_alert: "This unsubscribe link is not valid."
+    confirm_newsletter:
+      success: "Your newsletter subscription is confirmed."
+      invalid_token_alert: "This link is no longer valid. Sign up again at the bottom of the page."
   ops:
     preflight:
       credentials_readable: "Credentials decrypted by RAILS_MASTER_KEY"
@@ -1799,16 +2182,28 @@ en:
       contact_inbox: "Contact form inbox (CONTACT_EMAIL_GENERAL)"
       litestream_replica: "Litestream replication configured (bucket, keys, region, endpoint)"
       nightly_snapshot_schedule: "Nightly snapshot scheduled"
-      rclone_remote: "rclone remote for the nightly snapshot"
+      rclone_remote: "rclone remotes for the nightly snapshot (pCloud and the association's Drive)"
+      umami_dump: "Recent Umami dump (umami-backup service)"
       umami_website: "Umami website configured"
+      umami_api_key: "Umami API key (Audience page)"
       pending_migrations: "No pending migration"
       reference_data: "Reference data (membership types, formulas)"
       super_admin: "At least one active super admin"
       maintenance_mode: "Maintenance mode off"
       seo_indexable: "Google indexing allowed"
   imports:
+    corrections:
+      still_rejected: "Still to fix: %{message}"
+      done: "Row %{line} imported again: %{status}."
     rows:
+      empty: "Reserved number, line still empty"
+      number_of_someone_else: "Number %{number} already given to %{name}: put the right number on this line"
       missing_name: "First or last name missing"
+      missing_payment_date: "Payment date missing or unreadable (accepted: YYYY-MM-DD or DD/MM/YYYY)"
+      birth_date_invalid: "Birth date unreadable or impossible (\"%{value}\"): correct it, or leave it blank if unknown"
+      payment_method_unknown: "Unknown payment method (\"%{value}\"): use Espèces, Carte, Chèque, Virement, Offert, or Inconnu if nobody knows"
+      amount_missing: "Amount paid missing (\"%{value}\")"
+      payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected from %{from} to %{to}"
       duplicate_number: "Member number %{number} already stored"
       duplicate_person: "Same person already stored (same name, email or phone)"
       shared_contact: "Email or phone already used by another person"
@@ -1821,6 +2216,7 @@ en:
     resolution:
       not_a_conflict: "This line is not a conflict to arbitrate."
       unknown_decision: "Unknown decision."
+      correct_first: "Correct the line first. %{message}"
       done:
         create_without_contact: "Record created without the contact already in use."
         attach: "Membership attached to the existing record."
@@ -1853,6 +2249,25 @@ en:
       not_you: "Not you?"
       link: "Write to us from the website contact page"
       no_reply: "Do not reply to this email: it is sent from an unattended address."
+    room_booking_mailer:
+      greeting: "Hello %{name},"
+      summary_title: Your request
+      venue: "Venue address: %{address}"
+      reply: For any question or detail, just reply to this email.
+      signature: See you soon, the Circographe team
+      received:
+        subject: "Room request received: %{project}"
+        intro: "We received your request to book the room for “%{project}”. The team is looking at it and will get back to you; the room is not booked yet."
+      confirmed:
+        subject: "Booking confirmed: %{project}"
+        summary_title: Your booking
+        intro: "Good news: the room is booked for “%{project}”, on the dates and hours below."
+      declined:
+        subject: "Your room request: %{project}"
+        intro: "Thank you for your request for “%{project}”. Unfortunately we cannot host your project on the requested dates. Feel free to suggest other dates."
+      cancelled:
+        subject: "Booking cancelled: %{project}"
+        intro: "The room booking for “%{project}” is cancelled."
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
@@ -1879,6 +2294,16 @@ en:
         subject: Reset your password
       changed:
         subject: Your password has been changed
+      account_closed:
+        subject: "Your account is closed"
+        intro: "You asked for a link to sign in, but the account linked to this address is closed: no link can be sent."
+        reopen: "To reopen it, come to the front desk or write to us from the contact page of the site."
+    newsletter_mailer:
+      confirm:
+        subject: "Confirm your newsletter subscription"
+        intro: "You had unsubscribed from our newsletter, and this address has just been entered again on the site. To receive the newsletter, confirm:"
+        button: "Confirm my subscription"
+        ignore: "If this was not you, ignore this email: you will receive nothing."
     user_mailer:
       welcome_by_admin:
         subject: 'Welcome to Le Circographe!'
@@ -1905,8 +2330,10 @@ en:
       login_email_changed:
         subject: Your login email was changed
         greeting: "Hello %{name},"
-        body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same."
-        body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same."
+        body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same; sign in again with this new address."
+        body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same; sign in again with this new address."
+        body_self: "The login email of your Le Circographe account was changed to %{new_email} from your account page. Your other devices were signed out; your password stays the same."
+        body_self_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> from your account page. Your other devices were signed out; your password stays the same."
         not_you: If you did not ask for this, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Your membership is about to expire!
@@ -1920,7 +2347,10 @@ en:
     password: "Password"
     password_confirmation: "Password confirmation"
     phone: "Phone"
+    birth_date: "Date of birth"
     emergency_contact_phone: "Emergency contact phone"
+    reduced_rate_reason: "Reduced rate reason"
+    reduced_rate_proof: "Reduced rate details"
     member_number: "Member number"
     new_member_number: "New member number"
     start_date: "Start date"
@@ -1957,11 +2387,17 @@ en:
     payment_method: "The payment method"
     total_cents: "The total amount"
     amount_cents: "The amount"
+    paid_on: "The payment date"
     offer_reason: "The reason for the offer"
     recorded_by: "The person recording"
     item_type: "The type of item"
   activerecord:
     attributes:
+      blog:
+        title: "Title"
+        content: "Content"
+        cover_image: "Cover image"
+        tags: "Topics"
       attendance:
         person: "This person"
         person_id: "This person"
@@ -2062,6 +2498,9 @@ en:
               must_accept: "You must accept the terms of use to continue."
             privacy_policy:
               must_accept: "You must accept the privacy policy to continue."
+            password:
+              password_too_long: "is too long (72 characters at most, a little less with accents)"
+              too_common: "is one of the most used, the first ones attackers try: choose another one"
   payment_line:
     item_description:
       membership_fallback: Adhésion

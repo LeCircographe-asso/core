@@ -3,10 +3,9 @@
 module Admin
   class DashboardController < BaseController
     include OpeningHoursHelper
-    include NotepadHelper
 
     def index
-      @notepad = Rails.cache.fetch("notepad") || default_notepad
+      @notepad = Notepad.current.body
       @opening_hours = current_opening_hours
       @stats = build_dashboard_stats
     end

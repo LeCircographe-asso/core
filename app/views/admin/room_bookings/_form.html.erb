@@ -28,6 +28,11 @@
       <%= form.label :status, class: label %>
       <%= form.select :status, RoomBooking.statuses.keys.map { |status| [ t("room_bookings.statuses.#{status}"), status ] }, {}, class: field %>
       <p class="mt-1 text-xs text-gray-500"><%= t("#{scope}.status_hint") %></p>
+      <%= hidden_field_tag :notify_requester, "0", id: nil %>
+      <label class="mt-2 flex items-start gap-2 text-sm text-gray-700">
+        <%= check_box_tag :notify_requester, "1", params.fetch(:notify_requester, "1") == "1", class: "mt-0.5" %>
+        <%= t("#{scope}.notify_requester") %>
+      </label>
     </div>
     <div>
       <%= form.label :project_name, class: label %>

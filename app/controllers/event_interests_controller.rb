@@ -5,6 +5,8 @@ class EventInterestsController < ApplicationController
   before_action :set_event
 
   def create
+    return redirect_to(@event, alert: t(".event_over")) if @event.over?
+
     @interest = current_user.event_interests.build(event: @event)
 
     if @interest.save

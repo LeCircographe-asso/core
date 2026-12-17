@@ -48,8 +48,8 @@
 <section id="evenements" class="public-section-shell fade-in space-y-10">
   <header class="max-w-4xl mx-auto text-center space-y-4">
     <p class="section-eyebrow"><%= t("views.pages.news.events.eyebrow") %></p>
-    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t("views.pages.news.events.heading") %></h2>
-    <p class="text-base sm:text-lg text-gray-700 leading-relaxed"><%= t("views.pages.news.events.intro") %></p>
+    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t(blog_enabled? ? "views.pages.news.events.heading" : "views.pages.news.events.heading_without_news") %></h2>
+    <p class="text-base sm:text-lg text-gray-700 leading-relaxed"><%= t(blog_enabled? ? "views.pages.news.events.intro" : "views.pages.news.events.intro_without_news") %></p>
   </header>
 
   <section class="public-card-shell space-y-8"
@@ -72,32 +72,36 @@
                 data-action="tabs#select keydown->tabs#move">
           <%= t("views.pages.news.events.tabs.past") %>
         </button>
+        <% if blog_enabled? %>
         <button type="button" role="tab" id="news-tab-actus" aria-controls="news-panel-actus" data-tabs-target="trigger" data-tabs-name-value="actus"
                 class="activities-tab tab-filter"
                 data-action="tabs#select keydown->tabs#move">
           <%= t("views.pages.news.events.tabs.news") %>
         </button>
+        <% end %>
       </div>
     </header>
 
     <div class="space-y-6">
       <div id="news-panel-avenir" aria-labelledby="news-tab-avenir" data-tabs-target="panel" data-tabs-name-value="avenir" class="space-y-6" role="tabpanel">
-        <turbo-frame id="activities-upcoming" loading="lazy" src="<%= upcoming_events_path %>">
+        <turbo-frame id="activities-upcoming" target="_top" loading="lazy" src="<%= upcoming_events_path %>">
           <%= render "pages/news/events_grid", events: @upcoming_events %>
         </turbo-frame>
       </div>
 
       <div id="news-panel-passes" aria-labelledby="news-tab-passes" data-tabs-target="panel" data-tabs-name-value="passes" class="space-y-6 hidden" role="tabpanel" aria-hidden="true">
-        <turbo-frame id="activities-past" loading="lazy" src="<%= past_events_path %>">
+        <turbo-frame id="activities-past" target="_top" loading="lazy" src="<%= past_events_path %>">
           <%= render "pages/news/events_grid", events: @past_events %>
         </turbo-frame>
       </div>
 
+      <% if blog_enabled? %>
       <div id="news-panel-actus" aria-labelledby="news-tab-actus" data-tabs-target="panel" data-tabs-name-value="actus" class="space-y-6 hidden" role="tabpanel" aria-hidden="true">
-        <turbo-frame id="activities-blogs" loading="lazy" src="<%= latest_blogs_path %>">
+        <turbo-frame id="activities-blogs" target="_top" loading="lazy" src="<%= latest_blogs_path %>">
           <%= render "pages/news/blog_grid", blogs: @latest_posts %>
         </turbo-frame>
       </div>
+      <% end %>
     </div>
   </section>
 </section>

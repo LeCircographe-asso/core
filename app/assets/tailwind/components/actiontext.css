@@ -474,7 +474,25 @@ trix-editor .attachment__metadata .attachment__size {
 }
 
 .trix-content li {
-  margin-left: 1em;
+  margin-left: 1.5em;
+}
+
+/* Le reset de Tailwind retire puces, numéros, gras des titres et style des liens. */
+.trix-content ul {
+  list-style: disc;
+}
+
+.trix-content ol {
+  list-style: decimal;
+}
+
+.trix-content h1 {
+  font-weight: 700;
+}
+
+.trix-content a {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
 }
 
 .trix-content [dir=rtl] li {

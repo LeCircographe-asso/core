@@ -28,7 +28,9 @@ Rails.application.routes.draw do
     resources :dashboard, only: %i[index], path: "dashboard"
     resources :imports, only: %i[index create]
     resources :import_runs, only: :show
-    resources :import_rows, only: :update
+    resources :import_rows, only: :update do
+      resource :correction, only: %i[edit update], module: :import_rows
+    end
     namespace :hubs do
       get :memberships
       get :pages
@@ -39,8 +41,12 @@ Rails.application.routes.draw do
     resources :contact_messages, only: %i[index show] do
       patch :handle, on: :member
     end
-    resources :room_bookings, except: %i[destroy]
+    resources :room_bookings, except: %i[destroy] do
+      get :planning, on: :collection
+      post :notify_requester, on: :member
+    end
     resources :feature_flags, only: %i[index update], param: :key
+    resources :journal_entries, only: :index, path: "journal"
     # Un don s'enregistre à l'accueil ; anciennes adresses gardées pour les favoris.
     %w[donations donations/new].each do |former_path|
       get former_path, to: redirect { |_path_params, request|
@@ -87,15 +93,19 @@ Rails.application.routes.draw do
     resources :attendance_lists do
       resources :attendances, only: %i[new index create destroy]
     end
-    resources :payments, only: %i[show create edit update index destroy] do
+    resources :payments, only: %i[show edit update index destroy] do
       post :restore, on: :member
       resource :donation_receipt, only: %i[show create], controller: "donation_receipts" do
         post :resend
       end
     end
     resources :health_reports, only: %i[index]
+    resource :audience, only: %i[show]
     resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
+    resources :memberships, only: [] do
+      resource :payment, module: :memberships, only: %i[new create]
+    end
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member
@@ -171,6 +181,8 @@ Rails.application.routes.draw do
 
   # Route for newsletter signup from footer
   post "/newsletter_signup", to: "users#newsletter_signup", as: "newsletter_signup"
+
+  get "/newsletter/confirm/:token", to: "users#confirm_newsletter", as: "newsletter_confirm"
 
   # Route for newsletter unsubscribe by token (from emails)
   get "/newsletter/unsubscribe/:token", to: "users#unsubscribe_by_token", as: "newsletter_unsubscribe"

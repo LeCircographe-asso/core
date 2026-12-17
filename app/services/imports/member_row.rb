@@ -12,23 +12,43 @@ module Imports
       newsletter: 13, get_involved: 14, amount: 15, payment_method: 16, payment_date: 17
     }.freeze
 
+    # En-têtes du tableur, pour l'export au même format (Exports::MemberSheet) ; l'import ne les lit pas.
+    SHEET_HEADERS = {
+      row_index: "N°", member_number: "N° adhérent", last_name: "Nom", first_name: "Prénom", birth_date: "Naissance",
+      address: "Adresse", zip_code: "CP", town: "Ville", phone: "Téléphone", email: "Email", occupation: "Profession",
+      specialty: "Spécialité", image_rights: "Droit image", newsletter: "Newsletter", get_involved: "Implication",
+      amount: "Montant", payment_method: "Méthode", payment_date: "Date paiement",
+      emergency_contact_name: "Contact d'urgence", emergency_contact_phone: "Téléphone d'urgence"
+    }.freeze
+
+    # Colonnes en plus, reconnues à leur en-tête et jamais à leur place : le Google Sheet a déjà d'autres
+    # colonnes après la date de paiement (« Remarques »).
+    OPTIONAL_KEYS = %i[emergency_contact_name emergency_contact_phone].freeze
+    KEYS = (COLUMNS.keys + OPTIONAL_KEYS).freeze
+
+    # Protection contre les formules ajoutée par nos exports (« '+33… ») : retirée à la relecture.
+    EXPORT_FORMULA_GUARD = /\A'(?=[=+\-@])/
+
     attr_reader :data
 
     def self.from_csv(csv_row)
-      new(COLUMNS.to_h { |key, index| [ key.to_s, csv_row[index].to_s.strip.presence ] })
+      cells = COLUMNS.transform_values { |index| csv_row[index] }
+      OPTIONAL_KEYS.each { |key| cells[key] = csv_row[SHEET_HEADERS.fetch(key)] }
+      new(cells.transform_values { |cell| cell.to_s.strip.sub(EXPORT_FORMULA_GUARD, "").presence })
     end
 
     def initialize(data)
       @data = data.to_h.stringify_keys
     end
 
-    %w[member_number first_name last_name address zip_code town occupation specialty].each do |key|
+    %w[member_number first_name last_name address zip_code town occupation specialty
+       emergency_contact_name emergency_contact_phone].each do |key|
       define_method(key) { data[key] }
     end
 
     # Année du numéro d'adhérent (« 26C014 » → 2026) : le numéro change à chaque année civile d'adhésion.
     def number_year
-      MemberNumberManagement::Policy.parse(member_number)&.dig(:year)&.to_i
+      MemberNumbers::Policy.parse(member_number)&.dig(:year)&.to_i
     end
 
     def email
@@ -43,25 +63,50 @@ module Imports
       parse_date(data["birth_date"])
     end
 
+    # Vide est accepté (date inconnue) ; illisible ou impossible à la date du paiement, non.
+    def birth_date_acceptable?
+      data["birth_date"].blank? || Person.plausible_birth_date?(birth_date, on: payment_date)
+    end
+
     def payment_date
       parse_date(data["payment_date"]) || Date.current
+    end
+
+    def payment_date_given? = parse_date(data["payment_date"]).present?
+
+    # Un numéro « 25C… » se paie en 2025, ou en décembre 2024 pour un renouvellement anticipé.
+    def payment_window
+      Date.new(number_year - 1, 12, 1)..Date.new(number_year, 12, 31) if number_year
     end
 
     def amount_cents
       Priceable.euros_to_cents(data["amount"])
     end
 
+    # nil quand le fichier ne le dit pas (« Autre », « ? », vide) : jamais deviné. « Inconnu », écrit exprès,
+    # veut dire que plus personne ne le sait : le paiement est enregistré tel quel.
     def payment_method
       case data["payment_method"].to_s.downcase
       when /chèque|cheque|check/ then "cheque"
       when /carte|card|cb/ then "card"
       when /virement|transfer/ then "transfer"
-      else "cash"
+      when /offert|offered/ then "offered"
+      when /esp[èe]ce|cash|liquide/ then "cash"
+      when /\Ainconnu/ then "unknown"
       end
     end
 
     %w[image_rights newsletter get_involved].each do |key|
       define_method(:"#{key}?") { data[key].to_s.downcase.in?(%w[oui yes 1 true x]) }
+    end
+
+    # « Non » écrit ; une case vide n'est pas un refus.
+    def newsletter_refused? = data["newsletter"].to_s.downcase.in?(%w[non no 0 false])
+
+    # Numéro réservé d'avance dans le tableur (« 26C325 », nom vide ou « ? ») : personne à importer.
+    def empty?
+      first_name.blank? && last_name.to_s.delete("?").blank? &&
+        data.values_at("birth_date", "email", "phone", "amount", "payment_date").all?(&:blank?)
     end
 
     # Comparaison d'identité tolérante (accents, casse, espaces) pour reconnaître la même personne.

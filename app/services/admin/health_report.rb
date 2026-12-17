@@ -4,19 +4,20 @@ module Admin
   class HealthReport
     MAX_LIST = 50
     DUPLICATE_FIELDS = %i[email phone].freeze
+    CHECKS = %i[
+      users_without_person payments_without_lines payments_with_mismatched_totals legacy_donation_lines
+      contribution_invariant_issues duplicate_people_by_email duplicate_people_by_phone
+    ].freeze
     ContributionIssue = Struct.new(:contribution, :message, keyword_init: true)
 
     Result = Struct.new(
       :users_without_person,
       :users_without_person_count,
-      :people_without_user,
-      :people_without_user_count,
       :duplicate_people_by_email,
       :duplicate_people_by_email_count,
       :duplicate_people_by_phone,
       :duplicate_people_by_phone_count,
-      :payments_without_person,
-      :payments_without_person_count,
+      :duplicate_people_by_name,
       :payments_without_lines,
       :payments_without_lines_count,
       :payments_with_mismatched_totals,
@@ -26,12 +27,16 @@ module Admin
       :contribution_invariant_issues,
       :contribution_invariant_issues_count,
       keyword_init: true
-    )
+    ) do
+      # [contrôle, nombre, premiers éléments], les problèmes d'abord.
+      def checks
+        CHECKS.map { |check| [ check, public_send(:"#{check}_count"), public_send(check) ] }
+              .sort_by.with_index { |(_check, count, _items), index| [ count.zero? ? 1 : 0, index ] }
+      end
+    end
 
     def call
       users_without_person = User.left_joins(:person).where(people: { id: nil }).order(:created_at)
-      people_without_user = Person.active.where.missing(:user).order(:created_at)
-      payments_without_person = Payment.where(person_id: nil).order(:created_at)
       payments_without_lines = Payment.includes(:person, :recorded_by).where.missing(:payment_lines).order(:created_at)
       payments_with_mismatched_totals = payment_total_mismatches
       legacy_donation_lines = PaymentLine.where(item_type: "Payment").includes(payment: :person).order(:created_at)
@@ -43,14 +48,11 @@ module Admin
       Result.new(
         users_without_person: users_without_person.limit(MAX_LIST),
         users_without_person_count: users_without_person.count,
-        people_without_user: people_without_user.limit(MAX_LIST),
-        people_without_user_count: people_without_user.count,
         duplicate_people_by_email: people_by_keys(Person.active, :email, email_keys, normalize: true).limit(MAX_LIST),
         duplicate_people_by_email_count: email_keys.size,
         duplicate_people_by_phone: people_by_keys(Person.active, :phone, phone_keys, normalize: false).limit(MAX_LIST),
         duplicate_people_by_phone_count: phone_keys.size,
-        payments_without_person: payments_without_person.limit(MAX_LIST),
-        payments_without_person_count: payments_without_person.count,
+        duplicate_people_by_name: people_by_same_name,
         payments_without_lines: payments_without_lines.limit(MAX_LIST),
         payments_without_lines_count: payments_without_lines.count,
         payments_with_mismatched_totals: payments_with_mismatched_totals.limit(MAX_LIST),
@@ -63,6 +65,17 @@ module Admin
     end
 
     private
+
+    # Même prénom et même nom (accents et casse ignorés), quelles que soient les dates de naissance : doublon
+    # ou homonymes, l'admin tranche. { "Alice Dupont" => [fiches] }, limité à MAX_LIST noms.
+    def people_by_same_name
+      names = Person.active.pluck(:id, :first_name, :last_name)
+      ids = names.group_by { |_id, first, last| Person.identity_key(first, last) }.values.select(&:many?)
+                 .first(MAX_LIST).flatten(1).map(&:first)
+      Person.where(id: ids).order(:last_name, :first_name, :id)
+            .group_by { |person| Person.identity_key(person.first_name, person.last_name) }
+            .transform_keys(&:titleize)
+    end
 
     def payment_total_mismatches
       Payment.includes(:person, :recorded_by)
@@ -108,7 +121,7 @@ module Admin
       unless contribution.sessions_remaining.in?([ 0, 1 ])
         issues << ContributionIssue.new(
           contribution: contribution,
-          message: "Cotisation journee avec sessions_remaining invalide (attendu: 1 puis 0)"
+          message: "Journée avec un nombre de séances invalide (attendu : 1, puis 0)"
         )
       end
 
@@ -116,7 +129,7 @@ module Admin
          contribution.expires_at.to_i != contribution.purchased_at.end_of_day.to_i
         issues << ContributionIssue.new(
           contribution: contribution,
-          message: "Cotisation journee avec expiration differente de la fin du jour d'achat"
+          message: "Journée qui n'expire pas à la fin du jour d'achat"
         )
       end
 
@@ -129,7 +142,7 @@ module Admin
       [
         ContributionIssue.new(
           contribution: contribution,
-          message: "Cotisation #{contribution.contribution_formula.duration} avec sessions_remaining non nil"
+          message: "#{contribution.contribution_formula.name} : cotisation sans limite, mais avec un nombre de séances"
         )
       ]
     end

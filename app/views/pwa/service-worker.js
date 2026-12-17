@@ -24,8 +24,8 @@ const OFFLINE_HTML = `<!doctype html>
 </head>
 <body>
 <main>
-  <h1>Vous êtes hors ligne</h1>
-  <p>Le Circographe n'est pas joignable pour le moment. Vérifiez votre connexion, puis réessayez.</p>
+  <h1>Tu es hors ligne</h1>
+  <p>Le Circographe n'est pas joignable pour le moment. Vérifie ta connexion, puis réessaie.</p>
   <button type="button" onclick="location.reload()">Réessayer</button>
 </main>
 </body>

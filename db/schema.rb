@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -82,8 +82,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   create_table "blogs", force: :cascade do |t|
     t.string "content"
     t.datetime "created_at", null: false
+    t.datetime "published_at"
     t.string "title"
     t.datetime "updated_at", null: false
+    t.index ["published_at"], name: "index_blogs_on_published_at"
   end
 
   create_table "board_members", force: :cascade do |t|
@@ -325,6 +327,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.index ["user_id"], name: "index_import_runs_on_user_id"
   end
 
+  create_table "journal_entries", force: :cascade do |t|
+    t.string "event", null: false
+    t.string "audience", default: "admin", null: false
+    t.integer "actor_id"
+    t.integer "person_id"
+    t.json "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["actor_id"], name: "index_journal_entries_on_actor_id"
+    t.index ["audience", "created_at"], name: "index_journal_entries_on_audience_and_created_at"
+    t.index ["event"], name: "index_journal_entries_on_event"
+    t.index ["person_id"], name: "index_journal_entries_on_person_id"
+  end
+
   create_table "member_number_histories", force: :cascade do |t|
     t.datetime "assigned_at", null: false
     t.datetime "created_at", null: false
@@ -392,6 +407,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.index ["person_id"], name: "index_newsletter_subscribers_on_person_id"
     t.index ["subscribed", "email"], name: "index_newsletter_subscribers_on_subscribed_and_email"
     t.index ["unsubscribe_token"], name: "index_newsletter_subscribers_on_unsubscribe_token", unique: true
+  end
+
+  create_table "notepads", force: :cascade do |t|
+    t.text "body", default: "", null: false
+    t.integer "updated_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["updated_by_id"], name: "index_notepads_on_updated_by_id"
   end
 
   create_table "opening_hours", force: :cascade do |t|
@@ -546,6 +569,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.text "internal_notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "requester_notified_status"
+    t.datetime "requester_notified_at"
     t.index ["contact_message_id"], name: "index_room_bookings_on_contact_message_id", unique: true
     t.index ["status", "starts_on"], name: "index_room_bookings_on_status_and_starts_on"
     t.index ["updated_by_user_id"], name: "index_room_bookings_on_updated_by_user_id"
@@ -625,11 +650,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   add_foreign_key "import_rows", "people"
   add_foreign_key "import_rows", "users", column: "resolved_by_user_id"
   add_foreign_key "import_runs", "users"
+  add_foreign_key "journal_entries", "people", on_delete: :nullify
+  add_foreign_key "journal_entries", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "member_number_histories", "people"
   add_foreign_key "membership_types", "users", column: "created_by_user_id"
   add_foreign_key "memberships", "membership_types"
   add_foreign_key "memberships", "people"
   add_foreign_key "newsletter_subscribers", "people", on_delete: :nullify
+  add_foreign_key "notepads", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "opening_hours", "users", column: "updated_by_user_id"
   add_foreign_key "payment_audit_logs", "payments"
   add_foreign_key "payment_audit_logs", "users"

@@ -18,10 +18,12 @@
                 aria: { current: (@filter == filter ? "page" : nil) } %>
         <% end %>
       </nav>
-      <% if current_user.can?("room_bookings.manage") %>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= link_to t(".planning"), planning_admin_room_bookings_path,
+              class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-brand-primary bg-white border border-brand-primary hover:bg-gray-50" %>
         <%= link_to t(".new"), new_admin_room_booking_path,
               class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
-      <% end %>
+      </div>
     </div>
 
     <div class="surface-card overflow-hidden">

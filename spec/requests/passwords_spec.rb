@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "Passwords", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe "GET /passwords/new" do
     it "renders the reset request page" do
       get new_password_path
@@ -30,13 +32,27 @@ RSpec.describe "Passwords", type: :request do
       end.to have_enqueued_mail(PasswordsMailer, :reset).with(user)
     end
 
-    it "sends nothing for a closed account" do
+    it "tells a closed account so by email, with the same answer on the page and no link to reset" do
       user = create(:user)
       user.archive!
 
       expect do
         post passwords_path, params: { email_address: user.email_address }
-      end.not_to have_enqueued_mail
+      end.to have_enqueued_mail(PasswordsMailer, :account_closed).with(user)
+      expect(flash[:info]).to eq(I18n.t("passwords.create.reset_instructions_sent_generic"))
+      body = PasswordsMailer.account_closed(user).text_part.body.decoded
+      expect(body).to include("fermé", contact_path)
+      expect(body).not_to include("/passwords/")
+    end
+
+    it "counts requests apart from password changes" do
+      user = create(:user)
+      4.times { post passwords_path, params: { email_address: "missing@example.com" } }
+      7.times { patch password_path(user.generate_token_for(:password_reset)), params: { password: "" } }
+      expect(response).to have_http_status(:unprocessable_content) # 11 in all: one shared count would refuse
+
+      post passwords_path, params: { email_address: user.email_address }
+      expect(response).to redirect_to(new_session_path)
     end
 
     it "sends the activation link to a member without an account, with the same answer" do
@@ -96,6 +112,38 @@ RSpec.describe "Passwords", type: :request do
       }
 
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "accepts the 7-day link of a welcome email, once" do
+      user = create(:user)
+      token = user.generate_token_for(:account_setup)
+
+      travel 6.days do
+        patch password_path(token), params: { password: "new-password", password_confirmation: "new-password" }
+        expect(response).to redirect_to(new_session_path)
+
+        get edit_password_path(token)
+        expect(response).to redirect_to(new_password_path)
+      end
+    end
+
+    it "refuses an empty password instead of announcing a change" do
+      user = create(:user)
+
+      expect { patch password_path(user.generate_token_for(:password_reset)), params: { password: "", password_confirmation: "" } }
+        .not_to have_enqueued_mail(PasswordsMailer, :changed)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Mot de passe doit être rempli")
+    end
+
+    it "refuses a common password" do
+      user = create(:user)
+
+      patch password_path(user.generate_token_for(:password_reset)), params: { password: "azertyuiop123", password_confirmation: "azertyuiop123" }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("activerecord.errors.models.user.attributes.password.too_common")))
     end
 
     it "redirects invalid tokens to the reset request page" do

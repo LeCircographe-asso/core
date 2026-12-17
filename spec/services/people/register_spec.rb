@@ -15,7 +15,7 @@ RSpec.describe People::Register do
         create_user_account: true,
         user_params: {
           email_address: "ada.register@example.com",
-          password: "password123",
+          password: "piste-aux-etoiles-42",
           system_role: "no_role",
           created_by_admin: true
         }
@@ -60,7 +60,7 @@ RSpec.describe People::Register do
       ).call
 
       expect(result.success?).to be(false)
-      expect(result.message).to include("est deja utilisee par un autre compte utilisateur")
+      expect(result.message).to include("est déjà utilisée par un autre compte web")
     end
   end
 end

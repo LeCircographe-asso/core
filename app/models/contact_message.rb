@@ -3,6 +3,10 @@
 # Message du formulaire de contact (lot 2, C1–C3) : conservé avant toute notification, pour qu'un
 # email qui échoue ou une adresse non configurée ne perde jamais une demande. Traité depuis l'admin.
 class ContactMessage < ApplicationRecord
+  include BroadcastsSidebarBadge
+
+  broadcasts_sidebar_badge :contact_messages, -> { pending.count }
+
   CATEGORIES = %w[general technical creative_hosting partnership].freeze
   LEGACY_CATEGORIES = { "residence" => "creative_hosting" }.freeze
   BODY_MAX_LENGTH = 5000
@@ -24,7 +28,7 @@ class ContactMessage < ApplicationRecord
   normalizes :category, with: ->(value) { LEGACY_CATEGORIES.fetch(value.to_s, value.to_s) }
 
   validates :name, presence: true, length: { maximum: 120 }
-  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, format: { with: Identity::EmailPolicy::FORMAT, if: :email_changed? }
   validates :category, inclusion: { in: CATEGORIES }
   validates :body, presence: true, length: { maximum: BODY_MAX_LENGTH }
 
@@ -32,7 +36,9 @@ class ContactMessage < ApplicationRecord
 
   scope :recent, -> { order(created_at: :desc) }
 
-  def recipient_email
+  def recipient_email = self.class.recipient_email_for(category)
+
+  def self.recipient_email_for(category)
     keys = RECIPIENT_ENV_KEYS.fetch(category, []) + %w[CONTACT_EMAIL_GENERAL]
     keys.lazy.filter_map { |key| ENV[key].presence }.first
   end

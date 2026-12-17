@@ -9,8 +9,9 @@ class EventInterest < ApplicationRecord
 
   validates :user_id, uniqueness: { scope: :event_id }
 
-  after_create_commit :broadcast_count
-  after_destroy_commit :broadcast_count
+  # One callback for both: after_create_commit + after_destroy_commit with the same method name
+  # register only the last one (both are after_commit), so a new like was never broadcast.
+  after_commit :broadcast_count, on: %i[create destroy]
 
   private
 

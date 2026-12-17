@@ -32,8 +32,7 @@ module Exports
     # would raise NameError for the whole export, so items are batch-loaded
     # for resolvable types only.
     def preload(batch)
-      resolvable = batch.reject { |line| line.item_type == "MembershipUpgrade" }
-      ActiveRecord::Associations::Preloader.new(records: resolvable, associations: :item).call
+      PaymentLine.preload_for_display(batch)
     end
   end
 end

@@ -1,0 +1,66 @@
+<% content_for :title, t(".title") %>
+<div class="min-h-screen bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="admin-page-header">
+      <div class="px-6 py-4">
+        <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
+        <p class="text-green-100 mt-1"><%= t(@can_manage ? ".intro" : ".intro_confirmed") %></p>
+      </div>
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-gray-900">
+        <%= t(".week", from: l(@planning.week_start, format: :long), to: l(@planning.week_end, format: :long)) %>
+      </h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <nav class="flex flex-wrap gap-2" aria-label="<%= t(".nav_label") %>">
+          <%= link_to t(".previous"), planning_admin_room_bookings_path(week: @planning.week_start - 7),
+                class: "rounded-full border border-gray-200 bg-white px-3 py-1 text-gray-700 hover:bg-gray-50" %>
+          <%= link_to t(".current"), planning_admin_room_bookings_path,
+                class: "rounded-full border border-gray-200 bg-white px-3 py-1 text-gray-700 hover:bg-gray-50" %>
+          <%= link_to t(".next"), planning_admin_room_bookings_path(week: @planning.week_start + 7),
+                class: "rounded-full border border-gray-200 bg-white px-3 py-1 text-gray-700 hover:bg-gray-50" %>
+        </nav>
+        <%= link_to t(".list"), admin_room_bookings_path, class: "text-brand-primary hover:underline" if @can_manage %>
+      </div>
+    </div>
+
+    <ol class="grid gap-3 lg:grid-cols-7">
+      <% @planning.days.each do |date, entries| %>
+        <% today = date == Date.current %>
+        <%= tag.li class: [ "surface-card p-3", ("ring-2 ring-brand-primary" if today) ], aria: { current: ("date" if today) } do %>
+          <h3 class="text-sm font-semibold <%= today ? 'text-brand-primary' : 'text-gray-900' %>">
+            <%= l(date, format: "%A %-d").capitalize %>
+          </h3>
+          <% if entries.any? %>
+            <ul class="mt-2 space-y-2">
+              <% entries.each do |entry| %>
+                <li class="rounded-md px-2 py-1.5 text-sm <%= room_planning_entry_class(entry) %>">
+                  <p class="text-xs font-medium tabular-nums"><%= room_planning_hours(entry) %></p>
+                  <% case entry.kind %>
+                  <% when :booking %>
+                    <% if @can_manage %>
+                      <%= link_to entry.record.project_name, admin_room_booking_path(entry.record), class: "block font-medium hover:underline" %>
+                    <% else %>
+                      <p class="font-medium"><%= entry.record.project_name %></p>
+                    <% end %>
+                    <p class="text-xs"><%= t("room_bookings.statuses.#{entry.record.status}") %></p>
+                  <% when :event %>
+                    <%= link_to entry.record.name, event_path(entry.record), class: "block font-medium hover:underline" %>
+                    <p class="text-xs text-gray-500"><%= t(".event") %></p>
+                  <% else %>
+                    <p><%= t(".opening_hours") %></p>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% else %>
+            <p class="mt-2 text-sm text-gray-500"><%= t(".free") %></p>
+          <% end %>
+        <% end %>
+      <% end %>
+    </ol>
+  </div>
+</div>

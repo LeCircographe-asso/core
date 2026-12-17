@@ -9,14 +9,14 @@
         <%= button_to t("#{scope}.attach"), admin_import_row_path(row), method: :patch,
               params: { decision: "attach", person_id: person.id },
               form: { data: { turbo_confirm: t("#{scope}.attach_confirm", name: person.full_name) } },
-              class: "rounded border border-gray-300 bg-white px-2 py-0.5 text-gray-700 hover:bg-gray-50" %>
+              class: "rounded border border-brand-primary/40 bg-white px-2 py-1 font-medium text-brand-primary hover:bg-brand-primary/5" %>
       </li>
     <% end %>
   </ul>
   <div class="flex flex-wrap gap-2 text-xs">
     <%= button_to t("#{scope}.create_without_contact"), admin_import_row_path(row), method: :patch,
           params: { decision: "create_without_contact" },
-          class: "rounded bg-brand-primary px-2 py-1 font-medium text-white hover:bg-brand-primary-dark" %>
+          class: "rounded border border-brand-primary/40 bg-white px-2 py-1 font-medium text-brand-primary hover:bg-brand-primary/5" %>
     <%= button_to t("#{scope}.ignore"), admin_import_row_path(row), method: :patch,
           params: { decision: "ignore" },
           class: "rounded border border-gray-300 bg-white px-2 py-1 text-gray-700 hover:bg-gray-50" %>

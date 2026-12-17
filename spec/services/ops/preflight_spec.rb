@@ -44,6 +44,27 @@ RSpec.describe Ops::Preflight do
     expect(result(:nightly_snapshot_schedule)).not_to be_ok
   end
 
+  it "requires both destinations of the nightly snapshot" do
+    allow(Open3).to receive(:capture2).with("rclone", "listremotes")
+                                      .and_return([ "pcloud:\npcloud-crypt:\n", instance_double(Process::Status, success?: true) ])
+
+    expect(result(:rclone_remote)).to have_attributes(ok?: false, blocking?: true, detail: "missing: gdrive-crypt")
+  end
+
+  it "requires a recent Umami dump, so statistics are kept from day one" do
+    Dir.mktmpdir do |dir|
+      dump = Pathname(dir).join("umami.sql.gz")
+      allow(Backups::NightlySnapshotService).to receive(:umami_dump_path).and_return(dump)
+      expect(result(:umami_dump)).to have_attributes(ok?: false, detail: "missing")
+
+      File.write(dump, "dump")
+      expect(result(:umami_dump)).to be_ok
+
+      File.utime(2.days.ago.to_time, 2.days.ago.to_time, dump)
+      expect(result(:umami_dump)).not_to be_ok
+    end
+  end
+
   it "only warns about maintenance mode, which is the last switch before opening" do
     allow(ENV).to receive(:[]).and_call_original
     allow(ENV).to receive(:[]).with("MAINTENANCE_MODE").and_return("true")
@@ -53,5 +74,13 @@ RSpec.describe Ops::Preflight do
 
   it "lists blocking failures only" do
     expect(described_class.new.blocking_failures).to all(be_blocking)
+  end
+
+  it "reads the Litestream keys of its own environment" do
+    keys = { replica_bucket: "b", replica_key_id: "k", replica_access_key: "s", replica_region: "fr-par", replica_endpoint: "https://e" }
+    allow(Rails.application.credentials).to receive(:dig).and_call_original
+    allow(Rails.application.credentials).to receive(:dig).with(:litestream, Rails.env.to_sym, anything) { |*path| keys[path.last] }
+
+    expect(result(:litestream_replica)).to be_ok
   end
 end

@@ -2,25 +2,16 @@
 
 module Admin
   class NotepadsController < BaseController
-    include NotepadHelper
-
-    before_action :set_breadcrumbs
+    require_permission "notepad.write", only: :update
 
     def edit
-      @notepad = Rails.cache.fetch("notepad") || default_notepad
+      @notepad = Notepad.current.body
       add_breadcrumb t(".breadcrumb_modify"), nil
     end
 
     def update
-      updated_notepad = params[:notepad]
-      Rails.cache.write("notepad", updated_notepad)
+      Notepad.current.update!(body: params[:notepad].to_s, updated_by: Current.user)
       redirect_to admin_dashboard_index_path, notice: t(".updated")
-    end
-
-    private
-
-    def set_breadcrumbs
-      # No need to add dashboard breadcrumb as it's already in the partial
     end
   end
 end

@@ -1,0 +1,42 @@
+<% content_for :title, t(".title") %>
+
+<div class="min-h-screen py-6">
+  <div class="page-container">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="admin-page-header">
+      <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+        <div>
+          <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
+          <p class="mt-1 text-white/80"><%= t(".subtitle") %></p>
+        </div>
+        <%= link_to t(".open_umami"), Umami::URL, target: "_blank", rel: "noopener", class: "text-sm font-medium text-white underline" %>
+      </div>
+    </div>
+
+    <% if @report.site %>
+      <div class="mb-6 flex flex-wrap gap-x-8 gap-y-3">
+        <%= render "filter", label: t(".period"), current: @report.period,
+              options: Admin::AudienceReport::PERIODS.map { |days| [ days, t(".days", count: days), { site: @report.site, period: days } ] } %>
+        <% if Umami.sites.many? %>
+          <%= render "filter", label: t(".site"), current: @report.site,
+                options: Umami.sites.map { |site| [ site, t(".sites.#{site}"), { site: site, period: @report.period } ] } %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @report.status == :ok %>
+      <%= render "figures", report: @report %>
+      <%= render "daily_chart", days: @report.days %>
+      <div class="mt-6 grid items-start gap-6 lg:grid-cols-3">
+        <%= render "ranking", id: "top_pages", title: t(".top_pages"), count_label: t(".visitors"), rows: @report.top_pages, blank_label: "/" %>
+        <%= render "ranking", id: "top_referrers", title: t(".top_referrers"), count_label: t(".visitors"), rows: @report.top_referrers, blank_label: t(".direct") %>
+        <%= render "ranking", id: "clicks", title: t(".clicks"), count_label: t(".clicks"), blank_label: nil,
+              rows: @report.clicks.map { |event, count| [ t(".events.#{event}"), count ] } %>
+      </div>
+      <p class="mt-6 text-sm text-gray-600"><%= t(".notes") %></p>
+    <% else %>
+      <p role="status" class="rounded-md bg-amber-50 p-4 text-sm font-medium text-amber-900"><%= t(".status.#{@report.status}") %></p>
+    <% end %>
+  </div>
+</div>

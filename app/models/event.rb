@@ -39,6 +39,11 @@ class Event < ApplicationRecord
   scope :by_date, -> { order(:date) }
   scope :on_day, ->(day) { where("events.date <= ? AND COALESCE(events.ends_at, events.date) >= ?", day.end_of_day, day.beginning_of_day) }
 
+  # Sans heure de fin, la journée entière compte.
+  def over?
+    (ends_at || date.end_of_day).past?
+  end
+
   # L'accueil de l'événement ouvre le jour même et le reste 30 jours, pour saisir une feuille papier.
   # Une adhésion y est datée du jour de l'événement : plus tard, elle serait déjà bien entamée.
   def front_desk_open?

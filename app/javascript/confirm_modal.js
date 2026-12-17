@@ -5,7 +5,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 // et la fermeture avant le cache Turbo. Ici : remplir le texte, ouvrir, et lire la réponse.
 
 const DEFAULT_CONFIRM_MESSAGE = "Es-tu sûr·e de vouloir continuer ?"
-const DEFAULT_CONFIRM_BODY_FALLBACK = "Êtes-vous sûr de vouloir poursuivre cette action ?"
+const DEFAULT_CONFIRM_BODY_FALLBACK = "Continuer cette action ?"
 const DEFAULT_CONFIRM_TITLE = "Confirmation"
 
 const DELETE_FORM_SELECTOR = "form"
@@ -38,7 +38,7 @@ function ask({ title, confirmText, cancelText, content }) {
   document.getElementById("confirm-modal-confirm").textContent =
     confirmText ?? label("confirmText", "Confirmer")
   document.getElementById("confirm-modal-cancel").textContent =
-    cancelText ?? label("cancelText", "Annuler")
+    cancelText ?? label("cancelText", "Retour")
   document.getElementById("confirm-modal-message").replaceChildren(...content)
 
   return new Promise((resolve) => {

@@ -14,7 +14,7 @@ RSpec.describe "User profile (users#show)", type: :request do
 
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("h1").text.squish).to eq(I18n.t("users.space.greeting", first_name: "Ada"))
-      header_pictures = page.css("nav a img[alt='photo de profil']")
+      header_pictures = page.css("nav a[href='#{user_path(user)}'] img")
       expect(header_pictures.size).to eq(1)
       expect(header_pictures.first.ancestors("div").first["class"]).to include("min-[844px]:hidden!")
     end
@@ -159,7 +159,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       expect(user.person.reload.deleted_at).to be_nil
 
       logout
-      post session_path, params: { email_address: user.email_address, password: "password123" }
+      post session_path, params: { email_address: user.email_address, password: "piste-aux-etoiles-42" }
       expect(user.sessions.reload).to be_empty
     end
 

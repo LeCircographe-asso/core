@@ -69,6 +69,16 @@ RSpec.describe 'Admin::Exports', type: :request do
         expect(Rails.logger).to have_received(:info).with(/\[export\.audit\] user_id=#{admin.id} export=attendances version=1 .* rows=1/)
       end
 
+      it 'exports the payments list with its filters and audits them' do
+        create(:payment, :success, :card, total_cents: 1200)
+        create(:payment, :success, total_cents: 800)
+
+        get admin_export_path('payments', format: :csv, from: Date.current.beginning_of_month, to: Date.current, payment_method: 'card', sort: 'x')
+
+        expect(response.body.lines.size).to eq(2)
+        expect(JournalEntry.where(event: 'export.admin').last.data).to include('export' => 'payments', 'filters' => { 'payment_method' => 'card' }, 'rows' => 1)
+      end
+
       it 'returns 404 for an unknown export' do
         get admin_export_path('unknown', format: :csv)
 

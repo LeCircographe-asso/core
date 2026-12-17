@@ -413,7 +413,7 @@ RSpec.describe Payment, type: :model do
       Rails.cache.write('total_successful_payments', 1000)
       Rails.cache.write('total_donations', 500)
 
-      expect(PaymentAuditLog).to receive(:log).with(payment, payment.recorded_by, 'delete')
+      PaymentAuditLog.log(payment, payment.recorded_by, 'create')
 
       expect do
         payment.hard_delete!

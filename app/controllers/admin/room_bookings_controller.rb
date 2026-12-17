@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
 module Admin
-  # Demandes de réservation de la salle : l'équipe voit projet, dates, heures et statut ;
-  # message, besoins, coordonnées, notes et modifications sont réservées à room_bookings.manage.
+  # Demandes de réservation de la salle, réservées à room_bookings.manage : un bénévole ne traite pas
+  # les demandes des compagnies (règle du 2026-12-17). Il voit seulement le planning, pour savoir à
+  # l'accueil si la salle est prise : réservations confirmées, sans lien vers les demandes.
   class RoomBookingsController < BaseController
     FILTERS = %w[open confirmed closed all].freeze
 
     before_action :ensure_room_booking_enabled
-    require_permission "room_bookings.manage", except: %i[index show]
-    before_action :set_room_booking, only: %i[show edit update]
+    require_permission "room_bookings.manage", except: :planning
+    before_action :set_room_booking, only: %i[show edit update notify_requester]
     before_action :set_breadcrumbs
 
     def index
@@ -17,6 +18,12 @@ module Admin
     end
 
     def show; end
+
+    # Une semaine de la salle (?week=AAAA-MM-JJ, n'importe quel jour de la semaine), celle d'aujourd'hui sinon.
+    def planning
+      @can_manage = Current.user.can?("room_bookings.manage")
+      @planning = RoomPlanning.week_of(requested_week, statuses: (%w[confirmed] unless @can_manage))
+    end
 
     def new
       contact_message = ContactMessage.find_by(id: params[:contact_message_id])
@@ -31,7 +38,7 @@ module Admin
       @room_booking = RoomBooking.new(contact_message_id: params[:contact_message_id])
 
       if @room_booking.review(room_booking_params, by: Current.user)
-        redirect_to admin_room_booking_path(@room_booking), notice: t(".success")
+        redirect_to admin_room_booking_path(@room_booking), notice: success_notice
       else
         render :new, status: :unprocessable_content
       end
@@ -39,13 +46,35 @@ module Admin
 
     def update
       if @room_booking.review(room_booking_params, by: Current.user)
-        redirect_to admin_room_booking_path(@room_booking), notice: t(".success"), status: :see_other
+        redirect_to admin_room_booking_path(@room_booking), notice: success_notice, status: :see_other
       else
         render :edit, status: :unprocessable_content
       end
     end
 
+    # Bouton de la fiche : (r)envoie l'email du statut actuel, par exemple après avoir décoché la case.
+    def notify_requester
+      if @room_booking.notify_requester!
+        redirect_to admin_room_booking_path(@room_booking), notice: notified_notice, status: :see_other
+      else
+        redirect_to admin_room_booking_path(@room_booking), alert: t(".failed"), status: :see_other
+      end
+    end
+
     private
+
+    # Case « Prévenir le demandeur » (cochée par défaut) : l'email part si le statut vient de changer
+    # vers confirmée, refusée ou annulée.
+    def success_notice
+      notified = params[:notify_requester] == "1" && @room_booking.saved_change_to_status? &&
+                 RoomBooking::STATUS_CHANGE_EMAIL_STATUSES.include?(@room_booking.status) && @room_booking.notify_requester!
+      [ t(".success"), (notified_notice if notified) ].compact.join(" ")
+    end
+
+    def notified_notice
+      t("admin.room_bookings.notified", email: @room_booking.contact_email,
+                                        status: t("room_bookings.statuses.#{@room_booking.status}"))
+    end
 
     def ensure_room_booking_enabled
       return if FeatureFlag.enabled?(:room_booking)
@@ -63,13 +92,22 @@ module Admin
       end
     end
 
+    def requested_week
+      Date.iso8601(params[:week].to_s)
+    rescue Date::Error
+      Date.current
+    end
+
     def set_room_booking
       @room_booking = RoomBooking.find(params.expect(:id))
     end
 
     def set_breadcrumbs
       add_breadcrumb t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
-      add_breadcrumb t("admin.room_bookings.index.title"), (admin_room_bookings_path unless action_name == "index")
+      if Current.user.can?("room_bookings.manage")
+        add_breadcrumb t("admin.room_bookings.index.title"), (admin_room_bookings_path unless action_name == "index")
+      end
+      add_breadcrumb t("admin.room_bookings.planning.title"), nil if action_name == "planning"
       add_breadcrumb @room_booking.project_name_was, nil if @room_booking
     end
 

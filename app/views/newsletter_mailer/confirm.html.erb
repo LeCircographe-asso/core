@@ -1,0 +1,8 @@
+<% scope = "mailers.newsletter_mailer.confirm" %>
+<div class="email-container">
+  <div class="content">
+    <p><%= t("#{scope}.intro") %></p>
+    <p><a href="<%= @confirm_url %>" class="button"><%= t("#{scope}.button") %></a></p>
+    <p><%= t("#{scope}.ignore") %></p>
+  </div>
+</div>

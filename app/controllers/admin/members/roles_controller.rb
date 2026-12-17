@@ -13,7 +13,7 @@ module Admin
           return
         end
 
-        result = UserManagement::RoleChanger.new(
+        result = Accounts::RoleChanger.new(
           user_id: user.id,
           system_role: params.expect(role: [ :system_role ])[:system_role],
           changed_by_id: Current.user.id

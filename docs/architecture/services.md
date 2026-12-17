@@ -3,7 +3,7 @@
 > **Statut** : stable
 > **Public cible** : contributeur
 > **Dernière vérification** : 2026-08-10
-> **Sources de vérité** : `app/services/people/`, `app/services/attendance_management/`, `app/services/user_management/`.
+> **Sources de vérité** : `app/services/people/`, `app/services/attendances/`, `app/services/accounts/`.
 
 **Création initiale:** 2025-01-31  
 **Dernière revue contenu:** 2025-11-09  
@@ -38,6 +38,12 @@ Cette séparation “Entity / Account” garantit :
 
 ## Organisation par Domaine
 
+### Nommage (règles du 2026-12-14)
+1. Le dossier porte le nom du domaine, au pluriel, sans « Management » : `AttendanceLists::`, `MemberNumbers::`, `Accounts::` (pas `Users::`, déjà pris par les vues).
+2. La classe ne répète pas le dossier ; elle dit ce qu'elle fait : `AttendanceLists::Creator`, pas `AttendanceListManagement::AttendanceListCreator`.
+3. Pas de suffixe `Service`, sauf si le nom devient ambigu sans lui.
+4. Les anciens `*Management` ont été renommés (PR #775 à #779, une par dossier, sans alias). `Admin::DashboardStatisticsService` est devenu `Admin::MemberListStats` (repasse du dashboard admin).
+
 ### ✅ People::Membership* (Stable)
 - `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
 - `People::MembershipCreator` - Création d'adhésions
@@ -70,17 +76,21 @@ Cette séparation “Entity / Account” garantit :
 
 ### ✅ Imports (v2, 2026-12-02, lot 1 S1–S4)
 - `ImportRun` (fichier, auteur, statut, avancement) et `ImportRow` (donnée d'origine, résultat, fiche liée, arbitrage) : rapport persistant, page `/admin/import_runs/:id`, export CSV des lignes à reprendre (`Imports::RejectedRowsCsv`).
-- `Imports::MemberImportJob` → `Imports::MemberImportService` : traitement en arrière-plan, ligne par ligne ; la page du rapport se rafraîchit seule (`broadcasts_refreshes`).
+- `Imports::MemberImportJob` → `Imports::MemberImportService` : traitement en arrière-plan, ligne par ligne. La carte d'avancement (barre, compteurs, temps restant) est remplacée en direct au plus toutes les 0,5 s (`ImportRun#broadcast_progress`) ; la page entière se recharge à chaque changement d'étape, et la fin donne le lien vers les lignes à traiter.
 - `Imports::MemberRow` lit une ligne par position (`COLUMNS`) ; `Imports::MemberRowImporter` classe (doublon, conflit, erreur) puis crée fiche + historique de numéro + adhésion Cirque + paiement daté, enregistré au nom de l'admin qui importe.
+- **Dates** : la « Date paiement » du fichier date le paiement, l'adhésion (création et début, sauf renouvellement anticipé qui démarre le lendemain de la fin précédente) et la fiche (son plus ancien paiement importé), jamais le jour de l'import. Une date absente, illisible ou hors de l'année du numéro (`25C…` : du 1er décembre 2024 au 31 décembre 2025) refuse la ligne.
+- **Corriger une ligne refusée** : bouton « Corriger la ligne » du rapport (`Admin::ImportRows::CorrectionsController`, `Imports::RowCorrection`) ; la ligne est réimportée avec les mêmes contrôles et tracée dans le journal (`import.row_corrected`). Le fichier source n'est pas modifié.
 - **Historique sur plusieurs années (H1, H3, H5)** : le numéro change à chaque année civile d'adhésion (`25C…` puis `26C…`). Même personne avec un numéro d'une autre année → **renouvellement** (`renewed`) : adhésion, paiement et numéro ajoutés, la fiche garde le numéro le plus récent quel que soit l'ordre des imports (chaîne `member_number_histories` reconstruite). Même nom et même date de naissance avec d'autres contacts → conflit « même personne ? », jamais un second enregistrement. `ImportRun#years` liste les années du fichier. `People::MembershipTimeline` reconstitue le parcours (admin : onglet Adhésion de la fiche).
 - Rien n'est résolu automatiquement : un conflit (email / téléphone d'une autre personne, ou même personne avec un autre numéro) s'arbitre ligne par ligne via `Imports::ConflictResolution` (créer sans le contact pris, rattacher à la fiche existante, ignorer).
 
 ### ✅ PersonManagement — supprimé
 - ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Les fusions passent par `People::AccountMerger`.
 
-### ✅ UserManagement (Stable)
-- `UserDeleter` - Suppression d'utilisateurs (Person)
-- `UserUpdater` - Mise à jour User/Person (newsletter, rôles)
+### ✅ Accounts (Stable)
+- `Accounts::Deleter` - Archivage d'une fiche (Person), bloqué s'il existe des données financières (sauf super_admin)
+- `Accounts::Updater` - Mise à jour User/Person (newsletter, rôles)
+- `Accounts::RoleChanger` - Changement de rôle d'un compte
+- `Accounts::LoginEmailChanger` - Changement de l'e-mail de connexion par le staff
 
 ### ❌ EventManagement (Retiré côté admin)
 - Flux admin géré en CRUD inline par `Admin::EventsController` (validation au modèle, `Event#title` virtuel)
@@ -89,23 +99,27 @@ Cette séparation “Entity / Account” garantit :
 - `People::AccountInviter` - Envoie le lien « Activer mon espace » et horodate l'envoi (fiche membre, comptoir, inscription, page de connexion)
 - `People::AccountActivator` - Crée le `User` au clic sur le lien (email de la fiche, consentement horodaté). Voir `domain/happy_path_flows.md` §9
 
-### ✅ AttendanceManagement (Stable)
-- `AttendanceCreator` - Création de présences
+### ✅ Attendances (Stable)
+- `Attendances::Creator` - Création de présences
+- `Attendances::CheckIn` - Pointage : choisit la cotisation utilisable puis délègue à `Creator`
+- `Attendances::Remover` - Suppression d'une présence (recrédite la séance)
 
 **Utilisé dans:**
-- `Admin::AttendancesController` (create)
+- `Admin::AttendancesController` (create, destroy), `FrontDesk::TrainingVisit`, `FrontDesk::EventVisit`
+- À ne pas confondre avec `Exports::Attendances` (export CSV)
 
-### ✅ AttendanceListManagement (Stable)
-- `AttendanceListCreator` - Création de listes de présence (avec gestion dates par défaut)
-- `AttendanceListUpdater` - Mise à jour de listes de présence
-- `AttendanceListDeleter` - Suppression de listes de présence
+### ✅ AttendanceLists (Stable)
+- `AttendanceLists::Creator` - Création de listes de présence (avec gestion dates par défaut)
+- `AttendanceLists::Updater` - Mise à jour de listes de présence
+- `AttendanceLists::Deleter` - Suppression de listes de présence
+- `AttendanceLists::DailyGenerator` - Liste « training » du jour, créée au premier pointage (`Attendances::CheckIn`)
 
 **Utilisé dans:**
 - `Admin::AttendanceListsController` (create, update, destroy)
 
-### ✅ MemberNumberManagement (Stable)
-- `MemberNumberSuggester` - Suggestion de numéro d'adhérent
-- `MemberNumberChanger` - Changement de numéro d'adhérent (avec validation format, unicité, historique)
+### ✅ MemberNumbers (Stable)
+- `MemberNumbers::Suggester` - Suggestion de numéro d'adhérent
+- `MemberNumbers::Changer` - Changement de numéro d'adhérent (avec validation format, unicité, historique)
 
 **Utilisé dans:**
 - `Admin::MemberNumbersController` (suggest, change)
@@ -122,26 +136,34 @@ Cette séparation “Entity / Account” garantit :
 ### ✅ OpeningHours (Modèle `OpeningHour`, DB)
 - `Admin::OpeningHoursController#update` délègue à `OpeningHour.replace_schedule!(schedule_hash:, updated_by_user:)`.
 - Persisté en base (table `opening_hours`, un enregistrement par jour), plus de `Rails.cache.fetch("opening_hours")`.
-- Service `OpeningHoursManagement::OpeningHoursUpdater` (`app/services/opening_hours_management/`).
 
 ### ✅ Newsletter
 - Public: `People::NewsletterSignup` (instrumentation: `people.newsletter_signed_up`, `people.newsletter_signup.skipped`, `people.newsletter_signup.failed`)
-- Authentifié: `NewsletterManagement::NewsletterUpdater`
+- Authentifié: `People::NewsletterUpdater`
 
 ### Autres Services (Non-standard, Legacy)
 
 **Services non-standard (pas dans *Management):**
-- `Admin::PaymentsService` - Helper service pour filtres et statistiques (utilisé dans `Admin::PaymentsController#index`)
-- `Admin::DashboardStatisticsService` - Service pour calculer les statistiques du dashboard admin (utilisé dans `Admin::MembersController#index`)
+- `Admin::PaymentsService` - Filtres et totaux de la liste des paiements (`Admin::PaymentsController#index`). Période via `Admin::PaymentPeriod` : semaine, mois (par défaut, sauf fiche d'une personne ou recherche : tout), trimestre, année, tout ou dates libres ; flèches vers la période voisine, totaux de la période.
+- `Admin::MemberListStats` - Chiffres de la page Membres (`Admin::MembersController#index`) ; les totaux de personnes suivent les filtres. Les adhésions en cours viennent de `Membership.ongoing_counts`, comme pour `Admin::DashboardStatsBuilder` (accueil du tableau de bord)
 - `FrontDesk::Checkout` - Passage au comptoir : adhésions/cotisations/don de plusieurs personnes en un `Payment`, puis pointage (s'appuie sur `#purchase!` de `MembershipCreator`, `MembershipUpgrader`, `ContributionCreator`). `FrontDesk::TrainingVisit` (accueil habituel) et `FrontDesk::EventVisit` (événement) disent ce qu'on y vend et où on pointe. Voir `domain/happy_path_flows.md` §8
-- `MemberNumberManagement` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
+- `MemberNumbers` - Numéros d'adhérent : `.generate`, `.assign` (première assignation), `.reissue!` (reprise), `.parse` / `.valid_format?` (règles dans `Policy`)
 - `People::NewsletterSignup` - Inscription newsletter publique (remplace `NewsletterSignupService`)
 - `Web::Signup` - Inscription publique : crée la fiche puis envoie le lien d'activation (`RegistrationsController`)
 
-**Note:** Ces services ne suivent pas le pattern DomainManagement standard mais sont acceptables car:
-- Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::DashboardStatisticsService)
+**Note:** Ces services ne suivent pas encore les règles de nommage ci-dessus mais sont acceptables car:
+- Services helpers pour filtres/statistiques (Admin::PaymentsService, Admin::MemberListStats)
 - Services legacy maintenus pour compatibilité
 - Services web spécifiques (Web::Signup)
+
+## Journal des actions sensibles
+
+Les services émettent des événements (`ActiveSupport::Notifications.instrument("payment.cancelled", …)`). Ceux listés dans `JournalEntry::EVENTS` sont écrits dans `journal_entries` par `config/initializers/journal.rb`, avec leur public (`admin` ou `super_admin`).
+- Auteur : la première clé trouvée parmi `JournalEntry::ACTOR_KEYS` (`actor_id`, `recorded_by_id`, `changed_by_id`…), sinon `Current.user`. Fiche : `person_id`, `target_person_id` ou `payer_id`.
+- Le reste du payload va dans `data`, sans objets ni clés de secret (`password`, `digest`, `token`, `secret`).
+- Une action sensible nouvelle : émettre un événement avec ces clés, puis l'ajouter à `JournalEntry::EVENTS`. L'écriture ne fait jamais échouer l'action.
+- Effacement après 2 ans : `JournalPurgeJob`, chaque nuit en staging et en production.
+- Lecture : `/admin/journal` (permission `journal.read`). `JournalEntry.visible_to(user)` : l'admin voit l'audience `admin`, le super admin voit tout. Pas d'accès bénévole.
 
 ## View Components & Helpers
 
@@ -165,8 +187,8 @@ L'application utilise **ViewComponent** pour les composants réutilisables (20 c
 ## Pattern Service Object
 
 ```ruby
-module DomainManagement
-  class ResourceCreator
+module Resources
+  class Creator
     include ActiveModel::Model
     include ActiveModel::Attributes
 
@@ -204,7 +226,7 @@ module DomainManagement
       rescue ActiveRecord::RecordNotFound => e
         failure("Record not found: #{e.message}")
       rescue => e
-        Rails.logger.error "[ResourceCreator] Error: #{e.message}"
+        Rails.logger.error "[Resources::Creator] Error: #{e.message}"
         failure("Error: #{e.message}")
       end
     end
@@ -247,7 +269,7 @@ end
 
 ```ruby
 def create
-  creator = DomainManagement::ResourceCreator.new(
+  creator = Resources::Creator.new(
     resource: @resource,
     param_id: params[:param_id],
     recorded_by_id: Current.user.id

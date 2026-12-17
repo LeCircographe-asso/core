@@ -18,18 +18,20 @@ class Payment < ApplicationRecord
   has_many :payment_audit_logs, dependent: :destroy
 
   enum :status, { success: 0, pending: 1, cancel: 2 }, default: :pending
-  enum :payment_method, { cash: 0, card: 1, cheque: 2, transfer: 3, offered: 4 }, default: :cash
+  # « unknown » : argent bien reçu, mais personne ne sait plus comment (anciens tableurs). Jamais proposé à la vente.
+  enum :payment_method, { cash: 0, card: 1, cheque: 2, transfer: 3, offered: 4, unknown: 5 }, default: :cash
 
   validates :offer_reason, presence: true, if: :is_offered?
 
   before_create :generate_uuid
-  after_create_commit :broadcast_profile_payments
-  after_update_commit :broadcast_profile_payments, if: -> { saved_change_to_status? || saved_change_to_total_cents? }
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_payments, on: %i[create update],
+                                            if: -> { previously_new_record? || saved_change_to_status? || saved_change_to_total_cents? }
   # Callbacks legacy supprimés : la création/mise à jour cascade passe désormais par les services People::*.
   after_update :log_status_change, if: -> { saved_change_to_status? }
   after_update :invalidate_totals_cache, if: -> { saved_change_to_total_cents? }
   before_destroy :prevent_hard_delete, unless: :allow_hard_delete?
-  before_destroy :log_hard_delete, if: :allow_hard_delete?
   before_destroy :invalidate_totals_cache
 
   # Scope to get active (non-cancelled) payments
@@ -166,13 +168,12 @@ class Payment < ApplicationRecord
   end
 
   # Intention explicite requise pour les suppressions physiques résiduelles.
-  def hard_delete!(actor: recorded_by)
+  # Son journal de paiement part avec lui : l'appelant laisse une trace ailleurs (People::Purger).
+  def hard_delete!
     self.allow_hard_delete = true
-    @hard_delete_actor = actor || recorded_by
     destroy!
   ensure
     self.allow_hard_delete = false
-    remove_instance_variable(:@hard_delete_actor) if instance_variable_defined?(:@hard_delete_actor)
   end
 
   # Anonymization for GDPR compliance
@@ -220,9 +221,5 @@ class Payment < ApplicationRecord
   def prevent_hard_delete
     errors.add(:base, "Hard delete is forbidden; use People::PaymentCanceller")
     throw(:abort)
-  end
-
-  def log_hard_delete
-    PaymentAuditLog.log(self, @hard_delete_actor || recorded_by, "delete")
   end
 end

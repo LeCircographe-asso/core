@@ -15,9 +15,11 @@ class Membership < ApplicationRecord
   validates :ended_at, presence: true
   validates :status, presence: true
 
-  after_create_commit  :broadcast_profile_tiles
-  after_update_commit  :broadcast_profile_tiles, if: -> { saved_change_to_status? || saved_change_to_ended_at? || saved_change_to_started_at? }
-  after_destroy_commit :broadcast_profile_tiles
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_tiles, on: %i[create update destroy], if: lambda {
+    previously_new_record? || destroyed? || saved_change_to_status? || saved_change_to_ended_at? || saved_change_to_started_at?
+  }
 
   # Statuts — voir docs/glossary.md.
   enum :status, {
@@ -104,18 +106,31 @@ class Membership < ApplicationRecord
   scope :expired, -> { where(status: :expired) }
   scope :expired_by_date, -> { where(ended_at: ...Date.current) }
   scope :inactive, -> { where(status: :inactive) }
+  # Aucun paiement, pas même annulé : l'import ou une saisie à la main ne savait pas combien ni comment.
+  scope :without_payment, -> { where.not(status: :pending).where.not(id: PaymentLine.where(item_type: "Membership").select(:item_id)) }
   scope :basic, -> { joins(:membership_type).where(membership_types: { category: :basic }) }
   scope :circus, -> { joins(:membership_type).where(membership_types: { category: :circus }) }
 
+  # Adhésions en cours par catégorie, en une requête : { active:, basic:, circus: }.
+  # Une seule adhésion en cours par personne, donc active = nombre d'adhérents.
+  def self.ongoing_counts
+    by_category = ongoing.joins(:membership_type).group("membership_types.category").count
+    { active: by_category.values.sum, basic: by_category.fetch("basic", 0), circus: by_category.fetch("circus", 0) }
+  end
+
   private
 
+  # The person may be gone by the time of the commit (People::Purger deletes the memberships, then the
+  # person, in one transaction): no profile left to refresh, but the dashboard still has to.
   def broadcast_profile_tiles
-    broadcast_replace_to(
-      person,
-      target: "membership-status-#{person_id}",
-      partial: "shared/membership_status_tiles",
-      locals: { person: person.reload }
-    )
+    if (current_person = Person.find_by(id: person_id))
+      broadcast_replace_to(
+        current_person,
+        target: "membership-status-#{person_id}",
+        partial: "shared/membership_status_tiles",
+        locals: { person: current_person }
+      )
+    end
     broadcast_dashboard_stats
   rescue => e
     Rails.logger.warn("[Membership] broadcast skipped: #{e.message}")

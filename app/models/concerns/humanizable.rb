@@ -11,6 +11,7 @@ module Humanizable
     when "cheque" then "Chèque"
     when "transfer" then "Virement"
     when "offered" then "Offert"
+    when "unknown" then "Moyen inconnu"
     else payment_method.humanize
     end
   end
@@ -46,7 +47,7 @@ module Humanizable
     when "day" then "Journée"
     when "trimester" then "Trimestriel"
     when "annual" then "Annuel"
-    when "pack10" then "Pack 10"
+    when "pack10" then "Carnet de 10"
     else duration.humanize
     end
   end
@@ -64,6 +65,7 @@ module Humanizable
       when "cheque" then "Chèque"
       when "transfer" then "Virement"
       when "offered" then "Offert"
+      when "unknown" then "Moyen inconnu"
       else method.to_s.humanize
       end
     end
@@ -92,7 +94,7 @@ module Humanizable
       when "day" then "Journée"
       when "trimester" then "Trimestriel"
       when "annual" then "Annuel"
-      when "pack10" then "Pack 10"
+      when "pack10" then "Carnet de 10"
       else duration.to_s.humanize
       end
     end

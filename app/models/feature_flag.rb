@@ -12,18 +12,18 @@ class FeatureFlag
     def switchable? = source == :switch
   end
 
-  # key => ENV variable of the server default (nil: off by default).
+  # key => ENV variable of the server default (nil: fixed default, see .default).
   SWITCHES = {
     public_registration: "PUBLIC_REGISTRATION_ENABLED",
     room_booking: "ROOM_BOOKING_ENABLED",
+    blog: nil,
     bug_report_widget: nil
   }.freeze
 
   class << self
     def all
       SWITCHES.map { |key, setting| Entry.new(key, enabled?(key), :switch, setting) } + [
-        Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED"),
-        Entry.new(:umami_session_replay, Rails.env.staging?, :environment, "staging")
+        Entry.new(:mailer_deliveries, ActionMailer::Base.perform_deliveries, :env, "MAILER_DELIVERIES_ENABLED")
       ]
     end
 
@@ -35,6 +35,7 @@ class FeatureFlag
       case key.to_sym
       when :public_registration then Rails.application.config.x.public_registration_enabled
       when :room_booking then Rails.application.config.x.room_booking_enabled
+      when :blog then true
       when :bug_report_widget then false
       else raise ArgumentError, "Unknown switch: #{key}"
       end
@@ -46,6 +47,7 @@ class FeatureFlag
 
       FeatureFlagChange.create!(flag: key.to_s, enabled:, changed_by_user: by)
       Current.feature_flag_states = nil
+      ActiveSupport::Notifications.instrument("feature_flag.switched", flag: key.to_s, enabled:, actor_id: by&.id)
       true
     end
 

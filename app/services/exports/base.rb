@@ -32,6 +32,11 @@ module Exports
         name.demodulize.underscore
       end
 
+      # Filtres acceptés en plus de la période (liste blanche, lus depuis l'URL).
+      def filter_keys
+        @filter_keys || []
+      end
+
       private
 
       def export_version(number)
@@ -40,6 +45,10 @@ module Exports
 
       def column(key, &value)
         columns << Column.new(key:, value:)
+      end
+
+      def filter_on(*keys)
+        @filter_keys = keys
       end
 
       def period_on(model, attribute)
@@ -56,11 +65,12 @@ module Exports
       end
     end
 
-    attr_reader :from, :to, :row_count
+    attr_reader :from, :to, :filters, :row_count
 
-    def initialize(from: nil, to: nil)
+    def initialize(from: nil, to: nil, filters: {})
       @from = parse_date(from)
       @to = parse_date(to)
+      @filters = filters.to_h.symbolize_keys.slice(*self.class.filter_keys).compact_blank
       @row_count = 0
     end
 

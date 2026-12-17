@@ -22,8 +22,7 @@ module Admin
       ACTION_CHIP_CLASSES = "inline-flex items-center justify-center w-8 h-8 rounded-md border transition-colors mr-1.5"
 
       def view_action
-        # Rediriger vers la personne si elle a un user, sinon vers la liste
-        if payment.person&.user
+        if payment.person
           link_to admin_member_path(payment.person),
                   class: "#{ACTION_CHIP_CLASSES} border-brand-primary/20 bg-brand-primary/5 text-brand-primary hover:bg-brand-primary/10 hover:border-brand-primary/30",
                   title: "Voir la personne" do
@@ -43,7 +42,7 @@ module Admin
         else
           content_tag :span,
                       class: "#{ACTION_CHIP_CLASSES} border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed",
-                      title: "Aucun utilisateur associé" do
+                      title: "Aucune personne associée" do
             content_tag :svg,
                         class: "h-4 w-4",
                         fill: "none",
@@ -60,7 +59,14 @@ module Admin
         end
       end
 
+      # Modifier, annuler, restaurer : même droit que les services People::Payment*.
+      def can_correct?
+        helpers.current_user&.can?("payments.correct")
+      end
+
       def edit_action
+        return unless can_correct?
+
         link_to helpers.edit_admin_payment_path(payment, **path_filters),
                 class: "#{ACTION_CHIP_CLASSES} border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:border-blue-300",
                 title: "Modifier",
@@ -83,7 +89,7 @@ module Admin
       end
 
       def cancel_action
-        return unless payment.status != "cancel"
+        return if payment.cancelled? || !can_correct?
 
         button_to helpers.admin_payment_path(payment, **path_filters),
                   method: :delete,
@@ -108,6 +114,15 @@ module Admin
                         d: "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
           end
         end
+      end
+
+      def restore_action
+        return unless payment.cancelled? && can_correct?
+
+        button_to helpers.t("admin.payments.restore_button"), helpers.restore_admin_payment_path(payment),
+                  method: :post,
+                  form: { data: { turbo_confirm: helpers.t("admin.payments.restore_confirm"), turbo_frame: "_top" } },
+                  class: "#{ACTION_CHIP_CLASSES} border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 hover:border-gray-300 !w-auto px-2 text-xs font-medium"
       end
 
       def donation_line
@@ -150,7 +165,7 @@ module Admin
       end
 
       def actions
-        [ view_action, edit_action, donation_receipt_action, cancel_action ].compact
+        [ view_action, edit_action, donation_receipt_action, cancel_action, restore_action ].compact
       end
     end
   end

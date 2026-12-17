@@ -4,7 +4,7 @@ module ApplicationHelper
   include MembershipCardHelper
 
   # `offer_permission` : ce qu'on vend sur cet écran décide qui peut l'offrir (People::OfferPolicy).
-  def payment_method_options(include_pending: false, offer_permission: "items.offer")
+  def payment_method_options(include_pending: false, include_unknown: false, offer_permission: "items.offer")
     options = [
       [ t("payment_methods.cash", default: "Espèces"), "cash" ],
       [ t("payment_methods.card", default: "Carte bancaire"), "card" ],
@@ -13,10 +13,17 @@ module ApplicationHelper
     ]
     options << [ t("payment_methods.offered", default: "Offert"), "offered" ] if current_user&.can?(offer_permission)
     options << [ t("payment_methods.pending", default: "À payer plus tard"), "pending" ] if include_pending
+    options << [ t("payment_methods.unknown"), "unknown" ] if include_unknown
     options
   end
 
   # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
+  # 1 €, 7,50 € : montants affichés à la française (les prix sont stockés en centimes).
+  def euros(cents)
+    cents = cents.to_i
+    number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u", precision: (cents % 100).zero? ? 0 : 2)
+  end
+
   def mask_email(email)
     local, domain = email.to_s.split("@", 2)
     return email.to_s if local.blank? || domain.blank?
@@ -26,6 +33,10 @@ module ApplicationHelper
 
   def room_booking_enabled?
     FeatureFlag.enabled?(:room_booking)
+  end
+
+  def blog_enabled?
+    FeatureFlag.enabled?(:blog)
   end
 
   def public_registration_enabled?

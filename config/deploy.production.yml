@@ -52,7 +52,7 @@ env:
     RAILS_SERVE_STATIC_FILES: true
     SOLID_QUEUE_IN_PUMA: true
     # Réplication continue SQLite → Scaleway Object Storage (config/initializers/litestream.rb).
-    # Credentials via config/credentials.yml.enc (litestream:), déchiffrées avec RAILS_MASTER_KEY
+    # Credentials via config/credentials.yml.enc (litestream.production), déchiffrées avec RAILS_MASTER_KEY
     # déjà présent ci-dessus — pas de nouveau secret Kamal à ajouter.
     LITESTREAM_REPLICATE_IN_PUMA: true
     # Optimisations pour VPS M
@@ -73,9 +73,12 @@ aliases:
 # Volumes pour les logs et données (production)
 volumes:
   - "circographe_production_storage:/rails/storage"
-  # rclone.conf (remote pCloud pour Backups::NightlySnapshotService) — copié
+  # rclone.conf (remotes pcloud-crypt et gdrive-crypt pour Backups::NightlySnapshotService) — copié
   # manuellement sur le host, jamais committé (voir docs/operations/backup_restore.md).
   - "/srv/www/lecircographe_production/rclone:/home/rails/.config/rclone:ro"
+  # Latest Umami dump (umami-backup service, docker/analytics/docker-compose.yml), shipped by
+  # the nightly snapshot. One Umami instance serves both environments: same folder.
+  - "/srv/www/umami-backups:/rails/backups/umami:ro"
 
 # Bridge fingerprinted assets
 asset_path: /rails/public/assets

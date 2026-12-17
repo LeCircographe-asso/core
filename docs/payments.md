@@ -30,7 +30,8 @@ Payment (transaction)
 - `belongs_to :recorded_by, class_name: "User"` — qui enregistre.
 - Champs principaux : `total_cents`, `status`, `payment_method`, `uuid`, `notes`, `offer_reason`.
 - Statuts : `:pending → :success | :cancel`.
-- Méthodes de paiement : `:cash`, `:card`, `:cheque`, `:transfer`, `:offered`.
+- Méthodes de paiement : `:cash`, `:card`, `:cheque`, `:transfer`, `:offered`, et `:unknown` (argent reçu, moyen oublié : jamais proposé à la vente).
+- Adhésion sans paiement (import incomplet) : `People::MembershipPaymentRecorder`, réservé à `payments.correct`.
 - `offer_reason` est persisté sur `payments` et requis si `payment_method == "offered"`.
 
 ### 2.1 Anonymisation RGPD

@@ -55,12 +55,36 @@ module RoomBookingsHelper
     ).compact
   end
 
-  # Quand la salle est prise : la seule partie visible des bénévoles.
+  # Quand la salle est prise : le récapitulatif court des emails de refus et d'annulation.
   def room_booking_schedule(booking)
     {
       RoomBooking.human_attribute_name(:dates) => room_booking_dates(booking),
       RoomBooking.human_attribute_name(:hours) => room_booking_hours(booking),
       RoomBooking.human_attribute_name(:days) => room_booking_special_days(booking)
     }.compact
+  end
+
+  # Planning : « 14:00 – 18:00 », la journée entière (heures à préciser pour une demande),
+  # ou « dès 20:00 » pour un événement sans heure de fin.
+  def room_planning_hours(entry)
+    if entry.whole_day?
+      return entry.kind == :booking ? t("room_bookings.hours_unknown") : t("admin.room_bookings.planning.whole_day")
+    end
+
+    from, to = [ entry.slot.from, entry.slot.to ].map { |minutes| format("%02d:%02d", minutes / 60, minutes % 60) }
+    return t("admin.room_bookings.planning.from", time: from) if entry.kind == :event && entry.record.ends_at.nil?
+
+    "#{from} – #{to}"
+  end
+
+  # Réservation tenue : couleur de son statut ; demande en cours : même couleur, en pointillés.
+  def room_planning_entry_class(entry)
+    case entry.kind
+    when :booking
+      colors = ROOM_BOOKING_STATUS_CLASSES.fetch(entry.record.status, "bg-gray-100 text-gray-700")
+      "#{colors} border #{entry.record.holds_slot? ? 'border-transparent' : 'border-dashed border-current'}"
+    when :event then "border border-gray-200 bg-white text-gray-900"
+    else "border border-transparent bg-gray-100 text-gray-600"
+    end
   end
 end

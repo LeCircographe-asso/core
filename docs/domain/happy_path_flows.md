@@ -55,7 +55,7 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 
 ## 3. Liaison User ↔ Person (Account linking)
 
-Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la même personne se fusionnent avec `People::AccountMerger` (admin, écran des doublons). Une `Person` a au plus un `User`.
+Une fiche reçoit son compte par le lien d'activation (§9). Deux fiches de la même personne se fusionnent avec `People::AccountMerger` (admin, écran des doublons). Après une fusion : une seule adhésion en cours aujourd'hui (Cirque avant Basique, puis celle qui finit le plus tard), une seule présence par entraînement (la séance en trop est rendue), et les champs vides de la fiche gardée sont complétés. La fiche qui a un compte en ligne est celle à garder. Une `Person` a au plus un `User`.
 
 ---
 
@@ -71,7 +71,7 @@ Une seule façon de vendre : le **passage à l'accueil** (§8). La fiche d'un me
 ### Invariants
 
 - Une vente crée toujours un `Payment`, même offerte (0 €).
-- Adhésion : Basique → Cirque au plein tarif du nouveau type ; Cirque → Basique interdit ; un numéro d'adhérent est attribué ou réémis (`MemberNumberManagement`), et affiché à la fin du passage.
+- Adhésion : Basique → Cirque au plein tarif du nouveau type ; Cirque → Basique interdit ; un numéro d'adhérent est attribué ou réémis (`MemberNumbers`), et affiché à la fin du passage.
 - Cotisation : adhésion Cirque en cours obligatoire ; un Pack 10 démarre avec `sessions_count` séances.
 - Changement de formule : Pack 10 → Trimestre ou Annuel, Trimestre → Annuel (`Contribution::UPGRADES`) ; plein tarif, sans prorata ni crédit (décision 2026-08-19). L'ancienne cotisation est suspendue ; un Pack 10 garde ses séances et redevient actif à la fin de la nouvelle.
 
@@ -112,7 +112,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
    - cotisation selon `Person#contribution_purchase_kind` : `:new` (aucune utilisable), `:upgrade` (formule plus longue, remplace celle en cours), sinon refus ; adhésion Cirque en cours requise ;
    - un seul `People::PaymentRecorder` avec toutes les lignes (don compris).
-4. Après validation de la vente : pointage via `AttendanceManagement::CheckInService` sur la cotisation utilisable de chaque personne cochée.
+4. Après validation de la vente : pointage via `Attendances::CheckIn` sur la cotisation utilisable de chaque personne cochée.
 
 ### Invariants
 
@@ -159,4 +159,6 @@ Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la 
 - Consentement horodaté sur le `User`. Un compte sans horodatage (antérieur à l'activation par lien, ou créé par le staff) passe par `/consent` à sa page suivante (GET HTML, staff compris) ; connexion, mot de passe, activation et pages légales restent accessibles. Refus : déconnexion + demande de fermeture par email.
 - Espace membre : bannière « Bienvenue » listant les premiers pas manquants (coordonnées, adhésion, `User#welcome_steps`) jusqu'à ce qu'ils soient faits ou qu'elle soit masquée (`welcome_dismissed_at`).
 - Après connexion (tous parcours) : staff → tableau de bord admin, membre → son espace, sauf page demandée avant la connexion.
-- Mot de passe oublié : lien valable 1 h, email normalisé, comptes fermés ignorés.
+- Mot de passe oublié : lien valable 1 h, usage unique, mort si l'email de connexion change ; email normalisé, comptes fermés ignorés. Compte créé par l'équipe : lien de l'email de bienvenue valable 7 jours, usage unique.
+- Mot de passe : 10 caractères au moins, et hors de la liste des plus fuités (`CommonPassword`, ~9 000 entrées sans casse). Seul un nouveau mot de passe est vérifié.
+- Sessions : déconnexion après inactivité, 15 min (admin, super_admin), 30 min (bénévole), 7 jours (adhérent). Nouveau mot de passe : déconnecté partout. Email de connexion changé : l'ancienne adresse est prévenue ; changé par le membre, ses autres appareils sont déconnectés ; changé par l'équipe, le compte est déconnecté partout.

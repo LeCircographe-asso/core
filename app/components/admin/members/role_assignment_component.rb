@@ -4,7 +4,7 @@ module Admin
   module Members
     # Rôle d'un compte : sélecteur de changement si current_user a le droit de le
     # modifier (User#can_change_role_of?), simple libellé sinon. Le serveur
-    # revalide tout dans UserManagement::RoleChanger.
+    # revalide tout dans Accounts::RoleChanger.
     class RoleAssignmentComponent < ViewComponent::Base
       def initialize(user:, current_user:)
         @user = user

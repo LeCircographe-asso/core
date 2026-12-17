@@ -2,24 +2,20 @@
   <div class="max-w-3xl mx-auto space-y-5">
     <%= render 'shared/breadcrumbs' %>
 
-    <div class="flex items-end justify-between gap-4">
-      <div>
-        <h1 class="text-xl font-bold text-gray-900">Conseil d'administration</h1>
-        <p class="text-sm text-gray-400 mt-0.5">
-          <%= BoardMember.count %> membre<%= "s" if BoardMember.count != 1 %> · glisser pour réordonner
-        </p>
-      </div>
+    <%= render layout: "admin/shared/list_header",
+               locals: { title: "Conseil d'administration", subtitle: "#{pluralize(@board_members.size, "membre")} · #{t("admin.shared.list.reorder_hint")}" } do %>
       <%= link_to t("admin.board_members.index.new"), new_admin_board_member_path,
             data: { turbo_frame: "modal" },
             class: "btn-primary text-sm" %>
-    </div>
+    <% end %>
 
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
       <% if @board_members.any? %>
         <%= render layout: "admin/shared/sortable_list", locals: { reorder_url: reorder_admin_board_members_path } do %>
           <% @board_members.each_with_index do |member, i| %>
-            <%= render "admin/shared/sortable_row", item: member, index: i,
+            <%= render "admin/shared/list_row", item: member, index: i, sortable: true, label: member.name,
                 edit_path: edit_admin_board_member_path(member),
+                edit_data: { turbo_frame: "modal" },
                 edit_text: t("admin.board_members.index.edit"),
                 delete_path: admin_board_member_path(member),
                 confirm_delete_text: t("admin.board_members.index.confirm_delete") do %>

@@ -53,7 +53,7 @@
         <% end %>
       </div>
     <% else %>
-      <p class="mt-1 text-sm text-gray-500"><%= visit_text(:membership_covered) %></p>
+      <p class="mt-1 text-sm text-gray-500"><%= visit_text(membership_after_visit? ? :membership_after : :membership_covered) %></p>
     <% end %>
   </fieldset>
 

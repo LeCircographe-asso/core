@@ -32,4 +32,12 @@ RSpec.describe FeatureFlag do
     expect { change.update!(enabled: false) }.to raise_error(ActiveRecord::ReadOnlyRecord)
     expect { change.destroy! }.to raise_error(ActiveRecord::ReadOnlyRecord)
   end
+
+  it "writes each switch to the super admin journal" do
+    admin = create(:user, :super_admin)
+
+    described_class.switch!(:room_booking, enabled: true, by: admin)
+
+    expect(JournalEntry.last).to have_attributes(event: "feature_flag.switched", actor: admin, data: { "flag" => "room_booking", "enabled" => true })
+  end
 end

@@ -39,7 +39,7 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 | **Pages publiques** (accueil, le lieu, activités, adhérer, contact) | — | textes : `views.pages.*` dans `config/locales/` ; images : `app/assets/images/` | mise en page (`app/views/pages/`) |
 | **Pages légales** (CGU, confidentialité) | — | identité et SIRET viennent de `config/association.yml` | le reste du texte, à faire relire : `app/views/pages/terms*.html.erb`, `privacy_policy*.html.erb` ; leurs dates (mise à jour, accord à redemander) dans `app/models/legal_texts.rb` |
 | **Emails** | messages de contact reçus | expéditeur et contact : `config/association.yml` ; textes : `config/locales/` et `app/views/*_mailer/` | — |
-| **Interrupteurs** (inscription publique, réservation de salle) | `/admin/feature_flags` | valeur par défaut : `PUBLIC_REGISTRATION_ENABLED`, `ROOM_BOOKING_ENABLED` dans `config/deploy.*.yml` | — |
+| **Interrupteurs** (inscription publique, réservation de salle, blog) | `/admin/feature_flags` | valeur par défaut : `PUBLIC_REGISTRATION_ENABLED`, `ROOM_BOOKING_ENABLED` dans `config/deploy.*.yml` | — |
 | **Apparence** | — | logo `app/assets/images/logo.webp`, icône `public/icon.png` et `icon.svg`, couleurs `--color-brand-*` dans `app/assets/tailwind/application.css`, police `app/assets/images/fonts/` | — |
 | **Appli installable** | — | nom et description : `config/association.yml` ; page hors ligne : `app/views/pwa/service-worker.js` (fichier fixe, texte à réécrire) | — |
 | **Serveur et déploiement** | — | voir §3 | — |
@@ -61,7 +61,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
    - `.github/workflows/deploy-*.yml` : nom de l'image et adresse vérifiée après déploiement ;
    - `config/application.rb` (`config.hosts`), `config/initializers/action_cable.rb` (origines autorisées), `config/initializers/content_security_policy.rb` (domaine des statistiques Umami, ou rien) ;
    - accès et clés à créer : liste complète dans [`production_checklist.md`](production_checklist.md) (serveur, stockage, sauvegardes, envoi d'emails, DNS) ; jamais dans le dépôt, toujours dans `credentials` ou les secrets Kamal.
-6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`cold_start.md`](cold_start.md).
+6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`deployment.md` §10](deployment.md#10-premier-démarrage-et-seeds-dev--staging--production).
 7. **Depuis l'admin** : types d'adhésion et formules de cotisation avec leurs prix, horaires, FAQ, conseil d'administration, partenaires, interrupteurs.
 
 ## 4. Pour les contributeurs : garder le code duplicable

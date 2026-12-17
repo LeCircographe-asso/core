@@ -15,10 +15,23 @@ module Imports
     # même personne et numéro d'une autre année, l'adhésion s'ajoute à sa fiche (renew!). Rien n'est fusionné
     # sur une simple ressemblance : un doute devient un conflit à arbitrer.
     def classify
-      return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
-
+      return [ :ignored, I18n.t("imports.rows.empty") ] if row.empty?
+      # Avant tout contrôle de valeur : une ligne déjà importée n'a plus rien à corriger, sauf si son numéro
+      # est celui d'une autre personne (donné deux fois dans le fichier), qui manquerait alors sans bruit.
       if row.member_number && (owner = number_owner)
-        return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ]
+        return [ :duplicate, I18n.t("imports.rows.duplicate_number", number: row.member_number), [ owner.id ] ] if already_imported?(owner)
+
+        return [ :error, I18n.t("imports.rows.number_of_someone_else", number: row.member_number, name: owner.full_name) ]
+      end
+      return [ :error, I18n.t("imports.rows.missing_name") ] if row.first_name.blank? || row.last_name.blank?
+      return [ :error, I18n.t("imports.rows.missing_payment_date") ] unless row.payment_date_given?
+      if (window = row.payment_window) && !window.cover?(row.payment_date)
+        return [ :error, I18n.t("imports.rows.payment_date_out_of_range", date: I18n.l(row.payment_date), number: row.member_number,
+                                                                            from: I18n.l(window.first), to: I18n.l(window.last)) ]
+      end
+
+      if (problem = value_problem)
+        return [ :error, problem ]
       end
 
       matches = contact_matches.to_a
@@ -31,13 +44,39 @@ module Imports
       [ :conflict, I18n.t("imports.rows.lookalike"), lookalikes.map(&:id) ] if lookalikes.any?
     end
 
+    # Valeur que le fichier ne donne pas clairement : à corriger, plutôt que d'enregistrer des espèces, une
+    # adhésion sans paiement ou une fiche sans date de naissance.
+    def value_problem
+      raw = row.data
+      return I18n.t("imports.rows.birth_date_invalid", value: raw["birth_date"]) unless row.birth_date_acceptable?
+      return I18n.t("imports.rows.payment_method_unknown", value: raw["payment_method"].presence || "∅") unless row.payment_method
+
+      I18n.t("imports.rows.amount_missing", value: raw["amount"].presence || "∅") unless row.amount_cents.positive? || offered?
+    end
+
+    # Classe puis écrit la ligne : [statut, message, ids des fiches concernées, fiche créée ou complétée].
+    def import!
+      status, message, person_ids = classify
+      person =
+        case status
+        when nil then create_person!
+        when :renewal then renew!(Person.find(person_ids.first))
+        end
+      status = { nil => :created, renewal: :renewed }.fetch(status, status)
+      message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
+      [ status, message, Array(person_ids), person ]
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique, Error => e
+      [ :error, e.message, [], nil ]
+    end
+
     # drop_conflicting_contacts : arbitrage « créer sans l'email / le téléphone déjà pris » (ex. enfant inscrit
     # avec l'email du parent) ; le numéro d'adhérent reste celui du fichier.
     def create_person!(drop_conflicting_contacts: false)
       ActiveRecord::Base.transaction do
-        person = Person.create!(person_attributes(drop_conflicting_contacts))
+        # Datée du paiement du fichier, pas du jour de l'import : c'est ce qui construit l'historique.
+        person = Person.create!(person_attributes(drop_conflicting_contacts).merge(created_at: row.payment_date))
         record_member_number(person)
-        NewsletterSubscriber.find_or_create_by(email: person.email) if row.newsletter? && person.email
+        apply_newsletter_answer(person)
         add_membership(person)
         person
       end
@@ -49,8 +88,10 @@ module Imports
       ActiveRecord::Base.transaction do
         track_current_number(person)
         record_member_number(person)
+        apply_newsletter_answer(person)
         add_membership(person)
         rebuild_number_chain(person)
+        date_from_first_payment(person)
       end
       person
     end
@@ -59,6 +100,40 @@ module Imports
     private
 
     attr_reader :row, :recorded_by
+
+    # Le choix le plus récent compte, sur le papier ou sur le site : « Oui » inscrit, « Non » désinscrit, vide ne
+    # change rien. Un formulaire plus ancien qu'une adhésion déjà en base ne change rien non plus.
+    def apply_newsletter_answer(person)
+      return if person.email.blank? || person.memberships.exists?(created_at: (row.payment_date + 1).beginning_of_day..)
+
+      subscriber = NewsletterSubscriber.find_by(email: person.email)
+      subscriber&.update!(person:) if subscriber && subscriber.person.nil?
+      return if subscriber && !chosen_before_this_form?(subscriber)
+
+      if row.newsletter? && !subscriber&.subscribed?
+        subscriber ||= NewsletterSubscriber.new(email: person.email, person:, source: "import")
+        subscriber.update!(subscribed: true, subscribed_at: row.payment_date, unsubscribed_at: nil)
+      elsif row.newsletter_refused? && subscriber&.subscribed?
+        subscriber.update!(subscribed: false, unsubscribed_at: row.payment_date)
+      end
+    end
+
+    # Sans origine : inscrit par un ancien import, daté du jour de l'import et non du formulaire.
+    def chosen_before_this_form?(subscriber)
+      return true if subscriber.subscribed? && subscriber.source.blank?
+
+      chosen_at = subscriber.subscribed? ? subscriber.subscribed_at : subscriber.unsubscribed_at
+      chosen_at.present? && chosen_at.to_date < row.payment_date
+    end
+
+    # Une seule information commune suffit : un nom ou un contact a pu être corrigé sur la fiche depuis.
+    # Sans nom complet ni rien d'autre à comparer, rien ne dit que c'est quelqu'un d'autre.
+    def already_imported?(owner)
+      return true if row.same_identity?(owner)
+
+      known = %i[birth_date email phone].filter_map { |field| [ row.public_send(field), owner.public_send(field) ].then { |pair| pair if pair.all?(&:present?) } }
+      known.any? { |value, stored| value == stored } || (known.empty? && (row.first_name.blank? || row.last_name.blank?))
+    end
 
     # Le numéro est déjà connu, sur une fiche ou dans un historique : la ligne a déjà été importée.
     def number_owner
@@ -79,7 +154,7 @@ module Imports
 
     def known_years(person)
       numbers = person.member_number_histories.pluck(:member_number) << person.member_number
-      numbers.compact.filter_map { |number| MemberNumberManagement::Policy.parse(number)&.dig(:year)&.to_i }
+      numbers.compact.filter_map { |number| MemberNumbers::Policy.parse(number)&.dig(:year)&.to_i }
     end
 
     # Même nom et même date de naissance, contacts différents (email ou téléphone changé) : à arbitrer.
@@ -108,6 +183,7 @@ module Imports
         first_name: row.first_name, last_name: row.last_name, email: email, phone: phone, birth_date: row.birth_date,
         address: row.address, zip_code: row.zip_code, town: row.town, occupation: row.occupation,
         specialty: row.specialty, image_rights: row.image_rights?, get_involved: row.get_involved?,
+        emergency_contact_name: row.emergency_contact_name, emergency_contact_phone: row.emergency_contact_phone,
         member_number: row.member_number
       }
     end
@@ -116,7 +192,7 @@ module Imports
     def record_member_number(person)
       return if row.member_number.blank? || person.member_number_histories.exists?(member_number: row.member_number)
 
-      parsed = MemberNumberManagement::Policy.parse(row.member_number)
+      parsed = MemberNumbers::Policy.parse(row.member_number)
       person.member_number_histories.create!(
         member_number: row.member_number, membership_type: parsed&.dig(:type) || "Cirque",
         year: parsed&.dig(:year)&.to_i || row.payment_date.year,
@@ -130,7 +206,7 @@ module Imports
       number = person.member_number
       return if number.blank? || person.member_number_histories.exists?(member_number: number)
 
-      parsed = MemberNumberManagement::Policy.parse(number)
+      parsed = MemberNumbers::Policy.parse(number)
       year = parsed&.dig(:year)&.to_i || person.created_at.year
       first_start = person.memberships.where(started_at: Date.new(year).all_year).minimum(:started_at)
       person.member_number_histories.create!(
@@ -159,8 +235,9 @@ module Imports
       started_at = membership_start(person)
       ended_at = started_at + 1.year
       membership = person.memberships.create!(membership_type: type, started_at: started_at, ended_at: ended_at,
-                                               status: ended_at >= Date.current ? :active : :expired)
-      record_payment(person, membership, type) if row.amount_cents.positive?
+                                               status: ended_at >= Date.current ? :active : :expired,
+                                               created_at: row.payment_date)
+      record_payment(person, membership, type)
     end
 
     # Comme au comptoir (Person#membership_purchase_kind, :renewal) : payé avant la fin de l'adhésion
@@ -170,11 +247,22 @@ module Imports
       previous_end ? previous_end.to_date + 1 : row.payment_date
     end
 
+    def offered? = row.payment_method == "offered"
+
+    # Une fiche connue reçoit un paiement plus ancien (import d'une année passée) : elle date de ce paiement.
+    def date_from_first_payment(person)
+      return unless row.payment_date < person.created_at.to_date
+
+      person.update_column(:created_at, row.payment_date) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    # « Offert » : le montant du fichier désigne le tarif, rien n'est encaissé (paiement offert à 0).
     def record_payment(person, membership, type)
+      cents = offered? ? 0 : row.amount_cents
       result = People::PaymentRecorder.new(
         person: person, recorded_by_id: recorded_by.id, payment_method: row.payment_method, status: "success",
-        total_cents: row.amount_cents, notes: "Import CSV",
-        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: row.amount_cents, description: type.name } ]
+        total_cents: cents, notes: "Import CSV", offer_reason: ("Import CSV" if offered?),
+        payment_lines: [ { item_type: "Membership", item_id: membership.id, amount_cents: cents, description: type.name } ]
       ).call
       raise Error, result.message unless result.success?
 
