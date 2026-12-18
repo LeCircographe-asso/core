@@ -78,7 +78,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 
 ## 5. Ouverture
 
-- [ ] `sitemap.xml` créé et référencé dans `robots.txt` (aucun n'existe), soumis à Search Console.
+- [ ] `sitemap.xml` (accueil seul, seule page indexable) référencé dans `robots.txt` : fait ; à soumettre à Search Console le jour de l'ouverture.
 - [ ] `config/deploy.production.yml` : `MAILER_DELIVERIES_ENABLED: true`, `MAINTENANCE_MODE: false` (`SEO_INDEXABLE` est déjà à `true`), puis redéploiement complet (le drapeau `tmp/maintenance.flag` ne peut qu'ajouter de la maintenance).
 - [ ] Pré-vol : « Ready. » sans `WARN` restant non assumé.
 - [ ] Email de test reçu hors spam (SPF/DKIM `pass`), filtres Gmail créés ([`../mailers/mailjet.md`](../mailers/mailjet.md)).

@@ -11,3 +11,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+
+# Seule la page d'accueil y figure : c'est la seule page indexable (config.x.seo_indexable_actions).
+Sitemap: https://lecircographe.fr/sitemap.xml
