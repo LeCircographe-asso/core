@@ -4,24 +4,12 @@
  */
 import gsap from "../../../../vendor/javascript/gsap/index.js"
 import ScrollTrigger from "../../../../vendor/javascript/gsap/ScrollTrigger.js"
-import ScrollSmoother from "../../../../vendor/javascript/gsap/ScrollSmoother.js"
-import Flip from "../../../../vendor/javascript/gsap/Flip.js"
-import Observer from "../../../../vendor/javascript/gsap/Observer.js"
 import Draggable from "../../../../vendor/javascript/gsap/Draggable.js"
-import MotionPathPlugin from "../../../../vendor/javascript/gsap/MotionPathPlugin.js"
-import CustomEase from "../../../../vendor/javascript/gsap/CustomEase.js"
-import TextPlugin from "../../../../vendor/javascript/gsap/TextPlugin.js"
 
-gsap.registerPlugin(
-  ScrollTrigger,
-  ScrollSmoother,
-  Flip,
-  Observer,
-  Draggable,
-  MotionPathPlugin,
-  CustomEase,
-  TextPlugin
-)
+// Only the plugins the app uses: each one weighs on every page.
+//   ScrollTrigger → public_animations.js   Draggable → carousel_controller.js
+// To add one, import and register it here, then rebuild (bundle exec rake gsap:bootstrap).
+gsap.registerPlugin(ScrollTrigger, Draggable)
 
 const trackedContexts = []
 
@@ -45,9 +33,6 @@ function revertTrackedContexts () {
 function cleanupBeforeTurboCache () {
   revertTrackedContexts()
 
-  const smoother = ScrollSmoother.get()
-  if (smoother) smoother.kill()
-
   ScrollTrigger.getAll().forEach((st) => st.kill())
   ScrollTrigger.clearScrollMemory()
 
@@ -64,14 +49,4 @@ export function installGsapTurboLifecycle () {
 
 installGsapTurboLifecycle()
 
-export {
-  gsap,
-  ScrollTrigger,
-  ScrollSmoother,
-  Flip,
-  Observer,
-  Draggable,
-  MotionPathPlugin,
-  CustomEase,
-  TextPlugin
-}
+export { gsap, ScrollTrigger, Draggable }
