@@ -9,7 +9,7 @@ RSpec.describe "Consent gate", type: :request do
   before { login_as(user) }
 
   it "sends the member to the consent page before their space" do
-    get user_path(user)
+    get user_path
 
     expect(response).to redirect_to(edit_consent_path)
   end
@@ -36,12 +36,12 @@ RSpec.describe "Consent gate", type: :request do
   end
 
   it "records both timestamps and returns to the requested page" do
-    get user_path(user)
+    get user_path
 
     patch consent_path, params: { terms: "1", privacy: "1" }
 
     expect(user.reload).to have_attributes(terms_accepted_at: be_present, privacy_accepted_at: be_present)
-    expect(response).to redirect_to(user_path(user))
+    expect(response).to redirect_to(user_path)
   end
 
   it "lets an account that already consented through" do
@@ -60,7 +60,7 @@ RSpec.describe "Consent gate", type: :request do
     end
 
     it "asks again, naming only the changed text and its version" do
-      get user_path(user)
+      get user_path
       expect(response).to redirect_to(edit_consent_path)
 
       follow_redirect!
@@ -72,7 +72,7 @@ RSpec.describe "Consent gate", type: :request do
     it "lets the account through once accepted again" do
       patch consent_path, params: { terms: "1", privacy: "1" }
 
-      get user_path(user)
+      get user_path
       expect(response).not_to redirect_to(edit_consent_path)
     end
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -85,7 +85,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.datetime "published_at"
     t.string "title"
     t.datetime "updated_at", null: false
+    t.string "slug", null: false
     t.index ["published_at"], name: "index_blogs_on_published_at"
+    t.index ["slug"], name: "index_blogs_on_slug", unique: true
   end
 
   create_table "board_members", force: :cascade do |t|
@@ -228,9 +230,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "summary"
     t.string "ticketing_url"
     t.datetime "updated_at", null: false
+    t.string "slug", null: false
     t.index ["category"], name: "index_events_on_category"
     t.index ["creator_id"], name: "index_events_on_creator_id"
     t.index ["date"], name: "index_events_on_date"
+    t.index ["slug"], name: "index_events_on_slug", unique: true
     t.index ["status"], name: "index_events_on_status"
   end
 

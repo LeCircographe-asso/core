@@ -4,6 +4,9 @@
 # (blogs_controller, /actualites). L'interrupteur `blog` (FeatureFlag) masque tout, publié ou non.
 class Blog < ApplicationRecord
   include AttachedImageValidatable
+  include Sluggable
+
+  slugged_from :title
 
   STATUSES = %w[draft published].freeze
 

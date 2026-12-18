@@ -29,6 +29,8 @@ class BlogsController < ApplicationController
   end
 
   def show
+    return redirect_to(blog_path(@blog), status: :moved_permanently) if @blog.readable_param_differs?(params[:id])
+
     @tags = @blog.tags
   end
 
@@ -41,7 +43,7 @@ class BlogsController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_blog
-    @blog = Blog.find(params.expect(:id))
+    @blog = Blog.find_by_param!(params.expect(:id))
     raise ActiveRecord::RecordNotFound if @blog.draft? && !current_user&.can_access_admin_zone?
   end
 

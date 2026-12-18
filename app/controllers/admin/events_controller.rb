@@ -19,7 +19,7 @@ module Admin
     end
 
     def edit
-      @event = Event.find params.expect(:id)
+      @event = Event.find_by_param!(params.expect(:id))
       add_breadcrumb I18n.t("breadcrumbs.admin.events.events"), admin_events_path
       add_breadcrumb @event.title, event_path(@event)
       add_breadcrumb I18n.t("breadcrumbs.admin.common.edit"), nil
@@ -36,7 +36,7 @@ module Admin
     end
 
     def update
-      @event = Event.find params.expect(:id)
+      @event = Event.find_by_param!(params.expect(:id))
       if @event.update(event_params)
         redirect_to event_path(@event), notice: t(".updated")
       else
@@ -45,7 +45,7 @@ module Admin
     end
 
     def destroy
-      event = Event.find(params.expect(:id))
+      event = Event.find_by_param!(params.expect(:id))
       if event.destroy
         respond_to do |format|
           format.html { redirect_to admin_events_path, notice: t(".destroyed_notice") }
