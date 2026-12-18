@@ -3,13 +3,14 @@
 require "ostruct"
 
 module People
-  # Corrects a mistake on the ongoing membership (type or dates). Never touches the payment or the member
-  # number. To stop a membership: MembershipDeactivator, or PaymentCanceller when the sale itself was wrong.
+  # Corrects a mistake on the ongoing membership (type or dates). Never touches the payment. A corrected type
+  # that changes the number's letter (C/U) gives a new member number, traced, as an upgrade does.
+  # To stop a membership: MembershipDeactivator, or PaymentCanceller when the sale itself was wrong.
   class MembershipUpdater
     include ActiveModel::Model
     include ActiveModel::Attributes
 
-    Result = Struct.new(:success?, :membership, :errors, :message, keyword_init: true)
+    Result = Struct.new(:success?, :membership, :new_member_number, :errors, :message, keyword_init: true)
 
     attr_accessor :membership
 
@@ -46,11 +47,13 @@ module People
         check_dates!(target_membership)
         check_type!(target_membership) if target_membership.membership_type_id_changed?
         target_membership.save!
+        new_member_number = match_member_number!(target_membership, user) if target_membership.saved_change_to_membership_type_id?
         trace(target_membership, user)
 
         Result.new(
           success?: true,
           membership: target_membership,
+          new_member_number: new_member_number,
           errors: [],
           message: I18n.t("services.success.membership_updated")
         )
@@ -90,6 +93,18 @@ module People
       return if type.circus? || person.currently_active_contributions.none?
 
       raise I18n.t("services.errors.membership_correction.active_contributions")
+    end
+
+    # YYTNNN: the letter says Circus (C) or Basic (U). Returns the new number, or nil when it did not change.
+    def match_member_number!(membership, user)
+      person = membership.person
+      wanted = membership.membership_type.circus? ? "CIRQUE" : "BASIQUE"
+      current_code = MemberNumbers::Policy.parse(person.member_number)&.dig(:type_code)
+      return if current_code.nil? || current_code == MemberNumbers::Policy.type_code_for(wanted)
+
+      # Dans l'année où l'adhésion commence : l'historique et l'export rangent les numéros par cycle.
+      MemberNumbers.reissue!(person, membership_type: wanted, recorded_by: user, year: membership.started_at.year,
+                                     reason: "Correction du type d'adhésion (#{membership.membership_type.name})")
     end
 
     # The membership keeps no history of its corrections: the log says who changed what (ids only).
