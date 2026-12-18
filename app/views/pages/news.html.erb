@@ -11,7 +11,7 @@
   </div>
 </section>
 
-<section id="pratiques-regulieres" class="public-section-shell public-anchor-section fade-in">
+<section id="pratiques-regulieres" class="public-section-shell public-anchor-section" data-gsap-reveal="self">
   <header class="max-w-4xl mx-auto text-center space-y-4">
     <p class="section-eyebrow"><%= t("views.pages.news.circus.eyebrow") %></p>
     <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t("views.pages.news.circus.heading") %></h2>
@@ -29,7 +29,7 @@
   </div>
 </section>
 
-<section id="arts-graphiques" class="py-12 sm:py-14 lg:py-16 px-4 sm:px-8 fade-in">
+<section id="arts-graphiques" class="py-12 sm:py-14 lg:py-16 px-4 sm:px-8" data-gsap-reveal="self">
   <div class="public-surface max-w-5xl mx-auto overflow-hidden">
     <div class="flex flex-col lg:flex-row">
       <div class="lg:w-2/5 h-60 lg:h-auto">
@@ -45,7 +45,7 @@
   </div>
 </section>
 
-<section id="evenements" class="public-section-shell fade-in space-y-10">
+<section id="evenements" class="public-section-shell space-y-10" data-gsap-reveal="self">
   <header class="max-w-4xl mx-auto text-center space-y-4">
     <p class="section-eyebrow"><%= t("views.pages.news.events.eyebrow") %></p>
     <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t(blog_enabled? ? "views.pages.news.events.heading" : "views.pages.news.events.heading_without_news") %></h2>
@@ -106,7 +106,7 @@
   </section>
 </section>
 
-<section id="autres-projets" class="py-12 sm:py-14 lg:py-16 px-4 sm:px-8 fade-in">
+<section id="autres-projets" class="py-12 sm:py-14 lg:py-16 px-4 sm:px-8" data-gsap-reveal="self">
   <div class="public-surface max-w-5xl mx-auto overflow-hidden"
        data-controller="accordion">
 
@@ -129,7 +129,7 @@
       </div>
     </details>
 
-    <div class="projet-sep" aria-hidden="true"></div>
+    <div class="projet-sep" aria-hidden="true" data-gsap-reveal-line></div>
 
     <details id="projet-rencontres">
       <summary class="accordion-summary group w-full flex items-center justify-between gap-4 px-6 sm:px-8 py-5 text-left hover:bg-gray-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary"
@@ -144,7 +144,7 @@
       </div>
     </details>
 
-    <div class="projet-sep" aria-hidden="true"></div>
+    <div class="projet-sep" aria-hidden="true" data-gsap-reveal-line></div>
 
     <details id="projet-capsules">
       <summary class="accordion-summary group w-full flex items-center justify-between gap-4 px-6 sm:px-8 py-5 text-left hover:bg-gray-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary"
@@ -166,20 +166,11 @@
   .projet-sep {
     height: 1px;
     background: linear-gradient(to right, transparent, rgba(31,92,85,0.25) 20%, rgba(31,92,85,0.25) 80%, transparent);
-    transform: scaleX(0);
     transform-origin: center;
-    animation: sep-grow 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
-    animation-play-state: paused;
-  }
-  .fade-in.visible .projet-sep { animation-play-state: running; }
-  .fade-in.visible .projet-sep:nth-of-type(2) { animation-delay: 0.1s; }
-  .fade-in.visible .projet-sep:nth-of-type(3) { animation-delay: 0.25s; }
-  @keyframes sep-grow {
-    to { transform: scaleX(1); }
   }
 </style>
 
-<section class="py-10 sm:py-16 fade-in">
+<section class="py-10 sm:py-16" data-gsap-reveal="self">
   <div class="w-full relative">
     <div class="carousel overflow-hidden rounded-2xl md:[--carousel-per-view:2] xl:[--carousel-per-view:3] md:[--carousel-gap:20px] xl:[--carousel-gap:24px]"
          data-controller="carousel">
@@ -218,12 +209,12 @@
     </div>
   </div>
 
-  <div class="mt-6 text-center fade-in">
+  <div class="mt-6 text-center" data-gsap-reveal="self">
     <%= link_to t("views.pages.news.photos.all"), page_path("gallery"), class: "public-cta-pill" %>
   </div>
 </section>
 
-<section class="text-center mt-12 mb-20 space-y-4 fade-in">
+<section class="text-center mt-12 mb-20 space-y-4" data-gsap-reveal="self">
   <div class="public-surface max-w-3xl mx-auto px-6 sm:px-10 py-8 space-y-4">
     <p class="text-lg text-gray-700 font-medium"><%= t("views.pages.news.cta.body") %></p>
     <%= link_to t("views.pages.news.cta.button"), page_path("news", anchor: "evenements"), class: "public-cta" %>

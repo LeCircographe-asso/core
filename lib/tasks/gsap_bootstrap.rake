@@ -12,6 +12,7 @@ namespace :gsap do
       entry.to_s,
       "--bundle",
       "--format=esm",
+      "--minify",
       "--outfile=#{outfile}",
       "--legal-comments=none"
     ]

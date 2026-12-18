@@ -1,6 +1,6 @@
 <%# Grille masonry + lightbox. items : [{ thumb:, full:, alt: }]
-    Pas de .fade-in sur cette section : son transform calait la lightbox (position: fixed) sur la
-    section au lieu de l'écran, et une grille très longue n'atteint jamais le seuil qui la rend visible. %>
+    Pas d'apparition au défilement (data-gsap-reveal) sur cette section : son transform calait la lightbox
+    (position: fixed) sur la section au lieu de l'écran, et une grille très longue n'atteint jamais le seuil. %>
 <section class="mb-12" data-controller="lightbox">
 
   <%# ── Grille masonry CSS columns ── %>
@@ -31,10 +31,11 @@
     <% end %>
   </div>
 
-  <%# ── Lightbox unique : une <dialog> plein écran. Échap et le focus sont gérés par le navigateur,
-       un clic autour de l'image (sur la <dialog> elle-même) la ferme via modal_dialogs.js. ── %>
+  <%# ── Lightbox unique : une <dialog> plein écran. Le focus est géré par le navigateur ; Échap, ×
+       et un clic autour de l'image (sur la <dialog> elle-même) la ferment avec le retour de la
+       photo vers sa vignette (lightbox_controller.js). ── %>
   <dialog data-lightbox-target="dialog"
-          data-action="close->lightbox#reset keydown->lightbox#navigate"
+          data-action="close->lightbox#reset cancel->lightbox#cancel click->lightbox#backdrop keydown->lightbox#navigate"
           class="modal modal-fullscreen"
           aria-label="<%= t("views.pages.gallery.lightbox_label") %>">
 
