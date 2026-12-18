@@ -165,7 +165,7 @@ RSpec.describe "Passwords", type: :request do
         get request_reset_passwords_path
       end.to have_enqueued_mail(PasswordsMailer, :reset).with(user)
 
-      expect(response).to redirect_to(user_path(user))
+      expect(response).to redirect_to(user_path)
     end
 
     it "redirects guests to sign in" do

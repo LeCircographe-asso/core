@@ -9,7 +9,7 @@
             <!-- Elements grouped on the right for mobile: never shown next to the desktop menu (hence the !) -->
             <div class="flex items-center min-[844px]:hidden!">
                 <% if authenticated? && Current.user %>
-                <%= link_to user_path(Current.user), class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: t("views.shared.navbar.my_space"), class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
+                <%= link_to user_path, class: "flex mr-3 select-none", data: { turbo_preload: "false" } do %><%= image_tag("users.png", alt: t("views.shared.navbar.my_space"), class: "w-8 h-8 rounded-full hover:ring-2 hover:ring-brand-accent/40") %><% end %>
                 <% end %>
 
                 <!-- Hamburger button (mobile and tablet) -->
@@ -104,7 +104,7 @@
                     </div>
                     <ul class="py-2 text-sm text-gray-700">
                         <li>
-                            <%= link_to t("views.shared.navbar.profile"), user_path(Current.user), class: "block px-4 py-2 hover:bg-gray-100", data: { turbo_preload: "false" } %>
+                            <%= link_to t("views.shared.navbar.profile"), user_path, class: "block px-4 py-2 hover:bg-gray-100", data: { turbo_preload: "false" } %>
                         </li>
                         <% if Current.user.can_access_admin_zone? %>
                         <li>
@@ -259,7 +259,7 @@
                 <% if Current.user.can_access_admin_zone? %>
                 <!-- For privileged users: display 4 buttons in a 2x2 grid -->
                 <div class="grid grid-cols-2 gap-3">
-                    <%= link_to t("views.shared.navbar.profile"), user_path(Current.user), class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200", data: { turbo_preload: "false" } %>
+                    <%= link_to t("views.shared.navbar.profile"), user_path, class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200", data: { turbo_preload: "false" } %>
                     <%= link_to t("views.shared.navbar.dashboard"), admin_dashboard_index_path, class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200" %>
                     <%= link_to t("views.shared.navbar.settings"), settings_path, class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200" %>
                     <%= button_to t("views.shared.navbar.logout"), session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "text-center py-2 px-4 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer" %>
@@ -267,7 +267,7 @@
                 <% else %>
                 <!-- For unprivileged users: show 3 buttons -->
                 <div class="grid grid-cols-2 gap-3">
-                    <%= link_to t("views.shared.navbar.profile"), user_path(Current.user), class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200", data: { turbo_preload: "false" } %>
+                    <%= link_to t("views.shared.navbar.profile"), user_path, class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200", data: { turbo_preload: "false" } %>
                     <%= link_to t("views.shared.navbar.settings"), settings_path, class: "text-center py-2 px-4 bg-gray-100 rounded-lg hover:bg-gray-200" %>
                     <%= button_to t("views.shared.navbar.logout"), session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "text-center py-2 px-4 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 col-span-2 cursor-pointer" %>
                 </div>

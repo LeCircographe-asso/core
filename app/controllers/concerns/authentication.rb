@@ -149,7 +149,7 @@ module Authentication
     return root_path unless user
     return admin_dashboard_index_path if user.can_access_admin_zone?
 
-    user_path(user)
+    user_path
   end
 
   def non_gettable_redirect_path?(path)

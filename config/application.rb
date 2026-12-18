@@ -75,9 +75,12 @@ Rails.application.configure do
   # Bascule à true (via variable d'env SEO_INDEXABLE) le jour du lancement SEO.
   config.x.seo_indexable = ActiveModel::Type::Boolean.new.cast(ENV["SEO_INDEXABLE"])
 
-  # Whitelist des actions indexables une fois seo_indexable activé. Volontairement
-  # restreinte à la home : indexer les 8 pages publiques ferait remonter Google
-  # Sitelinks (liste de sous-pages sous le résultat principal), ce qu'on ne veut
-  # pas tant que le contenu de ces pages n'est pas optimisé pour le SEO.
-  config.x.seo_indexable_actions = %w[home#index]
+  # Pages Google may index once seo_indexable is on: the content pages, so the site can be
+  # found by what it offers (events, membership, gallery…). Legal pages, account and token
+  # pages, and the admin answer noindex. Google groups the pages of one site under a single
+  # result (with sub-links it chooses itself), so this does not fill the results page.
+  # The sitemap (/sitemap.xml) lists exactly these pages.
+  config.x.seo_indexable_actions = %w[home#index events#show gallery_albums#show blogs#show]
+  # pages#show serves both content and legal pages: only these page ids are indexable.
+  config.x.seo_indexable_pages = %w[about association become_member news gallery faq contact_us]
 end

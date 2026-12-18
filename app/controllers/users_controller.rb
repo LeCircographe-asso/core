@@ -37,7 +37,7 @@ class UsersController < ApplicationController
           flash.now[:notice] = t(".coordinates_updated")
           render turbo_stream: profile_contact_section_update_streams(@user)
         end
-        format.html { redirect_to user_path(@user, anchor: "contact"), notice: t(".coordinates_updated") }
+        format.html { redirect_to user_path(anchor: "contact"), notice: t(".coordinates_updated") }
       end
     else
       keep_refused_coordinates
@@ -90,7 +90,7 @@ class UsersController < ApplicationController
 
     # If authenticated, redirect to settings (no form for connected users)
     if authenticated? && Current.user.present?
-      redirect_to user_path(Current.user, anchor: "account"), notice: t(".manage_newsletter_notice")
+      redirect_to user_path(anchor: "account"), notice: t(".manage_newsletter_notice")
       return
     end
 

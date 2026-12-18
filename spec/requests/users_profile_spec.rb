@@ -10,17 +10,17 @@ RSpec.describe "User profile (users#show)", type: :request do
     before { login_as(user) }
 
     it "greets the member, with one profile picture in the header, for phones only" do
-      get user_path(user)
+      get user_path
 
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("h1").text.squish).to eq(I18n.t("users.space.greeting", first_name: "Ada"))
-      header_pictures = page.css("nav a[href='#{user_path(user)}'] img")
+      header_pictures = page.css("nav a[href='#{user_path}'] img")
       expect(header_pictures.size).to eq(1)
       expect(header_pictures.first.ancestors("div").first["class"]).to include("min-[844px]:hidden!")
     end
 
     it "shows adhesion CTA for a user without membership history" do
-      get user_path(user)
+      get user_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="overview"')
       expect(response.body).to include('id="contact"')
@@ -37,7 +37,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       create(:membership, person: person_without_membership, membership_type: create(:membership_type, :basic),
                           started_at: 2.years.ago, ended_at: 1.month.ago, status: :expired)
 
-      get user_path(user)
+      get user_path
       expect(response.body).to include("Adhésion terminée")
       expect(response.body).to include("Renouveler mon adhésion")
       expect(response.body).to include("Fin de la dernière adhésion")
@@ -48,7 +48,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       circus_user = create(:user, person: circus_person)
       login_as(circus_user)
 
-      get user_path(circus_user)
+      get user_path
       expect(response.body).to include("Adhésion active")
       expect(response.body).to include("Cotisations actives")
       expect(response.body).to include("Aucune cotisation active")
@@ -61,13 +61,13 @@ RSpec.describe "User profile (users#show)", type: :request do
       staff_user = create(:user, :admin, person: staff_person)
       login_as(staff_user)
 
-      get user_path(staff_user)
+      get user_path
       expect(response.body).to include("Espace administration")
       expect(response.body).to include(admin_root_path)
     end
 
     it "does not show the administration link to standard visitors" do
-      get user_path(user)
+      get user_path
       expect(response.body).not_to include("Espace administration")
     end
   end
@@ -79,7 +79,7 @@ RSpec.describe "User profile (users#show)", type: :request do
     before { login_as(user) }
 
     it "updates postal coordinates and lands on the contact section" do
-      patch user_path(user), params: {
+      patch user_path, params: {
         user: {
           phone: "0612345678",
           address: "1 rue du Cirque",
@@ -90,7 +90,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       }
 
       expect(response).to be_redirect
-      expect(response.location).to end_with("#{user_path(user)}#contact")
+      expect(response.location).to end_with("#{user_path}#contact")
       follow_redirect!
       expect(response.body).to include(I18n.t("users.update.coordinates_updated"))
 
@@ -103,7 +103,7 @@ RSpec.describe "User profile (users#show)", type: :request do
     end
 
     it "returns turbo-stream replacements for the contact section and flash" do
-      patch user_path(user),
+      patch user_path,
             params: {
               user: {
                 phone: "0612345678",
@@ -126,7 +126,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       streamed = section.call(Nokogiri::HTML(response.body).at_css("template").inner_html, "turbo-frame")
       expect(Nokogiri::HTML(response.body).at_css("[target=welcome_banner] template").inner_html).to include("line-through")
 
-      get user_path(user)
+      get user_path
       expect(section.call(response.body, "turbo-frame")).to eq(streamed)
     end
   end
@@ -136,7 +136,7 @@ RSpec.describe "User profile (users#show)", type: :request do
     user = create(:user)
     login_as(user)
 
-    patch user_path(user), params: { user: { phone: "0611111111", address: "1 rue du Cirque" } },
+    patch user_path, params: { user: { phone: "0611111111", address: "1 rue du Cirque" } },
                            headers: { "Accept" => Mime[:turbo_stream].to_s }
 
     section = Nokogiri::HTML(Nokogiri::HTML(response.body).at_css("template").inner_html)
@@ -152,7 +152,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       user = create(:user)
       login_as(user)
 
-      delete user_path(user)
+      delete user_path
 
       expect(response).to redirect_to(root_path)
       expect(user.reload).to be_deleted
@@ -167,7 +167,7 @@ RSpec.describe "User profile (users#show)", type: :request do
       volunteer = create(:user, system_role: :volunteer)
       login_as(volunteer)
 
-      delete user_path(volunteer)
+      delete user_path
 
       expect(response).to redirect_to(settings_path)
       expect(volunteer.reload).not_to be_deleted

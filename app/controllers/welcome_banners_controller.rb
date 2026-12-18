@@ -4,6 +4,6 @@
 class WelcomeBannersController < ApplicationController
   def destroy
     Current.user.update!(welcome_dismissed_at: Time.current)
-    redirect_to user_path(Current.user), status: :see_other
+    redirect_to user_path, status: :see_other
   end
 end
