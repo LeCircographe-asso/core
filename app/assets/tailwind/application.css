@@ -256,6 +256,15 @@
     background-color: #fff8f8;
     opacity: 0.2;
   }
+
+  /* Firefox ne connaît pas ::-webkit-scrollbar : il prend les couleurs standard. Réservé aux navigateurs
+     sans ::-webkit-scrollbar, car Chrome ignore les styles ::-webkit-scrollbar dès que scrollbar-color
+     est posé sur l'élément. */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--color-brand-primary) #fff8f8;
+    }
+  }
 }
 
 @layer utilities {

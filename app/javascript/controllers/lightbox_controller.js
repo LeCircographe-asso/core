@@ -105,12 +105,15 @@ export default class extends Controller {
     this.close()
   }
 
-  // Runs on the dialog's "close" event, whatever closed it.
+  // Runs on the dialog's "close" event, whatever closed it. The dialog still fades out for 200 ms
+  // after that (modal.css): the image is hidden first, or the photo would jump back to full size
+  // and then show as a broken image with its alt text while the dialog disappears.
   reset() {
     this.#token()
     this.closing = false
     this.dialogTarget.removeAttribute("data-closing")
     gsap.killTweensOf(this.imageTarget)
+    this.imageTarget.hidden = true
     this.#clear()
     this.imageTarget.removeAttribute("src")
   }
@@ -133,6 +136,7 @@ export default class extends Controller {
 
     this.imageTarget.src = item.src
     this.imageTarget.alt = item.alt
+    this.imageTarget.hidden = false
 
     if (this.hasCounterTarget) {
       this.counterTarget.textContent = `${this.currentIndex + 1} / ${this.items.length}`
