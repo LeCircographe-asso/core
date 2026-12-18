@@ -189,6 +189,7 @@ RSpec.describe "Continuer avec Google", type: :request do
       google_callback
       follow_redirect!
       expect(response.body).to include(I18n.t("google_accounts.new.other_address"))
+      expect(response.body).to include('data-confirm-ignore="true"') # no generic "are you sure" on this button
 
       delete google_account_path
       expect(response).to redirect_to(new_session_path)

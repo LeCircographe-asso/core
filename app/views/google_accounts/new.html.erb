@@ -24,7 +24,9 @@
       <% unless @person %>
         <div class="mt-6 rounded-lg border border-brand-primary/30 bg-brand-primary/5 p-3 text-center text-sm text-gray-700">
           <p><%= t(".other_address") %></p>
+          <%# A DELETE that removes nothing the person sees: no "are you sure" (confirm_modal.js). %>
           <%= button_to t(".sign_in_instead"), google_account_path, method: :delete, form_class: "mt-1",
+                        form: { data: { confirm_ignore: true } },
                         class: "touch-target font-semibold text-brand-primary hover:underline" %>
         </div>
       <% end %>

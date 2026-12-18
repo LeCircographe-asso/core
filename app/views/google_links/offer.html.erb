@@ -10,7 +10,7 @@
       <div class="mt-6 space-y-3">
         <%= button_to t(".accept"), accept_google_link_path, method: :post,
                       class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
-        <%= button_to t(".decline"), decline_google_link_path, method: :delete,
+        <%= button_to t(".decline"), decline_google_link_path, method: :delete, form: { data: { confirm_ignore: true } },
                       class: "touch-target w-full rounded-lg border border-gray-300 bg-white py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-brand-accent outline-offset-1" %>
       </div>
     </div>
