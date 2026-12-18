@@ -1,6 +1,6 @@
 # GSAP : quoi faire de plus, et mieux
 
-> **Statut** : proposition (exploration du 11/12/2026, branche `gsap-explore`). Repris dans `dev` le 18/12/2026 : pistes 1 et le correctif du minuteur de l'accueil (§ 3). Les autres prototypes restent sur `gsap-explore`, à porter un par un : `dev` a bougé depuis.
+> **Statut** : proposition (exploration du 11/12/2026, branche `gsap-explore`). Repris dans `dev` le 18/12/2026 : pistes 1 et 5, et le correctif du minuteur de l'accueil (§ 3). Les autres prototypes restent sur `gsap-explore`, à porter un par un : `dev` a bougé depuis.
 > **Public cible** : toi, pour choisir ce qu'on construit
 > **Base** : `chore/fonts-and-native-html` (modales `<dialog>`, carrousels scroll-snap, `<details>`). Les « Fichiers » cités renvoient à cette base ; `frontend_native.md` est devenu `frontend.md`.
 
@@ -21,7 +21,7 @@ En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil �
 | 2 | Tri admin : Draggable + Flip + clavier | trier sur téléphone devient possible, et accessible | M (la liste triable de `dev` a été réécrite) | faible | prototype sur `gsap-explore` |
 | 3 | Hygiène : `.fade-in` → révélations GSAP, `gsap.matchMedia` | « mouvement réduit » enfin respecté partout, un seul système | S (½ j) | faible | `.fade-in` : prototype sur `gsap-explore` ; correctif du minuteur **dans `dev`** ; reste `matchMedia` |
 | 4 | SplitText pour le titre d'accueil et les titres de page | titre lisible par les lecteurs d'écran, moins de code maison | S | faible | proposé |
-| 5 | Galerie : zoom depuis la vignette + balayage au doigt | effet « waouh » public, et navigation au doigt | M | moyen | prototype sur `gsap-explore` |
+| 5 | Galerie : zoom depuis la vignette + balayage au doigt | effet « waouh » public, et navigation au doigt | M | moyen | **dans `dev`** |
 | 6 | Frise (tambour d'années) : Draggable + Inertia | on « lance » les années, ça se pose sur une année | M | moyen | proposé |
 | 7 | Inertia sur les carrousels (souris) | un lancer fait passer plusieurs cartes | S | faible | à faire avec 6, sinon non |
 | 8 | Easing « maison » | cohérence des mouvements | XS | nul | constantes d'abord, CustomEase seulement si besoin |
@@ -36,7 +36,7 @@ Effort : XS < 1 h, S ≈ ½ jour, M ≈ 1 jour.
 
 **Constat** : le bundle enregistrait 8 plugins, mais l'app n'en utilise que 2 (ScrollTrigger, Draggable). Observer, Flip, MotionPath, CustomEase, TextPlugin et ScrollSmoother n'étaient importés nulle part. Le fichier n'était pas minifié non plus.
 
-**Fait** : `register.esbuild-entry.js` n'enregistre plus que ScrollTrigger et Draggable, et `rake gsap:bootstrap` ajoute `--minify`. Flip (tri admin, piste 2) et Observer (galerie, piste 5, 0 Ko) seront ajoutés avec leur piste.
+**Fait** : `register.esbuild-entry.js` n'enregistre plus que ScrollTrigger et Draggable, et `rake gsap:bootstrap` ajoute `--minify`. Observer (balayage de la galerie, piste 5) a été ajouté avec elle : 0 Ko, il est déjà dans ScrollTrigger. Flip (tri admin, piste 2) le sera avec sa piste.
 
 | Variante | Brut | Compressé (gzip) |
 |---|---|---|
