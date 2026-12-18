@@ -1217,6 +1217,7 @@ fr:
         deactivate_confirm_paid: "Arrêter l'adhésion de %{name} dès maintenant ? Le paiement reste enregistré. Pour la rouvrir, il faudra refaire une vente."
       update:
         success: Adhésion corrigée.
+        success_new_number: "Adhésion corrigée. Nouveau numéro d'adhérent : %{number}."
       destroy:
         deactivated: Adhésion arrêtée.
     notepads:

@@ -577,6 +577,7 @@ en:
         deactivate_confirm_paid: "Stop the membership of %{name} now? The payment stays recorded. Opening it again takes a new sale."
       update:
         success: "Membership updated."
+        success_new_number: "Membership updated. New member number: %{number}."
       destroy:
         deactivated: "Membership deactivated."
     payments:
