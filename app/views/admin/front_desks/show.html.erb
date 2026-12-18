@@ -80,6 +80,17 @@
               class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm", data: { front_desk_cart_target: "donation" } %>
       </div>
 
+      <% if current_user.can?("memberships.offer") %>
+        <div class="hidden" data-offer-fields-target="donationPaymentMethod">
+          <%= label_tag "checkout_donation_payment_method", t(".donation_payment_method"), class: "block text-sm font-medium text-gray-700" %>
+          <%= select_tag "checkout[donation_payment_method]",
+                options_for_select(payment_method_options.reject { |_, value| value == "offered" }),
+                id: "checkout_donation_payment_method",
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+          <p class="mt-1 text-xs text-gray-500"><%= t(".donation_payment_method_hint") %></p>
+        </div>
+      <% end %>
+
       <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-end sm:justify-between">
         <p class="text-lg text-gray-900">
           <%= t(".total") %> <strong data-front-desk-cart-target="total">0,00 €</strong>

@@ -152,6 +152,17 @@ RSpec.describe "Admin front desk", type: :request do
         expect(response.body).to include(I18n.t("admin.front_desk.checkouts.summary.title"))
       end
 
+      it "links the summary to the donation payment of an offered sale" do
+        login_as(create(:user, :admin, person: create(:person)))
+
+        checkout(items: { person.id.to_s => { person_id: person.id, membership_type_id: circus.id } },
+                 payment_method: "offered", offer_reason: "Bénévole", donation_euros: "5", donation_payment_method: "cheque")
+
+        donation = Payment.find_by!(payment_method: "cheque")
+        expect(donation.total_cents).to eq(500)
+        expect(response.body).to include("payment_row_#{donation.id}")
+      end
+
       it "checks in a member who has nothing to pay" do
         member = create(:person, :with_circus_membership)
         create(:contribution, person: member, contribution_formula: pack10, sessions_remaining: 4)

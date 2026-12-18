@@ -165,6 +165,21 @@ RSpec.describe 'Admin::Memberships', type: :request do
       expect(membership.reload.ended_at).to eq(Date.current + 3.months)
     end
 
+    it 'says the new member number when the corrected type changes it' do
+      login_as(create(:user, :admin))
+      year = Date.current.year.to_s.last(2)
+      membership.update!(membership_type: create(:membership_type, :basic))
+      person.update!(member_number: "#{year}U901")
+
+      patch admin_member_membership_path(person), headers: turbo, params: {
+        membership: { membership_type_id: create(:membership_type, :circus).id, started_at: membership.started_at, ended_at: membership.ended_at }
+      }
+
+      new_number = person.reload.member_number
+      expect(new_number).to match(/\A#{year}C\d{3}\z/)
+      expect(flash[:notice]).to eq(I18n.t('admin.memberships.update.success_new_number', number: new_number))
+    end
+
     it 'refuses a volunteer' do
       login_as(create(:user, :volunteer))
 

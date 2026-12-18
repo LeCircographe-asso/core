@@ -4,11 +4,12 @@
 # à la reprise d'adhésion. Les règles de format vivent dans Policy ; le changement
 # manuel et la suggestion admin dans MemberNumbers::Changer / MemberNumbers::Suggester.
 module MemberNumbers
-  # Génère un numéro d'adhérent unique selon le format YYTNNN
-  def self.generate(membership_type = "U")
+  # Génère un numéro d'adhérent unique selon le format YYTNNN. `in_year` : l'année du cycle
+  # d'adhésion (par défaut l'année en cours).
+  def self.generate(membership_type = "U", in_year: Date.current.year)
     loop do
       # Format: YYTNNN (ex: 25C001, 25U400)
-      year = Date.current.year.to_s.last(2) # 2025 -> 25
+      year = in_year.to_s.last(2) # 2025 -> 25
       type_code = Policy.type_code_for(membership_type)
 
       # Chercher le dernier numéro pour cette année et ce type
@@ -93,9 +94,10 @@ module MemberNumbers
   # .assign (première assignation), la Person a déjà un numéro — on le
   # remplace et on trace le changement, sur le même modèle que
   # People::MembershipUpgrader#handle_member_number_change!.
-  def self.reissue!(person, membership_type:, recorded_by:)
+  # `year` : l'année du cycle d'adhésion, celle où l'export (Exports::MemberSheet) cherche le numéro.
+  def self.reissue!(person, membership_type:, recorded_by:, reason: nil, year: Date.current.year)
     old_number = person.member_number
-    new_number = generate(membership_type)
+    new_number = generate(membership_type, in_year: year)
 
     close_out_previous!(person, old_number) if old_number.present?
 
@@ -103,8 +105,8 @@ module MemberNumbers
     person.member_number_histories.create!(
       member_number: new_number,
       membership_type: type_label,
-      year: Date.current.year,
-      notes: "Reprise d'adhésion #{type_label} — enregistré par #{recorded_by.email}",
+      year: year,
+      notes: "#{reason || "Reprise d'adhésion #{type_label}"} — enregistré par #{recorded_by.email}",
       assigned_at: Time.current
     )
 
@@ -132,7 +134,7 @@ module MemberNumbers
       member_number: old_number,
       membership_type: parsed&.dig(:type) || "Basique",
       year: parsed&.dig(:year)&.to_i || person.created_at.year,
-      notes: "Numéro antérieur non tracé (import ou saisie initiale) — reconstitué lors de la reprise",
+      notes: "Numéro antérieur non tracé (import ou saisie initiale) — reconstitué lors du changement de numéro",
       assigned_at: person.created_at,
       replaced_at: Time.current
     )

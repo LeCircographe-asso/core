@@ -54,7 +54,7 @@ RSpec.describe "Gallery albums", type: :request do
 
     lightbox = Nokogiri::HTML(response.body).at_css("[data-lightbox-target='dialog']")
     expect(lightbox).to be_present
-    expect(lightbox.ancestors(".fade-in")).to be_empty
+    expect(lightbox.ancestors("[data-gsap-reveal]")).to be_empty
   end
 
   it "shows a published album with its captions as alt text" do

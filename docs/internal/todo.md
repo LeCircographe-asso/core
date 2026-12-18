@@ -11,7 +11,7 @@
 - [ ] **Scaleway, photos HD (staging)** : clé corrigée par la PR #717 (fusionnée le 2026-12-13) ; reste à vérifier sur staging l'envoi et la suppression d'une photo. Pas de vraies photos avant.
 - [ ] **Avant la production** : accès Scaleway (photos, Litestream). Depuis #700, Litestream et le snapshot de nuit démarrent vraiment ; si Litestream s'arrête, Puma s'arrête aussi.
 - [ ] **Variables GitHub de staging** : `STAGING_MAILER_FROM` et `STAGING_MAIL_REDIRECT_TO` sont des *variables*, donc affichées dans les logs publics des déploiements ; les passer en *secrets*. Changer aussi `STAGING_PASSWORD`, apparu en clair le 2026-11-26.
-- [ ] **Laissé de côté volontairement** : corriger le type d'une adhésion ne change pas le numéro d'adhérent (`People::MembershipUpdater`) ; rattrapage des numéros déjà désynchronisés (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse).
+- [ ] **Numéros d'adhérent** : rattrapage des numéros déjà désynchronisés de leur type (~184/314 en dev le 19/08, à revérifier, dry-run avant toute correction de masse). La correction du type émet désormais un nouveau numéro (#814).
 
 ## Parcours utilisateurs (mobile, 2026-12-11)
 À dérouler de bout en bout sur un vrai téléphone, un parcours par PR.
@@ -20,7 +20,7 @@
 - [ ] Ratio des sliders `about` / `news` / galeries : lesquels méritent un ratio dédié.
 
 ## Feuille de route (ordre décidé le 2026-12-01)
-3. **Événements** : reste l'API HelloAsso (voir Later).
+3. **Événements** : reste l'API HelloAsso (voir Later) ; supprimer la colonne `events.picture_url` (ignorée depuis le 2026-12-14) une fois ce code déployé sur staging et en production, branche `chore/drop-event-picture-url-later`.
 6. **Staging avec vraies données → prod** (S1–S8) : import réel des CSV 2025/2026 sur staging ; historique multi-années (H1, H3, H5 + parcours admin, en cours) ; archive HD de la galerie (#670, répétition staging à faire). Suite et ouverture : [`production_checklist.md`](../operations/production_checklist.md).
 7. **Réservation de la salle** : étape 1 faite (`RoomBooking`, derrière l'interrupteur `room_booking`, conflits et jours particuliers). Vue planning faite (semaine). Emails au demandeur faits (accusé de réception, confirmée, refusée, annulée). Reste : envoi vers Google Agenda (accès du compte technique à tester) ; disponibilités publiques si utile. Durée de conservation des demandes à fixer avec le RGPD.
 

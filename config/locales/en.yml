@@ -169,6 +169,8 @@ en:
         submit: "Check out"
         submit_check_in: "Record attendance"
         submit_offer: "Offer and record"
+        donation_payment_method: "Donation paid by"
+        donation_payment_method_hint: "The donation is recorded separately: it counts as money received."
         offer_hint: "You can offer a membership. Only an admin can offer a contribution."
         event_title: "Front desk: %{name}"
         event_hint: "People checked in here go to the event's list, on %{date}."
@@ -612,6 +614,7 @@ en:
         deactivate_confirm_paid: "Stop the membership of %{name} now? The payment stays recorded. Opening it again takes a new sale."
       update:
         success: "Membership updated."
+        success_new_number: "Membership updated. New member number: %{number}."
       destroy:
         deactivated: "Membership deactivated."
     payments:

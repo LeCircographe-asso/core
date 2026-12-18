@@ -41,14 +41,70 @@ RSpec.describe People::MembershipUpdater do
       described_class.new(membership: membership, membership_type_id: old_type.id, updated_by_id: admin_user.id, **).call
     end
 
-    it "keeps the payment and the member number" do
-      person.update!(member_number: "26U901")
+    it "keeps the payment" do
       payment = create(:payment, person: person)
       line = create(:payment_line, payment: payment, item: membership, amount_cents: 1500)
 
       expect(correct(membership_type_id: new_type.id)).to be_success
       expect(line.reload.amount_cents).to eq(1500)
-      expect(person.reload.member_number).to eq("26U901")
+    end
+
+    describe "member number (YYTNNN, C = Circus, U = Basic)" do
+      let(:year) { Date.current.year.to_s.last(2) }
+
+      before { person.update!(member_number: "#{year}U901") }
+
+      it "gives a Circus number when a Basic membership is corrected to Circus, and keeps the old one in the history" do
+        result = correct(membership_type_id: new_type.id)
+
+        expect(result).to be_success
+        expect(result.new_member_number).to match(/\A#{year}C\d{3}\z/)
+        expect(person.reload.member_number).to eq(result.new_member_number)
+        expect(person.member_number_histories.find_by(member_number: "#{year}U901").replaced_at).to be_present
+        expect(person.member_number_histories.find_by(member_number: result.new_member_number).notes)
+          .to include("Correction du type d'adhésion", admin_user.email)
+      end
+
+      it "gives the number of the year the membership started, where the history and the export look for it" do
+        started = Date.new(Date.current.year - 1, 12, 31)
+        membership.update!(started_at: started, ended_at: started + 1.year)
+        last_year = started.year.to_s.last(2)
+
+        result = correct(membership_type_id: new_type.id)
+
+        expect(result.new_member_number).to match(/\A#{last_year}C\d{3}\z/)
+        expect(person.member_number_histories.find_by(member_number: result.new_member_number).year).to eq(started.year)
+      end
+
+      it "keeps the number when the letter does not change" do
+        other_basic = create(:membership_type, :basic)
+
+        result = correct(membership_type_id: other_basic.id)
+
+        expect(result.new_member_number).to be_nil
+        expect(person.reload.member_number).to eq("#{year}U901")
+      end
+
+      it "keeps the number when only the dates change" do
+        expect(correct(ended_at: membership.ended_at - 1.day).new_member_number).to be_nil
+        expect(person.reload.member_number).to eq("#{year}U901")
+      end
+
+      it "keeps a number that already matches the corrected type (Circus number on a Basic membership)" do
+        person.update!(member_number: "#{year}C902")
+
+        expect(correct(membership_type_id: new_type.id).new_member_number).to be_nil
+        expect(person.reload.member_number).to eq("#{year}C902")
+      end
+
+      it "changes nothing when the correction is refused" do
+        volunteer = create(:user, :volunteer)
+
+        described_class.new(membership: membership, membership_type_id: new_type.id, updated_by_id: volunteer.id).call
+
+        expect(person.reload.member_number).to eq("#{year}U901")
+        expect(person.member_number_histories).to be_empty
+      end
     end
 
     it "refuses dates that do not cover today, and says how to stop the membership" do

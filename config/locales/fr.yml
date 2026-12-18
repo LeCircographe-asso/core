@@ -335,6 +335,8 @@ fr:
         submit: "Encaisser"
         submit_check_in: "Enregistrer la présence"
         submit_offer: "Offrir et enregistrer"
+        donation_payment_method: "Don réglé en"
+        donation_payment_method_hint: "Le don est encaissé à part : il compte dans l'argent reçu."
         offer_hint: "Vous pouvez offrir une adhésion. Seul un admin peut offrir une cotisation."
         event_title: "Accueil : %{name}"
         event_hint: "Les personnes pointées ici vont dans la liste de l'événement, au %{date}."
@@ -1252,6 +1254,7 @@ fr:
         deactivate_confirm_paid: "Arrêter l'adhésion de %{name} dès maintenant ? Le paiement reste enregistré. Pour la rouvrir, il faudra refaire une vente."
       update:
         success: Adhésion corrigée.
+        success_new_number: "Adhésion corrigée. Nouveau numéro d'adhérent : %{number}."
       destroy:
         deactivated: Adhésion arrêtée.
     notepads:
