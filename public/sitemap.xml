@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Only the home page: it is the only indexable page (config.x.seo_indexable_actions),
-     so Google shows one result for Le Circographe, without sub-page links under it.
-     Keep in sync with that setting (spec/requests/sitemap_spec.rb checks it). -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://lecircographe.fr/</loc>
-  </url>
-</urlset>
