@@ -185,6 +185,22 @@
           method: :get,
           form: { data: { turbo_confirm: t("settings.show.password_reset_confirm", email: user.email_address), section_edit_target: "protectedAction" } },
           class: "w-full flex justify-center py-2.5 px-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-800 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent transition-colors" %>
+      <%# Google (docs/domain/happy_path_flows.md §10): removing stays possible when the switch is off. %>
+      <% if user.uid.present? %>
+        <p class="pt-2 text-sm text-gray-700"><%= t("settings.show.google_linked") %></p>
+        <%= button_to t("settings.show.google_unlink_cta"), google_link_path,
+            method: :delete,
+            form: { data: { turbo_frame: "_top", turbo_confirm: t("settings.show.google_unlink_confirm"), section_edit_target: "protectedAction" } },
+            class: "w-full flex justify-center py-2.5 px-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-800 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent transition-colors" %>
+      <% elsif google_sign_in_enabled? %>
+        <%= button_to "/auth/google_oauth2", method: :post,
+            form: { data: { turbo: false, section_edit_target: "protectedAction" } },
+            class: "w-full flex items-center justify-center gap-2 py-2.5 px-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-800 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent transition-colors" do %>
+          <%= image_tag "google-logo.svg", alt: "", class: "h-5 w-5" %>
+          <%= t("settings.show.google_link_cta") %>
+        <% end %>
+        <p class="text-xs text-gray-500 leading-relaxed"><%= t("settings.show.google_hint") %></p>
+      <% end %>
     </div>
 
     <div class="mt-6 pt-6 border-t border-gray-200 space-y-2.5">

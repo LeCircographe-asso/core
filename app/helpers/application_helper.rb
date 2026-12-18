@@ -43,6 +43,10 @@ module ApplicationHelper
     FeatureFlag.enabled?(:public_registration)
   end
 
+  def google_sign_in_enabled?
+    FeatureFlag.enabled?(:google_sign_in)
+  end
+
   HERO_IMAGE_ASSIGNMENTS_REQUEST_KEY = "_circographe.hero_image_assignments"
   HERO_IMAGE_POOL_REQUEST_KEY = "_circographe.hero_image_pool"
 

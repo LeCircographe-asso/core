@@ -15,9 +15,11 @@ module FrontDesk
     include ActiveModel::Model
     include ActiveModel::Attributes
 
-    Result = Struct.new(:success?, :payment, :memberships, :contributions, :attendances, :warnings, :message, keyword_init: true)
+    Result = Struct.new(:success?, :payment, :payments, :memberships, :contributions, :attendances, :warnings, :message, keyword_init: true)
 
     PAYMENT_METHODS = %w[cash card cheque transfer offered].freeze
+    # Un don est de l'argent reçu : il ne peut pas être « offert ».
+    DONATION_PAYMENT_METHODS = (PAYMENT_METHODS - %w[offered]).freeze
 
     attr_accessor :recorded_by
     attr_writer :visit
@@ -26,11 +28,14 @@ module FrontDesk
     attribute :items, default: -> { [] }
     attribute :donation_cents, :integer
     attribute :payment_method, :string, default: "cash"
+    # Vente offerte avec un don : le don est encaissé à part, avec son propre moyen de paiement.
+    attribute :donation_payment_method, :string, default: "cash"
     attribute :offer_reason, :string
     attribute :request_uuid, :string
 
     validates :payer_id, :recorded_by, presence: true
     validates :payment_method, inclusion: { in: PAYMENT_METHODS }
+    validates :donation_payment_method, inclusion: { in: DONATION_PAYMENT_METHODS }, if: :separate_donation?
     validate :cart_has_something_to_record
     validate :cart_people_unique
     validate :cart_sold_here
@@ -45,15 +50,15 @@ module FrontDesk
       sale = ActiveRecord::Base.transaction { record_sale! }
       attendances, warnings = check_in(sale[:check_ins])
       # Ni vente ni présence : ce n'est pas un passage, on dit pourquoi.
-      return failure(warnings.to_sentence) if sale[:payment].nil? && attendances.empty?
+      return failure(warnings.to_sentence) if sale[:payments].empty? && attendances.empty?
 
       ActiveSupport::Notifications.instrument(
         "front_desk.checkout",
-        payment_id: sale[:payment]&.id, payer_id: payer.id, recorded_by_id: recorded_by.id,
+        payment_ids: sale[:payments].map(&:id), payer_id: payer.id, recorded_by_id: recorded_by.id,
         people_count: cart.size, attendances_count: attendances.size
       )
 
-      Result.new(success?: true, payment: sale[:payment], memberships: sale[:memberships],
+      Result.new(success?: true, payment: sale[:payments].first, payments: sale[:payments], memberships: sale[:memberships],
                  contributions: sale[:contributions], attendances: attendances, warnings: warnings,
                  message: I18n.t("services.front_desk_checkout.success"))
     # Erreurs métier levées par les services d'achat (raise "…"), validations et enregistrements
@@ -89,9 +94,13 @@ module FrontDesk
         lines << purchase[:line]
       end
 
-      lines << donation_line if donation_cents.to_i.positive?
+      lines << donation_line if donation_cents.to_i.positive? && !separate_donation?
 
-      { payment: (record_payment!(lines) if lines.any?), memberships: memberships, contributions: contributions,
+      payments = []
+      payments << record_payment!(lines) if lines.any?
+      payments << record_donation_payment! if separate_donation?
+
+      { payments: payments, memberships: memberships, contributions: contributions,
         check_ins: cart.select { |entry| entry[:check_in] } }
     end
 
@@ -121,15 +130,26 @@ module FrontDesk
       { item_type: "Donation", person_id: payer.id, amount_cents: donation_cents.to_i, description: I18n.t("payment_line.item_description.donation_fallback") }
     end
 
-    def record_payment!(lines)
+    # Adhésions et cotisations offertes, don payé : deux paiements, pour que le don compte dans
+    # l'argent reçu (Payment.received écarte les paiements offerts).
+    def separate_donation?
+      payment_method == "offered" && donation_cents.to_i.positive?
+    end
+
+    def record_donation_payment!
+      record_payment!([ donation_line ], method: donation_payment_method,
+                                         uuid: (Digest::UUID.uuid_v5(request_uuid, "donation") if request_uuid.present?))
+    end
+
+    def record_payment!(lines, method: payment_method, uuid: request_uuid)
       result = People::PaymentRecorder.new(
         person: payer,
         recorded_by: recorded_by,
-        payment_method: payment_method,
+        payment_method: method,
         status: "success",
         notes: "#{visit.label} : #{lines.pluck(:description).join(', ')}",
-        offer_reason: reason,
-        request_uuid: request_uuid,
+        offer_reason: (reason if method == "offered"),
+        request_uuid: uuid,
         total_cents: lines.sum { |line| line[:amount_cents].to_i },
         payment_lines: lines
       ).call
@@ -200,7 +220,7 @@ module FrontDesk
     end
 
     def failure(message)
-      Result.new(success?: false, payment: nil, memberships: [], contributions: [], attendances: [], warnings: [], message: message)
+      Result.new(success?: false, payment: nil, payments: [], memberships: [], contributions: [], attendances: [], warnings: [], message: message)
     end
   end
 end

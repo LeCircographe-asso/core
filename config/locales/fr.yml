@@ -44,6 +44,40 @@ fr:
       sign_out: "Se déconnecter"
     update:
       success: "Merci, c'est enregistré."
+  google_sign_in:
+    disabled: "La connexion avec Google n'est pas ouverte pour le moment. Connecte-toi avec ton email et ton mot de passe."
+    failure_alert: "La connexion avec Google n'a pas abouti. Réessaie, ou connecte-toi avec ton email et ton mot de passe."
+    created: "Ton espace est activé. Bienvenue !"
+    refusals:
+      unverified_email: "Google n'a pas confirmé l'adresse email de ce compte. Connecte-toi avec ton email et ton mot de passe."
+      account_closed: "Ce compte est fermé. Pour le rouvrir, écris-nous à contact@lecircographe.fr."
+      other_google_account: "Ton espace est déjà associé à un autre compte Google. Connecte-toi avec celui-là, ou avec ton mot de passe."
+      archived_record: "Cette adresse n'est plus active chez nous. Écris-nous à contact@lecircographe.fr."
+      other_login_email: "Un espace existe déjà pour cette adresse, avec une autre adresse de connexion. Connecte-toi avec celle-ci et ton mot de passe."
+      registration_closed: "Les inscriptions en ligne sont indisponibles pour le moment, et cette adresse n'est pas connue chez nous."
+      expired: "La connexion avec Google a expiré. Recommence depuis la page de connexion."
+      unavailable: "Impossible de créer cet espace. Recommence depuis la page de connexion, ou écris-nous à contact@lecircographe.fr."
+  google_links:
+    linked: "Ton compte Google est associé : tu peux te connecter avec « Continuer avec Google »."
+    unlinked: "Google est retiré de ton espace. Connecte-toi avec ton email et ton mot de passe."
+    refusals:
+      unverified_email: "Google n'a pas confirmé l'adresse email de ce compte : association impossible."
+      already_linked: "Ton espace est déjà associé à un autre compte Google. Retire-le d'abord dans tes paramètres."
+      taken: "Ce compte Google est déjà associé à un autre espace."
+    offer:
+      title: "Associer Google à ton espace ?"
+      intro: "Tu es connecté·e avec %{login_email}. Associe ton compte Google %{google_email} pour te connecter ensuite en un clic."
+      hint: "Ton adresse de connexion et ton mot de passe ne changent pas."
+      accept: "Associer mon compte Google"
+      decline: "Non merci"
+  google_accounts:
+    new:
+      title: "Continuer avec Google"
+      existing_record: "Bonjour %{first_name}, ton espace en ligne sera lié à ta fiche, qui porte l'adresse %{email}."
+      new_record: "Ton espace en ligne sera créé avec l'adresse %{email}."
+      submit: "Activer mon espace"
+      other_address: "Tu as déjà un espace avec une autre adresse ?"
+      sign_in_instead: "Me connecter avec mon mot de passe"
   account_activations:
     rate_limited_alert: "Trop de tentatives. Réessaie dans quelques minutes."
     invalid_token_alert: "Ce lien d'activation est invalide, déjà utilisé ou expiré. Demandes-en un nouveau."
@@ -301,6 +335,8 @@ fr:
         submit: "Encaisser"
         submit_check_in: "Enregistrer la présence"
         submit_offer: "Offrir et enregistrer"
+        donation_payment_method: "Don réglé en"
+        donation_payment_method_hint: "Le don est encaissé à part : il compte dans l'argent reçu."
         offer_hint: "Vous pouvez offrir une adhésion. Seul un admin peut offrir une cotisation."
         event_title: "Accueil : %{name}"
         event_hint: "Les personnes pointées ici vont dans la liste de l'événement, au %{date}."
@@ -647,6 +683,9 @@ fr:
           bug_report_widget:
             name: Signalement de problèmes
             description: Bouton « Signaler un problème » affiché sur tout le site.
+          google_sign_in:
+            name: Connexion avec Google
+            description: "Bouton « Continuer avec Google » sur la page de connexion. Demande les clés GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sur le serveur."
       update:
         enabled: "« %{name} » est activé."
         disabled: "« %{name} » est désactivé."
@@ -1215,6 +1254,7 @@ fr:
         deactivate_confirm_paid: "Arrêter l'adhésion de %{name} dès maintenant ? Le paiement reste enregistré. Pour la rouvrir, il faudra refaire une vente."
       update:
         success: Adhésion corrigée.
+        success_new_number: "Adhésion corrigée. Nouveau numéro d'adhérent : %{number}."
       destroy:
         deactivated: Adhésion arrêtée.
     notepads:
@@ -1526,6 +1566,8 @@ fr:
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
       registration_closed_hint: "Les inscriptions en ligne sont indisponibles pour le moment. Connecte-toi si tu as déjà un compte."
+      or: "ou"
+      google: "Continuer avec Google"
     rate_limited_alert: "Trop de tentatives. Réessaie dans quelques minutes."
     create:
       login_success_notice: Connexion réussie !
@@ -1568,6 +1610,11 @@ fr:
       field_dyslexic_font: Utiliser la police pour dyslexiques
       submit: Enregistrer les modifications
       password_reset_cta: Modifier le mot de passe
+      google_link_cta: Associer mon compte Google
+      google_hint: "Pour te connecter ensuite avec « Continuer avec Google », même si ton adresse Google est différente."
+      google_linked: Ton compte Google est associé à ton espace.
+      google_unlink_cta: Retirer Google
+      google_unlink_confirm: "Retirer Google ? Tu te connecteras avec ton email et ton mot de passe (« Mot de passe oublié » t'en donne un si besoin)."
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
       destroy_account_cta: Fermer mon compte
       destroy_confirm: "Ton compte web sera fermé et tu ne pourras plus te connecter. Ta fiche membre et ton historique sont conservés ; contacte l'association pour le rouvrir. Continuer ?"
@@ -1948,6 +1995,11 @@ fr:
         body_self: "L'email de connexion de ton compte Le Circographe a été remplacé par %{new_email} depuis ton espace. Tes autres appareils ont été déconnectés ; ton mot de passe ne change pas."
         body_self_html: "L'email de connexion de ton compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis ton espace. Tes autres appareils ont été déconnectés ; ton mot de passe ne change pas."
         not_you: "Si tu n'es pas à l'origine de cette demande, réponds à cet email ou contacte l'association."
+      google_linked:
+        subject: "Ton compte Google est associé à ton espace"
+        greeting: "Bonjour %{name},"
+        body: "Ton compte Google %{email} vient d'être associé à ton espace Le Circographe : tu peux maintenant te connecter avec le bouton « Continuer avec Google ». Ton mot de passe ne change pas."
+        not_you: "Si ce n'est pas toi, réponds à cet email ou contacte l'association."
       membership_expiration_reminder:
         subject: "Ton adhésion arrive à expiration !"
   breadcrumbs:

@@ -48,7 +48,7 @@ Cette séparation “Entity / Account” garantit :
 - `People::MembershipSale` - Choisit le service qui vend une adhésion (nouvelle, renouvellement, passage en Cirque) ; appelé par `FrontDesk::Checkout`
 - `People::MembershipCreator` - Création d'adhésions
 - `People::MembershipUpgrader` - Upgrade d'adhésions (Basic → Circus)
-- `People::MembershipUpdater` - Correction de l'adhésion en cours (type, dates), depuis la fiche membre ; ni le paiement ni le numéro ne changent
+- `People::MembershipUpdater` - Correction de l'adhésion en cours (type, dates), depuis la fiche membre ; le paiement ne change pas ; si le type corrigé change la lettre du numéro (C/U), un nouveau numéro est émis et tracé (`MemberNumbers.reissue!`), comme pour un upgrade
 - `People::MembershipDeactivator` - Désactivation d'adhésion (status: :inactive)
 
 **Utilisé dans:** `FrontDesk::Checkout` (ventes), `Admin::MembershipsController` (update, destroy : corrections)

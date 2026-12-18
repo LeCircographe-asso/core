@@ -15,7 +15,9 @@ module Admin
         updated_by_id: Current.user.id
       ).call
 
-      result.success? ? render_done(t(".success")) : render_refused(result.message)
+      return render_refused(result.message) unless result.success?
+
+      render_done(result.new_member_number ? t(".success_new_number", number: result.new_member_number) : t(".success"))
     end
 
     def destroy

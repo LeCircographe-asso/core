@@ -2,8 +2,8 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-12-01
-> **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`, `app/controllers/account_activations_controller.rb`.
+> **Dernière vérification** : 2026-12-18
+> **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`, `app/controllers/account_activations_controller.rb`, `app/controllers/omniauth_callbacks_controller.rb`, `app/controllers/google_accounts_controller.rb`.
 
 Ce document décrit le flux nominal de chaque opération métier principale — les acteurs, les services impliqués et le résultat attendu en cas de succès. Pour la logique d'erreur et les règles d'intégrité, voir [`data_integrity_rules.md`](data_integrity_rules.md).
 
@@ -108,10 +108,11 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 
 1. Le bénévole recherche la ou les personnes (prénom et nom dans n'importe quel ordre, sans accents, ou numéro d'adhérent : `PersonNameSearch`), ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom, date de naissance ; email et téléphone facultatifs ; contact d'urgence prérempli avec le payeur, exigé seulement à la vente d'une adhésion Cirque à un mineur). La fiche créée rejoint directement le panier.
 2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur. Rien à régler (adhésion et cotisation en cours) : le bouton devient « Enregistrer la présence », et le passage se résume au pointage, **sans `Payment`**.
-3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, offer_reason:).call`, dans une transaction :
+3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, donation_payment_method:, offer_reason:).call`, dans une transaction :
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
    - cotisation selon `Person#contribution_purchase_kind` : `:new` (aucune utilisable), `:upgrade` (formule plus longue, remplace celle en cours), sinon refus ; adhésion Cirque en cours requise ;
-   - un seul `People::PaymentRecorder` avec toutes les lignes (don compris).
+   - un seul `People::PaymentRecorder` avec toutes les lignes (don compris) ;
+   - exception : vente offerte avec un don. Le don est un second paiement, réglé selon `donation_payment_method` (jamais « offert »), pour compter dans l'argent reçu (`Payment.received`).
 4. Après validation de la vente : pointage via `Attendances::CheckIn` sur la cotisation utilisable de chaque personne cochée.
 
 ### Invariants
@@ -162,3 +163,41 @@ Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la 
 - Mot de passe oublié : lien valable 1 h, usage unique, mort si l'email de connexion change ; email normalisé, comptes fermés ignorés. Compte créé par l'équipe : lien de l'email de bienvenue valable 7 jours, usage unique.
 - Mot de passe : 10 caractères au moins, et hors de la liste des plus fuités (`CommonPassword`, ~9 000 entrées sans casse). Seul un nouveau mot de passe est vérifié.
 - Sessions : déconnexion après inactivité, 15 min (admin, super_admin), 30 min (bénévole), 7 jours (adhérent). Nouveau mot de passe : déconnecté partout. Email de connexion changé : l'ancienne adresse est prévenue ; changé par le membre, ses autres appareils sont déconnectés ; changé par l'équipe, le compte est déconnecté partout.
+
+---
+
+## 10. Connexion avec Google
+
+**Acteur :** toute personne qui a, ou veut, un espace en ligne (adhérent·e, staff compris : leurs adresses sont personnelles, parfois Gmail)
+**Services :** `Web::GoogleSignIn` (retour de Google), `Web::GoogleAccountCreation` (page de confirmation)
+**Contrôleurs :** `OmniauthCallbacksController` (`/auth/google_oauth2/callback`), `GoogleAccountsController` (`/auth/google/confirmation`)
+**Interrupteur :** `google_sign_in` (super admin, `/admin/feature_flags`), éteint par défaut ; il faut aussi `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` sur le serveur.
+
+Google a vérifié la boîte mail (`email_verified`) : l'adresse prouve autant qu'un clic sur le lien d'activation (§9). Le compte garde l'identité Google (`provider` + `uid`, stable), jamais l'email Google, qui peut changer côté Google. Décisions du 2026-12-18.
+
+### Étapes nominales
+
+1. « Continuer avec Google » sur la page de connexion : un POST avec le jeton CSRF part vers Google (`omniauth-rails_csrf_protection`), jamais un lien GET.
+2. Retour de Google, dans cet ordre :
+   - un compte porte déjà cette identité Google → connexion ;
+   - un compte se connecte avec cet email → Google lui est associé, un email le prévient (`UserMailer#google_linked`), connexion ;
+   - une fiche porte cet email et n'a pas de compte → page de confirmation ;
+   - l'email est inconnu et les inscriptions publiques sont ouvertes → page de confirmation.
+3. Page de confirmation : « ton espace sera lié à ta fiche » ou « ton espace sera créé avec l'adresse … », cases CGU et politique de confidentialité. Pour un email inconnu, la page propose aussi « Tu as déjà un espace avec une autre adresse ? Me connecter avec mon mot de passe », qui oublie la réponse de Google.
+4. Après acceptation : un `User` `no_role` avec l'email de la fiche (créée si besoin), l'identité Google, `terms_accepted_at` et `privacy_accepted_at`, puis `account.activated` (`via: "google"`). Session ouverte, redirection vers l'espace membre.
+
+### Invariants
+
+- Aucun compte ni aucune fiche n'est créé avant la page de confirmation. La réponse de Google attend dans la session (cookie chiffré) 15 minutes au plus.
+- Refusé, avec un message : email non vérifié par Google, compte fermé, fiche archivée, fiche dont le compte se connecte avec une autre adresse, compte déjà associé à une autre identité Google, email inconnu quand les inscriptions publiques sont fermées.
+- Une fiche existante reçoit son compte même quand les inscriptions publiques sont fermées, comme avec le lien d'activation.
+- Le mot de passe du compte créé par Google est aléatoire et jamais montré : « Mot de passe oublié » en donne un.
+- Le staff garde ses déconnexions après inactivité (15 / 30 min), quelle que soit la façon de se connecter.
+- Un Google dont l'adresse diffère de celle de l'espace ne crée pas de doublon tant qu'on passe par « me connecter avec mon mot de passe ». Deux fiches qui ont chacune un compte ne se fusionnent pas (`AccountMerger`).
+
+### Points d'entrée (revue du 2026-12-18)
+
+- Pages de connexion et d'inscription : le même bouton (`shared/_google_sign_in_button`), le même retour de Google et la même page de confirmation.
+- Paramètres (`GoogleLinksController`, `Web::GoogleLink`) : « Associer mon compte Google » passe par Google puis lie l'identité au compte connecté, même si l'adresse Google diffère ; l'email `google_linked` part. Refusé si le compte a déjà un autre Google, ou si ce Google est sur un autre compte. « Retirer Google » reste possible interrupteur éteint ; le mot de passe reste valable.
+- Après « J'ai déjà un espace avec une autre adresse » puis la connexion par mot de passe : une page propose d'associer ce Google (« Associer » ou « Non merci »), 15 minutes au plus. L'adresse de connexion ne change pas.
+- Pas de bouton sur « Activer mon espace » : le lien par email reste le chemin de la première connexion depuis le comptoir.
