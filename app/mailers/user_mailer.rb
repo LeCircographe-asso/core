@@ -60,4 +60,12 @@ class UserMailer < ApplicationMailer
     # Le texte invite à répondre en cas de doute : la réponse doit arriver à l'équipe.
     mail(to: previous_email, subject: I18n.t("mailers.user_mailer.login_email_changed.subject"), reply_to: REPLY_TO)
   end
+
+  # Google was linked to an existing account at its first « Continuer avec Google »
+  # (docs/domain/happy_path_flows.md §10): if it was not them, they can still say so.
+  def google_linked(user, google_email)
+    @user = user
+    @google_email = google_email
+    mail(to: user.email_address, subject: I18n.t("mailers.user_mailer.google_linked.subject"), reply_to: REPLY_TO)
+  end
 end

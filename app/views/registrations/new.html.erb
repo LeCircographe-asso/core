@@ -33,6 +33,8 @@
     <%= form.submit t("registrations.new.submit"), class: "mt-2 w-full btn-primary justify-center rounded-lg shadow-lg" %>
   <% end %>
 
+  <%= render "shared/google_sign_in_button" %>
+
   <div class="mt-4 space-y-1 text-center text-sm text-gray-600">
     <p><%= t("registrations.new.already_member") %> <%= link_to t("registrations.new.activate"), new_account_activation_path, class: "font-medium text-brand-primary hover:underline" %></p>
     <p><%= t("registrations.new.already_account") %> <%= link_to t("registrations.new.sign_in"), new_session_path, class: "font-medium text-brand-primary hover:underline" %></p>
