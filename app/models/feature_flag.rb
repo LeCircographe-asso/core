@@ -17,7 +17,8 @@ class FeatureFlag
     public_registration: "PUBLIC_REGISTRATION_ENABLED",
     room_booking: "ROOM_BOOKING_ENABLED",
     blog: nil,
-    bug_report_widget: nil
+    bug_report_widget: nil,
+    google_sign_in: nil
   }.freeze
 
   class << self
@@ -37,6 +38,7 @@ class FeatureFlag
       when :room_booking then Rails.application.config.x.room_booking_enabled
       when :blog then true
       when :bug_report_widget then false
+      when :google_sign_in then false # off until the Google keys are set and the journeys reviewed
       else raise ArgumentError, "Unknown switch: #{key}"
       end
     end

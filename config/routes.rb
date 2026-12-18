@@ -170,6 +170,10 @@ Rails.application.routes.draw do
   # Première connexion : demander le lien (new/create), puis choisir son mot de passe (edit/update).
   resources :account_activations, only: %i[new create edit update], param: :token
   resource :consent, only: %i[edit update]
+  # « Continuer avec Google » (docs/domain/happy_path_flows.md §10). POST /auth/google_oauth2 is
+  # answered by the OmniAuth middleware (config/initializers/omniauth.rb), which sends to Google.
+  get "auth/google_oauth2/callback", to: "omniauth_callbacks#create", as: :google_callback
+  resource :google_account, only: %i[new create destroy], path: "auth/google/confirmation"
   resource :welcome_banner, only: :destroy
   resources :event_interests, only: %i[create destroy]
   resources :blogs, only: %i[show] do

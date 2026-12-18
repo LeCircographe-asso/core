@@ -42,6 +42,27 @@ en:
       sign_out: "Sign out"
     update:
       success: "Thank you, it's recorded."
+  google_sign_in:
+    disabled: Sign-in with Google is not open yet. Sign in with your email and password.
+    failure_alert: Sign-in with Google did not go through. Try again, or sign in with your email and password.
+    created: Your account is active. Welcome!
+    refusals:
+      unverified_email: Google has not confirmed the email address of this account. Sign in with your email and password.
+      account_closed: This account is closed. To reopen it, write to contact@lecircographe.fr.
+      other_google_account: Your account is already linked to another Google account. Sign in with that one, or with your password.
+      archived_record: This address is no longer active with us. Write to contact@lecircographe.fr.
+      other_login_email: An account already exists for this address, with another login address. Sign in with that one and your password.
+      registration_closed: Online sign-up is unavailable for now, and this address is not known to us.
+      expired: Sign-in with Google has expired. Start again from the sign-in page.
+      unavailable: This account cannot be created. Start again from the sign-in page, or write to contact@lecircographe.fr.
+  google_accounts:
+    new:
+      title: Continue with Google
+      existing_record: "Hello %{first_name}, your online account will be linked to your record, which has the address %{email}."
+      new_record: "Your online account will be created with the address %{email}."
+      submit: Activate my account
+      other_address: Already have an account with another address?
+      sign_in_instead: Sign in with my password
   account_activations:
     rate_limited_alert: "Too many attempts. Try again in a few minutes."
     invalid_token_alert: "This activation link is invalid, already used or expired. Request a new one."
@@ -481,6 +502,9 @@ en:
           bug_report_widget:
             name: Problem reports
             description: '"Report a problem" button shown on the whole site.'
+          google_sign_in:
+            name: Sign in with Google
+            description: '"Continue with Google" button on the sign-in page. Needs the GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET keys on the server.'
       update:
         enabled: "\"%{name}\" is on."
         disabled: "\"%{name}\" is off."
@@ -2050,6 +2074,8 @@ en:
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up
       registration_closed_hint: Online sign-up is unavailable for now. Sign in if you already have an account.
+      or: or
+      google: Continue with Google
     rate_limited_alert: "Too many attempts. Try again in a few minutes."
     create:
       login_success_notice: "You are signed in!"
@@ -2341,6 +2367,11 @@ en:
         body_self: "The login email of your Le Circographe account was changed to %{new_email} from your account page. Your other devices were signed out; your password stays the same."
         body_self_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> from your account page. Your other devices were signed out; your password stays the same."
         not_you: If you did not ask for this, reply to this email or contact the association.
+      google_linked:
+        subject: Your Google account is linked to your account
+        greeting: "Hello %{name},"
+        body: "Your Google account %{email} was just linked to your Le Circographe account: you can now sign in with the \"Continue with Google\" button. Your password stays the same."
+        not_you: If this was not you, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Your membership is about to expire!
   # Field names in error messages, for every model and service without its own.

@@ -49,4 +49,16 @@
   </div>
 
   <% end %>
+
+  <%# Own form: a POST with the CSRF token, never a GET link (omniauth-rails_csrf_protection). %>
+  <% if google_sign_in_enabled? %>
+    <div class="mt-4 flex items-center gap-3 text-xs text-gray-500" aria-hidden="true">
+      <span class="h-px flex-1 bg-gray-200"></span><%= t("sessions.new.or") %><span class="h-px flex-1 bg-gray-200"></span>
+    </div>
+    <%= button_to "/auth/google_oauth2", method: :post, data: { turbo: false }, form_class: "mt-4",
+                  class: "touch-target flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-brand-accent outline-offset-1" do %>
+      <%= image_tag "google-logo.svg", alt: "", class: "h-5 w-5" %>
+      <%= t("sessions.new.google") %>
+    <% end %>
+  <% end %>
 <% end %>

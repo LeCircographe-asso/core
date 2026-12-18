@@ -43,6 +43,8 @@ gem "pagy", "~> 43.8"
 # API and External Services
 gem "json", ">= 2.19.2" # Pin patched version for security advisories
 gem "mailjet" # Email service
+gem "omniauth-google-oauth2" # "Continuer avec Google" (docs/domain/happy_path_flows.md §10)
+gem "omniauth-rails_csrf_protection" # CSRF protection for the OmniAuth request phase
 gem "rack-cors" # Cross-Origin Resource Sharing
 
 # Development and Testing

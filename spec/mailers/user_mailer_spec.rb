@@ -111,6 +111,18 @@ RSpec.describe UserMailer, type: :mailer do
     end
   end
 
+  describe "#google_linked" do
+    it "tells the account that Google was linked, and lets it reply to the team" do
+      user = create(:user, email_address: "lea@example.com")
+
+      mail = described_class.google_linked(user)
+
+      expect(mail.to).to eq([ "lea@example.com" ])
+      expect(mail.reply_to).to eq([ "contact@lecircographe.fr" ])
+      expect(mail.text_part.body.decoded).to include("lea@example.com", "Continuer avec Google")
+    end
+  end
+
   describe "#membership_expiration_reminder" do
     # Pas de User : le rappel doit partir vers la Person, même sans compte web.
     let(:person) { create(:person, first_name: "Ada", last_name: "Lovelace") }
