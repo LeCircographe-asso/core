@@ -57,7 +57,7 @@ module Web
       return refused(:other_google_account) if user.uid.present?
 
       user.update!(provider: PROVIDER, uid: identity.uid)
-      UserMailer.google_linked(user).deliver_later
+      UserMailer.google_linked(user, identity.email).deliver_later
       ActiveSupport::Notifications.instrument("account.google_linked", user_id: user.id)
       Result.new(outcome: :signed_in, user: user)
     end

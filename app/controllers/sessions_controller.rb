@@ -25,8 +25,10 @@ class SessionsController < ApplicationController
 
     if email_address.present? && password.present? && (user = User.not_deleted.authenticate_by(email_address:, password:))
       start_new_session_for(user)
+      # Came from « Continuer avec Google » with another address: offer to link that Google first (§10).
+      target = session[:google_link_offer].present? ? offer_google_link_path : after_authentication_url
       # 303 + Turbo : évite les redirections POST ignorées ou sans cookie ; même comportement qu’un POST HTML classique.
-      redirect_to after_authentication_url, notice: t(".login_success_notice"), status: :see_other
+      redirect_to target, notice: t(".login_success_notice"), status: :see_other
     else
       log_system_account_login_incident(email_address)
       respond_to do |format|

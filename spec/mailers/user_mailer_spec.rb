@@ -115,11 +115,11 @@ RSpec.describe UserMailer, type: :mailer do
     it "tells the account that Google was linked, and lets it reply to the team" do
       user = create(:user, email_address: "lea@example.com")
 
-      mail = described_class.google_linked(user)
+      mail = described_class.google_linked(user, "lea.perso@gmail.com")
 
       expect(mail.to).to eq([ "lea@example.com" ])
       expect(mail.reply_to).to eq([ "contact@lecircographe.fr" ])
-      expect(mail.text_part.body.decoded).to include("lea@example.com", "Continuer avec Google")
+      expect(mail.text_part.body.decoded).to include("lea.perso@gmail.com", "Continuer avec Google")
     end
   end
 

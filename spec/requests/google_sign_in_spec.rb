@@ -67,7 +67,7 @@ RSpec.describe "Continuer avec Google", type: :request do
       user = create(:user, email_address: "lea@example.com")
       mock_google_auth(email: "Lea@Example.com")
 
-      expect { google_callback }.to have_enqueued_mail(UserMailer, :google_linked).with(user)
+      expect { google_callback }.to have_enqueued_mail(UserMailer, :google_linked).with(user, "lea@example.com")
 
       expect(user.reload).to have_attributes(provider: "google_oauth2", uid: "google-uid-1")
       expect(signed_in?(user)).to be(true)
@@ -184,15 +184,39 @@ RSpec.describe "Continuer avec Google", type: :request do
   describe "an unknown email" do
     before { mock_google_auth(email: "nouvelle@gmail.com", first_name: "Nina", last_name: "Rossi") }
 
-    it "offers to sign in with another address instead, and forgets Google's answer" do
+    it "offers to sign in with another address, then to link this Google to that account" do
+      user = create(:user, email_address: "nina.asso@example.com")
       google_callback
       follow_redirect!
       expect(response.body).to include(I18n.t("google_accounts.new.other_address"))
 
       delete google_account_path
-
       expect(response).to redirect_to(new_session_path)
-      expect(session[:google_identity]).to be_nil
+
+      post session_path, params: { email_address: user.email_address, password: "piste-aux-etoiles-42" }
+      expect(response).to redirect_to(offer_google_link_path)
+      login_as(user) # request specs read the session from login_as, not from the cookie
+      follow_redirect!
+      expect(response.body).to include("nouvelle@gmail.com", "nina.asso@example.com")
+
+      expect { post accept_google_link_path }.to have_enqueued_mail(UserMailer, :google_linked).with(user, "nouvelle@gmail.com")
+      expect(user.reload).to have_attributes(email_address: "nina.asso@example.com", uid: "google-uid-1")
+      expect(Person.where(email: "nouvelle@gmail.com")).not_to exist
+    end
+
+    it "links nothing when the offer is declined" do
+      user = create(:user, email_address: "nina.asso@example.com")
+      google_callback
+      delete google_account_path
+      post session_path, params: { email_address: user.email_address, password: "piste-aux-etoiles-42" }
+      login_as(user)
+
+      delete decline_google_link_path
+
+      expect(user.reload.uid).to be_nil
+      expect(response).to redirect_to(user_path(user))
+      get offer_google_link_path
+      expect(response).to redirect_to(user_path(user))
     end
 
     it "creates the record and the account after consent" do
@@ -235,5 +259,50 @@ RSpec.describe "Continuer avec Google", type: :request do
 
     expect(response).to redirect_to(new_session_path)
     expect(flash[:alert]).to eq(I18n.t("google_sign_in.failure_alert"))
+  end
+
+  it "shows the button on the sign-up page too" do
+    get new_registration_path
+
+    expect(response.body).to include(I18n.t("sessions.new.google"), 'action="/auth/google_oauth2"')
+  end
+
+  describe "the settings of a signed-in account" do
+    let(:user) { create(:user, email_address: "lea.asso@example.com") }
+
+    before { login_as(user) }
+
+    it "links a Google account whose address differs, and says so by email" do
+      get settings_path
+      expect(response.body).to include(I18n.t("settings.show.google_link_cta"))
+
+      mock_google_auth(email: "lea.perso@gmail.com")
+      expect { google_callback }.to have_enqueued_mail(UserMailer, :google_linked).with(user, "lea.perso@gmail.com")
+
+      expect(response).to redirect_to(settings_path)
+      expect(user.reload).to have_attributes(email_address: "lea.asso@example.com", uid: "google-uid-1")
+    end
+
+    it "refuses a Google account already linked to another account" do
+      create(:user, provider: "google_oauth2", uid: "google-uid-1")
+      mock_google_auth(email: "lea.perso@gmail.com")
+
+      google_callback
+
+      expect(user.reload.uid).to be_nil
+      expect(flash[:alert]).to eq(I18n.t("google_links.refusals.taken"))
+    end
+
+    it "removes Google, even with the switch off" do
+      user.update!(provider: "google_oauth2", uid: "google-uid-1")
+      FeatureFlag.switch!(:google_sign_in, enabled: false, by: nil)
+      get settings_path
+      expect(response.body).to include(I18n.t("settings.show.google_unlink_cta"))
+
+      delete google_link_path
+
+      expect(user.reload).to have_attributes(provider: nil, uid: nil)
+      expect(response).to redirect_to(settings_path)
+    end
   end
 end

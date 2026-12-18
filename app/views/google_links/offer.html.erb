@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-8">
+  <div class="page-container max-w-md">
+    <div class="public-surface-bordered p-6 sm:p-8">
+      <h1 class="text-center text-2xl font-bold text-gray-900"><%= t(".title") %></h1>
+      <p class="mt-3 text-sm text-gray-700"><%= t(".intro", google_email: @identity.email, login_email: Current.user.email_address) %></p>
+      <p class="mt-2 text-xs text-gray-500"><%= t(".hint") %></p>
+
+      <div class="mt-6 space-y-3">
+        <%= button_to t(".accept"), accept_google_link_path, method: :post,
+                      class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
+        <%= button_to t(".decline"), decline_google_link_path, method: :delete,
+                      class: "touch-target w-full rounded-lg border border-gray-300 bg-white py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-brand-accent outline-offset-1" %>
+      </div>
+    </div>
+  </div>
+</div>

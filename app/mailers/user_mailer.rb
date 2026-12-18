@@ -63,8 +63,9 @@ class UserMailer < ApplicationMailer
 
   # Google was linked to an existing account at its first « Continuer avec Google »
   # (docs/domain/happy_path_flows.md §10): if it was not them, they can still say so.
-  def google_linked(user)
+  def google_linked(user, google_email)
     @user = user
+    @google_email = google_email
     mail(to: user.email_address, subject: I18n.t("mailers.user_mailer.google_linked.subject"), reply_to: REPLY_TO)
   end
 end

@@ -196,7 +196,7 @@ Google a vérifié la boîte mail (`email_verified`) : l'adresse prouve autant q
 
 ### Points d'entrée (revue du 2026-12-18)
 
-- Page de connexion (fait) et page d'inscription : le bouton mène au même retour de Google et à la même page de confirmation.
-- Paramètres : « Associer mon compte Google » / « Retirer Google », une fois connecté·e. Seul moyen de lier un Google dont l'adresse diffère de celle de l'espace.
-- Après « J'ai déjà un espace avec une autre adresse » puis la connexion par mot de passe : un message propose d'associer ce Google à l'espace (l'adresse de connexion ne change pas).
+- Pages de connexion et d'inscription : le même bouton (`shared/_google_sign_in_button`), le même retour de Google et la même page de confirmation.
+- Paramètres (`GoogleLinksController`, `Web::GoogleLink`) : « Associer mon compte Google » passe par Google puis lie l'identité au compte connecté, même si l'adresse Google diffère ; l'email `google_linked` part. Refusé si le compte a déjà un autre Google, ou si ce Google est sur un autre compte. « Retirer Google » reste possible interrupteur éteint ; le mot de passe reste valable.
+- Après « J'ai déjà un espace avec une autre adresse » puis la connexion par mot de passe : une page propose d'associer ce Google (« Associer » ou « Non merci »), 15 minutes au plus. L'adresse de connexion ne change pas.
 - Pas de bouton sur « Activer mon espace » : le lien par email reste le chemin de la première connexion depuis le comptoir.

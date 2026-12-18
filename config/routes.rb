@@ -174,6 +174,12 @@ Rails.application.routes.draw do
   # answered by the OmniAuth middleware (config/initializers/omniauth.rb), which sends to Google.
   get "auth/google_oauth2/callback", to: "omniauth_callbacks#create", as: :google_callback
   resource :google_account, only: %i[new create destroy], path: "auth/google/confirmation"
+  # Signed in: link Google (offer after a password sign-in) or remove it (settings).
+  resource :google_link, only: :destroy, path: "settings/google" do
+    get :offer
+    post :accept
+    delete :decline
+  end
   resource :welcome_banner, only: :destroy
   resources :event_interests, only: %i[create destroy]
   resources :blogs, only: %i[show] do

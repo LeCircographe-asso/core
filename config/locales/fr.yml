@@ -57,6 +57,19 @@ fr:
       registration_closed: "Les inscriptions en ligne sont indisponibles pour le moment, et cette adresse n'est pas connue chez nous."
       expired: "La connexion avec Google a expiré. Recommence depuis la page de connexion."
       unavailable: "Impossible de créer cet espace. Recommence depuis la page de connexion, ou écris-nous à contact@lecircographe.fr."
+  google_links:
+    linked: "Ton compte Google est associé : tu peux te connecter avec « Continuer avec Google »."
+    unlinked: "Google est retiré de ton espace. Connecte-toi avec ton email et ton mot de passe."
+    refusals:
+      unverified_email: "Google n'a pas confirmé l'adresse email de ce compte : association impossible."
+      already_linked: "Ton espace est déjà associé à un autre compte Google. Retire-le d'abord dans tes paramètres."
+      taken: "Ce compte Google est déjà associé à un autre espace."
+    offer:
+      title: "Associer Google à ton espace ?"
+      intro: "Tu es connecté·e avec %{login_email}. Associe ton compte Google %{google_email} pour te connecter ensuite en un clic."
+      hint: "Ton adresse de connexion et ton mot de passe ne changent pas."
+      accept: "Associer mon compte Google"
+      decline: "Non merci"
   google_accounts:
     new:
       title: "Continuer avec Google"
@@ -1594,6 +1607,11 @@ fr:
       field_dyslexic_font: Utiliser la police pour dyslexiques
       submit: Enregistrer les modifications
       password_reset_cta: Modifier le mot de passe
+      google_link_cta: Associer mon compte Google
+      google_hint: "Pour te connecter ensuite avec « Continuer avec Google », même si ton adresse Google est différente."
+      google_linked: Ton compte Google est associé à ton espace.
+      google_unlink_cta: Retirer Google
+      google_unlink_confirm: "Retirer Google ? Tu te connecteras avec ton email et ton mot de passe (« Mot de passe oublié » t'en donne un si besoin)."
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
       destroy_account_cta: Fermer mon compte
       destroy_confirm: "Ton compte web sera fermé et tu ne pourras plus te connecter. Ta fiche membre et ton historique sont conservés ; contacte l'association pour le rouvrir. Continuer ?"

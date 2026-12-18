@@ -10,7 +10,7 @@ class OmniauthCallbacksController < ApplicationController
              with: -> { redirect_to new_session_path, alert: I18n.t("sessions.rate_limited_alert") }
 
   def create
-    return redirect_to(root_path, status: :see_other, notice: t("sessions.already_signed_in_notice")) if authenticated?
+    return link_to_signed_in_account if authenticated?
 
     result = Web::GoogleSignIn.new(auth: request.env["omniauth.auth"]).call
 
@@ -27,6 +27,17 @@ class OmniauthCallbacksController < ApplicationController
 
   # Cancelled on Google's page, or the handshake failed (config/initializers/omniauth.rb, on_failure).
   def failure
-    redirect_to new_session_path, alert: t("google_sign_in.failure_alert"), status: :see_other
+    back = authenticated? ? settings_path : new_session_path
+    redirect_to back, alert: t("google_sign_in.failure_alert"), status: :see_other
+  end
+
+  private
+
+  # « Associer mon compte Google » from the settings: the Google email may differ from the login email.
+  def link_to_signed_in_account
+    identity = Web::GoogleIdentity.from_auth(request.env["omniauth.auth"])
+    result = Web::GoogleLink.new(user: Current.user, identity: identity).call
+    flash_message = result.success? ? { notice: t("google_links.linked") } : { alert: t("google_links.refusals.#{result.refusal}") }
+    redirect_to settings_path, status: :see_other, **flash_message
   end
 end

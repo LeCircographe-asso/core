@@ -29,9 +29,10 @@ class GoogleAccountsController < ApplicationController
     end
   end
 
-  # « J'ai déjà un espace avec une autre adresse » : Google's answer is forgotten.
+  # « J'ai déjà un espace avec une autre adresse » : after the password sign-in, the person is offered
+  # to link this Google identity to that account (GoogleLinksController#offer).
   def destroy
-    session.delete(:google_identity)
+    session[:google_link_offer] = session.delete(:google_identity)
     redirect_to new_session_path, status: :see_other
   end
 

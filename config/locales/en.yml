@@ -55,6 +55,19 @@ en:
       registration_closed: Online sign-up is unavailable for now, and this address is not known to us.
       expired: Sign-in with Google has expired. Start again from the sign-in page.
       unavailable: This account cannot be created. Start again from the sign-in page, or write to contact@lecircographe.fr.
+  google_links:
+    linked: 'Your Google account is linked: you can sign in with "Continue with Google".'
+    unlinked: Google is removed from your account. Sign in with your email and password.
+    refusals:
+      unverified_email: "Google has not confirmed the email address of this account: it cannot be linked."
+      already_linked: Your account is already linked to another Google account. Remove it first in your settings.
+      taken: This Google account is already linked to another account.
+    offer:
+      title: Link Google to your account?
+      intro: "You are signed in with %{login_email}. Link your Google account %{google_email} to sign in with one click next time."
+      hint: Your login address and password stay the same.
+      accept: Link my Google account
+      decline: No thanks
   google_accounts:
     new:
       title: Continue with Google
@@ -2118,6 +2131,11 @@ en:
       field_dyslexic_font: Use dyslexia-friendly font
       submit: Save changes
       password_reset_cta: Change password
+      google_link_cta: Link my Google account
+      google_hint: 'To sign in with "Continue with Google" next time, even if your Google address is different.'
+      google_linked: Your Google account is linked to your account.
+      google_unlink_cta: Remove Google
+      google_unlink_confirm: 'Remove Google? You will sign in with your email and password ("Forgot password" gives you one if needed).'
       password_reset_confirm: A reset email will be sent to %{email}. Continue?
       destroy_account_cta: Close my account
       destroy_confirm: Your web account will be closed and you will no longer be able to sign in. Your member record and history are kept; contact the association to reopen it. Continue?
