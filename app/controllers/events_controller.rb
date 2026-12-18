@@ -8,8 +8,9 @@ class EventsController < ApplicationController
   end
 
   def show
-    @event = Event.find params.expect(:id)
+    @event = Event.find_by_param!(params.expect(:id))
     raise ActiveRecord::RecordNotFound if @event.draft? && !current_user&.can_access_admin_zone?
+    return redirect_to(event_path(@event), status: :moved_permanently) if @event.readable_param_differs?(params[:id])
 
     @album = @event.gallery_albums.published.ordered.first
   end

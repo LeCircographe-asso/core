@@ -187,7 +187,9 @@ Rails.application.routes.draw do
     get :index, on: :collection, as: :newsletter
   end
   resources :partners, only: %i[index]
-  resources :users, only: %i[show update destroy]
+  # The member's own account, never someone else's: no id in the address.
+  resource :user, only: %i[show update destroy], path: "mon-compte"
+  get "/users/:id", to: redirect("/mon-compte", status: 301)
 
   # Route for newsletter signup from footer
   post "/newsletter_signup", to: "users#newsletter_signup", as: "newsletter_signup"
@@ -207,6 +209,7 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+  get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

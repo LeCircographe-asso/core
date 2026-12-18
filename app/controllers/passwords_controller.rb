@@ -45,7 +45,7 @@ class PasswordsController < ApplicationController
   def request_reset
     if authenticated?
       PasswordsMailer.reset(current_user).deliver_later
-      redirect_to user_path(current_user), notice: t(".sent_to_email_notice", email: current_user.email_address)
+      redirect_to user_path, notice: t(".sent_to_email_notice", email: current_user.email_address)
     else
       redirect_to new_session_path, alert: t(".must_be_signed_in_alert")
     end

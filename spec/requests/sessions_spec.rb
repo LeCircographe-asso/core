@@ -81,7 +81,7 @@ RSpec.describe 'Sessions', type: :request do
           password: 'piste-aux-etoiles-42'
         }
 
-        expect(response).to redirect_to(user_path(user))
+        expect(response).to redirect_to(user_path)
         expect(flash[:notice]).to eq(I18n.t('sessions.create.login_success_notice'))
       end
 

@@ -64,7 +64,7 @@ module Admin
     private
 
     def set_blog
-      @blog = Blog.find(params.expect(:id))
+      @blog = Blog.find_by_param!(params.expect(:id))
     end
 
     def blog_params

@@ -74,7 +74,7 @@ RSpec.describe "Account activation (first login)", type: :request do
       expect(user).to have_attributes(email_address: "lea@example.com", system_role: "no_role")
       expect(user.terms_accepted_at).to be_present
       expect(user.privacy_accepted_at).to be_present
-      expect(response).to redirect_to(user_path(user))
+      expect(response).to redirect_to(user_path)
     end
 
     it "is single use" do
