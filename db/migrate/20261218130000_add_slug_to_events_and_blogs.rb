@@ -20,6 +20,7 @@ class AddSlugToEventsAndBlogs < ActiveRecord::Migration[8.1]
       model.reset_column_information
       model.order(:id).find_each do |record|
         base = record.public_send(source).to_s.parameterize.presence || table.to_s.singularize
+        base = "#{table.to_s.singularize}-#{base}" if base.match?(/\A\d+\z/) # never an id look-alike
         slug = base
         suffix = 1
         slug = "#{base}-#{suffix += 1}" while taken.include?(slug)

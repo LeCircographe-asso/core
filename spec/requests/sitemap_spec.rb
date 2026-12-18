@@ -39,15 +39,15 @@ RSpec.describe "Sitemap", type: :request do
 
     urls = sitemap_urls
 
-    expect(urls).to include("/events/#{event.id}", "/galerie/#{album.slug}", "/blogs/#{blog.id}")
-    expect(urls).not_to include("/events/#{draft_event.id}", "/galerie/brouillon", "/blogs/#{draft_blog.id}")
+    expect(urls).to include(event_path(event), gallery_album_path(album), blog_path(blog))
+    expect(urls).not_to include(event_path(draft_event), "/galerie/brouillon", blog_path(draft_blog))
   end
 
   it "leaves articles out while the blog is switched off" do
     allow(FeatureFlag).to receive(:enabled?).with(:blog).and_return(false)
     blog = create(:blog)
 
-    expect(sitemap_urls).not_to include("/blogs/#{blog.id}")
+    expect(sitemap_urls).not_to include(blog_path(blog))
   end
 
   it "is announced in robots.txt" do

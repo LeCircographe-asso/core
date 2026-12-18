@@ -18,6 +18,20 @@ RSpec.describe Sluggable do
     expect(create(:blog, title: "Rentrée 2027 !").slug).to eq("rentree-2027")
   end
 
+  it "never gives an address made of digits only, which an old numbered address could match" do
+    expect(create(:event, name: "2027").slug).to eq("event-2027")
+    expect(create(:blog, title: "42").slug).to eq("blog-42")
+  end
+
+  it "refuses a digits-only address and reads a number as an id" do
+    target = create(:event, name: "Atelier")
+    other = create(:event, name: "Spectacle")
+
+    other.slug = target.id.to_s
+    expect(other).not_to be_valid
+    expect(Event.find_by_param!(target.id.to_s)).to eq(target)
+  end
+
   it "finds a record by its address or by its old number" do
     event = create(:event, name: "Atelier trapèze")
 

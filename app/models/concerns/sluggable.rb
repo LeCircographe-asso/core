@@ -8,10 +8,13 @@ module Sluggable
   extend ActiveSupport::Concern
 
   SLUG_FORMAT = /\A[a-z0-9-]+\z/
+  # Digits only would collide with an old numbered address (/events/2027): never a slug.
+  NUMBER = /\A\d+\z/
 
   included do
     class_attribute :slug_source, instance_writer: false
     validates :slug, presence: true, uniqueness: true, format: { with: SLUG_FORMAT }
+    validates :slug, format: { without: NUMBER }
     before_validation :set_slug, on: :create
   end
 
@@ -20,14 +23,16 @@ module Sluggable
       self.slug_source = attribute
     end
 
-    # Slug first; a number is an old address (links in sent emails, bookmarks).
+    # A number is an id (old addresses in sent emails, forms posting the id); anything else is
+    # a slug. Slugs are never digits only, so the two cannot be confused.
     def find_by_param!(value)
       value = value.to_s
-      find_by(slug: value) || (value.match?(/\A\d+\z/) ? find(value) : raise(ActiveRecord::RecordNotFound))
+      value.match?(NUMBER) ? find(value) : find_by!(slug: value)
     end
 
     def unique_slug_for(text, scope: all)
       base = text.to_s.parameterize.presence || model_name.singular
+      base = "#{model_name.singular}-#{base}" if base.match?(NUMBER)
       candidate = base
       suffix = 1
       candidate = "#{base}-#{suffix += 1}" while scope.exists?(slug: candidate)
