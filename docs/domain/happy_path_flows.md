@@ -194,6 +194,9 @@ Google a vérifié la boîte mail (`email_verified`) : l'adresse prouve autant q
 - Le staff garde ses déconnexions après inactivité (15 / 30 min), quelle que soit la façon de se connecter.
 - Un Google dont l'adresse diffère de celle de l'espace ne crée pas de doublon tant qu'on passe par « me connecter avec mon mot de passe ». Deux fiches qui ont chacune un compte ne se fusionnent pas (`AccountMerger`).
 
-### À décider (revue des parcours)
+### Points d'entrée (revue du 2026-12-18)
 
-- Points d'entrée en plus de la page de connexion : page d'inscription, « Activer mon espace », et « Associer / retirer Google » dans les Paramètres (seul moyen propre de lier un Google d'une autre adresse).
+- Page de connexion (fait) et page d'inscription : le bouton mène au même retour de Google et à la même page de confirmation.
+- Paramètres : « Associer mon compte Google » / « Retirer Google », une fois connecté·e. Seul moyen de lier un Google dont l'adresse diffère de celle de l'espace.
+- Après « J'ai déjà un espace avec une autre adresse » puis la connexion par mot de passe : un message propose d'associer ce Google à l'espace (l'adresse de connexion ne change pas).
+- Pas de bouton sur « Activer mon espace » : le lien par email reste le chemin de la première connexion depuis le comptoir.
