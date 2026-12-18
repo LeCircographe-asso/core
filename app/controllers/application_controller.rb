@@ -48,9 +48,9 @@ class ApplicationController < ActionController::Base
   # y compris les pages déjà connues d'eux (contrairement à robots.txt, qui ne
   # fait qu'empêcher un nouveau crawl sans désindexer l'existant).
   #
-  # Une fois seo_indexable activé, seule seo_indexable_actions (config/application.rb)
-  # devient indexable : volontairement limité à la home pour éviter que Google
-  # affiche les pages publiques en Sitelinks sous le résultat principal.
+  # Une fois seo_indexable activé, seules seo_indexable_actions et, pour pages#show,
+  # seo_indexable_pages (config/application.rb) deviennent indexables : les pages de contenu.
+  # Pages légales, comptes, liens à jeton et admin restent en noindex.
   def set_robots_header
     return if seo_indexable_action?
 
@@ -60,7 +60,10 @@ class ApplicationController < ActionController::Base
   def seo_indexable_action?
     return false unless Rails.application.config.x.seo_indexable
 
-    Rails.application.config.x.seo_indexable_actions.include?("#{controller_name}##{action_name}")
+    action = "#{controller_name}##{action_name}"
+    return Rails.application.config.x.seo_indexable_pages.include?(params[:id].to_s) if action == "pages#show"
+
+    Rails.application.config.x.seo_indexable_actions.include?(action)
   end
 
   # Doublon du header X-Robots-Tag en balise <meta>, pour les cas où le header
