@@ -144,6 +144,52 @@ RSpec.describe FrontDesk::Checkout do
       .to have_attributes(total_cents: 0, offer_reason: "Bénévole")
   end
 
+  describe "offered sale with a donation" do
+    let(:items) { [ { person_id: person.id, membership_type_id: circus.id } ] }
+
+    def offered_with_donation(**attributes)
+      checkout(items: items, payment_method: "offered", offer_reason: "Bénévole", donation_cents: 500, **attributes)
+    end
+
+    it "records the donation as its own payment, counted as money received" do
+      result = nil
+      expect { result = offered_with_donation(donation_payment_method: "card") }.to change(Payment, :count).by(2)
+
+      offered, donation = result.payments
+      expect(result.success?).to be(true)
+      expect(offered).to have_attributes(payment_method: "offered", total_cents: 0, offer_reason: "Bénévole")
+      expect(offered.payment_lines.pluck(:item_type)).to eq([ "Membership" ])
+      expect(donation).to have_attributes(payment_method: "card", total_cents: 500, offer_reason: nil)
+      expect(donation.payment_lines.pluck(:item_type, :amount_cents)).to eq([ [ "Donation", 500 ] ])
+      expect(Payment.received).to contain_exactly(donation)
+    end
+
+    it "lets a volunteer who may only offer memberships add a donation" do
+      expect(offered_with_donation.success?).to be(true)
+      expect(person.reload.current_membership).to be_circus
+    end
+
+    it "refuses an offered donation" do
+      result = nil
+      expect { result = offered_with_donation(donation_payment_method: "offered") }.not_to change(Payment, :count)
+
+      expect(result.success?).to be(false)
+    end
+
+    it "records a donation alone in cash when the method is offered" do
+      result = checkout(items: [], payment_method: "offered", donation_cents: 500)
+
+      expect(result.payments.sole).to have_attributes(payment_method: "cash", total_cents: 500)
+    end
+
+    it "records each payment once when the same form is sent twice" do
+      uuid = SecureRandom.uuid
+      offered_with_donation(request_uuid: uuid)
+
+      expect { offered_with_donation(request_uuid: uuid) }.not_to change(Payment, :count)
+    end
+  end
+
   it "lets a volunteer offer the upgrade to Circus" do
     create(:membership, :active, :current, person: person, membership_type: basic)
 

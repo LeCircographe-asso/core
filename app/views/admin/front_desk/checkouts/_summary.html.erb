@@ -1,7 +1,6 @@
-<% payment = result.payment %>
 <div id="front_desk_cart_form" class="surface-card space-y-4 p-4" role="status">
   <h2 class="text-xl font-semibold text-green-800"><%= t("admin.front_desk.checkouts.summary.title") %></h2>
-  <% if payment %>
+  <% result.payments.each do |payment| %>
     <p class="text-gray-800">
       <%= t("admin.front_desk.checkouts.summary.paid_by", name: payment.person.full_name,
             amount: number_to_currency(payment.total_cents / 100.0, unit: "€", separator: ",", delimiter: " "),
@@ -34,7 +33,7 @@
   <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
     <%= link_to t("admin.front_desk.checkouts.summary.next_visit"), visit_path(:front_desk),
           class: "inline-flex rounded-md bg-brand-primary px-5 py-3 text-base font-semibold text-white hover:bg-brand-primary-dark" %>
-    <% if payment %>
+    <% if (payment = result.payment) %>
       <%= link_to t("admin.front_desk.checkouts.summary.payment"), admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"),
             class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
     <% end %>
