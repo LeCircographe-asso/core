@@ -34,7 +34,7 @@ class AccountActivationsController < ApplicationController
 
     if result.success?
       start_new_session_for(result.user)
-      redirect_to user_path(result.user), notice: result.message, status: :see_other
+      redirect_to user_path, notice: result.message, status: :see_other
     else
       @error = result.message
       render :edit, status: :unprocessable_content

@@ -47,7 +47,7 @@ RSpec.describe "Continuer avec Google", type: :request do
       google_callback
 
       expect(signed_in?(user)).to be(true)
-      expect(response).to redirect_to(user_path(user))
+      expect(response).to redirect_to(user_path)
     end
 
     it "refuses a closed account" do
@@ -139,7 +139,7 @@ RSpec.describe "Continuer avec Google", type: :request do
         expect(user).to have_attributes(email_address: "lea@example.com", system_role: "no_role", provider: "google_oauth2",
                                         uid: "google-uid-1", terms_accepted_at: Time.current, privacy_accepted_at: Time.current)
         expect(signed_in?(user)).to be(true)
-        expect(response).to redirect_to(user_path(user))
+        expect(response).to redirect_to(user_path)
       end
       expect(Person.where(email: "lea@example.com").count).to eq(1)
       expect(session[:google_identity]).to be_nil
@@ -215,9 +215,9 @@ RSpec.describe "Continuer avec Google", type: :request do
       delete decline_google_link_path
 
       expect(user.reload.uid).to be_nil
-      expect(response).to redirect_to(user_path(user))
+      expect(response).to redirect_to(user_path)
       get offer_google_link_path
-      expect(response).to redirect_to(user_path(user))
+      expect(response).to redirect_to(user_path)
     end
 
     it "creates the record and the account after consent" do

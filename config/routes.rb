@@ -187,7 +187,9 @@ Rails.application.routes.draw do
     get :index, on: :collection, as: :newsletter
   end
   resources :partners, only: %i[index]
-  resources :users, only: %i[show update destroy]
+  # The member's own account, never someone else's: no id in the address.
+  resource :user, only: %i[show update destroy], path: "mon-compte"
+  get "/users/:id", to: redirect("/mon-compte", status: 301)
 
   # Route for newsletter signup from footer
   post "/newsletter_signup", to: "users#newsletter_signup", as: "newsletter_signup"

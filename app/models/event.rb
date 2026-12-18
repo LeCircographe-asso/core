@@ -6,6 +6,9 @@ class Event < ApplicationRecord
   include Categorizable
   include Dateable
   include AttachedImageValidatable
+  include Sluggable
+
+  slugged_from :name
 
   # Ancienne adresse d'image, plus lue : ignorée tant que la colonne existe, pour qu'un site
   # déjà déployé ne la cherche plus quand une migration ultérieure la supprimera.

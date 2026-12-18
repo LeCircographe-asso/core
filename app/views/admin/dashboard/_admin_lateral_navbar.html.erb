@@ -58,7 +58,7 @@
 
     <div class="border-t border-gray-200 mt-2 pt-2 px-4 sidebar-section">
       <ul class="sidebar-menu">
-        <%= sidebar_link t("admin.sidebar.profile"), user_path(current_user), icon: "user" %>
+        <%= sidebar_link t("admin.sidebar.profile"), user_path, icon: "user" %>
         <li><%= button_to admin_session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "sidebar-link w-full text-left flex items-center cursor-pointer" do %>
               <i class="fas fa-sign-out-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.sign_out") %></span>
             <% end %>

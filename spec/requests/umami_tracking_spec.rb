@@ -42,7 +42,7 @@ RSpec.describe "Umami tracking script", type: :request do
       private_paths = [ new_session_path, new_password_path, edit_password_path(user.generate_token_for(:account_setup)) ]
       private_paths.each { |path| expect(counted.call(path)).to eq([ false, false ]), path }
       login_as(user)
-      [ user_path(user), settings_path, admin_dashboard_index_path, admin_members_path ].each do |path|
+      [ user_path, settings_path, admin_dashboard_index_path, admin_members_path ].each do |path|
         expect(counted.call(path)).to eq([ false, false ]), path
       end
     end

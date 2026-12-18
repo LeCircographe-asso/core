@@ -30,7 +30,7 @@ class EventInterestsController < ApplicationController
 
   # Même règle que EventsController#show : un brouillon n'existe pas pour le public.
   def set_event
-    @event = Event.find(params[:id] || params[:event_id])
+    @event = Event.find_by_param!(params[:id] || params[:event_id])
     raise ActiveRecord::RecordNotFound if @event.draft? && !current_user&.can_access_admin_zone?
   end
 end

@@ -14,7 +14,7 @@ module Admin
     private
 
     def visit
-      @visit ||= params[:event_id].present? ? ::FrontDesk::EventVisit.new(Event.find(params.expect(:event_id))) : ::FrontDesk::TrainingVisit.new
+      @visit ||= params[:event_id].present? ? ::FrontDesk::EventVisit.new(Event.find_by_param!(params.expect(:event_id))) : ::FrontDesk::TrainingVisit.new
     end
 
     # visit_path(:front_desk), visit_path(:front_desk, :people) : même contexte que la page en cours.

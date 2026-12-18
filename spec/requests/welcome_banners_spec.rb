@@ -10,7 +10,7 @@ RSpec.describe "Welcome banner", type: :request do
   before { login_as(user) }
 
   it "lists the missing first steps" do
-    get user_path(user)
+    get user_path
 
     expect(response.body).to include(title, I18n.t("users.welcome_banner.steps.membership"))
   end
@@ -19,7 +19,7 @@ RSpec.describe "Welcome banner", type: :request do
     delete welcome_banner_path
 
     expect(user.reload.welcome_dismissed_at).to be_present
-    get user_path(user)
+    get user_path
     expect(response.body).not_to include(title)
   end
 
@@ -27,7 +27,7 @@ RSpec.describe "Welcome banner", type: :request do
     user.person.update!(phone: "0611223344", address: "1 rue du Cirque")
     create(:membership, person: user.person)
 
-    get user_path(user)
+    get user_path
 
     expect(response.body).not_to include(title)
   end
