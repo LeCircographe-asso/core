@@ -13,7 +13,6 @@ pin "home_animations", to: "home_animations.js"
 pin "trix", preload: false
 pin "@rails/actiontext", to: "actiontext.esm.js", preload: false
 pin "rich_text_editor", to: "rich_text_editor.js", preload: false
-pin "global_animations", to: "global_animations.js"
 pin "public_animations", to: "public_animations.js"
 pin "turbo_page_reveal", to: "turbo_page_reveal.js"
 pin "confirm_modal", to: "confirm_modal.js"

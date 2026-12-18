@@ -221,6 +221,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.datetime "ends_at"
     t.string "location"
     t.string "name", null: false
+    t.string "picture_url"
     t.integer "price_cents"
     t.integer "reduced_price_cents"
     t.integer "status", default: 0, null: false

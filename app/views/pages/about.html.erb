@@ -35,7 +35,7 @@
 </section>
 
 <% if @board_members.present? %>
-<section class="public-surface p-6 sm:p-10 mt-12 fade-in">
+<section class="public-surface p-6 sm:p-10 mt-12" data-gsap-reveal="self">
   <header class="text-center mb-10 space-y-3">
     <p class="section-eyebrow text-balance"><%= t("views.pages.about.board.eyebrow") %></p>
     <h2 class="text-2xl sm:text-3xl font-semibold text-gray-900 text-balance"><%= t("views.pages.about.board.heading") %></h2>
@@ -156,7 +156,7 @@
 </section>
 
 <% if @partners.present? %>
-<section class="public-surface-bordered p-4 sm:p-10 mt-8 sm:mt-12 fade-in">
+<section class="public-surface-bordered p-4 sm:p-10 mt-8 sm:mt-12" data-gsap-reveal="self">
   <header class="text-center mb-5 sm:mb-10 space-y-2 sm:space-y-3">
     <p class="section-eyebrow max-sm:text-xs"><%= t("views.pages.about.partners.eyebrow") %></p>
     <h2 class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight"><%= t("views.pages.about.partners.heading") %></h2>
@@ -207,6 +207,6 @@
 </section>
 <% end %>
 
-<section class="text-center mt-12 mb-12 fade-in">
+<section class="text-center mt-12 mb-12" data-gsap-reveal="self">
   <%= link_to t("views.pages.about.join"), page_path('become_member'), class: "btn-primary px-8 py-4 tracking-wide font-bold shadow-lg" %>
 </section>

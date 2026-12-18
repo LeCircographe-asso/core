@@ -1,10 +1,18 @@
 /**
- * Animations GSAP « publiques » : stagger au scroll (ScrollTrigger), avec opt-out a11y.
- * Marqueurs : data-gsap-reveal sur un ancêtre, data-gsap-reveal-item sur chaque bloc à enchaîner
- * (sinon : enfants directs :scope > *).
+ * Apparitions au défilement des pages publiques (GSAP ScrollTrigger). Le seul système de
+ * révélation du site : sans JS, ou avec « mouvement réduit », tout est affiché tout de suite
+ * (rien n'est caché en CSS).
+ *
+ *   data-gsap-reveal                 ses blocs montent l'un après l'autre : data-gsap-reveal-item,
+ *                                    sinon ses enfants directs. data-gsap-reveal-y="8" règle la distance.
+ *   data-gsap-reveal="self"          le bloc lui-même monte ; plusieurs blocs entrant ensemble
+ *                                    s'enchaînent (ScrollTrigger.batch).
+ *   data-gsap-reveal-line            dans un bloc révélé : trait qui se déroule depuis le centre.
  */
 import { prefersReducedMotion } from "lib/gsap/animation_prefs"
 import { gsap, gsapScoped, ScrollTrigger } from "lib/gsap/register"
+
+const START = "top 90%"
 
 document.addEventListener("turbo:load", initPublicReveals)
 document.addEventListener("turbo:frame-load", () => {
@@ -16,29 +24,22 @@ document.addEventListener("turbo:frame-load", () => {
 })
 
 function initPublicReveals () {
-  const roots = document.querySelectorAll("[data-gsap-reveal]")
-  if (roots.length === 0) return
+  const groups = [...document.querySelectorAll("[data-gsap-reveal]:not([data-gsap-reveal='self'])")]
+  const selves = [...document.querySelectorAll("[data-gsap-reveal='self']")]
+  if (groups.length === 0 && selves.length === 0) return
+  if (prefersReducedMotion()) return
 
   gsapScoped(() => {
-    const triggers = []
+    gsap.set(document.querySelectorAll("[data-gsap-reveal] [data-gsap-reveal-line]"), { scaleX: 0 })
 
-    if (prefersReducedMotion()) {
-      roots.forEach((root) => {
-        const targets = resolveTargets(root)
-        gsap.set(targets, { clearProps: "opacity,transform" })
-      })
-      return () => {}
-    }
-
-    roots.forEach((root) => {
+    groups.forEach((root) => {
       const targets = resolveTargets(root)
       if (targets.length === 0) return
 
-      gsap.set(targets, { opacity: 0, y: 36 })
-
-      const st = ScrollTrigger.create({
+      gsap.set(targets, { opacity: 0, y: Number(root.dataset.gsapRevealY || 36) })
+      ScrollTrigger.create({
         trigger: root,
-        start: "top 90%",
+        start: START,
         once: true,
         onEnter: () => {
           gsap.to(targets, {
@@ -46,17 +47,41 @@ function initPublicReveals () {
             y: 0,
             duration: 0.7,
             stagger: { each: 0.11, from: "start" },
-            ease: "back.out(1.2)"
+            ease: "back.out(1.2)",
+            clearProps: "opacity,transform"
           })
+          growLines(root, 0.3)
         }
       })
-      triggers.push(st)
     })
 
-    return () => {
-      triggers.forEach((t) => t.kill())
+    if (selves.length > 0) {
+      gsap.set(selves, { opacity: 0, y: 40 })
+      ScrollTrigger.batch(selves, {
+        start: START,
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: "power2.out",
+            // a transform left on a block would move the fixed elements and maps inside it
+            clearProps: "opacity,transform"
+          })
+          batch.forEach(block => growLines(block, 0.35))
+        }
+      })
     }
+
   }, document.body)
+}
+
+function growLines (root, delay) {
+  const lines = root.querySelectorAll("[data-gsap-reveal-line]")
+  if (lines.length === 0) return
+  gsap.to(lines, { scaleX: 1, duration: 0.7, delay, stagger: 0.15, ease: "expo.out", clearProps: "transform" })
 }
 
 function resolveTargets (root) {

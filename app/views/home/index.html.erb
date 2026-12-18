@@ -7,19 +7,19 @@
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-black/10"></div>
 
     <div class="relative flex w-full max-w-full min-w-0 flex-col items-center gap-5 -translate-y-3 sm:gap-7 sm:-translate-y-8 md:gap-8">
-      <p class="hero-kicker w-full max-w-full px-2 opacity-0 text-xs font-semibold uppercase leading-normal tracking-[0.2em] text-white/75 text-shadow-hero text-balance [overflow-wrap:anywhere] sm:px-0 sm:text-sm sm:tracking-[0.38em]">
+      <p class="hero-kicker w-full max-w-full px-2 opacity-0 noscript:opacity-100 text-xs font-semibold uppercase leading-normal tracking-[0.2em] text-white/75 text-shadow-hero text-balance [overflow-wrap:anywhere] sm:px-0 sm:text-sm sm:tracking-[0.38em]">
         <%= t("views.home.index.kicker") %>
       </p>
-      <h1 id="title" class="home-hero-title font-circographe w-full max-w-[min(100%,52rem)] min-w-0 whitespace-normal break-words text-[clamp(2.75rem,9vw+1rem,6rem)] font-bold text-white max-sm:tracking-[0.02em] tracking-[0.05em] md:tracking-[0.07em] leading-[1.05] sm:leading-[1.06] [.dyslexic-font-enabled_&]:text-[clamp(1.75rem,8vw+0.25rem,5rem)] [.dyslexic-font-enabled_&]:tracking-normal! opacity-0 transition-opacity duration-500 text-shadow-hero">
+      <h1 id="title" class="home-hero-title font-circographe w-full max-w-[min(100%,52rem)] min-w-0 whitespace-normal break-words text-[clamp(2.75rem,9vw+1rem,6rem)] font-bold text-white max-sm:tracking-[0.02em] tracking-[0.05em] md:tracking-[0.07em] leading-[1.05] sm:leading-[1.06] [.dyslexic-font-enabled_&]:text-[clamp(1.75rem,8vw+0.25rem,5rem)] [.dyslexic-font-enabled_&]:tracking-normal! opacity-0 noscript:opacity-100 transition-opacity duration-500 text-shadow-hero">
         <span class="home-hero-title-word">Le</span>
         <span class="home-hero-title-word">Circographe</span>
       </h1>
-      <p class="hero-intro max-w-[min(100%,30rem)] px-2 text-sm leading-normal text-white/90 opacity-0 sm:px-0 sm:text-base md:text-lg">
+      <p class="hero-intro max-w-[min(100%,30rem)] px-2 text-sm leading-normal text-white/90 opacity-0 noscript:opacity-100 sm:px-0 sm:text-base md:text-lg">
         <%= t("views.home.index.intro") %>
       </p>
     </div>
 
-    <div class="main-button relative mt-8 flex w-full max-w-sm flex-col items-stretch gap-3 opacity-0 transition-opacity duration-500 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
+    <div class="main-button relative mt-8 flex w-full max-w-sm flex-col items-stretch gap-3 opacity-0 noscript:opacity-100 transition-opacity duration-500 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
       <%= link_to t("views.home.index.discover_association"), page_path('association'),
                   class: "inline-flex w-full min-w-0 items-center justify-center rounded-full border-2 border-white/60 bg-white/18 px-5 py-3 text-base font-medium text-white shadow-md backdrop-blur-sm transition-colors duration-300 hover:border-brand-primary hover:bg-brand-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:w-auto sm:min-w-[15rem] sm:px-8 sm:py-4 sm:text-lg" %>
       <%= link_to t("views.home.index.see_opening_hours"), "#opening-hours",
