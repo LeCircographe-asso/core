@@ -42,6 +42,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `sortable` (FAQ, partenaires, CA) | Glisser-déposer à la souris, et ↑ ↓ pour le doigt et le clavier (le glisser HTML ne marche pas au toucher). Chaque déplacement envoie l'ordre au serveur ; en cas d'échec la page se recharge. |
 | `details_anchor` (FAQ hors de `/faq`) | Une ancre vers un `<details>` le fait défiler à l'écran mais le laisse fermé : le contrôleur l'ouvre. Sur `/faq`, `faq_search` le fait. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
+| `lightbox` (galerie) | La visionneuse est une `<dialog>` ; le JS change de photo (flèches, clavier, balayage au doigt avec GSAP Observer) et fait grandir la photo depuis sa vignette (GSAP). Avec « mouvement réduit », elle s'ouvre et se ferme d'un coup. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).
 

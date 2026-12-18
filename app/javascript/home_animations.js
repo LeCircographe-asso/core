@@ -86,11 +86,15 @@ function initAnimations () {
     mainContent.classList.remove("opacity-0")
     if (map) map.classList.remove("opacity-0")
 
-    window.setTimeout(() => {
-      document.querySelectorAll(".opacity-0").forEach((el) => el.classList.remove("opacity-0"))
+    // Safety net if a tween never completes. Limited to the home blocks and cancelled when the
+    // page is left: on another page, .opacity-0 also hides hover-only icons.
+    const heroBlocks = [heroKicker, titleElement, heroIntro, mainButton, scrollArrow].filter(Boolean)
+    const safetyNet = window.setTimeout(() => {
+      heroBlocks.forEach((el) => el.classList.remove("opacity-0"))
     }, 4000)
 
     return () => {
+      window.clearTimeout(safetyNet)
       if (heroKicker) heroKicker.classList.add("opacity-0")
       const t = document.getElementById("title")
       if (t && savedTitleText != null) {
