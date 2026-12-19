@@ -13,6 +13,35 @@ fr:
   membership_categories:
     membership_name: "Adhésion %{category}"
     or: " ou "
+  contribution_terms:
+    unlimited: "Séances illimitées"
+    sessions:
+      one: "1 séance"
+      other: "%{count} séances"
+    no_expiry: "%{sessions}, sans expiration"
+    same_day: "%{sessions}, le jour même"
+    during: "%{sessions} pendant %{duration}"
+    to_use_within: "%{sessions}, à utiliser en %{duration}"
+    units:
+      day:
+        one: "1 jour"
+        other: "%{count} jours"
+      month:
+        one: "1 mois"
+        other: "%{count} mois"
+      year:
+        one: "1 an"
+        other: "%{count} ans"
+  contribution_badge:
+    none: "Aucune"
+    sessions:
+      one: "1 séance"
+      other: "%{count} séances"
+    left:
+      one: "restante"
+      other: "restantes"
+    tooltip: "%{name} : %{terms}."
+    expires_on: "Expire le %{date}"
   membership_types:
     circus_required: "Adhésion %{category} active requise"
     circus_required_for_contribution: "Cette personne doit avoir une adhésion %{category} active pour acheter une cotisation"
@@ -155,6 +184,13 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      contribution_formula:
+        name: "Le nom"
+        duration_value: "La durée"
+        duration_unit: "L'unité"
+        sessions_count: "Le nombre de séances"
+        lendable: "Le prêt"
+        price_cents: "Le prix"
       membership_category:
         name: "Le nom"
         training_access: "L'accès aux entraînements"
@@ -235,6 +271,12 @@ fr:
         image: "Image"
     errors:
       models:
+        contribution_formula:
+          attributes:
+            base:
+              no_terms: "Indiquez une durée, un nombre de séances, ou les deux."
+            lendable:
+              not_a_pack: "est réservé aux carnets d'au moins 2 séances"
         membership_category:
           attributes:
             training_access:
@@ -367,11 +409,6 @@ fr:
           zero: "Aucune vente"
           one: "1 vente"
           other: "%{count} ventes"
-        terms:
-          day: "1 séance, le jour même"
-          trimester: "Séances illimitées pendant 90 jours"
-          annual: "Séances illimitées pendant 1 an"
-          pack10: "%{count} séances, sans expiration"
         edit: "Modifier %{name}"
     membership_categories:
       new:
@@ -1581,6 +1618,32 @@ fr:
       destroy:
         signed_out: Déconnecté avec succès !
     contribution_formulas:
+      new:
+        title: "Nouvelle cotisation"
+        name: "Nom"
+        name_placeholder: "Mensuel"
+        name_hint: "Affiché à l'accueil et sur la page Adhérer. Pour un autre tarif, dites-le dans le nom : « Mensuel réduit »."
+        duration: "Durée"
+        duration_value: "Nombre"
+        duration_unit: "Unité"
+        duration_hint: "Vide : sans expiration. 1 jour : le jour même. Sinon de date à date : 1 mois pris le 12 va jusqu'au 12."
+        units:
+          day: "jour(s)"
+          month: "mois"
+          year: "an(s)"
+        sessions: "Nombre de séances"
+        sessions_hint: "Vide : séances illimitées."
+        lendable: "Peut être prêté"
+        lendable_hint: "Pour un carnet : une autre personne avec l'adhésion peut utiliser ses séances."
+        rate: "Tarif"
+        price: "Prix (€)"
+        description: "Description"
+        create: "Mettre en vente"
+      show:
+        terms: "Ce qu'elle donne"
+        lending: "Prêt"
+        lendable: "Peut être prêté"
+        not_lendable: "Ne se prête pas"
       create:
         success: Formule de cotisation créée avec succès !
       update:
@@ -2069,6 +2132,7 @@ fr:
       paid_on_out_of_range: "doit être entre le %{from} et le %{to}"
       payment_total_mismatch: "Le total (%{total}) doit rester égal à la somme des articles vendus (%{lines})."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
+      contribution_not_lendable: "Ce carnet ne peut pas servir à cette personne : il doit être prêtable et en cours, avec des séances restantes, et la personne doit avoir une adhésion %{category} en cours."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
@@ -2353,6 +2417,8 @@ fr:
         confirm: Confirmer
         cancel: Retour
       opening_hours:
+        volunteers: "Selon la disponibilité des bénévoles"
+        next_opening: "Prochaine ouverture : %{day}, %{hours}"
         week: Semaine du %{from} au %{to}
         caption: Horaires d'ouverture de la semaine
         day: Jour
@@ -2561,13 +2627,22 @@ fr:
         search_label: Rechercher une question
         search_placeholder: Rechercher (tarif, horaires…)
         categories_label: Catégories de la FAQ
-        categories_title: Thèmes
         eyebrow: On te répond
         no_result: Aucune question ne correspond à cette recherche.
         try_examples: 'Essaie par exemple :'
         not_found_title: Pas trouvé ta réponse ?
         not_found_body: Écris-nous, on te répond avec plaisir.
         write_us: Nous écrire
+        essentials:
+          eyebrow: "Infos pratiques"
+          heading: "L'essentiel avant de venir"
+          hours_link: "Tous les horaires"
+          address: "Nous trouver"
+          city_and_bus: "%{city} · Bus 15 (Tisséo)"
+          map_link: "Voir le plan"
+          membership: "Adhésion annuelle"
+          other_rate: "tarif %{rate} %{price}"
+          prices_link: "Tous les tarifs"
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'
@@ -2752,6 +2827,7 @@ fr:
             name: Adhésion cirque
             detail: Entraînements libres · date à date.
         contributions:
+          rate: "Tarif %{rate}"
           eyebrow: Cotisations
           heading: Autogestion du lieu
           intro: Choisis la formule qui colle à ta pratique.

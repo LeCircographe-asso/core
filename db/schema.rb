@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -152,8 +152,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_220000) do
     t.integer "created_by_user_id"
     t.text "description"
     t.integer "duration", null: false
+    t.string "duration_unit"
+    t.integer "duration_value"
     t.date "effective_from"
     t.date "effective_until"
+    t.boolean "lendable", default: false, null: false
     t.bigint "membership_type_id", null: false
     t.string "name", null: false
     t.integer "price_cents", null: false

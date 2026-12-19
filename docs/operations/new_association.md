@@ -17,7 +17,7 @@ Les règles de gestion sont celles du Circographe et forment le **cœur fixe** d
 
 - une adhésion de base (catégorie `basic`) d'un an, qui fait de la personne un membre de l'association ; 1 € minimum, ou offerte avec une raison ;
 - une seconde catégorie de « pratique » (`circus`), qui ouvre l'achat de cotisations ; passage de la base à la pratique au plein tarif, sans prorata ;
-- des cotisations journée, trimestre, annuel et carnet de 10 séances (Pack 10), avec prêt de carnet et passage d'une formule à une autre ;
+- des cotisations à durée et nombre de séances libres, avec prêt de carnet et passage d'une formule à une autre ;
 - un seul « passage » à l'accueil pour vendre et pointer (`FrontDesk::Checkout`), un paiement par passage, une ligne par article ;
 - un entraînement par personne et par jour, une liste de présence par événement ;
 - des numéros d'adhérent `YYTNNN`, avec les lettres **`U`** (base) et **`C`** (pratique), fixes : les changer casserait l'historique des numéros ;
@@ -32,7 +32,7 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 | **Identité** (nom, adresse du lieu, siège social, email, site, SIRET, carte, réseaux) | — | `config/association.yml` | — |
 | **CRM** : fiches, comptes, import CSV, exports | fiches, rôles, import et exports (`/admin/members`, `/admin/imports`) | — | colonnes du fichier d'import (`Imports::MemberImportService`) si le tableur source est différent |
 | **Adhésions** | adhésions, noms, tarifs, prix et versions (`/admin/hubs/memberships`) | quelques phrases qui citent « Cirque » (étape 3) | règles (§1) |
-| **Cotisations** | formules, prix et versions (`/admin/hubs/memberships`) | — | durées et types de formule (§1) |
+| **Cotisations** | formules (durée, séances, prêt), prix et versions (`/admin/hubs/memberships`) | — | règles (§1) |
 | **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu (siège social) : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
 | **Accueil et présences** | passage, listes de présence, accueil d'événement | — | règles (§1) |
 | **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, points de repère, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb`, `milestones.rb` | — |

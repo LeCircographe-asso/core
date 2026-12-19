@@ -82,7 +82,7 @@
 - **Définition** : plein, réduit… commun aux adhésions et aux cotisations. Un tarif peut demander un motif, enregistré sur la fiche.
 
 #### Formule de cotisation — `ContributionFormula`
-- **Définition** : catalogue versionné des formules d'accès cirque. Quatre durées : `:day` (journée), `:trimester` (≈90 j), `:annual` (1 an), `:pack10` (10 séances). Versionnage identique à `MembershipType`.
+- **Définition** : catalogue versionné des formules d'accès cirque, créées librement par un admin : une **durée** (`duration_value` + `duration_unit` : jours, mois, années ; vide = sans expiration), un **nombre de séances** (`sessions_count` ; vide = illimité), **prêtable** ou non (`lendable`). Un **carnet** est une formule d'au moins 2 séances (`pack?`). Les quatre formules d'origine (Journée, Trimestriel, Annuel, Pack 10) sont `ContributionTerms::PRESETS`. L'ancienne colonne `duration` suit, sans servir de règle. Versionnage identique à `MembershipType`.
 - **Disponibilité** : `Person#contribution_purchase_kind(formula)` dit si elle peut être vendue ; une adhésion Cirque en cours est exigée à la vente.
 - **Usage correct** :
   - « La formule Pack 10 coûte 30 € et donne 10 séances ».
@@ -94,20 +94,20 @@
 
 #### Cotisation — `Contribution`
 - **Définition** : instance achetée par une `Person`, dérivée d'une `ContributionFormula`. Matérialise le droit d'accès cirque effectivement payé.
-  - Pack 10 : `sessions_remaining` initialisé à `sessions_count` (10 par défaut), pas d'expiration (`expires_at = nil`).
-  - Trimestre / Annuel : `sessions_remaining = nil`, expiration via `expires_at`.
+  - À séances : `sessions_remaining` démarre à `sessions_count`. Illimitée : `sessions_remaining = nil`.
+  - Avec durée : expire le soir du dernier jour, de date à date. Sans durée : `expires_at = nil` (Pack 10).
   - Day : usage unique, `sessions_remaining` vaut `1` puis `0`, expiration à la fin du jour d'achat.
 - **Cycle de vie** : créée via `People::ContributionCreator`. Suspension automatique si l'adhésion Cirque expire ; réactivation à la souscription d'une nouvelle adhésion active.
 - **Règles d'upgrade** :
-  - Pack 10 → Trimestre / Annuel : Pack 10 suspendu (sessions conservées), nouvelle cotisation au plein tarif, **pas de prorata**.
-  - Trimestre → Annuel : nouvelle cotisation au plein tarif, **pas de prorata** (décision 2026-08-19).
-  - Day non upgradable.
+  - Carnet → formule illimitée : carnet suspendu (séances conservées), nouvelle cotisation au plein tarif, **pas de prorata**.
+  - Illimitée → illimitée plus longue : nouvelle cotisation au plein tarif, **pas de prorata** (décision 2026-08-19).
+  - Séance unique (Journée) : non upgradable.
 - **Usage correct** :
   - « La cotisation Pack 10 d'Alice a 7 séances restantes ».
   - « Bob a une cotisation Annuelle qui expire le 15/06/2027 ».
 - **À éviter** :
   - `BookOfEntry` dans la nouvelle documentation, sauf historique de migration.
-  - « Carnet » sauf pour spécifier le sous-type Pack 10. « Cotisation Pack 10 » est préféré.
+  - « Carnet » pour une cotisation illimitée : le mot désigne une formule à plusieurs séances.
   - « Subscription » (anglicisme commercial — cf. § 1.7).
   - « Abonnement » (terme commercial inadapté à une asso loi 1901).
 
