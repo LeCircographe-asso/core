@@ -4,12 +4,7 @@
   <div class="page-container">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
-        <p class="text-white/80 mt-1"><%= t(current_user.super_admin? ? ".subtitle_super_admin" : ".subtitle_admin") %></p>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(current_user.super_admin? ? ".subtitle_super_admin" : ".subtitle_admin") } do %><% end %>
 
     <%= form_with url: admin_journal_entries_path, method: :get, local: true, class: "admin-filter-panel flex flex-wrap items-end gap-4" do |form| %>
       <div class="min-w-56">

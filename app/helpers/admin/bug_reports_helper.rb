@@ -8,14 +8,6 @@ module Admin
       "not_found" => "bg-gray-100 text-gray-700"
     }.freeze
 
-    def bug_report_filter_link(label, count, path, current:)
-      colors = current ? "border-brand-accent bg-brand-accent text-white" : "border-brand-primary/40 bg-white text-brand-primary hover:bg-brand-primary/10"
-      link_to path, class: "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-medium sm:min-h-9 #{colors}",
-                    aria: { current: ("true" if current) } do
-        safe_join([ label, tag.span(count, class: "text-xs tabular-nums") ], " ")
-      end
-    end
-
     def bug_report_kind_badge(bug_report)
       tag.span(t("admin.bug_reports.kinds.#{bug_report.kind}"),
                class: "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold #{KIND_BADGES.fetch(bug_report.kind)}")

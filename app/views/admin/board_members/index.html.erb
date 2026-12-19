@@ -2,11 +2,11 @@
   <div class="admin-short-list">
     <%= render 'shared/breadcrumbs' %>
 
-    <%= render layout: "admin/shared/list_header",
+    <%= render layout: "admin/shared/page_banner",
                locals: { title: "Conseil d'administration", subtitle: "#{pluralize(@board_members.size, "membre")} · #{t("admin.shared.list.random_on_site_hint")}" } do %>
       <%= link_to t("admin.board_members.index.new"), new_admin_board_member_path,
             data: { turbo_frame: "modal" },
-            class: "btn-primary text-sm" %>
+            class: "admin-btn-secondary" %>
     <% end %>
 
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">

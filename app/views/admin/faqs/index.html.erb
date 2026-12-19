@@ -3,11 +3,11 @@
     <%= render 'shared/breadcrumbs' %>
 
     <%# ── En-tête ── %>
-    <%= render layout: "admin/shared/list_header",
+    <%= render layout: "admin/shared/page_banner",
                locals: { title: "FAQ", subtitle: "#{pluralize(Faq.count, "entrée")} · #{pluralize(@labels.size, "catégorie")} · #{t("admin.shared.list.reorder_hint")}" } do %>
       <%= link_to t("admin.faqs.index.new"), new_admin_faq_path,
             data: { turbo_frame: "modal" },
-            class: "btn-primary text-sm" %>
+            class: "admin-btn-secondary" %>
     <% end %>
 
     <%# ── Sections par catégorie ── %>

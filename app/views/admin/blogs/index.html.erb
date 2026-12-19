@@ -1,37 +1,28 @@
-<% content_for :title, "Blog" %>
+<% content_for :title, t(".title") %>
 
-<div class="w-full">
-  <%= render 'shared/breadcrumbs' %>
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
-
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Blog</h1>
-    <%= link_to "Nouveau blog", new_admin_blog_path	, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
-  </div>
-
-  <%= render "admin/blogs/disabled_notice" %>
-
-  <div id="blogs" class="min-w-full divide-y divide-gray-200 space-y-5">
-    <% if @blogs.any? %>
-      <% @blogs.each do |blog| %>
-        <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <div class="w-full sm:w-auto">
-            <%= render blog %>
-            <div class="mb-5"><%= render "admin/blogs/status_badge", blog: blog %></div>
-          </div>
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "voir", admin_blog_path(blog), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= link_to "modifier", edit_admin_blog_path(blog), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <div class="sm:inline-block">
-              <%= button_to "Supprimer", admin_blog_path(blog), method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", form: { data: { turbo_confirm: "Supprimer définitivement cette actualité ?" } } %>
-            </div>
-          </div>
-        </div>
-      <% end %>
-    <% else %>
-      <p class="text-center my-10">Aucun Blog trouvé.</p>
+<div class="py-6">
+  <div class="page-container">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
+      <%= link_to t("admin.blogs.index.new"), new_admin_blog_path, class: "admin-btn-secondary" %>
     <% end %>
+
+    <%= render "admin/blogs/disabled_notice" %>
+
+    <div id="blogs" class="surface-card divide-y divide-gray-100">
+      <% @blogs.each do |blog| %>
+        <%= render "admin/shared/list_row", label: blog.title, show_path: admin_blog_path(blog), show_text: t(".show"), edit_path: edit_admin_blog_path(blog),
+                   delete_path: admin_blog_path(blog), confirm_delete_text: t(".confirm_delete") do %>
+          <div class="min-w-0 flex-1 max-sm:w-full max-sm:flex-none">
+            <p class="truncate text-sm font-medium text-gray-900"><%= link_to blog.title, admin_blog_path(blog), class: "hover:text-brand-primary hover:underline" %></p>
+            <p class="mt-0.5 text-xs text-gray-500"><%= l((blog.published_at || blog.created_at).to_date, format: :long) %></p>
+          </div>
+          <%= render "admin/blogs/status_badge", blog: blog %>
+        <% end %>
+      <% end %>
+      <% if @blogs.empty? %>
+        <p class="px-6 py-8 text-center text-sm text-gray-600"><%= t(".empty") %></p>
+      <% end %>
+    </div>
   </div>
 </div>
