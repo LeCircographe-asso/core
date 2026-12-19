@@ -2498,6 +2498,9 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      membership_type:
+        memberships: "memberships"
+        contribution_formulas: "contribution formulas"
       blog:
         title: "Title"
         content: "Content"
@@ -2558,6 +2561,11 @@ en:
         image: "Image"
     errors:
       models:
+        membership_type:
+          attributes:
+            base:
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: %{record} are attached to it. Archive it instead."
         room_booking_day:
           attributes:
             end_time:
