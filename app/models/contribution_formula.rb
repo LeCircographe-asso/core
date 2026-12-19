@@ -19,6 +19,9 @@ class ContributionFormula < ApplicationRecord
   validates :version, presence: true, numericality: { greater_than: 0 }
   validates :effective_from, presence: true
 
+  # Le nom s'affiche dans « Activité récente ».
+  after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_name?
+
   enum :duration, {
     day: 0,
     trimester: 1,

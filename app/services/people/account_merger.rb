@@ -199,6 +199,7 @@ module People
         partial: "admin/dashboard/stats_bar",
         locals: { stats: Admin::DashboardStatsBuilder.call }
       )
+      BroadcastsRecentActivity.signal
     end
 
     def instrument_success(source, target)

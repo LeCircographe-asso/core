@@ -1,4 +1,7 @@
 <%# locals: (entries:) %>
+<%# Pas de `src` : le contenu est déjà là, Turbo le rechargerait dès l'ouverture. live_frames.js lit data-src au signal. %>
+<%= turbo_frame_tag BroadcastsRecentActivity::FRAME_ID, refresh: "morph", target: "_top", class: "block",
+                    data: { src: admin_recent_activity_path, idle_timeout_ignore: true } do %>
 <section class="surface-card" aria-labelledby="recent-activity-heading">
   <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3">
     <h3 id="recent-activity-heading" class="text-base font-semibold text-white flex items-center">
@@ -28,3 +31,4 @@
     <% end %>
   </div>
 </section>
+<% end %>

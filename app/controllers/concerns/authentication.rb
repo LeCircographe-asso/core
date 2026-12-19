@@ -72,9 +72,12 @@ module Authentication
     return if found.nil?
     return expire_idle_session(found) if found.idle_expired?
 
-    found.track_activity!
+    found.track_activity! if counts_as_activity?
     found
   end
+
+  # À redéfinir (false) pour une requête que la page envoie d'elle-même : elle ne prolonge pas la session.
+  def counts_as_activity? = true
 
   def expire_idle_session(found)
     Rails.logger.info(
