@@ -17,12 +17,7 @@ module Admin
     end
 
     def new
-      @contribution_formula = ContributionFormula.new(
-        effective_from: Date.current,
-        rate: Rate.for_key(:standard),
-        version: 1,
-        created_by_user: Current.user
-      )
+      @contribution_formula = ContributionFormula.new(rate: Rate.for_key(:standard))
       add_breadcrumb I18n.t("breadcrumbs.admin.contribution_formulas.new_formula"), nil
     end
 
@@ -31,12 +26,12 @@ module Admin
     end
 
     def create
-      @contribution_formula = ContributionFormula.new(contribution_formula_create_params.merge(created_by_user: Current.user))
+      @contribution_formula = ContributionFormula.new(contribution_formula_create_params.merge(effective_from: Date.current, created_by_user: Current.user))
+      @contribution_formula.continue_archived_versions
 
       if @contribution_formula.save
         redirect_to admin_hubs_memberships_path, notice: t(".success")
       else
-        flash.now[:alert] = @contribution_formula.errors.full_messages.to_sentence
         render :new, status: :unprocessable_content
       end
     end
@@ -96,11 +91,11 @@ module Admin
     end
 
     def contribution_formula_create_params
-      params.expect(contribution_formula: %i[name description duration rate_id price_euros sessions_count effective_from])
+      params.expect(contribution_formula: %i[name description duration_value duration_unit sessions_count lendable rate_id price_euros])
     end
 
-    # Édition classique : nom/description seulement. duration/rate_kind/
-    # sessions_count définissent ce que signifie la formule pour les
+    # Édition classique : nom/description seulement. La durée, les séances,
+    # le prêt et le tarif définissent ce que signifie la formule pour les
     # Contribution déjà achetées — les changer en place réinterpréterait
     # silencieusement un achat passé. Prix : #change_price.
     def contribution_formula_update_params

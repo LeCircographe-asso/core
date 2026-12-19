@@ -94,7 +94,7 @@ module Admin
     def build_contribution_invariant_issues
       contributions = Contribution.includes(:person, :contribution_formula)
                                   .joins(:contribution_formula)
-                                  .where(contribution_formulas: { duration: %w[day trimester annual] })
+                                  .merge(ContributionFormula.not_packs)
                                   .order(:created_at)
 
       contributions.flat_map do |contribution|
@@ -103,16 +103,10 @@ module Admin
     end
 
     def contribution_issues_for(contribution)
-      duration = contribution.contribution_formula.duration
+      formula = contribution.contribution_formula
+      return unlimited_contribution_issues(contribution) unless formula.limited_sessions?
 
-      case duration
-      when "day"
-        day_contribution_issues(contribution)
-      when "trimester", "annual"
-        unlimited_contribution_issues(contribution)
-      else
-        []
-      end
+      formula.same_day? ? day_contribution_issues(contribution) : []
     end
 
     def day_contribution_issues(contribution)

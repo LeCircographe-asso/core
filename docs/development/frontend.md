@@ -41,6 +41,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `file_picker` (helper `file_picker form.file_field(…)`, tous les champs fichier) | Le navigateur écrit « Choose File / No file chosen » dans sa propre langue, sans moyen de le traduire. Le vrai champ reste, transparent, par-dessus notre bouton ; le JS écrit le nom du fichier choisi. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
 | `sortable` (FAQ, partenaires, CA) | Glisser-déposer à la souris, et ↑ ↓ pour le doigt et le clavier (le glisser HTML ne marche pas au toucher). Chaque déplacement envoie l'ordre au serveur ; en cas d'échec la page se recharge. |
+| `faq_search` (`/faq`) | Recherche instantanée, et un seul thème affiché à la fois. Les autres sont cachés par le CSS `@media (scripting: enabled)` : sans JS, toute la FAQ reste lisible. |
 | `details_anchor` (FAQ hors de `/faq`) | Une ancre vers un `<details>` le fait défiler à l'écran mais le laisse fermé : le contrôleur l'ouvre. Sur `/faq`, `faq_search` le fait. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
 | `lightbox` (galerie) | La visionneuse est une `<dialog>` ; le JS change de photo (flèches, clavier, balayage au doigt avec GSAP Observer) et fait grandir la photo depuis sa vignette (GSAP). Avec « mouvement réduit », elle s'ouvre et se ferme d'un coup. |

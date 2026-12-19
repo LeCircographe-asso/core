@@ -93,18 +93,18 @@ erDiagram
 
 #### `Contribution` — Instance achetée
 - **Lien** : `belongs_to :person`, `belongs_to :contribution_formula`.
-- **Champs** : `sessions_remaining` (Pack 10 uniquement), `purchased_at`, `expires_at`, `status`.
+- **Champs** : `sessions_remaining` (formules à séances uniquement), `purchased_at`, `expires_at`, `status`.
 - **Statuts** : `:inactive | :active | :expired | :consumed | :suspended`.
 - **Méthodes** :
   - `#can_use?` — vérifie adhésion Cirque active + sessions restantes.
-  - `#use_session!` — décrémente `sessions_remaining` (Pack 10).
+  - `#use_session!` — décrémente `sessions_remaining` (formules à séances).
   - `#refund_session!` — recrédite (annulation présence).
   - `#suspend!(reason:)` / `#reactivate!`.
 - **Note** : `day` est une cotisation à usage unique valable jusqu'à la fin du jour d'achat ; `trimester` et `annual` restent des cotisations à durée avec expiration.
 
 #### `ContributionFormula` — Catalogue versionné
-- **Champs** : `name`, `duration` enum (`:day | :trimester | :annual | :pack10`), `price_cents`, `sessions_count`, `validity_days`, `version`, `effective_from`, `effective_until`.
-- **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `validity_days` n'est lu par aucune règle.
+- **Champs** : `name`, `duration_value` + `duration_unit` (`day | month | year`), `sessions_count`, `lendable`, `price_cents`, `version`, `effective_from`, `effective_until`.
+- **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `duration` (ancienne liste de quatre) est rempli tout seul et `validity_days` n'est lu par aucune règle : à supprimer plus tard.
 - **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---
@@ -194,10 +194,10 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
   [*] --> active : create_contribution
-  active --> consumed : sessions_remaining == 0 (Pack 10)
-  active --> expired : expires_at < today (non Pack 10)
+  active --> consumed : sessions_remaining == 0
+  active --> expired : expires_at < today
   active --> suspended : passage à une formule plus longue
-  suspended --> active : nouvelle formule terminée (Pack 10) ou son paiement annulé
+  suspended --> active : nouvelle formule terminée (carnet) ou son paiement annulé
 ```
 
 ### 3.3 Paiement

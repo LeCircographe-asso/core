@@ -14,53 +14,26 @@ class ContributionStatusBadgeComponent < ViewComponent::Base
   end
 
   def badge_text
-    if has_active_contributions?
-      contribution = active_contribution
-      case contribution.contribution_formula.duration
-      when "pack10"
-        sessions_remaining = contribution.sessions_remaining
-        plural_s = sessions_remaining > 1 ? "s" : ""
-        "<div class='block'>#{sessions_remaining} séance#{plural_s}</div><div class='text-xs opacity-75'>restante#{plural_s}</div>".html_safe
-      when "day"
-        "Journée"
-      when "trimester"
-        "Trimestriel"
-      when "annual"
-        "Annuel"
-      else
-        "#{total_sessions} séances"
-      end
-    else
-      "Aucune"
-    end
+    return t("contribution_badge.none") unless has_active_contributions?
+    return active_contribution.contribution_formula.duration_humanized unless active_contribution.pack?
+
+    left = active_contribution.sessions_remaining
+    safe_join([ tag.div(t("contribution_badge.sessions", count: left), class: "block"), tag.div(t("contribution_badge.left", count: left), class: "text-xs opacity-75") ])
   end
 
+  # « Trimestriel : séances illimitées pendant 90 jours. Expire le 12/03/2027 »
   def tooltip_text
-    if has_active_contributions?
-      contribution = active_contribution
-      case contribution.contribution_formula.duration
-      when "pack10"
-        "Carnet de 10 séances"
-      when "day"
-        "Cotisation journée"
-      when "trimester"
-        "Cotisation trimestrielle - Expire le #{contribution.expires_at.strftime('%d/%m/%Y')}"
-      when "annual"
-        "Cotisation annuelle - Expire le #{contribution.expires_at.strftime('%d/%m/%Y')}"
-      else
-        "#{total_sessions} séances restantes"
-      end
-    else
-      ""
-    end
+    return "" unless has_active_contributions?
+
+    formula = active_contribution.contribution_formula
+    text = t("contribution_badge.tooltip", name: formula.duration_humanized, terms: formula.terms)
+    return text if active_contribution.expires_at.nil? || formula.same_day?
+
+    "#{text} #{t("contribution_badge.expires_on", date: active_contribution.expires_at.strftime("%d/%m/%Y"))}"
   end
 
   def has_active_contributions?
     person.currently_active_contributions.any?
-  end
-
-  def total_sessions
-    person.currently_active_contributions.sum(&:sessions_remaining)
   end
 
   private

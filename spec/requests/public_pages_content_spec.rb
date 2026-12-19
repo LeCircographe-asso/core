@@ -17,10 +17,10 @@ RSpec.describe 'Public pages content', type: :request do
 
     before do
       create(:membership_type, category: 'circus', rate_kind: 'reduced', price_cents: 700)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'day', price_cents: 400)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'pack10', price_cents: 3000, sessions_count: 10, validity_days: 365)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'trimester', price_cents: 6000)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
+      create(:contribution_formula, name: 'Journée', membership_type: circus_membership_type, duration: 'day', price_cents: 400)
+      create(:contribution_formula, name: 'Carnet de 10', membership_type: circus_membership_type, duration: 'pack10', price_cents: 3000)
+      create(:contribution_formula, name: 'Trimestriel', membership_type: circus_membership_type, duration: 'trimester', price_cents: 6000)
+      create(:contribution_formula, name: 'Annuel', membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
     end
 
     it 'does not round a price that has cents' do
@@ -87,6 +87,68 @@ RSpec.describe 'Public pages content', type: :request do
       expect(body).to include('data-controller="faq-search"', 'type="search"')
       expect(body).to include('<a href="/contact">Contact</a>')
       expect(body).not_to include("<script>alert(1)</script>")
+    end
+
+    it "ouvre sur le premier thème et annonce le nombre de questions de chacun", :aggregate_failures do
+      Faq.create!(label: "avant_visite", question: "Comment adhérer ?", answer: "Sur place.")
+      2.times { |n| Faq.create!(label: "general", question: "Question #{n}", answer: "Réponse.") }
+
+      get faq_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css(".faq-group").map { |group| [ group["id"], group.key?("data-shown") ] })
+        .to eq([ [ "faq-avant-visite", true ], [ "faq-general", false ] ])
+      expect(page.css('[data-faq-search-target="count"]').map(&:text)).to eq(%w[1 2])
+    end
+
+    describe "l'essentiel en haut de page" do
+      include ActiveSupport::Testing::TimeHelpers
+
+      let(:cards) { Nokogiri::HTML(response.body).css('[data-faq-search-target="essentials"] a').map { |card| card.text.squish } }
+
+      it "reprend les horaires du jour, l'adresse et les tarifs du catalogue", :aggregate_failures do
+        create(:membership_type, :basic, price_cents: 100)
+        create(:membership_type, :circus, price_cents: 1200)
+        create(:membership_type, :circus_reduced, price_cents: 800)
+
+        travel_to(Time.zone.local(2026, 12, 16, 12)) { get faq_path } # un mercredi
+
+        expect(cards.size).to eq(3)
+        expect(cards[0]).to include("14:00 - 22:00")
+        expect(cards[1]).to include(AssociationProfile.street)
+        expect(cards[2]).to include("Dès 1 €", "Cirque 12 € · tarif réduit 8 €")
+      end
+
+      it "suit une adhésion ajoutée par un admin, sans compter celle d'un événement", :aggregate_failures do
+        aerial = MembershipCategory.create!(name: "Aérien", description: "Tissu et trapèze", training_access: "open", rank: 20)
+        create(:membership_type, membership_category: aerial, price_cents: 3000)
+        create(:membership_type, :circus, price_cents: 1200)
+        create(:membership_type, category: :event, price_cents: 50)
+
+        get faq_path
+
+        expect(cards.last).to include("Dès 12 €", "Cirque 12 € · Aérien 30 €")
+      end
+
+      it "dit quand revenir un jour de fermeture" do
+        travel_to(Time.zone.local(2026, 12, 14, 12)) { get faq_path } # un lundi
+
+        expect(cards[0]).to include("Fermé", "Prochaine ouverture : mardi, 14:00 - 22:00")
+      end
+
+      it "annonce une fermeture exceptionnelle" do
+        ExceptionalClosure.current.update!(active: true, label: "Vacances", ends_on: Date.new(2027, 1, 4))
+
+        travel_to(Time.zone.local(2026, 12, 23, 12)) { get faq_path }
+
+        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 04/01")
+      end
+
+      it "se passe de la carte des tarifs tant que le catalogue est vide" do
+        get faq_path
+
+        expect(cards.size).to eq(2)
+      end
     end
 
     it "garde une ancre unique quand deux questions donnent le même slug" do
