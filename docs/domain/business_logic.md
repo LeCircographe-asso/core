@@ -44,6 +44,8 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - `MemberNumbers` : `.assign` (première adhésion), `.reissue!` (chaque reprise d'adhésion : nouveau numéro), `.generate`, `.parse`, `.valid_format?` ; règles de format dans `MemberNumbers::Policy`.
 - Un passage Basique ↔ Cirque change la lettre, donc le numéro. Tout changement est tracé dans `MemberNumberHistory` (l'ancien numéro est clos, reconstitué s'il n'avait pas d'entrée).
 
+- **Forfait de groupe** (`GroupOffer`, page « Tarifs ») : un prix total pour un nombre exact d'adhésions d'une même catégorie, prises dans le même passage. Chacun garde sa propre adhésion, au tarif choisi ; `FrontDesk::Checkout` partage le prix entre les lignes au centime près. 1 € minimum par personne. L'accueil le propose quand le panier a le bon nombre et qu'il fait payer moins. Sans effet sur une vente offerte. Le paiement garde le forfait (`payments.group_offer_id`).
+
 ## 4. Formule de cotisation (ContributionFormula) et cotisation (Contribution)
 
 - **Formules** (versionnées, rattachées à un type Cirque) : Journée 4 €, Trimestriel 60 €, Annuel 120 €, Carnet de 10 (Pack 10) 30 €. Prix en centimes ; un changement de prix passe par `create_price_change!` (jamais de mutation d'une version déjà vendue), archivage par `archive!`.

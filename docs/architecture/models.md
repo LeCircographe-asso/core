@@ -42,6 +42,7 @@ Treize concerns dans `app/models/concerns/` :
 | `Membership` | Statusable, Dateable, BroadcastsDashboardStats |
 | `MembershipType` | RateKindable, Priceable, Humanizable, Versionable |
 | `MembershipCategory`, `Rate` | CatalogueDefault |
+| `GroupOffer` | Priceable, Versionable |
 | `Contribution` | Statusable, Dateable, BroadcastsDashboardStats |
 | `ContributionFormula` | RateKindable, Priceable, Humanizable, Versionable, ContributionTerms |
 | `Payment` | Priceable, Humanizable, Statusable, Dateable, BroadcastsDashboardStats |

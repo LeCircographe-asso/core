@@ -44,7 +44,7 @@
         <% membership_options.each do |membership_type, kind| %>
           <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
             <%= radio_button_tag field_name(:membership_type_id), membership_type.id, preselected?(membership_type), id: nil,
-                  data: { price_cents: membership_type.price_cents, circus: membership_type.opens_training?, reduced: membership_type.requires_reason? } %>
+                  data: { price_cents: membership_type.price_cents, circus: membership_type.opens_training?, category_id: membership_type.membership_category_id, reduced: membership_type.requires_reason? } %>
             <span>
               <%= membership_type.name %> — <%= price(membership_type.price_cents) %>
               <span class="block text-xs text-gray-500"><%= kind_label(kind) %></span>

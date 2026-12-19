@@ -184,6 +184,11 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      group_offer:
+        name: "Le nom"
+        membership_category: "L'adhésion"
+        people_count: "Le nombre de personnes"
+        price_cents: "Le prix"
       contribution_formula:
         name: "Le nom"
         duration_value: "La durée"
@@ -271,6 +276,14 @@ fr:
         image: "Image"
     errors:
       models:
+        group_offer:
+          newer_version: "Ce forfait a déjà un prix en vigueur"
+          attributes:
+            price_cents:
+              below_minimum: "doit faire au moins 1 € par personne, soit %{count} €"
+            base:
+              restrict_dependent_destroy:
+                has_many: "Suppression impossible : il a déjà été vendu. Archivez-le plutôt."
         contribution_formula:
           attributes:
             base:
@@ -375,8 +388,51 @@ fr:
         open: "Ouvert"
         close: "Fermé"
         archived: "Archivé"
+    group_offers:
+      new:
+        title: "Nouveau forfait de groupe"
+        subtitle: "Un prix total pour plusieurs adhésions prises ensemble."
+        name: "Nom"
+        name_placeholder: "Famille"
+        category: "Adhésion"
+        category_hint: "Chacun reçoit sa propre adhésion d'un an."
+        people_count: "Nombre de personnes"
+        people_count_hint: "Le nombre exact : l'accueil propose le forfait dès qu'il est atteint."
+        price: "Prix total (€)"
+        price_hint: "Pour tout le groupe. 1 € minimum par personne."
+        create: "Mettre en vente"
+      edit:
+        title: "Modifier le forfait"
+        locked_hint: "L'adhésion et le nombre de personnes ne changent plus : créez un autre forfait."
+        change_price: "Changer le prix"
+        change_price_sold: "Déjà vendu : le nouveau prix vaut à partir d'aujourd'hui, les anciens achats gardent le leur."
+        change_price_unsold: "Jamais vendu : le prix est simplement remplacé."
+        reason: "Raison du changement"
+        archive: "Archiver"
+        archive_hint: "Le forfait n'est plus proposé. Les adhésions déjà vendues ne changent pas."
+        confirm_archive: "Archiver « %{name} » ?"
+      create:
+        success: "Forfait créé : il est en vente."
+      update:
+        success: "Forfait mis à jour."
+      destroy:
+        success: "Forfait supprimé."
+      change_price:
+        success: "Prix du forfait mis à jour."
+      archive:
+        success: "Forfait archivé."
+      unarchive:
+        success: "Forfait de nouveau en vente."
     hubs:
       memberships:
+        groups: "Forfaits de groupe"
+        groups_intro: "Un prix total pour plusieurs adhésions prises ensemble, réglées en une fois."
+        new_group: "Ajouter un forfait"
+        no_group: "Aucun forfait de groupe."
+        group_terms:
+          one: "%{count} personne · adhésion %{category}"
+          other: "%{count} personnes · adhésion %{category}"
+        per_person: "Soit %{price} par personne"
         title: "Tarifs"
         subtitle: "Les adhésions et les cotisations vendues à l'accueil et affichées sur la page Adhérer"
         memberships: "Adhésions"
@@ -508,6 +564,9 @@ fr:
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
+        group_offer: "Forfait de groupe"
+        no_group_offer: "Sans forfait"
+        instead_of: "au lieu de"
         title: "Accueil"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
@@ -2018,6 +2077,7 @@ fr:
       contribution_fallback: Cotisation
       donation_fallback: Don
     descriptions:
+      group_offer: "%{line} (forfait %{name})"
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
@@ -2134,6 +2194,8 @@ fr:
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
+      group_offer_unavailable: "Ce forfait n'est plus en vente : rechargez la page."
+      group_offer_mismatch: "Le forfait « %{name} » demande %{expected} adhésions %{category} dans ce passage : il y en a %{count}."
       success: "Passage enregistré."
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
@@ -2806,6 +2868,7 @@ fr:
             - Vie associative & bénévolat
             - Communauté & partage de matériel
         memberships:
+          group_offer: "%{name} (%{count} personnes) — %{price}"
           eyebrow: Adhésion annuelle
           heading: Types & tarifs
           from: dès %{price}

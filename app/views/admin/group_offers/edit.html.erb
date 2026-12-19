@@ -1,0 +1,54 @@
+<% content_for :title, t(".title") %>
+<% sold = @group_offer.payments.exists? %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: @group_offer.name_in_database, subtitle: t("admin.hubs.memberships.group_terms", count: @group_offer.people_count, category: @group_offer.membership_category.name) } do %><% end %>
+
+    <div class="space-y-6">
+      <%= form_with model: [ :admin, @group_offer ], class: "surface-card space-y-4 p-6" do |form| %>
+        <%= render "admin/shared/form_errors", record: @group_offer %>
+        <div>
+          <%= form.label :name, t("admin.group_offers.new.name"), class: "block text-sm font-medium text-gray-700" %>
+          <%= form.text_field :name, required: true, maxlength: 40, class: "admin-field mt-1" %>
+          <p class="mt-1 text-sm text-gray-500"><%= t(".locked_hint") %></p>
+        </div>
+        <div class="flex flex-wrap justify-end gap-3">
+          <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+          <%= form.submit t("admin.hubs.memberships.save"), class: "admin-btn-primary" %>
+        </div>
+      <% end %>
+
+      <% if @group_offer.current_version? %>
+        <%= form_with url: change_price_admin_group_offer_path(@group_offer), class: "surface-card space-y-4 p-6" do |form| %>
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900"><%= t(".change_price") %></h2>
+            <p class="mt-1 text-sm text-gray-500"><%= t(sold ? ".change_price_sold" : ".change_price_unsold") %></p>
+          </div>
+          <div>
+            <%= form.label :price, t("admin.group_offers.new.price"), class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :price, required: true, step: "0.01", min: "2", inputmode: "decimal", value: @group_offer.price_euros, class: "admin-field mt-1 max-w-40" %>
+          </div>
+          <div>
+            <%= form.label :reason, t(".reason"), class: "block text-sm font-medium text-gray-700" %>
+            <%= form.text_field :reason, class: "admin-field mt-1" %>
+          </div>
+          <div class="flex justify-end"><%= form.submit t(".change_price"), class: "admin-btn-primary" %></div>
+        <% end %>
+
+        <div class="surface-card flex flex-wrap items-center justify-between gap-4 p-6">
+          <p class="text-sm text-gray-600"><%= t(".archive_hint") %></p>
+          <%= button_to t(".archive"), archive_admin_group_offer_path(@group_offer),
+              form: { data: { turbo_confirm: t(".confirm_archive", name: @group_offer.name_in_database) } }, class: "admin-btn-secondary" %>
+        </div>
+      <% end %>
+
+      <% unless sold %>
+        <%= button_to t("admin.shared.list.delete", label: @group_offer.name_in_database), admin_group_offer_path(@group_offer), method: :delete,
+            form: { data: { turbo_confirm: t("admin.hubs.memberships.confirm_delete", name: @group_offer.name_in_database) } },
+            class: "touch-target text-sm font-medium text-red-700 underline underline-offset-2" %>
+      <% end %>
+    </div>
+  </div>
+</div>

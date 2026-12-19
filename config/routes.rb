@@ -115,6 +115,11 @@ Rails.application.routes.draw do
     end
     resources :membership_categories, only: %i[new create edit update destroy]
     resources :rates, only: %i[new create edit update destroy]
+    resources :group_offers, only: %i[show new create edit update destroy] do
+      post :change_price, on: :member
+      post :archive, on: :member
+      post :unarchive, on: :member
+    end
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member
       post :archive, on: :member

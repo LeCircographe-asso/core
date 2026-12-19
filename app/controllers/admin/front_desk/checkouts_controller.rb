@@ -18,7 +18,7 @@ module Admin
       private
 
       def checkout_params
-        permitted = params.expect(checkout: [ :payer_id, :payment_method, :donation_payment_method, :offer_reason, :donation_euros, :request_uuid,
+        permitted = params.expect(checkout: [ :payer_id, :payment_method, :donation_payment_method, :offer_reason, :donation_euros, :request_uuid, :group_offer_id,
                                               { items: [ [ :person_id, :membership_type_id, :contribution_formula_id, :check_in, :lent_contribution_id,
                                                            :reduced_rate_reason, :reduced_rate_proof,
                                                            *People::MembershipRequirements::FIELDS ] ] } ])
@@ -28,6 +28,7 @@ module Admin
           donation_payment_method: permitted[:donation_payment_method].presence || "cash",
           offer_reason: permitted[:offer_reason],
           request_uuid: permitted[:request_uuid],
+          group_offer_id: permitted[:group_offer_id],
           donation_cents: Priceable.euros_to_cents(permitted[:donation_euros]),
           items: cart_items(permitted[:items])
         }

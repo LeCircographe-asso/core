@@ -38,6 +38,9 @@ module FrontDesk
                   .includes(:person).order("people.last_name", "people.first_name")
     end
 
+    # Forfaits de groupe proposés ici. L'écran ne montre que ceux qui vont au panier (front_desk_cart_controller.js).
+    def group_offers = GroupOffer.current_versions
+
     def sells_membership?(_membership_type) = true
 
     def present?(person)

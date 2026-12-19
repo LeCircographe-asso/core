@@ -36,11 +36,6 @@ class ContributionFormula < ApplicationRecord
     membership_type.opens_training?
   end
 
-  # Un nom déjà utilisé par une formule archivée reprend sa suite de versions.
-  def continue_archived_versions
-    self.version = same_name_versions.maximum(:version).to_i + 1 unless same_name_versions.current_versions.exists?
-  end
-
   scope :for_circus_members, -> { joins(:membership_type).merge(MembershipType.opening_training) }
   scope :by_price, -> { order(:price_cents) }
 
