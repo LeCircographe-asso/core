@@ -110,22 +110,6 @@
     font-family: "Circographe", Arial, sans-serif;
   }
 
-  .section-title {
-    @apply text-2xl font-bold text-gray-900 sm:text-3xl;
-  }
-
-  .subsection-title {
-    @apply text-lg font-semibold text-gray-900;
-  }
-
-  .body-text {
-    @apply text-gray-700 leading-relaxed;
-  }
-
-  .body-text-lg {
-    @apply text-base text-gray-700 leading-relaxed sm:text-lg;
-  }
-
   .nav-active-link {
     color: var(--brand-primary) !important;
     font-weight: 600;
