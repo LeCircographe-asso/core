@@ -506,12 +506,13 @@ fr:
           first_name: "Prénom"
           last_name: "Nom"
           birth_date: "Date de naissance"
+          birth_date_hint: "Facultative, sauf pour une adhésion %{category}."
           email: "Email"
           phone: "Téléphone"
           emergency_contact: "Contact d'urgence"
           emergency_contact_hint: "Obligatoire pour qu'un mineur prenne une adhésion %{category}. Prérempli avec le payeur du panier."
           invite_account: "Envoyer le lien pour activer son espace en ligne"
-          invite_account_hint: "Adulte avec email uniquement. La personne choisira elle-même son mot de passe."
+          invite_account_hint: "Adulte avec email et date de naissance uniquement. La personne choisira elle-même son mot de passe."
           emergency_contact_name: "Nom du contact"
           emergency_contact_phone: "Téléphone du contact"
           submit: "Créer et ajouter au panier"
@@ -623,7 +624,7 @@ fr:
             hint: "Le montant ou le moyen n'était pas dans le fichier : l'argent manque dans les totaux."
           birth_date_missing:
             title: "Date de naissance manquante"
-            hint: "À demander à la personne."
+            hint: "À demander à la personne : la pratique la demande."
           birth_date_implausible:
             title: "Date de naissance impossible"
             hint: "Souvent une année mal tapée dans le fichier."
@@ -1449,9 +1450,14 @@ fr:
         destroyed: Type d'adhésion supprimé avec succès !
     new_person_rules:
       already_known: "%{name} a déjà une fiche (même nom, même date de naissance). Retrouvez-la avec la recherche."
+      namesake: "Une fiche existe déjà à ce nom : %{people}. Retrouvez-la avec la recherche, ou confirmez que c'est une autre personne."
+      confirm_namesake: "C'est une autre personne : créer la fiche quand même"
+    minor_field:
+      label: "Mineur (moins de 18 ans)"
+      hint: "À cocher seulement si la date de naissance n'est pas donnée."
     membership_requirements_fields:
       title: "À compléter sur la fiche"
-      birth_date_hint: "La date de naissance est obligatoire pour adhérer."
+      birth_date_hint: "Date de naissance : obligatoire seulement pour une adhésion %{category}."
       contact_hint: "Contact d'urgence : obligatoire pour un mineur qui prend une adhésion %{category}."
       birth_date: "Date de naissance"
       emergency_contact_name: "Nom du contact d'urgence"
@@ -2066,7 +2072,7 @@ fr:
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
-      membership_needs_birth_date: "La date de naissance de %{name} est obligatoire pour adhérer."
+      membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
@@ -2737,7 +2743,7 @@ fr:
           other_rate: "Tarif %{rate} — %{price}"
           per_year: / an
           payment: Paiement sur place — CB ou espèces. Reçu fiscal sur demande.
-          bring: "Pour ta fiche, on te demandera ton nom, ton prénom et ta date de naissance."
+          bring: "Pour ta fiche, on te demandera ton nom et ton prénom, et ta date de naissance pour une adhésion %{category}."
           visitor:
             name: Adhésion visiteur
             badge: don libre
