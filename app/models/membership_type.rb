@@ -20,6 +20,9 @@ class MembershipType < ApplicationRecord
   validates :version, presence: true, numericality: { greater_than: 0 }
   validates :effective_from, presence: true
 
+  # Le nom s'affiche dans « Activité récente ».
+  after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_name?
+
   # Catégories — voir docs/glossary.md.
   enum :category, {
     basic: 0,

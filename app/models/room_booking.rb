@@ -4,6 +4,9 @@
 # ou à la main par un admin, puis ajustée au fil des échanges. Une plage de jours aux mêmes heures, sauf jours particuliers (RoomBookingDay).
 class RoomBooking < ApplicationRecord
   include BroadcastsSidebarBadge
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[project_name]
 
   broadcasts_sidebar_badge :room_bookings, -> { received.count }
 

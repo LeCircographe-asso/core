@@ -1,0 +1,34 @@
+<%# locals: (entries:) %>
+<%# Pas de `src` : le contenu est déjà là, Turbo le rechargerait dès l'ouverture. live_frames.js lit data-src au signal. %>
+<%= turbo_frame_tag BroadcastsRecentActivity::FRAME_ID, refresh: "morph", target: "_top", class: "block",
+                    data: { src: admin_recent_activity_path, idle_timeout_ignore: true } do %>
+<section class="surface-card" aria-labelledby="recent-activity-heading">
+  <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3">
+    <h3 id="recent-activity-heading" class="text-base font-semibold text-white flex items-center">
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+      </svg>
+      <%= t("admin.dashboard.recent_activity.title") %>
+    </h3>
+  </div>
+  <div class="p-4">
+    <% if entries.any? %>
+      <ol class="space-y-1">
+        <% entries.each do |entry| %>
+          <li>
+            <%= link_to recent_activity_path(entry), class: "flex items-center rounded p-2 hover:bg-gray-50 transition-colors" do %>
+              <span class="flex-shrink-0 h-7 w-7 rounded-full bg-brand-primary/10 text-brand-primary text-xs font-medium flex items-center justify-center" aria-hidden="true"><%= recent_activity_badge(entry) %></span>
+              <span class="ml-3 min-w-0">
+                <span class="block text-sm font-medium text-gray-900 [overflow-wrap:anywhere]"><%= recent_activity_label(entry) %></span>
+                <time datetime="<%= entry.at.iso8601 %>" title="<%= l(entry.at, format: :long) %>" class="block text-xs text-gray-500"><%= t("admin.dashboard.recent_activity.ago", time: time_ago_in_words(entry.at)) %></time>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="p-2 text-sm text-gray-500"><%= t("admin.dashboard.recent_activity.empty") %></p>
+    <% end %>
+  </div>
+</section>
+<% end %>

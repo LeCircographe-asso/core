@@ -4,6 +4,10 @@
 # Traité en arrière-plan (Imports::MemberImportJob). La page du rapport se recharge à chaque changement d'étape
 # (en attente, en cours, terminé) ; entre les deux, seule la carte d'avancement est remplacée en direct.
 class ImportRun < ApplicationRecord
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[status]
+
   belongs_to :user
   has_many :import_rows, -> { order(:line_number) }, dependent: :destroy, inverse_of: :import_run
   has_one_attached :file
