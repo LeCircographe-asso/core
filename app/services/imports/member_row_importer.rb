@@ -223,9 +223,11 @@ module Imports
       person.update!(member_number: chain.last.member_number) if chain.any?
     end
 
-    # Le montant payé (7 € / 10 €) désigne le tarif Cirque ; à défaut, le moins cher.
+    # Le montant payé (7 € / 10 €) désigne le tarif Cirque, plein ou réduit ; à défaut, le moins cher. Le
+    # fichier ne connaît que ces deux-là : un autre tarif au même prix ne doit pas les remplacer.
     def membership_type
-      types = MembershipType.circus_types.current_versions
+      types = MembershipType.current_versions.joins(:membership_category, :rate)
+                            .where(membership_categories: { key: "circus" }, rates: { key: %w[standard reduced] })
       types.find_by(price_cents: row.amount_cents) || types.order(:price_cents).first ||
         raise(Error, I18n.t("imports.rows.no_membership_type"))
     end

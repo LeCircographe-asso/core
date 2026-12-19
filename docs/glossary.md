@@ -75,6 +75,12 @@
 
 ### 1.3 Cotisation (accès cirque)
 
+#### Catégorie d'adhésion — `MembershipCategory`
+- **Définition** : une adhésion du catalogue (Basique, Cirque…) et ce qu'elle permet : ouvrir les entraînements, y venir en visite sans cotisation, être vendue aux événements. Son rang dit vers quelle adhésion on peut passer. Chaque prix est un `MembershipType` : catégorie × tarif × version.
+
+#### Tarif — `Rate`
+- **Définition** : plein, réduit… commun aux adhésions et aux cotisations. Un tarif peut demander un motif, enregistré sur la fiche.
+
 #### Formule de cotisation — `ContributionFormula`
 - **Définition** : catalogue versionné des formules d'accès cirque. Quatre durées : `:day` (journée), `:trimester` (≈90 j), `:annual` (1 an), `:pack10` (10 séances). Versionnage identique à `MembershipType`.
 - **Disponibilité** : `Person#contribution_purchase_kind(formula)` dit si elle peut être vendue ; une adhésion Cirque en cours est exigée à la vente.
@@ -210,6 +216,8 @@
 | Adhérent / non adhérent | `Person.with_active_membership` / `.without_active_membership` | canonique | d'après `Membership.ongoing` (statut **et** dates) |
 | Adhésion | `Membership` | canonique | annuel |
 | Type d'adhésion | `MembershipType` | canonique | catalogue versionné |
+| Catégorie d'adhésion | `MembershipCategory` | canonique | ce que l'adhésion permet |
+| Tarif | `Rate` | canonique | plein, réduit… |
 | Cotisation | `Contribution` | canonique | instance achetée |
 | Formule de cotisation | `ContributionFormula` | canonique | catalogue versionné |
 | Paiement | `Payment` | canonique | transaction multi-lignes |

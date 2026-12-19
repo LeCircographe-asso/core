@@ -33,7 +33,7 @@ class ContributionFormula < ApplicationRecord
   }
 
   def for_circus_members?
-    membership_type.circus?
+    membership_type.opens_training?
   end
 
   def is_pack?
@@ -75,7 +75,7 @@ class ContributionFormula < ApplicationRecord
     is_pack? ? sessions_count : nil
   end
 
-  scope :for_circus_members, -> { joins(:membership_type).where(membership_types: { category: :circus }) }
+  scope :for_circus_members, -> { joins(:membership_type).merge(MembershipType.opening_training) }
   scope :day_plans, -> { where(duration: :day) }
   scope :trimester_plans, -> { where(duration: :trimester) }
   scope :annual_plans, -> { where(duration: :annual) }
@@ -85,7 +85,7 @@ class ContributionFormula < ApplicationRecord
   private
 
   def attach_to_circus_membership
-    self.membership_type ||= MembershipType.circus_types.current_versions.order(:id).first
+    self.membership_type ||= MembershipType.opening_training.current_versions.order(:id).first
   end
 
   def purchases = contributions

@@ -57,7 +57,7 @@ module Admin
       end
 
       def is_circus_member?
-        current_membership&.membership_type&.circus?
+        person.can_buy_contribution_formulas?
       end
 
       def can_purchase_contributions?

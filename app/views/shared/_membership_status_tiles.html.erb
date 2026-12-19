@@ -1,7 +1,7 @@
 <% current_membership   = person.current_membership %>
 <% recent_membership    = person.most_recent_membership %>
 <% membership_lapsed    = current_membership.blank? && recent_membership.present? %>
-<% show_contributions_block = current_membership.present? && (current_membership.basic? || current_membership.circus?) %>
+<% show_contributions_block = current_membership.present? %>
 
 <div id="membership-status-<%= person.id %>">
   <div class="grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200">

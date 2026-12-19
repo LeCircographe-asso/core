@@ -26,14 +26,6 @@ module Categorizable
     category == "other"
   end
 
-  def basic?
-    category == "basic"
-  end
-
-  def circus?
-    category == "circus"
-  end
-
   class_methods do
     def category_name(category)
       I18n.t("#{model_name.plural}.categories.#{category}", default: category.to_s.humanize)

@@ -146,7 +146,7 @@ module People
     # ici que si la personne n'avait aucune adhésion en cours) : on réémet un nouveau
     # numéro et on trace le changement, même logique que People::MembershipUpgrader.
     def assign_or_reissue_member_number!(membership_type, recorded_by)
-      category = membership_type.circus? ? "CIRQUE" : "BASIQUE"
+      category = membership_type.number_type
 
       if person.member_number.present?
         MemberNumbers.reissue!(person, membership_type: category, recorded_by: recorded_by)
