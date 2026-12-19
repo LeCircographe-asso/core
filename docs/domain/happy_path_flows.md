@@ -125,10 +125,11 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - Un enfant ne reprend ni l'email ni le téléphone du parent (unicité par fiche) : le parent est son contact d'urgence.
 - **Tarif réduit** : les deux tarifs sont proposés ; le réduit demande un motif si la fiche n'en a pas (`Person#declare_reduced_rate!`), enregistré avec la vente. Un motif existant n'est jamais remplacé.
 - **« Marquer présent » de la fiche** (`Admin::Members::AttendancesController`) : même règle (`FrontDesk::TrainingVisit`), un seul appui, proposé quand il n'y a rien à vendre ni à choisir (`#ready_to_check_in?`). Confirmation demandée seulement si une séance est décomptée.
+- **Visite en Basique** : un adhérent Basique (parent, curieux) est pointé à l'entraînement sans cotisation, et rien n'est décompté (`Person#basic_visitor?`, catégorie `visits_training`). Pour s'entraîner, il passe en Cirque et prend une cotisation.
 - **Carnet prêté** : une personne sans cotisation utilisable, avec une adhésion Cirque, peut être pointée sur le Pack 10 de quelqu'un d'autre (`lent_contribution_id`). Carnet inutilisable : avertissement, la vente reste.
 - Hors parcours : changement de tarif Cirque en cours d'année.
 - **Événement** (`/admin/events/:id/front_desk`, lien sur l'accueil le jour même et dans la liste des événements) : mêmes étapes avec `visit: FrontDesk::EventVisit`. Adhésion Basique présélectionnée pour un non-adhérent, adhérent seulement pointé, motif de gratuité prérempli avec le nom de l'événement, présences dans la liste de l'événement. Ouvert du jour de l'événement à 30 jours après sa fin : une feuille papier saisie plus tard garde la date de l'événement (présence et début d'adhésion).
-- Annuler le paiement d'un passage ne fait que passer le `Payment` à `cancel` : adhésion, cotisation et présence se corrigent sur la fiche.
+- Annuler le paiement d'un passage arrête aussi les adhésions et cotisations qu'il avait payées, pour toutes les personnes du panier, et rend ce qu'elles remplaçaient (règle : [`business_logic.md`](business_logic.md) §5). Les présences restent : elles se corrigent à part.
 
 ---
 

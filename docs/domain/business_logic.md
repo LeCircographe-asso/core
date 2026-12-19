@@ -59,7 +59,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Offert** : motif obligatoire (`People::OfferPolicy`). Une adhésion (ou le passage en Cirque) : toute personne qui vend (`memberships.offer`, bénévoles compris) ; une cotisation, un don ou un paiement direct : `items.offer` (admin).
 - **Lignes** : un paiement a une ou plusieurs `PaymentLine` (`Membership`, `MembershipUpgrade`, `Contribution`, `ContributionFormula`, `MembershipType`, `Donation`). Le paiement porte le **payeur**, chaque ligne son **bénéficiaire** (`person_id`). Somme des lignes = total.
 - **Enregistrement** : toujours par `People::PaymentRecorder` (directement ou via les services d'achat), avec `recorded_by` et un `PaymentAuditLog`.
-- **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` ; adhésion, cotisation et présences liées restent (correction sur la fiche). Pas de suppression (`hard_delete!` réservé aux usages techniques).
+- **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` et arrête l'adhésion et la cotisation qu'il avait payées (`People::PaymentCoverage`, statut `inactive`). Si elles en remplaçaient une autre (passage en Cirque, formule plus longue), l'ancienne est rendue, sauf si elle chevauche une autre encore active. Les présences restent. Restaurer le paiement (`People::PaymentRestorer`) refait le chemin inverse, refusé si autre chose a été acheté entre-temps. Pas de suppression (`hard_delete!` réservé aux usages techniques).
 - **Don** : ligne `Donation` (seule ou dans un passage) ; reçu de don (non fiscal) via `People::DonationReceiptIssuer`.
 - **RGPD** : `Payment#anonymize!` garde montants et dates, efface l'identité (`original_person_identifier` haché, `anonymized_at`).
 
