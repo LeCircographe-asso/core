@@ -61,6 +61,7 @@ class PagesController < ApplicationController
       # A new order at each visit, so that nobody is always first.
       @board_members = BoardMember.all.shuffle
       @partners = Partner.all.shuffle
+      @milestones = Milestone.visible.chronological.with_attached_photo
     end
 
     # Mélangé à chaque chargement (comme l'ancien pool statique) — l'admin

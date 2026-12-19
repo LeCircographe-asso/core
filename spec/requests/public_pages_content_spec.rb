@@ -186,6 +186,48 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).not_to include("Le Conseil d'administration")
       expect(response.body).not_to include('Partenaires &amp; soutiens')
+      expect(response.body).not_to include('data-controller="milestones"')
+    end
+
+    describe 'les points de repère' do
+      let(:panels) { Nokogiri::HTML(response.body).css('.milestones__panel') }
+
+      it "les classe par année, sans ceux qui sont masqués, et ouvre l'année en cours", :aggregate_failures do
+        year = Date.current.year
+        create(:milestone, year: year + 1)
+        create(:milestone, year: year - 1)
+        create(:milestone, year: year, title: 'Saison active')
+        create(:milestone, year: year - 2, title: 'Brouillon', visible: false)
+
+        get about_path
+
+        years = Nokogiri::HTML(response.body).css('.milestones__key').map(&:text)
+        expect(years).to eq([ year - 1, year, year + 1 ].map(&:to_s))
+        expect(response.body).not_to include('Brouillon')
+        shown = panels.reject { |panel| panel.key?('hidden') }
+        expect(shown.map { |panel| panel.at_css('h3').text }).to eq([ 'Saison active' ])
+      end
+
+      # Sous chaque photo, l'année sur fond vert : c'est elle qu'on voit si la photo manque.
+      it "garde l'année sur fond uni sous la photo, avec ou sans photo", :aggregate_failures do
+        create(:milestone, year: 2024)
+        create(:milestone, :with_photo, year: 2025)
+
+        get about_path
+
+        expect(panels.map { |panel| panel.at_css('.milestones__big-year').text }).to eq(%w[2024 2025])
+        expect(panels.map { |panel| panel.css('img').size }).to eq([ 0, 1 ])
+        expect(panels.last.at_css('img')['alt']).to eq('')
+      end
+
+      it "s'affiche même si le fichier de la photo a disparu du disque" do
+        milestone = create(:milestone, :with_photo)
+        milestone.photo.blob.service.delete(milestone.photo.blob.key)
+
+        get about_path
+
+        expect(response).to have_http_status(:success)
+      end
     end
   end
 

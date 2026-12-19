@@ -92,6 +92,7 @@ Rails.application.routes.draw do
     resources :board_members, only: %i[index new create edit update destroy] do
       collection { patch :reorder }
     end
+    resources :milestones, only: %i[index new create edit update destroy]
     resources :partners, only: %i[index new create edit update destroy] do
       collection { patch :reorder }
     end

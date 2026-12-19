@@ -337,8 +337,8 @@ Principe : **la production n'est jamais reseedée.** Une base de production ne r
 
 | Environnement | `db/seeds.rb` exécute | Comptes |
 | --- | --- | --- |
-| `development`, `test` | démo complète : remise à zéro de toutes les tables, comptes système, catalogue, événements, FAQ/CA/partenaires, population aléatoire | `super-admin@rails.com` / `123456`… |
-| `staging` (défaut) | **contenu seul** : FAQ, conseil d'administration, partenaires — uniquement si leur table est vide | aucun |
+| `development`, `test` | démo complète : remise à zéro de toutes les tables, comptes système, catalogue, événements, FAQ/CA/partenaires/points de repère, population aléatoire | `super-admin@rails.com` / `123456`… |
+| `staging` (défaut) | **contenu seul** : FAQ, conseil d'administration, partenaires, points de repère, galerie — uniquement si leur table est vide | aucun |
 | `staging` + `SEED_DEMO=true` (alias `reset_db_demo`) | démo complète, pour tester l'UX | idem dev |
 | `production` | **contenu seul**, comme staging | aucun ; `SEED_DEMO=true` **lève une erreur** |
 
