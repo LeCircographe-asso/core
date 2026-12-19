@@ -37,7 +37,7 @@ RSpec.describe RoomBookingMailer do
       text = deliver(status).text_part.body.decoded
 
       expect(text).to include(I18n.t("room_bookings.date_range", from: I18n.l(booking.starts_on, format: :long), to: I18n.l(booking.ends_on, format: :long)))
-      expect(text).not_to include("Trapèze fixe", AssociationProfile.address)
+      expect(text).not_to include("Trapèze fixe", "Adresse de la salle")
     end
   end
 

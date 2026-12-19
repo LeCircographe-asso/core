@@ -2325,6 +2325,9 @@ en:
       creative_hosting: "Creative hosting"
       partnership: "Partnership"
   mailers:
+    hello: "Hello,"
+    greeting: "Hello %{name},"
+    signature: "See you soon, the Circographe team"
     backup_mailer:
       snapshot_failed:
         subject: "Nightly backup failed (%{environment})"
@@ -2336,11 +2339,9 @@ en:
       link: "Write to us from the website contact page"
       no_reply: "Do not reply to this email: it is sent from an unattended address."
     room_booking_mailer:
-      greeting: "Hello %{name},"
       summary_title: Your request
       venue: "Venue address: %{address}"
       reply: For any question or detail, just reply to this email.
-      signature: See you soon, the Circographe team
       received:
         subject: "Room request received: %{project}"
         intro: "We received your request to book the room for “%{project}”. The team is looking at it and will get back to you; the room is not booked yet."
@@ -2357,33 +2358,35 @@ en:
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
+        title: New contact message
         admin_link: "View and mark as handled in the admin"
         room_booking_link: "Open the room request in the admin"
     account_activation_mailer:
       invite:
         subject: "Activate your online account"
-        heading: "Activate your account"
-        greeting: "Hello %{first_name},"
         body: "Your member record is ready. Click below to choose your password and access your online account:"
         button: "Activate my account"
         validity: "This link is valid for 7 days and works once."
         not_you: "If you did not request this, ignore this email."
-        signature: "The Le Circographe team"
     donation_mailer:
       receipt_email:
         subject: 'Your donation receipt #%{number}'
-        title: Donation receipt
-        greeting: Hello %{name},
         body: "Please find attached your donation receipt #%{number}. Thank you for supporting the association!"
     passwords_mailer:
       reset:
         subject: Reset your password
+        body: "You asked to reset your password. Choose a new one with this link, valid for one hour:"
+        button: "Choose a new password"
+        ignore: "If you did not ask for this, ignore this email: your password stays the same."
       changed:
         subject: Your password has been changed
+        body: "Your password has been changed. You can now sign in with the new one."
+        warning: "If you did not make this change, contact the team quickly to secure your account."
       account_closed:
         subject: "Your account is closed"
         intro: "You asked for a link to sign in, but the account linked to this address is closed: no link can be sent."
         reopen: "To reopen it, come to the front desk or write to us from the contact page of the site."
+        button: "Write to the team"
     newsletter_mailer:
       confirm:
         subject: "Confirm your newsletter subscription"
@@ -2397,8 +2400,6 @@ en:
         cta: Choose my password
       welcome_email:
         subject: 'Welcome to Le Circographe!'
-        title: Welcome to Le Circographe!
-        greeting: Hello %{name},
         fallback_name: new member
         intro: Thank you for joining the association, we are glad to have you with us.
         cta: Visit the website
@@ -2410,24 +2411,27 @@ en:
       newsletter:
         subscribed: You are subscribed to our newsletter.
         unsubscribe: Unsubscribe
-      signature: See you soon, the Circographe team
       email_change_verification:
         subject: "Email change verification code"
+        body: "You asked to change the email address of your account. Enter this code on the website to confirm it:"
+        validity: "This code expires in %{minutes} minutes."
+        ignore: "If you did not request this, simply ignore this email."
       login_email_changed:
         subject: Your login email was changed
-        greeting: "Hello %{name},"
         body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same; sign in again with this new address."
         body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same; sign in again with this new address."
         body_self: "The login email of your Le Circographe account was changed to %{new_email} from your account page. Your other devices were signed out; your password stays the same."
         body_self_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> from your account page. Your other devices were signed out; your password stays the same."
-        not_you: If you did not ask for this, reply to this email or contact the association.
+        not_you: If you did not make this change, reply quickly to this email or contact the association.
       google_linked:
         subject: Your Google account is linked to your account
-        greeting: "Hello %{name},"
         body: "Your Google account %{email} was just linked to your Le Circographe account: you can now sign in with the \"Continue with Google\" button. Your password stays the same."
         not_you: If this was not you, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Your membership is about to expire!
+        body_html: "Your membership expires on <strong>%{date}</strong>."
+        renew: "To keep enjoying the place, remember to renew it."
+        button: "See memberships"
   # Field names in error messages, for every model and service without its own.
   attributes:
     name: "Name"
