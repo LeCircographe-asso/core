@@ -14,4 +14,5 @@
       frame_id: ProfileSectionDomIds::ACCOUNT_SECTION,
       embedded: false,
       compact: false %>
+  <%= render "settings/push_card" if push_notifications_available? %>
 </div>

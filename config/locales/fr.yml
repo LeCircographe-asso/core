@@ -699,6 +699,9 @@ fr:
           google_sign_in:
             name: Connexion avec Google
             description: "Bouton « Continuer avec Google » sur la page de connexion. Demande les clés GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sur le serveur."
+          push_notifications:
+            name: Notifications sur le téléphone
+            description: "Carte « Notifications » dans les paramètres du compte, et envoi des notifications. Demande les clés VAPID sur le serveur."
       update:
         enabled: "« %{name} » est activé."
         disabled: "« %{name} » est désactivé."
@@ -1596,7 +1599,30 @@ fr:
       invalid_credentials_redirect: Email ou mot de passe invalide
     destroy:
       signed_out_notice: Déconnecté avec succès !
+  push_subscriptions:
+    unavailable: "Les notifications ne sont pas ouvertes pour le moment."
+    too_many: "Trop d'essais. Attends quelques minutes avant de recommencer."
+    create:
+      enabled: "Les notifications sont activées sur cet appareil."
+      failed: "Cet appareil n'a pas pu être enregistré. Réessaie."
+    destroy:
+      disabled: "Les notifications sont désactivées sur cet appareil."
+    test:
+      sent: "Notification envoyée : elle arrive dans quelques secondes."
+      body: "Tout fonctionne : cet appareil reçoit les notifications."
+      not_enabled: "Active d'abord les notifications sur cet appareil."
   settings:
+    push_card:
+      title: Notifications
+      intro: "Reçois les nouvelles du lieu directement sur cet appareil. Le choix se fait appareil par appareil."
+      enable: Activer sur cet appareil
+      error: "L'activation n'a pas abouti. Réessaie dans un instant."
+      "on": "Activées sur cet appareil."
+      test: "M'envoyer une notification de test"
+      disable: Désactiver sur cet appareil
+      install: "Sur iPhone et iPad, installe d'abord l'application : dans Safari, touche Partager, puis « Sur l'écran d'accueil ». Ouvre-la ensuite depuis ton écran d'accueil et reviens ici."
+      denied: "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton téléphone ou de ton navigateur, puis recharge cette page."
+      unsupported: "Ce navigateur ne sait pas recevoir de notifications. Essaie avec une version récente de Chrome, Firefox, Edge ou Safari."
     nav:
       home: Accueil
       profile: Profil

@@ -533,6 +533,9 @@ en:
           google_sign_in:
             name: Sign in with Google
             description: '"Continue with Google" button on the sign-in page. Needs the GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET keys on the server.'
+          push_notifications:
+            name: Phone notifications
+            description: '"Notifications" card in the account settings, and sending of notifications. Needs the VAPID keys on the server.'
       update:
         enabled: "\"%{name}\" is on."
         disabled: "\"%{name}\" is off."
@@ -2120,7 +2123,30 @@ en:
       invalid_credentials_redirect: "Wrong email or password"
     destroy:
       signed_out_notice: "You are signed out!"
+  push_subscriptions:
+    unavailable: Notifications are not open yet.
+    too_many: Too many attempts. Wait a few minutes before trying again.
+    create:
+      enabled: Notifications are on for this device.
+      failed: This device could not be registered. Try again.
+    destroy:
+      disabled: Notifications are off for this device.
+    test:
+      sent: "Notification sent: it arrives in a few seconds."
+      body: "Everything works: this device receives notifications."
+      not_enabled: Turn on notifications on this device first.
   settings:
+    push_card:
+      title: Notifications
+      intro: Get news from the venue directly on this device. You choose device by device.
+      enable: Turn on for this device
+      error: It did not go through. Try again in a moment.
+      "on": On for this device.
+      test: Send me a test notification
+      disable: Turn off for this device
+      install: "On iPhone and iPad, install the app first: in Safari, tap Share, then Add to Home Screen. Then open it from your home screen and come back here."
+      denied: Notifications are blocked for this site. Allow them in your phone or browser settings, then reload this page.
+      unsupported: This browser cannot receive notifications. Try a recent version of Chrome, Firefox, Edge or Safari.
     nav:
       home: Home
       profile: Profile

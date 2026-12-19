@@ -97,6 +97,7 @@ Un document dont le sujet est clos (migration faite, plan exécuté) est **suppr
 ## Frontend, UX et design
 
 - [`development/frontend.md`](development/frontend.md) — natif d'abord (HTML/CSS, ce qui reste en JS et pourquoi), assets Propshaft / Tailwind / Importmap, polices, Turbo.
+- [`development/push_notifications.md`](development/push_notifications.md) — notifications push de la PWA : comment ça marche, iPhone et Android, clés VAPID, essais, ce qui reste avant d'ouvrir.
 - [`design/color_system.md`](design/color_system.md) — couleurs, règles de design, mobile.
 
 ## Operations

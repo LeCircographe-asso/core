@@ -1,0 +1,32 @@
+<%# Notifications of this device (docs/development/push_notifications.md). Every state is in the page;
+    push_controller.js shows the one that matches the browser. %>
+<section class="mt-6 overflow-hidden rounded-xl bg-white p-4 shadow-lg sm:p-5" aria-labelledby="push-heading"
+         <%= tag.attributes(data: { controller: "push",
+                                    push_public_key_value: Rails.application.config.x.web_push[:public_key],
+                                    push_subscribed_value: current_push_subscription.present? }) %>>
+  <h2 id="push-heading" class="text-base font-semibold text-gray-900"><%= t(".title") %></h2>
+  <p class="mt-1 text-sm text-gray-600"><%= t(".intro") %></p>
+
+  <div class="mt-4 space-y-3" data-push-target="panel" data-state="off" hidden>
+    <button type="button" class="btn-primary min-h-11 w-full justify-center px-4 py-2 disabled:opacity-50"
+            data-push-target="enableButton" data-action="push#enable" disabled><%= t(".enable") %></button>
+    <p class="text-sm text-red-700" role="alert" data-push-target="error" hidden><%= t(".error") %></p>
+  </div>
+
+  <div class="mt-4 space-y-3" data-push-target="panel" data-state="on" hidden>
+    <p class="text-sm font-medium text-brand-primary"><%= t(".on") %></p>
+    <%= button_to t(".test"), test_push_subscription_path, class: "btn-primary min-h-11 w-full justify-center px-4 py-2" %>
+    <%= button_to t(".disable"), push_subscription_path, method: :delete, form: { data: { confirm_ignore: true } },
+        class: "btn-tertiary min-h-11 w-full justify-center px-4 py-2" %>
+  </div>
+
+  <% %w[install denied unsupported].each do |state| %>
+    <p class="mt-4 text-sm text-gray-800" data-push-target="panel" data-state="<%= state %>" hidden><%= t(".#{state}") %></p>
+  <% end %>
+
+  <%= form_with scope: :push_subscription, url: push_subscription_path, method: :post, data: { push_target: "form" }, hidden: true do |form| %>
+    <%= form.hidden_field :endpoint, data: { push_target: "endpoint" } %>
+    <%= form.hidden_field :p256dh_key, data: { push_target: "p256dh" } %>
+    <%= form.hidden_field :auth_key, data: { push_target: "auth" } %>
+  <% end %>
+</section>

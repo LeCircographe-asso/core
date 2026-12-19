@@ -170,6 +170,7 @@ module Authentication
   end
 
   def terminate_session
+    forget_push_subscription
     Current.session&.destroy
   ensure
     Current.session = nil

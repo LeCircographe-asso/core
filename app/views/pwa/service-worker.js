@@ -80,24 +80,37 @@ self.addEventListener("fetch", (event) => {
   )
 })
 
-// Push notifications
-self.addEventListener("push", async (event) => {
-  const { title, options } = await event.data.json()
-  event.waitUntil(self.registration.showNotification(title, options))
+// Push: the JSON sent by app/jobs/push_notification_job.rb. A notification is shown whatever happens,
+// even for an unreadable message: Safari cuts the subscription of a site that receives a push in silence.
+self.addEventListener("push", (event) => {
+  event.waitUntil(showPush(event.data))
 })
 
+function showPush (data) {
+  let notification = {}
+  try {
+    notification = data.json().notification || {}
+  } catch {
+    // Not JSON: the default text below.
+  }
+  const { title = "Le Circographe", body = "Tu as une nouvelle notification.", lang = "fr", navigate = "/" } = notification
+  return self.registration.showNotification(title, { body, lang, icon: "/icon.png", data: { navigate } })
+}
+
+// Tap: the page of the notification, in a window of the app that is already open if there is one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
-  event.waitUntil(
-    clients.matchAll({ type: "window" }).then((clientList) => {
-      for (const client of clientList) {
-        if (new URL(client.url).pathname === event.notification.data.path && "focus" in client) {
-          return client.focus()
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(event.notification.data.path)
-      }
-    })
-  )
+  event.waitUntil(openPage(event.notification.data?.navigate || "/"))
 })
+
+async function openPage (address) {
+  // Same site only, whatever the message says.
+  const asked = new URL(address, self.location.origin)
+  const url = asked.origin === self.location.origin ? asked.href : self.location.origin
+
+  const [open] = await self.clients.matchAll({ type: "window" })
+  if (!open) return self.clients.openWindow(url)
+
+  await open.focus()
+  return open.navigate(url)
+}

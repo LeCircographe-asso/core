@@ -183,6 +183,10 @@ Rails.application.routes.draw do
     post :accept
     delete :decline
   end
+  # Notifications of the device in use (docs/development/push_notifications.md).
+  resource :push_subscription, only: %i[create destroy], path: "settings/notifications" do
+    post :test
+  end
   resource :welcome_banner, only: :destroy
   resources :event_interests, only: %i[create destroy]
   resources :blogs, only: %i[show] do

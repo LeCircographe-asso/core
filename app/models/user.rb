@@ -42,6 +42,7 @@ class User < ApplicationRecord
   # Relations Person-Based Architecture
   has_many :sessions, dependent: :destroy
   has_many :event_interests, dependent: :destroy
+  has_many :push_subscriptions, dependent: :destroy
 
   # Relations via Person (nouvelles)
   has_many :memberships, through: :person
@@ -234,6 +235,7 @@ class User < ApplicationRecord
 
     transaction do
       sessions.destroy_all
+      push_subscriptions.destroy_all
       update!(deleted: true, deleted_at: Time.current)
     end
     true

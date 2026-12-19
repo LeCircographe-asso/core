@@ -2,6 +2,7 @@
 
 class ApplicationController < ActionController::Base
   include Authentication
+  include PushDevice
   include BreadcrumbsHelper
   include Pagy::Method
 
