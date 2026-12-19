@@ -277,6 +277,7 @@ fr:
         unarchive: Désarchiver
       list:
         reorder_hint: "glisser ou ↑ ↓ pour réordonner"
+        random_on_site_hint: "ordre au hasard sur le site, celui-ci ne sert qu'à cette liste"
         edit: Modifier
         delete: "Supprimer %{label}"
         move_up: "Monter %{label}"

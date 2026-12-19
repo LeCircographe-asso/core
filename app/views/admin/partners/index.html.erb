@@ -3,7 +3,7 @@
     <%= render 'shared/breadcrumbs' %>
 
     <%= render layout: "admin/shared/list_header",
-               locals: { title: "Partenaires", subtitle: "#{pluralize(@partners.size, "partenaire")} · #{t("admin.shared.list.reorder_hint")}" } do %>
+               locals: { title: "Partenaires", subtitle: "#{pluralize(@partners.size, "partenaire")} · #{t("admin.shared.list.random_on_site_hint")}" } do %>
       <%= link_to t("admin.partners.index.new"), new_admin_partner_path,
             data: { turbo_frame: "modal" },
             class: "btn-primary text-sm" %>

@@ -60,8 +60,9 @@ class PagesController < ApplicationController
     end
 
     if params[:id] == "about"
-      @board_members = BoardMember.ordered
-      @partners = Partner.ordered
+      # A new order at each visit, so that nobody is always first.
+      @board_members = BoardMember.all.shuffle
+      @partners = Partner.all.shuffle
     end
 
     # Mélangé à chaque chargement (comme l'ancien pool statique) — l'admin
