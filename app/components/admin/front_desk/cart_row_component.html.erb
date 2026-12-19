@@ -73,7 +73,7 @@
       </label>
       <label class="hidden text-sm font-medium text-gray-700 group-has-[option[value=Autre]:checked]/row:block">
         <%= t("#{I18N_SCOPE}.reduced_rate_proof") %>
-        <%= text_field_tag field_name(:reduced_rate_proof), nil, id: nil, autocomplete: "off",
+        <%= text_field_tag field_name(:reduced_rate_proof), nil, id: nil, autocomplete: "off", data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS,
               class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
       </label>
     </fieldset>

@@ -48,11 +48,11 @@
           </label>
           <div>
             <label class="block text-xs text-gray-500 mb-1" for="label">Libellé (optionnel)</label>
-            <%= text_field_tag :label, @exceptional_closure.label, placeholder: "Vacances d'été", class: "border border-gray-300 rounded-md px-2 py-1.5 text-sm" %>
+            <%= text_field_tag :label, @exceptional_closure.label, placeholder: "Vacances d'été", data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, class: "border border-gray-300 rounded-md px-2 py-1.5 text-sm" %>
           </div>
           <div>
             <label class="block text-xs text-gray-500 mb-1" for="ends_on">Jusqu'au (optionnel)</label>
-            <%= date_field_tag :ends_on, @exceptional_closure.ends_on, class: "border border-gray-300 rounded-md px-2 py-1.5 text-sm" %>
+            <%= date_field_tag :ends_on, @exceptional_closure.ends_on, data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, class: "border border-gray-300 rounded-md px-2 py-1.5 text-sm" %>
           </div>
           <%= submit_tag "Enregistrer", class: "px-4 py-1.5 text-sm font-medium text-white bg-amber-600 rounded-md hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-amber-500" %>
         <% end %>
