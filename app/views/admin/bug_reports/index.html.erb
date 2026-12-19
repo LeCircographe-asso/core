@@ -26,6 +26,12 @@
       </nav>
     </div>
 
+    <% if @closable_count.to_i.positive? %>
+      <%= button_to t("admin.bug_reports.close_not_found.button", count: @closable_count), close_not_found_admin_bug_reports_path,
+            method: :patch, class: "admin-btn-primary cursor-pointer max-sm:min-h-11",
+            form: { class: "mb-4", data: { turbo_confirm: t("admin.bug_reports.close_not_found.confirm", count: @closable_count) } } %>
+    <% end %>
+
     <section class="surface-card" aria-label="<%= t("admin.bug_reports.title") %>">
       <% if @bug_reports.any? %>
         <ul class="divide-y divide-gray-100">

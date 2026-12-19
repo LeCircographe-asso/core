@@ -39,7 +39,9 @@ Rails.application.routes.draw do
     end
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
-    resources :bug_reports, only: %i[index update]
+    resources :bug_reports, only: %i[index update] do
+      patch :close_not_found, on: :collection
+    end
     resources :contact_messages, only: %i[index show] do
       patch :handle, on: :member
     end

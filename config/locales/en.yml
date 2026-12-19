@@ -1080,6 +1080,17 @@ en:
         other: "%{count} JS errors"
       technical_detail: Technical detail
       user_agent: "Browser: %{value}"
+      close_not_found:
+        button:
+          one: "Close the new page not found"
+          other: "Close the %{count} new pages not found"
+        confirm:
+          one: "Set this report to \"Won't fix\"?"
+          other: "Set these %{count} reports to \"Won't fix\"?"
+        success:
+          zero: "No page not found to close."
+          one: "1 page not found closed."
+          other: "%{count} pages not found closed."
       device_types:
         mobile: Mobile
         desktop: Desktop
