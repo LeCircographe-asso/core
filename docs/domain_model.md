@@ -132,7 +132,7 @@ erDiagram
 
 #### `Attendance`
 - **Lien** : `belongs_to :person`, `belongs_to :attendance_list` (optionnel), `belongs_to :contribution`.
-- **Règles d'unicité** : `person_id + date`. Pas de lien direct vers `Event`.
+- **Règles d'unicité** : un seul entraînement par personne et par jour (`person_id + date` quand `list_type` vaut `training`) ; pour un événement ou une réunion, une présence par liste et par jour (`person_id + date + attendance_list_id`). Pas de lien direct vers `Event` : il passe par `AttendanceList`.
 - **Effet de bord** : décrémente la cotisation utilisée si applicable.
 
 #### `AttendanceList`
@@ -165,7 +165,7 @@ erDiagram
 ### 2.6 Audit et CRM
 
 #### `MemberNumberHistory`
-- Trace tout changement de numéro d'adhérent (`from_number`, `to_number`, `reason`, `changed_by`).
+- Une ligne par numéro d'adhérent donné : `member_number` (unique), `membership_type`, `year`, `assigned_at`, `replaced_at` (vide pour le numéro actuel), `notes` (motif en texte libre).
 
 #### `PaymentAuditLog`
 - Trace toute opération sur `Payment` (création, annulation, restauration, anonymisation).
@@ -196,9 +196,8 @@ stateDiagram-v2
   [*] --> active : create_contribution
   active --> consumed : sessions_remaining == 0 (Pack 10)
   active --> expired : expires_at < today (non Pack 10)
-  active --> suspended : adhésion Cirque expirée
-  suspended --> active : nouvelle adhésion Cirque active
-  active --> suspended : upgrade Pack 10 → Trimestre/Annuel
+  active --> suspended : passage à une formule plus longue
+  suspended --> active : nouvelle formule terminée (Pack 10) ou son paiement annulé
 ```
 
 ### 3.3 Paiement
