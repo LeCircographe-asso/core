@@ -128,6 +128,24 @@ en:
       success: "Your account is active. Welcome!"
   admin:
     shared:
+      price_record:
+        facts: "This price"
+        archived: "Archived on %{date}"
+        since: "Current since"
+        version: "Version"
+        description: "Description"
+        sales:
+          zero: "No sale"
+          one: "%{count} sale"
+          other: "%{count} sales"
+        last_sales: "Last %{count}"
+        statuses:
+          pending: "Pending"
+          inactive: "Inactive"
+          active: "Active"
+          expired: "Expired"
+          consumed: "Used up"
+          suspended: "On hold"
       archived_versions:
         summary:
           one: "History (1 archived version)"
@@ -143,6 +161,9 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      show:
+        edit: "Edit the list"
+        add: "Add someone"
       index:
         title: "Attendance lists"
         subtitle: "Lists for training, events and meetings"
@@ -339,6 +360,7 @@ en:
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
+        subtitle: "Memberships, contributions, donations and attendances in one visit"
         group_offer: "Group offer"
         no_group_offer: "No group offer"
         instead_of: "instead of"
@@ -987,6 +1009,8 @@ en:
         description: "Description"
         create: "Put on sale"
       show:
+        rate: "Rate"
+        required_membership: "Membership required"
         terms: "What it gives"
         lending: "Lending"
         lendable: "Can be lent"
@@ -1550,6 +1574,10 @@ en:
         create: "Create event"
         update: "Save"
     membership_types:
+      show:
+        rate: "%{rate} rate"
+        rate_label: "Rate"
+        category: "Membership"
       new:
         title: "New price"
         subtitle: "One membership, one rate, one price."
@@ -1583,6 +1611,9 @@ en:
       update:
         updated: "Notepad updated!"
     opening_hours:
+      show:
+        title: "Opening hours"
+        subtitle: "Shown on the public site · week from %{from} to %{to}"
       update:
         success: "Opening hours updated"
     sessions:

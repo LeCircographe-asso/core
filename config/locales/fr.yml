@@ -365,6 +365,24 @@ fr:
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : il en faut un autre"
   admin:
     shared:
+      price_record:
+        facts: "Ce prix"
+        archived: "Archivé le %{date}"
+        since: "En vigueur depuis"
+        version: "Version"
+        description: "Description"
+        sales:
+          zero: "Aucune vente"
+          one: "%{count} vente"
+          other: "%{count} ventes"
+        last_sales: "Les %{count} dernières"
+        statuses:
+          pending: "En attente"
+          inactive: "Inactive"
+          active: "Active"
+          expired: "Expirée"
+          consumed: "Utilisée"
+          suspended: "En pause"
       archived_versions:
         summary:
           one: "Historique (1 version archivée)"
@@ -380,6 +398,9 @@ fr:
         moved: "Déplacé en position %{position} sur %{count}"
         reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
+      show:
+        edit: "Modifier le registre"
+        add: "Ajouter une personne"
       index:
         title: "Registre de présence"
         subtitle: "Les registres des entraînements, des événements et des réunions"
@@ -576,6 +597,7 @@ fr:
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
+        subtitle: "Adhésions, cotisations, dons et présences, en un seul passage"
         group_offer: "Forfait de groupe"
         no_group_offer: "Sans forfait"
         instead_of: "au lieu de"
@@ -1555,6 +1577,10 @@ fr:
         create: "Créer l'événement"
         update: "Enregistrer"
     membership_types:
+      show:
+        rate: "tarif %{rate}"
+        rate_label: "Tarif"
+        category: "Adhésion"
       new:
         title: "Nouveau prix"
         subtitle: "Une adhésion, un tarif, un prix."
@@ -1649,6 +1675,9 @@ fr:
       update:
         updated: Bloc-note mis à jour !
     opening_hours:
+      show:
+        title: "Horaires d'ouverture"
+        subtitle: "Affichés sur le site public · semaine du %{from} au %{to}"
       update:
         success: Horaires mis à jour avec succès
     exceptional_closures:
@@ -1740,6 +1769,8 @@ fr:
         description: "Description"
         create: "Mettre en vente"
       show:
+        rate: "Tarif"
+        required_membership: "Adhésion demandée"
         terms: "Ce qu'elle donne"
         lending: "Prêt"
         lendable: "Peut être prêté"

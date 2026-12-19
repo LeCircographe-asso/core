@@ -9,18 +9,14 @@
      data-front-desk-cart-add-error-value="<%= t(".add_error") %>"
      data-front-desk-cart-initial-person-id-value="<%= @initial_person&.id %>"
      data-front-desk-cart-initial-donation-value="<%= params[:donation].present? %>">
-  <div class="front-desk-intro front-desk-full space-y-6">
+  <div class="front-desk-intro front-desk-full space-y-4">
     <%= render "shared/breadcrumbs" %>
-    <header class="space-y-1">
-      <h1 class="text-2xl font-bold text-gray-900"><%= title %></h1>
-      <% if visit.event %>
-        <p class="text-sm text-gray-600"><%= t(".event_hint", date: l(visit.date, format: :long)) %></p>
-        <% if visit.event.attendance_list %>
-          <%= link_to t(".event_list"), admin_attendance_list_path(visit.event.attendance_list),
-                class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
-        <% end %>
+    <%= render layout: "admin/shared/page_banner",
+               locals: { title: title, subtitle: visit.event ? t(".event_hint", date: l(visit.date, format: :long)) : t(".subtitle") } do %>
+      <% if visit.event&.attendance_list %>
+        <%= link_to t("admin.front_desks.show.event_list"), admin_attendance_list_path(visit.event.attendance_list), class: "admin-btn-secondary" %>
       <% end %>
-    </header>
+    <% end %>
 
     <% @events_today&.each do |event| %>
       <%= link_to admin_event_front_desk_path(event),

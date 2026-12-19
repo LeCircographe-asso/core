@@ -4,15 +4,16 @@
   <div class="page-container">
     <%= render "shared/breadcrumbs" %>
     <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
-      <%= link_to t("admin.blogs.index.new"), new_admin_blog_path, class: "admin-btn-secondary" %>
+      <%= link_to t("admin.blogs.index.new"), new_admin_blog_path, class: "admin-btn-secondary" if current_user.can?("blog.manage") %>
     <% end %>
 
     <%= render "admin/blogs/disabled_notice" %>
 
+    <% can_manage = current_user.can?("blog.manage") %>
     <div id="blogs" class="surface-card divide-y divide-gray-100">
       <% @blogs.each do |blog| %>
-        <%= render "admin/shared/list_row", label: blog.title, show_path: admin_blog_path(blog), show_text: t(".show"), edit_path: edit_admin_blog_path(blog),
-                   delete_path: admin_blog_path(blog), confirm_delete_text: t(".confirm_delete") do %>
+        <%= render "admin/shared/list_row", label: blog.title, show_path: admin_blog_path(blog), show_text: t(".show"), edit_path: (edit_admin_blog_path(blog) if can_manage),
+                   delete_path: (admin_blog_path(blog) if can_manage), confirm_delete_text: t(".confirm_delete") do %>
           <div class="min-w-0 flex-1 max-sm:w-full max-sm:flex-none">
             <p class="truncate text-sm font-medium text-gray-900"><%= link_to blog.title, admin_blog_path(blog), class: "hover:text-brand-primary hover:underline" %></p>
             <p class="mt-0.5 text-xs text-gray-500"><%= l((blog.published_at || blog.created_at).to_date, format: :long) %></p>
