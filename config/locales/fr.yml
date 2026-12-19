@@ -1480,6 +1480,11 @@ fr:
       success_title: Merci !
       sent_notice: Ton message est bien envoyé. On te répond sous quelques jours ouvrés.
       rate_limited: "Trop de messages envoyés depuis cette connexion. Réessaie dans une heure."
+  file_picker:
+    choose: Choisir un fichier
+    choose_many: Choisir des fichiers
+    none: Aucun fichier choisi
+    many: "%{count} fichiers choisis"
   bug_reports:
     widget:
       button_title: Signaler un problème

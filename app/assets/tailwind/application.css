@@ -98,6 +98,7 @@
 @import "./components/table_cards.css";
 @import "./components/actiontext.css";
 @import "./components/carousel.css";
+@import "./components/file_picker.css";
 @import "./components/touch.css";
 
 @layer base {
@@ -117,22 +118,6 @@
 
   input:focus {
     border-color: var(--color-blue-600);
-  }
-
-  /* Bouton « Choisir un fichier » (admin : galerie, imports…) */
-  input[type="file"]::file-selector-button {
-    color: #fff;
-    background: var(--color-gray-800);
-    cursor: pointer;
-    border: 0;
-    margin-inline: 0 1rem;
-    padding: 0.625rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  input[type="file"]::file-selector-button:hover {
-    background: var(--color-gray-700);
   }
 
   /* Local fonts first (Propshaft rewrites /fonts/... to fingerprinted assets) */

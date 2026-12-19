@@ -57,7 +57,7 @@
           </div>
           <div>
             <%= f.label :logo, t("admin.partners.form.logo"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.file_field :logo, accept: "image/*", class: "block text-sm text-gray-700" %>
+            <%= file_picker f.file_field(:logo, accept: "image/*") %>
           </div>
         </div>
 

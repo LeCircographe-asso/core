@@ -2004,6 +2004,11 @@ en:
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
       rate_limited: "Too many messages sent from this connection. Try again in an hour."
+  file_picker:
+    choose: Choose a file
+    choose_many: Choose files
+    none: No file chosen
+    many: "%{count} files chosen"
   bug_reports:
     widget:
       button_title: Report a problem

@@ -24,7 +24,9 @@
     <% if blog.cover_image.attached? && blog.cover_image.blob.persisted? %>
       <%= image_tag blog_cover_source(blog, 800), alt: "", class: "mt-2 h-32 w-auto rounded-md object-cover" %>
     <% end %>
-    <%= form.file_field :cover_image, accept: AttachedImageValidatable::ALLOWED_CONTENT_TYPES.join(","), class: "mt-2 block w-full text-sm", aria: { describedby: "blog_cover_image_hint" } %>
+    <div class="mt-2">
+      <%= file_picker form.file_field(:cover_image, accept: AttachedImageValidatable::ALLOWED_CONTENT_TYPES.join(","), aria: { describedby: "blog_cover_image_hint" }) %>
+    </div>
     <p id="blog_cover_image_hint" class="mt-1 text-sm text-gray-600"><%= t("admin.blogs.form.cover_hint", max: AttachedImageValidatable::MAX_UPLOAD_SIZE / 1.megabyte) %></p>
   </div>
 
