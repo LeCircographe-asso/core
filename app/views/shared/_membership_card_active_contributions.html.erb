@@ -7,12 +7,15 @@
       <div class="flex flex-col space-y-1 text-right">
         <% active_contributions.each do |contribution| %>
           <div class="flex flex-col items-end gap-0.5">
-            <% if contribution.is_pack10? %>
+            <% if contribution.pack? %>
               <% sessions_remaining = contribution.sessions_remaining.to_i %>
               <span class="text-sm font-medium <%= sessions_remaining > 3 ? 'text-green-600' :
                 (sessions_remaining > 0 ? 'text-yellow-600' : 'text-red-600') %>">
                 <%= contribution.contribution_formula.name %>: <%= sessions_remaining %> séances
               </span>
+              <% if contribution.expires_at.present? %>
+                <span class="text-xs text-gray-500"><%= t("contribution_badge.expires_on", date: contribution.expires_at.strftime("%d/%m/%Y")) %></span>
+              <% end %>
               <% if sessions_remaining <= 3 && sessions_remaining > 0 %>
                 <span class="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-800 rounded-full">Bientôt épuisé</span>
               <% end %>

@@ -68,7 +68,7 @@ module Admin
         return unless active_contribution
 
         label = i18n(:view_contribution)
-        if active_contribution.contribution_formula.duration == "pack10"
+        if active_contribution.pack?
           remaining = active_contribution.remaining_entries.to_i
           label = i18n(:view_contribution_remaining, count: remaining) if remaining.positive?
         end

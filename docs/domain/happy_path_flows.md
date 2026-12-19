@@ -72,8 +72,8 @@ Une seule façon de vendre : le **passage à l'accueil** (§8). La fiche d'un me
 
 - Une vente crée toujours un `Payment`, même offerte (0 €).
 - Adhésion : Basique → Cirque au plein tarif du nouveau type ; Cirque → Basique interdit ; un numéro d'adhérent est attribué ou réémis (`MemberNumbers`), et affiché à la fin du passage.
-- Cotisation : adhésion Cirque en cours obligatoire ; un Pack 10 démarre avec `sessions_count` séances.
-- Changement de formule : Pack 10 → Trimestre ou Annuel, Trimestre → Annuel (`Contribution::UPGRADES`) ; plein tarif, sans prorata ni crédit (décision 2026-08-19). L'ancienne cotisation est suspendue ; un Pack 10 garde ses séances et redevient actif à la fin de la nouvelle.
+- Cotisation : adhésion Cirque en cours obligatoire ; une formule à séances démarre avec `sessions_count` séances.
+- Changement de formule : vers une formule illimitée plus longue, jamais depuis une séance unique (`ContributionFormula#upgradable_to?`) ; plein tarif, sans prorata ni crédit (décision 2026-08-19). L'ancienne cotisation est suspendue ; un carnet garde ses séances et redevient actif à la fin de la nouvelle.
 
 ---
 
@@ -126,7 +126,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - **Tarif réduit** : les deux tarifs sont proposés ; le réduit demande un motif si la fiche n'en a pas (`Person#declare_reduced_rate!`), enregistré avec la vente. Un motif existant n'est jamais remplacé.
 - **« Marquer présent » de la fiche** (`Admin::Members::AttendancesController`) : même règle (`FrontDesk::TrainingVisit`), un seul appui, proposé quand il n'y a rien à vendre ni à choisir (`#ready_to_check_in?`). Confirmation demandée seulement si une séance est décomptée.
 - **Visite en Basique** : un adhérent Basique (parent, curieux) est pointé à l'entraînement sans cotisation, et rien n'est décompté (`Person#basic_visitor?`, catégorie `visits_training`). Pour s'entraîner, il passe en Cirque et prend une cotisation.
-- **Carnet prêté** : une personne sans cotisation utilisable, avec une adhésion Cirque, peut être pointée sur le Pack 10 de quelqu'un d'autre (`lent_contribution_id`). Carnet inutilisable : avertissement, la vente reste.
+- **Carnet prêté** : une personne sans cotisation utilisable, avec une adhésion Cirque, peut être pointée sur le carnet prêtable de quelqu'un d'autre (`lent_contribution_id`). Carnet inutilisable : avertissement, la vente reste.
 - Hors parcours : changement de tarif Cirque en cours d'année.
 - **Événement** (`/admin/events/:id/front_desk`, lien sur l'accueil le jour même et dans la liste des événements) : mêmes étapes avec `visit: FrontDesk::EventVisit`. Adhésion Basique présélectionnée pour un non-adhérent, adhérent seulement pointé, motif de gratuité prérempli avec le nom de l'événement, présences dans la liste de l'événement. Ouvert du jour de l'événement à 30 jours après sa fin : une feuille papier saisie plus tard garde la date de l'événement (présence et début d'adhésion).
 - Annuler le paiement d'un passage arrête aussi les adhésions et cotisations qu'il avait payées et qui sont encore actives, pour toutes les personnes du panier, et rend ce qu'elles remplaçaient (règle : [`business_logic.md`](business_logic.md) §5). Les présences restent : elles se corrigent à part.

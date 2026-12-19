@@ -47,7 +47,7 @@
         <p class="text-sm text-gray-500">Cotisations actives</p>
         <% if active_contributions.exists? %>
           <% active_contributions.each do |c| %>
-            <% if c.is_pack10? %>
+            <% if c.pack? %>
               <% remaining = c.sessions_remaining.to_i %>
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full shrink-0 <%= remaining > 3 ? 'bg-green-500' : remaining > 0 ? 'bg-amber-400' : 'bg-red-500' %>"></span>
@@ -56,6 +56,9 @@
                 </span>
               </div>
               <p class="text-sm text-gray-400 leading-tight truncate"><%= c.contribution_formula.name %></p>
+              <% if c.expires_at.present? %>
+                <p class="text-sm text-gray-400 tabular-nums">→ <%= c.expires_at.strftime("%d/%m/%Y") %></p>
+              <% end %>
               <% if remaining > 0 && remaining <= 3 %>
                 <p class="text-xs text-amber-500 font-semibold">Bientôt épuisé</p>
               <% end %>

@@ -16,7 +16,7 @@ module Attendances
       return failure(I18n.t("services.errors.no_usable_contribution")) if contribution.nil? && needs_contribution?(person)
 
       if contribution && contribution.person_id != person.id && !contribution.lendable_to?(person)
-        return failure("Ce carnet ne peut pas être prêté à cette personne : Pack10 actif requis avec des séances restantes, et le bénéficiaire doit avoir une adhésion Cirque active.")
+        return failure(I18n.t("services.errors.contribution_not_lendable", category: MembershipCategory.training_names))
       end
 
       list = find_or_create_attendance_list
@@ -49,13 +49,8 @@ module Attendances
       return Contribution.find(contribution_id) if contribution_id.present?
       return if person.basic_visitor?
 
-      person.contributions
-            .active
-            .joins(:contribution_formula)
-            .where(contribution_formulas: { duration: %w[pack10 day trimester annual] })
-            .usable
-            .order("contribution_formulas.duration DESC")
-            .first
+      # Un carnet d'abord, sinon la formule la plus longue.
+      person.usable_contributions.max_by { |contribution| [ contribution.pack? ? 1 : 0, contribution.contribution_formula.length_in_days ] }
     end
 
     def find_or_create_attendance_list

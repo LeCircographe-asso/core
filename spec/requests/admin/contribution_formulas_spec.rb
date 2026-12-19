@@ -35,22 +35,23 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
           contribution_formula: {
             name: "Trimestre",
             description: "Accès aux cours pendant 3 mois",
-            duration: "trimester",
-            rate_kind: "standard",
-            price_euros: "60.00",
-            effective_from: Date.current
+            duration_value: "3",
+            duration_unit: "month",
+            rate_id: Rate.for_key(:standard).id,
+            price_euros: "60.00"
           }
         }
       end.to change(ContributionFormula, :count).by(1)
 
       expect(response).to redirect_to(admin_hubs_memberships_path)
-      expect(ContributionFormula.order(:created_at).last.price_cents).to eq(6_000)
+      expect(ContributionFormula.order(:created_at).last)
+        .to have_attributes(price_cents: 6_000, sessions_count: nil, lendable: false, effective_from: Date.current, terms: "Séances illimitées pendant 3 mois")
     end
 
     it "re-renders the form with errors when invalid" do
       expect do
         post admin_contribution_formulas_path, params: {
-          contribution_formula: { name: "", duration: "trimester" }
+          contribution_formula: { name: "", duration_value: "3", duration_unit: "month" }
         }
       end.not_to change(ContributionFormula, :count)
 
@@ -62,7 +63,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
       expect do
         post admin_contribution_formulas_path, params: {
-          contribution_formula: { name: "X", duration: "trimester", rate_kind: "standard", price_euros: "10.00", effective_from: Date.current }
+          contribution_formula: { name: "X", duration_value: "3", duration_unit: "month", price_euros: "10.00" }
         }
       end.not_to change(ContributionFormula, :count)
 
@@ -81,10 +82,34 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
     it "creates a pack from its name, price and sessions" do
       post admin_contribution_formulas_path, params: {
-        contribution_formula: { name: "Carnet de 10", duration: "pack10", rate_kind: "standard", price_euros: "30", sessions_count: "10", effective_from: Date.current }
+        contribution_formula: { name: "Carnet de 5", duration_value: "", duration_unit: "month", price_euros: "17", sessions_count: "5", lendable: "1" }
       }
 
-      expect(ContributionFormula.for_circus_members.current_versions.find_by(name: "Carnet de 10")).to have_attributes(price_cents: 3000, sessions_count: 10)
+      expect(ContributionFormula.for_circus_members.current_versions.find_by(name: "Carnet de 5"))
+        .to have_attributes(price_cents: 1700, sessions_count: 5, lendable: true, expires?: false, terms: "5 séances, sans expiration")
+    end
+
+    it "refuses a formula without a duration or a number of sessions" do
+      expect do
+        post admin_contribution_formulas_path, params: { contribution_formula: { name: "Sans fin", duration_value: "", sessions_count: "", price_euros: "10" } }
+      end.not_to change(ContributionFormula, :count)
+
+      expect(Nokogiri::HTML(response.body).at_css("[role=alert]").text).to include("Indiquez une durée, un nombre de séances, ou les deux.")
+    end
+
+    it "starts a new version when the name was archived" do
+      create(:contribution_formula, name: "Mensuel", duration: :trimester, membership_type: circus_type).archive!(user: admin)
+
+      post admin_contribution_formulas_path, params: { contribution_formula: { name: "Mensuel", duration_value: "1", duration_unit: "month", price_euros: "25" } }
+
+      expect(ContributionFormula.current_versions.find_by!(name: "Mensuel")).to have_attributes(version: 2, price_cents: 2500)
+    end
+
+    it "shows a new formula on the public page, with what it gives" do
+      create(:contribution_formula, name: "Mensuel", membership_type: circus_type, duration: nil, duration_value: 1, duration_unit: "month", price_cents: 2500)
+      get adhesion_path
+
+      expect(Nokogiri::HTML(response.body).css("main li").map { |li| li.text.squish }).to include("Mensuel Séances illimitées pendant 1 mois 25 €")
     end
   end
 

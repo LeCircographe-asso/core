@@ -33,14 +33,8 @@
           <span class="text-sm font-medium text-gray-500">Durée / type</span>
           <p class="mt-1 flex items-center gap-2">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-              <%= case @contribution_formula.duration
-                  when 'day' then 'bg-blue-100 text-blue-800'
-                  when 'trimester' then 'bg-green-100 text-green-800'
-                  when 'annual' then 'bg-purple-100 text-purple-800'
-                  when 'pack10' then 'bg-orange-100 text-orange-800'
-                  else 'bg-gray-100 text-gray-800'
-                  end %>">
-              <%= @contribution_formula.duration.humanize %>
+              bg-brand-accent/10 text-brand-accent">
+              <%= @contribution_formula.duration_humanized %>
             </span>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= @contribution_formula.rate_kind_badge_class %>">
               <%= @contribution_formula.rate_kind_humanized %>
@@ -66,28 +60,18 @@
         </div>
         
         <div>
-          <span class="text-sm font-medium text-gray-500">Nombre de séances</span>
+          <span class="text-sm font-medium text-gray-500"><%= t(".terms") %></span>
           <p class="mt-1 text-sm text-gray-900">
-            <% if @contribution_formula.sessions_count %>
-              <%= @contribution_formula.sessions_count %> séances
-            <% else %>
-              <span class="text-gray-400">Illimité</span>
-            <% end %>
+            <%= @contribution_formula.terms %>
           </p>
         </div>
         
-        <div>
-          <span class="text-sm font-medium text-gray-500">Validité</span>
-          <p class="mt-1 text-sm text-gray-900">
-            <% if @contribution_formula.duration == 'pack10' %>
-              <span class="text-green-600">Sans expiration</span>
-            <% elsif @contribution_formula.validity_days %>
-              <%= @contribution_formula.validity_days %> jours
-            <% else %>
-              <span class="text-gray-400">-</span>
-            <% end %>
-          </p>
-        </div>
+        <% if @contribution_formula.pack? %>
+          <div>
+            <span class="text-sm font-medium text-gray-500"><%= t(".lending") %></span>
+            <p class="mt-1 text-sm text-gray-900"><%= t(@contribution_formula.lendable? ? ".lendable" : ".not_lendable") %></p>
+          </div>
+        <% end %>
       </div>
       
       <% if @contribution_formula.description.present? %>

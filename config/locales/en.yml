@@ -11,6 +11,35 @@ en:
   membership_categories:
     membership_name: "%{category} membership"
     or: " or "
+  contribution_terms:
+    unlimited: "Unlimited sessions"
+    sessions:
+      one: "1 session"
+      other: "%{count} sessions"
+    no_expiry: "%{sessions}, no expiry"
+    same_day: "%{sessions}, on the day"
+    during: "%{sessions} for %{duration}"
+    to_use_within: "%{sessions}, to use within %{duration}"
+    units:
+      day:
+        one: "1 day"
+        other: "%{count} days"
+      month:
+        one: "1 month"
+        other: "%{count} months"
+      year:
+        one: "1 year"
+        other: "%{count} years"
+  contribution_badge:
+    none: "None"
+    sessions:
+      one: "1 session"
+      other: "%{count} sessions"
+    left:
+      one: "left"
+      other: "left"
+    tooltip: "%{name}: %{terms}."
+    expires_on: "Expires on %{date}"
   membership_types:
     circus_required: "Active %{category} membership required"
     circus_required_for_contribution: "This person needs an active %{category} membership to buy a contribution"
@@ -158,11 +187,6 @@ en:
           zero: "No sale"
           one: "1 sale"
           other: "%{count} sales"
-        terms:
-          day: "1 session, on the same day"
-          trimester: "Unlimited sessions for 90 days"
-          annual: "Unlimited sessions for 1 year"
-          pack10: "%{count} sessions, no expiry"
         edit: "Edit %{name}"
     membership_categories:
       new:
@@ -876,6 +900,32 @@ en:
       check_deletion_permissions:
         higher_privileges: "You cannot delete a member whose rights are equal to or higher than yours."
     contribution_formulas:
+      new:
+        title: "New contribution"
+        name: "Name"
+        name_placeholder: "Monthly"
+        name_hint: "Shown at the front desk and on the Join page. For another rate, say so in the name: “Monthly reduced”."
+        duration: "Duration"
+        duration_value: "Number"
+        duration_unit: "Unit"
+        duration_hint: "Empty: never expires. 1 day: the same day. Otherwise date to date: 1 month bought on the 12th runs to the 12th."
+        units:
+          day: "day(s)"
+          month: "month(s)"
+          year: "year(s)"
+        sessions: "Number of sessions"
+        sessions_hint: "Empty: unlimited sessions."
+        lendable: "Can be lent"
+        lendable_hint: "For a pack: another person with the membership can use its sessions."
+        rate: "Rate"
+        price: "Price (€)"
+        description: "Description"
+        create: "Put on sale"
+      show:
+        terms: "What it gives"
+        lending: "Lending"
+        lendable: "Can be lent"
+        not_lendable: "Cannot be lent"
       create:
         success: Contribution formula created successfully!
       update:
@@ -1934,6 +1984,7 @@ en:
             name: Circus membership
             detail: Open training · 12 months from the date of joining.
         contributions:
+          rate: "%{rate} rate"
           eyebrow: Contributions
           heading: Self-management of the place
           intro: Pick the formula that suits your practice.
@@ -2101,6 +2152,7 @@ en:
       paid_on_out_of_range: "must be between %{from} and %{to}"
       payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
+      contribution_not_lendable: "This pack cannot be used for this person: it must be lendable and ongoing, with sessions left, and the person needs an ongoing %{category} membership."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
@@ -2613,6 +2665,13 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      contribution_formula:
+        name: "Name"
+        duration_value: "Duration"
+        duration_unit: "Unit"
+        sessions_count: "Number of sessions"
+        lendable: "Lending"
+        price_cents: "Price"
       membership_category:
         name: "Name"
         training_access: "Access to training"
@@ -2693,6 +2752,12 @@ en:
         image: "Image"
     errors:
       models:
+        contribution_formula:
+          attributes:
+            base:
+              no_terms: "Give a duration, a number of sessions, or both."
+            lendable:
+              not_a_pack: "is only for packs of at least 2 sessions"
         membership_category:
           attributes:
             training_access:

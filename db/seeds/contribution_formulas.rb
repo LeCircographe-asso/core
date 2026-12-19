@@ -11,8 +11,6 @@ contribution_formulas = [
     price_cents: 400, # 4€
     description: "Accès pour une journée complète",
     membership_type: MembershipType.find_by(category: "circus"),
-    sessions_count: nil,
-    validity_days: 1,
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -25,8 +23,6 @@ contribution_formulas = [
     price_cents: 6000, # 60€
     description: "Accès pour un trimestre (3 mois)",
     membership_type: MembershipType.find_by(category: "circus"),
-    sessions_count: nil,
-    validity_days: 90,
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -39,8 +35,6 @@ contribution_formulas = [
     price_cents: 12000, # 120€
     description: "Accès pour une année complète",
     membership_type: MembershipType.find_by(category: "circus"),
-    sessions_count: nil,
-    validity_days: 365,
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -51,10 +45,9 @@ contribution_formulas = [
     name: "Carnet de 10",
     duration: "pack10",
     price_cents: 3000, # 30€
-    description: "10 séances valables 1 an",
+    description: "10 séances, sans expiration",
     membership_type: MembershipType.find_by(category: "circus"),
     sessions_count: 10,
-    validity_days: 365,
     version: 1,
     effective_from: Date.current,
     effective_until: nil,

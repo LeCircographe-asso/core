@@ -26,7 +26,7 @@ module FrontDesk
 
     # [[formule, ce que l'achat représente]] : règle unique Person#contribution_purchase_kind.
     def contribution_options(person)
-      ContributionFormula.for_circus_members.current_versions.includes(:rate).order(:duration, :price_cents).filter_map do |formula|
+      ContributionFormula.for_circus_members.current_versions.by_terms.filter_map do |formula|
         kind = person.contribution_purchase_kind(formula)
         [ formula, kind ] if kind
       end

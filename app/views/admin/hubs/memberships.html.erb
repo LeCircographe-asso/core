@@ -98,7 +98,7 @@
                   <% unless formula.rate.standard? %><span class="ml-1 text-xs font-medium text-gray-500"><%= formula.rate.name %></span><% end %>
                 </h3>
                 <p class="mt-2 text-3xl font-bold text-brand-accent tabular-nums"><%= euros(formula.price_cents) %></p>
-                <p class="mb-5 mt-1 text-sm text-gray-600"><%= t(".terms.#{formula.duration}", count: formula.sessions_count.to_i) %></p>
+                <p class="mb-5 mt-1 text-sm text-gray-600"><%= formula.terms %></p>
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
                   <span class="text-xs text-gray-500"><%= t(".sold_contributions", count: @contribution_counts.fetch(formula.id, 0)) %></span>
                   <% if @can_manage %>
