@@ -15,6 +15,28 @@ RSpec.describe "Unmatched routes", type: :request do
     end.to have_enqueued_job(Support::AutomaticBugReportJob)
   end
 
+  # In test, Propshaft's own server answers /assets/ before the catch-all route; with precompiled
+  # assets (staging, production) the request reaches it. So the action is called directly.
+  describe "missing assets" do
+    def request_missing(path)
+      ApplicationController.action(:url_not_found).call(Rack::MockRequest.env_for(path)).first
+    end
+
+    it "does not report a fingerprinted asset of a former deploy" do
+      expect { expect(request_missing("/assets/tailwind-880d5d6c.css")).to eq(404) }
+        .not_to have_enqueued_job(Support::AutomaticBugReportJob)
+    end
+
+    it "still reports a missing asset without a fingerprint" do
+      expect { expect(request_missing("/assets/missing-picture.png")).to eq(404) }
+        .to have_enqueued_job(Support::AutomaticBugReportJob)
+    end
+  end
+
+  it "has a favicon.ico, which browsers ask for on their own" do
+    expect(Rails.public_path.join("favicon.ico").binread(4)).to eq("\x00\x00\x01\x00".b)
+  end
+
   it "keeps catching unknown paths outside /rails/" do
     get "/rails-like/active_storage/nothing"
 

@@ -311,6 +311,14 @@ RSpec.describe 'Admin::Members', type: :request do
 
       expect(response).to redirect_to("/admin/members/#{person.id}/profile/edit")
     end
+
+    it "redirects the usual edit URL to the profile form" do
+      person = create(:person)
+
+      get "/admin/members/#{person.id}/edit"
+
+      expect(response).to redirect_to("/admin/members/#{person.id}/profile/edit")
+    end
   end
 
   describe 'GET /admin/members/:id' do

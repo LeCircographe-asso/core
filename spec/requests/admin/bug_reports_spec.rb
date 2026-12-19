@@ -52,14 +52,82 @@ RSpec.describe "Admin::BugReports", type: :request do
       expect(response.body).to include("Cannot read properties of undefined")
     end
 
-    it "filters by source" do
-      auto = BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/x")
+    it "calls the details of a user report JS errors" do
+      create(:bug_report, js_errors: [ { "type" => "error", "message" => "boom" } ])
+
+      get admin_bug_reports_path
+
+      expect(response.body).to include(I18n.t("admin.bug_reports.js_errors_toggle", count: 1))
+    end
+
+    it "calls the details of an automatic report technical, and keeps the trace of a server error" do
+      BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/x", backtrace: [ "app/models/event.rb:11" ])
+
+      get admin_bug_reports_path
+
+      expect(response.body).to include(I18n.t("admin.bug_reports.technical_detail"))
+      expect(response.body).not_to include(I18n.t("admin.bug_reports.js_errors_toggle", count: 1))
+      expect(response.body).to include("app/models/event.rb:11")
+    end
+
+    it "hides the trace of a page not found" do
+      BugReport.record_automatic!(error_class: "ActiveRecord::RecordNotFound", message: "Couldn't find it", kind: :not_found, path: "/x/3", backtrace: [ "app/models/event.rb:11" ])
+
+      get admin_bug_reports_path
+
+      expect(response.body).to include("find it")
+      expect(response.body).not_to include("app/models/event.rb:11")
+    end
+
+    it "shows only what is left to handle by default, and everything on demand" do
+      create(:bug_report, status: :new_report, note: "Nouveau souci")
+      create(:bug_report, status: :in_progress, note: "Souci en cours")
+      create(:bug_report, status: :resolved, note: "Souci classé")
+
+      get admin_bug_reports_path
+      expect(response.body).to include("Nouveau souci", "Souci en cours")
+      expect(response.body).not_to include("Souci classé")
+
+      get admin_bug_reports_path(status: "all")
+      expect(response.body).to include("Nouveau souci", "Souci en cours", "Souci classé")
+    end
+
+    it "falls back to the open reports for an unknown filter" do
+      create(:bug_report, note: "Nouveau souci")
+
+      get admin_bug_reports_path(status: "bogus", kind: "bogus")
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Nouveau souci")
+    end
+
+    it "filters by kind" do
+      BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/panne")
+      BugReport.record_automatic!(error_class: "ActionController::RoutingError", message: "No route matches /perdue", kind: :not_found, path: "/perdue")
+      create(:bug_report, note: "Message de quelqu'un", page_url: "/accueil")
+
+      shown = lambda do |kind|
+        get admin_bug_reports_path(kind: kind)
+        Nokogiri::HTML(response.body).css("li[id^=bug_report_]").map { |row| row.text[%r{/panne|/perdue|/accueil}] }
+      end
+
+      expect(shown.call("server_error")).to eq([ "/panne" ])
+      expect(shown.call("not_found")).to eq([ "/perdue" ])
+      expect(shown.call("user_report")).to eq([ "/accueil" ])
+      expect(shown.call(nil)).to contain_exactly("/panne", "/perdue", "/accueil")
+    end
+
+    it "counts each status within the chosen kind, and each kind within the chosen status" do
+      BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/panne")
       create(:bug_report)
+      create(:bug_report, status: :in_progress)
+      create(:bug_report, status: :resolved)
 
-      get admin_bug_reports_path(source: "automatic")
+      get admin_bug_reports_path(kind: "user_report")
 
-      expect(response.body).to include(auto.note)
-      expect(response.body).to include(I18n.t("admin.bug_reports.sources.automatic"))
+      labels = Nokogiri::HTML(response.body).css("main nav a, nav a").map { |link| link.text.squish }
+      expect(labels).to include("À traiter 2", "Nouveau 1", "En cours 1", "Résolu 1", "Ne sera pas corrigé 0", "Tous 3")
+      expect(labels).to include("Tous les types 3", "Erreurs du site 1", "Signalés par quelqu'un 2", "Pages introuvables 0")
     end
 
     it "shows the occurrence count for a report seen multiple times" do
@@ -94,6 +162,14 @@ RSpec.describe "Admin::BugReports", type: :request do
       expect(response.body).not_to include('name="bug_report[status]"')
     end
 
+    it "goes back to the list with its filters" do
+      bug_report = create(:bug_report)
+
+      patch admin_bug_report_path(bug_report, filter_status: "new_report", filter_kind: "user_report"), params: { status: "resolved" }
+
+      expect(response).to redirect_to(admin_bug_reports_path(status: "new_report", kind: "user_report"))
+    end
+
     it "records who handled the ticket" do
       bug_report = create(:bug_report, status: :new_report)
 
@@ -105,9 +181,9 @@ RSpec.describe "Admin::BugReports", type: :request do
     it "shows who last handled a ticket" do
       bug_report = create(:bug_report, status: :resolved, updated_by_user: admin)
 
-      get admin_bug_reports_path
+      get admin_bug_reports_path(status: "resolved")
 
-      expect(response.body).to include(I18n.t("admin.bug_reports.table.handled_by", name: admin.full_name))
+      expect(response.body).to include(I18n.t("admin.bug_reports.handled_by", name: admin.full_name))
     end
 
     it "does not show a handled-by note for an untouched ticket" do
@@ -115,7 +191,7 @@ RSpec.describe "Admin::BugReports", type: :request do
 
       get admin_bug_reports_path
 
-      expect(response.body).not_to include(I18n.t("admin.bug_reports.table.handled_by", name: ""))
+      expect(response.body).not_to include(I18n.t("admin.bug_reports.handled_by", name: ""))
     end
 
     it "rejects an invalid status without a 500" do

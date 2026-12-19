@@ -1,0 +1,71 @@
+<%# locals: (bug_report:, status:, kind:) %>
+<li id="<%= dom_id(bug_report) %>" class="flex flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-start lg:gap-6">
+  <div class="min-w-0 flex-1 space-y-1">
+    <div class="flex flex-wrap items-center gap-2">
+      <%= bug_report_kind_badge(bug_report) %>
+      <% if bug_report.occurrence_count > 1 %>
+        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-900" title="<%= t("admin.bug_reports.occurrences", count: bug_report.occurrence_count) %>">×<%= bug_report.occurrence_count %></span>
+      <% end %>
+      <time datetime="<%= bug_report.last_seen_at.iso8601 %>" class="text-xs tabular-nums text-gray-500"><%= l(bug_report.last_seen_at, format: "%d/%m/%Y %H:%M") %></time>
+    </div>
+
+    <p class="max-h-48 overflow-y-auto whitespace-pre-line font-medium text-gray-900 [overflow-wrap:anywhere]"><%= bug_report_title(bug_report) %></p>
+    <% if (message = bug_report_message(bug_report)).present? %>
+      <p class="line-clamp-2 text-sm text-gray-600 [overflow-wrap:anywhere]"><%= message %></p>
+    <% end %>
+
+    <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+      <% if bug_report.person %>
+        <%= link_to bug_report.person.full_name, admin_member_path(bug_report.person), class: "font-medium text-brand-primary hover:underline" %>
+      <% else %>
+        <span><%= t("admin.bug_reports.anonymous") %></span>
+      <% end %>
+      <% if bug_report.reporter_role.present? %>
+        <span>(<%= t("admin.bug_reports.roles.#{bug_report.reporter_role}") %>)</span>
+      <% end %>
+      <% if (device = bug_report_device(bug_report)) %>
+        <span>· <%= device %></span>
+      <% end %>
+      <% if bug_report.user_report? && bug_report.page_url.present? %>
+        <span class="[overflow-wrap:anywhere]">· <%= bug_report.page_url %></span>
+      <% end %>
+      <% if bug_report.screenshot.attached? %>
+        <span>· <%= link_to t("admin.bug_reports.view_screenshot"), rails_blob_path(bug_report.screenshot, disposition: "attachment"), class: "font-medium text-brand-primary hover:underline", target: "_blank", rel: "noopener" %></span>
+      <% end %>
+    </p>
+
+    <% if bug_report.js_errors.present? || bug_report.user_agent.present? %>
+      <details>
+        <summary class="w-fit cursor-pointer py-3.5 text-xs font-medium text-brand-primary hover:underline sm:py-0"><%= bug_report_details_label(bug_report) %></summary>
+        <div class="mt-1 space-y-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-700">
+          <% Array(bug_report.js_errors).each do |err| %>
+            <div class="[overflow-wrap:anywhere]">
+              <%= err["message"] %>
+              <% if err["source"].present? %>— <%= err["source"] %><%= ":#{err['line']}" if err["line"].present? %><% end %>
+              <% if err["count"].to_i > 1 %>(×<%= err["count"] %>)<% end %>
+              <% if err["stack"].present? && !bug_report.not_found? %>
+                <pre class="mt-1 max-h-40 overflow-auto rounded bg-white p-2 leading-snug"><%= err["stack"] %></pre>
+              <% end %>
+            </div>
+          <% end %>
+          <% if bug_report.user_agent.present? %>
+            <p class="text-gray-500 [overflow-wrap:anywhere]"><%= t("admin.bug_reports.user_agent", value: bug_report.user_agent) %></p>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+  </div>
+
+  <div class="shrink-0 lg:w-48">
+    <%= form_with url: admin_bug_report_path(bug_report, filter_status: status, filter_kind: kind), method: :patch do |f| %>
+      <%= f.select :status, BugReport.statuses.keys.map { |value| [ t("admin.bug_reports.statuses.#{value}"), value ] },
+            { selected: bug_report.status },
+            { id: dom_id(bug_report, :status), "aria-label": t("admin.bug_reports.status_label"),
+              data: { controller: "auto-submit", action: "change->auto-submit#submit" },
+              class: "block w-full rounded-md border-gray-300 text-sm focus:border-brand-accent focus:ring-brand-accent max-sm:min-h-11 max-sm:text-base" } %>
+    <% end %>
+    <% if bug_report.updated_by_user.present? %>
+      <p class="mt-1 text-xs text-gray-500"><%= t("admin.bug_reports.handled_by", name: bug_report.updated_by_user.full_name) %></p>
+    <% end %>
+  </div>
+</li>

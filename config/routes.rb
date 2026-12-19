@@ -25,6 +25,7 @@ Rails.application.routes.draw do
       member { get :original }
     end
     resources :gallery_albums, only: %i[new create edit update destroy]
+    get "gallery_albums", to: redirect("/admin/gallery_photos") # no list page: albums are listed in the gallery
     resources :dashboard, only: %i[index], path: "dashboard"
     resource :recent_activity, only: :show
     resources :imports, only: %i[index create]
@@ -55,6 +56,7 @@ Rails.application.routes.draw do
       }
     end
     get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
+    get "members/:id/edit", to: redirect("/admin/members/%{id}/profile/edit")
     resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
       post :invite_account, on: :member

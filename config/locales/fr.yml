@@ -1011,38 +1011,46 @@ fr:
     bug_reports:
       breadcrumb: Rapports de bug
       title: Rapports de bug
-      subtitle: Retours envoyés par les utilisateurs via le bouton "Signaler un problème".
-      empty: Aucun rapport pour le moment.
+      subtitle: Problèmes signalés par les utilisateurs et erreurs relevées automatiquement par le site.
+      empty: Aucun rapport ici.
+      empty_open: Rien à traiter pour le moment.
       filters:
+        by_status: Filtrer par statut
+        by_kind: Filtrer par type
+        open: À traiter
         all: Tous
+        kinds:
+          all: Tous les types
+          server_error: Erreurs du site
+          user_report: Signalés par quelqu'un
+          not_found: Pages introuvables
+      kinds:
+        server_error: Erreur du site
+        user_report: Signalé par quelqu'un
+        not_found: Page introuvable
       statuses:
         new_report: Nouveau
         in_progress: En cours
         resolved: Résolu
         wont_fix: Ne sera pas corrigé
-      table:
-        date: Date
-        author: Auteur
-        device: Appareil
-        note: Note
-        page: Page
-        screenshot: Capture
-        status: Statut
-        handled_by: "Traité par %{name}"
-        anonymous: Visiteur non connecté
-        view_screenshot: Voir
-        js_errors_toggle:
-          one: "%{count} erreur JS"
-          other: "%{count} erreurs JS"
+      status_label: Statut
+      occurrences:
+        one: "Vu %{count} fois"
+        other: "Vu %{count} fois"
+      handled_by: "Traité par %{name}"
+      anonymous: Visiteur non connecté
+      view_screenshot: Voir la capture
+      js_errors_toggle:
+        one: "%{count} erreur JS"
+        other: "%{count} erreurs JS"
+      technical_detail: Détail technique
+      user_agent: "Navigateur : %{value}"
       device_types:
         mobile: Mobile
         desktop: Desktop
       display_modes:
         browser: Navigateur
         standalone: PWA
-      sources:
-        user_report: Manuel
-        automatic: Auto
       roles:
         super_admin: super admin
         admin: admin
