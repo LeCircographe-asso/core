@@ -1,6 +1,6 @@
 <% content_for :title, @room_booking.project_name %>
 <% mail_subject = "#{RoomBookingMailer.subject_prefix} #{t(".reply_subject", project: @room_booking.project_name)}" %>
-<div class="min-h-screen bg-gray-50 py-6">
+<div class="bg-gray-50 py-6">
   <div class="page-container max-w-3xl">
     <%= render "shared/breadcrumbs" %>
 

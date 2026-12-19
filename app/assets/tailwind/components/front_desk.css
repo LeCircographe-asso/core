@@ -1,0 +1,57 @@
+/*
+ * Accueil (admin/front_desks/show) : une colonne, puis deux sur grand écran (`wide`).
+ * À gauche la recherche et le panier ; à droite le paiement, qui reste visible quand on défile.
+ */
+@layer components {
+  .front-desk {
+    @apply max-w-4xl space-y-6 py-6;
+  }
+
+  .front-desk-form {
+    @apply space-y-4;
+  }
+
+  @variant wide {
+    .front-desk {
+      display: grid;
+      max-width: 96rem;
+      /* La dernière ligne prend la hauteur en trop : le panier ne s'étire pas si le paiement est plus haut. */
+      grid-template: repeat(4, auto) 1fr / minmax(0, 1fr) 28rem;
+      column-gap: 1.5rem;
+    }
+
+    /* Le formulaire s'efface : ses blocs se placent dans la grille, à côté de la recherche. */
+    .front-desk-form {
+      display: contents;
+    }
+
+    .front-desk > *,
+    .front-desk-form > * {
+      grid-column: 1;
+      margin-block: 0;
+    }
+
+    .front-desk > .front-desk-full {
+      grid-column: 1 / -1;
+    }
+
+    .front-desk-intro {
+      padding-bottom: 1.5rem;
+    }
+
+    .front-desk-form > .front-desk-cart {
+      margin-top: 1.5rem;
+    }
+
+    .front-desk-form > .front-desk-errors {
+      margin-top: 1rem;
+    }
+
+    .front-desk-form > .front-desk-payment {
+      grid-area: 2 / 2 / span 4;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+    }
+  }
+}

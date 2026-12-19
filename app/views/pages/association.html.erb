@@ -24,7 +24,7 @@
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
     <article class="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary/10 via-white to-white border border-brand-primary/20 shadow-md" data-gsap-reveal-item>
       <div class="relative h-44 sm:h-56 lg:h-64">
-        <%= responsive_image_tag hero_image(:association_circus_card), sizes: "(min-width: 768px) 50vw, 100vw", class: "w-full h-full object-cover", alt: t("views.pages.association.poles.circus.image_alt") %>
+        <%= responsive_image_tag hero_image(:association_circus_card), sizes: half_page_image_sizes, class: "w-full h-full object-cover", alt: t("views.pages.association.poles.circus.image_alt") %>
       </div>
       <div class="mt-3 flex justify-center">
         <span class="inline-flex items-center bg-brand-primary text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-md"><%= t("views.pages.association.poles.circus.badge") %></span>
@@ -43,7 +43,7 @@
 
     <article id="les-arts-graphiques" class="public-anchor-section overflow-hidden rounded-3xl bg-slate-50 border border-slate-200 shadow-sm" data-gsap-reveal-item>
       <div class="relative h-44 sm:h-56 lg:h-64">
-        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: "(min-width: 768px) 50vw, 100vw", class: "w-full h-full object-cover", alt: t("views.pages.association.poles.graphics.image_alt") %>
+        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: half_page_image_sizes, class: "w-full h-full object-cover", alt: t("views.pages.association.poles.graphics.image_alt") %>
       </div>
       <div class="mt-3 flex justify-center">
         <span class="inline-flex items-center bg-slate-700 text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-md"><%= t("views.pages.association.poles.graphics.badge") %></span>

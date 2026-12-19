@@ -4,7 +4,7 @@
 <% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
 <%= turbo_stream_from @run %>
 
-<div class="min-h-screen bg-gray-50 py-6">
+<div class="bg-gray-50 py-6">
   <div class="page-container-wide">
     <%= render "shared/breadcrumbs" %>
 
