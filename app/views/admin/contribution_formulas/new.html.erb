@@ -4,7 +4,7 @@
     <div class="admin-page-header">
       <div class="px-6 py-4">
         <h1 class="text-2xl font-bold text-white">Nouvelle Formule de Cotisation</h1>
-        <p class="text-green-100 mt-1"><%= t("membership_types.circus_required_for_formulas", category: MembershipType.category_name(:circus)) %></p>
+        <p class="text-green-100 mt-1"><%= t("membership_types.circus_required_for_formulas", category: MembershipCategory.training_names) %></p>
       </div>
     </div>
 
@@ -54,11 +54,8 @@
           </div>
 
           <div>
-            <%= form.label :rate_kind, "Type tarifaire", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.select :rate_kind,
-                options_for_select(ContributionFormula.rate_kind_options, @contribution_formula.rate_kind),
-                {},
-                { class: "admin-field mt-1" } %>
+            <%= form.label :rate_id, "Tarif", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.collection_select :rate_id, Rate.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
           </div>
 
           <div>
@@ -95,7 +92,7 @@
           <%= form.hidden_field :version, value: 1 %>
 
           <div class="flex justify-end space-x-3">
-            <%= link_to "Annuler", admin_contribution_formulas_path,
+            <%= link_to "Annuler", admin_hubs_memberships_path,
                 class: "admin-btn-secondary" %>
             <%= form.submit "Créer la formule",
                 class: "admin-btn-primary" %>

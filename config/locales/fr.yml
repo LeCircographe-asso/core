@@ -10,15 +10,10 @@ fr:
       ended_on: "%{name} – terminée le %{date}"
   # Names of the membership categories, shown everywhere (stored keys stay basic / circus / event).
   # Another association renames them here; member number letters (C / U) do not change.
+  membership_categories:
+    membership_name: "Adhésion %{category}"
+    or: " ou "
   membership_types:
-    categories:
-      basic: "Basique"
-      circus: "Cirque"
-      event: "Événement"
-    hints:
-      basic: "Accès de base à l'association"
-      circus: "Accès aux entraînements, donne droit aux cotisations"
-      event: "Pour un événement particulier"
     circus_required: "Adhésion %{category} active requise"
     circus_required_for_contribution: "Cette personne doit avoir une adhésion %{category} active pour acheter une cotisation"
     circus_required_for_formulas: "Seules les adhésions %{category} donnent accès aux cotisations."
@@ -160,7 +155,24 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      membership_category:
+        name: "Le nom"
+        training_access: "L'accès aux entraînements"
+        visits_training: "La visite"
+        rank: "Le niveau"
+      rate:
+        name: "Le nom"
+        requires_reason: "Le motif"
+        rank: "L'ordre"
+      milestone:
+        year: "Année"
+        title: "Titre"
+        body: "Texte"
+        photo: "Photo"
       membership_type:
+        membership_category: "L'adhésion"
+        rate: "Ce tarif"
+        price_cents: "Le prix"
         memberships: "adhésions"
         contribution_formulas: "formules de cotisation"
       blog:
@@ -223,8 +235,26 @@ fr:
         image: "Image"
     errors:
       models:
+        membership_category:
+          attributes:
+            training_access:
+              locked: "ne peut plus changer : des prix existent déjà"
+            base:
+              built_in: "Cette adhésion fait partie du site : elle peut être renommée, pas supprimée."
+              restrict_dependent_destroy:
+                has_many: "Suppression impossible : des prix y sont rattachés."
+        rate:
+          attributes:
+            requires_reason:
+              locked: "ne peut plus changer : ce tarif est utilisé"
+            base:
+              built_in: "Ce tarif fait partie du site : il peut être renommé, pas supprimé."
+              restrict_dependent_destroy:
+                has_many: "Suppression impossible : des prix l'utilisent."
         membership_type:
           attributes:
+            rate:
+              taken_for_category: "a déjà un prix pour cette adhésion : modifiez-le plutôt"
             base:
               restrict_dependent_destroy:
                 has_many: "Suppression impossible : des %{record} y sont rattachées. Archivez-le plutôt."
@@ -303,6 +333,104 @@ fr:
         open: "Ouvert"
         close: "Fermé"
         archived: "Archivé"
+    hubs:
+      memberships:
+        title: "Tarifs"
+        subtitle: "Les adhésions et les cotisations vendues à l'accueil et affichées sur la page Adhérer"
+        memberships: "Adhésions"
+        see_public_page: "Voir la page Adhérer"
+        new_membership: "Ajouter une adhésion"
+        new_price: "Ajouter un prix"
+        no_price: "Pas encore de prix : cette adhésion n'est pas en vente."
+        rights:
+          opens_training: "Ouvre les entraînements"
+          visits_training: "Vient en visite aux entraînements"
+          sold_at_events: "Vendue aux événements"
+        rates: "Tarifs"
+        rates_intro: "Plein, réduit, famille… : les mêmes pour les adhésions et les cotisations."
+        new_rate: "Ajouter un tarif"
+        reason_required: "Motif demandé"
+        open_to_all: "Ouvert à tous"
+        cancel: "Annuler"
+        save: "Enregistrer"
+        confirm_delete: "Supprimer « %{name} » ?"
+        memberships_intro: "Être membre de l'association, pendant un an."
+        sold_memberships:
+          zero: "Aucune adhésion"
+          one: "1 adhésion"
+          other: "%{count} adhésions"
+        contributions: "Cotisations"
+        contributions_intro: "S'entraîner. Demande une adhésion %{category}, quel que soit son tarif."
+        new_contribution: "Ajouter une cotisation"
+        no_contribution: "Aucune cotisation en vente pour le moment."
+        sold_contributions:
+          zero: "Aucune vente"
+          one: "1 vente"
+          other: "%{count} ventes"
+        terms:
+          day: "1 séance, le jour même"
+          trimester: "Séances illimitées pendant 90 jours"
+          annual: "Séances illimitées pendant 1 an"
+          pack10: "%{count} séances, sans expiration"
+        edit: "Modifier %{name}"
+    membership_categories:
+      new:
+        title: "Nouvelle adhésion"
+        subtitle: "Ce qu'elle permet. Vous fixerez son prix à l'étape suivante."
+      edit:
+        title: "Modifier l'adhésion"
+        subtitle: "Son nom et ce qu'elle permet. Ses prix se changent sur la page Tarifs."
+      create:
+        success: "Adhésion créée. Fixez maintenant son prix pour la mettre en vente."
+      update:
+        success: "Adhésion mise à jour."
+      destroy:
+        success: "Adhésion supprimée."
+      form:
+        name: "Nom"
+        name_placeholder: "Arts graphiques"
+        name_hint: "Sans le mot « adhésion » : il est ajouté tout seul."
+        description: "Description"
+        description_hint: "Une phrase, affichée sur la page Adhérer."
+        training_access: "Accès aux entraînements"
+        training_access_locked: "Ne change plus : des prix existent déjà pour cette adhésion."
+        accesses:
+          none:
+            label: "Aucun"
+            hint: "Être membre, sans venir aux entraînements."
+          visit:
+            label: "En visite"
+            hint: "Venir voir, sans s'entraîner ni payer de cotisation."
+          open:
+            label: "S'entraîner"
+            hint: "Donne le droit d'acheter une cotisation. Contact d'urgence demandé pour un mineur."
+        sold_at_events: "Vendue à l'accueil des événements"
+        rank: "Niveau"
+        rank_hint: "En cours d'année, une personne peut passer à une adhésion de niveau supérieur."
+        other_ranks: "Aujourd'hui : %{list}"
+        create: "Créer et fixer le prix"
+    rates:
+      new:
+        title: "Nouveau tarif"
+        subtitle: "Ensuite, ajoutez-lui un prix sur chaque adhésion concernée."
+      edit:
+        title: "Modifier le tarif"
+        subtitle: "Son nom et sa règle. Les prix se changent sur la page Tarifs."
+      create:
+        success: "Tarif créé. Ajoutez maintenant un prix sur les adhésions concernées."
+      update:
+        success: "Tarif mis à jour."
+      destroy:
+        success: "Tarif supprimé."
+      form:
+        name: "Nom"
+        name_placeholder: "Famille"
+        requires_reason: "Demander un motif"
+        requires_reason_hint: "Comme le tarif réduit : étudiant, RSA, handicap… Le motif est gardé sur la fiche."
+        requires_reason_locked: "Ne change plus : ce tarif est utilisé."
+        rank: "Ordre d'affichage"
+        rank_hint: "Le plus petit s'affiche en premier."
+        create: "Créer le tarif"
     sidebar:
       journal: "Journal"
       dashboard: "Tableau de bord"
@@ -381,7 +509,7 @@ fr:
           email: "Email"
           phone: "Téléphone"
           emergency_contact: "Contact d'urgence"
-          emergency_contact_hint: "Obligatoire pour qu'un mineur prenne une adhésion Cirque. Prérempli avec le payeur du panier."
+          emergency_contact_hint: "Obligatoire pour qu'un mineur prenne une adhésion %{category}. Prérempli avec le payeur du panier."
           invite_account: "Envoyer le lien pour activer son espace en ligne"
           invite_account_hint: "Adulte avec email uniquement. La personne choisira elle-même son mot de passe."
           emergency_contact_name: "Nom du contact"
@@ -417,7 +545,7 @@ fr:
         reduced_rate: "Motif du tarif réduit"
         reduced_rate_choose: "Choisir un motif"
         reduced_rate_proof: "Précision ou justificatif"
-        needs_circus: "Nécessite une adhésion Cirque (en cours ou cochée ci-dessus)."
+        needs_circus: "Nécessite une adhésion %{category} (en cours ou cochée ci-dessus)."
         already_present: "Déjà pointé·e aujourd'hui."
         check_in: "Présent aujourd'hui"
         event:
@@ -427,7 +555,7 @@ fr:
           check_in: "Présent à l'événement"
         kinds:
           new: "Nouvelle adhésion"
-          upgrade: "Passage en Cirque (plein tarif)"
+          upgrade: "Passage à cette adhésion (plein tarif)"
           renewal: "Renouvellement à partir du %{date}"
       checkouts:
         summary:
@@ -1000,6 +1128,33 @@ fr:
         save: Enregistrer
         create: Créer
         cancel: Annuler
+    milestones:
+      index:
+        new: "Nouvelle année"
+        edit: "Modifier"
+        confirm_delete: "Supprimer le repère %{year} ?"
+        empty: "Aucun point de repère pour l'instant."
+        order_hint: "Classées toutes seules, de la plus récente à la plus ancienne"
+        hidden: "Masqué sur le site"
+      create:
+        created: "Point de repère créé"
+      update:
+        updated: "Point de repère mis à jour"
+      destroy:
+        destroyed: "Point de repère supprimé"
+      form:
+        new_title: "Nouvelle année"
+        edit_title: "Modifier %{year}"
+        year: "Année"
+        title: "Titre"
+        body: "Texte"
+        photo: "Photo (facultative)"
+        photo_hint: "Sans photo, l'année s'affiche en grand sur fond vert."
+        remove_photo: "Retirer la photo"
+        visible: "Visible sur le site"
+        save: "Enregistrer"
+        create: "Créer"
+        cancel: "Annuler"
     partners:
       index:
         new: Nouveau partenaire
@@ -1233,6 +1388,16 @@ fr:
         create: "Créer l'événement"
         update: "Enregistrer"
     membership_types:
+      new:
+        title: "Nouveau prix"
+        subtitle: "Une adhésion, un tarif, un prix."
+        category: "Adhésion"
+        choose: "Choisir une adhésion"
+        rate: "Tarif"
+        rate_hint: "Il manque un tarif ?"
+        price: "Prix (€)"
+        price_hint: "Pour un an. 1 € minimum ; une adhésion peut aussi être offerte à l'accueil."
+        create: "Mettre en vente"
       create:
         html_notice: Type d'adhésion créé avec succès !
         turbo_notice: Type d'adhésion créé avec succès !
@@ -1255,7 +1420,7 @@ fr:
     membership_requirements_fields:
       title: "À compléter sur la fiche"
       birth_date_hint: "La date de naissance est obligatoire pour adhérer."
-      contact_hint: "Contact d'urgence : obligatoire pour un mineur qui prend une adhésion Cirque."
+      contact_hint: "Contact d'urgence : obligatoire pour un mineur qui prend une adhésion %{category}."
       birth_date: "Date de naissance"
       emergency_contact_name: "Nom du contact d'urgence"
       emergency_contact_phone: "Téléphone du contact d'urgence"
@@ -2089,6 +2254,8 @@ fr:
         gallery: Galerie photos
       board_members:
         index: Conseil d'administration
+      milestones:
+        index: "Points de repère"
       partners:
         index: Partenaires
       events:
@@ -2162,15 +2329,13 @@ fr:
       events:
         see: Voir l'événement
         empty: C'est calme pour le moment. Aucun événement n'est planifié dans l'immédiat, mais nous préparons la suite. Reviens bientôt ou inscris-toi à la newsletter pour être averti·e des prochaines dates.
-      timeline:
-        label: Chronologie de l'association
-        years: Années
-        previous_year: Année précédente
-        next_year: Année suivante
-        newer_year: Année plus récente
-        older_year: Année plus ancienne
-        present: En cours
-        future: À venir
+      milestones:
+        years: "Années"
+        previous_year: "Année précédente"
+        next_year: "Année suivante"
+        past: "Passé"
+        present: "En ce moment"
+        future: "À venir"
       carousel_arrows:
         previous: Précédent
         next: Suivant
@@ -2244,8 +2409,7 @@ fr:
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
-          basic_memberships: Adhésions Basique
-          circus_memberships: Adhésions Cirque
+          category_memberships: "Adhésions %{name}"
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
@@ -2277,8 +2441,7 @@ fr:
           statistics: Statistiques
           total_people: Total personnes
           new_yesterday: Nouveaux (hier)
-          basic_memberships: Adhésions Basique
-          circus_memberships: Adhésions Cirque
+          category_memberships: "Adhésions %{name}"
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
@@ -2319,24 +2482,6 @@ fr:
         history:
           eyebrow: Notre histoire
           heading: Points de repère
-          y2027:
-            title: À venir
-            body: Projets à définir avec la communauté — à mettre à jour ici.
-          y2026:
-            title: En cours
-            body: 'Saison active : nouvelles collaborations, accueil de compagnies et projets en cours.'
-          y2025:
-            title: Nouveaux partenariats & hors les murs
-            body: Actions extérieures, collaborations et projets itinérants.
-          y2024:
-            title: Autogestion consolidée
-            body: Conseil d'administration élargi et équipes bénévoles structurées.
-          y2023:
-            title: Premiers événements publics
-            body: Plateaux partagés, expositions et ateliers ouverts au quartier.
-          y2022:
-            title: Ouverture du hangar
-            body: Lancement des créneaux d'entraînement et installation des ateliers graphiques.
         partners:
           eyebrow: Partenaires & soutiens
           heading: Ils rendent l'aventure possible
@@ -2557,6 +2702,7 @@ fr:
           eyebrow: Adhésion annuelle
           heading: Types & tarifs
           from: dès %{price}
+          other_rate: "Tarif %{rate} — %{price}"
           per_year: / an
           payment: Paiement sur place — CB ou espèces. Reçu fiscal sur demande.
           bring: "Pour ta fiche, on te demandera ton nom, ton prénom et ta date de naissance."
@@ -2567,7 +2713,6 @@ fr:
           circus:
             name: Adhésion cirque
             detail: Entraînements libres · date à date.
-            reduced: Tarif réduit — %{price}
         contributions:
           eyebrow: Cotisations
           heading: Autogestion du lieu

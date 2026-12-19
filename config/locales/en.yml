@@ -8,15 +8,10 @@ en:
     tooltip:
       ends_on: "%{name} – ends on %{date}"
       ended_on: "%{name} – ended on %{date}"
+  membership_categories:
+    membership_name: "%{category} membership"
+    or: " or "
   membership_types:
-    categories:
-      basic: "Basic"
-      circus: "Circus"
-      event: "Event"
-    hints:
-      basic: "Basic access to the association"
-      circus: "Access to training sessions, opens contributions"
-      event: "For a specific event"
     circus_required: "Active %{category} membership required"
     circus_required_for_contribution: "This person needs an active %{category} membership to buy a contribution"
     circus_required_for_formulas: "Only %{category} memberships give access to contributions."
@@ -129,6 +124,104 @@ en:
         open: "Open"
         close: "Closed"
         archived: "Archived"
+    hubs:
+      memberships:
+        title: "Prices"
+        subtitle: "Memberships and contributions sold at the front desk and shown on the Join page"
+        memberships: "Memberships"
+        see_public_page: "See the Join page"
+        new_membership: "Add a membership"
+        new_price: "Add a price"
+        no_price: "No price yet: this membership is not on sale."
+        rights:
+          opens_training: "Opens training"
+          visits_training: "Visits training"
+          sold_at_events: "Sold at events"
+        rates: "Rates"
+        rates_intro: "Full, reduced, family…: the same for memberships and contributions."
+        new_rate: "Add a rate"
+        reason_required: "Reason required"
+        open_to_all: "Open to everyone"
+        cancel: "Cancel"
+        save: "Save"
+        confirm_delete: "Delete “%{name}”?"
+        memberships_intro: "Being a member of the association, for one year."
+        sold_memberships:
+          zero: "No membership"
+          one: "1 membership"
+          other: "%{count} memberships"
+        contributions: "Contributions"
+        contributions_intro: "Training. Requires a %{category} membership, at any price."
+        new_contribution: "Add a contribution"
+        no_contribution: "No contribution on sale yet."
+        sold_contributions:
+          zero: "No sale"
+          one: "1 sale"
+          other: "%{count} sales"
+        terms:
+          day: "1 session, on the same day"
+          trimester: "Unlimited sessions for 90 days"
+          annual: "Unlimited sessions for 1 year"
+          pack10: "%{count} sessions, no expiry"
+        edit: "Edit %{name}"
+    membership_categories:
+      new:
+        title: "New membership"
+        subtitle: "What it allows. You will set its price in the next step."
+      edit:
+        title: "Edit membership"
+        subtitle: "Its name and what it allows. Prices are changed on the Prices page."
+      create:
+        success: "Membership created. Now set its price to put it on sale."
+      update:
+        success: "Membership updated."
+      destroy:
+        success: "Membership deleted."
+      form:
+        name: "Name"
+        name_placeholder: "Graphic arts"
+        name_hint: "Without the word “membership”: it is added automatically."
+        description: "Description"
+        description_hint: "One sentence, shown on the Join page."
+        training_access: "Access to training"
+        training_access_locked: "Can no longer change: this membership already has prices."
+        accesses:
+          none:
+            label: "None"
+            hint: "Being a member, without coming to training."
+          visit:
+            label: "As a visitor"
+            hint: "Coming to watch, without training or paying a contribution."
+          open:
+            label: "Training"
+            hint: "Gives the right to buy a contribution. Emergency contact required for a minor."
+        sold_at_events: "Sold at event front desks"
+        rank: "Level"
+        rank_hint: "During the year, a person can move to a membership of a higher level."
+        other_ranks: "Today: %{list}"
+        create: "Create and set the price"
+    rates:
+      new:
+        title: "New rate"
+        subtitle: "Then add a price for it on each membership concerned."
+      edit:
+        title: "Edit rate"
+        subtitle: "Its name and its rule. Prices are changed on the Prices page."
+      create:
+        success: "Rate created. Now add a price on the memberships concerned."
+      update:
+        success: "Rate updated."
+      destroy:
+        success: "Rate deleted."
+      form:
+        name: "Name"
+        name_placeholder: "Family"
+        requires_reason: "Ask for a reason"
+        requires_reason_hint: "Like the reduced rate: student, low income, disability… The reason is kept on the record."
+        requires_reason_locked: "Can no longer change: this rate is in use."
+        rank: "Display order"
+        rank_hint: "The smallest comes first."
+        create: "Create the rate"
     sidebar:
       journal: "Journal"
       dashboard: "Dashboard"
@@ -207,7 +300,7 @@ en:
           email: "Email"
           phone: "Phone"
           emergency_contact: "Emergency contact"
-          emergency_contact_hint: "Required for a minor to take a Circus membership. Prefilled with the cart's payer."
+          emergency_contact_hint: "Required for a minor to take a %{category} membership. Prefilled with the cart's payer."
           invite_account: "Send the link to activate their online space"
           invite_account_hint: "Adults with an email only. They choose their own password."
           emergency_contact_name: "Contact name"
@@ -243,7 +336,7 @@ en:
         reduced_rate: "Reason for the reduced rate"
         reduced_rate_choose: "Choose a reason"
         reduced_rate_proof: "Details or proof"
-        needs_circus: "Requires a Circus membership (ongoing or selected above)."
+        needs_circus: "Requires a %{category} membership (ongoing or selected above)."
         already_present: "Already checked in today."
         check_in: "Present today"
         event:
@@ -253,7 +346,7 @@ en:
           check_in: "Present at the event"
         kinds:
           new: "New membership"
-          upgrade: "Upgrade to Circus (full price)"
+          upgrade: "Change to this membership (full price)"
           renewal: "Renewal from %{date}"
       checkouts:
         summary:
@@ -580,7 +673,7 @@ en:
     membership_requirements_fields:
       title: "Missing information"
       birth_date_hint: "The date of birth is required to become a member."
-      contact_hint: "Emergency contact: required for a minor who takes a Circus membership."
+      contact_hint: "Emergency contact: required for a minor who takes a %{category} membership."
       birth_date: "Date of birth"
       emergency_contact_name: "Emergency contact name"
       emergency_contact_phone: "Emergency contact phone"
@@ -1024,6 +1117,33 @@ en:
         save: Save
         create: Create
         cancel: Cancel
+    milestones:
+      index:
+        new: "New year"
+        edit: "Edit"
+        confirm_delete: "Remove the %{year} milestone?"
+        empty: "No milestones yet."
+        order_hint: "Sorted automatically, most recent first"
+        hidden: "Hidden on the site"
+      create:
+        created: "Milestone created"
+      update:
+        updated: "Milestone updated"
+      destroy:
+        destroyed: "Milestone removed"
+      form:
+        new_title: "New year"
+        edit_title: "Edit %{year}"
+        year: "Year"
+        title: "Title"
+        body: "Text"
+        photo: "Photo (optional)"
+        photo_hint: "Without a photo, the year is shown large on green."
+        remove_photo: "Remove the photo"
+        visible: "Visible on the site"
+        save: "Save"
+        create: "Create"
+        cancel: "Cancel"
     partners:
       index:
         new: New partner
@@ -1257,6 +1377,16 @@ en:
         create: "Create event"
         update: "Save"
     membership_types:
+      new:
+        title: "New price"
+        subtitle: "One membership, one rate, one price."
+        category: "Membership"
+        choose: "Choose a membership"
+        rate: "Rate"
+        rate_hint: "A rate is missing?"
+        price: "Price (€)"
+        price_hint: "For one year. 1 € minimum; a membership can also be offered at the front desk."
+        create: "Put on sale"
       create:
         html_notice: "Membership type created!"
         turbo_notice: "Membership type created!"
@@ -1342,6 +1472,8 @@ en:
         gallery: Gallery photos
       board_members:
         index: Board of directors
+      milestones:
+        index: "Milestones"
       partners:
         index: Partners
       opening_hours:
@@ -1417,15 +1549,13 @@ en:
       events:
         see: See the event
         empty: It's quiet for now. No event is planned in the near future, but we're preparing what comes next. Come back soon or sign up for the newsletter to hear about the next dates.
-      timeline:
-        label: Timeline of the association
-        years: Years
-        previous_year: Previous year
-        next_year: Next year
-        newer_year: More recent year
-        older_year: Earlier year
-        present: Ongoing
-        future: Coming next
+      milestones:
+        years: "Years"
+        previous_year: "Previous year"
+        next_year: "Next year"
+        past: "Past"
+        present: "Right now"
+        future: "Coming next"
       carousel_arrows:
         previous: Previous
         next: Next
@@ -1499,8 +1629,7 @@ en:
           statistics: Statistics
           total_people: Total people
           new_yesterday: New (yesterday)
-          basic_memberships: Basic memberships
-          circus_memberships: Circus memberships
+          category_memberships: "%{name} memberships"
           active_memberships: Paid-up members
           without_account: Without account
           create_member: Create a Member
@@ -1529,8 +1658,7 @@ en:
           statistics: "Statistics"
           total_people: "Total people"
           new_yesterday: "New (yesterday)"
-          basic_memberships: "Basic memberships"
-          circus_memberships: "Circus memberships"
+          category_memberships: "%{name} memberships"
           active_memberships: "Members"
           without_account: "Without an account"
           create_member: "New member"
@@ -1574,24 +1702,6 @@ en:
         history:
           eyebrow: Our story
           heading: Milestones
-          y2027:
-            title: Coming next
-            body: Projects to be defined with the community — to be updated here.
-          y2026:
-            title: Ongoing
-            body: 'Active season: new collaborations, company residencies and ongoing projects.'
-          y2025:
-            title: New partnerships & beyond our walls
-            body: Outdoor actions, collaborations and touring projects.
-          y2024:
-            title: Self-management strengthened
-            body: A wider board and structured volunteer teams.
-          y2023:
-            title: First public events
-            body: Shared stages, exhibitions and workshops open to the neighbourhood.
-          y2022:
-            title: The hangar opens
-            body: First training slots and the graphic workshops set up.
         partners:
           eyebrow: Partners & supporters
           heading: They make the adventure possible
@@ -1812,6 +1922,7 @@ en:
           eyebrow: Annual membership
           heading: Types & prices
           from: from %{price}
+          other_rate: "%{rate} rate — %{price}"
           per_year: / year
           payment: Payment on site — card or cash. Tax receipt on request.
           bring: "For your record, we will ask for your last name, first name and date of birth."
@@ -1822,7 +1933,6 @@ en:
           circus:
             name: Circus membership
             detail: Open training · 12 months from the date of joining.
-            reduced: Reduced price — %{price}
         contributions:
           eyebrow: Contributions
           heading: Self-management of the place
@@ -2503,7 +2613,24 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      membership_category:
+        name: "Name"
+        training_access: "Access to training"
+        visits_training: "Visiting"
+        rank: "Level"
+      rate:
+        name: "Name"
+        requires_reason: "Reason"
+        rank: "Order"
+      milestone:
+        year: "Year"
+        title: "Title"
+        body: "Text"
+        photo: "Photo"
       membership_type:
+        membership_category: "Membership"
+        rate: "This rate"
+        price_cents: "Price"
         memberships: "memberships"
         contribution_formulas: "contribution formulas"
       blog:
@@ -2566,8 +2693,26 @@ en:
         image: "Image"
     errors:
       models:
+        membership_category:
+          attributes:
+            training_access:
+              locked: "can no longer change: prices already exist"
+            base:
+              built_in: "This membership is part of the site: it can be renamed, not deleted."
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: prices are attached to it."
+        rate:
+          attributes:
+            requires_reason:
+              locked: "can no longer change: this rate is in use"
+            base:
+              built_in: "This rate is part of the site: it can be renamed, not deleted."
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: prices use it."
         membership_type:
           attributes:
+            rate:
+              taken_for_category: "already has a price for this membership: edit it instead"
             base:
               restrict_dependent_destroy:
                 has_many: "Cannot be deleted: %{record} are attached to it. Archive it instead."

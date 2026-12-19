@@ -15,8 +15,7 @@ module Admin
         total_people: base_people.count,
         people_without_user: base_people.where.missing(:user).count,
         new_users_yesterday: User.where(created_at: 1.day.ago.all_day).count,
-        basic_memberships: memberships[:basic],
-        circus_memberships: memberships[:circus],
+        memberships_by_category: memberships[:by_category],
         active_memberships: memberships[:active]
       }
     end
