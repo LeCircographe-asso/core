@@ -124,7 +124,7 @@ class Membership < ApplicationRecord
       broadcast_replace_to(
         current_person,
         target: "membership-status-#{person_id}",
-        partial: "shared/membership_status_tiles",
+        partial: "shared/member_card",
         locals: { person: current_person }
       )
     end

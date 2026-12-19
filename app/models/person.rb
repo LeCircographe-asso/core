@@ -67,15 +67,6 @@ class Person < ApplicationRecord
     "#{first_name} #{last_name}"
   end
 
-  def formatted_member_number
-    return "Non assigné" if member_number.blank?
-
-    parsed = MemberNumbers.parse(member_number)
-    return member_number unless parsed
-
-    "#{parsed[:year]} - #{parsed[:type]} - ##{parsed[:number]}"
-  end
-
   def member_number_details
     return nil if member_number.blank?
 

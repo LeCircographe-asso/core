@@ -152,7 +152,7 @@ class Contribution < ApplicationRecord
     broadcast_replace_to(
       person,
       target: "membership-status-#{person_id}",
-      partial: "shared/membership_status_tiles",
+      partial: "shared/member_card",
       locals: { person: person.reload }
     )
     broadcast_dashboard_stats
