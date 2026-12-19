@@ -9,6 +9,9 @@
  * couleur par défaut, d'où des bordures noires.
  */
 @theme {
+  /* Grands écrans (2560 px, même zoomé à 125 %) : variante `wide:`, dès 2000 px. Largeurs et
+     taille du texte : components/layout.css. Règles : docs/development/frontend.md. */
+  --breakpoint-wide: 125rem;
   /*
    * Texte courant : la police système de chaque appareil (Segoe UI sous Windows, San Francisco
    * sur Mac et iPhone, Roboto sous Android). Le site ne fournit pas de police pour le texte.
@@ -83,6 +86,7 @@
 @import "./components/badges.css";
 @import "./components/layout.css";
 @import "./components/dashboard.css";
+@import "./components/front_desk.css";
 @import "./components/timeline.css";
 @import "./components/white_page.css";
 @import "./components/admin_sidebar.css";

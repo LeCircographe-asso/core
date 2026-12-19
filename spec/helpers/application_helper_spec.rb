@@ -9,6 +9,16 @@ RSpec.describe ApplicationHelper, type: :helper do
       expect(helper.euros(750)).to eq("7,50 €")
       expect(helper.euros(123_456)).to eq("1 234,56 €")
     end
+
+    it "shows or rounds the cents on request" do
+      expect(helper.euros(100, decimals: true)).to eq("1,00 €")
+      expect(helper.euros(nil, decimals: true)).to eq("0,00 €")
+      expect(helper.euros(123_456, decimals: false)).to eq("1 235 €")
+    end
+
+    it "writes the same amount in English" do
+      I18n.with_locale(:en) { expect(helper.euros(123_456)).to eq("1 234,56 €") }
+    end
   end
 
   describe "French pluralize" do

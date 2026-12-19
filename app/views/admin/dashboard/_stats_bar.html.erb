@@ -7,7 +7,7 @@
   <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:divide-x sm:divide-gray-100">
 
     <%# Groupe — Adhésions %>
-    <div class="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-stretch sm:divide-x sm:divide-gray-100">
+    <div class="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-stretch sm:divide-x sm:divide-gray-100 wide:flex-5 wide:*:flex-1">
       <%= link_to admin_members_path, class: "group flex flex-col justify-center px-4 py-3 hover:bg-gray-50 transition-colors min-w-[5.5rem]" do %>
         <span class="text-xs font-semibold uppercase tracking-widest text-brand-primary/70 whitespace-nowrap">Actives</span>
         <span class="text-2xl font-bold text-gray-900 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:memberships_active] %></span>
@@ -31,14 +31,14 @@
     </div>
 
     <%# Groupe — Cotisations %>
-    <div class="flex flex-col justify-center px-4 py-3 min-w-[5.5rem]">
+    <div class="flex flex-col justify-center px-4 py-3 min-w-[5.5rem] wide:flex-1">
       <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Cotisations</span>
       <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= stats[:contributions_active] %></span>
       <span class="text-xs text-gray-400 whitespace-nowrap">actives</span>
     </div>
 
     <%# Groupe — Membres / Comptes %>
-    <div class="contents sm:flex sm:items-stretch sm:divide-x sm:divide-gray-100">
+    <div class="contents sm:flex sm:items-stretch sm:divide-x sm:divide-gray-100 wide:flex-2 wide:*:flex-1">
       <%= link_to admin_members_path, class: "group flex flex-col justify-center px-4 py-3 hover:bg-gray-50 transition-colors min-w-[4.5rem]" do %>
         <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Personnes</span>
         <span class="text-xl font-bold text-gray-800 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:persons] %></span>
@@ -50,14 +50,14 @@
     </div>
 
     <%# Groupe — Finances %>
-    <div class="flex flex-col justify-center px-4 py-3 min-w-[6rem]">
+    <div class="flex flex-col justify-center px-4 py-3 min-w-[6rem] wide:flex-1">
       <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap" title="Recettes encaissées ce mois-ci (adhésions, cotisations, dons)">Ce mois</span>
-      <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= number_to_currency(stats[:revenue_month], unit: "€", format: "%n %u", precision: 0) %></span>
+      <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= euros(stats[:revenue_month_cents], decimals: false) %></span>
       <span class="text-xs text-gray-400 whitespace-nowrap">recettes</span>
     </div>
 
     <%# Aujourd'hui %>
-    <div class="flex flex-col justify-center px-4 py-3 min-w-[5rem]">
+    <div class="flex flex-col justify-center px-4 py-3 min-w-[5rem] wide:flex-1">
       <span class="text-xs font-semibold uppercase tracking-widest <%= stats[:new_members_today] > 0 ? 'text-brand-primary/70' : 'text-gray-400' %> whitespace-nowrap" title="Nouveaux adhérents créés aujourd'hui">Auj.</span>
       <span class="text-xl font-bold <%= stats[:new_members_today] > 0 ? 'text-brand-primary' : 'text-gray-800' %> tabular-nums leading-tight"><%= stats[:new_members_today] %></span>
       <span class="text-xs text-gray-400 whitespace-nowrap">nouveaux</span>

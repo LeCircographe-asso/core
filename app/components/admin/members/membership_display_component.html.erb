@@ -13,7 +13,7 @@
         <div class="text-gray-600">
           <span class="font-medium"><%= membership_type_name %></span>
           <span class="text-gray-400 ml-2">•</span>
-          <span class="text-gray-500"><%= membership_price %>€</span>
+          <span class="text-gray-500"><%= helpers.euros(current_membership.membership_type.price_cents) %></span>
         </div>
         <div class="text-gray-500">
           <%= membership_start_date %> - <%= membership_end_date %>
@@ -31,7 +31,7 @@
           <div class="text-gray-600">
             <span class="font-medium"><%= most_recent_membership.membership_type.name %></span>
             <span class="text-gray-400 ml-2">•</span>
-            <span class="text-gray-500"><%= most_recent_membership.membership_type.price_euros %>€</span>
+            <span class="text-gray-500"><%= helpers.euros(most_recent_membership.membership_type.price_cents) %></span>
           </div>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700"><%= t("admin.memberships.#{stopped_early? ? "stopped" : "expired"}") %></span>
         </div>

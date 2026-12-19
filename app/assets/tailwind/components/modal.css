@@ -71,7 +71,6 @@
   /* Largeurs : max-w-md par défaut, ces variantes pour les modales plus étroites ou plus larges. */
   dialog.modal.modal-xs { max-width: 20rem; }
   dialog.modal.modal-lg { max-width: 32rem; }
-  dialog.modal.modal-2xl { max-width: 42rem; }
 
   /* Galerie photo : la modale prend tout l'écran, le fond est presque noir. */
   dialog.modal.modal-fullscreen {

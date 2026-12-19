@@ -48,10 +48,6 @@ module Admin
         current_membership&.membership_type&.name
       end
 
-      def membership_price
-        current_membership&.membership_type&.price_euros
-      end
-
       def membership_start_date
         current_membership&.started_at&.strftime("%d/%m/%Y")
       end

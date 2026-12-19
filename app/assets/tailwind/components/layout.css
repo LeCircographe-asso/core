@@ -1,10 +1,41 @@
+/*
+ * Largeur générale des pages, public et admin : à régler ici.
+ * Une page plus étroite (formulaire, texte long) ajoute max-w-* à côté de page-container.
+ */
+@layer base {
+  :root {
+    --page-width: 72rem;
+    --page-width-wide: 80rem;
+    --page-width-list: 48rem;
+  }
+
+  @variant wide {
+    :root {
+      --page-width: 80rem;
+      --page-width-wide: 110rem;
+      --page-width-list: 64rem;
+    }
+
+    /* Site public : tout grandit ensemble (textes, cartes, menu), sans allonger les lignes.
+       En %, pour suivre la taille de texte choisie dans le navigateur. L'admin garde sa taille. */
+    html:not(:has(.admin-layout)) {
+      font-size: 112.5%;
+    }
+  }
+}
+
 @layer components {
   .page-container {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-(--page-width) px-4 sm:px-6 lg:px-8;
   }
 
   .page-container-wide {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-(--page-width-wide) px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Listes admin courtes, à ranger à la main (FAQ, équipe, partenaires, tarifs). */
+  .admin-short-list {
+    @apply mx-auto max-w-(--page-width-list) space-y-5;
   }
 
   .surface-card {
@@ -77,22 +108,6 @@
   .hero-title {
     @apply text-3xl font-bold sm:text-4xl lg:text-5xl;
     font-family: "Circographe", Arial, sans-serif;
-  }
-
-  .section-title {
-    @apply text-2xl font-bold text-gray-900 sm:text-3xl;
-  }
-
-  .subsection-title {
-    @apply text-lg font-semibold text-gray-900;
-  }
-
-  .body-text {
-    @apply text-gray-700 leading-relaxed;
-  }
-
-  .body-text-lg {
-    @apply text-base text-gray-700 leading-relaxed sm:text-lg;
   }
 
   .nav-active-link {

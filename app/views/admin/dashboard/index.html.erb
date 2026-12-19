@@ -1,6 +1,6 @@
 <% content_for :title, "Tableau de bord administrateur" %>
 
-<div class="min-h-screen py-4">
+<div class="py-4">
   <div class="page-container-wide">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
@@ -77,7 +77,7 @@
                 <% end %>
             </div>
             <div class="p-4">
-                <div class="bg-gray-50 rounded-lg p-3 min-h-[150px] max-h-[180px] overflow-y-auto border border-gray-200">
+                <div class="bg-gray-50 rounded-lg p-3 min-h-[150px] max-h-[180px] wide:max-h-[28rem] wide:min-h-[28rem] overflow-y-auto border border-gray-200">
                     <%= render "shared/notepad" %>
                 </div>
             </div>

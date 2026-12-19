@@ -52,16 +52,6 @@ RSpec.describe Admin::Payments::PaymentDisplayComponent, type: :component do
     end
   end
 
-  describe "#format_currency" do
-    it "formate un montant en centimes" do
-      expect(component.format_currency(1000)).to include("10")
-    end
-
-    it "retourne '-' si le montant est nil" do
-      expect(component.format_currency(nil)).to eq("-")
-    end
-  end
-
   describe "#display_payment_lines" do
     context "sans lignes de paiement" do
       it "retourne un span vide" do

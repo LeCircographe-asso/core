@@ -1,7 +1,7 @@
 <% title = visit.event ? t(".event_title", name: visit.event.name) : t(".title") %>
 <% content_for :title, title %>
 
-<div id="front_desk" class="page-container max-w-4xl space-y-6 py-6"
+<div id="front_desk" class="page-container front-desk"
      data-controller="front-desk-cart"
      data-front-desk-cart-search-url-value="<%= visit_path(:front_desk, :people) %>"
      data-front-desk-cart-people-url-value="<%= visit_path(:front_desk, :people) %>"
@@ -9,25 +9,27 @@
      data-front-desk-cart-add-error-value="<%= t(".add_error") %>"
      data-front-desk-cart-initial-person-id-value="<%= @initial_person&.id %>"
      data-front-desk-cart-initial-donation-value="<%= params[:donation].present? %>">
-  <%= render "shared/breadcrumbs" %>
-  <header class="space-y-1">
-    <h1 class="text-2xl font-bold text-gray-900"><%= title %></h1>
-    <% if visit.event %>
-      <p class="text-sm text-gray-600"><%= t(".event_hint", date: l(visit.date, format: :long)) %></p>
-      <% if visit.event.attendance_list %>
-        <%= link_to t(".event_list"), admin_attendance_list_path(visit.event.attendance_list),
-              class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
+  <div class="front-desk-intro front-desk-full space-y-6">
+    <%= render "shared/breadcrumbs" %>
+    <header class="space-y-1">
+      <h1 class="text-2xl font-bold text-gray-900"><%= title %></h1>
+      <% if visit.event %>
+        <p class="text-sm text-gray-600"><%= t(".event_hint", date: l(visit.date, format: :long)) %></p>
+        <% if visit.event.attendance_list %>
+          <%= link_to t(".event_list"), admin_attendance_list_path(visit.event.attendance_list),
+                class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
+        <% end %>
+      <% end %>
+    </header>
+
+    <% @events_today&.each do |event| %>
+      <%= link_to admin_event_front_desk_path(event),
+            class: "surface-card flex min-h-11 items-center justify-between gap-3 p-4 text-sm font-medium text-brand-primary hover:underline" do %>
+        <span><%= t(".event_today", name: event.name) %></span>
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
       <% end %>
     <% end %>
-  </header>
-
-  <% @events_today&.each do |event| %>
-    <%= link_to admin_event_front_desk_path(event),
-          class: "surface-card flex min-h-11 items-center justify-between gap-3 p-4 text-sm font-medium text-brand-primary hover:underline" do %>
-      <span><%= t(".event_today", name: event.name) %></span>
-      <i class="fas fa-arrow-right" aria-hidden="true"></i>
-    <% end %>
-  <% end %>
+  </div>
 
   <section id="front_desk_search" class="surface-card space-y-3 p-4">
     <label for="front_desk_query" class="block text-sm font-medium text-gray-700"><%= t(".search_label") %></label>
@@ -45,14 +47,14 @@
     <%= turbo_frame_tag "front_desk_search_results", data: { front_desk_cart_target: "results" } %>
   </section>
 
-  <%= form_with url: visit_path(:front_desk, :checkout), id: "front_desk_cart_form", class: "space-y-4",
+  <%= form_with url: visit_path(:front_desk, :checkout), id: "front_desk_cart_form", class: "front-desk-form",
                 data: { action: "change->front-desk-cart#refresh input->front-desk-cart#refresh" } do %>
     <%= hidden_field_tag "checkout[request_uuid]", SecureRandom.uuid, id: "checkout_request_uuid" %>
-    <p class="text-sm text-gray-500" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
-    <div id="front_desk_cart_rows" class="space-y-4" data-front-desk-cart-target="rows"></div>
-    <div id="front_desk_errors"></div>
+    <p class="front-desk-cart text-sm text-gray-500" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
+    <div id="front_desk_cart_rows" class="front-desk-cart space-y-4" data-front-desk-cart-target="rows"></div>
+    <div id="front_desk_errors" class="front-desk-errors"></div>
 
-    <div class="surface-card grid gap-4 p-4 sm:grid-cols-2" data-controller="offer-fields">
+    <div class="front-desk-payment surface-card grid gap-4 p-4 sm:grid-cols-2" data-controller="offer-fields">
       <div>
         <%= label_tag "checkout_payment_method", t(".payment_method"), class: "block text-sm font-medium text-gray-700" %>
         <%= select_tag "checkout[payment_method]",
