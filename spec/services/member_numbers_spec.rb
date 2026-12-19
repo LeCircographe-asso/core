@@ -124,6 +124,15 @@ RSpec.describe MemberNumbers do
       expect(history.notes).to eq("Numéro d'adhérent initial")
     end
 
+    it 'uses the year of the membership when it did not start this year' do
+      last_year = Date.current.year - 1
+
+      number = described_class.assign(person, 'U', year: last_year)
+
+      expect(number).to start_with("#{last_year.to_s.last(2)}U")
+      expect(person.member_number_histories.sole.year).to eq(last_year)
+    end
+
     it 'skips membership validation during assignment' do
       # Remove any existing memberships
       person.memberships.destroy_all
