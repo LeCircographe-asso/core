@@ -37,6 +37,16 @@ RSpec.describe BroadcastsRecentActivity do
     expect { run.update!(status: :completed) }.to signal_dashboards
   end
 
+  it "signals a renamed price and an import line settled afterwards" do
+    contribution = create(:contribution)
+    run = create_import_run(import_csv(import_csv_line), user: create(:user, :admin))
+    row = run.import_rows.create!(line_number: 2, status: :conflict)
+
+    expect { create(:membership_type).update!(name: "Adhésion Cirque Solidaire") }.to signal_dashboards
+    expect { contribution.contribution_formula.update!(name: "Carnet de 12") }.to signal_dashboards
+    expect { row.update!(status: :attached) }.to signal_dashboards
+  end
+
   it "stays quiet when nothing the panel shows has changed" do
     contribution = create(:contribution)
     event = create(:event, creator: create(:user, :admin))
