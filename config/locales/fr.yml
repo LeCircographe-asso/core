@@ -318,6 +318,19 @@ fr:
       sign_out: "Se déconnecter"
     dashboard:
       edit_notepad: "Modifier"
+      recent_activity:
+        title: "Activité récente"
+        empty: "Rien de récent pour l'instant."
+        ago: "il y a %{time}"
+        membership: "%{name} : %{person}"
+        contribution: "Cotisation « %{name} » : %{person}"
+        person: "Nouvelle fiche : %{person}"
+        account: "Compte web créé : %{person}"
+        event: "Nouvel événement : %{name}"
+        room_booking: "Demande de salle : %{name}"
+        import:
+          one: "Import : %{count} adhésion ajoutée"
+          other: "Import : %{count} adhésions ajoutées"
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
