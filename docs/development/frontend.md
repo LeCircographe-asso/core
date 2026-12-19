@@ -38,6 +38,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `disclosure` (menu mobile, « Mon espace ») | `popover` place le panneau dans la couche du dessus ; sans *anchor positioning* (pas encore partout), il perd sa position sous le bouton. |
 | `smooth_scroll` | Les animations GSAP d'apparition décalent les blocs : un saut d'ancre natif tombe à côté. |
 | `clickable_row` (liste des adhérents) | Un lien « étiré » (`::after` sur toute la ligne) empêche de sélectionner un email ou un téléphone à la souris. Le contrôleur ignore le clic qui termine une sélection de texte. |
+| `file_picker` (helper `file_picker form.file_field(…)`, tous les champs fichier) | Le navigateur écrit « Choose File / No file chosen » dans sa propre langue, sans moyen de le traduire. Le vrai champ reste, transparent, par-dessus notre bouton ; le JS écrit le nom du fichier choisi. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
 | `sortable` (FAQ, partenaires, CA) | Glisser-déposer à la souris, et ↑ ↓ pour le doigt et le clavier (le glisser HTML ne marche pas au toucher). Chaque déplacement envoie l'ordre au serveur ; en cas d'échec la page se recharge. |
 | `details_anchor` (FAQ hors de `/faq`) | Une ancre vers un `<details>` le fait défiler à l'écran mais le laisse fermé : le contrôleur l'ouvre. Sur `/faq`, `faq_search` le fait. |
