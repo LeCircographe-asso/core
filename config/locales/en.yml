@@ -1043,39 +1043,46 @@ en:
     bug_reports:
       breadcrumb: Bug reports
       title: Bug reports
-      subtitle: Feedback sent by users via the "Report a problem" button.
-      empty: No reports yet.
+      subtitle: Problems reported by users and errors the site recorded on its own.
+      empty: No reports here.
+      empty_open: Nothing to handle for now.
       filters:
+        by_status: Filter by status
+        by_kind: Filter by type
+        open: To handle
         all: All
+        kinds:
+          all: All types
+          server_error: Site errors
+          user_report: Reported by someone
+          not_found: Pages not found
+      kinds:
+        server_error: Site error
+        user_report: Reported by someone
+        not_found: Page not found
       statuses:
         new_report: New
         in_progress: In progress
         resolved: Resolved
         wont_fix: Won't fix
-      table:
-        date: Date
-        author: Author
-        device: Device
-        note: Note
-        page: Page
-        screenshot: Screenshot
-        status: Status
-        handled_by: "Handled by %{name}"
-        anonymous: Anonymous visitor
-        view_screenshot: View
-        js_errors_toggle:
-          one: "%{count} JS error"
-          other: "%{count} JS errors"
-        technical_detail: Technical detail
+      status_label: Status
+      occurrences:
+        one: "Seen %{count} time"
+        other: "Seen %{count} times"
+      handled_by: "Handled by %{name}"
+      anonymous: Anonymous visitor
+      view_screenshot: View screenshot
+      js_errors_toggle:
+        one: "%{count} JS error"
+        other: "%{count} JS errors"
+      technical_detail: Technical detail
+      user_agent: "Browser: %{value}"
       device_types:
         mobile: Mobile
         desktop: Desktop
       display_modes:
         browser: Browser
         standalone: PWA
-      sources:
-        user_report: Manual
-        automatic: Auto
       roles:
         super_admin: super admin
         admin: admin
