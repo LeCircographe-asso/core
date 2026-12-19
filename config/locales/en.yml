@@ -128,6 +128,23 @@ en:
       success: "Your account is active. Welcome!"
   admin:
     shared:
+      form_actions:
+        cancel: "Cancel"
+      price_edit:
+        title: "Edit %{name}"
+        name: "Name"
+        description: "Description"
+        locked_hint: "The rest does not change: people may have bought it as it is. For anything else, create a new price."
+        change_price: "Change the price"
+        current: "Current price: %{price}, %{sales}."
+        unsold_hint: "Never sold: the new amount replaces the old one."
+        sold_hint: "The new price applies from today. People who already bought keep their price."
+        price: "New price (€)"
+        reason: "Reason for the change"
+        confirm_change: "Confirm the price change?"
+        archive: "Archive"
+        archive_hint: "Once archived, this price is no longer offered. Its history is kept."
+        confirm_archive: "Archive %{name}? This price will no longer be offered."
       price_record:
         facts: "This price"
         archived: "Archived on %{date}"
@@ -161,6 +178,26 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      new:
+        title: "New attendance list"
+        subtitle: "For a training session, an event or a meeting"
+        name: "Name of the list"
+        name_placeholder: "Training of 15/04"
+        name_hint: "Leave it empty and the site picks a name."
+        list_type: "Type"
+        choose_type: "Choose a type"
+        start_date: "Start"
+        start_date_hint: "The list ends at the end of that day."
+        submit: "Create the list"
+      edit:
+        title: "Edit the list"
+        name: "Name of the list"
+        list_type: "Type"
+        status: "Status"
+        submit: "Save"
+        delete: "Delete the list"
+        delete_hint: "Deletes the list and all its attendances for good."
+        confirm_delete: "Delete this list and all its attendances? This cannot be undone."
       show:
         edit: "Edit the list"
         add: "Add someone"
@@ -951,6 +988,8 @@ en:
         delete_confirm: "Are you sure you want to delete this person?"
         back_to_list: "Back to the list"
       profiles:
+        edit:
+          title: "Edit the details"
         update:
           saved_notice: Record updated.
       accounts:
@@ -1046,6 +1085,7 @@ en:
         lists: "See the lists"
         clear_search: "Clear the search"
       new:
+        title: "Add attendances"
         search_label: "Find a person"
         search_placeholder: "Name or member number"
         search_submit: "Search"
@@ -1054,7 +1094,6 @@ en:
         more_results: "Only the first %{count} people are shown: type more of the name."
         no_email: "No email"
         add: "Add"
-        back: "Back"
         see_list:
           zero: "See the list (nobody yet)"
           one: "See the list (1 person)"
@@ -1065,6 +1104,10 @@ en:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
     blogs:
+      new:
+        title: "New post"
+      edit:
+        title: "Edit the post"
       index:
         title: "Blog / News"
         subtitle: "Articles and news published on the site"
@@ -1607,10 +1650,19 @@ en:
         destroyed: "Membership type deleted!"
     notepads:
       edit:
+        title: "Edit the notepad"
+        subtitle: "Shown on the dashboard to the whole team"
+        content: "Content"
+        hint: "You can use Markdown for formatting."
+        submit: "Save"
         breadcrumb_modify: "Edit the notepad"
       update:
         updated: "Notepad updated!"
     opening_hours:
+      edit:
+        title: "Edit the opening hours"
+        subtitle: "Shown on the public site. Choose the times, or tick “Closed”."
+        week: "The week"
       show:
         title: "Opening hours"
         subtitle: "Shown on the public site · week from %{from} to %{to}"
