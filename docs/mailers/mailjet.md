@@ -61,18 +61,21 @@ Les rappels d'expiration sont le seul envoi groupé. `MembershipExpirationRemind
 
 - **From** : `Le Circographe <no-reply@lecircographe.fr>` (`config.action_mailer.default_options` : `config/application.rb`, `production.rb`) ; staging : `MAILER_FROM` sinon cette valeur.
 - **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion) ; les emails de réservation de salle répondent à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) restent en no-reply sans Reply-To (décision du 2026-12-02) : ils renvoient vers la page contact du site (« Ce n'est pas vous ? », partial `shared/mailer/security_contact`). La notification de contact répond au visiteur.
-- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres).
+- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`), ceux de la réservation de salle par `[Le Circographe · Salle]` (`RoomBookingMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres) ; la réponse écrite depuis l'admin reprend le même objet.
+- **Répondre depuis l'admin** : les liens ouvrent un nouveau message dans le Gmail commun si `gmail_account` est rempli dans `config/association.yml`, sinon la messagerie par défaut de l'appareil (`Admin::TeamMailHelper`). Qui répond où : [parcours §11](../domain/happy_path_flows.md#11-message-de-contact-et-demande-de-salle).
 - **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.production.yml` et `config/deploy.staging.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
 
 ### Filtres Gmail conseillés (boîte de l'association)
 
-| Filtre | Critère | Action |
-|---|---|---|
-| Contact (tous) | `subject:"[Contact ·"` | libellé `Contact` |
-| Contact · Partenariat | `subject:"[Contact · Partenariat]"` | libellé `Contact/Partenariat` |
-| Contact · Technique | `subject:"[Contact · Technique"` | libellé `Contact/Technique` |
-| Contact · Accueil en création | `subject:"[Contact · Temps d’accueil"` | libellé `Contact/Création` |
-| Retours de membres | `to:contact@lecircographe.fr subject:"[Le Circographe]"` | libellé `Membres` |
+| Critère (« Contient les mots ») | Libellé |
+|---|---|
+| `subject:"Contact Question générale"` | `Contact/Général` |
+| `subject:"Contact Partenariat"` | `Contact/Partenariat` |
+| `subject:"Contact Technique"` | `Contact/Technique` |
+| `{subject:"Contact Temps" subject:"Circographe Salle"}` | `Salle` |
+| `to:contact@lecircographe.fr subject:"Le Circographe" -subject:"Circographe Salle"` | `Membres` |
+
+Gmail ignore les crochets et le point médian : les critères n'en contiennent pas. Cocher aussi « Ne jamais envoyer dans le spam ». `Salle` réunit la demande du formulaire et les réponses des compagnies aux emails de réservation. Les textes exacts sont verrouillés par `spec/mailers/contact_mailer_spec.rb` et `spec/mailers/room_booking_mailer_spec.rb`.
 
 Les alias `contact+partenariat@…` ne sont à utiliser dans `CONTACT_EMAIL_*` qu'après avoir vérifié qu'IONOS les accepte (sinon rebond) : le filtre par objet suffit.
 

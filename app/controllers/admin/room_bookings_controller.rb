@@ -54,7 +54,7 @@ module Admin
 
     # Bouton de la fiche : (r)envoie l'email du statut actuel, par exemple après avoir décoché la case.
     def notify_requester
-      if @room_booking.notify_requester!
+      if @room_booking.notify_requester!(note: requester_note)
         redirect_to admin_room_booking_path(@room_booking), notice: notified_notice, status: :see_other
       else
         redirect_to admin_room_booking_path(@room_booking), alert: t(".failed"), status: :see_other
@@ -64,11 +64,18 @@ module Admin
     private
 
     # Case « Prévenir le demandeur » (cochée par défaut) : l'email part si le statut vient de changer
-    # vers confirmée, refusée ou annulée.
+    # vers confirmée, refusée ou annulée. Un mot écrit pour rien est signalé, pas perdu en silence.
     def success_notice
       notified = params[:notify_requester] == "1" && @room_booking.saved_change_to_status? &&
-                 RoomBooking::STATUS_CHANGE_EMAIL_STATUSES.include?(@room_booking.status) && @room_booking.notify_requester!
-      [ t(".success"), (notified_notice if notified) ].compact.join(" ")
+                 RoomBooking::STATUS_CHANGE_EMAIL_STATUSES.include?(@room_booking.status) &&
+                 @room_booking.notify_requester!(note: requester_note)
+      note_notice = t("admin.room_bookings.note_not_sent") if requester_note && !notified
+      [ t(".success"), (notified_notice if notified), note_notice ].compact.join(" ")
+    end
+
+    # Les retours à la ligne d'un formulaire comptent double (CRLF) : ramenés à un, comme maxlength.
+    def requester_note
+      params[:requester_note].to_s.gsub("\r\n", "\n").strip.first(RoomBooking::REQUESTER_NOTE_MAX_LENGTH).presence
     end
 
     def notified_notice

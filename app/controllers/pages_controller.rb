@@ -47,9 +47,7 @@ class PagesController < ApplicationController
       @avant_visite_faqs = Faq.by_label("avant_visite")
       @visitor_membership_min_price_cents = MembershipType.current_versions.where(category: "basic").minimum(:price_cents)
       @circus_membership_types = MembershipType.current_versions.where(category: "circus").index_by(&:rate_kind)
-      @contribution_formulas = ContributionFormula.current_versions
-                                                    .where(membership_type: MembershipType.current_versions.where(category: "circus"))
-                                                    .index_by(&:duration)
+      @contribution_formulas = ContributionFormula.for_circus_members.current_versions.index_by(&:duration)
     end
 
     if params[:id] == "faq"

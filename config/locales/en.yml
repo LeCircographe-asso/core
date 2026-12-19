@@ -886,11 +886,15 @@ en:
     room_bookings:
       disabled: "Room booking is not enabled."
       notified: "“%{status}” email sent to %{email}."
+      note_not_sent: "The note to the company was not sent: no email went out."
+      requester_note:
+        label: "Note to the company (optional)"
+        hint: "Added to the automatic email, if it goes out. No need to write a second one."
       notify_requester:
         failed: "Email not sent: no email is planned for this status, or sending is switched off on this server, or it could not be sent. Try again later."
       index:
         title: "Room bookings"
-        intro: "Requests received. Adjust the dates as you exchange emails, then confirm."
+        intro: "Requests received. Adjust the dates as you exchange emails, then confirm. Discuss in Gmail, decide here: the site tells the company."
         filter: "Filter requests"
         filters:
           open: "Open"
@@ -923,6 +927,8 @@ en:
         reply_subject: "Your room request: %{project}"
         notified: "Last email to the requester: “%{status}”, on %{date}."
         not_notified: "No email sent to the requester yet."
+        notified_note: "Note sent with this email"
+        journey_hint: "Discuss by email from the association's Gmail. To confirm, decline or cancel, change the status: the site tells the company."
         notify: "Send the “%{status}” email"
         notify_again: "Send the “%{status}” email again"
         notify_confirm: "Send the “%{status}” email to %{email}?"
@@ -947,17 +953,19 @@ en:
     contact_messages:
       index:
         title: "Messages received"
-        intro: "Website contact form. Reply by email, then mark the message as handled."
+        intro: "Website contact form. Reply from the association's Gmail, then mark the message as handled. Room requests are followed in “Room bookings”."
         filter: "Filter messages"
         filters:
           pending: "To handle"
           all: "All"
         handled: "Handled"
+        in_room_bookings: "Followed in room bookings"
         empty: "No message to show."
       show:
         person: "Record: %{name}"
         reply: "Reply by email"
-        reply_subject: "Your message to Le Circographe"
+        reply_hint: "Reply from the association's Gmail, so the whole team sees the exchange. The reply does not appear here."
+        room_booking_hint: "This message is a room request: the exchange and the decision are followed from the booking."
         mark_handled: "Mark as handled"
         room_booking: "View the room request"
         new_room_booking: "Create a room request"
@@ -2004,6 +2012,11 @@ en:
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
       rate_limited: "Too many messages sent from this connection. Try again in an hour."
+  file_picker:
+    choose: Choose a file
+    choose_many: Choose files
+    none: No file chosen
+    many: "%{count} files chosen"
   bug_reports:
     widget:
       button_title: Report a problem
@@ -2339,6 +2352,7 @@ en:
       link: "Write to us from the website contact page"
       no_reply: "Do not reply to this email: it is sent from an unattended address."
     room_booking_mailer:
+      note_title: "A note from the team:"
       summary_title: Your request
       venue: "Venue address: %{address}"
       reply: For any question or detail, just reply to this email.
@@ -2361,6 +2375,7 @@ en:
         title: New contact message
         admin_link: "View and mark as handled in the admin"
         room_booking_link: "Open the room request in the admin"
+        room_booking_hint: "To discuss, reply to this email. To confirm or decline, change the status in the admin: the site tells the company."
     account_activation_mailer:
       invite:
         subject: "Activate your online account"
@@ -2488,6 +2503,9 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      membership_type:
+        memberships: "memberships"
+        contribution_formulas: "contribution formulas"
       blog:
         title: "Title"
         content: "Content"
@@ -2548,6 +2566,11 @@ en:
         image: "Image"
     errors:
       models:
+        membership_type:
+          attributes:
+            base:
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: %{record} are attached to it. Archive it instead."
         room_booking_day:
           attributes:
             end_time:

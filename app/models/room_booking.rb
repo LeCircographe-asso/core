@@ -22,6 +22,7 @@ class RoomBooking < ApplicationRecord
   # Borne les calculs jour par jour (le formulaire est public).
   MAX_DAYS = 366
   TEXT_MAX_LENGTH = ContactMessage::BODY_MAX_LENGTH
+  REQUESTER_NOTE_MAX_LENGTH = 1000
 
   belongs_to :contact_message, optional: true
   belongs_to :updated_by_user, class_name: "User", optional: true
@@ -75,11 +76,12 @@ class RoomBooking < ApplicationRecord
   # Envoie au demandeur l'email du statut actuel et le note sur la demande. false s'il n'y en a pas
   # pour ce statut, si les envois sont coupés (MAILER_DELIVERIES_ENABLED : rien ne partirait, rien n'est
   # noté) ou si la mise en file échoue (Active Job renvoie false sans lever).
-  def notify_requester!
+  # note : mot de l'équipe joint à cet email, gardé avec lui sur la fiche.
+  def notify_requester!(note: nil)
     return false unless requester_email? && RoomBookingMailer.perform_deliveries
-    return false unless RoomBookingMailer.with(room_booking: self).public_send(status).deliver_later
+    return false unless RoomBookingMailer.with(room_booking: self, note: note).public_send(status).deliver_later
 
-    update_columns(requester_notified_status: status, requester_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    update_columns(requester_notified_status: status, requester_notified_at: Time.current, requester_notified_note: note) # rubocop:disable Rails/SkipsModelValidations
     true
   end
 
@@ -105,12 +107,14 @@ class RoomBooking < ApplicationRecord
     RoomBookingConflicts.new(self)
   end
 
-  # Mise à jour par l'équipe. Une demande prise en charge marque aussi son message de contact « traité ».
+  # Mise à jour par l'équipe. Une demande prise en charge, ou créée par l'équipe depuis un message,
+  # marque aussi ce message « traité ».
   def review(attributes, by:)
+    created = new_record?
     transaction do
       next false unless update(attributes.merge(updated_by_user: by))
 
-      contact_message.mark_handled!(by: by) if contact_message&.pending? && !received?
+      contact_message.mark_handled!(by: by) if contact_message&.pending? && (created || !received?)
       true
     end
   end

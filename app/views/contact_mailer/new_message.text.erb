@@ -12,8 +12,9 @@ DEMANDE DE SALLE : <%= booking.project_name %>
 - <%= label %> : <%= value %>
 <% end %>
 <%= t("mailers.contact_mailer.new_message.room_booking_link") %> : <%= admin_room_booking_url(booking) %>
-
-<% end %>
+<%= t("mailers.contact_mailer.new_message.room_booking_hint") %>
+<% else %>
 <%= t("mailers.contact_mailer.new_message.admin_link") %> : <%= admin_contact_message_url(@contact_message) %>
 
-Ce message vient du formulaire de contact du site. Pour écrire à la personne, réponds simplement à cet email.
+Ce message vient du formulaire de contact du site. Pour écrire à la personne, répondez simplement à cet email.
+<% end %>

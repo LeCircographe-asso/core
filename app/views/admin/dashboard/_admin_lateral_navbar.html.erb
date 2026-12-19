@@ -1,12 +1,12 @@
 <aside class="admin-sidebar" id="admin-sidebar" data-sidebar-target="sidebar">
     <%= turbo_stream_from BroadcastsSidebarBadge::STREAM %>
     <!-- Bouton retour au site en haut -->
-    <div class="px-4 py-1 border-b border-gray-200">
-      <button type="button" id="sidebar-toggle" class="sidebar-link flex items-center mb-1 w-full" data-action="click->sidebar#toggle">
-        <i class="fas fa-bars mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.menu") %></span>
+    <div class="sidebar-section">
+      <button type="button" id="sidebar-toggle" class="sidebar-link mb-1" title="<%= t("admin.sidebar.menu") %>" data-action="click->sidebar#toggle">
+        <i class="fas fa-bars sidebar-icon" aria-hidden="true"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.menu") %></span>
       </button>
-      <%= link_to root_path, class: "sidebar-link flex items-center w-full border border-brand-primary/30 text-brand-primary rounded p-2" do %>
-        <i class="fas fa-door-open mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.view_site") %></span>
+      <%= link_to root_path, class: "sidebar-link ring-1 ring-inset ring-brand-primary/30 text-brand-primary", title: t("admin.sidebar.view_site") do %>
+        <i class="fas fa-door-open sidebar-icon" aria-hidden="true"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.view_site") %></span>
       <% end %>
     </div>
     <div class="sidebar-logo">
@@ -14,10 +14,9 @@
         <%= image_tag "circo-admin.webp", alt: t("admin.sidebar.dashboard"), class: "image-main" %>
       <% end %>
     </div>
-    
-    
+
     <%# En haut, ce qui sert tous les jours ; le reste est rangé dans trois groupes. %>
-    <div class="px-4 py-2 sidebar-section">
+    <div class="sidebar-section">
       <ul class="sidebar-menu">
         <%= sidebar_link t("admin.front_desks.show.title"), admin_front_desk_path, icon: "cash-register" if current_user.can?("sales.record") %>
         <%= sidebar_link t("admin.sidebar.members"), admin_members_path, icon: "users" if current_user.can?("members.create") %>
@@ -29,11 +28,11 @@
         <% elsif room_booking_enabled? %>
           <%= sidebar_link t("admin.room_bookings.planning.title"), planning_admin_room_bookings_path, icon: "door-open" %>
         <% end %>
-        <%= sidebar_link t("admin.sidebar.contact_messages"), admin_contact_messages_path, icon: "envelope", badge: ContactMessage.pending.count, live_badge: :contact_messages if current_user.can?("contact_messages.manage") %>
+        <%= sidebar_link t("admin.sidebar.contact_messages"), admin_contact_messages_path, icon: "envelope", badge: ContactMessage.to_handle.count, live_badge: :contact_messages if current_user.can?("contact_messages.manage") %>
       </ul>
     </div>
 
-    <div class="px-4 py-2 sidebar-section">
+    <div class="sidebar-section">
       <%= sidebar_group t("admin.sidebar.public_content"), icon: "globe" do %>
         <%= sidebar_link t("admin.sidebar.blog"), admin_blogs_path, icon: "blog" if current_user.can?("blog.manage") %>
         <%= sidebar_link t("admin.sidebar.gallery"), admin_gallery_photos_path, icon: "images" if current_user.can?("gallery.manage") %>
@@ -56,11 +55,11 @@
       <% end %>
     </div>
 
-    <div class="border-t border-gray-200 mt-2 pt-2 px-4 sidebar-section">
+    <div class="sidebar-section">
       <ul class="sidebar-menu">
         <%= sidebar_link t("admin.sidebar.profile"), user_path, icon: "user" %>
-        <li><%= button_to admin_session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "sidebar-link w-full text-left flex items-center cursor-pointer" do %>
-              <i class="fas fa-sign-out-alt mr-2 sidebar-icon"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.sign_out") %></span>
+        <li><%= button_to admin_session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "sidebar-link", title: t("admin.sidebar.sign_out") do %>
+              <i class="fas fa-sign-out-alt sidebar-icon" aria-hidden="true"></i> <span class="sidebar-text" data-sidebar-target="text"><%= t("admin.sidebar.sign_out") %></span>
             <% end %>
         </li>
       </ul>

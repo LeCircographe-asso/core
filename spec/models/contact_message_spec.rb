@@ -13,6 +13,21 @@ RSpec.describe ContactMessage, type: :model do
     expect(build_message).to be_valid
   end
 
+  describe ".to_handle" do
+    let!(:message) { build_message.tap(&:save!) }
+    let!(:room_request) { build_message(category: "creative_hosting").tap(&:save!) }
+
+    before { create(:room_booking, contact_message: room_request) }
+
+    it "leaves room requests to the room bookings", :room_booking_enabled do
+      expect(described_class.to_handle).to contain_exactly(message)
+    end
+
+    it "keeps them while room booking is switched off, so that none is hidden" do
+      expect(described_class.to_handle).to contain_exactly(message, room_request)
+    end
+  end
+
   it "records who handled the message and when" do
     message = build_message.tap(&:save!)
     staff = create(:user, :admin)

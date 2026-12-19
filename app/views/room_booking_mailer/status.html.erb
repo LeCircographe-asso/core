@@ -4,6 +4,11 @@
 
 <p><%= t("#{scope}.#{@status}.intro", project: @room_booking.project_name) %></p>
 
+<% if @note.present? %>
+  <p style="margin-bottom: 4px; font-weight: bold;"><%= t("#{scope}.note_title") %></p>
+  <%= simple_format(h(@note)) %>
+<% end %>
+
 <p style="margin-bottom: 4px; font-weight: bold;"><%= t("#{scope}.#{@status}.summary_title", default: t("#{scope}.summary_title")) %></p>
 <%= render "shared/mailer/details", details: details %>
 

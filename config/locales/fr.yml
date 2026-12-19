@@ -160,6 +160,9 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      membership_type:
+        memberships: "adhésions"
+        contribution_formulas: "formules de cotisation"
       blog:
         title: "Titre"
         content: "Contenu"
@@ -220,6 +223,11 @@ fr:
         image: "Image"
     errors:
       models:
+        membership_type:
+          attributes:
+            base:
+              restrict_dependent_destroy:
+                has_many: "Suppression impossible : des %{record} y sont rattachées. Archivez-le plutôt."
         room_booking_day:
           attributes:
             end_time:
@@ -854,11 +862,15 @@ fr:
     room_bookings:
       disabled: "La réservation de la salle n'est pas activée."
       notified: "Email « %{status} » envoyé à %{email}."
+      note_not_sent: "Le mot pour la compagnie n'a pas été envoyé : aucun email n'est parti."
+      requester_note:
+        label: "Mot pour la compagnie (facultatif)"
+        hint: "Ajouté à l'email automatique, s'il part. Inutile d'écrire un second email."
       notify_requester:
         failed: "Email non envoyé : aucun email n'est prévu pour ce statut, ou les envois sont coupés sur ce serveur, ou il n'a pas pu partir. Réessayez plus tard."
       index:
         title: "Réservations de salle"
-        intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez."
+        intro: "Demandes reçues. Ajustez les dates au fil des échanges, puis validez. On discute dans Gmail, on décide ici : le site prévient la compagnie."
         filter: "Filtrer les demandes"
         filters:
           open: "En cours"
@@ -891,6 +903,8 @@ fr:
         reply_subject: "Votre demande de salle : %{project}"
         notified: "Dernier email au demandeur : « %{status} », le %{date}."
         not_notified: "Aucun email envoyé au demandeur pour l'instant."
+        notified_note: "Mot joint à cet email"
+        journey_hint: "Discutez par email depuis le Gmail de l'association. Pour confirmer, refuser ou annuler, modifiez le statut : le site prévient la compagnie."
         notify: "Envoyer l'email « %{status} »"
         notify_again: "Renvoyer l'email « %{status} »"
         notify_confirm: "Envoyer l'email « %{status} » à %{email} ?"
@@ -915,17 +929,19 @@ fr:
     contact_messages:
       index:
         title: "Messages reçus"
-        intro: "Formulaire de contact du site. Répondez par email puis marquez le message traité."
+        intro: "Formulaire de contact du site. Répondez depuis le Gmail de l'association, puis marquez le message traité. Les demandes de salle se suivent dans « Réservations de salle »."
         filter: "Filtrer les messages"
         filters:
           pending: "À traiter"
           all: "Tous"
         handled: "Traité"
+        in_room_bookings: "Suivi dans les réservations"
         empty: "Aucun message à afficher."
       show:
         person: "Fiche : %{name}"
         reply: "Répondre par email"
-        reply_subject: "Votre message au Circographe"
+        reply_hint: "Répondez depuis le Gmail de l'association, pour que toute l'équipe voie l'échange. La réponse n'apparaît pas ici."
+        room_booking_hint: "Ce message est une demande de salle : les échanges et la décision se suivent depuis la réservation."
         mark_handled: "Marquer traité"
         room_booking: "Voir la demande de salle"
         new_room_booking: "Créer une demande de salle"
@@ -1480,6 +1496,11 @@ fr:
       success_title: Merci !
       sent_notice: Ton message est bien envoyé. On te répond sous quelques jours ouvrés.
       rate_limited: "Trop de messages envoyés depuis cette connexion. Réessaie dans une heure."
+  file_picker:
+    choose: Choisir un fichier
+    choose_many: Choisir des fichiers
+    none: Aucun fichier choisi
+    many: "%{count} fichiers choisis"
   bug_reports:
     widget:
       button_title: Signaler un problème
@@ -1946,6 +1967,7 @@ fr:
       link: "Écris-nous depuis la page contact du site"
       no_reply: "Ne réponds pas à cet email : il part d'une adresse qui n'est pas lue."
     room_booking_mailer:
+      note_title: "Un mot de l'équipe :"
       summary_title: Votre demande
       venue: "Adresse de la salle : %{address}"
       reply: Pour toute question ou précision, répondez simplement à cet email.
@@ -1968,6 +1990,7 @@ fr:
         title: Nouveau message de contact
         admin_link: "Voir et marquer traité dans l'admin"
         room_booking_link: "Ouvrir la demande de salle dans l'admin"
+        room_booking_hint: "Pour discuter, répondez à cet email. Pour confirmer ou refuser, changez le statut dans l'admin : le site prévient la compagnie."
     account_activation_mailer:
       invite:
         subject: "Active ton espace en ligne"

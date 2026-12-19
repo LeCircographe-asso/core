@@ -1,0 +1,7 @@
+<%# Mot facultatif joint à l'email du demandeur. Local : value. %>
+<div>
+  <%= label_tag :requester_note, t("admin.room_bookings.requester_note.label"), class: "block text-sm font-medium text-gray-700" %>
+  <%= text_area_tag :requester_note, value, rows: 3, maxlength: RoomBooking::REQUESTER_NOTE_MAX_LENGTH,
+        aria: { describedby: "requester_note_hint" }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+  <p id="requester_note_hint" class="mt-1 text-xs text-gray-500"><%= t("admin.room_bookings.requester_note.hint") %></p>
+</div>
