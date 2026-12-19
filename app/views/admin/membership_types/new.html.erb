@@ -1,105 +1,36 @@
-<div class="bg-gray-50 py-6">
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
   <div class="page-container max-w-2xl">
-    <!-- Header -->
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white">Nouveau Type d'Adhésion</h1>
-        <p class="text-green-100 mt-1">Créer un nouveau type d'adhésion</p>
-      </div>
-    </div>
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
 
-    <!-- Formulaire -->
-    <div class="surface-card">
-      <div class="px-6 py-4 border-b border-gray-200">
-        <h2 class="text-lg font-semibold text-gray-900">Informations du Type d'Adhésion</h2>
+    <%= form_with model: [ :admin, @membership_type ], class: "surface-card space-y-6 p-6" do |form| %>
+      <%= render "admin/shared/form_errors", record: @membership_type %>
+
+      <div>
+        <%= form.label :membership_category_id, t(".category"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :membership_category_id, MembershipCategory.ordered, :id, :name, { prompt: t(".choose") }, { required: true, class: "admin-field mt-1" } %>
       </div>
 
-      <div class="p-6">
-        <%= form_with model: [:admin, @membership_type], local: true, class: "space-y-6" do |form| %>
-          <% if @membership_type.errors.any? %>
-            <div class="bg-red-50 border border-red-200 rounded-md p-4">
-              <div class="flex">
-                <div class="flex-shrink-0">
-                  <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                  </svg>
-                </div>
-                <div class="ml-3">
-                  <h3 class="text-sm font-medium text-red-800">Erreurs à corriger :</h3>
-                  <div class="mt-2 text-sm text-red-700">
-                    <ul class="list-disc list-inside space-y-1">
-                      <% @membership_type.errors.full_messages.each do |message| %>
-                        <li><%= message %></li>
-                      <% end %>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          <% end %>
-
-          <div>
-            <%= form.label :name, "Nom du type d'adhésion", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.text_field :name, 
-                class: "admin-field mt-1",
-                placeholder: "ex: Adhésion #{MembershipType.category_name(:basic)}" %>
-          </div>
-
-          <div>
-            <%= form.label :category, "Catégorie", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.select :category, 
-                options_for_select(MembershipType.categories.keys.map { |key| [ MembershipType.category_name(key), key ] }),
-                {},
-                { class: "admin-field mt-1" } %>
-            <p class="mt-1 text-sm text-gray-500">
-              <% MembershipType.categories.each_key do |key| %>
-                <strong><%= MembershipType.category_name(key) %></strong> : <%= t("membership_types.hints.#{key}") %><br>
-              <% end %>
-            </p>
-          </div>
-
-          <div>
-            <%= form.label :rate_kind, "Type tarifaire", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.select :rate_kind,
-                options_for_select(MembershipType.rate_kind_options, @membership_type.rate_kind),
-                {},
-                { class: "admin-field mt-1" } %>
-            <p class="mt-1 text-sm text-gray-500">Utilisé pour les règles métier d'éligibilité. Ne dépend pas du nom affiché.</p>
-          </div>
-
-          <div>
-            <%= form.label :price_euros, "Prix (€)", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.number_field :price_euros, step: "0.01", min: "0",
-                class: "admin-field mt-1",
-                placeholder: "ex: 15.00" %>
-            <p class="mt-1 text-sm text-gray-500">Prix en euros (ex: 15.00 pour 15€)</p>
-          </div>
-
-          <div>
-            <%= form.label :description, "Description", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.text_area :description, 
-                rows: 3,
-                class: "admin-field mt-1",
-                placeholder: "Description du type d'adhésion..." %>
-          </div>
-
-          <div>
-            <%= form.label :effective_from, "Date d'effet", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.date_field :effective_from, 
-                class: "admin-field mt-1" %>
-            <p class="mt-1 text-sm text-gray-500">Date à partir de laquelle ce type d'adhésion est valide</p>
-          </div>
-
-          <%= form.hidden_field :version, value: 1 %>
-
-          <div class="flex justify-end space-x-3">
-            <%= link_to "Annuler", admin_membership_types_path,
-                class: "admin-btn-secondary" %>
-            <%= form.submit "Créer le type d'adhésion",
-                class: "admin-btn-primary" %>
-          </div>
-        <% end %>
+      <div>
+        <%= form.label :rate_id, t(".rate"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :rate_id, Rate.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
+        <p class="mt-1 text-sm text-gray-500">
+          <%= t(".rate_hint") %> <%= link_to t("admin.rates.new.title"), new_admin_rate_path, class: "font-medium text-brand-primary underline" %>
+        </p>
       </div>
-    </div>
+
+      <div>
+        <%= form.label :price_euros, t(".price"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :price_euros, required: true, step: "0.01", min: "0.01", inputmode: "decimal", class: "admin-field mt-1 max-w-40" %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".price_hint") %></p>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+        <%= form.submit t(".create"), class: "admin-btn-primary" %>
+      </div>
+    <% end %>
   </div>
 </div>

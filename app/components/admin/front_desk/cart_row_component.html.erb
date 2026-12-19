@@ -88,7 +88,7 @@
   <% elsif visit.contributions? %>
     <fieldset class="space-y-2" data-role="contributions">
       <legend class="text-sm font-medium text-gray-700"><%= t("#{I18N_SCOPE}.contribution") %></legend>
-      <p class="text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus") %></p>
+      <p class="text-xs text-gray-500" data-role="needs-circus"><%= t("#{I18N_SCOPE}.needs_circus", category: MembershipCategory.training_names) %></p>
       <div class="grid gap-2 sm:grid-cols-2">
         <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
           <%= radio_button_tag field_name(:contribution_formula_id), "", true, id: nil,
