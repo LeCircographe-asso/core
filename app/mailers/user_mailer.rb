@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class UserMailer < ApplicationMailer
+  # The member or the membership was deleted between the planning and the sending: nothing left to say.
+  rescue_from(ActiveJob::DeserializationError) { |error| Rails.logger.info("[UserMailer] not sent: #{error.message}") }
+
   def welcome_by_admin(user, reset_password_url)
     @user = user
     @reset_password_url = reset_password_url
@@ -27,10 +30,13 @@ class UserMailer < ApplicationMailer
   end
 
   # Adressé à la Person (pas au User) : un adhérent n'a pas forcément de compte web.
+  # Il part jusqu'à trois jours après sa planification (MembershipExpirationReminderJob) : rien à
+  # rappeler si, entre-temps, l'adhésion a été remplacée ou prolongée, ou l'adresse effacée.
   def membership_expiration_reminder(membership)
     @person = membership.person
+    return unless membership.expiring_soon? && @person.email.present?
+
     @end_date = membership.ended_at
-    @url = root_url
     mail(
       to: @person.email,
       subject: I18n.t("mailers.user_mailer.membership_expiration_reminder.subject"),

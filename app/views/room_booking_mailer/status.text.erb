@@ -1,6 +1,6 @@
 <% scope = "mailers.room_booking_mailer" %>
 <% details = %w[received confirmed].include?(@status) ? room_booking_summary(@room_booking) : room_booking_schedule(@room_booking) %>
-<%= t("#{scope}.greeting", name: @room_booking.contact_name) %>
+<%= t("mailers.greeting", name: @room_booking.contact_name) %>
 
 <%= t("#{scope}.#{@status}.intro", project: @room_booking.project_name) %>
 
@@ -15,4 +15,4 @@
 
 <%= t("#{scope}.reply") %>
 
-<%= t("#{scope}.signature") %>
+<%= t("mailers.signature") %>
