@@ -144,6 +144,13 @@ en:
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
       index:
+        title: "Attendance lists"
+        subtitle: "Lists for training, events and meetings"
+        new: "Create a list"
+        filter_type: "Filter by type"
+        add_attendance: "Check in"
+        add_attendance_hint: "Add someone to this list"
+        all_types: "All"
         clear_search: Clear search
       types:
         training: "Training"
@@ -189,6 +196,9 @@ en:
       unarchive:
         success: "Group offer on sale again."
     hubs:
+      pages:
+        title: "Site pages"
+        subtitle: "Choose the part of the site to edit"
       memberships:
         groups: "Group offers"
         groups_intro: "One total price for several memberships bought together, paid at once."
@@ -801,6 +811,9 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      index:
+        title: "Payment history"
+        subtitle: "Every payment of the association"
       export:
         button: "Export the list (CSV)"
         hint: "One payment per row, with the period and filters shown."
@@ -1002,6 +1015,11 @@ en:
       summary: "%{from} to %{to} of %{count}"
     attendances:
       index:
+        title: "Attendances"
+        subtitle:
+          one: "%{count} attendance recorded"
+          other: "%{count} attendances recorded"
+        lists: "See the lists"
         clear_search: "Clear the search"
       new:
         search_label: "Find a person"
@@ -1023,6 +1041,13 @@ en:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
     blogs:
+      index:
+        title: "Blog / News"
+        subtitle: "Articles and news published on the site"
+        new: "New article"
+        show: "View"
+        confirm_delete: "Permanently delete this article?"
+        empty: "No article yet."
       disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
       form:
         save: "Save"
@@ -1460,6 +1485,9 @@ en:
             title: "Same phone on several records"
             hint: "To merge on the Duplicates page."
     duplicates:
+      index:
+        title: "Duplicates"
+        subtitle: "Choose the record to keep, tick the others, then merge. Memberships, contributions, payments and attendances move to the kept record, and the ticked records are deleted. This cannot be undone."
       breadcrumb: Duplicates
       same_name:
         title: "Same name, separate records"
@@ -1472,6 +1500,13 @@ en:
         failure_alert: "Merge failed: %{message}"
     events:
       index:
+        title: "Events"
+        subtitle: "Create and manage events"
+        new: "New event"
+        heading:
+          one: "%{count} event"
+          other: "%{count} events"
+        empty: "No event has been created yet."
         front_desk: "Open the front desk"
         attendance_list:
           one: "List (%{count} person)"

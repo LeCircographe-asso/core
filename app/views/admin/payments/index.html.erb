@@ -1,19 +1,13 @@
-<% content_for :title, "Historique des paiements" %>
+<% content_for :title, t(".title") %>
 
 <div class="py-6" data-controller="admin-payments">
   <div class="page-container-wide">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
     
-    <!-- Header avec gradient -->
-    <div class="surface-card mb-6">
-      <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-6 py-4">
-        <h1 class="text-2xl font-bold text-white">Historique des paiements</h1>
-        <p class="text-white/80 mt-1">
-          Gestion et suivi de tous les paiements de l'association
-        </p>
-      </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
 
+    <div class="surface-card mb-6">
       <div class="p-6">
         <!-- Période : mois en cours par défaut, flèches vers la période voisine -->
         <% period_scope = "admin.payments.period" %>
@@ -42,11 +36,8 @@
                 elsif anchor && kind.in?(Admin::PaymentPeriod::CALENDAR)
                   period_params[:start_date] = anchor.iso8601
                 end
-                active = @period.kind == kind
               %>
-              <%= link_to t("#{period_scope}.kinds.#{kind}"), payments_period_path(list_filters, period_params),
-                    class: "inline-flex min-h-9 items-center rounded-full px-3 #{active ? 'bg-brand-primary text-white' : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}",
-                    aria: { current: (active ? "true" : nil) } %>
+              <%= admin_filter_link t("#{period_scope}.kinds.#{kind}"), payments_period_path(list_filters, period_params), current: @period.kind == kind %>
             <% end %>
           </nav>
         </div>

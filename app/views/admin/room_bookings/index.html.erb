@@ -3,28 +3,16 @@
   <div class="page-container-wide">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
-        <p class="text-green-100 mt-1"><%= t(".intro") %></p>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".intro") } do %>
+      <%= link_to t("admin.room_bookings.index.planning"), planning_admin_room_bookings_path, class: "admin-btn-secondary" %>
+      <%= link_to t("admin.room_bookings.index.new"), new_admin_room_booking_path, class: "admin-btn-secondary" %>
+    <% end %>
 
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <nav class="flex flex-wrap gap-2 text-sm" aria-label="<%= t(".filter") %>">
-        <% Admin::RoomBookingsController::FILTERS.each do |filter| %>
-          <%= link_to t(".filters.#{filter}"), admin_room_bookings_path(filter: filter),
-                class: "rounded-full px-3 py-1 #{@filter == filter ? 'bg-brand-primary text-white' : 'bg-white text-gray-700 border border-gray-200'}",
-                aria: { current: (@filter == filter ? "page" : nil) } %>
-        <% end %>
-      </nav>
-      <div class="flex flex-wrap items-center gap-3">
-        <%= link_to t(".planning"), planning_admin_room_bookings_path,
-              class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-brand-primary bg-white border border-brand-primary hover:bg-gray-50" %>
-        <%= link_to t(".new"), new_admin_room_booking_path,
-              class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
-      </div>
-    </div>
+    <nav class="mb-4 flex flex-wrap gap-2" aria-label="<%= t(".filter") %>">
+      <% Admin::RoomBookingsController::FILTERS.each do |filter| %>
+        <%= admin_filter_link t(".filters.#{filter}"), admin_room_bookings_path(filter: filter), current: @filter == filter %>
+      <% end %>
+    </nav>
 
     <div class="surface-card overflow-hidden">
       <% if @room_bookings.any? %>

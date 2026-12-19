@@ -381,6 +381,13 @@ fr:
         reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
       index:
+        title: "Registre de présence"
+        subtitle: "Les registres des entraînements, des événements et des réunions"
+        new: "Créer un registre"
+        filter_type: "Filtrer par type"
+        add_attendance: "Pointer"
+        add_attendance_hint: "Ajouter une personne à ce registre"
+        all_types: "Tous"
         clear_search: Effacer la recherche
       types:
         training: "Entraînement"
@@ -426,6 +433,9 @@ fr:
       unarchive:
         success: "Forfait de nouveau en vente."
     hubs:
+      pages:
+        title: "Pages du site"
+        subtitle: "Choisissez la partie du site à modifier"
       memberships:
         groups: "Forfaits de groupe"
         groups_intro: "Un prix total pour plusieurs adhésions prises ensemble, réglées en une fois."
@@ -985,6 +995,11 @@ fr:
       summary: "%{from} à %{to} sur %{count}"
     attendances:
       index:
+        title: "Présences"
+        subtitle:
+          one: "%{count} présence enregistrée"
+          other: "%{count} présences enregistrées"
+        lists: "Voir les registres"
         clear_search: "Effacer la recherche"
       new:
         search_label: "Rechercher une personne"
@@ -1031,6 +1046,13 @@ fr:
         create: Créer
         cancel: Annuler
     blogs:
+      index:
+        title: "Blog / Actualités"
+        subtitle: "Les articles et les nouvelles publiés sur le site"
+        new: "Nouvel article"
+        show: "Voir"
+        confirm_delete: "Supprimer définitivement cette actualité ?"
+        empty: "Aucun article pour l'instant."
       disabled: "Le blog est désactivé : vous pouvez préparer des articles, mais ils ne sont pas visibles sur le site."
       form:
         save: "Enregistrer"
@@ -1468,6 +1490,9 @@ fr:
             title: "Même téléphone sur plusieurs fiches"
             hint: "À fusionner sur la page Doublons."
     duplicates:
+      index:
+        title: "Doublons"
+        subtitle: "Choisissez la fiche à garder, cochez les autres, puis fusionnez. Adhésions, cotisations, paiements et présences passent sur la fiche gardée, et les fiches cochées sont supprimées. Cette action est irréversible."
       breadcrumb: Doublons
       same_name:
         title: "Même nom, fiches différentes"
@@ -1480,6 +1505,13 @@ fr:
         failure_alert: "Échec de la fusion : %{message}"
     events:
       index:
+        title: "Gestion des événements"
+        subtitle: "Créer et gérer les événements du Circographe"
+        new: "Nouvel événement"
+        heading:
+          one: "%{count} événement"
+          other: "%{count} événements"
+        empty: "Aucun événement n'a été créé pour le moment."
         front_desk: "Ouvrir l'accueil"
         attendance_list:
           one: "Liste (%{count} personne)"
@@ -1623,6 +1655,9 @@ fr:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      index:
+        title: "Historique des paiements"
+        subtitle: "Gestion et suivi de tous les paiements de l'association"
       export:
         button: "Exporter la liste (CSV)"
         hint: "Un paiement par ligne, avec la période et les filtres affichés."

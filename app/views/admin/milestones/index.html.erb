@@ -2,12 +2,12 @@
   <div class="admin-short-list">
     <%= render 'shared/breadcrumbs' %>
 
-    <%= render layout: "admin/shared/list_header",
+    <%= render layout: "admin/shared/page_banner",
                locals: { title: t("breadcrumbs.admin.milestones.index"),
                          subtitle: "#{pluralize(@milestones.size, "année")} · #{t("admin.milestones.index.order_hint")}" } do %>
       <%= link_to t("admin.milestones.index.new"), new_admin_milestone_path,
             data: { turbo_frame: "modal" },
-            class: "btn-primary text-sm" %>
+            class: "admin-btn-secondary" %>
     <% end %>
 
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm divide-y divide-gray-100">

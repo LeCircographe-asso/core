@@ -36,7 +36,7 @@
         <% when Integer %>
           <%= link_to item, pagy.page_url(item), class: "#{link_class} max-sm:hidden", "aria-label": t("admin.pagination.page", number: item) %>
         <% when String %>
-          <span class="<%= step_class %> border-brand-primary bg-brand-primary text-white max-sm:hidden" aria-current="page"><%= item %></span>
+          <span class="<%= step_class %> border-brand-accent bg-brand-accent text-white max-sm:hidden" aria-current="page"><%= item %></span>
         <% else %>
           <span class="px-1 text-gray-500 max-sm:hidden" aria-hidden="true">…</span>
         <% end %>

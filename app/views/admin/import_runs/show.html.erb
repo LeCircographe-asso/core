@@ -23,9 +23,7 @@
 
     <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="<%= t("#{scope}.filter") %>">
       <% Admin::ImportRunsController::FILTERS.each do |filter| %>
-        <%= link_to t("#{scope}.filters.#{filter}"), admin_import_run_path(@run, filter: filter),
-              class: "rounded-full px-3 py-1 #{@filter == filter ? 'bg-brand-primary text-white' : 'bg-white text-gray-700 border border-gray-200'}",
-              aria: { current: (@filter == filter ? "page" : nil) } %>
+        <%= admin_filter_link t("#{scope}.filters.#{filter}"), admin_import_run_path(@run, filter: filter), current: @filter == filter %>
       <% end %>
     </nav>
 

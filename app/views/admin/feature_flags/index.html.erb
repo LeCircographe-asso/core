@@ -4,12 +4,7 @@
   <div class="page-container">
     <%= render 'shared/breadcrumbs' %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
-        <p class="text-white/80 mt-1"><%= t(".subtitle") %></p>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
 
     <section class="admin-metric-card mb-6" aria-labelledby="switches-heading">
       <h2 id="switches-heading" class="text-base font-semibold text-gray-900"><%= t(".switches_heading") %></h2>
