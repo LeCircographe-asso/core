@@ -40,7 +40,9 @@ RSpec.describe "Admin::Blogs", type: :request do
     expect(form.next_sibling.text.strip).to be_empty
 
     get admin_blog_path(blog)
-    expect(response.body).to include("Titre", "Contenu")
+    article = Nokogiri::HTML(response.body)
+    expect(article.at_css("h1").text.strip).to eq(blog.title)
+    expect(article.at_css("article").text.squish).to include("Trapèze", blog.content.to_plain_text)
     expect(response.body).not_to match(/Title:|Content:/)
   end
 

@@ -1,21 +1,26 @@
-<% content_for :title, "Affichage du Blog" %>
+<% content_for :title, @blog.title %>
 
-<div class="md:w-2/3 w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
+<div class="py-6">
+  <div class="page-container max-w-4xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: @blog.title, subtitle: l((@blog.published_at || @blog.created_at).to_date, format: :long) } do %>
+      <%= link_to t("admin.shared.list.edit"), edit_admin_blog_path(@blog), class: "admin-btn-secondary" if current_user.can?("blog.manage") %>
+    <% end %>
 
-  <h1 class="font-bold text-4xl">Affichage du Blog</h1>
-  <%= render "admin/blogs/disabled_notice" %>
+    <%= render "admin/blogs/disabled_notice" %>
 
-  <%= render "admin/blogs/status_badge", blog: @blog %>
-  <%= render @blog %>
-  <%@tags.each do |tag|%>
-  <%= tag.name %>
-<% end %>
-  <%= link_to "Editer le blog", edit_admin_blog_path(@blog), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium"%>
-  <%= link_to "Retour au blog", admin_blogs_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  <div class="sm:inline-block mt-2 sm:mt-0 sm:ml-2">
-    <%= button_to "Supprimer cette actualité", admin_blog_path(@blog), method: :delete, class: "w-full rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", form: { data: { turbo_confirm: "Supprimer définitivement cette actualité ?" } } %>
+    <article class="surface-card space-y-5 p-6">
+      <p class="flex flex-wrap items-center gap-2">
+        <%= render "admin/blogs/status_badge", blog: @blog %>
+        <% @tags.each do |tag| %><span class="badge-accent"><%= tag.name %></span><% end %>
+      </p>
+      <div class="text-gray-800"><%= @blog.content %></div>
+    </article>
+
+    <% if current_user.can?("blog.manage") %>
+      <%= button_to t("admin.shared.list.delete", label: @blog.title), admin_blog_path(@blog), method: :delete,
+        form: { data: { turbo_confirm: t("admin.blogs.index.confirm_delete") } },
+        class: "touch-target mt-4 text-sm font-medium text-red-700 underline underline-offset-2" %>
+    <% end %>
   </div>
 </div>

@@ -12,6 +12,8 @@ module Admin
     end
 
     def show
+      add_breadcrumb t("admin.blogs.index.title"), admin_blogs_path
+      add_breadcrumb @blog.title, nil
       @tags = @blog.tags
     end
 
