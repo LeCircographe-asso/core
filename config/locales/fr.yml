@@ -277,6 +277,7 @@ fr:
         unarchive: Désarchiver
       list:
         reorder_hint: "glisser ou ↑ ↓ pour réordonner"
+        random_on_site_hint: "ordre au hasard sur le site, celui-ci ne sert qu'à cette liste"
         edit: Modifier
         delete: "Supprimer %{label}"
         move_up: "Monter %{label}"
@@ -1931,6 +1932,9 @@ fr:
       creative_hosting: "Temps d’accueil en création"
       partnership: "Partenariat"
   mailers:
+    hello: "Bonjour,"
+    greeting: "Bonjour %{name},"
+    signature: "À bientôt, l'équipe du Circographe"
     backup_mailer:
       snapshot_failed:
         subject: "Sauvegarde de la nuit en échec (%{environment})"
@@ -1942,11 +1946,9 @@ fr:
       link: "Écris-nous depuis la page contact du site"
       no_reply: "Ne réponds pas à cet email : il part d'une adresse qui n'est pas lue."
     room_booking_mailer:
-      greeting: "Bonjour %{name},"
       summary_title: Votre demande
       venue: "Adresse de la salle : %{address}"
       reply: Pour toute question ou précision, répondez simplement à cet email.
-      signature: À bientôt, l'équipe du Circographe
       received:
         subject: "Demande de salle reçue : %{project}"
         intro: "Nous avons bien reçu votre demande de réservation de la salle pour « %{project} ». L'équipe l'étudie et revient vers vous ; la salle n'est pas encore réservée."
@@ -1963,33 +1965,35 @@ fr:
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
+        title: Nouveau message de contact
         admin_link: "Voir et marquer traité dans l'admin"
         room_booking_link: "Ouvrir la demande de salle dans l'admin"
     account_activation_mailer:
       invite:
         subject: "Active ton espace en ligne"
-        heading: "Active ton espace"
-        greeting: "Bonjour %{first_name},"
         body: "Ta fiche est prête. Clique ci-dessous pour choisir ton mot de passe et accéder à ton espace en ligne :"
         button: "Activer mon espace"
         validity: "Ce lien est valable 7 jours et ne sert qu'une fois."
         not_you: "Si tu n'es pas à l'origine de cette demande, ignore cet email."
-        signature: "L'équipe du Circographe"
     donation_mailer:
       receipt_email:
         subject: "Ton reçu de don n°%{number}"
-        title: Reçu de don
-        greeting: Bonjour %{name},
         body: "Tu trouveras ci-joint ton reçu de don n°%{number}. Merci pour ton soutien à l'association !"
     passwords_mailer:
       reset:
         subject: "Réinitialise ton mot de passe"
+        body: "Tu as demandé à réinitialiser ton mot de passe. Choisis-en un nouveau avec ce lien, valable une heure :"
+        button: "Choisir un nouveau mot de passe"
+        ignore: "Si tu n'as pas demandé cette réinitialisation, ignore cet email : ton mot de passe ne change pas."
       changed:
         subject: "Ton mot de passe a été modifié"
+        body: "Ton mot de passe a bien été modifié. Tu peux maintenant te connecter avec le nouveau."
+        warning: "Si tu n'es pas à l'origine de ce changement, contacte vite l'équipe pour sécuriser ton compte."
       account_closed:
         subject: "Ton compte est fermé"
         intro: "Tu as demandé un lien pour te connecter, mais le compte lié à cette adresse est fermé : aucun lien ne peut être envoyé."
         reopen: "Pour le rouvrir, passe à l'accueil ou écris-nous depuis la page contact du site."
+        button: "Écrire à l'équipe"
     newsletter_mailer:
       confirm:
         subject: "Confirme ton inscription à la newsletter"
@@ -2003,8 +2007,6 @@ fr:
         cta: Choisir mon mot de passe
       welcome_email:
         subject: 'Bienvenue au Circographe !'
-        title: Bienvenue au Circographe !
-        greeting: Bonjour %{name},
         fallback_name: nouveau membre
         intro: "Merci d'avoir rejoint l'association, nous sommes ravis de te compter parmi nous."
         cta: Découvrir le site
@@ -2016,24 +2018,27 @@ fr:
       newsletter:
         subscribed: "Tu es inscrit·e à notre newsletter."
         unsubscribe: Se désinscrire
-      signature: À bientôt, l'équipe du Circographe
       email_change_verification:
         subject: "Code de vérification d'adresse email"
+        body: "Tu as demandé à changer l'adresse email de ton compte. Saisis ce code sur le site pour la confirmer :"
+        validity: "Ce code expire dans %{minutes} minutes."
+        ignore: "Si tu n'es pas à l'origine de cette demande, ignore simplement cet email."
       login_email_changed:
         subject: "Ton email de connexion a été modifié"
-        greeting: "Bonjour %{name},"
         body: "L'email de connexion de ton compte Le Circographe a été remplacé par %{new_email} par l'équipe de l'association. Ton mot de passe ne change pas ; reconnecte-toi avec cette nouvelle adresse."
         body_html: "L'email de connexion de ton compte Le Circographe a été remplacé par <strong>%{new_email}</strong> par l'équipe de l'association. Ton mot de passe ne change pas ; reconnecte-toi avec cette nouvelle adresse."
         body_self: "L'email de connexion de ton compte Le Circographe a été remplacé par %{new_email} depuis ton espace. Tes autres appareils ont été déconnectés ; ton mot de passe ne change pas."
         body_self_html: "L'email de connexion de ton compte Le Circographe a été remplacé par <strong>%{new_email}</strong> depuis ton espace. Tes autres appareils ont été déconnectés ; ton mot de passe ne change pas."
-        not_you: "Si tu n'es pas à l'origine de cette demande, réponds à cet email ou contacte l'association."
+        not_you: "Si tu n'es pas à l'origine de ce changement, réponds vite à cet email ou contacte l'association."
       google_linked:
         subject: "Ton compte Google est associé à ton espace"
-        greeting: "Bonjour %{name},"
         body: "Ton compte Google %{email} vient d'être associé à ton espace Le Circographe : tu peux maintenant te connecter avec le bouton « Continuer avec Google ». Ton mot de passe ne change pas."
         not_you: "Si ce n'est pas toi, réponds à cet email ou contacte l'association."
       membership_expiration_reminder:
         subject: "Ton adhésion arrive à expiration !"
+        body_html: "Ton adhésion expire le <strong>%{date}</strong>."
+        renew: "Pour continuer à profiter du lieu, pense à la renouveler."
+        button: "Voir les adhésions"
   breadcrumbs:
     label: "Fil d'Ariane"
     admin:

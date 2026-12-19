@@ -9,6 +9,7 @@ class ContactMailer < ApplicationMailer
 
   def new_message(contact_message)
     @contact_message = contact_message
+    @email_title = I18n.t("mailers.contact_mailer.new_message.title")
     @category_label = I18n.t("contact_messages.categories.#{contact_message.category}")
 
     mail(

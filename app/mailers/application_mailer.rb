@@ -7,19 +7,22 @@ class ApplicationMailer < ActionMailer::Base
   # Les notifications internes (ContactMailer) portent leur propre étiquette.
   class_attribute :subject_prefix, default: "[#{AssociationProfile.name}]"
   helper_method :association
-
-  def association = AssociationProfile
+  helper MailerHelper
 
   # No `default from:` here: it would win over config.action_mailer.default_options, where each
   # environment sets its sender (config/application.rb, overridden in staging.rb and production.rb).
   layout "mailer"
 
+  # The subject is also the title shown at the top of the email; a mailer can set @email_title to another one.
   def mail(headers = {}, &)
+    @email_title ||= headers[:subject]
     headers[:subject] = [ subject_prefix, headers[:subject] ].compact.join(" ") if headers[:subject]
     super
   end
 
   private
+
+  def association = AssociationProfile
 
   # Set unsubscribe URL for newsletter emails
   def set_unsubscribe_url
