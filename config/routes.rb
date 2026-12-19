@@ -107,6 +107,7 @@ Rails.application.routes.draw do
     end
     resources :health_reports, only: %i[index]
     resource :audience, only: %i[show]
+    resource :sumup_trial, only: %i[show] # trial, issue #859
     resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
     resources :memberships, only: [] do

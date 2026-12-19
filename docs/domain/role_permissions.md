@@ -148,6 +148,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Imports (`Admin::ImportsController`) | ✅ | ✅ | ❌ |
 | Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
 | Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ❌ | ❌ |
+| Essai SumUp, provisoire (`Admin::SumupTrialsController`, `sumup_trial.run`) | ✅ | ❌ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 | Planning de la salle (`Admin::RoomBookingsController#planning`) : le bénévole n'y voit que les réservations confirmées, sans lien vers la demande | ✅ | ✅ | ✅ |
