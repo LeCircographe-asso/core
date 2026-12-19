@@ -17,7 +17,7 @@
         <%= form.select :event,
               options_for_select([ [ t(".all_events"), "" ] ] + @events.map { |name| [ t(".events.#{name.tr('.', '_')}"), name ] }, params[:event]),
               {},
-              { class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm",
+              { class: "admin-field",
                 data: { controller: "auto-submit", action: "change->auto-submit#submit" } } %>
       </div>
       <%= form.submit t(".filter"), class: "admin-btn-primary" %>

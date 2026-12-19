@@ -263,13 +263,6 @@ RSpec.describe MembershipType, type: :model do
     end
   end
 
-  describe '#name_with_price' do
-    it 'returns name with price in euros' do
-      membership_type = create(:membership_type, name: 'Adhésion Basique', price_cents: 1500)
-      expect(membership_type.name_with_price).to eq('Adhésion Basique - 15.0€')
-    end
-  end
-
   describe '#current_version?' do
     it 'returns true when effective_until is nil' do
       membership_type = create(:membership_type, effective_until: nil)

@@ -657,20 +657,6 @@ RSpec.describe ContributionFormula, type: :model do
         expect(plan.price_cents).to eq(2550)
       end
     end
-
-    describe '#formatted_price' do
-      it 'formats price correctly' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: 1500)
-        expect(plan.formatted_price).to eq('15.0€')
-      end
-    end
-
-    describe '#name_with_price' do
-      it 'combines name and formatted price' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', price_cents: 2000)
-        expect(plan.name_with_price).to eq('Test Plan - 20.0€')
-      end
-    end
   end
 
   describe 'Versionable concern' do

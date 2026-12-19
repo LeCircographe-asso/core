@@ -73,7 +73,7 @@ class Payment < ApplicationRecord
   end
 
   # Méthodes pour le système d'encaissement
-  # (total_euros et payment_method_humanized maintenant dans les modules)
+  # (payment_method_humanized maintenant dans les modules)
 
   def is_offered?
     payment_method == "offered"

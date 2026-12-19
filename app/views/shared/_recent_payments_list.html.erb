@@ -20,7 +20,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0 text-right">
               <span class="text-sm tabular-nums text-gray-400"><%= payment.created_at.strftime("%d/%m/%Y") %></span>
-              <span class="text-sm font-semibold text-gray-800 tabular-nums w-14 text-right"><%= number_to_currency(displayed_amount_cents / 100.0, unit: "€", format: "%n %u", precision: 2) %></span>
+              <span class="text-sm font-semibold text-gray-800 tabular-nums w-14 text-right"><%= euros(displayed_amount_cents, decimals: true) %></span>
             </div>
           </div>
         <% end %>
