@@ -222,6 +222,8 @@ class User < ApplicationRecord
   end
 
   scope :not_deleted, -> { where(deleted: [ false, nil ], deleted_at: nil) }
+  # Open accounts whose role holds this permission.
+  scope :allowed_to, ->(permission) { not_deleted.where(system_role: Permissions.roles_granted(permission)) }
 
   def deleted?
     deleted == true || deleted_at.present?

@@ -70,6 +70,17 @@ RSpec.describe MembershipExpirationReminderJob, type: :job do
       end
     end
 
+    context "avec des notifications activées", :push_notifications do
+      let!(:membership) { create(:membership, person: person, ended_at: 30.days.from_now.to_date, status: :active) }
+      let!(:device) { create(:push_subscription, user: user) }
+
+      it "prévient aussi l'appareil, en plus de l'email" do
+        expect { described_class.perform_now }
+          .to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
+          .and have_enqueued_job(PushNotificationJob).once.with(device, hash_including(path: "/mon-compte", body: include(I18n.l(membership.ended_at, format: :long))))
+      end
+    end
+
     context "sans adhésion concernée" do
       it "n'envoie aucun email" do
         expect { described_class.perform_now }

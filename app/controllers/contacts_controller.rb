@@ -60,10 +60,20 @@ class ContactsController < ApplicationController
   # Sans adresse configurée ou si la mise en file échoue (Active Job renvoie false sur EnqueueError,
   # sans lever), le message reste dans la boîte admin : on le signale sans échouer ni dupliquer.
   def notify_team
+    notify_team_devices
     return log_kept_in_inbox("no CONTACT_EMAIL_* configured") unless @contact_message.recipient_email
     return if ContactMailer.new_message(@contact_message).deliver_later
 
     log_kept_in_inbox("notification could not be enqueued")
+  end
+
+  # The subject only: the name and the text are not for a locked screen.
+  def notify_team_devices
+    PushSubscription.where(user: User.allowed_to("contact_messages.manage")).notify(
+      title: t("push_notifications.contact_message.title"),
+      body: t("contact_messages.categories.#{@contact_message.category}"),
+      path: admin_contact_message_path(@contact_message)
+    )
   end
 
   def log_kept_in_inbox(reason)

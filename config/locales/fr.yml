@@ -634,6 +634,8 @@ fr:
           subscribed: "Inscrit"
           source: "Origine"
           donation_receipt_id: "N° de reçu"
+          recipients: "Destinataires"
+          message: "Message"
           date: "Date"
         no_actor: "Système"
         empty: "Aucune action enregistrée."
@@ -653,6 +655,7 @@ fr:
           export_admin: "Export de données"
           newsletter_updated: "Newsletter modifiée"
           account_invitation_sent: "Invitation à activer le compte"
+          exceptional_closure_announced: "Fermeture annoncée aux adhérents Cirque"
           user_role_changed: "Rôle changé"
           user_login_email_changed: "E-mail de connexion changé"
           user_updated: "Compte modifié"
@@ -1303,6 +1306,26 @@ fr:
     exceptional_closures:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
+      announcement:
+        title: Prévenir les adhérents Cirque
+        recipients:
+          one: "%{count} adhérent Cirque sur %{total} a activé les notifications. Voici ce qu'il recevra :"
+          other: "%{count} adhérents Cirque sur %{total} ont activé les notifications. Voici ce qu'ils recevront :"
+        nobody: "Aucun adhérent Cirque n'a encore activé les notifications : personne à prévenir de cette façon."
+        sent_at: "Notification envoyée le %{time}. Changer le libellé ou la date permet d'en envoyer une nouvelle."
+        send: Envoyer la notification
+        confirm:
+          one: "Attention : une notification va partir tout de suite sur le téléphone de %{count} adhérent Cirque. Elle ne pourra pas être annulée. Continuer ?"
+          other: "Attention : une notification va partir tout de suite sur le téléphone de %{count} adhérents Cirque. Elle ne pourra pas être annulée. Continuer ?"
+        edit_hint: "Enregistrer n'envoie aucune notification. Vous pourrez ensuite prévenir les adhérents Cirque, avec une confirmation."
+      announcements:
+        create:
+          sent: "La notification part vers les adhérents Cirque."
+          not_in_effect: "Rien n'a été envoyé : aucune fermeture n'est en cours."
+          already_sent: "Rien n'a été envoyé : cette fermeture a déjà été annoncée."
+          changed: "Rien n'a été envoyé : la fermeture a changé entre-temps. Relisez le nouveau texte."
+          nobody: "Rien n'a été envoyé : aucun adhérent Cirque n'a activé les notifications."
+          unavailable: "Rien n'a été envoyé : les notifications ne sont pas ouvertes."
     payments:
       export:
         button: "Exporter la liste (CSV)"
@@ -1610,6 +1633,18 @@ fr:
       invalid_credentials_redirect: Email ou mot de passe invalide
     destroy:
       signed_out_notice: Déconnecté avec succès !
+  push_notifications:
+    contact_message:
+      title: Nouveau message de contact
+    membership_expiration:
+      title: Ton adhésion se termine bientôt
+      body: "Elle est valable jusqu'au %{date}. Pense à la renouveler."
+    event_reminder:
+      body: "C'est demain à %{time}"
+    exceptional_closure:
+      title: Fermeture exceptionnelle
+      until: "le lieu est fermé jusqu'au %{date}."
+      no_end: "le lieu est fermé jusqu'à nouvel ordre."
   push_subscriptions:
     unavailable: "Les notifications ne sont pas ouvertes pour le moment."
     too_many: "Trop d'essais. Attends quelques minutes avant de recommencer."
@@ -1625,8 +1660,9 @@ fr:
   settings:
     push_card:
       title: Notifications
-      intro: "Reçois les nouvelles du lieu directement sur cet appareil. Le choix se fait appareil par appareil."
+      intro: "Fin de ton adhésion, rappel des événements qui t'intéressent, fermetures exceptionnelles. Le choix se fait appareil par appareil."
       enable: Activer sur cet appareil
+      pending: "Activation en cours… La première fois, cela peut prendre une demi-minute."
       error: "L'activation n'a pas abouti. Réessaie dans un instant."
       "on": "Activées sur cet appareil."
       test: "M'envoyer une notification de test"

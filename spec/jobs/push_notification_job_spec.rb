@@ -2,17 +2,10 @@
 
 require "rails_helper"
 
-RSpec.describe PushNotificationJob do
+RSpec.describe PushNotificationJob, :push_notifications do
   let(:subscription) { create(:push_subscription) }
   let(:message) { { title: "Stage", body: "Demain à 19 h", path: "/actualites" } }
   let(:http) { instance_double(Net::HTTP).as_null_object }
-
-  before do
-    FeatureFlag.switch!(:push_notifications, enabled: true, by: nil)
-    key = WebPush.generate_key
-    allow(Rails.application.config.x).to receive(:web_push)
-      .and_return(subject: "mailto:test@example.com", public_key: key.public_key, private_key: key.private_key)
-  end
 
   def answer(klass, code)
     allow(Net::HTTP).to receive(:new).and_return(http)

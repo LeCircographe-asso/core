@@ -11,9 +11,7 @@ module PushDevice
 
   private
 
-  def push_notifications_available?
-    FeatureFlag.enabled?(:push_notifications) && Rails.application.config.x.web_push.values_at(:public_key, :private_key).all?(&:present?)
-  end
+  def push_notifications_available? = PushSubscription.available?
 
   # Nil when this device was last subscribed by another account.
   def current_push_subscription

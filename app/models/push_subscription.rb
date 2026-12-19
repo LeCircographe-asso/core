@@ -24,6 +24,19 @@ class PushSubscription < ApplicationRecord
     find_or_initialize_by(endpoint:).tap { |subscription| subscription.update(user:, **attributes) }
   end
 
+  # Open on this server: the switch is on and the VAPID keys are there.
+  def self.available?
+    FeatureFlag.enabled?(:push_notifications) && Rails.application.config.x.web_push.values_at(:public_key, :private_key).all?(&:present?)
+  end
+
+  # One job per device of the relation, e.g. user.push_subscriptions.notify(title:, body:, path:).
+  # The text shows on a locked screen: nothing personal in it.
+  def self.notify(title:, body:, path:)
+    return unless available?
+
+    find_each { |device| PushNotificationJob.perform_later(device, title:, body:, path:) }
+  end
+
   private
 
   def endpoint_is_a_push_service

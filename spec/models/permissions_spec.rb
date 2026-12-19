@@ -11,7 +11,7 @@ RSpec.describe Permissions do
   admin_only = %w[
     members.archive accounts.manage roles.assign contact_messages.manage room_bookings.manage
     attendance_lists.delete payments.correct memberships.correct items.offer member_numbers.edit pricing.manage
-    site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage
+    site_pages.manage blog.manage gallery.manage board_members.manage partners.manage opening_hours.manage exceptional_closures.notify
     exports.run imports.run duplicates.merge bug_reports.review donation_receipts.issue journal.read
   ]
   super_admin_only = %w[members.restore feature_flags.manage data_health.review audience.read].freeze

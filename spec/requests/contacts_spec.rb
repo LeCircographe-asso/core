@@ -31,6 +31,17 @@ RSpec.describe "Contacts", type: :request do
     expect(response.body).to include(%(<turbo-stream action="update" target="#{ProfileSectionDomIds::FLASH_FRAME}"><template></template>))
   end
 
+  it "notifies the devices of the accounts that handle messages, without the name nor the text", :push_notifications do
+    admin_device = create(:push_subscription, user: create(:user, :admin))
+    create(:push_subscription, user: create(:user, :volunteer))
+    create(:push_subscription)
+    ENV.delete("CONTACT_EMAIL_GENERAL") # no email goes out, the notification still does
+
+    expect { post submit_contact_path, params: params, as: :turbo_stream }.to have_enqueued_job(PushNotificationJob).once
+      .with(admin_device, title: "Nouveau message de contact", body: I18n.t("contact_messages.categories.partnership"),
+                          path: "/admin/contact_messages/#{ContactMessage.maximum(:id).to_i + 1}")
+  end
+
   it "routes to the category inbox when configured, legacy residence included" do
     ENV["CONTACT_EMAIL_CREATIVE_HOSTING"] = "hosting@example.com"
 

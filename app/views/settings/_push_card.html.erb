@@ -10,6 +10,7 @@
   <div class="mt-4 space-y-3" data-push-target="panel" data-state="off" hidden>
     <button type="button" class="btn-primary min-h-11 w-full justify-center px-4 py-2 disabled:opacity-50"
             data-push-target="enableButton" data-action="push#enable" disabled><%= t(".enable") %></button>
+    <div role="status"><p class="text-sm text-gray-600" data-push-target="pending" hidden><%= t(".pending") %></p></div>
     <p class="text-sm text-red-700" role="alert" data-push-target="error" hidden><%= t(".error") %></p>
   </div>
 

@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // only the browser can ask the permission and give the device's push address. Everything else is
 // plain Rails: the address is written in a hidden form, which is then submitted.
 export default class extends Controller {
-  static targets = ["panel", "form", "endpoint", "p256dh", "auth", "enableButton", "error"]
+  static targets = ["panel", "form", "endpoint", "p256dh", "auth", "enableButton", "pending", "error"]
   static values = { publicKey: String, subscribed: Boolean }
 
   async connect() {
@@ -19,6 +19,8 @@ export default class extends Controller {
   async enable() {
     this.errorTarget.hidden = true
     this.enableButtonTarget.disabled = true
+    // About a second, but up to half a minute in a browser that never used notifications (measured in Chrome).
+    this.pendingTarget.hidden = false
     try {
       const { endpoint, keys } = (await this.subscribe()).toJSON()
       this.endpointTarget.value = endpoint
@@ -26,6 +28,7 @@ export default class extends Controller {
       this.authTarget.value = keys.auth
       this.formTarget.requestSubmit()
     } catch (error) {
+      this.pendingTarget.hidden = true
       this.enableButtonTarget.disabled = false
       if (Notification.permission === "denied") return this.show("denied")
 

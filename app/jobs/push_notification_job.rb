@@ -2,7 +2,7 @@
 
 # Sends one notification to one device. One job per device: a retry never notifies the others twice.
 #
-#   user.push_subscriptions.each { |device| PushNotificationJob.perform_later(device, title:, body:, path:) }
+#   user.push_subscriptions.notify(title:, body:, path:)
 class PushNotificationJob < ApplicationJob
   queue_as :default
 
@@ -20,7 +20,7 @@ class PushNotificationJob < ApplicationJob
            wait: :polynomially_longer, attempts: 5
 
   def perform(subscription, title:, body:, path: "/")
-    return unless FeatureFlag.enabled?(:push_notifications)
+    return unless PushSubscription.available? # turned off while the job waited
 
     WebPush.payload_send(
       endpoint: subscription.endpoint,

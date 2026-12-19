@@ -468,6 +468,8 @@ en:
           subscribed: "Subscribed"
           source: "Source"
           donation_receipt_id: "Receipt no."
+          recipients: "Recipients"
+          message: "Message"
           date: "Date"
         no_actor: "System"
         empty: "No action recorded."
@@ -487,6 +489,7 @@ en:
           export_admin: "Data export"
           newsletter_updated: "Newsletter updated"
           account_invitation_sent: "Account invitation sent"
+          exceptional_closure_announced: "Closure announced to the Circus members"
           user_role_changed: "Role changed"
           user_login_email_changed: "Login email changed"
           user_updated: "Account edited"
@@ -1311,6 +1314,26 @@ en:
     exceptional_closures:
       update:
         success: "Exceptional closure updated"
+      announcement:
+        title: Notify the Circus members
+        recipients:
+          one: "%{count} Circus member out of %{total} turned notifications on. They will receive:"
+          other: "%{count} Circus members out of %{total} turned notifications on. They will receive:"
+        nobody: "No Circus member has turned notifications on yet: nobody to notify this way."
+        sent_at: "Notification sent on %{time}. Changing the label or the date allows a new one."
+        send: Send the notification
+        confirm:
+          one: "Careful: a notification will go out right now to the phone of %{count} Circus member. It cannot be cancelled. Continue?"
+          other: "Careful: a notification will go out right now to the phones of %{count} Circus members. It cannot be cancelled. Continue?"
+        edit_hint: "Saving sends no notification. You can then notify the Circus members, with a confirmation."
+      announcements:
+        create:
+          sent: "The notification is on its way to the Circus members."
+          not_in_effect: "Nothing was sent: no closure is in effect."
+          already_sent: "Nothing was sent: this closure was already announced."
+          changed: "Nothing was sent: the closure changed in the meantime. Read the new text."
+          nobody: "Nothing was sent: no Circus member turned notifications on."
+          unavailable: "Nothing was sent: notifications are not open."
   breadcrumbs:
     label: "Breadcrumb"
     admin:
@@ -2134,6 +2157,18 @@ en:
       invalid_credentials_redirect: "Wrong email or password"
     destroy:
       signed_out_notice: "You are signed out!"
+  push_notifications:
+    contact_message:
+      title: New contact message
+    membership_expiration:
+      title: Your membership ends soon
+      body: "It is valid until %{date}. Remember to renew it."
+    event_reminder:
+      body: "It's tomorrow at %{time}"
+    exceptional_closure:
+      title: Exceptional closure
+      until: "the venue is closed until %{date}."
+      no_end: "the venue is closed until further notice."
   push_subscriptions:
     unavailable: Notifications are not open yet.
     too_many: Too many attempts. Wait a few minutes before trying again.
@@ -2149,8 +2184,9 @@ en:
   settings:
     push_card:
       title: Notifications
-      intro: Get news from the venue directly on this device. You choose device by device.
+      intro: End of your membership, reminders of the events you like, exceptional closures. You choose device by device.
       enable: Turn on for this device
+      pending: "Turning on… The first time, it can take half a minute."
       error: It did not go through. Try again in a moment.
       "on": On for this device.
       test: Send me a test notification

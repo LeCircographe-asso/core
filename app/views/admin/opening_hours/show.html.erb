@@ -24,6 +24,10 @@
       </div>
     </div>
     
+    <% if @exceptional_closure.in_effect? && push_notifications_available? && current_user.can?("exceptional_closures.notify") %>
+      <%= render "admin/exceptional_closures/announcement", closure: @exceptional_closure %>
+    <% end %>
+
     <!-- Opening hours display -->
     <div class="surface-card">
       <%= render 'shared/opening_hours', schedule: @opening_hours, closure: @exceptional_closure %>

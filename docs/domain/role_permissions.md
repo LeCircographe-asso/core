@@ -122,6 +122,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Créer / modifier / supprimer un article | ✅ | ✅ | ❌ |
 | Modifier les horaires | ✅ | ✅ | ❌ |
 | Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`) | ✅ | ✅ | ✅ |
+| Envoyer la notification de fermeture aux adhérents Cirque (`exceptional_closures.notify`) | ✅ | ✅ | ❌ |
 | Modifier la FAQ (`site_pages.manage`) | ✅ | ✅ | ❌ |
 | Écrire dans le bloc-notes | ✅ | ✅ | ✅ |
 

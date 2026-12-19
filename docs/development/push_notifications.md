@@ -8,6 +8,7 @@
 > - `app/controllers/push_subscriptions_controller.rb`, `app/controllers/concerns/push_device.rb`
 > - `app/models/push_subscription.rb`, `app/jobs/push_notification_job.rb`
 > - `app/views/pwa/service-worker.js`, `config/initializers/web_push.rb`
+> - `app/jobs/event_reminder_job.rb`, `app/jobs/membership_expiration_reminder_job.rb`, `app/models/exceptional_closure.rb`
 
 ## L'idée en une minute
 
@@ -47,10 +48,31 @@ sequenceDiagram
 Envoyer à quelqu'un, depuis n'importe quel code Rails :
 
 ```ruby
-user.push_subscriptions.each do |device|
-  PushNotificationJob.perform_later(device, title: "Stage d'acrobatie", body: "Demain à 19 h", path: "/actualites")
-end
+user.push_subscriptions.notify(title: "Stage d'acrobatie", body: "Demain à 19 h", path: "/actualites")
 ```
+
+Interrupteur éteint ou clés absentes : `notify` ne fait rien.
+
+## Ce qui est envoyé
+
+| Notification | À qui | Quand | Où dans le code |
+| --- | --- | --- | --- |
+| Nouveau message de contact | Comptes ayant `contact_messages.manage` (admins, super admins) | À l'envoi du formulaire. Le sujet seulement, ni le nom ni le texte | `ContactsController#notify_team_devices` |
+| Fin d'adhésion | Le membre concerné, **en plus** de l'email | 30 jours avant, à 8 h | `MembershipExpirationReminderJob` |
+| Rappel d'un événement | Ceux qui ont cliqué « Je suis intéressé » | La veille à 18 h, si l'événement est publié | `EventReminderJob` |
+| Fermeture exceptionnelle | Adhérents **Cirque** dont l'adhésion est en cours | Sur demande de l'équipe, avec garde-fou | `ExceptionalClosure#announce!` |
+
+### Le garde-fou de la fermeture
+
+Elle touche beaucoup de monde et ne se rattrape pas, donc rien ne part tout seul :
+
+1. **Enregistrer la fermeture n'envoie rien.** La page des horaires montre ensuite une carte avec le texte exact et le nombre d'adhérents Cirque qui le recevront.
+2. « Envoyer la notification » ouvre une **confirmation** qui redit le nombre de personnes.
+3. **Un seul envoi par fermeture**, même avec un double clic. Changer le libellé ou la date permet d'en envoyer une nouvelle.
+4. Si la fermeture a changé pendant que la page était ouverte, rien ne part : il faut relire le nouveau texte.
+5. L'envoi est noté dans le journal : qui, combien de personnes, quel texte.
+
+Réservé aux **admins et super admins** (`exceptional_closures.notify`, décidé le 2026-12-19). Un bénévole peut déclarer une fermeture (`exceptional_closures.manage`), mais ne voit pas la carte d'envoi.
 
 ## iPhone et Android
 
@@ -70,6 +92,7 @@ Sur iPhone, l'app installée a ses propres cookies : il faut s'y connecter, mêm
 - **Format « Declarative Web Push »** (`web_push: 8030`) : Safari 18.4 et plus l'affiche seul, les autres navigateurs le passent au service worker. Un seul format pour tous.
 - **Adresses limitées aux services push connus** : l'adresse vient du navigateur et le serveur y envoie une requête. Sans ce filtre, on pourrait lui faire appeler une adresse interne (faille SSRF).
 - **Se déconnecter coupe les notifications de l'appareil** (ordinateur partagé à l'accueil). La fin de session par inactivité ne les coupe pas, sinon l'équipe les perdrait au bout de 15 minutes.
+- **Activation parfois lente** : environ 1 s d'habitude, mais 25 à 32 s mesurées dans un Chrome tout neuf, le temps qu'il s'enregistre chez Google. La carte affiche « Activation en cours ».
 - **404 ou 410** : l'appareil n'existe plus, on l'oublie. Sauf s'il a moins d'une minute : Google répond parfois 410 juste après l'abonnement (constaté en test), on réessaie donc 10 secondes plus tard.
 
 ## Essayer en local
@@ -103,7 +126,7 @@ Pour voir ce qui se passe : outils de développement de Chrome, onglet *Applicat
 ## Avant d'ouvrir aux membres
 
 - [ ] Essai sur un vrai iPhone et un vrai Android (pas encore fait ; testé seulement avec Chrome sur PC). Sur staging, vérifier que le mot de passe du site ne gêne pas l'app installée.
-- [ ] Décider **quelles** notifications, pour **qui** (événement annulé, fin d'adhésion, fermeture exceptionnelle…) et si chacun peut choisir par type.
+- [ ] Décider si chacun peut choisir ses types de notifications. Aujourd'hui, c'est tout ou rien par appareil.
 - [ ] Politique de confidentialité : adresse push et navigateur enregistrés par appareil, passage par Apple, Google ou Mozilla.
 - [ ] Rien de personnel dans le texte : il s'affiche sur l'écran verrouillé.
 

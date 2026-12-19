@@ -39,6 +39,9 @@
         <p class="text-xs text-gray-500 mt-1">
           Affiche un bandeau "Fermé" sur les pages publiques. Purement visuel — n'empêche jamais d'enregistrer une présence ou un paiement en interne (ouverture ponctuelle pendant les vacances, etc.).
         </p>
+        <% if push_notifications_available? %>
+          <p class="text-xs text-gray-700 mt-1"><%= t("admin.exceptional_closures.announcement.edit_hint") %></p>
+        <% end %>
       </div>
       <div class="px-4 py-3">
         <%= form_with url: admin_exceptional_closure_path, method: :patch, class: "flex flex-wrap items-end gap-4" do %>

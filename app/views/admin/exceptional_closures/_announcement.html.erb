@@ -1,0 +1,20 @@
+<%# Params: closure (ExceptionalClosure in effect). Safeguard: the exact text and the number of people,
+    then a confirmation. Nothing is ever sent by saving the closure. %>
+<% recipients = closure.announcement_devices.distinct.count(:user_id) %>
+<section class="surface-card mb-3 p-4" aria-labelledby="closure-announcement-heading">
+  <h2 id="closure-announcement-heading" class="text-base font-medium text-gray-900"><%= t(".title") %></h2>
+
+  <% if closure.announced_at %>
+    <p class="mt-1 text-sm text-gray-700"><%= t(".sent_at", time: l(closure.announced_at, format: :short)) %></p>
+  <% elsif recipients.zero? %>
+    <p class="mt-1 text-sm text-gray-700"><%= t(".nobody") %></p>
+  <% else %>
+    <p class="mt-1 text-sm text-gray-700"><%= t(".recipients", count: recipients, total: Membership.ongoing_counts[:circus]) %></p>
+    <blockquote class="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900">
+      <strong class="block"><%= closure.announcement_title %></strong>
+      <%= closure.announcement_body %>
+    </blockquote>
+    <%= button_to t(".send"), admin_exceptional_closure_announcement_path, params: { body: closure.announcement_body },
+        form: { class: "mt-3", data: { turbo_confirm: t(".confirm", count: recipients) } }, class: "btn-primary min-h-11 px-4 py-2" %>
+  <% end %>
+</section>

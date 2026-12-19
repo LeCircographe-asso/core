@@ -2,15 +2,11 @@
 
 require "rails_helper"
 
-RSpec.describe "Push subscriptions", type: :request do
+RSpec.describe "Push subscriptions", :push_notifications, type: :request do
   let(:user) { create(:user) }
   let(:device) { attributes_for(:push_subscription) }
 
-  before do
-    FeatureFlag.switch!(:push_notifications, enabled: true, by: nil)
-    allow(Rails.application.config.x).to receive(:web_push).and_return(subject: "mailto:test@example.com", public_key: "public", private_key: "private")
-    login_as(user)
-  end
+  before { login_as(user) }
 
   def subscribe = post(push_subscription_path, params: { push_subscription: device })
 
