@@ -58,41 +58,28 @@
         <h2 class="text-xl font-semibold text-gray-900"><%= t("views.pages.become_member.memberships.heading") %></h2>
 
         <ul class="divide-y divide-gray-200 -mx-1">
-          <li class="flex items-center justify-between gap-4 px-1 py-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-semibold text-gray-800"><%= t("views.pages.become_member.memberships.visitor.name") %></span>
-                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("views.pages.become_member.memberships.visitor.badge") %></span>
+          <% @membership_prices.each do |category, prices| %>
+            <% main_price, *other_prices = prices %>
+            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_texts? && category.key != "event" %>
+            <li class="flex items-center justify-between gap-4 px-1 py-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold text-gray-800"><%= texts ? t("#{texts}.name") : t("membership_categories.membership_name", category: category.name) %></span>
+                  <% if texts && category.key == "basic" %>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("#{texts}.badge") %></span>
+                  <% end %>
+                </div>
+                <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= texts ? t("#{texts}.detail") : category.description %></p>
+                <% other_prices.each do |price| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) %></span>
+                <% end %>
               </div>
-              <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= t("views.pages.become_member.memberships.visitor.detail") %></p>
-            </div>
-            <span class="shrink-0 text-sm font-semibold text-gray-800 tabular-nums">
-              <% if @visitor_membership_min_price_cents %>
-                <%= t("views.pages.become_member.memberships.from", price: euros(@visitor_membership_min_price_cents)) %>
-              <% else %>
-                —
-              <% end %>
-              <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
-            </span>
-          </li>
-
-          <li class="flex items-center justify-between gap-4 px-1 py-3">
-            <div class="min-w-0">
-              <span class="text-sm font-semibold text-gray-800"><%= t("views.pages.become_member.memberships.circus.name") %></span>
-              <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= t("views.pages.become_member.memberships.circus.detail") %></p>
-              <% if (reduced = @circus_membership_types["reduced"]) %>
-                <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.circus.reduced", price: euros(reduced.price_cents)) %></span>
-              <% end %>
-            </div>
-            <span class="shrink-0 text-sm font-semibold text-brand-primary tabular-nums">
-              <% if (standard = @circus_membership_types["standard"]) %>
-                <%= euros(standard.price_cents) %>
-              <% else %>
-                —
-              <% end %>
-              <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
-            </span>
-          </li>
+              <span class="shrink-0 text-sm font-semibold tabular-nums <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
+                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>
+                <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
+              </span>
+            </li>
+          <% end %>
         </ul>
 
         <p class="text-sm text-gray-600 bg-brand-primary/5 border border-brand-primary/20 rounded-lg px-3 py-2 leading-normal">

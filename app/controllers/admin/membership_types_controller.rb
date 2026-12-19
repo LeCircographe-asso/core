@@ -6,10 +6,9 @@ module Admin
     before_action :set_breadcrumbs
     require_permission "pricing.manage", only: %i[new create edit update destroy change_price archive unarchive]
 
+    # Anciennes listes : tout est sur la page « Tarifs ».
     def index
-      @membership_types = MembershipType.current_versions.order(:category, :price_cents)
-      @archived_membership_types = MembershipType.where.not(effective_until: nil).order(effective_until: :desc)
-      @membership_counts = Membership.where(membership_type_id: @membership_types.map(&:id)).group(:membership_type_id).count
+      redirect_to admin_hubs_memberships_path
     end
 
     def show
@@ -19,10 +18,7 @@ module Admin
 
     def new
       @membership_type = MembershipType.new(
-        effective_from: Date.current,
-        rate_kind: "standard",
-        version: 1,
-        created_by_user: Current.user
+        membership_category: MembershipCategory.find_by(id: params[:membership_category_id]), rate: Rate.for_key(:standard)
       )
       add_breadcrumb I18n.t("breadcrumbs.admin.membership_types.new_type"), nil
     end
@@ -32,12 +28,13 @@ module Admin
     end
 
     def create
-      @membership_type = MembershipType.new(membership_type_params.merge(created_by_user: Current.user))
+      @membership_type = MembershipType.new(membership_type_params.merge(effective_from: Date.current, created_by_user: Current.user))
+      @membership_type.name_from_catalogue
 
-      if @membership_type.save
+      if @membership_type.save(context: :catalogue)
         respond_to do |format|
-          format.html { redirect_to admin_membership_types_path, notice: t(".html_notice") }
-          format.turbo_stream { redirect_to admin_membership_types_path, notice: t(".turbo_notice") }
+          format.html { redirect_to admin_hubs_memberships_path, notice: t(".html_notice") }
+          format.turbo_stream { redirect_to admin_hubs_memberships_path, notice: t(".turbo_notice") }
         end
       else
         flash.now[:alert] = @membership_type.errors.full_messages.to_sentence
@@ -51,8 +48,8 @@ module Admin
     def update
       if @membership_type.update(membership_type_update_params)
         respond_to do |format|
-          format.html { redirect_to admin_membership_types_path, notice: t(".html_notice") }
-          format.turbo_stream { redirect_to admin_membership_types_path, notice: t(".turbo_notice") }
+          format.html { redirect_to admin_hubs_memberships_path, notice: t(".html_notice") }
+          format.turbo_stream { redirect_to admin_hubs_memberships_path, notice: t(".turbo_notice") }
         end
       else
         flash.now[:alert] = @membership_type.errors.full_messages.to_sentence
@@ -64,30 +61,30 @@ module Admin
       new_price_cents = Priceable.euros_to_cents(params[:price])
 
       @membership_type.create_price_change!(new_price_cents, reason: params[:reason], user: Current.user)
-      redirect_to admin_membership_types_path, notice: t(".success")
+      redirect_to admin_hubs_memberships_path, notice: t(".success")
     rescue ActiveRecord::RecordInvalid => e
       redirect_to edit_admin_membership_type_path(@membership_type), alert: t(".failure", message: e.message)
     end
 
     def archive
       @membership_type.archive!(user: Current.user)
-      redirect_to admin_membership_types_path, notice: t(".success")
+      redirect_to admin_hubs_memberships_path, notice: t(".success")
     rescue ActiveRecord::RecordInvalid => e
-      redirect_to admin_membership_types_path, alert: t(".failure", message: e.message)
+      redirect_to admin_hubs_memberships_path, alert: t(".failure", message: e.message)
     end
 
     def unarchive
       @membership_type.unarchive!(user: Current.user)
-      redirect_to admin_membership_types_path, notice: t(".success")
+      redirect_to admin_hubs_memberships_path, notice: t(".success")
     rescue ActiveRecord::RecordInvalid => e
-      redirect_to admin_membership_types_path, alert: t(".failure", message: e.message)
+      redirect_to admin_hubs_memberships_path, alert: t(".failure", message: e.message)
     end
 
     def destroy
       if @membership_type.destroy
-        redirect_to admin_membership_types_path, notice: t(".destroyed")
+        redirect_to admin_hubs_memberships_path, notice: t(".destroyed")
       else
-        redirect_to admin_membership_types_path, alert: @membership_type.errors.full_messages.to_sentence
+        redirect_to admin_hubs_memberships_path, alert: @membership_type.errors.full_messages.to_sentence
       end
     end
 
@@ -99,14 +96,14 @@ module Admin
 
     def set_breadcrumbs
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
-      add_breadcrumb I18n.t("breadcrumbs.admin.membership_types.types"), admin_membership_types_path
+      add_breadcrumb I18n.t("admin.hubs.memberships.title"), admin_hubs_memberships_path
     end
 
     def membership_type_params
-      params.expect(membership_type: %i[name category rate_kind price_euros description effective_from version])
+      params.expect(membership_type: %i[membership_category_id rate_id price_euros])
     end
 
-    # Édition classique : nom/description seulement. category/rate_kind
+    # Édition classique : nom/description seulement. La catégorie et le tarif
     # définissent ce que signifie ce type pour les Membership déjà achetées —
     # les changer en place réinterpréterait silencieusement un achat passé.
     # Prix : #change_price.

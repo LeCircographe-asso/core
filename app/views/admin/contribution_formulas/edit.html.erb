@@ -120,6 +120,11 @@
             method: :post,
             form: { data: { turbo_confirm: "Archiver #{@contribution_formula.name} ? Elle ne sera plus proposée aux nouveaux achats." } },
             class: "admin-btn-secondary mt-3" %>
+        <% if @contribution_formula.contributions.empty? %>
+          <%= button_to t("admin.shared.list.delete", label: @contribution_formula.name), admin_contribution_formula_path(@contribution_formula), method: :delete,
+              form: { data: { turbo_confirm: t("admin.hubs.memberships.confirm_delete", name: @contribution_formula.name) } },
+              class: "touch-target mt-3 text-sm font-medium text-red-700 underline underline-offset-2" %>
+        <% end %>
       </div>
     </div>
   </div>
