@@ -75,6 +75,7 @@
             <div class="mt-1">
               <span data-minor-calculator-target="statusDisplay" class="hidden"></span>
             </div>
+            <%= render "admin/members/minor_field", form: form %>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -114,8 +115,6 @@
               <%= form.check_box :image_rights, class: "h-4 w-4 text-brand-primary focus:ring-brand-accent border-gray-300 rounded" %>
               <%= form.label :image_rights, "Droits à l'image", class: "ml-2 block text-sm text-gray-700" %>
             </div>
-
-            <%= form.hidden_field :is_minor, value: @person.is_minor.to_s, data: { minor_calculator_target: "isMinor" } %>
           </div>
 
           <!-- Reduced Rate Section -->

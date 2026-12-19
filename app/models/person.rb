@@ -57,10 +57,10 @@ class Person < ApplicationRecord
     I18n.transliterate("#{first_name} #{last_name}").downcase.squish
   end
 
-  # Très probablement la même personne : même nom et même date de naissance.
-  def self.same_identity(first_name, last_name, birth_date)
+  # Même nom seulement : la même personne ou un homonyme.
+  def self.same_name(first_name, last_name)
     key = identity_key(first_name, last_name)
-    where(birth_date: birth_date).select { |person| identity_key(person.first_name, person.last_name) == key }
+    where(id: PersonNameSearch.matching(key).select(:id)).select { |person| identity_key(person.first_name, person.last_name) == key }
   end
 
   def full_name
@@ -346,11 +346,10 @@ class Person < ApplicationRecord
     errors.add(:birth_date, :invalid) unless birth_date.between?(MAX_AGE.years.ago.to_date, Date.current)
   end
 
+  # Without a birth date, is_minor is what the team ticked on the record.
   def compute_minor_status
-    return unless birth_date.present?
-
-    self.is_minor = self.class.minor_birth_date?(birth_date)
-    sync_reduced_rate_for_minor
+    self.is_minor = self.class.minor_birth_date?(birth_date) if birth_date.present?
+    sync_reduced_rate_for_minor if birth_date.present? || is_minor? || is_minor_changed?
   end
 
   def sync_reduced_rate_for_minor

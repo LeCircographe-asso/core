@@ -443,6 +443,14 @@ RSpec.describe Person, type: :model do
       expect(person.reload.is_minor).to be true
     end
 
+    it 'gives and takes back the reduced rate with the box when birth_date is absent' do
+      person = create(:person, birth_date: nil, is_minor: true)
+      expect(person).to have_attributes(reduced_rate_eligible: true, reduced_rate_reason: 'Mineur')
+
+      person.update!(is_minor: false)
+      expect(person).to have_attributes(reduced_rate_eligible: false, reduced_rate_reason: nil)
+    end
+
     it 'updates is_minor when birth_date is changed' do
       person = create(:person, birth_date: 20.years.ago.to_date)
       expect(person.is_minor).to be false
