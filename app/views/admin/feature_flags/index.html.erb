@@ -17,16 +17,9 @@
               <p class="text-sm text-gray-600"><%= t(".flags.#{flag.key}.description") %></p>
               <p class="mt-1 text-xs text-gray-500"><%= t(".default", state: t(FeatureFlag.default(flag.key) ? ".enabled" : ".disabled")) %></p>
             </div>
-            <%= button_to admin_feature_flag_path(flag.key), method: :patch, params: { enabled: !flag.enabled },
-                  role: "switch", aria: { checked: flag.enabled, label: name },
-                  form_class: "shrink-0",
-                  class: "group flex min-h-11 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2",
-                  data: { turbo_confirm: t(flag.enabled ? ".confirm_off" : ".confirm_on", name:) } do %>
-              <span class="relative h-7 w-12 rounded-full bg-gray-400 transition-colors group-aria-checked:bg-brand-primary" aria-hidden="true">
-                <span class="absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-5"></span>
-              </span>
-              <span class="text-xs font-medium text-gray-600 group-aria-checked:text-brand-primary" aria-hidden="true"><%= t(flag.enabled ? ".enabled" : ".disabled") %></span>
-            <% end %>
+            <%= render "shared/switch", id: "switch_#{flag.key}", url: admin_feature_flag_path(flag.key),
+                  params: { enabled: !flag.enabled }, checked: flag.enabled, label: name,
+                  data: { turbo_confirm: t(flag.enabled ? ".confirm_off" : ".confirm_on", name:) } %>
           </li>
         <% end %>
       </ul>

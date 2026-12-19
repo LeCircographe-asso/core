@@ -2027,18 +2027,27 @@ fr:
     destroy:
       signed_out_notice: Déconnecté avec succès !
   settings:
-    nav:
-      home: Accueil
-      profile: Profil
     show:
       page_title: Paramètres du compte
-      lead: Adresse de connexion, préférences du compte et sécurité.
-      section_account: Compte
-      section_preferences: Préférences
-      section_preferences_edit_hint: "Coche ou décoche pour mettre à jour, puis enregistre."
-      section_security: Sécurité
-      section_danger: Zone sensible
-      email_hint: "Utilisée pour te connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe)."
+      section_sign_in: "Connexion"
+      section_preferences: "Préférences"
+      field_password: "Mot de passe"
+      password_hint: "On t'envoie un email pour en choisir un nouveau."
+      google_link_short: "Associer"
+      close_account_hint: "Ta fiche membre et ton historique sont conservés."
+      preferences:
+        newsletter_subscribed:
+          name: "Newsletter"
+          hint: "Les prochaines dates du lieu, par email."
+        get_involved:
+          name: "S'investir"
+          hint: "L'équipe voit sur ta fiche que tu veux donner un coup de main."
+        image_rights:
+          name: "Droit à l'image"
+          hint: "Tu es d'accord pour apparaître sur les photos du lieu."
+        dyslexic_font:
+          name: "Police pour dyslexiques"
+          hint: "Des lettres plus faciles à distinguer, sur tout le site."
       email_change_cta: Changer l’adresse email
       email_change_modal_title: Nouvelle adresse email
       email_change_address_intro: "Nous envoyons un code à cette adresse pour vérifier qu'elle est à toi. Elle servira ensuite à te connecter."
@@ -2053,13 +2062,7 @@ fr:
       email_change_confirm_code: Valider le code
       email_change_resend_code: Renvoyer un code
       email_change_restart: Changer d'adresse
-      email_change_close: Fermer
       field_email: Adresse email
-      field_image_rights: Droit à l’image
-      field_newsletter: S’inscrire à la newsletter
-      field_get_involved: S’investir dans le projet
-      field_dyslexic_font: Utiliser la police pour dyslexiques
-      submit: Enregistrer les modifications
       password_reset_cta: Modifier le mot de passe
       google_link_cta: Associer mon compte Google
       google_hint: "Pour te connecter ensuite avec « Continuer avec Google », même si ton adresse Google est différente."
@@ -2069,7 +2072,6 @@ fr:
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
       destroy_account_cta: Fermer mon compte
       destroy_confirm: "Ton compte web sera fermé et tu ne pourras plus te connecter. Ta fiche membre et ton historique sont conservés ; contacte l'association pour le rouvrir. Continuer ?"
-      staff_account_hint: Un compte d'équipe est fermé par un administrateur.
       validation_errors_intro:
         one: "%{count} erreur à corriger :"
         other: "%{count} erreurs à corriger :"
@@ -2088,33 +2090,33 @@ fr:
       email_change_error_invalid_code: "Ce code n'est pas le bon. Vérifie le dernier email reçu."
   users:
     welcome_banner:
-      title: "Bienvenue %{first_name} !"
-      intro: "Ton espace est prêt. Pour bien commencer :"
+      title: "Pour bien commencer"
       dismiss: "Masquer"
       steps:
-        coordinates: "Compléter mes coordonnées (téléphone, adresse)"
-        membership: "Adhérer au Circographe"
+        coordinates: "Compléter mes coordonnées"
+        membership: "Adhérer"
     space:
       page_title: Mon espace
-      greeting: "Bonjour %{first_name}"
-      newsletter_row_label: Newsletter
-      newsletter_subscribed_yes: Inscrit
-      newsletter_subscribed_no: Non inscrit
-      membership_card_settings_link: Compte et préférences
-      membership_card:
-        member_number_label: "N° adhérent"
-        section_membership: Adhésion
-        section_contribution: Cotisation
-        cotisation_no_membership: "Les cotisations cirque s’affichent quand tu as une adhésion Basic ou Cirque active."
-        cotisation_wrong_category: "Ton adhésion actuelle n’ouvre pas la cotisation cirque."
-        valid_until_label: "Adhésion valable jusqu'au :"
-        membership_type_label: "Type d'adhésion :"
-        last_membership_ended_label: "Fin de la dernière adhésion :"
-        renew_prompt: "Renouvelle ton adhésion pour participer aux activités du Circographe."
-        status_label: "Statut :"
-        not_yet_member: Pas encore membre
+      membership: "Adhésion"
+      contribution: "Cotisation"
+      paused: "En pause, adhésion à renouveler"
+      paused_category: "En pause, il faut une adhésion %{category}"
+      payments: "Paiements"
+      rate: "tarif %{rate}"
+      until: "Jusqu'au %{date}"
+      up_to_date: "À jour"
+      to_renew: "À renouveler"
+      ended: "Terminée le %{date}"
+      none: "Aucune pour l'instant"
+      paid_by: "payé par %{name}"
+      sessions_left:
+        one: "%{count} séance restante"
+        other: "%{count} séances restantes"
+      admin_link: "Administration"
+      missing: "À compléter"
+      contact_modal_title: "Modifier mes coordonnées"
+      close: "Fermer"
       contact_heading: Coordonnées
-      account_heading: Compte, préférences et sécurité
       field_phone: Téléphone
       field_address: Adresse
       field_zip: Code postal
@@ -2122,16 +2124,8 @@ fr:
       field_country: Pays
       edit: Modifier
       accept: Enregistrer
-      preview_submit_title: Vérification avant enregistrement
-      preview_contact_intro: "Tes coordonnées seront enregistrées ainsi :"
-      preview_account_intro: "Tes préférences seront enregistrées ainsi :"
-      preview_confirm: Confirmer l’enregistrement
-      preview_back: Retour aux modifications
       cancel: Annuler
-      'yes': Oui
-      'no': Non
       saving: Enregistrement...
-      unsaved_changes_warning: "Des modifications ne sont pas enregistrées."
     update:
       coordinates_updated: Coordonnées enregistrées.
     destroy:
@@ -2141,7 +2135,7 @@ fr:
     newsletter_signup:
       success: "C'est noté ! Si cette adresse s'était désinscrite, elle reçoit un email pour confirmer."
       email_blank_alert: "Indique une adresse email valide."
-      manage_newsletter_notice: "Gère ta newsletter depuis ton espace, en cochant ou décochant la case."
+      manage_newsletter_notice: "Gère ta newsletter ici, avec l'interrupteur."
       rate_limited: "Trop d'inscriptions. Réessaie dans une heure."
     unsubscribe_by_token:
       invalid_token_alert: "Ce lien de désinscription n'est pas valide."
@@ -2546,11 +2540,13 @@ fr:
         button: Rejoindre sur WhatsApp
       confirm_modal:
         title: Confirmation
-        body: "Continuer cette action ?"
         body_html: "Continuer cette action&nbsp;?"
         message: Es-tu sûr·e de vouloir continuer ?
         confirm: Confirmer
         cancel: Retour
+      switch:
+        "on": "Activé"
+        "off": "Désactivé"
       opening_hours:
         volunteers: "Selon la disponibilité des bénévoles"
         next_opening: "Prochaine ouverture : %{day}, %{hours}"
