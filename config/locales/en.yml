@@ -1066,6 +1066,7 @@ en:
         js_errors_toggle:
           one: "%{count} JS error"
           other: "%{count} JS errors"
+        technical_detail: Technical detail
       device_types:
         mobile: Mobile
         desktop: Desktop

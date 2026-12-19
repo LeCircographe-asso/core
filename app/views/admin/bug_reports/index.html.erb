@@ -93,7 +93,7 @@
                     <p class="line-clamp-2 text-gray-800"><%= bug_report.note %></p>
                     <% if bug_report.js_errors.present? %>
                       <details class="mt-1">
-                        <summary class="cursor-pointer text-xs font-medium text-amber-700"><%= t("admin.bug_reports.table.js_errors_toggle", count: bug_report.js_errors.size) %></summary>
+                        <summary class="cursor-pointer text-xs font-medium text-amber-700"><%= bug_report.automatic? ? t("admin.bug_reports.table.technical_detail") : t("admin.bug_reports.table.js_errors_toggle", count: bug_report.js_errors.size) %></summary>
                         <ul class="mt-1 space-y-1 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">
                           <% bug_report.js_errors.each do |err| %>
                             <li class="break-words">
@@ -101,7 +101,7 @@
                               <%= err["message"] %>
                               <% if err["source"].present? %>— <%= err["source"] %><%= ":#{err['line']}" if err["line"].present? %><% end %>
                               <% if err["count"].to_i > 1 %><span class="text-amber-600">(×<%= err["count"] %>)</span><% end %>
-                              <% if err["stack"].present? %>
+                              <% if err["stack"].present? && err["type"] != "server_not_found" %>
                                 <pre class="mt-1 max-h-40 overflow-y-auto rounded bg-white/60 p-1.5 text-xs leading-snug text-amber-800"><%= err["stack"] %></pre>
                               <% end %>
                             </li>

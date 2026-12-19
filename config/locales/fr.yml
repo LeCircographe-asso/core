@@ -1034,6 +1034,7 @@ fr:
         js_errors_toggle:
           one: "%{count} erreur JS"
           other: "%{count} erreurs JS"
+        technical_detail: Détail technique
       device_types:
         mobile: Mobile
         desktop: Desktop

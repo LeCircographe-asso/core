@@ -6,7 +6,7 @@ Où trouver l'information quand quelque chose casse sur le VPS, du plus rapide a
 
 L'app enregistre elle-même ses pannes dans `BugReport` (`config/initializers/automatic_bug_reporting.rb`), regroupées par empreinte (classe d'exception + chemin) avec un compteur d'occurrences :
 
-- erreur non gérée pendant une requête (500) et page introuvable (404) ;
+- erreur non gérée pendant une requête (500) et page introuvable (404), sauf les fichiers `/assets/…` à empreinte d'un ancien déploiement ;
 - job en échec (SolidQueue, mails `deliver_later`…) une fois les `retry_on` épuisés : note « Erreur de job (…) : <ClasseDuJob> ».
 
 C'est le premier endroit à regarder : message, extrait de backtrace, page, rôle de l'utilisateur.

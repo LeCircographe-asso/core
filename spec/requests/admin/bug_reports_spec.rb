@@ -52,6 +52,33 @@ RSpec.describe "Admin::BugReports", type: :request do
       expect(response.body).to include("Cannot read properties of undefined")
     end
 
+    it "calls the details of a user report JS errors" do
+      create(:bug_report, js_errors: [ { "type" => "error", "message" => "boom" } ])
+
+      get admin_bug_reports_path
+
+      expect(response.body).to include(I18n.t("admin.bug_reports.table.js_errors_toggle", count: 1))
+    end
+
+    it "calls the details of an automatic report technical, and keeps the trace of a server error" do
+      BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/x", backtrace: [ "app/models/event.rb:11" ])
+
+      get admin_bug_reports_path
+
+      expect(response.body).to include(I18n.t("admin.bug_reports.table.technical_detail"))
+      expect(response.body).not_to include(I18n.t("admin.bug_reports.table.js_errors_toggle", count: 1))
+      expect(response.body).to include("app/models/event.rb:11")
+    end
+
+    it "hides the trace of a page not found" do
+      BugReport.record_automatic!(error_class: "ActiveRecord::RecordNotFound", message: "Couldn't find it", kind: :not_found, path: "/x/3", backtrace: [ "app/models/event.rb:11" ])
+
+      get admin_bug_reports_path
+
+      expect(response.body).to include("find it")
+      expect(response.body).not_to include("app/models/event.rb:11")
+    end
+
     it "filters by source" do
       auto = BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/x")
       create(:bug_report)
