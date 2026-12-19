@@ -1152,6 +1152,38 @@ en:
         cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
+    sumup_trials:
+      show:
+        title: SumUp trial
+        subtitle: Open the SumUp app from the site, on the front desk Android phone.
+        payment_title: Site trial
+        before_heading: Before tapping
+        before:
+          - Open this page on the Android phone where the SumUp app is installed and signed in.
+          - Note whether the Air reader is on or asleep, to see if it wakes up by itself.
+          - Make one paid trial, then a cancelled one.
+        pay: Take €1
+        real_money: This is a real payment, to be refunded afterwards in the SumUp app. Nothing is recorded in the site's payments.
+        answer_heading: SumUp's answer
+        outcomes:
+          success: SumUp says the payment went through.
+          failed: SumUp says the payment did not go through.
+          unknown: Unexpected answer, to be treated as not paid.
+        failure_causes:
+          transaction-failed: The payment was declined or cancelled.
+          geolocation-required: The phone's location must be turned on.
+          invalid-param: The link sent by the site is incorrect.
+          invalid-token: The SumUp sign-in is not valid.
+        details:
+          sent_reference: Reference sent by the site
+          returned_reference: Reference returned by SumUp
+          transaction_code: SumUp transaction code
+          message: SumUp's message
+        missing: Missing from the answer
+        not_a_proof: This answer goes through the phone and can be forged. Check the payment in the SumUp app.
+        retry: New trial
+        no_key: The SumUp affiliate key is missing.
+        no_key_help: "Create it in the SumUp account for the identifier %{app_id}, then add it to the credentials (sumup, affiliate_key)."
     audiences:
       show:
         title: Audience

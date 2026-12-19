@@ -1133,6 +1133,38 @@ fr:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
+    sumup_trials:
+      show:
+        title: Essai SumUp
+        subtitle: Ouvrir l'appli SumUp depuis le site, sur le téléphone Android de l'accueil.
+        payment_title: Essai du site
+        before_heading: Avant d'appuyer
+        before:
+          - Ouvrir cette page sur le téléphone Android où l'appli SumUp est installée et connectée.
+          - Noter si le lecteur Air est allumé ou en veille, pour voir s'il se réveille tout seul.
+          - Faire un essai payé, puis un autre annulé.
+        pay: Encaisser 1 €
+        real_money: C'est un vrai paiement, à rembourser ensuite dans l'appli SumUp. Rien n'est enregistré dans les paiements du site.
+        answer_heading: Réponse de SumUp
+        outcomes:
+          success: SumUp annonce que le paiement est passé.
+          failed: SumUp annonce que le paiement n'est pas passé.
+          unknown: Réponse inattendue, à considérer comme non payée.
+        failure_causes:
+          transaction-failed: Le paiement a été refusé ou annulé.
+          geolocation-required: La localisation du téléphone doit être activée.
+          invalid-param: Le lien envoyé par le site est incorrect.
+          invalid-token: La connexion à SumUp n'est pas valable.
+        details:
+          sent_reference: Référence envoyée par le site
+          returned_reference: Référence renvoyée par SumUp
+          transaction_code: Code de la transaction SumUp
+          message: Message de SumUp
+        missing: Absent de la réponse
+        not_a_proof: Cette réponse passe par le téléphone et peut être falsifiée. Vérifier le paiement dans l'appli SumUp.
+        retry: Nouvel essai
+        no_key: La clé d'affiliation SumUp manque.
+        no_key_help: "La créer dans le compte SumUp pour l'identifiant %{app_id}, puis l'ajouter aux credentials (sumup, affiliate_key)."
     audiences:
       show:
         title: Fréquentation
