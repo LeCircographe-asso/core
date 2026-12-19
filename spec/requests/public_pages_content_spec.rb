@@ -23,6 +23,14 @@ RSpec.describe 'Public pages content', type: :request do
       create(:contribution_formula, membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
     end
 
+    it 'does not round a price that has cents' do
+      ContributionFormula.find_by!(duration: 'day').update!(price_cents: 450)
+
+      get adhesion_path
+
+      expect(response.body).to include('4,50 €')
+    end
+
     it 'affiche les tarifs canoniques et rejette les termes legacy', :aggregate_failures do
       get adhesion_path
 

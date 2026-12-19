@@ -154,17 +154,18 @@
     outline-offset: 2px;
   }
 
+  /* Boutons des formulaires de l'admin : « Enregistrer » et « Annuler ». */
+  .admin-btn-primary,
+  .admin-btn-secondary {
+    @apply inline-flex items-center rounded-md border px-4 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2;
+  }
+
   .admin-btn-primary {
-    @apply inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2;
-    background-color: var(--brand-primary);
+    @apply border-transparent bg-brand-primary text-white hover:bg-brand-primary-dark;
   }
 
-  .admin-btn-primary:hover {
-    background-color: var(--color-brand-primary-dark);
-  }
-
-  .admin-btn-primary:focus-visible {
-    --tw-ring-color: var(--brand-primary);
+  .admin-btn-secondary {
+    @apply border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
   }
 
   .public-cta {

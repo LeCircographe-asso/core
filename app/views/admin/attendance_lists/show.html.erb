@@ -177,7 +177,7 @@
             <i class="fas fa-users text-gray-300 text-5xl mb-3"></i>
             <p class="text-gray-500">Aucun participant n'a encore été ajouté à cette liste.</p>
             <div class="mt-4">
-              <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-brand-primary hover:bg-brand-primary-dark" do %>
+              <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "admin-btn-primary" do %>
                 <i class="fas fa-user-plus mr-2"></i> Ajouter un participant
               <% end %>
             </div>

@@ -17,8 +17,8 @@ Mantra : des pages simples, vivantes et fidèles à l'esprit collectif du Circog
 | Orange : notifications seulement, jamais un bouton principal | — | `#FF9119` |
 
 - Écrire `bg-brand-primary`, `text-brand-accent`, `border-brand-primary/20`… Jamais de hex dans une vue, sauf emails et couleurs d'autres marques. Les jetons vivent dans le `@theme` de `application.css`.
-- Le focus des champs est **violet** : `focus-accent`, ou `focus:border-brand-accent` et `focus:ring-brand-accent`.
-- Réutiliser `.btn-primary`, `.btn-secondary`, `.btn-tertiary`, `.badge-accent`, `.form-control`, `.auth-field` avant d'écrire une nouvelle classe.
+- Le focus des champs est **violet** : `focus:border-brand-accent` et `focus:ring-brand-accent`.
+- Réutiliser `.btn-primary`, `.btn-secondary`, `.btn-tertiary`, `.badge-accent`, `.auth-field` ; dans l'admin, `.admin-field`, `.admin-btn-primary`, `.admin-btn-secondary`, avant d'écrire une nouvelle classe.
 
 ## Texte et photos
 

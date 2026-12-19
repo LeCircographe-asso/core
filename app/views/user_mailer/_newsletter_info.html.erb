@@ -1,0 +1,6 @@
+<% if @user.newsletter_subscribed && @unsubscribe_url %>
+  <%= email_note do %>
+    <%= t("mailers.user_mailer.newsletter.subscribed") %>
+    <%= email_link t("mailers.user_mailer.newsletter.unsubscribe"), @unsubscribe_url %>
+  <% end %>
+<% end %>

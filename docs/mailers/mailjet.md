@@ -25,7 +25,7 @@ Le staging contient des données de test et contiendra bientôt de vrais adhére
 
 Réglage : variables GitHub (*Settings → Secrets and variables → Actions → Variables*) `STAGING_MAIL_ALLOWLIST` et `STAGING_MAIL_REDIRECT_TO`, prises en compte au prochain déploiement staging. Ce sont des adresses, pas des secrets ; elles ne sont jamais écrites dans le dépôt.
 
-Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|redirected|suppressed` (adresses masquées) dans les logs, `pro-applogs staging grep StagingMailGuard 1d`. Déclencher les rappels sans attendre 8 h : `bin/kamal app exec --reuse "bin/rails runner MembershipExpirationReminderJob.perform_now" -c config/deploy.staging.yml` (adhésions actives qui expirent dans exactement 30 jours).
+Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|redirected|suppressed` (adresses masquées) dans les logs, `pro-applogs staging grep StagingMailGuard 1d`. Déclencher les rappels tout de suite, sans attendre leur heure : `bin/kamal app exec --reuse "bin/rails runner 'MembershipExpirationReminderJob.perform_now(immediately: true)'" -c config/deploy.staging.yml` (adhésions actives qui expirent dans exactement 30 jours).
 
 ## Production : « branché mais éteint »
 
@@ -46,6 +46,16 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 ## Mailers
 
 `UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, changement d'email), `PasswordsMailer` (reset, changed), `AccountActivationMailer` (lien « Activer mon espace »), `DonationMailer` (reçu), `ContactMailer` (notification interne d'un message du formulaire de contact).
+
+### Design
+
+Un seul gabarit, `layouts/mailer.html.erb` : bandeau vert, titre (l'objet du mail, ou `@email_title`), texte, puis en bas le logo, l'adresse et les liens. Les boutons, liens et encarts viennent de [`MailerHelper`](../../app/helpers/mailer_helper.rb) : pas de classe CSS ni de `<style>` dans un mail, les messageries les ignorent. Les logos sont des PNG de `public/` (`email-logo.png`, `email-icon.png`) : Outlook n'affiche pas le WebP, et leur adresse ne doit pas changer, sinon les mails déjà reçus perdent leur logo.
+
+Voir tous les mails sans en envoyer : `http://localhost:3000/rails/mailers` en développement (exemples dans `spec/mailers/previews`). Un nouveau mail doit y avoir son exemple et une version texte : `spec/mailers/previews_spec.rb` le vérifie.
+
+### Heure d'envoi
+
+Les rappels d'expiration sont le seul envoi groupé. `MembershipExpirationReminderJob` tourne à 8 h et donne à chaque mail une heure au hasard entre 9 h et 18 h, du lundi au vendredi ; ceux du week-end partent le lundi. Au moment de partir, le rappel est abandonné si l'adhésion a été remplacée, prolongée ou supprimée entre-temps. Les autres mails répondent à une action (mot de passe, contact, réservation…) et partent tout de suite.
 
 ## Expéditeur, Reply-To et objets (lot 2, C5–C7)
 

@@ -1,0 +1,6 @@
+<%# Label / value list of a room request (RoomBookingsHelper). %>
+<ul style="margin-top: 0; padding-left: 20px;">
+  <% details.each do |label, value| %>
+    <li><%= label %> : <%= simple_format(value.to_s, {}, wrapper_tag: "span") %></li>
+  <% end %>
+</ul>

@@ -19,12 +19,12 @@ Ce que chaque modèle représente, ses liens et ses cycles de vie : [`../domain_
 Treize concerns dans `app/models/concerns/` :
 
 - `Dateable` — formatage et scopes temporels.
-- `Priceable` — conversion centimes / euros.
+- `Priceable` — conversion centimes / euros, et `Priceable.format_euros` (helper `euros`), seule méthode qui écrit un montant pour un lecteur.
 - `Statusable` — humanization et helpers de statuts.
 - `Categorizable` — humanization des catégories.
 - `Humanizable` — humanization d'enums divers.
 - `Roleable` — rôles utilisateur.
-- `Versionable` — versioning des catalogues.
+- `Versionable` — versioning des catalogues : changement de prix, archivage, historique (§4.3).
 - `SoftDeletable` — soft delete avec `deleted_at`.
 - `EmailNormalizable` — normalisation email.
 - `RateKindable` — tarif réduit / plein tarif.
@@ -94,8 +94,8 @@ Plus aucun code de `app/` ne le pose ; seule la validation `no_overlapping_activ
 
 `#update` n'accepte que les champs cosmétiques (`name`, `description`). `price_cents` (et pour `ContributionFormula` : `duration`, `rate_kind`, `membership_type_id`, `sessions_count`, `validity_days`) sont hors des strong params : les modifier en place réinterpréterait des achats passés.
 
-- **Changement de prix** : action `change_price` (`create_price_change!`). Version jamais vendue → prix corrigé en place. Version déjà vendue → elle est fermée (`effective_until`) et une nouvelle est créée ; les achats gardent leur prix.
-- **Traçabilité** : chaque changement est écrit dans `PriceChangeLog` (`action: "merged" | "versioned" | "archived"`, `change_data`, `user`).
+- **Changement de prix** : action `change_price` (`create_price_change!`). Version jamais vendue → prix corrigé en place. Version déjà vendue → elle est fermée (`effective_until`) et une nouvelle est créée ; les achats gardent leur prix. Tout ou rien : un prix refusé laisse la version en vente. Ce code vit dans `Versionable`, commun aux deux modèles.
+- **Traçabilité** : chaque changement est écrit dans `PriceChangeLog` (`action: "merged" | "versioned" | "archived" | "unarchived"`, `change_data`, `user`).
 - **Archivage** : `archive!` ferme la version courante sans en ouvrir d'autre ; les index admin n'affichent que `current_versions`, l'historique est replié.
 - **Suppression** : `dependent: :restrict_with_error` sur les deux catalogues : une formule ou un type déjà acheté ne se supprime pas.
 

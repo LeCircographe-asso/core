@@ -17,13 +17,12 @@ module ApplicationHelper
     options
   end
 
-  # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
-  # 1 €, 7,50 € : montants affichés à la française (les prix sont stockés en centimes).
-  def euros(cents)
-    cents = cents.to_i
-    number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u", precision: (cents % 100).zero? ? 0 : 2)
+  # 1 €, 7,50 € ; avec `decimals: true` : 1,00 € (voir Priceable.format_euros).
+  def euros(cents, decimals: :auto)
+    Priceable.format_euros(cents, decimals: decimals)
   end
 
+  # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
   def mask_email(email)
     local, domain = email.to_s.split("@", 2)
     return email.to_s if local.blank? || domain.blank?
@@ -75,26 +74,6 @@ module ApplicationHelper
 
   def admin_view?
     authenticated? && authorized_roles.include?(Current.user.system_role)
-  end
-
-  def render_card_component(title:, description:, image:, alt_text:, link:, button_text:)
-    render partial: "shared/card",
-           locals: { title: title,
-                     description: description,
-                     image: image,
-                     alt_text: alt_text,
-                     link: link,
-                     button_text: button_text }
-  end
-
-  def render_card_component_reverse(title:, description:, image:, alt_text:, link:, button_text:)
-    render partial: "shared/card_reverse",
-           locals: { title: title,
-                     description: description,
-                     image: image,
-                     alt_text: alt_text,
-                     link: link,
-                     button_text: button_text }
   end
 
   def flash_class(level)

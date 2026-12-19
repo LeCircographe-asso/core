@@ -1,13 +1,9 @@
-Réinitialisation de ton mot de passe
+<%= t("mailers.greeting", name: @user.full_name) %>
 
-Bonjour <%= @user.email_address %>,
-
-Tu as demandé la réinitialisation de ton mot de passe. Tu peux le réinitialiser dans l’heure qui suit en cliquant sur le lien ci-dessous :
-
+<%= t("mailers.passwords_mailer.reset.body") %>
 <%= edit_password_url(@user.generate_token_for(:password_reset)) %>
 
-Si tu n'as pas demandé cette réinitialisation, ignore cet email.
+<%= t("mailers.passwords_mailer.reset.ignore") %>
 <%= render "shared/mailer/security_contact" %>
 
-Cordialement,
-L'équipe <%= association.name %>. 
+<%= t("mailers.signature") %>

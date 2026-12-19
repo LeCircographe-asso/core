@@ -1,5 +1,4 @@
-<p><%= t("mailers.user_mailer.google_linked.greeting", name: @user.full_name) %></p>
-
+<p><%= t("mailers.greeting", name: @user.full_name) %></p>
 <p><%= t("mailers.user_mailer.google_linked.body", email: @google_email) %></p>
-
-<p><%= t("mailers.user_mailer.google_linked.not_you") %></p>
+<%= email_panel(tone: :warning) do %><%= t("mailers.user_mailer.google_linked.not_you") %><% end %>
+<p><%= t("mailers.signature") %></p>

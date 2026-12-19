@@ -1,0 +1,5 @@
+<%= t("mailers.greeting", name: @payment.person.first_name) %>
+
+<%= t("mailers.donation_mailer.receipt_email.body", number: @donation_receipt.number) %>
+
+<%= t("mailers.signature") %>
