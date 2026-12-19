@@ -75,6 +75,44 @@
         </div>
       </section>
 
+      <section aria-labelledby="groups-heading">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="mb-2 block h-1 w-8 rounded-full bg-brand-primary" aria-hidden="true"></span>
+            <h2 id="groups-heading" class="text-xl font-bold text-gray-900"><%= t(".groups") %></h2>
+            <p class="mt-0.5 text-sm text-gray-600"><%= t(".groups_intro") %></p>
+          </div>
+          <% if @can_manage %>
+            <%= link_to new_admin_group_offer_path, class: "admin-btn-primary gap-2" do %>
+              <i class="fas fa-plus" aria-hidden="true"></i><%= t(".new_group") %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <% if @group_offers.any? %>
+          <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <% @group_offers.each do |offer| %>
+              <article class="flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-gray-900"><%= offer.name %></h3>
+                <p class="mt-2 text-3xl font-bold text-brand-primary tabular-nums"><%= euros(offer.price_cents) %></p>
+                <p class="mb-5 mt-1 text-sm text-gray-600">
+                  <%= t(".group_terms", count: offer.people_count, category: offer.membership_category.name) %><br>
+                  <%= t(".per_person", price: euros(offer.shares.last)) %>
+                </p>
+                <div class="mt-auto flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                  <span class="text-xs text-gray-500"><%= t(".sold_contributions", count: @group_counts.fetch(offer.id, 0)) %></span>
+                  <% if @can_manage %>
+                    <%= link_to t("admin.shared.list.edit"), edit_admin_group_offer_path(offer), class: "admin-btn-secondary", aria: { label: t(".edit", name: offer.name) } %>
+                  <% end %>
+                </div>
+              </article>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-600"><%= t(".no_group") %></p>
+        <% end %>
+      </section>
+
       <section aria-labelledby="contributions-heading">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -98,7 +136,7 @@
                   <% unless formula.rate.standard? %><span class="ml-1 text-xs font-medium text-gray-500"><%= formula.rate.name %></span><% end %>
                 </h3>
                 <p class="mt-2 text-3xl font-bold text-brand-accent tabular-nums"><%= euros(formula.price_cents) %></p>
-                <p class="mb-5 mt-1 text-sm text-gray-600"><%= t(".terms.#{formula.duration}", count: formula.sessions_count.to_i) %></p>
+                <p class="mb-5 mt-1 text-sm text-gray-600"><%= formula.terms %></p>
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
                   <span class="text-xs text-gray-500"><%= t(".sold_contributions", count: @contribution_counts.fetch(formula.id, 0)) %></span>
                   <% if @can_manage %>
@@ -141,9 +179,10 @@
         </ul>
       </section>
 
-      <% if @archived_types.any? || @archived_formulas.any? %>
+      <% if @archived_types.any? || @archived_group_offers.any? || @archived_formulas.any? %>
         <div class="space-y-3">
           <%= render "admin/shared/archived_versions", versions: @archived_types, can_manage: @can_manage %>
+          <%= render "admin/shared/archived_versions", versions: @archived_group_offers, can_manage: @can_manage %>
           <%= render "admin/shared/archived_versions", versions: @archived_formulas, can_manage: @can_manage %>
         </div>
       <% end %>

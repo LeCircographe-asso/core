@@ -57,7 +57,12 @@ class MembershipType < ApplicationRecord
     opens_training? ? "CIRQUE" : "BASIQUE"
   end
 
-  # La pratique demande de pouvoir joindre un responsable (voir People::MembershipRequirements).
+  # La pratique demande de connaître l'âge et de pouvoir joindre un responsable (voir
+  # People::MembershipRequirements). L'adhésion simple se contente du nom et du prénom.
+  def needs_birth_date?
+    opens_training?
+  end
+
   def minors_need_emergency_contact?
     opens_training?
   end

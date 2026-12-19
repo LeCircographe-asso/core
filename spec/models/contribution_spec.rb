@@ -286,12 +286,12 @@ RSpec.describe Contribution, type: :model do
     end
   end
 
-  describe '#is_pack10?' do
+  describe '#pack?' do
     context 'with pack10 plan' do
       let(:contribution) { create(:contribution, person: person, contribution_formula: pack10_plan) }
 
       it 'returns true' do
-        expect(contribution.is_pack10?).to be true
+        expect(contribution.pack?).to be true
       end
     end
 
@@ -299,7 +299,7 @@ RSpec.describe Contribution, type: :model do
       let(:contribution) { create(:contribution, person: person, contribution_formula: day_plan) }
 
       it 'returns false' do
-        expect(contribution.is_pack10?).to be false
+        expect(contribution.pack?).to be false
       end
     end
   end
@@ -486,10 +486,10 @@ RSpec.describe Contribution, type: :model do
       end
     end
 
-    describe '.pack10' do
+    describe '.packs' do
       it 'returns only pack10 contributions' do
-        expect(Contribution.pack10).to include(active_book, consumed_book)
-        expect(Contribution.pack10).not_to include(expired_book)
+        expect(Contribution.packs).to include(active_book, consumed_book)
+        expect(Contribution.packs).not_to include(expired_book)
       end
     end
   end

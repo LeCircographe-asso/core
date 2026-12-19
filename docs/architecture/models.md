@@ -42,8 +42,9 @@ Treize concerns dans `app/models/concerns/` :
 | `Membership` | Statusable, Dateable, BroadcastsDashboardStats |
 | `MembershipType` | RateKindable, Priceable, Humanizable, Versionable |
 | `MembershipCategory`, `Rate` | CatalogueDefault |
+| `GroupOffer` | Priceable, Versionable |
 | `Contribution` | Statusable, Dateable, BroadcastsDashboardStats |
-| `ContributionFormula` | RateKindable, Priceable, Humanizable, Versionable |
+| `ContributionFormula` | RateKindable, Priceable, Humanizable, Versionable, ContributionTerms |
 | `Payment` | Priceable, Humanizable, Statusable, Dateable, BroadcastsDashboardStats |
 | `PaymentLine` | Priceable |
 | `Attendance` | Dateable |
@@ -86,7 +87,7 @@ Contrôleurs : [`overview.md`, section Contrôleurs](overview.md#️-contrôleur
 
 ### 4.1 `Contribution` — deux validations de `sessions_remaining`
 
-`app/models/contribution.rb` a une validation `presence` (`if: :has_session_limit?`) **et** `sessions_remaining_validation`, qui revérifie présence/absence selon `is_pack10?`. À relire : doublon inoffensif ou contradiction.
+`app/models/contribution.rb` a une validation `presence` (`if: :has_session_limit?`) **et** `sessions_remaining_validation`, qui revérifie présence/absence selon `has_session_limit?`. À relire : doublon inoffensif ou contradiction.
 
 ### 4.2 `Membership#skip_overlap_validation` — attribut mort
 
@@ -94,7 +95,7 @@ Plus aucun code de `app/` ne le pose ; seule la validation `no_overlapping_activ
 
 ### 4.3 Versioning `MembershipType` / `ContributionFormula`
 
-`#update` n'accepte que les champs cosmétiques (`name`, `description`). `price_cents` (et pour `ContributionFormula` : `duration`, `rate_kind`, `membership_type_id`, `sessions_count`, `validity_days`) sont hors des strong params : les modifier en place réinterpréterait des achats passés.
+`#update` n'accepte que les champs cosmétiques (`name`, `description`). `price_cents` (et pour `ContributionFormula` : la durée, `sessions_count`, `lendable`, le tarif, `membership_type_id`) sont hors des strong params : les modifier en place réinterpréterait des achats passés.
 
 - **Changement de prix** : action `change_price` (`create_price_change!`). Version jamais vendue → prix corrigé en place. Version déjà vendue → elle est fermée (`effective_until`) et une nouvelle est créée ; les achats gardent leur prix. Tout ou rien : un prix refusé laisse la version en vente. Ce code vit dans `Versionable`, commun aux deux modèles.
 - **Traçabilité** : chaque changement est écrit dans `PriceChangeLog` (`action: "merged" | "versioned" | "archived" | "unarchived"`, `change_data`, `user`).

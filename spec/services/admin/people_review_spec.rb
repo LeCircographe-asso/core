@@ -27,6 +27,9 @@ RSpec.describe Admin::PeopleReview do
     unknown.update_column(:birth_date, nil) # rubocop:disable Rails/SkipsModelValidations
 
     expect(issues_for(baby)).to include(:birth_date_implausible)
+    expect(issues_for(unknown)).not_to include(:birth_date_missing)
+
+    create(:membership, person: unknown, membership_type: circus_type)
     expect(issues_for(unknown)).to include(:birth_date_missing)
   end
 

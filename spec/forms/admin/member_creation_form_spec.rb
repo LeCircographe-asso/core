@@ -85,11 +85,11 @@ RSpec.describe Admin::MemberCreationForm do
       end
     end
 
-    it 'requires a birth date, like the front desk' do
+    it 'needs only a name, like the front desk' do
       form = described_class.new(first_name: 'Jane', last_name: 'Doe')
 
-      expect { form.call }.not_to change(Person, :count)
-      expect(form.errors).to include(:birth_date)
+      expect { form.call }.to change(Person, :count).by(1)
+      expect { described_class.new(first_name: 'Jane', last_name: 'Doe').call }.not_to change(Person, :count)
     end
 
     context 'when attributes are invalid' do

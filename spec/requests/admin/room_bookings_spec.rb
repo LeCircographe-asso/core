@@ -220,6 +220,52 @@ RSpec.describe "Admin::RoomBookings", type: :request do
       expect(response.body).to include(I18n.l(Date.current.beginning_of_week, format: :long))
     end
 
+    describe "the agreed price" do
+      let(:page_text) { Nokogiri::HTML(response.body).at_css("article").text.squish }
+
+      before { login_as(admin) }
+
+      def agree_on(price) = patch(admin_room_booking_path(booking), params: { room_booking: { agreed_price_euros: price } })
+
+      it "is kept on the booking, without any payment" do
+        expect { agree_on("250,50") }.not_to change(Payment, :count)
+
+        expect(booking.reload.agreed_price_cents).to eq(25_050)
+        get admin_room_booking_path(booking)
+        expect(page_text).to include("Prix convenu : 250,50 € (repère, pas un paiement)")
+      end
+
+      it "tells free from not agreed yet" do
+        agree_on("0")
+        get admin_room_booking_path(booking)
+        expect(page_text).to include("Prix convenu : Gratuit")
+
+        agree_on("")
+        expect(booking.reload.agreed_price_cents).to be_nil
+      end
+
+      it "refuses an amount it cannot read instead of calling it free" do
+        [ "à voir", "-5" ].each do |amount|
+          agree_on(amount)
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+        expect(booking.reload.agreed_price_cents).to be_nil
+      end
+
+      it "never reaches the company, the volunteers or the public form" do
+        booking.update!(agreed_price_cents: 98_700, status: :confirmed, daily_start_time: "10:00", daily_end_time: "18:00")
+        mail = RoomBookingMailer.with(room_booking: booking, note: nil).confirmed
+        expect(mail.html_part.decoded + mail.text_part.decoded).not_to match(/987|convenu/)
+
+        login_as(create(:user, :volunteer))
+        get planning_admin_room_bookings_path(week: booking.starts_on)
+        expect(response.body).to include(booking.project_name)
+        expect(response.body).not_to match(/987 ?€|convenu/)
+
+        expect(ContactsController::ROOM_BOOKING_FIELDS.grep(/price/)).to be_empty
+      end
+    end
+
     describe "for a volunteer" do
       before { login_as(create(:user, :volunteer)) }
 

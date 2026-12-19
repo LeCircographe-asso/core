@@ -13,6 +13,35 @@ fr:
   membership_categories:
     membership_name: "Adhésion %{category}"
     or: " ou "
+  contribution_terms:
+    unlimited: "Séances illimitées"
+    sessions:
+      one: "1 séance"
+      other: "%{count} séances"
+    no_expiry: "%{sessions}, sans expiration"
+    same_day: "%{sessions}, le jour même"
+    during: "%{sessions} pendant %{duration}"
+    to_use_within: "%{sessions}, à utiliser en %{duration}"
+    units:
+      day:
+        one: "1 jour"
+        other: "%{count} jours"
+      month:
+        one: "1 mois"
+        other: "%{count} mois"
+      year:
+        one: "1 an"
+        other: "%{count} ans"
+  contribution_badge:
+    none: "Aucune"
+    sessions:
+      one: "1 séance"
+      other: "%{count} séances"
+    left:
+      one: "restante"
+      other: "restantes"
+    tooltip: "%{name} : %{terms}."
+    expires_on: "Expire le %{date}"
   membership_types:
     circus_required: "Adhésion %{category} active requise"
     circus_required_for_contribution: "Cette personne doit avoir une adhésion %{category} active pour acheter une cotisation"
@@ -155,6 +184,18 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      group_offer:
+        name: "Le nom"
+        membership_category: "L'adhésion"
+        people_count: "Le nombre de personnes"
+        price_cents: "Le prix"
+      contribution_formula:
+        name: "Le nom"
+        duration_value: "La durée"
+        duration_unit: "L'unité"
+        sessions_count: "Le nombre de séances"
+        lendable: "Le prêt"
+        price_cents: "Le prix"
       membership_category:
         name: "Le nom"
         training_access: "L'accès aux entraînements"
@@ -196,6 +237,8 @@ fr:
         unused: "Salle non utilisée"
       room_booking:
         days: "Jours particuliers"
+        agreed_price_euros: "Prix convenu (€)"
+        agreed_price_cents: "Le prix convenu"
         allow_overlap: "Garder malgré le conflit"
         project_name: "Projet"
         contact_name: "Nom du contact"
@@ -235,6 +278,20 @@ fr:
         image: "Image"
     errors:
       models:
+        group_offer:
+          newer_version: "Ce forfait a déjà un prix en vigueur"
+          attributes:
+            price_cents:
+              below_minimum: "doit faire au moins 1 € par personne, soit %{count} €"
+            base:
+              restrict_dependent_destroy:
+                has_many: "Suppression impossible : il a déjà été vendu. Archivez-le plutôt."
+        contribution_formula:
+          attributes:
+            base:
+              no_terms: "Indiquez une durée, un nombre de séances, ou les deux."
+            lendable:
+              not_a_pack: "est réservé aux carnets d'au moins 2 séances"
         membership_category:
           attributes:
             training_access:
@@ -333,8 +390,51 @@ fr:
         open: "Ouvert"
         close: "Fermé"
         archived: "Archivé"
+    group_offers:
+      new:
+        title: "Nouveau forfait de groupe"
+        subtitle: "Un prix total pour plusieurs adhésions prises ensemble."
+        name: "Nom"
+        name_placeholder: "Famille"
+        category: "Adhésion"
+        category_hint: "Chacun reçoit sa propre adhésion d'un an."
+        people_count: "Nombre de personnes"
+        people_count_hint: "Le nombre exact : l'accueil propose le forfait dès qu'il est atteint."
+        price: "Prix total (€)"
+        price_hint: "Pour tout le groupe. 1 € minimum par personne."
+        create: "Mettre en vente"
+      edit:
+        title: "Modifier le forfait"
+        locked_hint: "L'adhésion et le nombre de personnes ne changent plus : créez un autre forfait."
+        change_price: "Changer le prix"
+        change_price_sold: "Déjà vendu : le nouveau prix vaut à partir d'aujourd'hui, les anciens achats gardent le leur."
+        change_price_unsold: "Jamais vendu : le prix est simplement remplacé."
+        reason: "Raison du changement"
+        archive: "Archiver"
+        archive_hint: "Le forfait n'est plus proposé. Les adhésions déjà vendues ne changent pas."
+        confirm_archive: "Archiver « %{name} » ?"
+      create:
+        success: "Forfait créé : il est en vente."
+      update:
+        success: "Forfait mis à jour."
+      destroy:
+        success: "Forfait supprimé."
+      change_price:
+        success: "Prix du forfait mis à jour."
+      archive:
+        success: "Forfait archivé."
+      unarchive:
+        success: "Forfait de nouveau en vente."
     hubs:
       memberships:
+        groups: "Forfaits de groupe"
+        groups_intro: "Un prix total pour plusieurs adhésions prises ensemble, réglées en une fois."
+        new_group: "Ajouter un forfait"
+        no_group: "Aucun forfait de groupe."
+        group_terms:
+          one: "%{count} personne · adhésion %{category}"
+          other: "%{count} personnes · adhésion %{category}"
+        per_person: "Soit %{price} par personne"
         title: "Tarifs"
         subtitle: "Les adhésions et les cotisations vendues à l'accueil et affichées sur la page Adhérer"
         memberships: "Adhésions"
@@ -367,11 +467,6 @@ fr:
           zero: "Aucune vente"
           one: "1 vente"
           other: "%{count} ventes"
-        terms:
-          day: "1 séance, le jour même"
-          trimester: "Séances illimitées pendant 90 jours"
-          annual: "Séances illimitées pendant 1 an"
-          pack10: "%{count} séances, sans expiration"
         edit: "Modifier %{name}"
     membership_categories:
       new:
@@ -471,6 +566,9 @@ fr:
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
+        group_offer: "Forfait de groupe"
+        no_group_offer: "Sans forfait"
+        instead_of: "au lieu de"
         title: "Accueil"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
@@ -506,12 +604,13 @@ fr:
           first_name: "Prénom"
           last_name: "Nom"
           birth_date: "Date de naissance"
+          birth_date_hint: "Facultative, sauf pour une adhésion %{category}."
           email: "Email"
           phone: "Téléphone"
           emergency_contact: "Contact d'urgence"
           emergency_contact_hint: "Obligatoire pour qu'un mineur prenne une adhésion %{category}. Prérempli avec le payeur du panier."
           invite_account: "Envoyer le lien pour activer son espace en ligne"
-          invite_account_hint: "Adulte avec email uniquement. La personne choisira elle-même son mot de passe."
+          invite_account_hint: "Adulte avec email et date de naissance uniquement. La personne choisira elle-même son mot de passe."
           emergency_contact_name: "Nom du contact"
           emergency_contact_phone: "Téléphone du contact"
           submit: "Créer et ajouter au panier"
@@ -623,7 +722,7 @@ fr:
             hint: "Le montant ou le moyen n'était pas dans le fichier : l'argent manque dans les totaux."
           birth_date_missing:
             title: "Date de naissance manquante"
-            hint: "À demander à la personne."
+            hint: "À demander à la personne : la pratique la demande."
           birth_date_implausible:
             title: "Date de naissance impossible"
             hint: "Souvent une année mal tapée dans le fichier."
@@ -1024,6 +1123,9 @@ fr:
         event: "Événement"
         opening_hours: "Ouverture au public"
       show:
+        agreed_price: "Prix convenu :"
+        free: "Gratuit"
+        agreed_price_hint: "(repère, pas un paiement)"
         contact_message: "Voir le message d'origine"
         updated_by: "Modifiée par %{name} le %{date}"
         edit: "Modifier"
@@ -1047,6 +1149,7 @@ fr:
       form:
         status_hint: "« Option » et « Confirmée » demandent les heures."
         notify_requester: "Prévenir le demandeur par email si le statut passe à « Confirmée », « Refusée » ou « Annulée »"
+        agreed_price_hint: "Repère pour les admins : ni encaissé, ni compté dans les recettes, ni envoyé à la compagnie. Vide : pas encore convenu. 0 : gratuit."
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
         add_day: "+ Ajouter un jour"
@@ -1256,6 +1359,38 @@ fr:
         cancelled: "Ce paiement est annulé : son reçu n'est plus valable."
         missing: Aucun reçu n'a encore été émis pour ce don.
         resent: Reçu envoyé par email.
+    sumup_trials:
+      show:
+        title: Essai SumUp
+        subtitle: Ouvrir l'appli SumUp depuis le site, sur le téléphone Android de l'accueil.
+        payment_title: Essai du site
+        before_heading: Avant d'appuyer
+        before:
+          - Ouvrir cette page sur le téléphone Android où l'appli SumUp est installée et connectée.
+          - Noter si le lecteur Air est allumé ou en veille, pour voir s'il se réveille tout seul.
+          - Faire un essai payé, puis un autre annulé.
+        pay: Encaisser 1 €
+        real_money: C'est un vrai paiement, à rembourser ensuite dans l'appli SumUp. Rien n'est enregistré dans les paiements du site.
+        answer_heading: Réponse de SumUp
+        outcomes:
+          success: SumUp annonce que le paiement est passé.
+          failed: SumUp annonce que le paiement n'est pas passé.
+          unknown: Réponse inattendue, à considérer comme non payée.
+        failure_causes:
+          transaction-failed: Le paiement a été refusé ou annulé.
+          geolocation-required: La localisation du téléphone doit être activée.
+          invalid-param: Le lien envoyé par le site est incorrect.
+          invalid-token: La connexion à SumUp n'est pas valable.
+        details:
+          sent_reference: Référence envoyée par le site
+          returned_reference: Référence renvoyée par SumUp
+          transaction_code: Code de la transaction SumUp
+          message: Message de SumUp
+        missing: Absent de la réponse
+        not_a_proof: Cette réponse passe par le téléphone et peut être falsifiée. Vérifier le paiement dans l'appli SumUp.
+        retry: Nouvel essai
+        no_key: La clé d'affiliation SumUp manque.
+        no_key_help: "La créer dans le compte SumUp pour l'identifiant %{app_id}, puis l'ajouter aux credentials (sumup, affiliate_key)."
     audiences:
       show:
         title: Fréquentation
@@ -1417,9 +1552,14 @@ fr:
         destroyed: Type d'adhésion supprimé avec succès !
     new_person_rules:
       already_known: "%{name} a déjà une fiche (même nom, même date de naissance). Retrouvez-la avec la recherche."
+      namesake: "Une fiche existe déjà à ce nom : %{people}. Retrouvez-la avec la recherche, ou confirmez que c'est une autre personne."
+      confirm_namesake: "C'est une autre personne : créer la fiche quand même"
+    minor_field:
+      label: "Mineur (moins de 18 ans)"
+      hint: "À cocher seulement si la date de naissance n'est pas donnée."
     membership_requirements_fields:
       title: "À compléter sur la fiche"
-      birth_date_hint: "La date de naissance est obligatoire pour adhérer."
+      birth_date_hint: "Date de naissance : obligatoire seulement pour une adhésion %{category}."
       contact_hint: "Contact d'urgence : obligatoire pour un mineur qui prend une adhésion %{category}."
       birth_date: "Date de naissance"
       emergency_contact_name: "Nom du contact d'urgence"
@@ -1543,6 +1683,32 @@ fr:
       destroy:
         signed_out: Déconnecté avec succès !
     contribution_formulas:
+      new:
+        title: "Nouvelle cotisation"
+        name: "Nom"
+        name_placeholder: "Mensuel"
+        name_hint: "Affiché à l'accueil et sur la page Adhérer. Pour un autre tarif, dites-le dans le nom : « Mensuel réduit »."
+        duration: "Durée"
+        duration_value: "Nombre"
+        duration_unit: "Unité"
+        duration_hint: "Vide : sans expiration. 1 jour : le jour même. Sinon de date à date : 1 mois pris le 12 va jusqu'au 12."
+        units:
+          day: "jour(s)"
+          month: "mois"
+          year: "an(s)"
+        sessions: "Nombre de séances"
+        sessions_hint: "Vide : séances illimitées."
+        lendable: "Peut être prêté"
+        lendable_hint: "Pour un carnet : une autre personne avec l'adhésion peut utiliser ses séances."
+        rate: "Tarif"
+        price: "Prix (€)"
+        description: "Description"
+        create: "Mettre en vente"
+      show:
+        terms: "Ce qu'elle donne"
+        lending: "Prêt"
+        lendable: "Peut être prêté"
+        not_lendable: "Ne se prête pas"
       create:
         success: Formule de cotisation créée avec succès !
       update:
@@ -1923,6 +2089,7 @@ fr:
       contribution_fallback: Cotisation
       donation_fallback: Don
     descriptions:
+      group_offer: "%{line} (forfait %{name})"
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
@@ -2031,13 +2198,17 @@ fr:
       paid_on_out_of_range: "doit être entre le %{from} et le %{to}"
       payment_total_mismatch: "Le total (%{total}) doit rester égal à la somme des articles vendus (%{lines})."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
+      contribution_not_lendable: "Ce carnet ne peut pas servir à cette personne : il doit être prêtable et en cours, avec des séances restantes, et la personne doit avoir une adhésion %{category} en cours."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
-      membership_needs_birth_date: "La date de naissance de %{name} est obligatoire pour adhérer."
+      membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
+      group_offer_unavailable: "Ce forfait n'est plus en vente : rechargez la page."
+      group_offer_not_cheaper: "Le forfait « %{name} » ne fait plus payer moins : rechargez la page."
+      group_offer_mismatch: "Le forfait « %{name} » demande %{expected} adhésions %{category} dans ce passage : il y en a %{count}."
       success: "Passage enregistré."
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
@@ -2315,6 +2486,8 @@ fr:
         confirm: Confirmer
         cancel: Retour
       opening_hours:
+        volunteers: "Selon la disponibilité des bénévoles"
+        next_opening: "Prochaine ouverture : %{day}, %{hours}"
         week: Semaine du %{from} au %{to}
         caption: Horaires d'ouverture de la semaine
         day: Jour
@@ -2523,13 +2696,22 @@ fr:
         search_label: Rechercher une question
         search_placeholder: Rechercher (tarif, horaires…)
         categories_label: Catégories de la FAQ
-        categories_title: Thèmes
         eyebrow: On te répond
         no_result: Aucune question ne correspond à cette recherche.
         try_examples: 'Essaie par exemple :'
         not_found_title: Pas trouvé ta réponse ?
         not_found_body: Écris-nous, on te répond avec plaisir.
         write_us: Nous écrire
+        essentials:
+          eyebrow: "Infos pratiques"
+          heading: "L'essentiel avant de venir"
+          hours_link: "Tous les horaires"
+          address: "Nous trouver"
+          city_and_bus: "%{city} · Bus 15 (Tisséo)"
+          map_link: "Voir le plan"
+          membership: "Adhésion annuelle"
+          other_rate: "tarif %{rate} %{price}"
+          prices_link: "Tous les tarifs"
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'
@@ -2699,13 +2881,14 @@ fr:
             - Vie associative & bénévolat
             - Communauté & partage de matériel
         memberships:
+          group_offer: "%{name} (%{count} personnes) — %{price}"
           eyebrow: Adhésion annuelle
           heading: Types & tarifs
           from: dès %{price}
           other_rate: "Tarif %{rate} — %{price}"
           per_year: / an
           payment: Paiement sur place — CB ou espèces. Reçu fiscal sur demande.
-          bring: "Pour ta fiche, on te demandera ton nom, ton prénom et ta date de naissance."
+          bring: "Pour ta fiche, on te demandera ton nom et ton prénom, et ta date de naissance pour une adhésion %{category}."
           visitor:
             name: Adhésion visiteur
             badge: don libre
@@ -2714,6 +2897,7 @@ fr:
             name: Adhésion cirque
             detail: Entraînements libres · date à date.
         contributions:
+          rate: "Tarif %{rate}"
           eyebrow: Cotisations
           heading: Autogestion du lieu
           intro: Choisis la formule qui colle à ta pratique.

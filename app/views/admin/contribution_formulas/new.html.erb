@@ -1,104 +1,61 @@
-<div class="bg-gray-50 py-6">
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
   <div class="page-container max-w-2xl">
-    <!-- Header -->
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white">Nouvelle Formule de Cotisation</h1>
-        <p class="text-green-100 mt-1"><%= t("membership_types.circus_required_for_formulas", category: MembershipCategory.training_names) %></p>
-      </div>
-    </div>
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t("membership_types.circus_required_for_formulas", category: MembershipCategory.training_names) } do %><% end %>
 
-    <!-- Formulaire -->
-    <div class="surface-card">
-      <div class="px-6 py-4 border-b border-gray-200">
-        <h2 class="text-lg font-semibold text-gray-900">Informations de la Formule</h2>
+    <%= form_with model: [ :admin, @contribution_formula ], class: "surface-card space-y-6 p-6" do |form| %>
+      <%= render "admin/shared/form_errors", record: @contribution_formula %>
+
+      <div>
+        <%= form.label :name, t(".name"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :name, required: true, placeholder: t(".name_placeholder"), class: "admin-field mt-1" %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".name_hint") %></p>
       </div>
 
-      <div class="p-6">
-        <%= form_with model: [:admin, @contribution_formula], local: true, class: "space-y-6" do |form| %>
-          <% if @contribution_formula.errors.any? %>
-            <div class="bg-red-50 border border-red-200 rounded-md p-4">
-              <div class="flex">
-                <div class="flex-shrink-0">
-                  <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                  </svg>
-                </div>
-                <div class="ml-3">
-                  <h3 class="text-sm font-medium text-red-800">Erreurs à corriger :</h3>
-                  <div class="mt-2 text-sm text-red-700">
-                    <ul class="list-disc list-inside space-y-1">
-                      <% @contribution_formula.errors.full_messages.each do |message| %>
-                        <li><%= message %></li>
-                      <% end %>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          <% end %>
+      <fieldset class="min-w-0">
+        <legend class="text-sm font-medium text-gray-700"><%= t(".duration") %></legend>
+        <div class="mt-1 flex flex-wrap gap-3">
+          <%= form.number_field :duration_value, min: 1, max: 1000, class: "admin-field w-28", aria: { label: t(".duration_value"), describedby: "duration-hint" } %>
+          <%= form.select :duration_unit, ContributionTerms::UNITS.map { |unit| [ t(".units.#{unit}"), unit ] }, { selected: @contribution_formula.duration_unit || "month" }, { class: "admin-field w-36", aria: { label: t(".duration_unit") } } %>
+        </div>
+        <p id="duration-hint" class="mt-1 text-sm text-gray-500"><%= t(".duration_hint") %></p>
+      </fieldset>
 
-          <div>
-            <%= form.label :name, "Nom de la formule", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.text_field :name,
-                class: "admin-field mt-1",
-                placeholder: "ex: Trimestriel" %>
-          </div>
-
-          <div>
-            <%= form.label :duration, "Durée", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.select :duration,
-                options_for_select(ContributionFormula.durations.keys.map { |d| [ ContributionFormula.humanize_contribution_duration(d), d ] }, @contribution_formula.duration),
-                {},
-                { class: "admin-field mt-1" } %>
-          </div>
-
-          <div>
-            <%= form.label :rate_id, "Tarif", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.collection_select :rate_id, Rate.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
-          </div>
-
-          <div>
-            <%= form.label :price_euros, "Prix (€)", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.number_field :price_euros, step: "0.01", min: "0",
-                class: "admin-field mt-1",
-                placeholder: "ex: 60.00" %>
-            <p class="mt-1 text-sm text-gray-500">Prix en euros (ex: 60.00 pour 60€)</p>
-          </div>
-
-          <div>
-            <%= form.label :sessions_count, "Nombre de séances", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.number_field :sessions_count, min: 1,
-                class: "admin-field mt-1",
-                placeholder: "ex: 10" %>
-            <p class="mt-1 text-sm text-gray-500">Pour un carnet seulement. Un carnet n'expire pas.</p>
-          </div>
-
-          <div>
-            <%= form.label :description, "Description", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.text_area :description,
-                rows: 3,
-                class: "admin-field mt-1",
-                placeholder: "Description de la formule..." %>
-          </div>
-
-          <div>
-            <%= form.label :effective_from, "Date d'effet", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.date_field :effective_from,
-                class: "admin-field mt-1" %>
-            <p class="mt-1 text-sm text-gray-500">Date à partir de laquelle cette formule est valide</p>
-          </div>
-
-          <%= form.hidden_field :version, value: 1 %>
-
-          <div class="flex justify-end space-x-3">
-            <%= link_to "Annuler", admin_hubs_memberships_path,
-                class: "admin-btn-secondary" %>
-            <%= form.submit "Créer la formule",
-                class: "admin-btn-primary" %>
-          </div>
-        <% end %>
+      <div>
+        <%= form.label :sessions_count, t(".sessions"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :sessions_count, min: 1, class: "admin-field mt-1 max-w-28", aria: { describedby: "sessions-hint" } %>
+        <p id="sessions-hint" class="mt-1 text-sm text-gray-500"><%= t(".sessions_hint") %></p>
       </div>
-    </div>
+
+      <label class="flex min-h-11 items-start gap-3 text-sm text-gray-900">
+        <%= form.check_box :lendable, class: "mt-0.5 size-4 rounded border-gray-300 text-brand-accent focus:ring-brand-accent" %>
+        <span>
+          <span class="block font-medium"><%= t(".lendable") %></span>
+          <span class="block text-gray-600"><%= t(".lendable_hint") %></span>
+        </span>
+      </label>
+
+      <div>
+        <%= form.label :rate_id, t(".rate"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :rate_id, Rate.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
+      </div>
+
+      <div>
+        <%= form.label :price_euros, t(".price"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :price_euros, required: true, step: "0.01", min: "0.01", inputmode: "decimal", class: "admin-field mt-1 max-w-40" %>
+      </div>
+
+      <div>
+        <%= form.label :description, t(".description"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_area :description, rows: 2, class: "admin-field mt-1" %>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+        <%= form.submit t(".create"), class: "admin-btn-primary" %>
+      </div>
+    <% end %>
   </div>
 </div>
