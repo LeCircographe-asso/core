@@ -72,13 +72,5 @@ RSpec.describe "Events", type: :request do
       expect(response.body).to include(published.title)
       expect(response.body).not_to include(draft.title)
     end
-
-    it "shows the category and the price on the activities cards" do
-      create(:event, :upcoming, :workshop, status: :published, price_cents: 800)
-
-      get upcoming_events_path, headers: { "Turbo-Frame" => "activities-upcoming" }
-
-      expect(response.body).to include(I18n.t("events.categories.workshop"), "8,00 €")
-    end
   end
 end

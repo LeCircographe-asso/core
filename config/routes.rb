@@ -146,7 +146,6 @@ Rails.application.routes.draw do
 
   resources :events, only: %i[show index] do
     get :upcoming, on: :collection
-    get :past, on: :collection
   end
 
   resources :gallery_albums, only: :show, path: "galerie", param: :slug

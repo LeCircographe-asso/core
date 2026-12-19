@@ -43,7 +43,7 @@
   }
 
   .space-panel {
-    @apply overflow-hidden rounded-[28px] bg-white shadow-lg;
+    @apply overflow-hidden rounded-[28px] bg-white/95 shadow-lg;
   }
 
   .space-panel__head {

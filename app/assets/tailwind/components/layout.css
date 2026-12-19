@@ -82,23 +82,6 @@
     @apply scroll-mt-[5.25rem] md:scroll-mt-28 lg:scroll-mt-32;
   }
 
-  .public-carousel-media {
-    aspect-ratio: 4 / 5;
-  }
-
-  @media (min-width: 640px) {
-    .public-carousel-media {
-      aspect-ratio: 4 / 3;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .public-carousel-media {
-      aspect-ratio: auto;
-      height: 24rem;
-    }
-  }
-
   /* Typography primitives */
   /* Petite ligne en majuscules au-dessus des titres de section (pages publiques). */
   .section-eyebrow {

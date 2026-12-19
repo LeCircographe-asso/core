@@ -30,13 +30,9 @@ class PagesController < ApplicationController
     end
 
     if params[:id] == "news"
-      @upcoming_events = Event.published.upcoming.by_date.limit(6)
-      @past_events = Event.published.past.order(date: :desc).limit(6)
+      @upcoming_events = Event.published.upcoming.by_date.with_attached_image.with_rich_text_description.limit(2)
+      @past_events = Event.published.past.order(date: :desc).with_attached_image.with_rich_text_description.limit(2)
       @latest_posts = Blog.published.latest_first.limit(6) if FeatureFlag.enabled?(:blog)
-      # Même repli que la page galerie (voir plus bas) : vraies photos si la
-      # galerie a été peuplée, sinon le pool d'images génériques existant.
-      # Albums publiés seulement, tirés au hasard par la base.
-      @news_carousel_photos = GalleryPhoto.publicly_visible.with_attached_image.random_sample(12).to_a
     end
 
     if params[:id] == "contact_us"

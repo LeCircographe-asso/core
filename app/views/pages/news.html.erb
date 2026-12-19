@@ -1,222 +1,76 @@
 <% content_for :title, t("views.pages.news.page_title") %>
 <% content_for :description, t("views.pages.news.meta_description") %>
 
-<section class="public-hero-shell mb-14">
-  <%= responsive_image_tag hero_image(:news_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
-  <div class="hero-overlay"></div>
-  <div class="hero-panel public-hero-panel-centered">
-    <p class="public-hero-eyebrow"><%= t("views.pages.news.eyebrow") %></p>
-    <h1 class="public-hero-title"><%= t("views.pages.news.heading") %></h1>
-    <p class="public-hero-body-wide"><%= t("views.pages.news.intro") %></p>
-  </div>
-</section>
-
-<section id="pratiques-regulieres" class="public-section-shell public-anchor-section" data-gsap-reveal="self">
-  <header class="max-w-4xl mx-auto text-center space-y-4">
-    <p class="section-eyebrow"><%= t("views.pages.news.circus.eyebrow") %></p>
-    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t("views.pages.news.circus.heading") %></h2>
-    <p class="text-base sm:text-lg text-gray-700 leading-relaxed"><%= t("views.pages.news.circus.intro") %></p>
-  </header>
-  <div class="max-w-5xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-    <article class="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-sm space-y-4">
-      <h3 class="text-xl font-semibold text-gray-900"><%= t("views.pages.news.circus.autonomy.title") %></h3>
-      <p class="text-gray-700 leading-relaxed"><%= t("views.pages.news.circus.autonomy.body") %></p>
-    </article>
-    <article class="p-6 sm:p-8 rounded-3xl bg-white border border-gray-100 shadow-sm space-y-4">
-      <h3 class="text-xl font-semibold text-gray-900"><%= t("views.pages.news.circus.companies.title") %></h3>
-      <p class="text-gray-700 leading-relaxed"><%= t("views.pages.news.circus.companies.body") %></p>
-    </article>
-  </div>
-</section>
-
-<section id="arts-graphiques" class="py-12 sm:py-14 lg:py-16 px-4 sm:px-8" data-gsap-reveal="self">
-  <div class="public-surface max-w-5xl mx-auto overflow-hidden">
-    <div class="flex flex-col lg:flex-row">
-      <div class="lg:w-2/5 h-60 lg:h-auto">
-        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: half_page_image_sizes, class: "w-full h-full object-cover", alt: t("views.pages.news.graphics.image_alt") %>
-      </div>
-      <div class="lg:w-3/5 p-6 sm:p-8 space-y-4">
-        <p id="pratiques-visuelles" class="section-eyebrow"><%= t("views.pages.news.graphics.eyebrow") %></p>
-        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t("views.pages.news.graphics.heading") %></h2>
-        <p class="text-base sm:text-lg text-gray-700 leading-relaxed"><%= t("views.pages.news.graphics.body_1") %></p>
-        <p class="text-gray-700 leading-relaxed"><%= t("views.pages.news.graphics.body_2") %></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="evenements" class="public-section-shell space-y-10" data-gsap-reveal="self">
-  <header class="max-w-4xl mx-auto text-center space-y-4">
-    <p class="section-eyebrow"><%= t("views.pages.news.events.eyebrow") %></p>
-    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t(blog_enabled? ? "views.pages.news.events.heading" : "views.pages.news.events.heading_without_news") %></h2>
-    <p class="text-base sm:text-lg text-gray-700 leading-relaxed"><%= t(blog_enabled? ? "views.pages.news.events.intro" : "views.pages.news.events.intro_without_news") %></p>
-  </header>
-
-  <section class="public-card-shell space-y-8"
-           data-controller="tabs"
-           data-tabs-initial-value="avenir"
-           data-tabs-active-class="activities-tab--active">
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div class="text-left">
-        <p class="section-eyebrow"><%= t("views.pages.news.events.filter_eyebrow") %></p>
-        <h3 class="text-xl sm:text-2xl font-semibold text-gray-800"><%= t("views.pages.news.events.filter_heading") %></h3>
-      </div>
-      <div role="tablist" class="flex flex-wrap gap-2" aria-label="<%= t("views.pages.news.events.filter_label") %>">
-        <button type="button" role="tab" id="news-tab-avenir" aria-controls="news-panel-avenir" data-tabs-target="trigger" data-tabs-name-value="avenir"
-                class="activities-tab tab-filter"
-                data-action="tabs#select keydown->tabs#move">
-          <%= t("views.pages.news.events.tabs.upcoming") %>
-        </button>
-        <button type="button" role="tab" id="news-tab-passes" aria-controls="news-panel-passes" data-tabs-target="trigger" data-tabs-name-value="passes"
-                class="activities-tab tab-filter"
-                data-action="tabs#select keydown->tabs#move">
-          <%= t("views.pages.news.events.tabs.past") %>
-        </button>
-        <% if blog_enabled? %>
-        <button type="button" role="tab" id="news-tab-actus" aria-controls="news-panel-actus" data-tabs-target="trigger" data-tabs-name-value="actus"
-                class="activities-tab tab-filter"
-                data-action="tabs#select keydown->tabs#move">
-          <%= t("views.pages.news.events.tabs.news") %>
-        </button>
+<div class="space-y-6 pb-12" data-controller="tabs" data-tabs-initial-value="avenir" data-tabs-active-class="activities-tab--active">
+  <section class="public-hero-shell">
+    <%= responsive_image_tag hero_image(:news_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+    <div class="hero-overlay"></div>
+    <div class="hero-panel public-hero-panel-centered">
+      <p class="public-hero-eyebrow"><%= t("views.pages.news.eyebrow") %></p>
+      <h1 class="public-hero-title"><%= t("views.pages.news.heading") %></h1>
+      <p class="public-hero-body-wide"><%= t("views.pages.news.intro") %></p>
+      <div role="tablist" class="mt-5 flex flex-wrap justify-center gap-2" aria-label="<%= t("views.pages.news.events.filter_label") %>">
+        <% { avenir: :upcoming, passes: :past, actus: (:news if blog_enabled?) }.compact.each do |name, label| %>
+          <button type="button" role="tab" id="news-tab-<%= name %>" aria-controls="news-panel-<%= name %>" data-tabs-target="trigger" data-tabs-name-value="<%= name %>"
+                  class="activities-tab tab-filter" data-action="tabs#select keydown->tabs#move"><%= t("views.pages.news.events.tabs.#{label}") %></button>
         <% end %>
       </div>
-    </header>
+    </div>
+  </section>
 
-    <div class="space-y-6">
-      <div id="news-panel-avenir" aria-labelledby="news-tab-avenir" data-tabs-target="panel" data-tabs-name-value="avenir" class="space-y-6" role="tabpanel">
-        <turbo-frame id="activities-upcoming" target="_top" loading="lazy" src="<%= upcoming_events_path %>">
-          <%= render "pages/news/events_grid", events: @upcoming_events %>
-        </turbo-frame>
-      </div>
+  <section id="evenements" class="public-anchor-section" aria-label="<%= t("views.pages.news.events.heading") %>">
+    <%# Deux événements au plus par onglet, pour ne pas charger la page. %>
+    <div id="news-panel-avenir" aria-labelledby="news-tab-avenir" data-tabs-target="panel" data-tabs-name-value="avenir" role="tabpanel">
+      <% if @upcoming_events.any? %>
+        <% following = @upcoming_events.second %>
+        <div class="<%= class_names("grid gap-6", "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]": following) %>">
+          <%= render "pages/news/event_poster", event: @upcoming_events.first %>
+          <%= render "shared/event_card", event: following if following %>
+        </div>
+      <% else %>
+        <div class="public-surface space-y-4 p-6 text-center sm:p-8">
+          <p class="mx-auto max-w-2xl text-base leading-relaxed text-gray-700"><%= t("views.shared.events.empty") %></p>
+          <%= link_to t("views.pages.news.events.newsletter"), "#newsletter-footer", class: "btn-primary", data: { controller: "smooth-scroll", action: "smooth-scroll#go" } %>
+        </div>
+      <% end %>
+    </div>
 
-      <div id="news-panel-passes" aria-labelledby="news-tab-passes" data-tabs-target="panel" data-tabs-name-value="passes" class="space-y-6 hidden" role="tabpanel" aria-hidden="true">
-        <turbo-frame id="activities-past" target="_top" loading="lazy" src="<%= past_events_path %>">
-          <%= render "pages/news/events_grid", events: @past_events %>
-        </turbo-frame>
-      </div>
+    <div id="news-panel-passes" aria-labelledby="news-tab-passes" data-tabs-target="panel" data-tabs-name-value="passes" class="hidden" role="tabpanel" aria-hidden="true">
+      <% if @past_events.any? %>
+        <div class="grid gap-6 md:grid-cols-2"><%= render partial: "shared/event_card", collection: @past_events, as: :event %></div>
+      <% else %>
+        <p class="public-surface p-6 text-center text-base text-gray-700 sm:p-8"><%= t("views.pages.news.events.no_past") %></p>
+      <% end %>
+    </div>
 
-      <% if blog_enabled? %>
-      <div id="news-panel-actus" aria-labelledby="news-tab-actus" data-tabs-target="panel" data-tabs-name-value="actus" class="space-y-6 hidden" role="tabpanel" aria-hidden="true">
+    <% if blog_enabled? %>
+      <div id="news-panel-actus" aria-labelledby="news-tab-actus" data-tabs-target="panel" data-tabs-name-value="actus" class="hidden" role="tabpanel" aria-hidden="true">
         <turbo-frame id="activities-blogs" target="_top" loading="lazy" src="<%= latest_blogs_path %>">
           <%= render "pages/news/blog_grid", blogs: @latest_posts %>
         </turbo-frame>
       </div>
+    <% end %>
+  </section>
+
+  <%# Ce qui se passe toute l'année. Les id servent aux liens de la page Le Lieu. %>
+  <section class="public-surface p-5 sm:p-8" aria-labelledby="year-heading" data-gsap-reveal="self">
+    <h2 id="year-heading" class="font-circographe text-2xl leading-tight text-brand-primary sm:text-3xl"><%= t("views.pages.news.year.heading") %></h2>
+    <div class="mt-5 grid gap-6 md:grid-cols-3">
+      <% [ [ "pratiques-regulieres", :circus, hero_image(:association_circus_card), adhesion_path(anchor: "horaires") ],
+           [ "pratiques-visuelles", :graphics, hero_image(:association_graphics_card), page_path("gallery") ],
+           [ "autres-projets", :projects, "hero_19.webp", page_path("contact_us", anchor: "contact-form") ] ].each do |id, key, photo, path| %>
+        <article id="<%= id %>" class="public-anchor-section flex items-start gap-4 md:block">
+          <%= responsive_image_tag photo, sizes: "(min-width: 768px) 340px, 80px", alt: "", loading: "lazy", decoding: "async",
+                class: "size-20 shrink-0 rounded-2xl object-cover md:aspect-[9/5] md:h-auto md:w-full" %>
+          <div class="min-w-0 md:pt-4">
+            <h3 class="text-lg font-semibold leading-snug text-gray-900"><%= t("views.pages.news.year.#{key}.title") %></h3>
+            <p class="mt-1 text-base leading-normal text-gray-700"><%= t("views.pages.news.year.#{key}.body") %></p>
+            <%= link_to path, class: "inline-flex min-h-11 items-center gap-2 font-semibold text-brand-primary underline-offset-4 hover:underline" do %>
+              <%= t("views.pages.news.year.#{key}.link") %> <span aria-hidden="true">→</span>
+            <% end %>
+          </div>
+        </article>
       <% end %>
     </div>
   </section>
-</section>
-
-<section id="autres-projets" class="py-12 sm:py-14 lg:py-16 px-4 sm:px-8" data-gsap-reveal="self">
-  <div class="public-surface max-w-5xl mx-auto overflow-hidden"
-       data-controller="accordion">
-
-    <div class="p-8 sm:p-10 text-center space-y-3 border-b border-gray-100">
-      <p class="section-eyebrow"><%= t("views.pages.news.projects.eyebrow") %></p>
-      <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t("views.pages.news.projects.heading") %></h2>
-      <p class="text-base sm:text-lg text-gray-700 leading-relaxed"><%= t("views.pages.news.projects.intro") %></p>
-    </div>
-
-    <details id="projet-ateliers" open>
-      <summary class="accordion-summary group w-full flex items-center justify-between gap-4 px-6 sm:px-8 py-5 text-left hover:bg-gray-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary"
-               data-action="click->accordion#toggle">
-        <h3 class="text-lg font-semibold text-gray-900 transition-colors duration-200 group-hover:text-brand-accent"><%= t("views.pages.news.projects.workshops.title") %></h3>
-        <svg class="accordion-icon shrink-0 w-5 h-5 text-brand-primary/70" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-        </svg>
-      </summary>
-      <div class="px-6 sm:px-8 pb-6" data-accordion-panel>
-        <p class="text-gray-700 leading-relaxed"><%= t("views.pages.news.projects.workshops.body") %></p>
-      </div>
-    </details>
-
-    <div class="projet-sep" aria-hidden="true" data-gsap-reveal-line></div>
-
-    <details id="projet-rencontres">
-      <summary class="accordion-summary group w-full flex items-center justify-between gap-4 px-6 sm:px-8 py-5 text-left hover:bg-gray-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary"
-               data-action="click->accordion#toggle">
-        <h3 class="text-lg font-semibold text-gray-900 transition-colors duration-200 group-hover:text-brand-accent"><%= t("views.pages.news.projects.meetings.title") %></h3>
-        <svg class="accordion-icon shrink-0 w-5 h-5 text-brand-primary/70" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-        </svg>
-      </summary>
-      <div class="px-6 sm:px-8 pb-6" data-accordion-panel>
-        <p class="text-gray-700 leading-relaxed"><%= t("views.pages.news.projects.meetings.body") %></p>
-      </div>
-    </details>
-
-    <div class="projet-sep" aria-hidden="true" data-gsap-reveal-line></div>
-
-    <details id="projet-capsules">
-      <summary class="accordion-summary group w-full flex items-center justify-between gap-4 px-6 sm:px-8 py-5 text-left hover:bg-gray-50 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary"
-               data-action="click->accordion#toggle">
-        <h3 class="text-lg font-semibold text-gray-900 transition-colors duration-200 group-hover:text-brand-accent"><%= t("views.pages.news.projects.capsules.title") %></h3>
-        <svg class="accordion-icon shrink-0 w-5 h-5 text-brand-primary/70" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-        </svg>
-      </summary>
-      <div class="px-6 sm:px-8 pb-6" data-accordion-panel>
-        <p class="text-gray-700 leading-relaxed"><%= t("views.pages.news.projects.capsules.body") %></p>
-      </div>
-    </details>
-
-  </div>
-</section>
-
-<style nonce="<%= content_security_policy_nonce %>">
-  .projet-sep {
-    height: 1px;
-    background: linear-gradient(to right, transparent, rgba(31,92,85,0.25) 20%, rgba(31,92,85,0.25) 80%, transparent);
-    transform-origin: center;
-  }
-</style>
-
-<section class="py-10 sm:py-16" data-gsap-reveal="self">
-  <div class="w-full relative">
-    <div class="carousel overflow-hidden rounded-2xl md:[--carousel-per-view:2] xl:[--carousel-per-view:3] md:[--carousel-gap:20px] xl:[--carousel-gap:24px]"
-         data-controller="carousel">
-      <div class="carousel-track mb-4 sm:mb-8" data-carousel-target="track" tabindex="0" role="region" aria-label="<%= t("views.pages.news.photos.label") %>">
-        <%# Vraies photos de la galerie si elle est peuplée, sinon repli sur le pool générique — même logique que pages/gallery. %>
-        <% if @news_carousel_photos.present? %>
-          <% @news_carousel_photos.each_with_index do |photo, index| %>
-            <div class="carousel-slide">
-              <div class="public-carousel-media rounded-2xl flex justify-center items-center overflow-hidden bg-gray-100 select-none">
-                <%= image_tag url_for(photo.full),
-                              alt: t("views.pages.news.photos.alt", position: index + 1),
-                              draggable: false,
-                              class: "object-cover w-full h-full",
-                              loading: (index.zero? ? "eager" : "lazy"),
-                              decoding: "async" %>
-              </div>
-            </div>
-          <% end %>
-        <% else %>
-          <% news_carousel_image_sources(limit: 12).each_with_index do |filename, index| %>
-            <div class="carousel-slide">
-              <div class="public-carousel-media rounded-2xl flex justify-center items-center overflow-hidden bg-gray-100 select-none">
-                <%= responsive_image_tag filename, sizes: half_page_image_sizes,
-                              alt: t("views.pages.news.photos.alt", position: index + 1),
-                              draggable: false,
-                              class: "object-cover w-full h-full",
-                              loading: (index.zero? ? "eager" : "lazy"),
-                              decoding: "async" %>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
-      </div>
-      <div class="carousel-dots flex justify-center items-center gap-1.5 py-3 min-h-[2rem]" data-carousel-target="dots"></div>
-      <%= render "shared/carousel_arrows", wrapper_class: "absolute inset-y-0 left-0 right-0 flex justify-between items-center pointer-events-none z-20 px-1 sm:px-2", button_class: "pointer-events-auto touch-manipulation", prev_label: t("views.pages.news.photos.previous"), next_label: t("views.pages.news.photos.next") %>
-    </div>
-  </div>
-
-  <div class="mt-6 text-center" data-gsap-reveal="self">
-    <%= link_to t("views.pages.news.photos.all"), page_path("gallery"), class: "public-cta-pill" %>
-  </div>
-</section>
-
-<section class="text-center mt-12 mb-20 space-y-4" data-gsap-reveal="self">
-  <div class="public-surface max-w-3xl mx-auto px-6 sm:px-10 py-8 space-y-4">
-    <p class="text-lg text-gray-700 font-medium"><%= t("views.pages.news.cta.body") %></p>
-    <%= link_to t("views.pages.news.cta.button"), page_path("news", anchor: "evenements"), class: "public-cta" %>
-  </div>
-</section>
+</div>

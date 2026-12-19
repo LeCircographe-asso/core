@@ -84,9 +84,8 @@ Ajouter un plugin plus tard coûte environ 3 Ko compressés (SplitText 3,1 ; Ine
 
 **Reste à faire (proposé)** :
 - **`gsap.matchMedia()`** au lieu de tester `prefersReducedMotion()` dans chaque script : si l'utilisateur change le réglage, les animations s'annulent toutes seules, et le nettoyage est fait pour nous.
-- Petit détail : `accordion`. Si on change de page pendant les 0,3 s d'animation, `globalTimeline.clear()` tue l'animation sans remettre la hauteur, et la copie gardée en cache par Turbo garde un `height` en dur. Il suffit d'ajouter un `clearProps` dans le nettoyage.
 
-**Fichiers (reste)** : `public_animations.js`, `turbo_page_reveal.js`, `home_animations.js`, `accordion_controller.js`.
+**Fichiers (reste)** : `public_animations.js`, `turbo_page_reveal.js`, `home_animations.js`.
 
 ## 4. SplitText pour les titres
 

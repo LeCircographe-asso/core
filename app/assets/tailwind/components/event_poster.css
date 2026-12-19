@@ -1,0 +1,21 @@
+/* Le prochain événement, en grande affiche (pages/news/_event_poster). Le texte est dans le flux : l'affiche grandit avec lui. */
+@layer components {
+  .event-poster {
+    @apply relative flex min-h-[29rem] items-end overflow-hidden rounded-[28px] bg-black text-white shadow-lg;
+  }
+
+  /* Le voile monte derrière le texte : assez sombre pour le lire sur une photo blanche, sans la cacher. */
+  .event-poster__text {
+    @apply relative w-full space-y-2.5 px-5 pb-6 pt-28 sm:px-9 sm:pb-9 sm:pt-40;
+    background: linear-gradient(to top, rgb(8 20 18 / 0.9), rgb(8 20 18 / 0.68) calc(100% - 6rem), transparent);
+  }
+
+  .event-poster__date {
+    @apply absolute right-4 top-4 z-10 min-w-24 rounded-2xl bg-white px-4 py-3.5 text-center font-circographe text-brand-primary shadow-lg sm:right-7 sm:top-7 sm:min-w-28;
+  }
+
+  .event-poster__link {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white max-sm:w-full;
+    margin-top: 1.25rem;
+  }
+}

@@ -170,22 +170,40 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response.body).not_to include("Abonne-toi à la newsletter")
     end
 
-    it "affiche les vraies photos de la galerie dans le carrousel quand elle est peuplée (une seule slide, pas le pool de 12)" do
-      image_path = Rails.root.join("app/assets/images/lelieu1.webp")
-      GalleryPhoto.create!(image: { io: File.open(image_path), filename: "lelieu1.webp" })
+    it "shows the next event as a poster and one more, no further", :aggregate_failures do
+      create(:event, :workshop, status: :published, name: "Cabaret", date: 2.days.from_now, price_cents: 800)
+      create(:event, status: :published, name: "Spectacle", date: 5.days.from_now)
+      create(:event, status: :published, name: "Plus tard", date: 9.days.from_now)
+      create(:event, status: :draft, name: "Secret", date: 1.day.from_now)
 
       get actualites_path
 
-      expect(response.body.scan("carousel-slide\"").count).to eq(1)
+      panel = Nokogiri::HTML(response.body).at_css("#news-panel-avenir")
+      expect(panel.at_css(".event-poster").text.squish).to include("Cabaret", I18n.t("events.categories.workshop"), "8,00 €")
+      expect(panel.css("h3").map { |title| title.text.strip }).to eq([ "Spectacle" ])
+      expect(response.body).not_to include("Plus tard")
+      expect(response.body).not_to include("Secret")
     end
 
-    it "retombe sur le pool générique (12 slides) quand la galerie est vide" do
-      expect(GalleryPhoto.count).to eq(0)
+    it "keeps the last two past events, and says so when nothing is planned", :aggregate_failures do
+      3.times { |index| create(:event, status: :published, name: "Souvenir #{index}", date: (index + 1).weeks.ago) }
 
       get actualites_path
 
-      expect(response).to have_http_status(:success)
-      expect(response.body.scan("carousel-slide\"").count).to eq(12)
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("#news-panel-passes h3").map { |title| title.text.strip }).to eq([ "Souvenir 0", "Souvenir 1" ])
+      expect(page.at_css("#news-panel-avenir").text.squish).to include(I18n.t("views.shared.events.empty"))
+      expect(page.at_css("#news-panel-avenir a")["href"]).to eq("#newsletter-footer")
+    end
+
+    it "keeps the anchors the place page links to" do
+      get actualites_path
+      anchors = Nokogiri::HTML(response.body).css("[id]").pluck("id")
+
+      get page_path("association")
+      links = Nokogiri::HTML(response.body).css("main a[href*='actualites#']").map { |link| link["href"].split("#").last }
+      expect(links).to be_present
+      expect(anchors).to include(*links)
     end
   end
 
