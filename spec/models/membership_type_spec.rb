@@ -194,6 +194,14 @@ RSpec.describe MembershipType, type: :model do
       end
     end
 
+    it 'lets only a basic member visit training without a contribution' do
+      visitors = %i[basic circus event].select do |category|
+        create(:membership, :active, :current, membership_type: create(:membership_type, category: category)).person.basic_visitor?
+      end
+
+      expect(visitors).to eq([ :basic ])
+    end
+
     it 'follows a category added by an admin, and keeps the former column filled' do
       arts = MembershipCategory.create!(name: 'Arts graphiques', rank: 5)
       type = create(:membership_type, category: nil, membership_category: arts)

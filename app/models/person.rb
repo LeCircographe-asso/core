@@ -171,10 +171,9 @@ class Person < ApplicationRecord
     covering.exists?
   end
 
-  # A parent or visitor: a membership that does not open training (Basic) lets them in for the day,
-  # without any contribution.
+  # A parent or visitor: their membership (Basic) lets them in for the day, without any contribution.
   def basic_visitor?
-    current_membership.present? && !current_membership.opens_training?
+    current_membership&.membership_type&.visits_training? || false
   end
 
   def can_buy_contribution_formulas?

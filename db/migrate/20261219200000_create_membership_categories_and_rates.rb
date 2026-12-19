@@ -16,9 +16,9 @@ class CreateMembershipCategoriesAndRates < ActiveRecord::Migration[8.1]
 
   # Value stored in membership_types.category => row.
   CATEGORIES = {
-    0 => { key: "basic", name: "Basique", opens_training: false, sold_at_events: true, rank: 0 },
-    1 => { key: "circus", name: "Cirque", opens_training: true, sold_at_events: false, rank: 10 },
-    2 => { key: "event", name: "Événement", opens_training: false, sold_at_events: false, rank: 0 }
+    0 => { key: "basic", name: "Basique", opens_training: false, visits_training: true, sold_at_events: true, rank: 0 },
+    1 => { key: "circus", name: "Cirque", opens_training: true, visits_training: false, sold_at_events: false, rank: 10 },
+    2 => { key: "event", name: "Événement", opens_training: false, visits_training: false, sold_at_events: false, rank: 0 }
   }.freeze
   # The key is also what rate_kind stores.
   RATES = [
@@ -31,6 +31,7 @@ class CreateMembershipCategoriesAndRates < ActiveRecord::Migration[8.1]
       t.string :key, index: { unique: true }
       t.string :name, null: false
       t.boolean :opens_training, null: false, default: false
+      t.boolean :visits_training, null: false, default: false
       t.boolean :sold_at_events, null: false, default: false
       t.integer :rank, null: false, default: 0
       t.timestamps

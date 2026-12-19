@@ -370,6 +370,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200000) do
     t.integer "rank", default: 0, null: false
     t.boolean "sold_at_events", default: false, null: false
     t.datetime "updated_at", null: false
+    t.boolean "visits_training", default: false, null: false
     t.index ["key"], name: "index_membership_categories_on_key", unique: true
   end
 

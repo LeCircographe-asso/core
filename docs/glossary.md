@@ -76,7 +76,7 @@
 ### 1.3 Cotisation (accès cirque)
 
 #### Catégorie d'adhésion — `MembershipCategory`
-- **Définition** : une adhésion du catalogue (Basique, Cirque…) et ce qu'elle permet : ouvrir les entraînements, être vendue aux événements. Son rang dit vers quelle adhésion on peut passer. Chaque prix est un `MembershipType` : catégorie × tarif × version.
+- **Définition** : une adhésion du catalogue (Basique, Cirque…) et ce qu'elle permet : ouvrir les entraînements, y venir en visite sans cotisation, être vendue aux événements. Son rang dit vers quelle adhésion on peut passer. Chaque prix est un `MembershipType` : catégorie × tarif × version.
 
 #### Tarif — `Rate`
 - **Définition** : plein, réduit… commun aux adhésions et aux cotisations. Un tarif peut demander un motif, enregistré sur la fiche.

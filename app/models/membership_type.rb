@@ -33,7 +33,7 @@ class MembershipType < ApplicationRecord
     event: 2
   }
 
-  delegate :opens_training?, :sold_at_events?, to: :membership_category
+  delegate :opens_training?, :visits_training?, :sold_at_events?, to: :membership_category
 
   # Passage permis d'une adhésion à l'autre : seulement vers un rang supérieur (Basique → Cirque).
   def outranks?(other)
