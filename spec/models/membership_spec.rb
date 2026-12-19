@@ -169,37 +169,11 @@ RSpec.describe Membership, type: :model do
     # NOTE: expired? checks status, not dates. Date-based expiry is handled by scopes
   end
 
-  describe '#basic?' do
-    it 'returns true for basic membership type' do
-      membership_type = create(:membership_type, category: :basic)
-      membership = create(:membership, membership_type: membership_type)
-      expect(membership.basic?).to be true
-    end
-
-    it 'returns false for circus membership type' do
-      membership_type = create(:membership_type, category: :circus)
-      membership = create(:membership, membership_type: membership_type)
-      expect(membership.basic?).to be false
-    end
-  end
-
-  describe '#circus?' do
-    it 'returns true for circus membership type (Full tarif)' do
-      membership_type = create(:membership_type, :circus)
-      membership = create(:membership, membership_type: membership_type)
-      expect(membership.circus?).to be true
-    end
-
-    it 'returns true for circus membership type (Reduced tarif)' do
-      membership_type = create(:membership_type, :circus_reduced)
-      membership = create(:membership, membership_type: membership_type)
-      expect(membership.circus?).to be true
-    end
-
-    it 'returns false for basic membership type' do
-      membership_type = create(:membership_type, category: :basic)
-      membership = create(:membership, membership_type: membership_type)
-      expect(membership.circus?).to be false
+  describe '#opens_training?' do
+    it 'is true for circus, at any rate, and false for basic' do
+      expect(create(:membership, membership_type: create(:membership_type, :circus)).opens_training?).to be true
+      expect(create(:membership, membership_type: create(:membership_type, :circus_reduced)).opens_training?).to be true
+      expect(create(:membership, membership_type: create(:membership_type, category: :basic)).opens_training?).to be false
     end
   end
 

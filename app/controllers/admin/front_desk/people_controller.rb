@@ -17,7 +17,7 @@ module Admin
         @query = params[:q].to_s.strip
         found = PersonNameSearch.call(query: @query, exclude_ids: params[:exclude_ids], limit: RESULTS_LIMIT + 1)
                                 .merge(Person.active)
-                                .includes(memberships: :membership_type).to_a
+                                .includes(memberships: { membership_type: :membership_category }).to_a
         @people = found.first(RESULTS_LIMIT)
         @more_results = found.size > RESULTS_LIMIT
       end

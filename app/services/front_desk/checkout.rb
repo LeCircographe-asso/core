@@ -119,7 +119,7 @@ module FrontDesk
     end
 
     def reduced_rate_sold?(entry)
-      [ entry[:membership_type], entry[:contribution_formula] ].compact.any?(&:reduced_rate?)
+      [ entry[:membership_type], entry[:contribution_formula] ].compact.any?(&:requires_reason?)
     end
 
     def payment_attributes

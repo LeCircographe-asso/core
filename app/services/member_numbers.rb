@@ -53,15 +53,7 @@ module MemberNumbers
       # Chercher l'adhésion active la plus récente
       active_membership = person.memberships.active.order(:created_at).last
       membership_type = if active_membership
-                          # Utiliser la catégorie pour déterminer le type
-                          case active_membership.membership_type.category
-                          when "circus"
-                            "CIRQUE"
-                          when "basic"
-                            "BASIQUE"
-                          else
-                            "BASIQUE" # Par défaut
-                          end
+                          active_membership.membership_type.number_type
       else
                           # Par défaut, utiliser 'U' (Basique) si pas d'adhésion
                           "U"

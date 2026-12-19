@@ -45,7 +45,7 @@ class Contribution < ApplicationRecord
 
     return false if expired? && !is_pack10?
 
-    return false unless person.current_membership&.membership_type&.circus?
+    return false unless person.can_buy_contribution_formulas?
 
     true
   end

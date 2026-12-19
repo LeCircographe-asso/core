@@ -26,12 +26,12 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 ## 2. Adhésion (Membership)
 
-- **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Catégories `basic` / `circus` / `event` ; le tarif est porté par `rate_kind`, pas par la catégorie.
+- **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Chaque type est un prix : une `MembershipCategory` (ce que l'adhésion permet) × un `Rate` (tarif) × une version. Le code demande `opens_training?`, `sold_at_events?` ou `requires_reason?`, jamais un nom. Les anciennes colonnes `category` et `rate_kind` suivent automatiquement (statistiques, exports) ; ne plus écrire de règle dessus.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).
 - **Achat** : une seule règle pour tous les écrans, `Person#membership_purchase_kind`, appliquée par `People::MembershipSale` (à l'accueil, seul endroit où l'on vend) :
   - `:new` — aucune adhésion en cours, démarre aujourd'hui ;
-  - `:upgrade` — Basique → Cirque, immédiat, **plein tarif** du nouveau type (pas de prorata) ;
+  - `:upgrade` — vers une catégorie de rang supérieur (Basique → Cirque), immédiat, **plein tarif** du nouveau type (pas de prorata) ;
   - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
   - `nil` — déjà couverte, rien à vendre. Cirque → Basique et même type : interdits.
 - **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : date de naissance pour toute adhésion ; contact d'urgence (nom et téléphone) pour un mineur qui prend une adhésion Cirque, facultatif pour une Basique. Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.

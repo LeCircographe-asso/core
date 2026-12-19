@@ -171,25 +171,24 @@ class Person < ApplicationRecord
     covering.exists?
   end
 
-  # A parent or visitor: a Basic membership lets them in for the day, without any contribution.
+  # A parent or visitor: a membership that does not open training (Basic) lets them in for the day,
+  # without any contribution.
   def basic_visitor?
-    current_membership&.membership_type&.basic? || false
+    current_membership.present? && !current_membership.opens_training?
   end
 
   def can_buy_contribution_formulas?
-    return false unless current_membership
-
-    current_membership.membership_type.circus?
+    current_membership&.opens_training? || false
   end
 
   # Ce qu'achète `membership_type` au comptoir (docs/domain/happy_path_flows.md §8) :
-  # :new (aucune adhésion en cours), :upgrade (Basique → Cirque, immédiat, plein tarif),
+  # :new (aucune adhésion en cours), :upgrade (vers une adhésion de rang supérieur : Basique → Cirque, immédiat, plein tarif),
   # :renewal (expire dans les 30 jours : renouvelée à sa date de fin), nil (déjà couverte).
   # Seule règle de vente, pour tous les écrans : voir People::MembershipSale.
   def membership_purchase_kind(membership_type)
     current = current_membership
     return :new unless current
-    return :upgrade if current.basic? && membership_type.circus?
+    return :upgrade if membership_type.outranks?(current.membership_type)
     return :renewal if membership_renewal_date
 
     nil
@@ -235,7 +234,7 @@ class Person < ApplicationRecord
   # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche
   # (ex. picker de bénéficiaires) sans devoir charger puis rejeter chaque candidat
   # en Ruby. Garder les deux définitions alignées si la règle change.
-  scope :eligible_for_contribution_formulas, -> { joins(:memberships).merge(Membership.active.current.circus).distinct }
+  scope :eligible_for_contribution_formulas, -> { joins(:memberships).merge(Membership.active.current.opening_training).distinct }
 
   def minor?
     is_minor
@@ -263,16 +262,6 @@ class Person < ApplicationRecord
 
   def adult?
     !is_minor
-  end
-
-  def allows_rate_kind?(rate_kind)
-    allowed_rate_kinds.include?(rate_kind.to_s.presence || "standard")
-  end
-
-  def allowed_rate_kinds
-    kinds = [ "standard" ]
-    kinds << "reduced" if reduced_rate_eligible?
-    kinds
   end
 
   scope :with_user_account, -> { joins(:user) }

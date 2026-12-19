@@ -602,8 +602,8 @@ RSpec.describe ContributionFormula, type: :model do
   end
 
   describe '#available_for?' do
-    let(:standard_formula) { build(:contribution_formula, rate_kind: "standard") }
-    let(:reduced_formula) { build(:contribution_formula, rate_kind: "reduced") }
+    let(:standard_formula) { create(:contribution_formula, rate_kind: "standard") }
+    let(:reduced_formula) { create(:contribution_formula, rate_kind: "reduced") }
     let(:person) { build(:person, reduced_rate_eligible: false) }
 
     it 'allows standard rates for everyone' do
