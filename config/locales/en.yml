@@ -152,6 +152,19 @@ en:
       sign_out: "Sign out"
     dashboard:
       edit_notepad: "Edit"
+      recent_activity:
+        title: "Recent activity"
+        empty: "Nothing recent yet."
+        ago: "%{time} ago"
+        membership: "%{name}: %{person}"
+        contribution: "Contribution \"%{name}\": %{person}"
+        person: "New record: %{person}"
+        account: "Web account created: %{person}"
+        event: "New event: %{name}"
+        room_booking: "Room request: %{name}"
+        import:
+          one: "Import: %{count} membership added"
+          other: "Import: %{count} memberships added"
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
