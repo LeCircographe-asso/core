@@ -93,18 +93,22 @@ erDiagram
 
 #### `Contribution` — Instance achetée
 - **Lien** : `belongs_to :person`, `belongs_to :contribution_formula`.
-- **Champs** : `sessions_remaining` (Pack 10 uniquement), `purchased_at`, `expires_at`, `status`.
+- **Champs** : `sessions_remaining` (formules à séances uniquement), `purchased_at`, `expires_at`, `status`.
 - **Statuts** : `:inactive | :active | :expired | :consumed | :suspended`.
 - **Méthodes** :
   - `#can_use?` — vérifie adhésion Cirque active + sessions restantes.
-  - `#use_session!` — décrémente `sessions_remaining` (Pack 10).
+  - `#use_session!` — décrémente `sessions_remaining` (formules à séances).
   - `#refund_session!` — recrédite (annulation présence).
   - `#suspend!(reason:)` / `#reactivate!`.
 - **Note** : `day` est une cotisation à usage unique valable jusqu'à la fin du jour d'achat ; `trimester` et `annual` restent des cotisations à durée avec expiration.
 
+#### `GroupOffer` — Forfait de groupe versionné
+- **Liens** : `belongs_to :membership_category`, `has_many :payments`.
+- **Champs** : `name`, `people_count`, `price_cents` (total), `version`, `effective_from`, `effective_until`.
+
 #### `ContributionFormula` — Catalogue versionné
-- **Champs** : `name`, `duration` enum (`:day | :trimester | :annual | :pack10`), `price_cents`, `sessions_count`, `validity_days`, `version`, `effective_from`, `effective_until`.
-- **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `validity_days` n'est lu par aucune règle.
+- **Champs** : `name`, `duration_value` + `duration_unit` (`day | month | year`), `sessions_count`, `lendable`, `price_cents`, `version`, `effective_from`, `effective_until`.
+- **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `duration` (ancienne liste de quatre) est rempli tout seul et `validity_days` n'est lu par aucune règle : à supprimer plus tard.
 - **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---
@@ -156,6 +160,7 @@ erDiagram
 - **Création** : formulaire de contact (sujet `creative_hosting`) ou saisie admin (`Admin::RoomBookingsController`). Derrière l'interrupteur `room_booking` (`/admin/feature_flags`), désactivé par défaut.
 - **Emails au demandeur** (`RoomBookingMailer`, un gabarit) : accusé de réception à la demande publique ; « Confirmée », « Refusée », « Annulée » au changement de statut si la case « Prévenir le demandeur » reste cochée (par défaut), ou depuis le bouton de la fiche (envoyer / renvoyer l'email du statut actuel). Un mot facultatif de l'équipe (1000 caractères) s'ajoute à l'email. Dernier envoi noté dans `requester_notified_status` / `requester_notified_at` / `requester_notified_note`. `in_discussion` et `option` n'envoient rien. « Répondre » écrit à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`).
 - **Jours particuliers** : `RoomBookingDay` (`date`, `start_time` / `end_time`, ou `unused`) remplace les heures habituelles d'un jour. Un jour par date, dans la période, au moins un jour utilisé. Période de 366 jours au plus.
+- **Prix convenu** (`agreed_price_cents`) : repère saisi par un admin, vide = pas convenu, 0 = gratuit. Ce n'est pas un paiement : jamais dans les recettes, les exports de paiements, les emails, le planning des bénévoles ni le site public. L'argent reçu s'enregistre ailleurs.
 - **Conflits** (`RoomBookingConflicts`) : une réservation `option` ou `confirmed` qui chevauche une autre est refusée, sauf case « Garder ce créneau » (`allow_overlap`, redemandée si le créneau change). Les événements (brouillons compris) et les horaires d'ouverture actuels avertissent sans bloquer. Sans heures, une demande compte pour la journée entière.
 - **Accès** : demandes réservées à `room_bookings.manage` (admin, super admin). Le bénévole ne voit que le planning de la semaine (`RoomPlanning`), avec les seules réservations confirmées et sans lien vers la demande.
 - **Pas encore fait** : Google Agenda.
@@ -194,10 +199,10 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
   [*] --> active : create_contribution
-  active --> consumed : sessions_remaining == 0 (Pack 10)
-  active --> expired : expires_at < today (non Pack 10)
+  active --> consumed : sessions_remaining == 0
+  active --> expired : expires_at < today
   active --> suspended : passage à une formule plus longue
-  suspended --> active : nouvelle formule terminée (Pack 10) ou son paiement annulé
+  suspended --> active : nouvelle formule terminée (carnet) ou son paiement annulé
 ```
 
 ### 3.3 Paiement

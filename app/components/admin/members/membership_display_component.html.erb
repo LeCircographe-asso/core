@@ -72,7 +72,7 @@
           <div class="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-md">
             <div class="text-sm">
               <span class="font-medium text-gray-900"><%= contribution.contribution_formula.name %></span>
-              <% if contribution.contribution_formula.duration == "pack10" %>
+              <% if contribution.pack? %>
                 <span class="text-gray-500 ml-2">
                   <% sessions_remaining = contribution.sessions_remaining.to_i %>
                   <%= sessions_remaining %> séance<%= 's' if sessions_remaining > 1 %> restante<%= 's' if sessions_remaining > 1 %>

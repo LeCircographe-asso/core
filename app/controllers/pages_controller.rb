@@ -46,10 +46,12 @@ class PagesController < ApplicationController
     if params[:id] == "become_member"
       @avant_visite_faqs = Faq.by_label("avant_visite")
       @membership_prices = current_membership_prices
-      # Une formule à plusieurs tarifs : seul le premier, le tarif de base s'il existe, est affiché.
-      @contribution_formulas = ContributionFormula.for_circus_members.current_versions.includes(:rate)
-                                                  .sort_by { |formula| formula.rate.public_order }
-                                                  .group_by(&:duration).transform_values(&:first)
+      @group_offers = GroupOffer.current_versions.ordered.group_by(&:membership_category_id)
+      # La séance seule, les carnets, puis les formules illimitées de la plus courte à la plus longue.
+      @contribution_formulas = ContributionFormula.for_circus_members.current_versions.includes(:rate).sort_by do |formula|
+        kind = [ formula.single_session?, formula.pack? ].index(true) || 2
+        [ kind, formula.length_in_days, formula.sessions_count.to_i, *formula.rate.public_order, formula.id ]
+      end
     end
 
     if params[:id] == "faq"

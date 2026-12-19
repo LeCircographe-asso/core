@@ -96,10 +96,8 @@
                     placeholder: "Nom, email, téléphone... (Ctrl+K pour focus)",
                     autocomplete: "new-password",
                     spellcheck: "false",
-                    data_lpignore: "true",
-                    data_1p_ignore: "true",
-                    data_form_type: "other",
                     data: {
+                      **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS,
                       admin_users_index_target: "searchInput",
                       action: "input->admin-users-index#debouncedSearch"
                     },

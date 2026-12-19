@@ -17,10 +17,10 @@ RSpec.describe 'Public pages content', type: :request do
 
     before do
       create(:membership_type, category: 'circus', rate_kind: 'reduced', price_cents: 700)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'day', price_cents: 400)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'pack10', price_cents: 3000, sessions_count: 10, validity_days: 365)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'trimester', price_cents: 6000)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
+      create(:contribution_formula, name: 'Journée', membership_type: circus_membership_type, duration: 'day', price_cents: 400)
+      create(:contribution_formula, name: 'Carnet de 10', membership_type: circus_membership_type, duration: 'pack10', price_cents: 3000)
+      create(:contribution_formula, name: 'Trimestriel', membership_type: circus_membership_type, duration: 'trimester', price_cents: 6000)
+      create(:contribution_formula, name: 'Annuel', membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
     end
 
     it 'does not round a price that has cents' do

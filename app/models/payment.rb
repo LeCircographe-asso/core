@@ -14,6 +14,7 @@ class Payment < ApplicationRecord
   # Relations — voir docs/domain_model.md et docs/payments.md.
   belongs_to :person
   belongs_to :recorded_by, class_name: "User"
+  belongs_to :group_offer, optional: true
   has_many :payment_lines, dependent: :destroy
   has_many :payment_audit_logs, dependent: :destroy
 
@@ -103,11 +104,7 @@ class Payment < ApplicationRecord
       LEFT JOIN contribution_formulas contribution_formulas
         ON contributions.contribution_formula_id = contribution_formulas.id
     SQL
-                 .where(
-                   "direct_formulas.duration = ? OR contribution_formulas.duration = ?",
-                   ContributionFormula.durations[:pack10],
-                   ContributionFormula.durations[:pack10]
-                 )
+                 .where("direct_formulas.sessions_count > 1 OR contribution_formulas.sessions_count > 1")
                  .exists?
   end
 

@@ -11,6 +11,35 @@ en:
   membership_categories:
     membership_name: "%{category} membership"
     or: " or "
+  contribution_terms:
+    unlimited: "Unlimited sessions"
+    sessions:
+      one: "1 session"
+      other: "%{count} sessions"
+    no_expiry: "%{sessions}, no expiry"
+    same_day: "%{sessions}, on the day"
+    during: "%{sessions} for %{duration}"
+    to_use_within: "%{sessions}, to use within %{duration}"
+    units:
+      day:
+        one: "1 day"
+        other: "%{count} days"
+      month:
+        one: "1 month"
+        other: "%{count} months"
+      year:
+        one: "1 year"
+        other: "%{count} years"
+  contribution_badge:
+    none: "None"
+    sessions:
+      one: "1 session"
+      other: "%{count} sessions"
+    left:
+      one: "left"
+      other: "left"
+    tooltip: "%{name}: %{terms}."
+    expires_on: "Expires on %{date}"
   membership_types:
     circus_required: "Active %{category} membership required"
     circus_required_for_contribution: "This person needs an active %{category} membership to buy a contribution"
@@ -124,8 +153,51 @@ en:
         open: "Open"
         close: "Closed"
         archived: "Archived"
+    group_offers:
+      new:
+        title: "New group offer"
+        subtitle: "One total price for several memberships bought together."
+        name: "Name"
+        name_placeholder: "Family"
+        category: "Membership"
+        category_hint: "Each person gets their own one-year membership."
+        people_count: "Number of people"
+        people_count_hint: "The exact number: the front desk suggests the offer as soon as it is reached."
+        price: "Total price (€)"
+        price_hint: "For the whole group. At least 1 € per person."
+        create: "Put on sale"
+      edit:
+        title: "Edit group offer"
+        locked_hint: "The membership and the number of people no longer change: create another offer."
+        change_price: "Change the price"
+        change_price_sold: "Already sold: the new price applies from today, past purchases keep theirs."
+        change_price_unsold: "Never sold: the price is simply replaced."
+        reason: "Reason for the change"
+        archive: "Archive"
+        archive_hint: "The offer is no longer suggested. Memberships already sold do not change."
+        confirm_archive: "Archive “%{name}”?"
+      create:
+        success: "Group offer created: it is on sale."
+      update:
+        success: "Group offer updated."
+      destroy:
+        success: "Group offer deleted."
+      change_price:
+        success: "Group offer price updated."
+      archive:
+        success: "Group offer archived."
+      unarchive:
+        success: "Group offer on sale again."
     hubs:
       memberships:
+        groups: "Group offers"
+        groups_intro: "One total price for several memberships bought together, paid at once."
+        new_group: "Add a group offer"
+        no_group: "No group offer."
+        group_terms:
+          one: "%{count} person · %{category} membership"
+          other: "%{count} people · %{category} membership"
+        per_person: "That is %{price} per person"
         title: "Prices"
         subtitle: "Memberships and contributions sold at the front desk and shown on the Join page"
         memberships: "Memberships"
@@ -158,11 +230,6 @@ en:
           zero: "No sale"
           one: "1 sale"
           other: "%{count} sales"
-        terms:
-          day: "1 session, on the same day"
-          trimester: "Unlimited sessions for 90 days"
-          annual: "Unlimited sessions for 1 year"
-          pack10: "%{count} sessions, no expiry"
         edit: "Edit %{name}"
     membership_categories:
       new:
@@ -262,6 +329,9 @@ en:
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
+        group_offer: "Group offer"
+        no_group_offer: "No group offer"
+        instead_of: "instead of"
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
@@ -297,12 +367,13 @@ en:
           first_name: "First name"
           last_name: "Last name"
           birth_date: "Date of birth"
+          birth_date_hint: "Optional, except for a %{category} membership."
           email: "Email"
           phone: "Phone"
           emergency_contact: "Emergency contact"
           emergency_contact_hint: "Required for a minor to take a %{category} membership. Prefilled with the cart's payer."
           invite_account: "Send the link to activate their online space"
-          invite_account_hint: "Adults with an email only. They choose their own password."
+          invite_account_hint: "Adults with an email and a date of birth only. They choose their own password."
           emergency_contact_name: "Contact name"
           emergency_contact_phone: "Contact phone"
           submit: "Create and add to cart"
@@ -414,7 +485,7 @@ en:
             hint: "The amount or the method was not in the file: the money is missing from the totals."
           birth_date_missing:
             title: "Birth date missing"
-            hint: "To ask the person."
+            hint: "To ask the person: it is needed to practise."
           birth_date_implausible:
             title: "Impossible birth date"
             hint: "Often a mistyped year in the file."
@@ -670,9 +741,14 @@ en:
       staff_only_alert: Your account does not have administration access. Use an admin or super-admin account, or ask the team for access.
     new_person_rules:
       already_known: "%{name} already has a record (same name, same date of birth). Find it with the search."
+      namesake: "There is already a record under this name: %{people}. Find it with the search, or confirm this is someone else."
+      confirm_namesake: "This is someone else: create the record anyway"
+    minor_field:
+      label: "Minor (under 18)"
+      hint: "Tick only when the date of birth is not given."
     membership_requirements_fields:
       title: "Missing information"
-      birth_date_hint: "The date of birth is required to become a member."
+      birth_date_hint: "Date of birth: only required for a %{category} membership."
       contact_hint: "Emergency contact: required for a minor who takes a %{category} membership."
       birth_date: "Date of birth"
       emergency_contact_name: "Emergency contact name"
@@ -876,6 +952,32 @@ en:
       check_deletion_permissions:
         higher_privileges: "You cannot delete a member whose rights are equal to or higher than yours."
     contribution_formulas:
+      new:
+        title: "New contribution"
+        name: "Name"
+        name_placeholder: "Monthly"
+        name_hint: "Shown at the front desk and on the Join page. For another rate, say so in the name: “Monthly reduced”."
+        duration: "Duration"
+        duration_value: "Number"
+        duration_unit: "Unit"
+        duration_hint: "Empty: never expires. 1 day: the same day. Otherwise date to date: 1 month bought on the 12th runs to the 12th."
+        units:
+          day: "day(s)"
+          month: "month(s)"
+          year: "year(s)"
+        sessions: "Number of sessions"
+        sessions_hint: "Empty: unlimited sessions."
+        lendable: "Can be lent"
+        lendable_hint: "For a pack: another person with the membership can use its sessions."
+        rate: "Rate"
+        price: "Price (€)"
+        description: "Description"
+        create: "Put on sale"
+      show:
+        terms: "What it gives"
+        lending: "Lending"
+        lendable: "Can be lent"
+        not_lendable: "Cannot be lent"
       create:
         success: Contribution formula created successfully!
       update:
@@ -1013,6 +1115,9 @@ en:
         event: "Event"
         opening_hours: "Open to the public"
       show:
+        agreed_price: "Agreed price:"
+        free: "Free"
+        agreed_price_hint: "(a note, not a payment)"
         contact_message: "View the original message"
         updated_by: "Updated by %{name} on %{date}"
         edit: "Edit"
@@ -1036,6 +1141,7 @@ en:
       form:
         status_hint: "\"On hold\" and \"Confirmed\" need the hours."
         notify_requester: "Email the requester if the status becomes “Confirmed”, “Declined” or “Cancelled”"
+        agreed_price_hint: "A note for admins: not collected, not counted as revenue, not sent to the company. Empty: not agreed yet. 0: free."
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
         add_day: "+ Add a day"
@@ -1962,13 +2068,14 @@ en:
             - Community life & volunteering
             - Community & shared equipment
         memberships:
+          group_offer: "%{name} (%{count} people) — %{price}"
           eyebrow: Annual membership
           heading: Types & prices
           from: from %{price}
           other_rate: "%{rate} rate — %{price}"
           per_year: / year
           payment: Payment on site — card or cash. Tax receipt on request.
-          bring: "For your record, we will ask for your last name, first name and date of birth."
+          bring: "For your record, we will ask for your last name and first name, and for your date of birth if you take a %{category} membership."
           visitor:
             name: Visitor membership
             badge: pay what you want
@@ -1977,6 +2084,7 @@ en:
             name: Circus membership
             detail: Open training · 12 months from the date of joining.
         contributions:
+          rate: "%{rate} rate"
           eyebrow: Contributions
           heading: Self-management of the place
           intro: Pick the formula that suits your practice.
@@ -2144,13 +2252,17 @@ en:
       paid_on_out_of_range: "must be between %{from} and %{to}"
       payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
+      contribution_not_lendable: "This pack cannot be used for this person: it must be lendable and ongoing, with sessions left, and the person needs an ongoing %{category} membership."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
-      membership_needs_birth_date: "%{name}'s date of birth is required to become a member."
+      membership_needs_birth_date: "“%{type}” needs %{name}'s date of birth."
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
+      group_offer_unavailable: "This group offer is no longer on sale: reload the page."
+      group_offer_not_cheaper: "The “%{name}” offer no longer costs less: reload the page."
+      group_offer_mismatch: "The “%{name}” offer needs %{expected} %{category} memberships in this visit: there are %{count}."
       success: "Visit recorded."
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
@@ -2656,6 +2768,18 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      group_offer:
+        name: "Name"
+        membership_category: "Membership"
+        people_count: "Number of people"
+        price_cents: "Price"
+      contribution_formula:
+        name: "Name"
+        duration_value: "Duration"
+        duration_unit: "Unit"
+        sessions_count: "Number of sessions"
+        lendable: "Lending"
+        price_cents: "Price"
       membership_category:
         name: "Name"
         training_access: "Access to training"
@@ -2697,6 +2821,8 @@ en:
         unused: "Room not used"
       room_booking:
         days: "Special days"
+        agreed_price_euros: "Agreed price (€)"
+        agreed_price_cents: "The agreed price"
         allow_overlap: "Keep despite the conflict"
         project_name: "Project"
         contact_name: "Contact name"
@@ -2736,6 +2862,20 @@ en:
         image: "Image"
     errors:
       models:
+        group_offer:
+          newer_version: "This group offer already has a current price"
+          attributes:
+            price_cents:
+              below_minimum: "must be at least 1 € per person, that is %{count} €"
+            base:
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: it has already been sold. Archive it instead."
+        contribution_formula:
+          attributes:
+            base:
+              no_terms: "Give a duration, a number of sessions, or both."
+            lendable:
+              not_a_pack: "is only for packs of at least 2 sessions"
         membership_category:
           attributes:
             training_access:
@@ -2814,6 +2954,7 @@ en:
       contribution_fallback: Cotisation
       donation_fallback: Donation
     descriptions:
+      group_offer: "%{line} (group offer %{name})"
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}
