@@ -98,6 +98,15 @@ RSpec.describe MembershipType, type: :model do
       expect(membership_type.memberships).to include(membership1, membership2)
     end
 
+    it 'is not deleted with the formulas attached to it' do
+      membership_type = create(:membership_type, category: :circus)
+      formula = create(:contribution_formula, membership_type: membership_type)
+
+      expect(membership_type.destroy).to be false
+      expect(membership_type.errors.full_messages.to_sentence).to include('formules de cotisation')
+      expect(ContributionFormula.exists?(formula.id)).to be true
+    end
+
     it 'has many contribution_formulas' do
       membership_type = create(:membership_type)
       plan1 = create(:contribution_formula, membership_type: membership_type)

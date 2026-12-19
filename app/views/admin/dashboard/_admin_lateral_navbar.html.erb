@@ -29,7 +29,7 @@
         <% elsif room_booking_enabled? %>
           <%= sidebar_link t("admin.room_bookings.planning.title"), planning_admin_room_bookings_path, icon: "door-open" %>
         <% end %>
-        <%= sidebar_link t("admin.sidebar.contact_messages"), admin_contact_messages_path, icon: "envelope", badge: ContactMessage.pending.count, live_badge: :contact_messages if current_user.can?("contact_messages.manage") %>
+        <%= sidebar_link t("admin.sidebar.contact_messages"), admin_contact_messages_path, icon: "envelope", badge: ContactMessage.to_handle.count, live_badge: :contact_messages if current_user.can?("contact_messages.manage") %>
       </ul>
     </div>
 

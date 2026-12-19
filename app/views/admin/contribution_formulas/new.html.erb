@@ -4,7 +4,7 @@
     <div class="admin-page-header">
       <div class="px-6 py-4">
         <h1 class="text-2xl font-bold text-white">Nouvelle Formule de Cotisation</h1>
-        <p class="text-green-100 mt-1">Créer une nouvelle formule de cotisation (catalogue)</p>
+        <p class="text-green-100 mt-1"><%= t("membership_types.circus_required_for_formulas", category: MembershipType.category_name(:circus)) %></p>
       </div>
     </div>
 
@@ -42,16 +42,7 @@
             <%= form.label :name, "Nom de la formule", class: "block text-sm font-medium text-gray-700" %>
             <%= form.text_field :name,
                 class: "admin-field mt-1",
-                placeholder: "ex: Trimestre - Adhésion #{MembershipType.category_name(:circus)} Complète" %>
-          </div>
-
-          <div>
-            <%= form.label :membership_type_id, "Type d'adhésion requis", class: "block text-sm font-medium text-gray-700" %>
-            <%= form.select :membership_type_id,
-                options_for_select(MembershipType.circus_types.current_versions.order(:name).map { |mt| [ mt.name, mt.id ] }, @contribution_formula.membership_type_id),
-                { prompt: "Sélectionner un type d'adhésion" },
-                { class: "admin-field mt-1" } %>
-            <p class="mt-1 text-sm text-gray-500"><%= t("membership_types.circus_required_for_formulas", category: MembershipType.category_name(:circus)) %></p>
+                placeholder: "ex: Trimestriel" %>
           </div>
 
           <div>
@@ -78,22 +69,12 @@
             <p class="mt-1 text-sm text-gray-500">Prix en euros (ex: 60.00 pour 60€)</p>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <%= form.label :sessions_count, "Nombre de séances", class: "block text-sm font-medium text-gray-700" %>
-              <%= form.number_field :sessions_count,
-                  class: "admin-field mt-1",
-                  placeholder: "ex: 10" %>
-              <p class="mt-1 text-sm text-gray-500">Requis uniquement pour un pack de séances.</p>
-            </div>
-
-            <div>
-              <%= form.label :validity_days, "Validité (jours)", class: "block text-sm font-medium text-gray-700" %>
-              <%= form.number_field :validity_days,
-                  class: "admin-field mt-1",
-                  placeholder: "ex: 365" %>
-              <p class="mt-1 text-sm text-gray-500">Requis uniquement pour un pack de séances.</p>
-            </div>
+          <div>
+            <%= form.label :sessions_count, "Nombre de séances", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.number_field :sessions_count, min: 1,
+                class: "admin-field mt-1",
+                placeholder: "ex: 10" %>
+            <p class="mt-1 text-sm text-gray-500">Pour un carnet seulement. Un carnet n'expire pas.</p>
           </div>
 
           <div>

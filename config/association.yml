@@ -10,6 +10,9 @@ shared:
   email: "contact@lecircographe.fr"
   # Sender of automatic emails when the environment does not set its own.
   noreply_email: "no-reply@lecircographe.fr"
+  # Shared Gmail account where the team answers people: the admin's "reply" links open it.
+  # Empty: they open the device's default mail app, so possibly a personal address.
+  gmail_account: "circographe@gmail.com"
   # Shown in emails and legal pages; links use the environment's own host.
   website: "lecircographe.fr"
   # Where the activities take place: contact page, map, events.

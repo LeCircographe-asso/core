@@ -106,20 +106,8 @@ RSpec.describe ContributionFormula, type: :model do
           expect(plan.errors[:sessions_count]).to include(I18n.t('errors.messages.greater_than', count: 0))
         end
 
-        it 'requires validity_days' do
-          plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, validity_days: nil)
-          expect(plan).not_to be_valid
-          expect(plan.errors[:validity_days]).to be_present
-        end
-
-        it 'requires validity_days to be greater than 0' do
-          plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, validity_days: 0)
-          expect(plan).not_to be_valid
-          expect(plan.errors[:validity_days]).to include(I18n.t('errors.messages.greater_than', count: 0))
-        end
-
-        it 'is valid with sessions_count and validity_days present' do
-          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10, validity_days: 365)
+        it 'is valid with sessions_count and no validity (a pack never expires)' do
+          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10, validity_days: nil)
           expect(plan).to be_valid
         end
       end

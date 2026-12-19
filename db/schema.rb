@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -576,6 +576,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.datetime "updated_at", null: false
     t.string "requester_notified_status"
     t.datetime "requester_notified_at"
+    t.text "requester_notified_note"
     t.index ["contact_message_id"], name: "index_room_bookings_on_contact_message_id", unique: true
     t.index ["status", "starts_on"], name: "index_room_bookings_on_status_and_starts_on"
     t.index ["updated_by_user_id"], name: "index_room_bookings_on_updated_by_user_id"
