@@ -1115,6 +1115,9 @@ en:
         event: "Event"
         opening_hours: "Open to the public"
       show:
+        agreed_price: "Agreed price:"
+        free: "Free"
+        agreed_price_hint: "(a note, not a payment)"
         contact_message: "View the original message"
         updated_by: "Updated by %{name} on %{date}"
         edit: "Edit"
@@ -1138,6 +1141,7 @@ en:
       form:
         status_hint: "\"On hold\" and \"Confirmed\" need the hours."
         notify_requester: "Email the requester if the status becomes “Confirmed”, “Declined” or “Cancelled”"
+        agreed_price_hint: "A note for admins: not collected, not counted as revenue, not sent to the company. Empty: not agreed yet. 0: free."
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
         add_day: "+ Add a day"
@@ -2817,6 +2821,8 @@ en:
         unused: "Room not used"
       room_booking:
         days: "Special days"
+        agreed_price_euros: "Agreed price (€)"
+        agreed_price_cents: "The agreed price"
         allow_overlap: "Keep despite the conflict"
         project_name: "Project"
         contact_name: "Contact name"

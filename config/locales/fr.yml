@@ -237,6 +237,8 @@ fr:
         unused: "Salle non utilisée"
       room_booking:
         days: "Jours particuliers"
+        agreed_price_euros: "Prix convenu (€)"
+        agreed_price_cents: "Le prix convenu"
         allow_overlap: "Garder malgré le conflit"
         project_name: "Projet"
         contact_name: "Nom du contact"
@@ -1121,6 +1123,9 @@ fr:
         event: "Événement"
         opening_hours: "Ouverture au public"
       show:
+        agreed_price: "Prix convenu :"
+        free: "Gratuit"
+        agreed_price_hint: "(repère, pas un paiement)"
         contact_message: "Voir le message d'origine"
         updated_by: "Modifiée par %{name} le %{date}"
         edit: "Modifier"
@@ -1144,6 +1149,7 @@ fr:
       form:
         status_hint: "« Option » et « Confirmée » demandent les heures."
         notify_requester: "Prévenir le demandeur par email si le statut passe à « Confirmée », « Refusée » ou « Annulée »"
+        agreed_price_hint: "Repère pour les admins : ni encaissé, ni compté dans les recettes, ni envoyé à la compagnie. Vide : pas encore convenu. 0 : gratuit."
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
         add_day: "+ Ajouter un jour"

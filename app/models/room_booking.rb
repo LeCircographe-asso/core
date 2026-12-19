@@ -43,6 +43,9 @@ class RoomBooking < ApplicationRecord
   validates :starts_on, :ends_on, presence: true
   validates :participants_count, numericality: { only_integer: true, in: 1..500 }, allow_nil: true
   validates :description, :technical_needs, :internal_notes, length: { maximum: TEXT_MAX_LENGTH }
+  # Prix convenu avec la compagnie : un repère pour les admins. Jamais un paiement, donc absent des recettes ;
+  # absent aussi des emails (room_booking_summary) et du planning vu par les bénévoles. Vide = pas convenu, 0 = gratuit.
+  validates :agreed_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validates :daily_start_time, :daily_end_time, presence: true, if: :holds_slot?
   validates :ends_on, comparison: { greater_than_or_equal_to: :starts_on, message: :before_start },
                       if: -> { starts_on && ends_on }
@@ -88,6 +91,16 @@ class RoomBooking < ApplicationRecord
   # « Répondre » écrit à l'adresse qui reçoit les demandes de salle.
   def team_email
     contact_message&.recipient_email || ContactMessage.recipient_email_for("creative_hosting") || AssociationProfile.email
+  end
+
+  def agreed_price_euros
+    agreed_price_cents && (agreed_price_cents / 100.0)
+  end
+
+  # Un montant illisible est gardé tel quel pour être refusé : Priceable en ferait 0, donc « gratuit ».
+  def agreed_price_euros=(value)
+    amount = value.to_s.gsub(/[[:space:]]/, "")
+    self.agreed_price_cents = amount.match?(Priceable::EURO_AMOUNT) ? Priceable.euros_to_cents(amount) : value.presence
   end
 
   # Créneaux réels, un par jour utilisé ; vide tant que la période n'est pas exploitable.
