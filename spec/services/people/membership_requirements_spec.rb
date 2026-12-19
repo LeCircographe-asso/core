@@ -15,10 +15,20 @@ RSpec.describe People::MembershipRequirements do
     People::MembershipSale.for(person: person, membership_type: type, payment_method: "cash", recorded_by_id: seller.id).call
   end
 
-  it "needs a birth date for any membership" do
+  it "sells a Basic membership without a birth date, and asks for it when moving to Circus" do
+    person = create(:person, birth_date: nil)
+    expect(described_class.new(person).fields_to_ask([ basic ])).to be_empty
+    expect(sell(person, basic)).to be_success
+
+    expect(described_class.new(person).fields_to_ask([ basic, circus ])).to include(:birth_date)
+    expect(sell(person, circus).message).to eq(I18n.t("services.errors.membership_needs_birth_date", name: person.full_name, type: circus.name))
+    expect(person.reload.current_membership.membership_type).to eq(basic)
+  end
+
+  it "refuses a first Circus membership without a birth date" do
     person = create(:person, birth_date: nil)
 
-    expect(sell(person, basic).message).to eq(I18n.t("services.errors.membership_needs_birth_date", name: person.full_name))
+    expect(sell(person, circus)).not_to be_success
     expect(person.memberships).to be_empty
   end
 

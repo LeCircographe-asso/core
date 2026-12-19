@@ -367,12 +367,13 @@ en:
           first_name: "First name"
           last_name: "Last name"
           birth_date: "Date of birth"
+          birth_date_hint: "Optional, except for a %{category} membership."
           email: "Email"
           phone: "Phone"
           emergency_contact: "Emergency contact"
           emergency_contact_hint: "Required for a minor to take a %{category} membership. Prefilled with the cart's payer."
           invite_account: "Send the link to activate their online space"
-          invite_account_hint: "Adults with an email only. They choose their own password."
+          invite_account_hint: "Adults with an email and a date of birth only. They choose their own password."
           emergency_contact_name: "Contact name"
           emergency_contact_phone: "Contact phone"
           submit: "Create and add to cart"
@@ -484,7 +485,7 @@ en:
             hint: "The amount or the method was not in the file: the money is missing from the totals."
           birth_date_missing:
             title: "Birth date missing"
-            hint: "To ask the person."
+            hint: "To ask the person: it is needed to practise."
           birth_date_implausible:
             title: "Impossible birth date"
             hint: "Often a mistyped year in the file."
@@ -740,9 +741,14 @@ en:
       staff_only_alert: Your account does not have administration access. Use an admin or super-admin account, or ask the team for access.
     new_person_rules:
       already_known: "%{name} already has a record (same name, same date of birth). Find it with the search."
+      namesake: "There is already a record under this name: %{people}. Find it with the search, or confirm this is someone else."
+      confirm_namesake: "This is someone else: create the record anyway"
+    minor_field:
+      label: "Minor (under 18)"
+      hint: "Tick only when the date of birth is not given."
     membership_requirements_fields:
       title: "Missing information"
-      birth_date_hint: "The date of birth is required to become a member."
+      birth_date_hint: "Date of birth: only required for a %{category} membership."
       contact_hint: "Emergency contact: required for a minor who takes a %{category} membership."
       birth_date: "Date of birth"
       emergency_contact_name: "Emergency contact name"
@@ -2065,7 +2071,7 @@ en:
           other_rate: "%{rate} rate — %{price}"
           per_year: / year
           payment: Payment on site — card or cash. Tax receipt on request.
-          bring: "For your record, we will ask for your last name, first name and date of birth."
+          bring: "For your record, we will ask for your last name and first name, and for your date of birth if you take a %{category} membership."
           visitor:
             name: Visitor membership
             badge: pay what you want
@@ -2246,7 +2252,7 @@ en:
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
-      membership_needs_birth_date: "%{name}'s date of birth is required to become a member."
+      membership_needs_birth_date: "“%{type}” needs %{name}'s date of birth."
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:

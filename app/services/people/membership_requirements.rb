@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module People
-  # Ce que la fiche doit contenir pour adhérer (docs/domain/business_logic.md §2) : la date de naissance,
-  # et un contact d'urgence pour un mineur quand le type d'adhésion le demande. Vérifié à la vente, donc
+  # Ce que la fiche doit contenir pour adhérer (docs/domain/business_logic.md §2) : selon le type
+  # d'adhésion, la date de naissance et, pour un mineur, un contact d'urgence. Vérifié à la vente, donc
   # pour tous les écrans ; les fiches anciennes ou importées se complètent à ce moment-là (.complete).
   class MembershipRequirements
     CONTACT_FIELDS = %i[emergency_contact_name emergency_contact_phone].freeze
@@ -10,7 +10,9 @@ module People
 
     def self.validate!(person, membership_type)
       requirements = new(person)
-      raise I18n.t("services.errors.membership_needs_birth_date", name: person.full_name) if requirements.birth_date_missing?
+      if membership_type.needs_birth_date? && requirements.birth_date_missing?
+        raise I18n.t("services.errors.membership_needs_birth_date", name: person.full_name, type: membership_type.name)
+      end
       return unless membership_type.minors_need_emergency_contact?
       return unless requirements.minor? && requirements.emergency_contact_missing?
 
@@ -31,7 +33,7 @@ module People
     # Champs à proposer à l'écran avant de vendre l'un de ces types.
     def fields_to_ask(membership_types)
       fields = []
-      fields << :birth_date if birth_date_missing?
+      fields << :birth_date if birth_date_missing? && membership_types.any?(&:needs_birth_date?)
       return fields unless membership_types.any?(&:minors_need_emergency_contact?) && (birth_date_missing? || minor?)
 
       fields + CONTACT_FIELDS.select { |field| person[field].blank? }

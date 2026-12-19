@@ -13,6 +13,8 @@ module Admin
       attribute :first_name, :string
       attribute :last_name, :string
       attribute :birth_date, :date
+      # Coché par le bénévole quand la date de naissance n'est pas donnée ; la date l'emporte.
+      attribute :is_minor, :boolean, default: false
       attribute :email, :string
       attribute :phone, :string
       attribute :emergency_contact_name, :string
@@ -32,7 +34,7 @@ module Admin
       def save
         return false unless valid?
 
-        result = People::PersonCreator.new(attributes.except("invite_account").symbolize_keys).call
+        result = People::PersonCreator.new(attributes.except("invite_account", "confirm_namesake").symbolize_keys).call
         if result.success?
           @person = result.person
           return true
@@ -43,13 +45,13 @@ module Admin
       end
 
       def minor?
-        Person.minor_birth_date?(birth_date)
+        birth_date.present? ? Person.minor_birth_date?(birth_date) : is_minor
       end
 
       # Lien « Activer mon espace » (happy_path_flows.md §9) : adultes avec email ; un mineur s'invite
-      # depuis sa fiche, après accord du responsable.
+      # depuis sa fiche, après accord du responsable. Sans date de naissance, on ne sait pas : idem.
       def invite_account?
-        invite_account && email.present? && !minor?
+        invite_account && email.present? && birth_date.present? && !minor?
       end
     end
   end

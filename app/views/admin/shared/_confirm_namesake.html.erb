@@ -1,0 +1,5 @@
+<%# Une fiche porte déjà ce nom : la personne confirme que c'est quelqu'un d'autre. Local : form. %>
+<label class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900">
+  <%= form.check_box :confirm_namesake, class: "mt-0.5 rounded border-gray-300" %>
+  <%= t("admin.new_person_rules.confirm_namesake") %>
+</label>

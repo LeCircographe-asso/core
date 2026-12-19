@@ -15,9 +15,9 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 - **Person** = fiche CRM (identité, historique financier, soft delete `SoftDeletable`). **User** = compte web, toujours lié à une Person (`belongs_to :person`, NOT NULL). Une Person peut exister sans User, jamais l'inverse.
 - Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Fusion : `People::AccountMerger`.
-- **Créer une fiche depuis l'admin** (liste ou accueil, `Admin::NewPersonRules`) : nom, prénom et date de naissance obligatoires ; email et téléphone facultatifs. Refusé si une fiche a déjà le même nom (sans accents ni casse) et la même date de naissance.
+- **Créer une fiche depuis l'admin** (liste ou accueil, `Admin::NewPersonRules`) : nom et prénom obligatoires ; date de naissance, email et téléphone facultatifs. Refusé si une fiche a déjà le même nom (sans accents ni casse) et la même date de naissance ; si le nom est déjà pris et qu'une des deux dates manque, le formulaire nomme la fiche existante et demande de confirmer que c'est une autre personne (`confirm_namesake`). À l'accueil, le lien d'activation ne part pas sans date de naissance : la personne est peut-être mineure.
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
-- **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
+- **Mineur** : `Person.minor_birth_date?` (moins de 18 ans) ; sans date de naissance, case « Mineur » cochée par l'équipe (`is_minor`). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.
 - **Fermeture de compte** : `User#archive!` (réversible : `deleted`/`deleted_at`, sessions détruites ; restauration super_admin). Interdite au staff. Archivage d'une Person : `Accounts::Deleter`, bloqué s'il existe des données financières (sauf super_admin). Aucune anonymisation des PII aujourd'hui (voir `internal/todo.md`).
 - Rôles : `super_admin`, `admin`, `volunteer`, `no_role` ; ce qu'ils peuvent faire vient du catalogue `Permissions` (`User#can?`).
@@ -35,7 +35,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
   - `:upgrade` — vers une catégorie de rang supérieur (Basique → Cirque), immédiat, **plein tarif** du nouveau type (pas de prorata) ;
   - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
   - `nil` — déjà couverte, rien à vendre. Cirque → Basique et même type : interdits.
-- **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : date de naissance pour toute adhésion ; contact d'urgence (nom et téléphone) pour un mineur qui prend une adhésion Cirque, facultatif pour une Basique. Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.
+- **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : nom et prénom suffisent pour une Basique ; une adhésion qui ouvre la pratique (Cirque) demande la date de naissance (`needs_birth_date?`) et, pour un mineur, un contact d'urgence (nom et téléphone). Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.
 - **Paiement** : toute adhésion vendue produit une `PaymentLine` (`People::MembershipCreator`, `People::MembershipUpgrader`).
 
 ## 3. Numéro d'adhérent
