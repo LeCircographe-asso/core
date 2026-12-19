@@ -106,11 +106,11 @@ class Membership < ApplicationRecord
   scope :circus, -> { joins(:membership_type).where(membership_types: { category: :circus }) }
   scope :opening_training, -> { joins(:membership_type).merge(MembershipType.opening_training) }
 
-  # Adhésions en cours par catégorie, en une requête : { active:, basic:, circus: }.
+  # Adhésions en cours, en une requête : { active:, by_category: [[catégorie, nombre]] }, dans l'ordre du catalogue.
   # Une seule adhésion en cours par personne, donc active = nombre d'adhérents.
   def self.ongoing_counts
-    by_category = ongoing.joins(:membership_type).group("membership_types.category").count
-    { active: by_category.values.sum, basic: by_category.fetch("basic", 0), circus: by_category.fetch("circus", 0) }
+    counts = ongoing.joins(:membership_type).group("membership_types.membership_category_id").count
+    { active: counts.values.sum, by_category: MembershipCategory.priced.ordered.map { |category| [ category, counts.fetch(category.id, 0) ] } }
   end
 
   private

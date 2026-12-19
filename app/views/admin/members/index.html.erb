@@ -37,24 +37,17 @@
               <p class="stat-card-value"><%= @new_users_yesterday %></p>
             </div>
             
-            <!-- Adhésions Basique -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type="basic"
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.basic_memberships") %></p>
-              <p class="stat-card-value"><%= @basic_memberships %></p>
-            </div>
-            
-            <!-- Adhésions Cirque -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type="circus"
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.circus_memberships") %></p>
-              <p class="stat-card-value"><%= @circus_memberships %></p>
-            </div>
-            
+            <!-- Adhésions en cours, par catégorie -->
+            <% @memberships_by_category.each do |category, count| %>
+              <div class="stat-card stat-card--sober cursor-pointer"
+                   data-admin-users-target="statCard"
+                   data-stat-type="<%= category.key %>"
+                   data-action="click->admin-users#statCardClick">
+                <p class="stat-card-label"><%= t("views.admin.users.index.category_memberships", name: category.name) %></p>
+                <p class="stat-card-value"><%= count %></p>
+              </div>
+            <% end %>
+
             <!-- Adhésions actives totales -->
             <div class="stat-card stat-card--sober cursor-pointer" 
                  data-admin-users-target="statCard" 

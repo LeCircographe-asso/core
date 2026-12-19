@@ -26,6 +26,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 ## 2. Adhésion (Membership)
 
+- **Catalogue** : adhésions, tarifs et prix se créent sur la page « Tarifs » (`/admin/hubs/memberships`). Une adhésion n'a qu'un prix en vigueur par tarif. Ce qu'elle permet (entraînements) et la règle d'un tarif (motif) ne changent plus dès qu'un prix existe. Les lignes fournies avec le site se renomment, mais ne se suppriment pas.
 - **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Chaque type est un prix : une `MembershipCategory` (ce que l'adhésion permet) × un `Rate` (tarif) × une version. Le code demande `opens_training?`, `visits_training?` (venir en visite, sans cotisation), `sold_at_events?` ou `requires_reason?`, jamais un nom. Les anciennes colonnes `category` et `rate_kind` suivent automatiquement (statistiques, exports) ; ne plus écrire de règle dessus.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).

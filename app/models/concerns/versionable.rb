@@ -66,7 +66,7 @@ module Versionable
   # récente du même nom est déjà courante — on ne veut jamais deux versions
   # « current » simultanées pour un même nom.
   def unarchive!(user: nil)
-    if same_name_versions.current_versions.where.not(id: id).exists?
+    if competing_versions.current_versions.where.not(id: id).exists?
       errors.add(:base, newer_version_message)
       raise ActiveRecord::RecordInvalid, self
     end
@@ -92,6 +92,11 @@ module Versionable
   end
 
   private
+
+  # Les lignes qui ne doivent pas être en vente en même temps que celle-ci.
+  def competing_versions
+    same_name_versions
+  end
 
   def same_name_versions
     self.class.where(name: name)

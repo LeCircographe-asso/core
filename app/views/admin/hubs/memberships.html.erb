@@ -1,50 +1,152 @@
-<% content_for :title, "Adhésions & Cotisations" %>
+<% content_for :title, t(".title") %>
 
-<div class="py-12">
-  <div class="page-container max-w-3xl">
-    <!-- Header -->
-    <div class="mb-12">
-      <%= link_to admin_dashboard_index_path, class: "text-sm text-gray-600 hover:text-gray-900 mb-6 inline-flex items-center" do %>
-        <i class="fas fa-arrow-left mr-2"></i> Retour au dashboard
+<div class="py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
+      <%= link_to t("admin.hubs.memberships.see_public_page"), page_path("become_member"), class: "admin-btn-secondary" %>
+    <% end %>
+
+    <div class="space-y-10">
+      <section aria-labelledby="memberships-heading">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="mb-2 block h-1 w-8 rounded-full bg-brand-primary" aria-hidden="true"></span>
+            <h2 id="memberships-heading" class="text-xl font-bold text-gray-900"><%= t(".memberships") %></h2>
+            <p class="mt-0.5 text-sm text-gray-600"><%= t(".memberships_intro") %></p>
+          </div>
+          <% if @can_manage %>
+            <%= link_to new_admin_membership_category_path, class: "admin-btn-primary gap-2" do %>
+              <i class="fas fa-plus" aria-hidden="true"></i><%= t(".new_membership") %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <div class="grid items-start gap-5 lg:grid-cols-2 wide:grid-cols-3">
+          <% @categories.each do |category| %>
+            <article class="rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div class="flex items-start gap-4 p-5">
+                <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-primary/10 text-xl text-brand-primary" aria-hidden="true">
+                  <i class="fas <%= category.opens_training? ? "fa-dumbbell" : "fa-id-card" %>"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-lg font-semibold text-gray-900"><%= t("membership_categories.membership_name", category: category.name) %></h3>
+                  <p class="text-sm text-gray-600"><%= category.description %></p>
+                  <p class="mt-2 flex flex-wrap gap-2">
+                    <% { opens_training: category.opens_training?, visits_training: category.visits_training?, sold_at_events: category.sold_at_events? }.each do |right, granted| %>
+                      <% if granted %>
+                        <span class="rounded-full bg-brand-primary/10 px-2.5 py-0.5 text-xs font-medium text-brand-primary"><%= t(".rights.#{right}") %></span>
+                      <% end %>
+                    <% end %>
+                  </p>
+                </div>
+                <% if @can_manage %>
+                  <%= link_to edit_admin_membership_category_path(category), class: "touch-target inline-flex size-9 shrink-0 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-brand-primary", title: t(".edit", name: category.name), aria: { label: t(".edit", name: category.name) } do %>
+                    <i class="fas fa-pen" aria-hidden="true"></i>
+                  <% end %>
+                <% end %>
+              </div>
+              <ul class="divide-y divide-gray-100 border-t border-gray-100">
+                <% @prices.fetch(category.id, []).each do |type| %>
+                  <li class="flex items-center gap-4 px-5 py-3">
+                    <div class="min-w-0 flex-1">
+                      <%= link_to type.rate.name, admin_membership_type_path(type), class: "font-medium text-gray-900 hover:text-brand-primary hover:underline", title: type.name %>
+                      <p class="text-xs text-gray-500"><%= t(".sold_memberships", count: @membership_counts.fetch(type.id, 0)) %></p>
+                    </div>
+                    <span class="text-2xl font-bold text-brand-primary tabular-nums"><%= euros(type.price_cents) %></span>
+                    <% if @can_manage %>
+                      <%= link_to t("admin.shared.list.edit"), edit_admin_membership_type_path(type), class: "admin-btn-secondary", aria: { label: t(".edit", name: type.name) } %>
+                    <% end %>
+                  </li>
+                <% end %>
+                <% unless @prices.key?(category.id) %>
+                  <li class="px-5 py-4 text-sm text-gray-600"><%= t(".no_price") %></li>
+                <% end %>
+              </ul>
+              <% if @can_manage %>
+                <div class="border-t border-gray-100 px-5 py-2">
+                  <%= link_to new_admin_membership_type_path(membership_category_id: category.id), class: "touch-target inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-primary hover:underline" do %>
+                    <i class="fas fa-plus text-xs" aria-hidden="true"></i><%= t(".new_price") %><span class="sr-only"> : <%= category.name %></span>
+                  <% end %>
+                </div>
+              <% end %>
+            </article>
+          <% end %>
+        </div>
+      </section>
+
+      <section aria-labelledby="contributions-heading">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="mb-2 block h-1 w-8 rounded-full bg-brand-accent" aria-hidden="true"></span>
+            <h2 id="contributions-heading" class="text-xl font-bold text-gray-900"><%= t(".contributions") %></h2>
+            <p class="mt-0.5 text-sm text-gray-600"><%= t(".contributions_intro", category: MembershipCategory.training_names) %></p>
+          </div>
+          <% if @can_manage %>
+            <%= link_to new_admin_contribution_formula_path, class: "admin-btn-primary gap-2" do %>
+              <i class="fas fa-plus" aria-hidden="true"></i><%= t(".new_contribution") %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <% if @formulas.any? %>
+          <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <% @formulas.each do |formula| %>
+              <article class="flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-gray-900">
+                  <%= link_to formula.name, admin_contribution_formula_path(formula), class: "hover:text-brand-accent hover:underline" %>
+                  <% unless formula.rate.standard? %><span class="ml-1 text-xs font-medium text-gray-500"><%= formula.rate.name %></span><% end %>
+                </h3>
+                <p class="mt-2 text-3xl font-bold text-brand-accent tabular-nums"><%= euros(formula.price_cents) %></p>
+                <p class="mb-5 mt-1 text-sm text-gray-600"><%= t(".terms.#{formula.duration}", count: formula.sessions_count.to_i) %></p>
+                <div class="mt-auto flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                  <span class="text-xs text-gray-500"><%= t(".sold_contributions", count: @contribution_counts.fetch(formula.id, 0)) %></span>
+                  <% if @can_manage %>
+                    <%= link_to t("admin.shared.list.edit"), edit_admin_contribution_formula_path(formula), class: "admin-btn-secondary", aria: { label: t(".edit", name: formula.name) } %>
+                  <% end %>
+                </div>
+              </article>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-600"><%= t(".no_contribution") %></p>
+        <% end %>
+      </section>
+
+      <section aria-labelledby="rates-heading">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="mb-2 block h-1 w-8 rounded-full bg-gray-400" aria-hidden="true"></span>
+            <h2 id="rates-heading" class="text-xl font-bold text-gray-900"><%= t(".rates") %></h2>
+            <p class="mt-0.5 text-sm text-gray-600"><%= t(".rates_intro") %></p>
+          </div>
+          <% if @can_manage %>
+            <%= link_to new_admin_rate_path, class: "admin-btn-primary gap-2" do %>
+              <i class="fas fa-plus" aria-hidden="true"></i><%= t(".new_rate") %>
+            <% end %>
+          <% end %>
+        </div>
+        <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <% @rates.each do |rate| %>
+            <li class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-3 shadow-sm">
+              <div class="min-w-0">
+                <p class="font-medium text-gray-900"><%= rate.name %></p>
+                <p class="text-xs text-gray-500"><%= t(rate.requires_reason? ? ".reason_required" : ".open_to_all") %></p>
+              </div>
+              <% if @can_manage %>
+                <%= link_to t("admin.shared.list.edit"), edit_admin_rate_path(rate), class: "admin-btn-secondary", aria: { label: t(".edit", name: rate.name) } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+
+      <% if @archived_types.any? || @archived_formulas.any? %>
+        <div class="space-y-3">
+          <%= render "admin/shared/archived_versions", versions: @archived_types, can_manage: @can_manage %>
+          <%= render "admin/shared/archived_versions", versions: @archived_formulas, can_manage: @can_manage %>
+        </div>
       <% end %>
-
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">Adhésions & Cotisations</h1>
-      <p class="text-gray-600">Sélectionnez le type de configuration à modifier</p>
-    </div>
-
-    <!-- Selection Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Types d'adhésion -->
-      <div class="group">
-        <%= link_to admin_membership_types_path, class: "block h-full" do %>
-          <div class="surface-card h-full p-8 hover:shadow-lg transition-all duration-300 flex flex-col items-center justify-center text-center">
-            <div class="w-16 h-16 bg-gradient-to-br from-brand-primary to-brand-primary-dark rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-              <i class="fas fa-id-card text-white text-2xl"></i>
-            </div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-3">Types d'adhésion</h2>
-            <p class="text-gray-600 mb-6">Configurer les adhésions (basique, cirque complète, réduite)</p>
-            <span class="inline-flex items-center px-4 py-2 rounded-lg bg-brand-primary/10 text-brand-primary text-sm font-medium group-hover:bg-brand-primary group-hover:text-white transition-colors">
-              Gérer les types <i class="fas fa-arrow-right ml-2"></i>
-            </span>
-          </div>
-        <% end %>
-      </div>
-
-      <!-- Formules de cotisation -->
-      <div class="group">
-        <%= link_to admin_contribution_formulas_path, class: "block h-full" do %>
-          <div class="surface-card h-full p-8 hover:shadow-lg transition-all duration-300 flex flex-col items-center justify-center text-center">
-            <div class="w-16 h-16 bg-gradient-to-br from-brand-primary to-brand-primary-dark rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-              <i class="fas fa-ticket-alt text-white text-2xl"></i>
-            </div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-3">Formules de cotisation</h2>
-            <p class="text-gray-600 mb-6">Configurer les cotisations (jour, trimestre, annuel, carnet)</p>
-            <span class="inline-flex items-center px-4 py-2 rounded-lg bg-brand-primary/10 text-brand-primary text-sm font-medium group-hover:bg-brand-primary group-hover:text-white transition-colors">
-              Gérer les formules <i class="fas fa-arrow-right ml-2"></i>
-            </span>
-          </div>
-        <% end %>
-      </div>
     </div>
   </div>
 </div>

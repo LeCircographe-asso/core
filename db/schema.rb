@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_220000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -364,6 +364,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_200000) do
 
   create_table "membership_categories", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "description"
     t.string "key"
     t.string "name", null: false
     t.boolean "opens_training", default: false, null: false

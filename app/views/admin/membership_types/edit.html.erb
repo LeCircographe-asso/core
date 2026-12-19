@@ -120,6 +120,11 @@
             method: :post,
             form: { data: { turbo_confirm: "Archiver #{@membership_type.name} ? Il ne sera plus proposé aux nouveaux achats." } },
             class: "admin-btn-secondary mt-3" %>
+        <% if @membership_type.memberships.empty? %>
+          <%= button_to t("admin.shared.list.delete", label: @membership_type.name), admin_membership_type_path(@membership_type), method: :delete,
+              form: { data: { turbo_confirm: t("admin.hubs.memberships.confirm_delete", name: @membership_type.name) } },
+              class: "touch-target mt-3 text-sm font-medium text-red-700 underline underline-offset-2" %>
+        <% end %>
       </div>
     </div>
   </div>
