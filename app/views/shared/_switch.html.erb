@@ -1,0 +1,15 @@
+<%# Interrupteur enregistré dès le clic : un bouton qui envoie la valeur inverse en PATCH.
+    locals : id (le bouton garde sa place et le focus si la page se met à jour sur place), url, params (valeur à envoyer), checked,
+    label (nom lu par les lecteurs d'écran), caption (« Activé » / « Désactivé » dessous, true par défaut), data (sur le bouton), form_data. %>
+<%= button_to url, method: :patch, params: params, id: id,
+      role: "switch", aria: { checked: checked, label: label },
+      form: { data: { controller: "switch", action: "turbo:submit-end->switch#refocus", **local_assigns.fetch(:form_data, {}) } }, form_class: "shrink-0",
+      class: "group flex min-h-11 #{local_assigns.fetch(:caption, true) ? "w-20 px-2" : "w-12"} cursor-pointer flex-col items-center justify-center gap-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2",
+      data: local_assigns.fetch(:data, {}) do %>
+  <span class="relative h-7 w-12 rounded-full bg-gray-400 transition-colors group-aria-checked:bg-brand-primary" aria-hidden="true">
+    <span class="absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-5"></span>
+  </span>
+  <% if local_assigns.fetch(:caption, true) %>
+    <span class="text-xs font-medium text-gray-600 group-aria-checked:text-brand-primary" aria-hidden="true"><%= t(checked ? "views.shared.switch.on" : "views.shared.switch.off") %></span>
+  <% end %>
+<% end %>

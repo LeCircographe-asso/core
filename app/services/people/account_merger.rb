@@ -184,7 +184,7 @@ module People
       Turbo::StreamsChannel.broadcast_replace_to(
         target_reloaded,
         target: "membership-status-#{target_reloaded.id}",
-        partial: "shared/membership_status_tiles",
+        partial: "shared/member_card",
         locals: { person: target_reloaded }
       )
       Turbo::StreamsChannel.broadcast_replace_to(

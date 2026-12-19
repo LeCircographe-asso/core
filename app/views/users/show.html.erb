@@ -1,19 +1,12 @@
 <% content_for :title, t("users.space.page_title") %>
-<%# Same dark panel as the public pages' titles, as wide as the card. %>
-<div class="page-container max-w-xl pb-12 sm:px-0">
-  <header class="hero-panel public-hero-panel-centered mb-6 space-y-1 py-5 sm:py-6">
-    <p class="public-hero-eyebrow"><%= t("users.space.page_title") %></p>
-    <h1 class="public-hero-title text-2xl sm:text-3xl lg:text-3xl">
-      <%= (first_name = @user.person&.first_name.presence) ? t("users.space.greeting", first_name: first_name) : t("users.space.page_title") %>
-    </h1>
-  </header>
-
+<%= turbo_stream_from @user.person %>
+<div class="mx-auto w-full max-w-3xl space-y-5 pb-12">
+  <%= render "users/space_header", user: @user, current: :profile %>
   <%= render "users/welcome_banner", user: @user if @user.show_welcome? %>
+  <%= render "shared/member_card", person: @user.person %>
 
-  <section id="overview" class="scroll-mt-28 mb-6">
-    <%= render "shared/membershipcard",
-        show_account_settings_link: true,
-        wrapper_classes: "mb-0" %>
-  </section>
-
+  <div class="flex flex-wrap gap-5">
+    <%= render "users/contact_section", user: @user %>
+    <%= render "shared/recent_payments_list", person: @user.person %>
+  </div>
 </div>
