@@ -18,8 +18,10 @@ module Sumup
   # https://github.com/sumup/sumup-android-url-scheme). SumUp revient ensuite sur `callback`, avec des
   # paramètres smp-* que n'importe qui peut écrire : ils ne prouvent jamais un paiement.
   def self.payment_link(cents:, title:, reference:, callback:)
+    total = format("%d.%02d", *cents.divmod(100))
     query = {
-      "affiliate-key" => affiliate_key, "app-id" => APP_ID, "total" => format("%d.%02d", *cents.divmod(100)), "currency" => "EUR",
+      "affiliate-key" => affiliate_key, "app-id" => APP_ID, "currency" => "EUR",
+      "total" => total, "amount" => total, # « amount » : appli SumUp antérieure à la 1.88
       "title" => title, "foreign-tx-id" => reference, "callback" => callback
     }
     # %20 plutôt que « + » pour les espaces, comme dans l'exemple de SumUp.

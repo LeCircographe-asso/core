@@ -36,7 +36,7 @@ RSpec.describe "Admin::SumupTrials", type: :request do
       get admin_sumup_trial_path
 
       expect(link_params).to include(
-        "total" => "1.00", "currency" => "EUR", "affiliate-key" => "key-test", "app-id" => Sumup::APP_ID,
+        "total" => "1.00", "amount" => "1.00", "currency" => "EUR", "affiliate-key" => "key-test", "app-id" => Sumup::APP_ID,
         "callback" => admin_sumup_trial_url, "foreign-tx-id" => a_string_starting_with("essai-")
       )
       expect(page.at_css("#sumup_pay")["href"]).not_to include("+")
