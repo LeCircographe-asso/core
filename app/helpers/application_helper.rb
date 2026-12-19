@@ -131,6 +131,12 @@ module ApplicationHelper
     assignments[identifier] = (fixed if fixed && images.include?(fixed)) || images.sample || fallback
   end
 
+  # `sizes` of an image that takes half of a public page. Past the page width (.page-container,
+  # components/layout.css) the image stops growing: "50vw" would fetch the 1800px file for nothing.
+  def half_page_image_sizes
+    "(min-width: 2000px) 720px, (min-width: 1152px) 576px, (min-width: 768px) 50vw, 100vw"
+  end
+
   # image_tag with the 800px copy from app/assets/images/small, when there is one, so that phones
   # do not download the 1800px original. `sizes` is the displayed width (HTML syntax).
   def responsive_image_tag(source, sizes: "100vw", **options)
