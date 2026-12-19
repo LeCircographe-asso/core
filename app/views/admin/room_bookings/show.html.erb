@@ -1,4 +1,5 @@
 <% content_for :title, @room_booking.project_name %>
+<% mail_subject = "#{RoomBookingMailer.subject_prefix} #{t(".reply_subject", project: @room_booking.project_name)}" %>
 <div class="min-h-screen bg-gray-50 py-6">
   <div class="page-container max-w-3xl">
     <%= render "shared/breadcrumbs" %>
@@ -30,7 +31,7 @@
       <section class="space-y-3 border-t border-gray-100 pt-5 text-sm">
         <p>
           <span class="font-medium text-gray-900"><%= @room_booking.contact_name %></span>
-          · <%= mail_to @room_booking.contact_email, class: "text-brand-primary hover:underline" %>
+          · <%= team_mail_to @room_booking.contact_email, subject: mail_subject, class: "text-brand-primary hover:underline" %>
         </p>
         <% if @room_booking.contact_message %>
           <p><%= link_to t(".contact_message"), admin_contact_message_path(@room_booking.contact_message), class: "text-brand-primary hover:underline" %></p>
@@ -47,6 +48,10 @@
             <%= t(".not_notified") %>
           <% end %>
         </p>
+        <% if @room_booking.requester_notified_note.present? %>
+          <h2 class="font-medium text-gray-500"><%= t(".notified_note") %></h2>
+          <div class="rounded-lg bg-gray-50 p-4 text-gray-800"><%= simple_format(h(@room_booking.requester_notified_note)) %></div>
+        <% end %>
         <% if @room_booking.updated_by_user %>
           <p class="text-xs text-gray-500">
             <%= t(".updated_by", name: @room_booking.updated_by_user.person.full_name, date: l(@room_booking.updated_at, format: :short)) %>
@@ -54,19 +59,26 @@
         <% end %>
       </section>
 
-      <footer class="flex flex-wrap gap-3">
-        <%= link_to t(".edit"), edit_admin_room_booking_path(@room_booking),
-              class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
-        <%= mail_to @room_booking.contact_email, t(".reply"), subject: t(".reply_subject", project: @room_booking.project_name),
-              class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
-        <% if @room_booking.requester_email? %>
-          <% status_label = t("room_bookings.statuses.#{@room_booking.status}") %>
-          <%= button_to t(@room_booking.requester_notified_status == @room_booking.status ? ".notify_again" : ".notify", status: status_label),
-                notify_requester_admin_room_booking_path(@room_booking),
-                form: { data: { turbo_confirm: t(".notify_confirm", status: status_label, email: @room_booking.contact_email) } },
+      <footer class="space-y-3 border-t border-gray-100 pt-5">
+        <p class="text-sm text-gray-600"><%= t(".journey_hint") %></p>
+        <div class="flex flex-wrap gap-3">
+          <%= link_to t(".edit"), edit_admin_room_booking_path(@room_booking),
+                class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+          <%= team_mail_to @room_booking.contact_email, t(".reply"), subject: mail_subject,
                 class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
-        <% end %>
+        </div>
       </footer>
+
+      <% if @room_booking.requester_email? %>
+        <% status_label = t("room_bookings.statuses.#{@room_booking.status}") %>
+        <% sent = @room_booking.requester_notified_status == @room_booking.status %>
+        <%= form_with url: notify_requester_admin_room_booking_path(@room_booking), class: "space-y-3 border-t border-gray-100 pt-5",
+              data: { turbo_confirm: t(".notify_confirm", status: status_label, email: @room_booking.contact_email) } do |form| %>
+          <%= render "requester_note", value: (@room_booking.requester_notified_note if sent) %>
+          <%= form.submit t(sent ? ".notify_again" : ".notify", status: status_label),
+                class: "inline-flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer" %>
+        <% end %>
+      <% end %>
     </article>
   </div>
 </div>

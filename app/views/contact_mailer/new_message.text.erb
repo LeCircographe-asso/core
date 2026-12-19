@@ -15,8 +15,10 @@ DEMANDE DE SALLE : <%= booking.project_name %>
 - <%= label %> : <%= value %>
 <% end %>
 <%= t("mailers.contact_mailer.new_message.room_booking_link") %> : <%= admin_room_booking_url(booking) %>
+<%= t("mailers.contact_mailer.new_message.room_booking_hint") %>
+<% else %>
+Vous pouvez répondre directement à ce message en utilisant la fonction "répondre" de votre client mail.
+<%= t("mailers.contact_mailer.new_message.admin_link") %> : <%= admin_contact_message_url(@contact_message) %>
 <% end %>
 --
 Ce message a été envoyé depuis le formulaire de contact du site <%= association.name %>.
-Vous pouvez répondre directement à ce message en utilisant la fonction "répondre" de votre client mail. 
-<%= t("mailers.contact_mailer.new_message.admin_link") %> : <%= admin_contact_message_url(@contact_message) %>

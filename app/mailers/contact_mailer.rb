@@ -14,7 +14,7 @@ class ContactMailer < ApplicationMailer
     mail(
       to: contact_message.recipient_email,
       reply_to: contact_message.email,
-      subject: I18n.t("mailers.contact_mailer.new_message.subject", category: @category_label, name: contact_message.name)
+      subject: contact_message.email_subject
     )
   end
 end

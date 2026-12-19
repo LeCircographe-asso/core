@@ -3,6 +3,11 @@
 <%= t("#{scope}.greeting", name: @room_booking.contact_name) %>
 
 <%= t("#{scope}.#{@status}.intro", project: @room_booking.project_name) %>
+<% if @note.present? %>
+
+<%= t("#{scope}.note_title") %>
+<%= @note.html_safe %>
+<% end %>
 
 <%= t("#{scope}.#{@status}.summary_title", default: t("#{scope}.summary_title")) %>
 <% details.each do |label, value| %>

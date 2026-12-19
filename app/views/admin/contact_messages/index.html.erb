@@ -33,7 +33,11 @@
                 <div class="flex shrink-0 flex-col items-end gap-1 text-xs text-gray-500">
                   <span class="badge-accent"><%= t("contact_messages.categories.#{message.category}") %></span>
                   <span><%= l(message.created_at, format: :short) %></span>
-                  <% if message.handled? %><span class="text-green-700"><%= t("#{scope}.handled") %></span><% end %>
+                  <% if message.handled? %>
+                    <span class="text-green-700"><%= t("#{scope}.handled") %></span>
+                  <% elsif room_booking_enabled? && message.room_booking %>
+                    <span><%= t("#{scope}.in_room_bookings") %></span>
+                  <% end %>
                 </div>
               <% end %>
             </li>

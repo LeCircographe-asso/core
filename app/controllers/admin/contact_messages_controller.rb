@@ -8,8 +8,8 @@ module Admin
 
     def index
       @status = params[:status] == "all" ? "all" : "pending"
-      scope = ContactMessage.recent.includes(:person)
-      scope = scope.pending if @status == "pending"
+      scope = ContactMessage.recent.includes(:person, :room_booking)
+      scope = scope.to_handle if @status == "pending"
       @pagy, @contact_messages = pagy(scope)
       add_breadcrumb t(".title"), nil
     end
