@@ -2251,6 +2251,7 @@ en:
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
       group_offer_unavailable: "This group offer is no longer on sale: reload the page."
+      group_offer_not_cheaper: "The “%{name}” offer no longer costs less: reload the page."
       group_offer_mismatch: "The “%{name}” offer needs %{expected} %{category} memberships in this visit: there are %{count}."
       success: "Visit recorded."
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."

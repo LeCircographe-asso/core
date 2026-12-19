@@ -2195,6 +2195,7 @@ fr:
       membership_overlap: "%{name} a déjà une adhésion active sur cette période."
     front_desk_checkout:
       group_offer_unavailable: "Ce forfait n'est plus en vente : rechargez la page."
+      group_offer_not_cheaper: "Le forfait « %{name} » ne fait plus payer moins : rechargez la page."
       group_offer_mismatch: "Le forfait « %{name} » demande %{expected} adhésions %{category} dans ce passage : il y en a %{count}."
       success: "Passage enregistré."
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."

@@ -244,10 +244,14 @@ module FrontDesk
     def cart_fits_group_offer
       return if group_offer_id.blank? || payment_method == "offered"
       return errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_unavailable")) unless group_offer
-      return if group_entries.size == group_offer.people_count
 
-      errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_mismatch", name: group_offer.name, expected: group_offer.people_count,
-                                                                                    category: group_offer.membership_category.name, count: group_entries.size))
+      if group_entries.size != group_offer.people_count
+        errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_mismatch", name: group_offer.name, expected: group_offer.people_count,
+                                                                                      category: group_offer.membership_category.name, count: group_entries.size))
+      elsif group_offer.price_cents >= group_entries.sum { |entry| entry[:membership_type].price_cents }
+        # Comme à l'écran : son prix a pu changer depuis l'ouverture de la page.
+        errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_not_cheaper", name: group_offer.name))
+      end
     end
 
     def cart_people_unique

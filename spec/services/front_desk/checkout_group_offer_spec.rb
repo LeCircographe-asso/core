@@ -60,6 +60,12 @@ RSpec.describe FrontDesk::Checkout, "with a group offer" do
     expect(checkout.message).to include("n'est plus en vente")
   end
 
+  it "refuses an offer that no longer saves money, its price raised while the page was open" do
+    offer.create_price_change!(3000)
+
+    expect { expect(checkout.message).to eq("Le forfait « Famille » ne fait plus payer moins : rechargez la page.") }.not_to change(Payment, :count)
+  end
+
   it "ignores the offer when the memberships are given for free" do
     result = checkout(payment_method: "offered", offer_reason: "Bénévoles")
 
