@@ -5,7 +5,6 @@ class MembershipType < ApplicationRecord
   include Priceable
   include Humanizable
   include Versionable
-  include Categorizable
 
   # Relations
   belongs_to :membership_category, optional: true
@@ -35,6 +34,19 @@ class MembershipType < ApplicationRecord
 
   delegate :opens_training?, :visits_training?, :sold_at_events?, to: :membership_category
 
+  # Saisi depuis la page « Tarifs » : une adhésion n'a qu'un prix en vigueur par tarif, sinon lequel vendre ?
+  validates :membership_category, :rate, presence: true, on: :catalogue
+  validate :only_price_at_this_rate, on: :catalogue
+
+  # « Adhésion Cirque », « Adhésion Cirque - Famille ». Un nom déjà utilisé (prix archivé) reprend sa suite de versions.
+  def name_from_catalogue
+    return unless membership_category && rate
+
+    base = I18n.t("membership_categories.membership_name", category: membership_category.name)
+    self.name = rate.standard? ? base : "#{base} - #{rate.name}"
+    self.version = self.class.where(name: name).maximum(:version).to_i + 1
+  end
+
   # Passage permis d'une adhésion à l'autre : seulement vers un rang supérieur (Basique → Cirque).
   def outranks?(other)
     membership_category.rank > other.membership_category.rank
@@ -57,11 +69,31 @@ class MembershipType < ApplicationRecord
   scope :by_price, -> { order(:price_cents) }
   scope :active, -> { joins(:memberships).distinct }
 
+  # Le nom vient du catalogue : un admin peut le changer.
+  def self.category_name(key)
+    MembershipCategory.for_key(key).name
+  end
+
+  def category_humanized
+    membership_category.name
+  end
+
   def self.available_for(person)
     current_versions.at_rates_for(person)
   end
 
   private
+
+  def only_price_at_this_rate
+    return unless membership_category && rate
+
+    errors.add(:rate, :taken_for_category) if competing_versions.current_versions.where.not(id: id).exists?
+  end
+
+  # Même adhésion au même tarif, quel que soit le nom donné au prix.
+  def competing_versions
+    same_name_versions.or(self.class.where(membership_category: membership_category, rate: rate))
+  end
 
   # membership_category fait foi ; l'ancienne colonne category suit. Une ligne créée avec category seule
   # (seeds, formulaire actuel) trouve sa catégorie.
@@ -76,6 +108,6 @@ class MembershipType < ApplicationRecord
   def purchases = memberships
 
   def newer_version_message
-    "Une version plus récente de ce type d'adhésion est déjà active"
+    "Cette adhésion a déjà un prix en vigueur à ce tarif"
   end
 end

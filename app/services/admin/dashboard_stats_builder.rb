@@ -6,8 +6,7 @@ module Admin
       counts = Membership.ongoing_counts
       {
         memberships_active:      counts[:active],
-        memberships_basic:       counts[:basic],
-        memberships_circus:      counts[:circus],
+        memberships_by_category: counts[:by_category],
         memberships_expiring_30: Membership.ongoing.where(ended_at: ..Membership::EXPIRING_WINDOW.from_now.to_date).count,
         memberships_expired:     Person.with_expired_membership.count,
         contributions_active:    Contribution.currently_active.count,

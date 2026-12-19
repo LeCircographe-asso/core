@@ -9,12 +9,12 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
   before { login_as(admin) }
 
   describe "GET /admin/membership_types/new" do
-    it "renders the rate_kind choices in the form" do
+    it "offers the memberships and rates of the catalogue" do
+      [ MembershipCategory.for_key(:circus), Rate.for_key(:standard), Rate.for_key(:reduced) ]
       get new_admin_membership_type_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Tarif standard")
-      expect(response.body).to include("Tarif réduit")
+      expect(Nokogiri::HTML(response.body).css("#main-content option").map(&:text)).to include("Cirque", "Plein", "Réduit")
     end
 
     it "is forbidden for a volunteer" do
@@ -26,22 +26,22 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
   end
 
   describe "GET /admin/membership_types" do
-    it "shows the rate_kind badge in the catalog" do
+    it "shows each price under its rate" do
       create(:membership_type, :circus, name: "Adhésion Cirque Solidaire", rate_kind: "reduced")
 
-      get admin_membership_types_path
+      get admin_hubs_memberships_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Tarif réduit")
+      expect(Nokogiri::HTML(response.body).css("article li").map { |li| li.text.squish }).to include(/Réduit/)
     end
 
     it "shows prices in euros and counts in French" do
       membership_type = create(:membership_type, name: "Adhésion Prix Test", price_cents: 750)
       create_list(:membership, 2, membership_type:)
 
-      get admin_membership_types_path
+      get admin_hubs_memberships_path
 
-      row = Nokogiri::HTML(response.body).css("a").find { |a| a.text == "Adhésion Prix Test" }.ancestors("div").find { |d| d.text.include?("€") }
+      row = Nokogiri::HTML(response.body).at_css("article li")
       expect(row.text.squish).to include("7,50 €", "2 adhésions")
       expect(response.body).not_to include("7.5€")
     end
@@ -50,7 +50,7 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
       membership_type = create(:membership_type, name: "Adhésion Archivée Test")
       membership_type.archive!(user: admin)
 
-      get admin_membership_types_path
+      get admin_hubs_memberships_path
 
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("#main-content details summary").text).to include("Historique (1 version archivée)")
@@ -63,32 +63,28 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
       used = create(:membership_type, name: "Adhésion Déjà Vendue")
       create(:membership, membership_type: used)
 
-      get admin_membership_types_path
-
-      page = Nokogiri::HTML(response.body)
-      expect(page.at_css(%(form[action="#{admin_membership_type_path(unused)}"] button[aria-label="Supprimer Adhésion Jamais Vendue"]))).to be_present
-      expect(page.at_css(%(form[action="#{admin_membership_type_path(used)}"]))).to be_nil
+      deletable = [ unused, used ].select do |type|
+        get edit_admin_membership_type_path(type)
+        Nokogiri::HTML(response.body).at_css(%(form[action="#{admin_membership_type_path(type)}"] input[name="_method"][value="delete"]))
+      end
+      expect(deletable).to eq([ unused ])
     end
   end
 
   describe "POST /admin/membership_types" do
-    it "persists the selected rate_kind" do
+    it "creates the price of a membership at a rate" do
       post admin_membership_types_path, params: {
         membership_type: {
-          name: "Adhésion Cirque Solidaire",
-          category: "circus",
-          rate_kind: "reduced",
-          price_euros: "17.00",
-          description: "Adhésion à tarif réduit",
-          effective_from: Date.current,
-          version: 1
+          membership_category_id: MembershipCategory.for_key(:circus).id,
+          rate_id: Rate.for_key(:reduced).id,
+          price_euros: "17.00"
         }
       }
 
       membership_type = MembershipType.order(:created_at).last
 
-      expect(response).to redirect_to(admin_membership_types_path)
-      expect(membership_type.rate_kind).to eq("reduced")
+      expect(response).to redirect_to(admin_hubs_memberships_path)
+      expect(membership_type).to have_attributes(name: "Adhésion Cirque - Réduit", category: "circus", rate_kind: "reduced", price_cents: 1700)
     end
   end
 
@@ -100,7 +96,7 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
         membership_type: { description: "New description" }
       }
 
-      expect(response).to redirect_to(admin_membership_types_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(membership_type.reload.description).to eq("New description")
     end
 
@@ -126,7 +122,7 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
         post change_price_admin_membership_type_path(membership_type), params: { price: "15.00", reason: "Correction" }
       end.not_to change(MembershipType, :count)
 
-      expect(response).to redirect_to(admin_membership_types_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(membership_type.reload.price_cents).to eq(1500)
     end
 
@@ -149,12 +145,12 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
 
       post archive_admin_membership_type_path(membership_type)
 
-      expect(response).to redirect_to(admin_membership_types_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(membership_type.reload.current_version?).to be false
 
-      get admin_membership_types_path
-      expect(assigns(:membership_types)).not_to include(membership_type)
-      expect(assigns(:archived_membership_types)).to include(membership_type)
+      get admin_hubs_memberships_path
+      expect(assigns(:prices).values.flatten).not_to include(membership_type)
+      expect(assigns(:archived_types)).to include(membership_type)
     end
 
     it "is forbidden for a volunteer" do
@@ -174,12 +170,23 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
 
       post unarchive_admin_membership_type_path(membership_type)
 
-      expect(response).to redirect_to(admin_membership_types_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(membership_type.reload.current_version?).to be true
 
-      get admin_membership_types_path
-      expect(assigns(:membership_types)).to include(membership_type)
-      expect(assigns(:archived_membership_types)).not_to include(membership_type)
+      get admin_hubs_memberships_path
+      expect(assigns(:prices).values.flatten).to include(membership_type)
+      expect(assigns(:archived_types)).not_to include(membership_type)
+    end
+
+    it "refuses when the membership already has another price at this rate, whatever its name" do
+      former = create(:membership_type, name: "Ancien nom", category: :circus)
+      former.archive!(user: admin)
+      create(:membership_type, name: "Nouveau nom", category: :circus)
+
+      post unarchive_admin_membership_type_path(former)
+
+      expect(former.reload.current_version?).to be false
+      expect(flash[:alert]).to include("a déjà un prix en vigueur à ce tarif")
     end
 
     it "is forbidden for a volunteer" do
