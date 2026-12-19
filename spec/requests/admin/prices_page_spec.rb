@@ -87,6 +87,15 @@ RSpec.describe "Admin prices page", type: :request do
     expect(rows).to include(/Adhésion cirque.*Tarif famille — 8,50 € 10 €/, /Séance libre 4 €/)
   end
 
+  it "announces the lowest visitor price on the public page" do
+    create(:membership_type, category: :basic, price_cents: 300)
+    create(:membership_type, category: :basic, rate_kind: "reduced", price_cents: 100)
+
+    get adhesion_path
+
+    expect(page.css("main li").map { |li| li.text.squish }).to include(/Adhésion visiteur.*Tarif réduit — 1 € dès 1 €/)
+  end
+
   it "refuses a second price for the same membership and rate" do
     expect do
       post admin_membership_types_path, params: { membership_type: { membership_category_id: circus.membership_category_id, rate_id: circus.rate_id, price_euros: "12" } }

@@ -75,7 +75,7 @@
                 <% end %>
               </div>
               <span class="shrink-0 text-sm font-semibold tabular-nums <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
-                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(main_price.price_cents)) : euros(main_price.price_cents) %>
+                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>
                 <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
               </span>
             </li>
