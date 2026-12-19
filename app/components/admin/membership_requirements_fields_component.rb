@@ -22,7 +22,7 @@ module Admin
     attr_reader :person, :prefix, :fields
 
     def input(field)
-      options = { id: input_id(field), class: INPUT, autocomplete: "off" }
+      options = { id: input_id(field), class: INPUT, autocomplete: "off", data: FormBuilder::IGNORE_PASSWORD_MANAGERS }
       case field
       when :birth_date then date_field_tag(name(field), nil, **options, max: Date.current)
       when :emergency_contact_phone then telephone_field_tag(name(field), nil, **options)

@@ -35,6 +35,7 @@
     <label for="front_desk_query" class="block text-sm font-medium text-gray-700"><%= t(".search_label") %></label>
     <div class="flex flex-col gap-2 sm:flex-row">
       <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
+             <%= tag.attributes(data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS) %>
              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
              data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
       <% if current_user.can?("members.create") %>
@@ -69,7 +70,7 @@
           <%= label_tag "checkout_offer_reason", t(".offer_reason"), class: "block text-sm font-medium text-gray-700" %>
           <%= text_field_tag "checkout[offer_reason]", visit.default_offer_reason, id: "checkout_offer_reason",
                 class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
-                data: { offer_fields_target: "offerReasonInput" } %>
+                data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, offer_fields_target: "offerReasonInput" } %>
           <% if visit.contributions? && !current_user.can?("items.offer") %>
             <p class="mt-1 text-xs text-gray-500"><%= t(".offer_hint") %></p>
           <% end %>
@@ -79,7 +80,7 @@
       <div>
         <%= label_tag "checkout_donation_euros", t(".donation"), class: "block text-sm font-medium text-gray-700" %>
         <%= number_field_tag "checkout[donation_euros]", nil, id: "checkout_donation_euros", min: 0, step: "0.01",
-              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm", data: { front_desk_cart_target: "donation" } %>
+              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm", data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, front_desk_cart_target: "donation" } %>
       </div>
 
       <% if current_user.can?("memberships.offer") %>
