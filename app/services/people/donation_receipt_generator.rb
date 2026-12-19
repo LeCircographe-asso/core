@@ -72,9 +72,7 @@ module People
     end
 
     def amount_formatted
-      ActiveSupport::NumberHelper.number_to_currency(
-        payment_line.price_euros, unit: "€", format: "%n %u", precision: 2, locale: :fr
-      )
+      Priceable.format_euros(payment_line.amount_cents, decimals: true)
     end
   end
 end

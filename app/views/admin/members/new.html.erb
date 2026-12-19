@@ -73,7 +73,7 @@
                             'no_role'
                           ),
                           {},
-                          { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" } %>
+                          { class: "admin-field mt-1" } %>
                     </div>
                     <div>
                       <div class="bg-blue-50 border border-blue-200 rounded-md p-3">
@@ -221,7 +221,7 @@
                   
                   <div>
                     <%= person_form.label :specialty, "Spécialité", class: "block text-sm font-medium text-gray-700" %>
-                    <%= person_form.text_field :specialty, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm", placeholder: "Jonglage, Acrobatie, etc." %>
+                    <%= person_form.text_field :specialty, class: "admin-field mt-1", placeholder: "Jonglage, Acrobatie, etc." %>
                   </div>
 
                   <!-- Reduced Rate Section -->
@@ -236,7 +236,7 @@
                       <%= person_form.select :reduced_rate_reason,
                           Person::REDUCED_RATE_REASONS,
                           { include_blank: "Sélectionner..." },
-                          { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm",
+                          { class: "admin-field mt-1",
                             data: { reduced_rate_target: "reason", action: "change->reduced-rate#reasonChanged" } } %>
                     </div>
 
@@ -244,7 +244,7 @@
                       <%= person_form.label :reduced_rate_proof, "Précision", class: "block text-sm font-medium text-gray-700" %>
                       <%= person_form.text_field :reduced_rate_proof,
                           placeholder: "Préciser le motif ou le justificatif",
-                          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
+                          class: "admin-field mt-1" %>
                     </div>
                   </div>
                 </div>
@@ -261,8 +261,8 @@
           </div>
 
           <div class="flex justify-end pt-5 border-t border-gray-200">
-            <%= link_to "Annuler", admin_members_path, class: "bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent" %>
-            <%= form.submit "Créer l'utilisateur", class: "ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-brand-primary hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent" %>
+            <%= link_to "Annuler", admin_members_path, class: "admin-btn-secondary" %>
+            <%= form.submit "Créer l'utilisateur", class: "admin-btn-primary ml-3 justify-center" %>
           </div>
         <% end %>
       </div>

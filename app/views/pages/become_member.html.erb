@@ -68,7 +68,7 @@
             </div>
             <span class="shrink-0 text-sm font-semibold text-gray-800 tabular-nums">
               <% if @visitor_membership_min_price_cents %>
-                <%= t("views.pages.become_member.memberships.from", price: number_to_currency(@visitor_membership_min_price_cents / 100.0, unit: "€", format: "%n %u", precision: 0)) %>
+                <%= t("views.pages.become_member.memberships.from", price: euros(@visitor_membership_min_price_cents)) %>
               <% else %>
                 —
               <% end %>
@@ -81,12 +81,12 @@
               <span class="text-sm font-semibold text-gray-800"><%= t("views.pages.become_member.memberships.circus.name") %></span>
               <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= t("views.pages.become_member.memberships.circus.detail") %></p>
               <% if (reduced = @circus_membership_types["reduced"]) %>
-                <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.circus.reduced", price: number_to_currency(reduced.price_euros, unit: "€", format: "%n %u", precision: 0)) %></span>
+                <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.circus.reduced", price: euros(reduced.price_cents)) %></span>
               <% end %>
             </div>
             <span class="shrink-0 text-sm font-semibold text-brand-primary tabular-nums">
               <% if (standard = @circus_membership_types["standard"]) %>
-                <%= number_to_currency(standard.price_euros, unit: "€", format: "%n %u", precision: 0) %>
+                <%= euros(standard.price_cents) %>
               <% else %>
                 —
               <% end %>
@@ -115,7 +115,7 @@
         <ul class="space-y-2 text-sm">
           <li class="flex items-center justify-between py-2 border-b border-gray-50">
             <span class="text-gray-600"><%= t("views.pages.become_member.contributions.day") %></span>
-            <span class="font-semibold text-gray-800 tabular-nums"><%= day_formula ? number_to_currency(day_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
+            <span class="font-semibold text-gray-800 tabular-nums"><%= day_formula ? euros(day_formula.price_cents) : "—" %></span>
           </li>
           <li class="flex items-center justify-between px-3 py-2 rounded-xl border border-brand-accent/20 bg-brand-accent/5">
             <div class="min-w-0">
@@ -123,18 +123,18 @@
               <span class="ml-2 text-xs font-medium px-1.5 py-0.5 rounded-full bg-brand-accent/10 text-brand-accent"><%= t("views.pages.become_member.contributions.popular") %></span>
               <p class="text-sm text-gray-500 mt-0.5"><%= t("views.pages.become_member.contributions.pack10_detail") %></p>
             </div>
-            <span class="font-bold text-brand-accent tabular-nums shrink-0 ml-3"><%= pack10_formula ? number_to_currency(pack10_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
+            <span class="font-bold text-brand-accent tabular-nums shrink-0 ml-3"><%= pack10_formula ? euros(pack10_formula.price_cents) : "—" %></span>
           </li>
           <li class="flex items-center justify-between py-2 border-b border-gray-50">
             <span class="text-gray-600"><%= t("views.pages.become_member.contributions.trimester") %></span>
-            <span class="font-semibold text-gray-800 tabular-nums"><%= trimester_formula ? number_to_currency(trimester_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
+            <span class="font-semibold text-gray-800 tabular-nums"><%= trimester_formula ? euros(trimester_formula.price_cents) : "—" %></span>
           </li>
           <li class="flex items-center justify-between px-3 py-2 rounded-xl border border-brand-primary/20 bg-brand-primary/5">
             <div class="min-w-0">
               <span class="font-semibold text-gray-900"><%= t("views.pages.become_member.contributions.annual") %></span>
               <p class="text-sm text-gray-500 mt-0.5"><%= t("views.pages.become_member.contributions.annual_detail") %></p>
             </div>
-            <span class="font-bold text-brand-primary tabular-nums shrink-0 ml-3"><%= annual_formula ? number_to_currency(annual_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
+            <span class="font-bold text-brand-primary tabular-nums shrink-0 ml-3"><%= annual_formula ? euros(annual_formula.price_cents) : "—" %></span>
           </li>
         </ul>
       </div>

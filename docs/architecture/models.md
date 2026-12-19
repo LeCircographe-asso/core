@@ -19,7 +19,7 @@ Ce que chaque modèle représente, ses liens et ses cycles de vie : [`../domain_
 Treize concerns dans `app/models/concerns/` :
 
 - `Dateable` — formatage et scopes temporels.
-- `Priceable` — conversion centimes / euros.
+- `Priceable` — conversion centimes / euros, et `Priceable.format_euros` (helper `euros`), seule méthode qui écrit un montant pour un lecteur.
 - `Statusable` — humanization et helpers de statuts.
 - `Categorizable` — humanization des catégories.
 - `Humanizable` — humanization d'enums divers.
