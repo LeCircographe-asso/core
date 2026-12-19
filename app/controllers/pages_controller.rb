@@ -46,11 +46,12 @@ class PagesController < ApplicationController
     if params[:id] == "become_member"
       @avant_visite_faqs = Faq.by_label("avant_visite")
       @membership_prices = MembershipType.current_versions.includes(:membership_category, :rate)
-                                         .sort_by { |type| [ type.membership_category.rank, type.membership_category_id, type.rate.rank, type.price_cents ] }
+                                         .sort_by { |type| [ type.membership_category.rank, type.membership_category_id, *type.rate.public_order ] }
                                          .group_by(&:membership_category)
-      # Une formule à plusieurs tarifs : le tarif de base, le dernier de la liste, est celui affiché.
+      # Une formule à plusieurs tarifs : seul le premier, le tarif de base s'il existe, est affiché.
       @contribution_formulas = ContributionFormula.for_circus_members.current_versions.includes(:rate)
-                                                  .sort_by { |formula| -formula.rate.rank }.index_by(&:duration)
+                                                  .sort_by { |formula| formula.rate.public_order }
+                                                  .group_by(&:duration).transform_values(&:first)
     end
 
     if params[:id] == "faq"

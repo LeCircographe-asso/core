@@ -74,6 +74,19 @@ RSpec.describe "Admin prices page", type: :request do
     expect(response.body).to include("Tarif famille — 8,50 €")
   end
 
+  it "keeps the full price first on the public page, whatever the display order of the rates" do
+    family = Rate.create!(name: "Famille", rank: 1)
+    Rate.for_key(:standard).update!(rank: 50)
+    create(:membership_type, category: :circus, rate_kind: nil, rate: family, price_cents: 850)
+    create(:contribution_formula, membership_type: circus, duration: :day, price_cents: 400)
+    create(:contribution_formula, membership_type: circus, duration: :day, rate_kind: nil, rate: family, price_cents: 300)
+
+    get adhesion_path
+
+    rows = page.css("main li").map { |li| li.text.squish }
+    expect(rows).to include(/Adhésion cirque.*Tarif famille — 8,50 € 10 €/, /Séance libre 4 €/)
+  end
+
   it "refuses a second price for the same membership and rate" do
     expect do
       post admin_membership_types_path, params: { membership_type: { membership_category_id: circus.membership_category_id, rate_id: circus.rate_id, price_euros: "12" } }

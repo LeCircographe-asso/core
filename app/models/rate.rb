@@ -20,6 +20,11 @@ class Rate < ApplicationRecord
     key == "standard"
   end
 
+  # Ordre du site public : le tarif de base d'abord, puis l'ordre d'affichage réglé par un admin.
+  def public_order
+    [ standard? ? 0 : 1, rank, id ]
+  end
+
   def reason_rule_locked?
     key.present? || in_use?
   end
