@@ -2182,6 +2182,8 @@ fr:
         confirm: Confirmer
         cancel: Retour
       opening_hours:
+        volunteers: "Selon la disponibilité des bénévoles"
+        next_opening: "Prochaine ouverture : %{day}, %{hours}"
         week: Semaine du %{from} au %{to}
         caption: Horaires d'ouverture de la semaine
         day: Jour
@@ -2392,13 +2394,23 @@ fr:
         search_label: Rechercher une question
         search_placeholder: Rechercher (tarif, horaires…)
         categories_label: Catégories de la FAQ
-        categories_title: Thèmes
         eyebrow: On te répond
         no_result: Aucune question ne correspond à cette recherche.
         try_examples: 'Essaie par exemple :'
         not_found_title: Pas trouvé ta réponse ?
         not_found_body: Écris-nous, on te répond avec plaisir.
         write_us: Nous écrire
+        essentials:
+          eyebrow: "Infos pratiques"
+          heading: "L'essentiel avant de venir"
+          hours_link: "Tous les horaires"
+          address: "Nous trouver"
+          city_and_bus: "%{city} · Bus 15 (Tisséo)"
+          map_link: "Voir le plan"
+          membership: "Adhésion annuelle"
+          circus: "Cirque %{price}"
+          reduced: "Tarif réduit %{price}"
+          prices_link: "Tous les tarifs"
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'

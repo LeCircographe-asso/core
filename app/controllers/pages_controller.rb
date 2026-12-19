@@ -18,7 +18,7 @@ class PagesController < ApplicationController
   ].freeze
 
   # Pages that show the opening hours (and the exceptional closure ribbon).
-  OPENING_HOURS_PAGE_IDS = %w[become_member contact_us].freeze
+  OPENING_HOURS_PAGE_IDS = %w[become_member contact_us faq].freeze
 
   def show
     page_id = params[:id].to_s
@@ -45,12 +45,12 @@ class PagesController < ApplicationController
 
     if params[:id] == "become_member"
       @avant_visite_faqs = Faq.by_label("avant_visite")
-      @visitor_membership_min_price_cents = MembershipType.current_versions.where(category: "basic").minimum(:price_cents)
-      @circus_membership_types = MembershipType.current_versions.where(category: "circus").index_by(&:rate_kind)
+      load_membership_prices
       @contribution_formulas = ContributionFormula.for_circus_members.current_versions.index_by(&:duration)
     end
 
     if params[:id] == "faq"
+      load_membership_prices
       # Toutes les catégories sur une seule page (avant_visite y compris, en plus de /adhesion),
       # dans l'ordre d'un parcours de visiteur ; les catégories vides ne sont pas affichées.
       faqs = Faq.ordered.group_by(&:label)
@@ -80,5 +80,12 @@ class PagesController < ApplicationController
     end
 
     render template: "pages/#{page_id}"
+  end
+
+  private
+
+  def load_membership_prices
+    @visitor_membership_min_price_cents = MembershipType.current_versions.where(category: "basic").minimum(:price_cents)
+    @circus_membership_types = MembershipType.current_versions.where(category: "circus").index_by(&:rate_kind)
   end
 end

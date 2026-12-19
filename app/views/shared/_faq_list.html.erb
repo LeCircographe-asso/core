@@ -1,5 +1,6 @@
 <%# Liste de questions FAQ, même rendu partout (page /faq, bloc « Avant de te déplacer » de /adhesion) :
-    <details> natifs (sans JS), séparateurs, une ancre par question.
+    <details> natifs (sans JS), séparateurs, bouton rond + / – (.faq-key), réponse ouverte sur fond teinté,
+    une ancre par question.
     locals : faqs ; anchors (Set partagé sur la page, pour des ancres uniques) ;
     searchable (cible du contrôleur faq-search, page /faq). %>
 <% anchors = local_assigns.fetch(:anchors) { Set.new } %>
@@ -11,14 +12,14 @@
     <% slug = faq.question.parameterize.presence || "question" %>
     <% anchor = anchors.include?(slug) ? "#{slug}-#{faq.id}" : slug %>
     <% anchors << anchor %>
-    <details id="<%= anchor %>" class="group scroll-mt-24" <%= 'data-faq-search-target="item"'.html_safe if searchable %>>
-      <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-left font-semibold text-gray-900 hover:text-brand-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent [&::-webkit-details-marker]:hidden">
+    <details id="<%= anchor %>" class="faq-item group scroll-mt-24" <%= 'data-faq-search-target="item"'.html_safe if searchable %>>
+      <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-left font-semibold text-gray-900 hover:text-brand-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent [&::-webkit-details-marker]:hidden">
         <span><%= faq.question %></span>
-        <svg class="h-4 w-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
-        </svg>
+        <span class="faq-key" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8H13" /><path class="group-open:hidden" d="M8 3V13" /></svg>
+        </span>
       </summary>
-      <div class="pb-4 text-gray-700 leading-relaxed [&_a]:text-brand-primary [&_a]:underline">
+      <div class="pb-5 text-gray-700 sm:pr-14 leading-relaxed [&_a]:text-brand-primary [&_a]:underline">
         <%= sanitize(faq.answer) %>
       </div>
     </details>

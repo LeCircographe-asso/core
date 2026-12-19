@@ -1,0 +1,45 @@
+<%# « L'essentiel » en haut de la FAQ : horaires du jour, adresse et tarifs, tels que réglés dans l'admin
+    (config/association.yml pour l'adresse). Même encart et mêmes cartes que les autres pages ; sur
+    téléphone et tablette, chaque carte tient sur une ligne avec sa flèche. Masqué pendant une recherche. %>
+<% today = today_opening(@opening_hours, @exceptional_closure) %>
+<% prices = @circus_membership_types.transform_values { |type| euros(type.price_cents) } %>
+<% lowest_price = [ @visitor_membership_min_price_cents, *@circus_membership_types.values.map(&:price_cents) ].compact.min %>
+<% cards = [
+     { label: t("views.shared.opening_hours.today"), value: today[:value], detail: today[:detail],
+       link: t("views.pages.faq.essentials.hours_link"), path: page_path("contact_us", anchor: "horaires") },
+     { label: t("views.pages.faq.essentials.address"), value: association.street,
+       detail: t("views.pages.faq.essentials.city_and_bus", city: "#{association.postal_code} #{association.city}"),
+       link: t("views.pages.faq.essentials.map_link"), path: page_path("contact_us", anchor: "map") }
+   ] %>
+<% if lowest_price
+     cards << { label: t("views.pages.faq.essentials.membership"),
+                value: t("views.pages.become_member.memberships.from", price: euros(lowest_price)).upcase_first,
+                detail: [ (t("views.pages.faq.essentials.circus", price: prices["standard"]) if prices["standard"]),
+                          (t("views.pages.faq.essentials.reduced", price: prices["reduced"]) if prices["reduced"]) ].compact.join(" · "),
+                link: t("views.pages.faq.essentials.prices_link"), path: page_path("become_member", anchor: "tarifs") }
+   end %>
+
+<section class="public-surface p-4 mb-6 sm:p-10 sm:mb-10" aria-labelledby="faq-essentials-title" data-faq-search-target="essentials">
+  <header class="mb-4 space-y-2 text-center sm:mb-8 sm:space-y-3">
+    <p class="section-eyebrow"><%= t("views.pages.faq.essentials.eyebrow") %></p>
+    <h2 id="faq-essentials-title" class="text-2xl sm:text-3xl font-semibold text-gray-900 text-balance"><%= t("views.pages.faq.essentials.heading") %></h2>
+  </header>
+
+  <div class="grid gap-3 lg:gap-6 lg:auto-cols-fr lg:grid-flow-col">
+    <% cards.each do |card| %>
+      <%= link_to card[:path], class: "group flex items-center justify-between gap-4 rounded-3xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent lg:flex-col lg:items-start lg:p-7" do %>
+        <span class="block min-w-0">
+          <span class="block text-sm text-gray-600"><%= card[:label] %></span>
+          <span class="mt-1 block text-base font-semibold text-gray-900 sm:text-lg lg:text-xl"><%= card[:value] %></span>
+          <% if card[:detail].present? %>
+            <span class="mt-1 block text-sm leading-normal text-gray-600"><%= card[:detail] %></span>
+          <% end %>
+        </span>
+        <span class="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-brand-primary group-hover:text-brand-primary-dark">
+          <span class="max-lg:sr-only"><%= card[:link] %></span>
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7"/></svg>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+</section>
