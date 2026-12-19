@@ -69,6 +69,11 @@ FAQ, partenaires, CA, types d'adhésion, formules de cotisation : une seule pré
 
 - **Tailwind v4** : pas de `tailwind.config.js`. Entrée `app/assets/tailwind/application.css`, sortie `app/assets/builds/tailwind.css`. Lancer `bin/dev`. Pas de Sass.
 - **Styles neufs ignorés** : supprimer `public/assets` (reste d'une précompilation), puis redémarrer le serveur.
+- **Largeur des pages et grands écrans** : `.page-container`, `.page-container-wide` et `.admin-short-list` prennent leur largeur dans les variables `--page-width*` de `components/layout.css` : les régler là, pas dans les vues. Une page plus étroite ajoute `max-w-*`.
+  - Dès 2000 px de large (`--breakpoint-wide`, donc un écran 2560 même zoomé à 125 %), ces variables augmentent. Le site public grandit aussi en entier (`font-size: 112.5%` sur `html`) ; l'admin garde sa taille de texte.
+  - La variante `wide:` sert à changer une disposition (ex. Accueil en deux colonnes, `components/front_desk.css`). Les formulaires et les textes longs restent étroits.
+  - Pas de `min-h-screen` dans les vues admin : `.admin-layout` fait déjà la hauteur de l'écran, la page défilerait toujours (`spec/config/page_width_spec.rb`).
+  - Une image sur une demi-page publique : `responsive_image_tag …, sizes: half_page_image_sizes`.
 - **Admin** : le décalage du menu vient seulement du `padding-left` de `.admin-main` (260 px, 70 px replié). Pas de marge ni de largeur calculée.
 - **CDN** : seulement Font Awesome, CSS Leaflet et Umami. Le reste est servi en local.
 - **GSAP 3** : **un seul module ESM** servi via importmap (`vendor/javascript/gsap-bootstrap.js`), regénéré avec `bundle exec rake gsap:bootstrap` (*esbuild*) à partir des sources réduites sous `vendor/javascript/gsap/` (≈15 fichiers — uniquement le graphe d’imports du bootstrap ; pas tout le tarball npm). **Pourquoi bundle** : avec Propshaft, les imports relatifs multi-fichiers GSAP **404** sans fichier unique. Entrée du bundle : `app/javascript/lib/gsap/register.esbuild-entry.js`. **Pas de CDN GSAP.**
