@@ -18,7 +18,7 @@ class PagesController < ApplicationController
   ].freeze
 
   # Pages that show the opening hours (and the exceptional closure ribbon).
-  OPENING_HOURS_PAGE_IDS = %w[become_member contact_us].freeze
+  OPENING_HOURS_PAGE_IDS = %w[become_member contact_us faq].freeze
 
   def show
     page_id = params[:id].to_s
@@ -45,9 +45,7 @@ class PagesController < ApplicationController
 
     if params[:id] == "become_member"
       @avant_visite_faqs = Faq.by_label("avant_visite")
-      @membership_prices = MembershipType.current_versions.includes(:membership_category, :rate)
-                                         .sort_by { |type| [ type.membership_category.rank, type.membership_category_id, *type.rate.public_order ] }
-                                         .group_by(&:membership_category)
+      @membership_prices = current_membership_prices
       # Une formule à plusieurs tarifs : seul le premier, le tarif de base s'il existe, est affiché.
       @contribution_formulas = ContributionFormula.for_circus_members.current_versions.includes(:rate)
                                                   .sort_by { |formula| formula.rate.public_order }
@@ -55,6 +53,7 @@ class PagesController < ApplicationController
     end
 
     if params[:id] == "faq"
+      @membership_prices = current_membership_prices
       # Toutes les catégories sur une seule page (avant_visite y compris, en plus de /adhesion),
       # dans l'ordre d'un parcours de visiteur ; les catégories vides ne sont pas affichées.
       faqs = Faq.ordered.group_by(&:label)
@@ -84,5 +83,14 @@ class PagesController < ApplicationController
     end
 
     render template: "pages/#{page_id}"
+  end
+
+  private
+
+  # { adhésion => ses prix en vente }, le tarif de base en premier.
+  def current_membership_prices
+    MembershipType.current_versions.includes(:membership_category, :rate)
+                  .sort_by { |type| [ type.membership_category.rank, type.membership_category_id, *type.rate.public_order ] }
+                  .group_by(&:membership_category)
   end
 end
