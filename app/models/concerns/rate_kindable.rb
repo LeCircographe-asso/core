@@ -30,11 +30,11 @@ module RateKindable
   end
 
   def rate_kind_humanized
-    self.class.humanize_rate_kind(rate_kind)
+    rate.name
   end
 
   def rate_kind_badge_class
-    reduced_rate? ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-800"
+    requires_reason? ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-800"
   end
 
   # `rate` fait foi ; l'ancienne colonne rate_kind suit. Une ligne créée avec rate_kind seul trouve son tarif.
@@ -46,21 +46,4 @@ module RateKindable
     end
   end
   private :match_rate_and_kind
-
-  class_methods do
-    def rate_kind_options
-      RATE_KINDS.map { |kind| [ humanize_rate_kind(kind), kind ] }
-    end
-
-    def humanize_rate_kind(kind)
-      case kind.to_s
-      when "standard"
-        "Tarif standard"
-      when "reduced"
-        "Tarif réduit"
-      else
-        kind.to_s.humanize
-      end
-    end
-  end
 end

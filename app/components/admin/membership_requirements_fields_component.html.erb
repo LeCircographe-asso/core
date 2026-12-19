@@ -5,7 +5,7 @@
     <p class="mt-1 text-sm text-amber-900"><%= t("#{I18N_SCOPE}.birth_date_hint") %></p>
   <% end %>
   <% if contact? %>
-    <p class="mt-1 text-sm text-amber-900"><%= t("#{I18N_SCOPE}.contact_hint") %></p>
+    <p class="mt-1 text-sm text-amber-900"><%= t("#{I18N_SCOPE}.contact_hint", category: MembershipCategory.training_names) %></p>
   <% end %>
   <div class="mt-2 grid gap-3 sm:grid-cols-2">
     <% fields.each do |field| %>

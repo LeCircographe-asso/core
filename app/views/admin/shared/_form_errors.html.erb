@@ -1,0 +1,10 @@
+<%# Erreurs d'un formulaire de l'admin, en tête, lues aussitôt par les lecteurs d'écran. %>
+<% if record.errors.any? %>
+  <div class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+    <ul class="list-inside list-disc space-y-1">
+      <% record.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

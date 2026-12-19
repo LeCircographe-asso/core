@@ -7,9 +7,19 @@ module CatalogueDefault
   extend ActiveSupport::Concern
 
   included do
-    validates :name, presence: true
+    normalizes :name, with: ->(value) { value.squish }
+    validates :name, presence: true, length: { maximum: 40 }, uniqueness: { case_sensitive: false }
     validates :key, uniqueness: true, allow_nil: true
     validates :rank, numericality: { only_integer: true }
+    # The code looks these rows up by key: an admin may rename them, not delete them.
+    before_destroy(prepend: true) do
+      if key.present?
+        errors.add(:base, :built_in)
+        throw :abort
+      end
+    end
+
+    scope :ordered, -> { order(:rank, :id) }
   end
 
   class_methods do

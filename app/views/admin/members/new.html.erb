@@ -179,7 +179,7 @@
                     <%= person_form.public_send(field == :emergency_contact_phone ? :telephone_field : :text_field, field,
                           class: "mt-1 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md") %>
                     <% if field == :emergency_contact_name %>
-                      <p class="mt-1 text-xs text-gray-500"><%= t("admin.membership_requirements_fields.contact_hint") %></p>
+                      <p class="mt-1 text-xs text-gray-500"><%= t("admin.membership_requirements_fields.contact_hint", category: MembershipCategory.training_names) %></p>
                     <% end %>
                   </div>
                 <% end %>

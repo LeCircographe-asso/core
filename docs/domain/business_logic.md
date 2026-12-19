@@ -26,6 +26,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 ## 2. Adhésion (Membership)
 
+- **Catalogue** : adhésions, tarifs et prix se créent sur la page « Tarifs » (`/admin/hubs/memberships`). Une adhésion n'a qu'un prix en vigueur par tarif. Ce qu'elle permet (entraînements) et la règle d'un tarif (motif) ne changent plus dès qu'un prix existe. Les lignes fournies avec le site se renomment, mais ne se suppriment pas.
 - **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Chaque type est un prix : une `MembershipCategory` (ce que l'adhésion permet) × un `Rate` (tarif) × une version. Le code demande `opens_training?`, `visits_training?` (venir en visite, sans cotisation), `sold_at_events?` ou `requires_reason?`, jamais un nom. Les anciennes colonnes `category` et `rate_kind` suivent automatiquement (statistiques, exports) ; ne plus écrire de règle dessus.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).
@@ -59,7 +60,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Offert** : motif obligatoire (`People::OfferPolicy`). Une adhésion (ou le passage en Cirque) : toute personne qui vend (`memberships.offer`, bénévoles compris) ; une cotisation, un don ou un paiement direct : `items.offer` (admin).
 - **Lignes** : un paiement a une ou plusieurs `PaymentLine` (`Membership`, `MembershipUpgrade`, `Contribution`, `ContributionFormula`, `MembershipType`, `Donation`). Le paiement porte le **payeur**, chaque ligne son **bénéficiaire** (`person_id`). Somme des lignes = total.
 - **Enregistrement** : toujours par `People::PaymentRecorder` (directement ou via les services d'achat), avec `recorded_by` et un `PaymentAuditLog`.
-- **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` ; adhésion, cotisation et présences liées restent (correction sur la fiche). Pas de suppression (`hard_delete!` réservé aux usages techniques).
+- **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` et arrête ce qu'il avait payé et qui est encore actif, adhésion ou cotisation (`People::PaymentCoverage`, statut `inactive`) ; un Pack 10 déjà épuisé reste `consumed`. Si elles en remplaçaient une autre (passage en Cirque, formule plus longue), l'ancienne est rendue, sauf conflit. Les présences restent. Restaurer le paiement (`People::PaymentRestorer`) refait le chemin inverse, refusé en cas de conflit. Conflit : une autre adhésion active sur les mêmes dates, ou une autre cotisation utilisable. Pas de suppression (`hard_delete!` réservé aux usages techniques).
 - **Don** : ligne `Donation` (seule ou dans un passage) ; reçu de don (non fiscal) via `People::DonationReceiptIssuer`.
 - **RGPD** : `Payment#anonymize!` garde montants et dates, efface l'identité (`original_person_identifier` haché, `anonymized_at`).
 

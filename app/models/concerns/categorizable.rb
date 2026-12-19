@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Category names come from the translations (`events.categories`, `membership_types.categories`):
-# another association renames them there, the stored keys never change.
+# Category names come from the translations (`events.categories`): another association renames them there,
+# the stored keys never change. Membership names live in the catalogue instead (MembershipCategory).
 module Categorizable
   extend ActiveSupport::Concern
 

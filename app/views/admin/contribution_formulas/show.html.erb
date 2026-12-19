@@ -62,7 +62,7 @@
         
         <div>
           <span class="text-sm font-medium text-gray-500">Type d'adhésion requis</span>
-          <p class="mt-1 text-sm text-gray-900"><%= MembershipType.category_name(:circus) %></p>
+          <p class="mt-1 text-sm text-gray-900"><%= MembershipCategory.training_names %></p>
         </div>
         
         <div>
@@ -149,7 +149,7 @@
 
     <!-- Actions -->
     <div class="mt-6 flex justify-end space-x-3">
-      <%= link_to "Retour à la liste", admin_contribution_formulas_path,
+      <%= link_to "Retour à la liste", admin_hubs_memberships_path,
           class: "admin-btn-secondary" %>
       
       <% if Current.user&.can?("pricing.manage") && @contribution_formula.contributions.empty? %>

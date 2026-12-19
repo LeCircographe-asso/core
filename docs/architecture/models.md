@@ -40,7 +40,8 @@ Treize concerns dans `app/models/concerns/` :
 | `Person` | PersonPaymentReporting, BroadcastsDashboardStats, SoftDeletable, Humanizable, Dateable, EmailNormalizable |
 | `User` | Roleable, Dateable, BroadcastsDashboardStats |
 | `Membership` | Statusable, Dateable, BroadcastsDashboardStats |
-| `MembershipType` | RateKindable, Priceable, Humanizable, Versionable, Categorizable |
+| `MembershipType` | RateKindable, Priceable, Humanizable, Versionable |
+| `MembershipCategory`, `Rate` | CatalogueDefault |
 | `Contribution` | Statusable, Dateable, BroadcastsDashboardStats |
 | `ContributionFormula` | RateKindable, Priceable, Humanizable, Versionable |
 | `Payment` | Priceable, Humanizable, Statusable, Dateable, BroadcastsDashboardStats |

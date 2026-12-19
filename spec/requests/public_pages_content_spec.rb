@@ -116,7 +116,18 @@ RSpec.describe 'Public pages content', type: :request do
         expect(cards.size).to eq(3)
         expect(cards[0]).to include("14:00 - 22:00")
         expect(cards[1]).to include(AssociationProfile.street)
-        expect(cards[2]).to include("Dès 1 €", "Cirque 12 €", "Tarif réduit 8 €")
+        expect(cards[2]).to include("Dès 1 €", "Cirque 12 € · tarif réduit 8 €")
+      end
+
+      it "suit une adhésion ajoutée par un admin, sans compter celle d'un événement", :aggregate_failures do
+        aerial = MembershipCategory.create!(name: "Aérien", description: "Tissu et trapèze", training_access: "open", rank: 20)
+        create(:membership_type, membership_category: aerial, price_cents: 3000)
+        create(:membership_type, :circus, price_cents: 1200)
+        create(:membership_type, category: :event, price_cents: 50)
+
+        get faq_path
+
+        expect(cards.last).to include("Dès 12 €", "Cirque 12 € · Aérien 30 €")
       end
 
       it "dit quand revenir un jour de fermeture" do

@@ -19,8 +19,7 @@ module Admin
       @total_people = statistics[:total_people]
       @people_without_user = statistics[:people_without_user]
       @new_users_yesterday = statistics[:new_users_yesterday]
-      @basic_memberships = statistics[:basic_memberships]
-      @circus_memberships = statistics[:circus_memberships]
+      @memberships_by_category = statistics[:memberships_by_category]
       @active_memberships = statistics[:active_memberships]
 
       add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), nil

@@ -2,8 +2,13 @@
     (config/association.yml pour l'adresse). Même encart et mêmes cartes que les autres pages ; sur
     téléphone et tablette, chaque carte tient sur une ligne avec sa flèche. Masqué pendant une recherche. %>
 <% today = today_opening(@opening_hours, @exceptional_closure) %>
-<% prices = @circus_membership_types.transform_values { |type| euros(type.price_cents) } %>
-<% lowest_price = [ @visitor_membership_min_price_cents, *@circus_membership_types.values.map(&:price_cents) ].compact.min %>
+<%# Les adhésions à l'année ; le détail donne le prix de celles qui ouvrent les entraînements. %>
+<% yearly_prices = @membership_prices.reject { |category, _prices| category.key == "event" } %>
+<% lowest_price = yearly_prices.values.flatten.map(&:price_cents).min %>
+<% training_prices = yearly_prices.select { |category, _prices| category.opens_training? }.flat_map do |category, (main_price, *other_prices)|
+     [ "#{category.name} #{euros(main_price.price_cents)}",
+       *other_prices.map { |price| t("views.pages.faq.essentials.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) } ]
+   end %>
 <% cards = [
      { label: t("views.shared.opening_hours.today"), value: today[:value], detail: today[:detail],
        link: t("views.pages.faq.essentials.hours_link"), path: page_path("contact_us", anchor: "horaires") },
@@ -14,8 +19,7 @@
 <% if lowest_price
      cards << { label: t("views.pages.faq.essentials.membership"),
                 value: t("views.pages.become_member.memberships.from", price: euros(lowest_price)).upcase_first,
-                detail: [ (t("views.pages.faq.essentials.circus", price: prices["standard"]) if prices["standard"]),
-                          (t("views.pages.faq.essentials.reduced", price: prices["reduced"]) if prices["reduced"]) ].compact.join(" · "),
+                detail: training_prices.join(" · "),
                 link: t("views.pages.faq.essentials.prices_link"), path: page_path("become_member", anchor: "tarifs") }
    end %>
 

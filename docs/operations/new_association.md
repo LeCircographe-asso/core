@@ -31,8 +31,8 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 | --- | --- | --- | --- |
 | **Identité** (nom, adresse du lieu, siège social, email, site, SIRET, carte, réseaux) | — | `config/association.yml` | — |
 | **CRM** : fiches, comptes, import CSV, exports | fiches, rôles, import et exports (`/admin/members`, `/admin/imports`) | — | colonnes du fichier d'import (`Imports::MemberImportService`) si le tableur source est différent |
-| **Adhésions** | types, prix et versions (`/admin/membership_types`) | noms des catégories : `membership_types.categories` dans `config/locales/fr.yml` et `en.yml`, puis les phrases qui les citent (étape 3) | règles (§1) |
-| **Cotisations** | formules, prix et versions (`/admin/contribution_formulas`) | — | durées et types de formule (§1) |
+| **Adhésions** | adhésions, noms, tarifs, prix et versions (`/admin/hubs/memberships`) | quelques phrases qui citent « Cirque » (étape 3) | règles (§1) |
+| **Cotisations** | formules, prix et versions (`/admin/hubs/memberships`) | — | durées et types de formule (§1) |
 | **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu (siège social) : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
 | **Accueil et présences** | passage, listes de présence, accueil d'événement | — | règles (§1) |
 | **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, points de repère, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb`, `milestones.rb` | — |
@@ -50,7 +50,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
 
 1. **Copier le projet** dans le dépôt de l'association.
 2. **Identité** : remplir `config/association.yml` (nom, nom court, description, emails, site, adresse du lieu, siège social (celui de l'INSEE : pages légales et reçus de don), SIRET, coordonnées de la carte, réseaux). Un SIRET vide affiche un texte d'attente dans les CGU.
-3. **Noms des catégories** : `membership_types.categories` dans `config/locales/fr.yml` et `en.yml` si « Basique » et « Cirque » ne conviennent pas. Ces clés donnent le nom seul (listes, compteurs, formulaires, erreurs des services) ; une dizaine de phrases de l'accueil, de la fiche et de l'espace membre citent encore la catégorie en toutes lettres (« adhésion Cirque », « Passage en Cirque », « cotisation cirque ») et sont à réécrire aussi, de même que les pages publiques. Pour les trouver :
+3. **Noms des adhésions** : les renommer dans l'admin, page « Tarifs », si « Basique » et « Cirque » ne conviennent pas. Les listes, compteurs et formulaires suivent ; une dizaine de phrases de l'accueil, de la fiche et de l'espace membre citent encore la catégorie en toutes lettres (« adhésion Cirque », « Passage en Cirque », « cotisation cirque ») et sont à réécrire aussi, de même que les pages publiques. Pour les trouver :
 
    ```bash
    grep -nEi "\b(cirque|basique|circus|basic)\b" config/locales/fr.yml config/locales/en.yml
@@ -67,6 +67,6 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
 ## 4. Pour les contributeurs : garder le code duplicable
 
 - N'écris pas le nom de l'association, son adresse ou ses liens dans le code : utilise `association.name` dans les vues et les emails, `AssociationProfile.name` ailleurs.
-- N'écris pas « Cirque » ou « Basique » dans un texte affiché : utilise `MembershipType.category_name(:circus)` ou la traduction `membership_types.categories.*` (dans une traduction, passe le nom en `%{category}`, comme `membership_types.circus_required`).
+- N'écris pas « Cirque » ou « Basique » dans un texte affiché : utilise `MembershipCategory.training_names` ou le nom de la catégorie (dans une traduction, passe le nom en `%{category}`, comme `membership_types.circus_required`).
 - Les clés stockées (`basic`, `circus`, `event`) et les valeurs de `MemberNumberHistory.membership_type` (« Cirque », « Basique ») sont des données : elles ne changent pas avec les noms affichés.
 - Un prix ne s'écrit jamais dans le code : il vient de `MembershipType` ou `ContributionFormula`.

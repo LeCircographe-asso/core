@@ -35,7 +35,7 @@
 
     <fieldset class="grid gap-4 sm:grid-cols-2">
       <legend class="text-sm font-medium text-gray-700"><%= t("#{scope}.emergency_contact") %></legend>
-      <p class="text-xs text-gray-500 sm:col-span-2"><%= t("#{scope}.emergency_contact_hint") %></p>
+      <p class="text-xs text-gray-500 sm:col-span-2"><%= t("#{scope}.emergency_contact_hint", category: MembershipCategory.training_names) %></p>
       <%= f.text_field :emergency_contact_name, placeholder: t("#{scope}.emergency_contact_name"),
             "aria-label": t("#{scope}.emergency_contact_name"), class: "block w-full rounded-md border-gray-300 shadow-sm" %>
       <%= f.telephone_field :emergency_contact_phone, placeholder: t("#{scope}.emergency_contact_phone"),

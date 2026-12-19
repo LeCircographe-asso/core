@@ -94,12 +94,14 @@ export default class extends Controller {
     this.inputTarget.focus({ preventScroll: true })
   }
 
-  // Shortcut click: shows its theme, or goes to its results while searching.
+  // Shortcut click: shows its theme; while searching, goes to its results, and the theme is the one
+  // shown once the search is cleared.
   activate (event) {
     const group = this.#groupOf(event.currentTarget)
     if (!group) return
     event.preventDefault()
 
+    this.theme = group.id
     if (this.searching) this.#setActive(group.id)
     else this.#showTheme(group.id)
     this.#reveal(group)

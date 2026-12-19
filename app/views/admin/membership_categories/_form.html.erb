@@ -1,0 +1,60 @@
+<% scope = "admin.membership_categories.form" %>
+<% others = MembershipCategory.ordered.where.not(id: membership_category.id) %>
+<%= form_with model: [ :admin, membership_category ], class: "surface-card space-y-6 p-6" do |form| %>
+  <%= render "admin/shared/form_errors", record: membership_category %>
+
+  <div>
+    <%= form.label :name, t("#{scope}.name"), class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :name, required: true, maxlength: 40, placeholder: t("#{scope}.name_placeholder"), class: "admin-field mt-1" %>
+    <p class="mt-1 text-sm text-gray-500"><%= t("#{scope}.name_hint") %></p>
+  </div>
+
+  <div>
+    <%= form.label :description, t("#{scope}.description"), class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :description, class: "admin-field mt-1" %>
+    <p class="mt-1 text-sm text-gray-500"><%= t("#{scope}.description_hint") %></p>
+  </div>
+
+  <fieldset class="min-w-0" <%= "disabled" if membership_category.training_access_locked? %>>
+    <legend class="text-sm font-medium text-gray-700"><%= t("#{scope}.training_access") %></legend>
+    <div class="mt-2 space-y-2">
+      <% MembershipCategory::TRAINING_ACCESSES.each do |access| %>
+        <label class="flex min-h-11 items-start gap-3 rounded-lg border border-gray-200 p-3 text-sm has-checked:border-brand-accent has-checked:bg-brand-accent/5">
+          <%= form.radio_button :training_access, access, class: "mt-0.5 text-brand-accent focus:ring-brand-accent" %>
+          <span>
+            <span class="block font-medium text-gray-900"><%= t("#{scope}.accesses.#{access}.label") %></span>
+            <span class="block text-gray-600"><%= t("#{scope}.accesses.#{access}.hint") %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+    <% if membership_category.training_access_locked? %>
+      <p class="mt-2 text-sm text-gray-500"><%= t("#{scope}.training_access_locked") %></p>
+    <% end %>
+  </fieldset>
+
+  <label class="flex min-h-11 items-center gap-3 text-sm text-gray-900">
+    <%= form.check_box :sold_at_events, class: "size-4 rounded border-gray-300 text-brand-accent focus:ring-brand-accent" %>
+    <%= t("#{scope}.sold_at_events") %>
+  </label>
+
+  <div>
+    <%= form.label :rank, t("#{scope}.rank"), class: "block text-sm font-medium text-gray-700" %>
+    <%= form.number_field :rank, required: true, min: 0, max: 100, class: "admin-field mt-1 max-w-32" %>
+    <p class="mt-1 text-sm text-gray-500"><%= t("#{scope}.rank_hint") %></p>
+    <% if others.any? %>
+      <p class="mt-1 text-sm text-gray-500"><%= t("#{scope}.other_ranks", list: others.map { |other| "#{other.name} #{other.rank}" }.join(" · ")) %></p>
+    <% end %>
+  </div>
+
+  <div class="flex flex-wrap justify-end gap-3">
+    <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+    <%= form.submit t(membership_category.persisted? ? "admin.hubs.memberships.save" : "#{scope}.create"), class: "admin-btn-primary" %>
+  </div>
+<% end %>
+
+<% if membership_category.persisted? && membership_category.key.nil? && !membership_category.in_use? %>
+  <%= button_to t("admin.shared.list.delete", label: membership_category.name), admin_membership_category_path(membership_category), method: :delete,
+      form: { data: { turbo_confirm: t("admin.hubs.memberships.confirm_delete", name: membership_category.name) } },
+      class: "touch-target mt-4 text-sm font-medium text-red-700 underline underline-offset-2" %>
+<% end %>

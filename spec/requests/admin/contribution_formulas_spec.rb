@@ -43,7 +43,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
         }
       end.to change(ContributionFormula, :count).by(1)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(ContributionFormula.order(:created_at).last.price_cents).to eq(6_000)
     end
 
@@ -99,7 +99,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
       get edit_admin_contribution_formula_path(formula)
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Tarif standard")
+      expect(response.body).to include("Plein")
       expect(response.body).not_to include('name="contribution_formula[price_cents]"')
       expect(response.body).not_to include('name="contribution_formula[duration]"')
       expect(response.body).not_to include('name="contribution_formula[rate_kind]"')
@@ -118,7 +118,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
       get admin_contribution_formula_path(formula)
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Tarif standard")
+      expect(response.body).to include("Plein")
     end
   end
 
@@ -128,7 +128,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
         contribution_formula: { name: formula.name, description: "Nouvelle description" }
       }
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.description).to eq("Nouvelle description")
     end
 
@@ -152,7 +152,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
         post change_price_admin_contribution_formula_path(formula), params: { price: "30.00", reason: "Correction" }
       end.not_to change(ContributionFormula, :count)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.price_cents).to eq(3000)
     end
 
@@ -184,12 +184,12 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
     it "closes the version and moves it from the catalog listing to the archived list" do
       post archive_admin_contribution_formula_path(formula)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.current_version?).to be false
 
-      get admin_contribution_formulas_path
-      expect(assigns(:contribution_formulas)).not_to include(formula)
-      expect(assigns(:archived_contribution_formulas)).to include(formula)
+      get admin_hubs_memberships_path
+      expect(assigns(:formulas)).not_to include(formula)
+      expect(assigns(:archived_formulas)).to include(formula)
     end
 
     it "is forbidden for a volunteer" do
@@ -206,12 +206,12 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
     it "reopens the version and moves it back to the catalog listing" do
       post unarchive_admin_contribution_formula_path(formula)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.current_version?).to be true
 
-      get admin_contribution_formulas_path
-      expect(assigns(:contribution_formulas)).to include(formula)
-      expect(assigns(:archived_contribution_formulas)).not_to include(formula)
+      get admin_hubs_memberships_path
+      expect(assigns(:formulas)).to include(formula)
+      expect(assigns(:archived_formulas)).not_to include(formula)
     end
 
     it "refuses when a newer version of the same name is already current" do
