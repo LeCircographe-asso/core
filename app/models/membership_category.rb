@@ -58,9 +58,9 @@ class MembershipCategory < ApplicationRecord
     opens_training? ? "circus" : "basic"
   end
 
-  # Renommée par un admin : ses textes d'origine (page Adhérer) ne conviennent plus.
-  def original_name?
-    name == DEFAULTS.dig(key, :name)
+  # Nom ou description changés par un admin : la page Adhérer montre les siens, plus ceux des traductions.
+  def original_texts?
+    DEFAULTS.key?(key) && { name:, description: } == DEFAULTS[key].slice(:name, :description)
   end
 
   def in_use?

@@ -60,7 +60,7 @@
         <ul class="divide-y divide-gray-200 -mx-1">
           <% @membership_prices.each do |category, prices| %>
             <% main_price, *other_prices = prices %>
-            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_name? && category.key != "event" %>
+            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_texts? && category.key != "event" %>
             <li class="flex items-center justify-between gap-4 px-1 py-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">

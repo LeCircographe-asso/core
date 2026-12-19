@@ -41,7 +41,7 @@
             <% @memberships_by_category.each do |category, count| %>
               <div class="stat-card stat-card--sober cursor-pointer"
                    data-admin-users-target="statCard"
-                   data-stat-type="<%= category.key %>"
+                   data-stat-type="category_<%= category.id %>"
                    data-action="click->admin-users#statCardClick">
                 <p class="stat-card-label"><%= t("views.admin.users.index.category_memberships", name: category.name) %></p>
                 <p class="stat-card-value"><%= count %></p>
@@ -124,7 +124,8 @@
                   options_for_select(
                     %w[all with_active_membership with_expiring_membership without_active_membership
                        with_expired_membership without_membership with_user_account without_user_account]
-                      .map { |key| [ t("views.admin.members.index.filters.#{key}"), key == "all" ? "" : key ] },
+                      .map { |key| [ t("views.admin.members.index.filters.#{key}"), key == "all" ? "" : key ] } +
+                      @memberships_by_category.map { |category, _| [ t("views.admin.users.index.category_memberships", name: category.name), "category_#{category.id}" ] },
                     params[:filter]
                   ),
                   {},

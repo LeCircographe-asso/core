@@ -96,6 +96,27 @@ RSpec.describe "Admin prices page", type: :request do
     expect(page.css("main li").map { |li| li.text.squish }).to include(/Adhésion visiteur.*Tarif réduit — 1 € dès 1 €/)
   end
 
+  it "shows an edited description on the public page, even for a built-in membership" do
+    patch admin_membership_category_path(circus.membership_category), params: { membership_category: { description: "Salle ouverte tous les soirs" } }
+    get adhesion_path
+
+    expect(page.css("main li").map { |li| li.text.squish }).to include(/Adhésion Cirque Salle ouverte tous les soirs/)
+  end
+
+  it "filters the members by membership, from its counter" do
+    member = create(:membership, :active, :current, membership_type: circus).person
+    former = create(:membership, :expired, started_at: 1.year.ago, membership_type: circus).person
+    visitor = create(:membership, :active, :current, membership_type: create(:membership_type, category: :basic)).person
+    filter = "category_#{circus.membership_category_id}"
+
+    get admin_members_path(filter: filter)
+
+    expect(assigns(:people)).to include(member)
+    expect(assigns(:people)).not_to include(former, visitor)
+    expect(page.at_css(%([data-stat-type="#{filter}"])).text).to include("Adhésions Cirque")
+    expect(page.at_css("select[name=filter] option[selected]")["value"]).to eq(filter)
+  end
+
   it "refuses a second price for the same membership and rate" do
     expect do
       post admin_membership_types_path, params: { membership_type: { membership_category_id: circus.membership_category_id, rate_id: circus.rate_id, price_euros: "12" } }
