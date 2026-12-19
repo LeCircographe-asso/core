@@ -148,6 +148,8 @@ Aucun retour arrière automatique. Deux pannes possibles :
 - **La nouvelle image ne démarre pas** : Kamal garde l'ancienne, mais des migrations ont pu passer. L'ancien code tourne alors sur la base migrée : restaurer la copie.
 - **Elle démarre, puis le contrôle `/up` de GitHub échoue** : la nouvelle image reste en ligne. Corriger, ou revenir en arrière à la main.
 
+**Avant de revenir à une version antérieure à la migration `20261219230000`** (cotisations à durée libre) : archiver, sur la page « Tarifs », les cotisations autres que Journée, Trimestriel, Annuel et Carnet de 10. L'ancien code ne connaît que ces quatre-là : il vendrait un mois comme un trimestre, et prêterait tous les carnets.
+
 
 Procédure répétée en local sur un volume jetable ; à faire calmement, une étape à la fois.
 
