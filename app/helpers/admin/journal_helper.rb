@@ -20,7 +20,7 @@ module Admin
       case value
       when true, false then t(value ? "admin.journal_entries.index.yes" : "admin.journal_entries.index.no")
       when Hash, Array then value.to_json
-      when Numeric then key.to_s.end_with?("_cents") ? number_to_currency(value / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u") : value
+      when Numeric then key.to_s.end_with?("_cents") ? euros(value, decimals: true) : value
       else value
       end
     end

@@ -16,6 +16,18 @@ module Priceable
     (BigDecimal(amount.tr(",", ".")) * 100).round.to_i
   end
 
+  # Integer cents to a French amount: "7,50 €". The only place that writes an amount for a reader.
+  # decimals: :auto hides them on a round amount ("7 €"), true always shows them, false rounds.
+  # The options are spelled out: the amount stays the same whatever the locale.
+  def self.format_euros(cents, decimals: :auto)
+    cents = cents.to_i
+    decimals = (cents % 100).nonzero? if decimals == :auto
+
+    ActiveSupport::NumberHelper.number_to_currency(
+      cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u", precision: decimals ? 2 : 0
+    )
+  end
+
   # Conversion centimes <-> euros
   def price_euros
     # Support pour différents noms de colonnes
@@ -31,10 +43,6 @@ module Priceable
     cents.nil? ? nil : cents / 100.0
   end
 
-  def total_euros
-    price_euros
-  end
-
   def price_euros=(value)
     # Support pour différents noms de colonnes
     if respond_to?(:price_cents=)
@@ -43,21 +51,6 @@ module Priceable
       self.total_cents = Priceable.euros_to_cents(value)
     elsif respond_to?(:amount_cents=)
       self.amount_cents = Priceable.euros_to_cents(value)
-    end
-  end
-
-  def formatted_price
-    "#{price_euros}€"
-  end
-
-  def name_with_price
-    "#{name} - #{formatted_price}"
-  end
-
-  # Méthodes de classe pour les conversions
-  class_methods do
-    def cents_to_euros(cents)
-      cents / 100.0
     end
   end
 end
