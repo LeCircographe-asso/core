@@ -123,6 +123,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Modifier les horaires | ✅ | ✅ | ❌ |
 | Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`) | ✅ | ✅ | ✅ |
 | Modifier la FAQ (`site_pages.manage`) | ✅ | ✅ | ❌ |
+| Modifier les points de repère de la page À propos (`milestones.manage`) | ✅ | ✅ | ❌ |
 | Écrire dans le bloc-notes | ✅ | ✅ | ✅ |
 
 ### Garde serveur et UI
