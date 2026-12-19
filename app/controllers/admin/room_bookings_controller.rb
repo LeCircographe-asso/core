@@ -121,7 +121,7 @@ module Admin
     def room_booking_params
       params.expect(room_booking: [
         :project_name, :contact_name, :contact_email, :description, :participants_count, :technical_needs,
-        :starts_on, :ends_on, :daily_start_time, :daily_end_time, :status, :internal_notes, :allow_overlap,
+        :starts_on, :ends_on, :daily_start_time, :daily_end_time, :status, :internal_notes, :agreed_price_euros, :allow_overlap,
         { days_attributes: [ %i[id date start_time end_time unused _destroy] ] }
       ])
     end

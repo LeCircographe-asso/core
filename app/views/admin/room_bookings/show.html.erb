@@ -36,6 +36,13 @@
         <% if @room_booking.contact_message %>
           <p><%= link_to t(".contact_message"), admin_contact_message_path(@room_booking.contact_message), class: "text-brand-primary hover:underline" %></p>
         <% end %>
+        <% if @room_booking.agreed_price_cents %>
+          <p>
+            <span class="font-medium text-gray-500"><%= t(".agreed_price") %></span>
+            <span class="font-semibold text-gray-900"><%= @room_booking.agreed_price_cents.zero? ? t(".free") : euros(@room_booking.agreed_price_cents) %></span>
+            <span class="text-gray-500"><%= t(".agreed_price_hint") %></span>
+          </p>
+        <% end %>
         <% if @room_booking.internal_notes.present? %>
           <h2 class="font-medium text-gray-500"><%= RoomBooking.human_attribute_name(:internal_notes) %></h2>
           <div class="rounded-lg bg-amber-50 p-4 text-gray-800"><%= simple_format(@room_booking.internal_notes) %></div>
