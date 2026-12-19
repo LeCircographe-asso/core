@@ -44,7 +44,7 @@
         <% membership_options.each do |membership_type, kind| %>
           <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
             <%= radio_button_tag field_name(:membership_type_id), membership_type.id, preselected?(membership_type), id: nil,
-                  data: { price_cents: membership_type.price_cents, circus: membership_type.circus?, reduced: membership_type.reduced_rate? } %>
+                  data: { price_cents: membership_type.price_cents, circus: membership_type.opens_training?, reduced: membership_type.requires_reason? } %>
             <span>
               <%= membership_type.name %> — <%= price(membership_type.price_cents) %>
               <span class="block text-xs text-gray-500"><%= kind_label(kind) %></span>
@@ -98,7 +98,7 @@
         <% contribution_options.each do |formula, kind| %>
           <label class="flex min-h-11 items-center gap-2 rounded border border-gray-200 p-2 text-sm">
             <%= radio_button_tag field_name(:contribution_formula_id), formula.id, false, id: nil,
-                  data: { price_cents: formula.price_cents, reduced: formula.reduced_rate? } %>
+                  data: { price_cents: formula.price_cents, reduced: formula.requires_reason? } %>
             <span>
               <%= formula.name %> — <%= price(formula.price_cents) %>
               <% if (label = contribution_kind_label(kind)) %>

@@ -19,7 +19,7 @@ module Admin
         Person.active.includes(
           :user,
           :member_number_histories,
-          memberships: :membership_type,
+          memberships: { membership_type: :membership_category },
           contributions: :contribution_formula
         )
       end

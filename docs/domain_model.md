@@ -21,6 +21,9 @@ erDiagram
   Person ||--o{ Payment : "règle"
   Person ||--o| NewsletterSubscriber : "lié par email"
 
+  MembershipCategory ||--o{ MembershipType : "catégorie"
+  Rate ||--o{ MembershipType : "tarif"
+  Rate ||--o{ ContributionFormula : "tarif"
   MembershipType ||--o{ Membership : "type"
   ContributionFormula ||--o{ Contribution : "formule"
   User ||--o{ EventInterest : "s'intéresse"

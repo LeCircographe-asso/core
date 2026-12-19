@@ -59,7 +59,7 @@ module Admin
 
       # Le tarif réduit reste à déclarer : le motif apparaît quand on choisit un tarif réduit.
       def reduced_rate_to_declare?
-        !person.reduced_rate_eligible? && (membership_options + contribution_options).any? { |item, _kind| item.reduced_rate? }
+        !person.reduced_rate_eligible? && (membership_options + contribution_options).any? { |item, _kind| item.requires_reason? }
       end
 
       # Prêt de carnet : seulement pour qui n'a pas de cotisation à soi.

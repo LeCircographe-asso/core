@@ -95,7 +95,7 @@ module Ops
 
     def reference_data
       # Versions en vigueur seulement : des formules toutes archivées ne laissent rien à vendre.
-      ok = MembershipType.circus_types.current_versions.exists? && ContributionFormula.current_versions.exists?
+      ok = MembershipType.opening_training.current_versions.exists? && ContributionFormula.current_versions.exists?
       check(:reference_data, ok, detail: "membership types and contribution formulas")
     end
 
