@@ -1,0 +1,51 @@
+<% content_for :title, t(".title") %>
+<%# Page restaurée par Turbo : son lien porterait une référence déjà utilisée. %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+
+<div class="py-6">
+  <div class="page-container">
+    <%= render "shared/breadcrumbs" %>
+
+    <div class="admin-page-header">
+      <div class="px-6 py-4">
+        <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
+        <p class="mt-1 text-white/80"><%= t(".subtitle") %></p>
+      </div>
+    </div>
+
+    <% if @outcome %>
+      <section id="sumup_answer" class="admin-metric-card" aria-labelledby="sumup-answer-heading">
+        <h2 id="sumup-answer-heading" class="text-base font-semibold text-gray-900"><%= t(".answer_heading") %></h2>
+        <p role="status" class="mt-3 rounded-md p-4 text-sm font-medium <%= { success: "bg-green-50 text-green-900", failed: "bg-red-50 text-red-900" }.fetch(@outcome, "bg-amber-50 text-amber-900") %>">
+          <%= t(".outcomes.#{@outcome}") %>
+          <% if @failure_cause %><%= t(".failure_causes.#{@failure_cause}") %><% end %>
+        </p>
+        <dl class="mt-4 space-y-3 text-sm">
+          <% @details.each do |name, value| %>
+            <div>
+              <dt class="text-gray-600"><%= t(".details.#{name}") %></dt>
+              <dd class="font-medium text-gray-900 [overflow-wrap:anywhere]"><%= value.presence || t(".missing") %></dd>
+            </div>
+          <% end %>
+        </dl>
+        <p class="mt-4 text-sm text-gray-600"><%= t(".not_a_proof") %></p>
+        <%= link_to t(".retry"), admin_sumup_trial_path, class: "admin-btn-primary mt-4" %>
+      </section>
+    <% elsif @payment_link %>
+      <section class="admin-metric-card" aria-labelledby="sumup-trial-heading">
+        <h2 id="sumup-trial-heading" class="text-base font-semibold text-gray-900"><%= t(".before_heading") %></h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <% t(".before").each do |step| %><li><%= step %></li><% end %>
+        </ul>
+        <%= link_to t(".pay"), @payment_link, id: "sumup_pay", data: { turbo: false },
+              class: "admin-btn-primary mt-4 w-full justify-center sm:w-auto" %>
+        <p class="mt-4 text-sm text-gray-600"><%= t(".real_money") %></p>
+      </section>
+    <% else %>
+      <div role="status" class="rounded-md bg-amber-50 p-4 text-sm text-amber-900">
+        <p class="font-medium"><%= t(".no_key") %></p>
+        <p class="mt-1"><%= t(".no_key_help", app_id: Sumup::APP_ID) %></p>
+      </div>
+    <% end %>
+  </div>
+</div>

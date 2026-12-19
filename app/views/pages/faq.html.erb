@@ -1,9 +1,9 @@
 <% content_for :title, t("views.pages.faq.page_title") %>
 <% content_for :description, t("views.pages.faq.meta_description") %>
 
-<%# Une seule page, tout visible : groupes dans l'ordre d'un parcours, raccourcis collants
-    (rangée en haut sur téléphone et tablette, colonne de gauche sur grand écran), recherche instantanée, questions en <details> natifs (fonctionnent sans JS) et liables
-    par leur ancre (/faq#horaires ouvre la réponse). Voir faq_search_controller.js. %>
+<%# Un thème à la fois, choisi dans la colonne de gauche (rangée collée en haut sur téléphone et tablette) ;
+    une recherche montre les réponses de tous les thèmes. Questions en <details> natifs, liables par leur
+    ancre (/faq#horaires ouvre la réponse). Sans JS, tout est visible. Voir faq_search_controller.js. %>
 <div data-controller="faq-search">
 
   <section class="public-hero-shell mb-6 sm:mb-10">
@@ -25,42 +25,40 @@
     </div>
   </section>
 
-  <%# Un seul fond blanc, aussi large que le bandeau comme sur les autres pages (le fond du site est
-      une photo sombre) ; à l'intérieur, des listes à séparateurs, sans cartes imbriquées. %>
+  <%= render "pages/faq/essentials" %>
+
+  <%# Même encart que les autres pages ; à l'intérieur, des listes à séparateurs, sans cartes imbriquées.
+      Blanc plein sous lg : la barre des raccourcis collée en haut y ferait sinon une bande plus claire. %>
   <div class="mb-12 sm:mb-16">
-   <div class="public-surface bg-white px-4 pb-6 sm:px-8 sm:pb-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:p-10">
-    <%# Raccourcis : restent visibles en haut de l'écran, sous la barre de navigation si elle colle
-        (décalage --faq-sticky-top calculé par le contrôleur ; pas de style en ligne : CSP). %>
+   <div class="public-surface max-lg:bg-white px-4 pb-6 sm:px-8 sm:pb-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6 lg:p-10">
+    <%# Raccourcis : sur téléphone et tablette, restent visibles en haut de l'écran, sous la barre de navigation
+        si elle colle (décalage --faq-sticky-top calculé par le contrôleur ; pas de style en ligne : CSP). %>
     <nav aria-label="<%= t("views.pages.faq.categories_label") %>"
          data-faq-search-target="chips"
-         class="sticky top-[var(--faq-sticky-top,0px)] z-30 -mx-4 mb-4 rounded-t-[28px] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:top-[calc(var(--faq-sticky-top,0px)+1.5rem)] lg:mx-0 lg:mb-0 lg:self-start lg:rounded-none lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-      <p class="mb-3 hidden text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 lg:block"><%= t("views.pages.faq.categories_title") %></p>
-      <%# Téléphone et tablette : la rangée défile sur toute la largeur de l'encart (-mx-4 px-4) et s'efface en
-          fondu sur les bords au lieu d'être coupée net (tablette comprise : jamais sur deux lignes) ;
-          sur grand écran, elle devient une colonne. %>
+         class="sticky top-[var(--faq-sticky-top,0px)] z-30 -mx-4 mb-4 rounded-t-[28px] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:mb-0 lg:rounded-none lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
       <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_1rem,#000_calc(100%-1rem),transparent)] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:[mask-image:none]"
           data-faq-search-target="chipRow">
-        <%# .faq-tab = style des anciens onglets (contour vert ; violet quand data-active) :
-            le premier est actif d'emblée, le contrôleur suit ensuite la section lue. %>
-        <% @faq_groups.each_with_index do |(label, _faqs), index| %>
+        <%# .faq-tab : contour vert, violet quand data-active. Pendant une recherche, le nombre est celui des réponses trouvées. %>
+        <% @faq_groups.each_with_index do |(label, faqs), index| %>
           <li class="shrink-0" data-faq-search-target="chip" data-group="faq-<%= label.dasherize %>">
-            <a href="#faq-<%= label.dasherize %>" class="faq-tab inline-flex min-h-11 items-center whitespace-nowrap lg:flex lg:w-full"
+            <a href="#faq-<%= label.dasherize %>" class="faq-tab inline-flex min-h-11 items-center justify-between gap-3 whitespace-nowrap lg:flex lg:w-full"
                data-action="click->faq-search#activate"
                <%= "data-active aria-current=true" if index.zero? %>>
               <%= Faq::LABEL_NAMES.fetch(label) %>
+              <span class="text-xs font-medium tabular-nums" data-faq-search-target="count"><%= faqs.size %></span>
             </a>
           </li>
         <% end %>
       </ul>
     </nav>
 
-    <div class="min-w-0">
+    <div class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
     <p class="sr-only" aria-live="polite" data-faq-search-target="status"></p>
 
     <% anchors = Set.new %>
-    <% @faq_groups.each do |label, faqs| %>
-      <section id="faq-<%= label.dasherize %>" class="mb-8 scroll-mt-24" data-faq-search-target="group" aria-labelledby="faq-<%= label.dasherize %>-title">
-        <h2 id="faq-<%= label.dasherize %>-title" class="mb-1 text-xl font-semibold text-brand-primary sm:text-2xl"><%= Faq::LABEL_NAMES.fetch(label) %></h2>
+    <% @faq_groups.each_with_index do |(label, faqs), index| %>
+      <section id="faq-<%= label.dasherize %>" class="faq-group mb-8 scroll-mt-24" data-faq-search-target="group" <%= "data-shown" if index.zero? %> aria-labelledby="faq-<%= label.dasherize %>-title">
+        <h2 id="faq-<%= label.dasherize %>-title" class="mb-2 font-circographe text-2xl leading-tight text-brand-primary sm:text-3xl"><%= Faq::LABEL_NAMES.fetch(label) %></h2>
         <%= render "shared/faq_list", faqs: faqs, anchors: anchors, searchable: true %>
       </section>
     <% end %>
@@ -75,12 +73,12 @@
         <% end %>
       </div>
     </div>
-
-    <div class="mt-2 rounded-2xl bg-brand-primary px-6 py-6 text-center text-white">
-      <p class="text-lg font-semibold"><%= t("views.pages.faq.not_found_title") %></p>
-      <p class="mt-1 text-white/85"><%= t("views.pages.faq.not_found_body") %></p>
-      <%= link_to t("views.pages.faq.write_us"), page_path("contact_us", anchor: "contact-form"), class: "mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-6 font-semibold text-brand-primary hover:bg-gray-100" %>
     </div>
+
+    <div class="mt-2 rounded-2xl bg-brand-primary px-6 py-6 text-center text-white lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start lg:p-5 lg:text-left">
+      <p class="text-lg font-semibold"><%= t("views.pages.faq.not_found_title") %></p>
+      <p class="mt-1 text-sm leading-normal text-white/85"><%= t("views.pages.faq.not_found_body") %></p>
+      <%= link_to t("views.pages.faq.write_us"), page_path("contact_us", anchor: "contact-form"), class: "mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-6 font-semibold text-brand-primary hover:bg-gray-100" %>
     </div>
    </div>
   </div>
