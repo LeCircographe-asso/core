@@ -1,0 +1,77 @@
+<% has_photo = milestone.photo.attached? && milestone.photo.blob.persisted? # A rejected upload is not saved yet: it has no URL to preview. %>
+<%= turbo_frame_tag "modal" do %>
+  <%# Ouverte dès son arrivée dans le frame par auto_modal_controller ; × et Annuler la ferment sans requête. %>
+  <dialog id="milestone-modal"
+          class="modal modal-lg"
+          aria-labelledby="milestone-modal-title"
+          data-controller="auto-modal"
+          data-auto-modal-close-url-value="<%= admin_milestones_path %>"
+          data-action="close->auto-modal#closed turbo:before-cache@document->auto-modal#leave">
+    <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white rounded-xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="milestone-modal-title" class="text-lg font-semibold text-gray-900">
+          <%= milestone.persisted? ? t("admin.milestones.form.edit_title", year: milestone.year_in_database) : t("admin.milestones.form.new_title") %>
+        </h2>
+        <form method="dialog">
+          <button type="submit" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="<%= t("admin.milestones.form.cancel") %>">✕</button>
+        </form>
+      </div>
+
+      <% if milestone.errors.any? %>
+        <div class="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+          <%= milestone.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
+      <%= form_with model: [ :admin, milestone ], data: { turbo_frame: "_top" }, class: "space-y-4" do |f| %>
+        <div class="grid grid-cols-1 sm:grid-cols-[7rem_minmax(0,1fr)] gap-3">
+          <div>
+            <%= f.label :year, t("admin.milestones.form.year"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.number_field :year, required: true, in: Milestone::YEARS, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          </div>
+          <div>
+            <%= f.label :title, t("admin.milestones.form.title"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :title, required: true, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          </div>
+        </div>
+
+        <div>
+          <%= f.label :body, t("admin.milestones.form.body"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :body, rows: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+          <% if has_photo %>
+            <div class="shrink-0 w-44 h-28 rounded-lg overflow-hidden bg-brand-primary">
+              <%= image_tag milestone.photo.variant(resize_to_fill: [ 352, 224 ]), alt: "", class: "w-full h-full object-cover" %>
+            </div>
+          <% end %>
+          <div class="min-w-0 space-y-2">
+            <%= f.label :photo, t("admin.milestones.form.photo"), class: "block text-sm font-medium text-gray-700" %>
+            <%= file_picker f.file_field(:photo, accept: "image/*", aria: { describedby: "milestone-photo-hint" }) %>
+            <p id="milestone-photo-hint" class="text-xs text-gray-500"><%= t("admin.milestones.form.photo_hint") %></p>
+            <% if has_photo %>
+              <label class="flex items-center gap-2 min-h-11 text-sm text-gray-700">
+                <%= f.check_box :remove_photo, class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded" %>
+                <%= t("admin.milestones.form.remove_photo") %>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 min-h-11 text-sm text-gray-700">
+          <%= f.check_box :visible, class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded" %>
+          <%= t("admin.milestones.form.visible") %>
+        </label>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+            <%= t("admin.milestones.form.cancel") %>
+          </button>
+          <%= f.submit milestone.persisted? ? t("admin.milestones.form.save") : t("admin.milestones.form.create"),
+                class: "btn-primary text-sm" %>
+        </div>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

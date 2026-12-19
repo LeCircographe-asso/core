@@ -46,6 +46,22 @@
         <% end %>
       </div>
 
+      <!-- Points de repère -->
+      <div class="group">
+        <%= link_to admin_milestones_path, class: "block h-full" do %>
+          <div class="surface-card h-full p-8 hover:shadow-lg transition-all duration-300 flex flex-col items-center justify-center text-center">
+            <div class="w-16 h-16 bg-gradient-to-br from-brand-primary to-brand-primary-dark rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-timeline text-white text-2xl"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Points de repère</h2>
+            <p class="text-sm text-gray-600 mb-6">Gérer les années de la page À propos</p>
+            <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary text-xs font-medium group-hover:bg-brand-primary group-hover:text-white transition-colors">
+              Modifier <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        <% end %>
+      </div>
+
       <!-- Horaires -->
       <div class="group">
         <%= link_to edit_admin_opening_hours_path, class: "block h-full" do %>

@@ -49,7 +49,7 @@ Treize concerns dans `app/models/concerns/` :
 | `AttendanceList` | Statusable, Dateable |
 | `Event` | Categorizable, Dateable, AttachedImageValidatable |
 | `NewsletterSubscriber` | Dateable, EmailNormalizable |
-| `GalleryPhoto`, `BoardMember`, `Partner`, `BugReport` | AttachedImageValidatable |
+| `GalleryPhoto`, `BoardMember`, `Partner`, `Milestone`, `BugReport` | AttachedImageValidatable |
 
 ### Règles de tenue
 

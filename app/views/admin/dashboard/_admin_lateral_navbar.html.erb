@@ -37,7 +37,7 @@
         <%= sidebar_link t("admin.sidebar.blog"), admin_blogs_path, icon: "blog" if current_user.can?("blog.manage") %>
         <%= sidebar_link t("admin.sidebar.gallery"), admin_gallery_photos_path, icon: "images" if current_user.can?("gallery.manage") %>
         <%= sidebar_link t("admin.sidebar.static_pages"), admin_hubs_pages_path, icon: "file-alt",
-              also: [ admin_board_members_path, admin_faqs_path, admin_opening_hours_path, admin_partners_path ] if current_user.can?("site_pages.manage") %>
+              also: [ admin_board_members_path, admin_faqs_path, admin_milestones_path, admin_opening_hours_path, admin_partners_path ] if current_user.can?("site_pages.manage") %>
       <% end %>
       <%= sidebar_group t("admin.sidebar.management"), icon: "folder-open" do %>
         <%= sidebar_link t("admin.sidebar.import_export"), admin_imports_path, icon: "exchange-alt",

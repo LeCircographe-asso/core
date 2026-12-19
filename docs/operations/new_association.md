@@ -35,7 +35,7 @@ Une association qui veut d'autres règles (une autre durée, une troisième cat�
 | **Cotisations** | formules, prix et versions (`/admin/contribution_formulas`) | — | durées et types de formule (§1) |
 | **Paiements et dons** | enregistrement, annulation, reçus de don | émetteur et adresse du reçu (siège social) : `config/association.yml`, ou `ASSOCIATION_RECEIPT_ISSUER` / `ASSOCIATION_RECEIPT_ADDRESS` | moyens de paiement (`Payment`) |
 | **Accueil et présences** | passage, listes de présence, accueil d'événement | — | règles (§1) |
-| **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb` | — |
+| **CMS** : événements, blog, galerie, FAQ, conseil d'administration, partenaires, points de repère, horaires, fermetures exceptionnelles, bloc-notes | tout (`/admin`) | contenu de départ : `db/seeds/faq.rb`, `board_members.rb`, `partners.rb`, `milestones.rb` | — |
 | **Pages publiques** (accueil, le lieu, activités, adhérer, contact) | — | textes : `views.pages.*` dans `config/locales/` ; images : `app/assets/images/` | mise en page (`app/views/pages/`) |
 | **Pages légales** (CGU, confidentialité) | — | identité et SIRET viennent de `config/association.yml` | le reste du texte, à faire relire : `app/views/pages/terms*.html.erb`, `privacy_policy*.html.erb` ; leurs dates (mise à jour, accord à redemander) dans `app/models/legal_texts.rb` |
 | **Emails** | messages de contact reçus | expéditeur, contact et compte Gmail commun (`gmail_account`) : `config/association.yml` ; textes : `config/locales/` et `app/views/*_mailer/` | — |
@@ -62,7 +62,7 @@ Les prix ne sont **jamais** écrits dans le code : ils se saisissent dans l'admi
    - `config/application.rb` (`config.hosts`), `config/initializers/action_cable.rb` (origines autorisées), `config/initializers/content_security_policy.rb` (domaine des statistiques Umami, ou rien) ;
    - accès et clés à créer : liste complète dans [`production_checklist.md`](production_checklist.md) (serveur, stockage, sauvegardes, envoi d'emails, DNS) ; jamais dans le dépôt, toujours dans `credentials` ou les secrets Kamal.
 6. **Premier démarrage** : base vide, seeds de contenu seulement, puis création du premier super-admin : [`deployment.md` §10](deployment.md#10-premier-démarrage-et-seeds-dev--staging--production).
-7. **Depuis l'admin** : types d'adhésion et formules de cotisation avec leurs prix, horaires, FAQ, conseil d'administration, partenaires, interrupteurs.
+7. **Depuis l'admin** : types d'adhésion et formules de cotisation avec leurs prix, horaires, FAQ, conseil d'administration, partenaires, points de repère, interrupteurs.
 
 ## 4. Pour les contributeurs : garder le code duplicable
 

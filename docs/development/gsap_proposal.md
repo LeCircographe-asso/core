@@ -22,7 +22,7 @@ En passant, j'ai trouvé et corrigé une fuite à la navigation Turbo (accueil �
 | 3 | Hygiène : `.fade-in` → révélations GSAP, `gsap.matchMedia` | « mouvement réduit » enfin respecté partout, un seul système | S (½ j) | faible | `.fade-in` : prototype sur `gsap-explore` ; correctif du minuteur **dans `dev`** ; reste `matchMedia` |
 | 4 | SplitText pour le titre d'accueil et les titres de page | titre lisible par les lecteurs d'écran, moins de code maison | S | faible | proposé |
 | 5 | Galerie : zoom depuis la vignette + balayage au doigt | effet « waouh » public, et navigation au doigt | M | moyen | **dans `dev`** |
-| 6 | Frise (tambour d'années) : Draggable + Inertia | on « lance » les années, ça se pose sur une année | M | moyen | proposé |
+| 6 | Frise (tambour d'années) : Draggable + Inertia | — | — | — | **sans objet** : le tambour a été remplacé par la grande scène des points de repère (19/12/2026) |
 | 7 | Inertia sur les carrousels (souris) | un lancer fait passer plusieurs cartes | S | faible | à faire avec 6, sinon non |
 | 8 | Easing « maison » | cohérence des mouvements | XS | nul | constantes d'abord, CustomEase seulement si besoin |
 | 9 | Flip sur la recherche FAQ | filtrage plus fluide | M | moyen | pas maintenant |
@@ -116,7 +116,9 @@ Ajouter un plugin plus tard coûte environ 3 Ko compressés (SplitText 3,1 ; Ine
 
 **Fichiers** : `lightbox_controller.js`, `pages/_photo_grid.html.erb`, `modal.css` (pas de décalage ni d'échelle sur la modale plein écran, fond et boutons qui s'effacent pendant le retour), `register.esbuild-entry.js` (Observer).
 
-## 6. Frise des années : Draggable + Inertia
+## 6. Frise des années : Draggable + Inertia — sans objet
+
+> Le tambour n'existe plus depuis le 19/12/2026 (`pages/about/_milestones`, `milestones_controller.js`). Texte gardé pour mémoire.
 
 **Constat** : `timeline_drum_controller.js` refait à la main un glisser au pointeur (grab, drag, release, seuil de 6 px, capture du pointeur).
 

@@ -1,0 +1,44 @@
+<div class="bg-gray-50/40 py-6 px-4">
+  <div class="admin-short-list">
+    <%= render 'shared/breadcrumbs' %>
+
+    <%= render layout: "admin/shared/list_header",
+               locals: { title: t("breadcrumbs.admin.milestones.index"),
+                         subtitle: "#{pluralize(@milestones.size, "année")} · #{t("admin.milestones.index.order_hint")}" } do %>
+      <%= link_to t("admin.milestones.index.new"), new_admin_milestone_path,
+            data: { turbo_frame: "modal" },
+            class: "btn-primary text-sm" %>
+    <% end %>
+
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm divide-y divide-gray-100">
+      <% @milestones.each do |milestone| %>
+        <%= render "admin/shared/list_row", item: milestone, label: milestone.year,
+            edit_path: edit_admin_milestone_path(milestone),
+            edit_data: { turbo_frame: "modal" },
+            edit_text: t("admin.milestones.index.edit"),
+            delete_path: admin_milestone_path(milestone),
+            confirm_delete_text: t("admin.milestones.index.confirm_delete", year: milestone.year) do %>
+          <%# Fond vert derrière la photo : il reste seul si elle manque, comme sur le site. %>
+          <div class="shrink-0 w-16 h-11 rounded-lg overflow-hidden bg-brand-primary">
+            <% if milestone.photo.attached? %>
+              <%= image_tag milestone.photo.variant(resize_to_fill: [ 160, 110 ]), alt: "", class: "w-full h-full object-cover" %>
+            <% end %>
+          </div>
+          <p class="shrink-0 w-14 font-circographe text-xl text-brand-primary"><%= milestone.year %></p>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900 leading-snug"><%= milestone.title %></p>
+            <p class="text-xs text-gray-500 mt-0.5">
+              <%= safe_join([ t("views.shared.milestones.#{milestone.status}"),
+                              (t("admin.milestones.index.hidden") unless milestone.visible?) ].compact, " · ") %>
+            </p>
+          </div>
+        <% end %>
+      <% end %>
+      <% if @milestones.empty? %>
+        <p class="px-4 py-5 text-sm text-gray-500 italic text-center"><%= t("admin.milestones.index.empty") %></p>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%= turbo_frame_tag "modal" %>

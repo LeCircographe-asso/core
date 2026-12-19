@@ -44,6 +44,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `details_anchor` (FAQ hors de `/faq`) | Une ancre vers un `<details>` le fait défiler à l'écran mais le laisse fermé : le contrôleur l'ouvre. Sur `/faq`, `faq_search` le fait. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
 | `lightbox` (galerie) | La visionneuse est une `<dialog>` ; le JS change de photo (flèches, clavier, balayage au doigt avec GSAP Observer) et fait grandir la photo depuis sa vignette (GSAP). Avec « mouvement réduit », elle s'ouvre et se ferme d'un coup. |
+| `milestones` (points de repère, `/about`) | La touche choisie montre la photo et le texte de son année. Le CSS ne sait ni rendre « choisie » l'année centrée au doigt, ni tenir les attributs ARIA. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).
 
@@ -53,6 +54,7 @@ FAQ, partenaires, CA, types d'adhésion, formules de cotisation : une seule pré
 
 - En-tête : `admin/shared/list_header` (titre, ligne de résumé, boutons dans le bloc).
 - Lignes : `admin/shared/list_row`, dans un cadre blanc arrondi. Le contenu vient du bloc ; « Modifier » et « ✕ » restent visibles (pas d'apparition au survol). Passer `label:` : il nomme ↑ ↓ et ✕ pour les lecteurs d'écran.
+- Points de repère : même présentation, mais classés par année (pas de `sortable`).
 - Ordre manuel : `sortable: true`, et la liste dans `admin/shared/sortable_list` (action `reorder` du contrôleur).
 - Anciennes versions d'un tarif : `admin/shared/archived_versions`.
 - Prix : helper `euros(cents)` (« 1 € », « 7,50 € »). Pluriels : `pluralize`, règles françaises dans `config/initializers/inflections.rb`.

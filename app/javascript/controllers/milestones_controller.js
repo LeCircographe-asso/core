@@ -1,11 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 import { prefersReducedMotion } from "lib/gsap/animation_prefs"
 
-// Ruban d'années (shared/_timeline_ribbon) : l'année au centre du ruban est sélectionnée et
-// sa carte s'affiche. On change d'année en faisant glisser le ruban, en touchant une année,
-// avec les flèches, en glissant la carte ou au clavier (← → Début Fin).
+// Points de repère (pages/about/_milestones) : la touche choisie montre la photo et le texte de son année.
+// On change d'année en touchant une année, avec les flèches, au clavier (← → Début Fin), et au téléphone
+// en faisant glisser les années (celle du centre est choisie) ou la photo.
+// Le CSS ne suffit pas : il ne sait ni rendre « choisie » l'année centrée, ni tenir les attributs ARIA.
 export default class extends Controller {
-  static targets = ["track", "year", "panel", "prev", "next"]
+  static targets = ["track", "year", "panel", "photo", "prev", "next"]
   static values = { index: Number }
 
   connect () {
@@ -14,7 +15,16 @@ export default class extends Controller {
 
   disconnect () {
     clearTimeout(this._settle)
+    clearTimeout(this._unlock)
   }
+
+  // Photo en échec avant même que le contrôleur démarre : son événement error est déjà passé.
+  photoTargetConnected (photo) {
+    if (photo.complete && photo.currentSrc && photo.naturalWidth === 0) this.photoFailed({ target: photo })
+  }
+
+  photoFailed ({ target }) { target.toggleAttribute("data-failed", true) }
+  photoLoaded ({ target }) { target.toggleAttribute("data-failed", false) }
 
   choose (event) {
     this.#select(Number(event.currentTarget.dataset.index))
@@ -31,9 +41,10 @@ export default class extends Controller {
     this.yearTargets[this.indexValue].focus({ preventScroll: true })
   }
 
-  // Ruban glissé au doigt : une fois le défilement posé, l'année la plus proche du centre est choisie.
+  // Années glissées au doigt : une fois le défilement posé, la plus proche du centre est choisie.
+  // Sur ordinateur elles ne s'aimantent pas au centre (milestones.css) : défiler ne choisit rien.
   scrolled () {
-    if (this._programmatic) return
+    if (this._programmatic || getComputedStyle(this.trackTarget).scrollSnapType === "none") return
     clearTimeout(this._settle)
     this._settle = setTimeout(() => this.#select(this.#centeredIndex(), { scroll: false }), 120)
   }
@@ -65,10 +76,12 @@ export default class extends Controller {
     this.panelTargets.forEach((panel, i) => {
       panel.hidden = i !== index
       if (i === index && changed && !prefersReducedMotion()) {
-        panel.classList.remove("tl-ribbon-panel--enter")
+        panel.classList.remove("milestones__panel--enter")
         void panel.offsetWidth // relance l'animation d'entrée
-        panel.classList.add("tl-ribbon-panel--enter")
+        panel.classList.add("milestones__panel--enter")
       }
+      // Les photos voisines se chargent d'avance ; pas au premier affichage, pour ne rien télécharger sans besoin.
+      if (changed && Math.abs(i - index) <= 1) panel.querySelector("img")?.setAttribute("loading", "eager")
     })
     if (this.hasPrevTarget) this.prevTarget.disabled = index === 0
     if (this.hasNextTarget) this.nextTarget.disabled = index === last
