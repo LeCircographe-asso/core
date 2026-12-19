@@ -16,6 +16,8 @@ module Admin
       @status_counts = status_counts(BugReport.of_kind(@kind))
       @kind_counts = [ nil, *BugReport::KINDS ].index_with { |kind| BugReport.with_status_filter(@status).of_kind(kind).count }
 
+      @closable_count = BugReport.new_report.of_kind("not_found").count if @kind == "not_found" && @status.in?(%w[open new_report])
+
       reports = BugReport.with_status_filter(@status).of_kind(@kind)
       @pagy, @bug_reports = pagy(reports.includes(:person, updated_by_user: :person).with_attached_screenshot.ordered, limit: 20)
 
@@ -31,6 +33,13 @@ module Admin
       # le <select> n'en propose jamais, mais une requête PATCH forgée à la main ne doit pas
       # planter en 500 pour autant.
       redirect_to filtered_list_path, alert: t(".invalid_status")
+    end
+
+    # Mostly bots trying addresses. Only the new ones: a report in progress is being looked at by someone.
+    def close_not_found
+      count = BugReport.new_report.of_kind("not_found")
+                       .update_all(status: :wont_fix, updated_by_user_id: current_user.id, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      redirect_to admin_bug_reports_path(kind: "not_found"), notice: t(".success", count: count)
     end
 
     private

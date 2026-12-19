@@ -204,4 +204,53 @@ RSpec.describe "Admin::BugReports", type: :request do
       expect(bug_report.reload).to be_new_report
     end
   end
+
+  describe "PATCH /admin/bug_reports/close_not_found" do
+    def not_found_report(path, **attributes)
+      BugReport.record_automatic!(error_class: "ActionController::RoutingError", message: "No route matches #{path}", kind: :not_found, path: path)
+               .tap { |report| report.update!(attributes) }
+    end
+
+    it "closes the new pages not found, and nothing else" do
+      closed = [ not_found_report("/a"), not_found_report("/b") ]
+      in_progress = not_found_report("/c", status: :in_progress)
+      resolved = not_found_report("/d", status: :resolved)
+      failure = BugReport.record_automatic!(error_class: "StandardError", message: "boom", kind: :error, path: "/e")
+      message = create(:bug_report)
+
+      patch close_not_found_admin_bug_reports_path
+
+      expect(response).to redirect_to(admin_bug_reports_path(kind: "not_found"))
+      expect(flash[:notice]).to eq("2 pages introuvables classées.")
+      expect(closed.map(&:reload)).to all(be_wont_fix.and(have_attributes(updated_by_user: admin)))
+      expect(in_progress.reload).to be_in_progress
+      expect(resolved.reload).to be_resolved
+      expect([ failure.reload, message.reload ]).to all(be_new_report)
+    end
+
+    it "is refused to volunteers" do
+      report = not_found_report("/a")
+      login_as(create(:user, :volunteer))
+
+      patch close_not_found_admin_bug_reports_path
+
+      expect(response).to redirect_to(admin_dashboard_index_path)
+      expect(report.reload).to be_new_report
+    end
+
+    it "is offered only on the pages not found, when there is a new one" do
+      get admin_bug_reports_path(kind: "not_found")
+      expect(response.body).not_to include(close_not_found_admin_bug_reports_path)
+
+      not_found_report("/a")
+
+      get admin_bug_reports_path(kind: "not_found")
+      expect(response.body).to include(close_not_found_admin_bug_reports_path)
+
+      [ {}, { kind: "server_error" }, { kind: "not_found", status: "resolved" } ].each do |filters|
+        get admin_bug_reports_path(filters)
+        expect(response.body).not_to include(close_not_found_admin_bug_reports_path)
+      end
+    end
+  end
 end

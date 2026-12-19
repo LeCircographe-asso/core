@@ -1045,6 +1045,17 @@ fr:
         other: "%{count} erreurs JS"
       technical_detail: Détail technique
       user_agent: "Navigateur : %{value}"
+      close_not_found:
+        button:
+          one: "Classer la nouvelle page introuvable"
+          other: "Classer les %{count} nouvelles pages introuvables"
+        confirm:
+          one: "Passer ce rapport en « Ne sera pas corrigé » ?"
+          other: "Passer ces %{count} rapports en « Ne sera pas corrigé » ?"
+        success:
+          zero: "Aucune page introuvable à classer."
+          one: "1 page introuvable classée."
+          other: "%{count} pages introuvables classées."
       device_types:
         mobile: Mobile
         desktop: Desktop
