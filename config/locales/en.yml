@@ -153,8 +153,51 @@ en:
         open: "Open"
         close: "Closed"
         archived: "Archived"
+    group_offers:
+      new:
+        title: "New group offer"
+        subtitle: "One total price for several memberships bought together."
+        name: "Name"
+        name_placeholder: "Family"
+        category: "Membership"
+        category_hint: "Each person gets their own one-year membership."
+        people_count: "Number of people"
+        people_count_hint: "The exact number: the front desk suggests the offer as soon as it is reached."
+        price: "Total price (€)"
+        price_hint: "For the whole group. At least 1 € per person."
+        create: "Put on sale"
+      edit:
+        title: "Edit group offer"
+        locked_hint: "The membership and the number of people no longer change: create another offer."
+        change_price: "Change the price"
+        change_price_sold: "Already sold: the new price applies from today, past purchases keep theirs."
+        change_price_unsold: "Never sold: the price is simply replaced."
+        reason: "Reason for the change"
+        archive: "Archive"
+        archive_hint: "The offer is no longer suggested. Memberships already sold do not change."
+        confirm_archive: "Archive “%{name}”?"
+      create:
+        success: "Group offer created: it is on sale."
+      update:
+        success: "Group offer updated."
+      destroy:
+        success: "Group offer deleted."
+      change_price:
+        success: "Group offer price updated."
+      archive:
+        success: "Group offer archived."
+      unarchive:
+        success: "Group offer on sale again."
     hubs:
       memberships:
+        groups: "Group offers"
+        groups_intro: "One total price for several memberships bought together, paid at once."
+        new_group: "Add a group offer"
+        no_group: "No group offer."
+        group_terms:
+          one: "%{count} person · %{category} membership"
+          other: "%{count} people · %{category} membership"
+        per_person: "That is %{price} per person"
         title: "Prices"
         subtitle: "Memberships and contributions sold at the front desk and shown on the Join page"
         memberships: "Memberships"
@@ -286,6 +329,9 @@ en:
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
+        group_offer: "Group offer"
+        no_group_offer: "No group offer"
+        instead_of: "instead of"
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
@@ -2018,6 +2064,7 @@ en:
             - Community life & volunteering
             - Community & shared equipment
         memberships:
+          group_offer: "%{name} (%{count} people) — %{price}"
           eyebrow: Annual membership
           heading: Types & prices
           from: from %{price}
@@ -2209,6 +2256,9 @@ en:
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
+      group_offer_unavailable: "This group offer is no longer on sale: reload the page."
+      group_offer_not_cheaper: "The “%{name}” offer no longer costs less: reload the page."
+      group_offer_mismatch: "The “%{name}” offer needs %{expected} %{category} memberships in this visit: there are %{count}."
       success: "Visit recorded."
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
@@ -2714,6 +2764,11 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      group_offer:
+        name: "Name"
+        membership_category: "Membership"
+        people_count: "Number of people"
+        price_cents: "Price"
       contribution_formula:
         name: "Name"
         duration_value: "Duration"
@@ -2801,6 +2856,14 @@ en:
         image: "Image"
     errors:
       models:
+        group_offer:
+          newer_version: "This group offer already has a current price"
+          attributes:
+            price_cents:
+              below_minimum: "must be at least 1 € per person, that is %{count} €"
+            base:
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: it has already been sold. Archive it instead."
         contribution_formula:
           attributes:
             base:
@@ -2885,6 +2948,7 @@ en:
       contribution_fallback: Cotisation
       donation_fallback: Donation
     descriptions:
+      group_offer: "%{line} (group offer %{name})"
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}

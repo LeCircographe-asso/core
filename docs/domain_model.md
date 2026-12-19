@@ -102,6 +102,10 @@ erDiagram
   - `#suspend!(reason:)` / `#reactivate!`.
 - **Note** : `day` est une cotisation à usage unique valable jusqu'à la fin du jour d'achat ; `trimester` et `annual` restent des cotisations à durée avec expiration.
 
+#### `GroupOffer` — Forfait de groupe versionné
+- **Liens** : `belongs_to :membership_category`, `has_many :payments`.
+- **Champs** : `name`, `people_count`, `price_cents` (total), `version`, `effective_from`, `effective_until`.
+
 #### `ContributionFormula` — Catalogue versionné
 - **Champs** : `name`, `duration_value` + `duration_unit` (`day | month | year`), `sessions_count`, `lendable`, `price_cents`, `version`, `effective_from`, `effective_until`.
 - **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `duration` (ancienne liste de quatre) est rempli tout seul et `validity_days` n'est lu par aucune règle : à supprimer plus tard.

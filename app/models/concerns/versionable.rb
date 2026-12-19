@@ -78,6 +78,11 @@ module Versionable
     self
   end
 
+  # Un nom déjà utilisé par une ligne archivée reprend sa suite de versions.
+  def continue_archived_versions
+    self.version = same_name_versions.maximum(:version).to_i + 1 unless same_name_versions.current_versions.exists?
+  end
+
   def price_evolution
     same_name_versions.price_history
   end

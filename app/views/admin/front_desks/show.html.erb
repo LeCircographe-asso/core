@@ -56,6 +56,27 @@
     <div id="front_desk_errors" class="front-desk-errors"></div>
 
     <div class="front-desk-payment surface-card grid gap-4 p-4 sm:grid-cols-2" data-controller="offer-fields">
+      <%# Visible quand le panier a le bon nombre d'adhésions et que le forfait coûte moins cher. %>
+      <% if @group_offers.any? %>
+        <fieldset class="min-w-0 rounded-md border border-brand-accent/30 bg-brand-accent/5 p-3 sm:col-span-2" data-front-desk-cart-target="groupOffers" hidden>
+          <legend class="px-1 text-sm font-medium text-gray-900"><%= t(".group_offer") %></legend>
+          <label class="flex min-h-11 items-center gap-2 text-sm text-gray-800">
+            <%= radio_button_tag "checkout[group_offer_id]", "", true, id: nil %>
+            <%= t(".no_group_offer") %>
+          </label>
+          <% @group_offers.each do |offer| %>
+            <label class="flex min-h-11 items-center gap-2 text-sm text-gray-800" hidden data-front-desk-cart-target="groupOffer"
+                   data-category-id="<%= offer.membership_category_id %>" data-people-count="<%= offer.people_count %>" data-price-cents="<%= offer.price_cents %>">
+              <%= radio_button_tag "checkout[group_offer_id]", offer.id, false, id: nil, disabled: true %>
+              <span>
+                <%= offer.name %> — <strong><%= euros(offer.price_cents, decimals: true) %></strong>
+                <span class="block text-xs text-gray-600"><%= t(".instead_of") %> <span data-role="usual-price"></span></span>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+
       <div>
         <%= label_tag "checkout_payment_method", t(".payment_method"), class: "block text-sm font-medium text-gray-700" %>
         <%= select_tag "checkout[payment_method]",

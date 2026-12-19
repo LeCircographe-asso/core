@@ -19,6 +19,7 @@ class MembershipCategory < ApplicationRecord
 
   has_many :membership_types, dependent: :restrict_with_error
   has_many :memberships, through: :membership_types
+  has_many :group_offers, dependent: :restrict_with_error
 
   validates :visits_training, absence: true, if: :opens_training?
   validates :rank, inclusion: { in: 0..100 }

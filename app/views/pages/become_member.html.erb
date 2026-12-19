@@ -73,6 +73,9 @@
                 <% other_prices.each do |price| %>
                   <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) %></span>
                 <% end %>
+                <% @group_offers.fetch(category.id, []).each do |offer| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-brand-accent/30 text-brand-accent"><%= t("views.pages.become_member.memberships.group_offer", name: offer.name, count: offer.people_count, price: euros(offer.price_cents)) %></span>
+                <% end %>
               </div>
               <span class="shrink-0 text-sm font-semibold tabular-nums <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
                 <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>

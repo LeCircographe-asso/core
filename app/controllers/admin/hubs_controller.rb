@@ -14,9 +14,12 @@ module Admin
       @membership_counts = Membership.where(membership_type: types).group(:membership_type_id).count
       @formulas = ContributionFormula.current_versions.by_terms
       @contribution_counts = Contribution.where(contribution_formula: @formulas).group(:contribution_formula_id).count
+      @group_offers = GroupOffer.current_versions.ordered.includes(:membership_category)
+      @group_counts = Payment.where(group_offer_id: @group_offers).where.not(status: :cancel).group(:group_offer_id).count
       @rates = Rate.ordered
       @archived_types = MembershipType.where.not(effective_until: nil).order(effective_until: :desc)
       @archived_formulas = ContributionFormula.where.not(effective_until: nil).order(effective_until: :desc)
+      @archived_group_offers = GroupOffer.where.not(effective_until: nil).order(effective_until: :desc)
       add_breadcrumb t(".title"), nil
     end
 

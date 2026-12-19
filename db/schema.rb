@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -303,6 +303,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230000) do
     t.index ["position"], name: "index_gallery_photos_on_position"
   end
 
+  create_table "group_offers", force: :cascade do |t|
+    t.text "change_reason"
+    t.datetime "created_at", null: false
+    t.integer "created_by_user_id"
+    t.date "effective_from", null: false
+    t.date "effective_until"
+    t.integer "membership_category_id", null: false
+    t.string "name", null: false
+    t.integer "people_count", null: false
+    t.integer "price_cents", null: false
+    t.datetime "updated_at", null: false
+    t.integer "version", default: 1, null: false
+    t.index ["membership_category_id"], name: "index_group_offers_on_membership_category_id"
+    t.index ["name", "version"], name: "index_group_offers_on_name_and_version", unique: true
+  end
+
   create_table "import_rows", force: :cascade do |t|
     t.json "conflicting_person_ids", default: [], null: false
     t.datetime "created_at", null: false
@@ -510,6 +526,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230000) do
   create_table "payments", force: :cascade do |t|
     t.datetime "anonymized_at"
     t.datetime "created_at", null: false
+    t.integer "group_offer_id"
     t.text "notes"
     t.text "offer_reason"
     t.string "original_person_identifier"
@@ -521,6 +538,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230000) do
     t.datetime "updated_at", null: false
     t.string "uuid"
     t.index ["anonymized_at"], name: "index_payments_on_anonymized_at"
+    t.index ["group_offer_id"], name: "index_payments_on_group_offer_id"
     t.index ["person_id", "payment_method"], name: "index_payments_on_person_id_and_payment_method"
     t.index ["person_id"], name: "index_payments_on_person_id"
     t.index ["recorded_by_id"], name: "index_payments_on_recorded_by_id"
@@ -697,6 +715,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230000) do
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"
+  add_foreign_key "group_offers", "membership_categories"
   add_foreign_key "import_rows", "import_runs"
   add_foreign_key "import_rows", "people"
   add_foreign_key "import_rows", "users", column: "resolved_by_user_id"

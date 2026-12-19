@@ -14,6 +14,7 @@ class Payment < ApplicationRecord
   # Relations — voir docs/domain_model.md et docs/payments.md.
   belongs_to :person
   belongs_to :recorded_by, class_name: "User"
+  belongs_to :group_offer, optional: true
   has_many :payment_lines, dependent: :destroy
   has_many :payment_audit_logs, dependent: :destroy
 
