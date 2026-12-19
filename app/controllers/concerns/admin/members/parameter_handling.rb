@@ -41,7 +41,8 @@ module Admin
           create_membership: params.dig(:member, :create_membership),
           membership_type_id: params.dig(:member, :membership_type_id),
           payment_method: params.dig(:member, :payment_method),
-          person_id: params.dig(:member, :person_id)
+          person_id: params.dig(:member, :person_id),
+          confirm_namesake: params.dig(:member, :confirm_namesake)
         ).compact
       end
 

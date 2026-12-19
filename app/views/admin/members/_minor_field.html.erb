@@ -1,0 +1,6 @@
+<%# Sans date de naissance, c'est l'équipe qui dit si la personne est mineure (Person#compute_minor_status). %>
+<label class="mt-2 flex items-start gap-2 text-sm text-gray-700">
+  <%= form.check_box :is_minor, class: "mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-accent" %>
+  <span><%= t("admin.minor_field.label") %>
+    <span class="block text-xs text-gray-500"><%= t("admin.minor_field.hint") %></span></span>
+</label>

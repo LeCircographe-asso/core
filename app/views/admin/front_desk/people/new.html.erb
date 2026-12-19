@@ -20,9 +20,14 @@
       <% end %>
       <div>
         <%= f.label :birth_date, t("#{scope}.birth_date"), class: "block text-sm font-medium text-gray-700" %>
-        <%= f.date_field :birth_date, required: true, max: Date.current, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+        <%= f.date_field :birth_date, max: Date.current, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+        <p class="mt-1 text-xs text-gray-500"><%= t("#{scope}.birth_date_hint", category: MembershipCategory.training_names) %></p>
       </div>
-      <div class="hidden sm:block"></div>
+      <label class="flex items-start gap-2 text-sm text-gray-700 sm:mt-7">
+        <%= f.check_box :is_minor, class: "mt-0.5 rounded border-gray-300" %>
+        <span><%= t("admin.minor_field.label") %>
+          <span class="block text-xs text-gray-500"><%= t("admin.minor_field.hint") %></span></span>
+      </label>
       <div>
         <%= f.label :email, t("#{scope}.email"), class: "block text-sm font-medium text-gray-700" %>
         <%= f.email_field :email, autocomplete: "off", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
@@ -47,6 +52,8 @@
       <span><%= t("#{scope}.invite_account") %>
         <span class="block text-xs text-gray-500"><%= t("#{scope}.invite_account_hint") %></span></span>
     </label>
+
+    <%= render "admin/shared/confirm_namesake", form: f if @form.namesake_to_confirm? %>
 
     <div class="flex flex-wrap gap-3">
       <%= f.submit t("#{scope}.submit"), data: { turbo_submits_with: t("#{scope}.submitting") },
