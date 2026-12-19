@@ -92,6 +92,25 @@ RSpec.describe "Admin::RoomBookings", type: :request do
         expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.notify_again", status: "Refusée")))
       end
 
+      it "joins the team's note to the email and keeps it on the booking page" do
+        expect { patch admin_room_booking_path(booking), params: { notify_requester: "1", requester_note: " Clé\r\nà l'accueil ", room_booking: confirm } }
+          .to have_enqueued_mail(RoomBookingMailer, :confirmed).with(params: { room_booking: booking, note: "Clé\nà l'accueil" }, args: [])
+
+        expect(booking.reload.requester_notified_note).to eq("Clé\nà l'accueil")
+        follow_redirect!
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.room_bookings.show.notified_note")))
+
+        post notify_requester_admin_room_booking_path(booking), params: { requester_note: "" }
+        expect(booking.reload.requester_notified_note).to be_nil
+      end
+
+      it "says when a note was written but no email went out" do
+        patch admin_room_booking_path(booking), params: { notify_requester: "0", requester_note: "Clé", room_booking: confirm }
+
+        expect(flash[:notice]).to include(I18n.t("admin.room_bookings.note_not_sent"))
+        expect(booking.reload.requester_notified_note).to be_nil
+      end
+
       it "notes nothing as sent while deliveries are switched off" do
         booking.update!(status: :confirmed, daily_start_time: "09:00", daily_end_time: "17:30")
         allow(RoomBookingMailer).to receive(:perform_deliveries).and_return(false)

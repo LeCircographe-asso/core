@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-12-18
+> **Dernière vérification** : 2026-12-19
 > **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`, `app/controllers/account_activations_controller.rb`, `app/controllers/omniauth_callbacks_controller.rb`, `app/controllers/google_accounts_controller.rb`.
 
 Ce document décrit le flux nominal de chaque opération métier principale — les acteurs, les services impliqués et le résultat attendu en cas de succès. Pour la logique d'erreur et les règles d'intégrité, voir [`data_integrity_rules.md`](data_integrity_rules.md).
@@ -201,3 +201,30 @@ Google a vérifié la boîte mail (`email_verified`) : l'adresse prouve autant q
 - Paramètres (`GoogleLinksController`, `Web::GoogleLink`) : « Associer mon compte Google » passe par Google puis lie l'identité au compte connecté, même si l'adresse Google diffère ; l'email `google_linked` part. Refusé si le compte a déjà un autre Google, ou si ce Google est sur un autre compte. « Retirer Google » reste possible interrupteur éteint ; le mot de passe reste valable.
 - Après « J'ai déjà un espace avec une autre adresse » puis la connexion par mot de passe : une page propose d'associer ce Google (« Associer » ou « Non merci »), 15 minutes au plus. L'adresse de connexion ne change pas.
 - Pas de bouton sur « Activer mon espace » : le lien par email reste le chemin de la première connexion depuis le comptoir.
+
+---
+
+## 11. Message de contact et demande de salle
+
+**Acteurs :** visiteur ou compagnie, puis admin (un bénévole ne traite ni l'un ni l'autre)  
+**Contrôleurs :** `ContactsController#create`, `Admin::ContactMessagesController`, `Admin::RoomBookingsController`
+
+Règle (2026-12-19) : **on discute dans le Gmail de l'association, on suit et on décide dans l'admin.** Le site n'a pas de messagerie interne : une réponse écrite dans Gmail n'apparaît pas dans l'admin.
+
+### Message de contact
+
+1. Le message est enregistré, puis l'équipe reçoit `[Contact · Sujet] Nom` dans Gmail.
+2. L'admin répond depuis Gmail (ou le bouton « Répondre par email », qui l'ouvre avec le même objet).
+3. Il marque le message « traité » dans « Messages reçus ».
+
+### Demande de salle (sujet « Temps d'accueil en création », interrupteur `room_booking` allumé)
+
+1. Le message et la `RoomBooking` (`received`) sont enregistrés ensemble. L'équipe reçoit `[Contact · Temps d'accueil en création] Nom`, la compagnie un accusé de réception `[Le Circographe · Salle] …`.
+2. La demande compte dans « Réservations de salle » seulement. Son message reste visible dans « Messages reçus », filtre « Tous ».
+3. L'équipe discute dans Gmail et ajuste la demande. « En discussion » et « Option » n'envoient aucun email.
+4. L'admin passe la demande à « Confirmée », « Refusée » ou « Annulée » : le site prévient la compagnie, avec un mot facultatif. Ne pas annoncer la décision à la main en plus.
+
+### Invariants
+
+- Un mot écrit alors qu'aucun email ne part est signalé à l'admin.
+- Interrupteur éteint, les messages liés à une réservation reviennent dans « À traiter » : aucun n'est caché.
