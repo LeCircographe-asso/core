@@ -416,6 +416,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_220000) do
     t.index ["status"], name: "index_memberships_on_status"
   end
 
+  create_table "milestones", force: :cascade do |t|
+    t.integer "year", null: false
+    t.string "title", null: false
+    t.text "body"
+    t.boolean "visible", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["year"], name: "index_milestones_on_year", unique: true
+  end
+
   create_table "newsletter_subscribers", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email", null: false

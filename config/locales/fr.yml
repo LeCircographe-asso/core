@@ -164,6 +164,11 @@ fr:
         name: "Le nom"
         requires_reason: "Le motif"
         rank: "L'ordre"
+      milestone:
+        year: "Année"
+        title: "Titre"
+        body: "Texte"
+        photo: "Photo"
       membership_type:
         membership_category: "L'adhésion"
         rate: "Ce tarif"
@@ -1123,6 +1128,33 @@ fr:
         save: Enregistrer
         create: Créer
         cancel: Annuler
+    milestones:
+      index:
+        new: "Nouvelle année"
+        edit: "Modifier"
+        confirm_delete: "Supprimer le repère %{year} ?"
+        empty: "Aucun point de repère pour l'instant."
+        order_hint: "Classées toutes seules, de la plus récente à la plus ancienne"
+        hidden: "Masqué sur le site"
+      create:
+        created: "Point de repère créé"
+      update:
+        updated: "Point de repère mis à jour"
+      destroy:
+        destroyed: "Point de repère supprimé"
+      form:
+        new_title: "Nouvelle année"
+        edit_title: "Modifier %{year}"
+        year: "Année"
+        title: "Titre"
+        body: "Texte"
+        photo: "Photo (facultative)"
+        photo_hint: "Sans photo, l'année s'affiche en grand sur fond vert."
+        remove_photo: "Retirer la photo"
+        visible: "Visible sur le site"
+        save: "Enregistrer"
+        create: "Créer"
+        cancel: "Annuler"
     partners:
       index:
         new: Nouveau partenaire
@@ -2222,6 +2254,8 @@ fr:
         gallery: Galerie photos
       board_members:
         index: Conseil d'administration
+      milestones:
+        index: "Points de repère"
       partners:
         index: Partenaires
       events:
@@ -2295,15 +2329,13 @@ fr:
       events:
         see: Voir l'événement
         empty: C'est calme pour le moment. Aucun événement n'est planifié dans l'immédiat, mais nous préparons la suite. Reviens bientôt ou inscris-toi à la newsletter pour être averti·e des prochaines dates.
-      timeline:
-        label: Chronologie de l'association
-        years: Années
-        previous_year: Année précédente
-        next_year: Année suivante
-        newer_year: Année plus récente
-        older_year: Année plus ancienne
-        present: En cours
-        future: À venir
+      milestones:
+        years: "Années"
+        previous_year: "Année précédente"
+        next_year: "Année suivante"
+        past: "Passé"
+        present: "En ce moment"
+        future: "À venir"
       carousel_arrows:
         previous: Précédent
         next: Suivant
@@ -2450,24 +2482,6 @@ fr:
         history:
           eyebrow: Notre histoire
           heading: Points de repère
-          y2027:
-            title: À venir
-            body: Projets à définir avec la communauté — à mettre à jour ici.
-          y2026:
-            title: En cours
-            body: 'Saison active : nouvelles collaborations, accueil de compagnies et projets en cours.'
-          y2025:
-            title: Nouveaux partenariats & hors les murs
-            body: Actions extérieures, collaborations et projets itinérants.
-          y2024:
-            title: Autogestion consolidée
-            body: Conseil d'administration élargi et équipes bénévoles structurées.
-          y2023:
-            title: Premiers événements publics
-            body: Plateaux partagés, expositions et ateliers ouverts au quartier.
-          y2022:
-            title: Ouverture du hangar
-            body: Lancement des créneaux d'entraînement et installation des ateliers graphiques.
         partners:
           eyebrow: Partenaires & soutiens
           heading: Ils rendent l'aventure possible

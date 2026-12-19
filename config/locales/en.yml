@@ -1117,6 +1117,33 @@ en:
         save: Save
         create: Create
         cancel: Cancel
+    milestones:
+      index:
+        new: "New year"
+        edit: "Edit"
+        confirm_delete: "Remove the %{year} milestone?"
+        empty: "No milestones yet."
+        order_hint: "Sorted automatically, most recent first"
+        hidden: "Hidden on the site"
+      create:
+        created: "Milestone created"
+      update:
+        updated: "Milestone updated"
+      destroy:
+        destroyed: "Milestone removed"
+      form:
+        new_title: "New year"
+        edit_title: "Edit %{year}"
+        year: "Year"
+        title: "Title"
+        body: "Text"
+        photo: "Photo (optional)"
+        photo_hint: "Without a photo, the year is shown large on green."
+        remove_photo: "Remove the photo"
+        visible: "Visible on the site"
+        save: "Save"
+        create: "Create"
+        cancel: "Cancel"
     partners:
       index:
         new: New partner
@@ -1445,6 +1472,8 @@ en:
         gallery: Gallery photos
       board_members:
         index: Board of directors
+      milestones:
+        index: "Milestones"
       partners:
         index: Partners
       opening_hours:
@@ -1520,15 +1549,13 @@ en:
       events:
         see: See the event
         empty: It's quiet for now. No event is planned in the near future, but we're preparing what comes next. Come back soon or sign up for the newsletter to hear about the next dates.
-      timeline:
-        label: Timeline of the association
-        years: Years
-        previous_year: Previous year
-        next_year: Next year
-        newer_year: More recent year
-        older_year: Earlier year
-        present: Ongoing
-        future: Coming next
+      milestones:
+        years: "Years"
+        previous_year: "Previous year"
+        next_year: "Next year"
+        past: "Past"
+        present: "Right now"
+        future: "Coming next"
       carousel_arrows:
         previous: Previous
         next: Next
@@ -1675,24 +1702,6 @@ en:
         history:
           eyebrow: Our story
           heading: Milestones
-          y2027:
-            title: Coming next
-            body: Projects to be defined with the community — to be updated here.
-          y2026:
-            title: Ongoing
-            body: 'Active season: new collaborations, company residencies and ongoing projects.'
-          y2025:
-            title: New partnerships & beyond our walls
-            body: Outdoor actions, collaborations and touring projects.
-          y2024:
-            title: Self-management strengthened
-            body: A wider board and structured volunteer teams.
-          y2023:
-            title: First public events
-            body: Shared stages, exhibitions and workshops open to the neighbourhood.
-          y2022:
-            title: The hangar opens
-            body: First training slots and the graphic workshops set up.
         partners:
           eyebrow: Partners & supporters
           heading: They make the adventure possible
@@ -2613,6 +2622,11 @@ en:
         name: "Name"
         requires_reason: "Reason"
         rank: "Order"
+      milestone:
+        year: "Year"
+        title: "Title"
+        body: "Text"
+        photo: "Photo"
       membership_type:
         membership_category: "Membership"
         rate: "This rate"
