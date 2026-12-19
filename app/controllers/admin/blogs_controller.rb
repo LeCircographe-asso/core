@@ -6,11 +6,14 @@ module Admin
     before_action :set_blog, only: %i[show edit update destroy]
 
     def index
+      add_breadcrumb t(".title"), nil
       # Brouillons d'abord, puis les articles publiés du plus récent au plus ancien.
       @blogs = Blog.order(Arel.sql("published_at IS NOT NULL"), published_at: :desc, id: :desc)
     end
 
     def show
+      add_breadcrumb t("admin.blogs.index.title"), admin_blogs_path
+      add_breadcrumb @blog.title, nil
       @tags = @blog.tags
     end
 

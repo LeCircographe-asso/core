@@ -1,0 +1,14 @@
+<%# En-tête commun aux deux pages de l'espace membre, même panneau sombre que les pages publiques.
+    locals : user, current (:profile ou :settings). %>
+<header id="overview" class="hero-panel public-hero-panel-centered space-y-4 py-6 sm:py-7">
+  <h1 class="public-hero-title text-2xl sm:text-3xl lg:text-4xl"><%= t("users.space.page_title") %></h1>
+  <nav class="flex flex-wrap justify-center gap-2" aria-label="<%= t("users.space.page_title") %>">
+    <% { profile: user_path, settings: settings_path }.each do |page, path| %>
+      <%= link_to t("views.shared.navbar.#{page}"), path, class: "faq-tab",
+            **(page == current ? { data: { active: true }, aria: { current: "page" } } : {}) %>
+    <% end %>
+    <% if user.can_access_admin_zone? %>
+      <%= link_to t("users.space.admin_link"), admin_root_path, class: "faq-tab" %>
+    <% end %>
+  </nav>
+</header>

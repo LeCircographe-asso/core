@@ -128,6 +128,24 @@ en:
       success: "Your account is active. Welcome!"
   admin:
     shared:
+      price_record:
+        facts: "This price"
+        archived: "Archived on %{date}"
+        since: "Current since"
+        version: "Version"
+        description: "Description"
+        sales:
+          zero: "No sale"
+          one: "%{count} sale"
+          other: "%{count} sales"
+        last_sales: "Last %{count}"
+        statuses:
+          pending: "Pending"
+          inactive: "Inactive"
+          active: "Active"
+          expired: "Expired"
+          consumed: "Used up"
+          suspended: "On hold"
       archived_versions:
         summary:
           one: "History (1 archived version)"
@@ -143,7 +161,17 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      show:
+        edit: "Edit the list"
+        add: "Add someone"
       index:
+        title: "Attendance lists"
+        subtitle: "Lists for training, events and meetings"
+        new: "Create a list"
+        filter_type: "Filter by type"
+        add_attendance: "Check in"
+        add_attendance_hint: "Add someone to this list"
+        all_types: "All"
         clear_search: Clear search
       types:
         training: "Training"
@@ -189,6 +217,9 @@ en:
       unarchive:
         success: "Group offer on sale again."
     hubs:
+      pages:
+        title: "Site pages"
+        subtitle: "Choose the part of the site to edit"
       memberships:
         groups: "Group offers"
         groups_intro: "One total price for several memberships bought together, paid at once."
@@ -329,6 +360,7 @@ en:
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
+        subtitle: "Memberships, contributions, donations and attendances in one visit"
         group_offer: "Group offer"
         no_group_offer: "No group offer"
         instead_of: "instead of"
@@ -801,6 +833,9 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      index:
+        title: "Payment history"
+        subtitle: "Every payment of the association"
       export:
         button: "Export the list (CSV)"
         hint: "One payment per row, with the period and filters shown."
@@ -974,6 +1009,8 @@ en:
         description: "Description"
         create: "Put on sale"
       show:
+        rate: "Rate"
+        required_membership: "Membership required"
         terms: "What it gives"
         lending: "Lending"
         lendable: "Can be lent"
@@ -1002,6 +1039,11 @@ en:
       summary: "%{from} to %{to} of %{count}"
     attendances:
       index:
+        title: "Attendances"
+        subtitle:
+          one: "%{count} attendance recorded"
+          other: "%{count} attendances recorded"
+        lists: "See the lists"
         clear_search: "Clear the search"
       new:
         search_label: "Find a person"
@@ -1023,6 +1065,13 @@ en:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
     blogs:
+      index:
+        title: "Blog / News"
+        subtitle: "Articles and news published on the site"
+        new: "New article"
+        show: "View"
+        confirm_delete: "Permanently delete this article?"
+        empty: "No article yet."
       disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
       form:
         save: "Save"
@@ -1460,6 +1509,9 @@ en:
             title: "Same phone on several records"
             hint: "To merge on the Duplicates page."
     duplicates:
+      index:
+        title: "Duplicates"
+        subtitle: "Choose the record to keep, tick the others, then merge. Memberships, contributions, payments and attendances move to the kept record, and the ticked records are deleted. This cannot be undone."
       breadcrumb: Duplicates
       same_name:
         title: "Same name, separate records"
@@ -1472,6 +1524,13 @@ en:
         failure_alert: "Merge failed: %{message}"
     events:
       index:
+        title: "Events"
+        subtitle: "Create and manage events"
+        new: "New event"
+        heading:
+          one: "%{count} event"
+          other: "%{count} events"
+        empty: "No event has been created yet."
         front_desk: "Open the front desk"
         attendance_list:
           one: "List (%{count} person)"
@@ -1515,6 +1574,10 @@ en:
         create: "Create event"
         update: "Save"
     membership_types:
+      show:
+        rate: "%{rate} rate"
+        rate_label: "Rate"
+        category: "Membership"
       new:
         title: "New price"
         subtitle: "One membership, one rate, one price."
@@ -1548,6 +1611,9 @@ en:
       update:
         updated: "Notepad updated!"
     opening_hours:
+      show:
+        title: "Opening hours"
+        subtitle: "Shown on the public site · week from %{from} to %{to}"
       update:
         success: "Opening hours updated"
     sessions:
@@ -1667,11 +1733,13 @@ en:
         button: Join on WhatsApp
       confirm_modal:
         title: Confirmation
-        body: Are you sure you want to go ahead with this action?
         body_html: Are you sure you want to go ahead with this action?
         message: Are you sure you want to continue?
         confirm: Confirm
         cancel: Back
+      switch:
+        "on": "On"
+        "off": "Off"
       opening_hours:
         volunteers: "Depending on volunteers"
         next_opening: "Next opening: %{day}, %{hours}"
@@ -2411,18 +2479,27 @@ en:
     destroy:
       signed_out_notice: "You are signed out!"
   settings:
-    nav:
-      home: Home
-      profile: Profile
     show:
       page_title: Account settings
-      lead: Sign-in email, preferences, and security.
-      section_account: Account
-      section_preferences: Preferences
-      section_preferences_edit_hint: Toggle the options below, then save.
-      section_security: Security
-      section_danger: Sensitive actions
-      email_hint: Used to sign in and for venue emails (including password reset).
+      section_sign_in: "Sign-in"
+      section_preferences: "Preferences"
+      field_password: "Password"
+      password_hint: "We send you an email to choose a new one."
+      google_link_short: "Link"
+      close_account_hint: "Your member record and history are kept."
+      preferences:
+        newsletter_subscribed:
+          name: "Newsletter"
+          hint: "The venue's next dates, by email."
+        get_involved:
+          name: "Get involved"
+          hint: "The team sees on your record that you want to lend a hand."
+        image_rights:
+          name: "Image rights"
+          hint: "You agree to appear in photos of the venue."
+        dyslexic_font:
+          name: "Dyslexia-friendly font"
+          hint: "Letters that are easier to tell apart, on the whole site."
       email_change_cta: Change email address
       email_change_modal_title: New email address
       email_change_address_intro: "We send a code to this address to check that it is yours. You will then use it to sign in."
@@ -2437,13 +2514,7 @@ en:
       email_change_confirm_code: Confirm the code
       email_change_resend_code: Send a new code
       email_change_restart: Change the address
-      email_change_close: Close
       field_email: Email address
-      field_image_rights: Image rights consent
-      field_newsletter: Subscribe to the newsletter
-      field_get_involved: Get involved with the project
-      field_dyslexic_font: Use dyslexia-friendly font
-      submit: Save changes
       password_reset_cta: Change password
       google_link_cta: Link my Google account
       google_hint: 'To sign in with "Continue with Google" next time, even if your Google address is different.'
@@ -2453,7 +2524,6 @@ en:
       password_reset_confirm: A reset email will be sent to %{email}. Continue?
       destroy_account_cta: Close my account
       destroy_confirm: Your web account will be closed and you will no longer be able to sign in. Your member record and history are kept; contact the association to reopen it. Continue?
-      staff_account_hint: Team accounts are closed by an administrator.
       validation_errors_intro:
         one: "%{count} error to fix:"
         other: "%{count} errors to fix:"
@@ -2472,33 +2542,33 @@ en:
       email_change_error_invalid_code: "This is not the right code. Check the latest email."
   users:
     welcome_banner:
-      title: "Welcome %{first_name}!"
-      intro: "Your space is ready. To get started:"
+      title: "To get started"
       dismiss: "Hide"
       steps:
-        coordinates: "Complete my contact details (phone, address)"
-        membership: "Become a member of Le Circographe"
+        coordinates: "Fill in my contact details"
+        membership: "Become a member"
     space:
       page_title: My space
-      greeting: "Hello %{first_name}"
-      newsletter_row_label: Newsletter
-      newsletter_subscribed_yes: Subscribed
-      newsletter_subscribed_no: Not subscribed
-      membership_card_settings_link: Account & preferences
-      membership_card:
-        member_number_label: Member no.
-        section_membership: Membership
-        section_contribution: Contribution
-        cotisation_no_membership: Circus contributions are shown when you have an active Basic or Circus membership.
-        cotisation_wrong_category: Your current membership does not include circus contributions.
-        valid_until_label: "Membership valid until:"
-        membership_type_label: "Membership type:"
-        last_membership_ended_label: "Last membership ended:"
-        renew_prompt: Renew your membership to take part in Circographe activities.
-        status_label: "Status:"
-        not_yet_member: Not a member yet
+      membership: "Membership"
+      contribution: "Contribution"
+      paused: "Paused, membership to renew"
+      paused_category: "Paused, needs a %{category} membership"
+      payments: "Payments"
+      rate: "%{rate} rate"
+      until: "Until %{date}"
+      up_to_date: "Up to date"
+      to_renew: "To renew"
+      ended: "Ended on %{date}"
+      none: "None yet"
+      paid_by: "paid by %{name}"
+      sessions_left:
+        one: "%{count} session left"
+        other: "%{count} sessions left"
+      admin_link: "Administration"
+      missing: "To fill in"
+      contact_modal_title: "Edit my contact details"
+      close: "Close"
       contact_heading: Contact details
-      account_heading: Account, preferences & security
       field_phone: Phone
       field_address: Address
       field_zip: Postal code
@@ -2506,16 +2576,8 @@ en:
       field_country: Country
       edit: Edit
       accept: Save
-      preview_submit_title: Check before saving
-      preview_contact_intro: "Review the summary below — your contact details will be saved when you confirm."
-      preview_account_intro: "Review the summary below — your account and preferences will be saved when you confirm."
-      preview_confirm: Confirm and save
-      preview_back: Back to editing
       cancel: Cancel
-      'yes': 'Yes'
-      'no': 'No'
       saving: Saving...
-      unsaved_changes_warning: You have unsaved changes.
     update:
       coordinates_updated: Contact details saved.
     destroy:
@@ -2525,7 +2587,7 @@ en:
     newsletter_signup:
       success: "Noted! If this address had unsubscribed, it receives an email to confirm."
       email_blank_alert: "Please enter a valid email address."
-      manage_newsletter_notice: "Manage your newsletter in your settings by ticking or unticking the box."
+      manage_newsletter_notice: "Manage your newsletter here, with the switch."
       rate_limited: "Too many sign-ups. Try again in an hour."
     unsubscribe_by_token:
       invalid_token_alert: "This unsubscribe link is not valid."

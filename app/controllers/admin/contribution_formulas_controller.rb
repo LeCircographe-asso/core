@@ -12,7 +12,7 @@ module Admin
     end
 
     def show
-      @contributions = @contribution_formula.contributions.includes(:person)
+      @contributions = @contribution_formula.contributions.includes(:person).order(created_at: :desc).limit(10)
       add_breadcrumb I18n.t("breadcrumbs.admin.contribution_formulas.formula_named", name: @contribution_formula.name), nil
     end
 

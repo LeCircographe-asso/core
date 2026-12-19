@@ -365,6 +365,24 @@ fr:
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : il en faut un autre"
   admin:
     shared:
+      price_record:
+        facts: "Ce prix"
+        archived: "Archivé le %{date}"
+        since: "En vigueur depuis"
+        version: "Version"
+        description: "Description"
+        sales:
+          zero: "Aucune vente"
+          one: "%{count} vente"
+          other: "%{count} ventes"
+        last_sales: "Les %{count} dernières"
+        statuses:
+          pending: "En attente"
+          inactive: "Inactive"
+          active: "Active"
+          expired: "Expirée"
+          consumed: "Utilisée"
+          suspended: "En pause"
       archived_versions:
         summary:
           one: "Historique (1 version archivée)"
@@ -380,7 +398,17 @@ fr:
         moved: "Déplacé en position %{position} sur %{count}"
         reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
+      show:
+        edit: "Modifier le registre"
+        add: "Ajouter une personne"
       index:
+        title: "Registre de présence"
+        subtitle: "Les registres des entraînements, des événements et des réunions"
+        new: "Créer un registre"
+        filter_type: "Filtrer par type"
+        add_attendance: "Pointer"
+        add_attendance_hint: "Ajouter une personne à ce registre"
+        all_types: "Tous"
         clear_search: Effacer la recherche
       types:
         training: "Entraînement"
@@ -426,6 +454,9 @@ fr:
       unarchive:
         success: "Forfait de nouveau en vente."
     hubs:
+      pages:
+        title: "Pages du site"
+        subtitle: "Choisissez la partie du site à modifier"
       memberships:
         groups: "Forfaits de groupe"
         groups_intro: "Un prix total pour plusieurs adhésions prises ensemble, réglées en une fois."
@@ -566,6 +597,7 @@ fr:
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
+        subtitle: "Adhésions, cotisations, dons et présences, en un seul passage"
         group_offer: "Forfait de groupe"
         no_group_offer: "Sans forfait"
         instead_of: "au lieu de"
@@ -985,6 +1017,11 @@ fr:
       summary: "%{from} à %{to} sur %{count}"
     attendances:
       index:
+        title: "Présences"
+        subtitle:
+          one: "%{count} présence enregistrée"
+          other: "%{count} présences enregistrées"
+        lists: "Voir les registres"
         clear_search: "Effacer la recherche"
       new:
         search_label: "Rechercher une personne"
@@ -1031,6 +1068,13 @@ fr:
         create: Créer
         cancel: Annuler
     blogs:
+      index:
+        title: "Blog / Actualités"
+        subtitle: "Les articles et les nouvelles publiés sur le site"
+        new: "Nouvel article"
+        show: "Voir"
+        confirm_delete: "Supprimer définitivement cette actualité ?"
+        empty: "Aucun article pour l'instant."
       disabled: "Le blog est désactivé : vous pouvez préparer des articles, mais ils ne sont pas visibles sur le site."
       form:
         save: "Enregistrer"
@@ -1468,6 +1512,9 @@ fr:
             title: "Même téléphone sur plusieurs fiches"
             hint: "À fusionner sur la page Doublons."
     duplicates:
+      index:
+        title: "Doublons"
+        subtitle: "Choisissez la fiche à garder, cochez les autres, puis fusionnez. Adhésions, cotisations, paiements et présences passent sur la fiche gardée, et les fiches cochées sont supprimées. Cette action est irréversible."
       breadcrumb: Doublons
       same_name:
         title: "Même nom, fiches différentes"
@@ -1480,6 +1527,13 @@ fr:
         failure_alert: "Échec de la fusion : %{message}"
     events:
       index:
+        title: "Gestion des événements"
+        subtitle: "Créer et gérer les événements du Circographe"
+        new: "Nouvel événement"
+        heading:
+          one: "%{count} événement"
+          other: "%{count} événements"
+        empty: "Aucun événement n'a été créé pour le moment."
         front_desk: "Ouvrir l'accueil"
         attendance_list:
           one: "Liste (%{count} personne)"
@@ -1523,6 +1577,10 @@ fr:
         create: "Créer l'événement"
         update: "Enregistrer"
     membership_types:
+      show:
+        rate: "tarif %{rate}"
+        rate_label: "Tarif"
+        category: "Adhésion"
       new:
         title: "Nouveau prix"
         subtitle: "Une adhésion, un tarif, un prix."
@@ -1617,12 +1675,18 @@ fr:
       update:
         updated: Bloc-note mis à jour !
     opening_hours:
+      show:
+        title: "Horaires d'ouverture"
+        subtitle: "Affichés sur le site public · semaine du %{from} au %{to}"
       update:
         success: Horaires mis à jour avec succès
     exceptional_closures:
       update:
         success: Fermeture exceptionnelle mise à jour avec succès
     payments:
+      index:
+        title: "Historique des paiements"
+        subtitle: "Gestion et suivi de tous les paiements de l'association"
       export:
         button: "Exporter la liste (CSV)"
         hint: "Un paiement par ligne, avec la période et les filtres affichés."
@@ -1705,6 +1769,8 @@ fr:
         description: "Description"
         create: "Mettre en vente"
       show:
+        rate: "Tarif"
+        required_membership: "Adhésion demandée"
         terms: "Ce qu'elle donne"
         lending: "Prêt"
         lendable: "Peut être prêté"
@@ -1961,18 +2027,27 @@ fr:
     destroy:
       signed_out_notice: Déconnecté avec succès !
   settings:
-    nav:
-      home: Accueil
-      profile: Profil
     show:
       page_title: Paramètres du compte
-      lead: Adresse de connexion, préférences du compte et sécurité.
-      section_account: Compte
-      section_preferences: Préférences
-      section_preferences_edit_hint: "Coche ou décoche pour mettre à jour, puis enregistre."
-      section_security: Sécurité
-      section_danger: Zone sensible
-      email_hint: "Utilisée pour te connecter et pour les emails du lieu (y compris la réinitialisation du mot de passe)."
+      section_sign_in: "Connexion"
+      section_preferences: "Préférences"
+      field_password: "Mot de passe"
+      password_hint: "On t'envoie un email pour en choisir un nouveau."
+      google_link_short: "Associer"
+      close_account_hint: "Ta fiche membre et ton historique sont conservés."
+      preferences:
+        newsletter_subscribed:
+          name: "Newsletter"
+          hint: "Les prochaines dates du lieu, par email."
+        get_involved:
+          name: "S'investir"
+          hint: "L'équipe voit sur ta fiche que tu veux donner un coup de main."
+        image_rights:
+          name: "Droit à l'image"
+          hint: "Tu es d'accord pour apparaître sur les photos du lieu."
+        dyslexic_font:
+          name: "Police pour dyslexiques"
+          hint: "Des lettres plus faciles à distinguer, sur tout le site."
       email_change_cta: Changer l’adresse email
       email_change_modal_title: Nouvelle adresse email
       email_change_address_intro: "Nous envoyons un code à cette adresse pour vérifier qu'elle est à toi. Elle servira ensuite à te connecter."
@@ -1987,13 +2062,7 @@ fr:
       email_change_confirm_code: Valider le code
       email_change_resend_code: Renvoyer un code
       email_change_restart: Changer d'adresse
-      email_change_close: Fermer
       field_email: Adresse email
-      field_image_rights: Droit à l’image
-      field_newsletter: S’inscrire à la newsletter
-      field_get_involved: S’investir dans le projet
-      field_dyslexic_font: Utiliser la police pour dyslexiques
-      submit: Enregistrer les modifications
       password_reset_cta: Modifier le mot de passe
       google_link_cta: Associer mon compte Google
       google_hint: "Pour te connecter ensuite avec « Continuer avec Google », même si ton adresse Google est différente."
@@ -2003,7 +2072,6 @@ fr:
       password_reset_confirm: Un email de réinitialisation sera envoyé à %{email}. Continuer ?
       destroy_account_cta: Fermer mon compte
       destroy_confirm: "Ton compte web sera fermé et tu ne pourras plus te connecter. Ta fiche membre et ton historique sont conservés ; contacte l'association pour le rouvrir. Continuer ?"
-      staff_account_hint: Un compte d'équipe est fermé par un administrateur.
       validation_errors_intro:
         one: "%{count} erreur à corriger :"
         other: "%{count} erreurs à corriger :"
@@ -2022,33 +2090,33 @@ fr:
       email_change_error_invalid_code: "Ce code n'est pas le bon. Vérifie le dernier email reçu."
   users:
     welcome_banner:
-      title: "Bienvenue %{first_name} !"
-      intro: "Ton espace est prêt. Pour bien commencer :"
+      title: "Pour bien commencer"
       dismiss: "Masquer"
       steps:
-        coordinates: "Compléter mes coordonnées (téléphone, adresse)"
-        membership: "Adhérer au Circographe"
+        coordinates: "Compléter mes coordonnées"
+        membership: "Adhérer"
     space:
       page_title: Mon espace
-      greeting: "Bonjour %{first_name}"
-      newsletter_row_label: Newsletter
-      newsletter_subscribed_yes: Inscrit
-      newsletter_subscribed_no: Non inscrit
-      membership_card_settings_link: Compte et préférences
-      membership_card:
-        member_number_label: "N° adhérent"
-        section_membership: Adhésion
-        section_contribution: Cotisation
-        cotisation_no_membership: "Les cotisations cirque s’affichent quand tu as une adhésion Basic ou Cirque active."
-        cotisation_wrong_category: "Ton adhésion actuelle n’ouvre pas la cotisation cirque."
-        valid_until_label: "Adhésion valable jusqu'au :"
-        membership_type_label: "Type d'adhésion :"
-        last_membership_ended_label: "Fin de la dernière adhésion :"
-        renew_prompt: "Renouvelle ton adhésion pour participer aux activités du Circographe."
-        status_label: "Statut :"
-        not_yet_member: Pas encore membre
+      membership: "Adhésion"
+      contribution: "Cotisation"
+      paused: "En pause, adhésion à renouveler"
+      paused_category: "En pause, il faut une adhésion %{category}"
+      payments: "Paiements"
+      rate: "tarif %{rate}"
+      until: "Jusqu'au %{date}"
+      up_to_date: "À jour"
+      to_renew: "À renouveler"
+      ended: "Terminée le %{date}"
+      none: "Aucune pour l'instant"
+      paid_by: "payé par %{name}"
+      sessions_left:
+        one: "%{count} séance restante"
+        other: "%{count} séances restantes"
+      admin_link: "Administration"
+      missing: "À compléter"
+      contact_modal_title: "Modifier mes coordonnées"
+      close: "Fermer"
       contact_heading: Coordonnées
-      account_heading: Compte, préférences et sécurité
       field_phone: Téléphone
       field_address: Adresse
       field_zip: Code postal
@@ -2056,16 +2124,8 @@ fr:
       field_country: Pays
       edit: Modifier
       accept: Enregistrer
-      preview_submit_title: Vérification avant enregistrement
-      preview_contact_intro: "Tes coordonnées seront enregistrées ainsi :"
-      preview_account_intro: "Tes préférences seront enregistrées ainsi :"
-      preview_confirm: Confirmer l’enregistrement
-      preview_back: Retour aux modifications
       cancel: Annuler
-      'yes': Oui
-      'no': Non
       saving: Enregistrement...
-      unsaved_changes_warning: "Des modifications ne sont pas enregistrées."
     update:
       coordinates_updated: Coordonnées enregistrées.
     destroy:
@@ -2075,7 +2135,7 @@ fr:
     newsletter_signup:
       success: "C'est noté ! Si cette adresse s'était désinscrite, elle reçoit un email pour confirmer."
       email_blank_alert: "Indique une adresse email valide."
-      manage_newsletter_notice: "Gère ta newsletter depuis ton espace, en cochant ou décochant la case."
+      manage_newsletter_notice: "Gère ta newsletter ici, avec l'interrupteur."
       rate_limited: "Trop d'inscriptions. Réessaie dans une heure."
     unsubscribe_by_token:
       invalid_token_alert: "Ce lien de désinscription n'est pas valide."
@@ -2480,11 +2540,13 @@ fr:
         button: Rejoindre sur WhatsApp
       confirm_modal:
         title: Confirmation
-        body: "Continuer cette action ?"
         body_html: "Continuer cette action&nbsp;?"
         message: Es-tu sûr·e de vouloir continuer ?
         confirm: Confirmer
         cancel: Retour
+      switch:
+        "on": "Activé"
+        "off": "Désactivé"
       opening_hours:
         volunteers: "Selon la disponibilité des bénévoles"
         next_opening: "Prochaine ouverture : %{day}, %{hours}"
