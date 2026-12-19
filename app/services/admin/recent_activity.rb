@@ -72,9 +72,10 @@ module Admin
 
     # Une ligne par import, avec le nombre d'adhésions ajoutées.
     def imports
-      runs = latest(ImportRun.completed)
-      added = ImportRow.where(import_run: runs, status: ImportRow::ADDED).group(:import_run_id).count
-      runs.filter_map { |run| entry(:import, run, record: run, count: added[run.id]) if added.key?(run.id) }
+      added = ImportRow.where(status: ImportRow::ADDED)
+      runs = latest(ImportRun.completed.where(id: added.select(:import_run_id)))
+      counts = added.where(import_run: runs).group(:import_run_id).count
+      runs.map { |run| entry(:import, run, record: run, count: counts[run.id]) }
     end
 
     def sees_accounts?

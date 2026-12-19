@@ -82,6 +82,8 @@ RSpec.describe Admin::RecentActivity do
 
     imports = activity(admin).select { |entry| entry.kind == :import }
     expect(imports.map { |entry| [ entry.record, entry.details ] }).to eq([ [ run, { count: 2 } ] ])
+    # The later import that added nothing must not use up the limit.
+    expect(activity(admin, limit: 1).map(&:record)).to eq([ run ])
     expect(kinds(admin)).not_to include(:membership)
     expect(kinds(volunteer)).not_to include(:import, :membership)
   end
