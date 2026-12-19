@@ -4,6 +4,9 @@ class Contribution < ApplicationRecord
   include Statusable
   include Dateable
   include BroadcastsDashboardStats
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[status person_id contribution_formula_id]
 
   # Passages de formule possibles : toujours vers une formule plus longue.
   UPGRADES = { "pack10" => %w[trimester annual], "trimester" => %w[annual] }.freeze

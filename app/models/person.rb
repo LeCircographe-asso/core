@@ -3,6 +3,9 @@
 class Person < ApplicationRecord
   include PersonPaymentReporting
   include BroadcastsDashboardStats
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[first_name last_name deleted_at]
 
   after_create_commit :broadcast_dashboard_stats
 

@@ -26,6 +26,7 @@ Rails.application.routes.draw do
     end
     resources :gallery_albums, only: %i[new create edit update destroy]
     resources :dashboard, only: %i[index], path: "dashboard"
+    resource :recent_activity, only: :show
     resources :imports, only: %i[index create]
     resources :import_runs, only: :show
     resources :import_rows, only: :update do

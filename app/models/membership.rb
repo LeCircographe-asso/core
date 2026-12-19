@@ -6,6 +6,9 @@ class Membership < ApplicationRecord
   include Statusable
   include Dateable
   include BroadcastsDashboardStats
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[status person_id membership_type_id]
 
   # Relations — voir docs/domain_model.md.
   belongs_to :person
