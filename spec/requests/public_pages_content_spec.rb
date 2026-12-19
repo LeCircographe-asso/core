@@ -89,6 +89,57 @@ RSpec.describe 'Public pages content', type: :request do
       expect(body).not_to include("<script>alert(1)</script>")
     end
 
+    it "ouvre sur le premier thème et annonce le nombre de questions de chacun", :aggregate_failures do
+      Faq.create!(label: "avant_visite", question: "Comment adhérer ?", answer: "Sur place.")
+      2.times { |n| Faq.create!(label: "general", question: "Question #{n}", answer: "Réponse.") }
+
+      get faq_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css(".faq-group").map { |group| [ group["id"], group.key?("data-shown") ] })
+        .to eq([ [ "faq-avant-visite", true ], [ "faq-general", false ] ])
+      expect(page.css('[data-faq-search-target="count"]').map(&:text)).to eq(%w[1 2])
+    end
+
+    describe "l'essentiel en haut de page" do
+      include ActiveSupport::Testing::TimeHelpers
+
+      let(:cards) { Nokogiri::HTML(response.body).css('[data-faq-search-target="essentials"] a').map { |card| card.text.squish } }
+
+      it "reprend les horaires du jour, l'adresse et les tarifs du catalogue", :aggregate_failures do
+        create(:membership_type, :basic, price_cents: 100)
+        create(:membership_type, :circus, price_cents: 1200)
+        create(:membership_type, :circus_reduced, price_cents: 800)
+
+        travel_to(Time.zone.local(2026, 12, 16, 12)) { get faq_path } # un mercredi
+
+        expect(cards.size).to eq(3)
+        expect(cards[0]).to include("14:00 - 22:00")
+        expect(cards[1]).to include(AssociationProfile.street)
+        expect(cards[2]).to include("Dès 1 €", "Cirque 12 €", "Tarif réduit 8 €")
+      end
+
+      it "dit quand revenir un jour de fermeture" do
+        travel_to(Time.zone.local(2026, 12, 14, 12)) { get faq_path } # un lundi
+
+        expect(cards[0]).to include("Fermé", "Prochaine ouverture : mardi, 14:00 - 22:00")
+      end
+
+      it "annonce une fermeture exceptionnelle" do
+        ExceptionalClosure.current.update!(active: true, label: "Vacances", ends_on: Date.new(2027, 1, 4))
+
+        travel_to(Time.zone.local(2026, 12, 23, 12)) { get faq_path }
+
+        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 04/01")
+      end
+
+      it "se passe de la carte des tarifs tant que le catalogue est vide" do
+        get faq_path
+
+        expect(cards.size).to eq(2)
+      end
+    end
+
     it "garde une ancre unique quand deux questions donnent le même slug" do
       Faq.create!(label: "general", question: "Horaires", answer: "En semaine.")
       twin = Faq.create!(label: "general", question: "Horaires ?", answer: "Et le week-end.")

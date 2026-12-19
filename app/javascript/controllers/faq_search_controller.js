@@ -20,28 +20,27 @@ const STOP_WORDS = new Set([
   "qui", "que", "quoi", "pour", "avec", "dans", "sur", "par", "pas", "ne", "faut", "peut", "peux"
 ])
 
-// FAQ page (app/views/pages/faq.html.erb): instant search over questions and answers,
-// category shortcuts that scroll smoothly to their group and follow the reading, and opening
-// the question named by the URL anchor (/faq#horaires). Without JS the page still works:
-// every question is a native <details>, every shortcut a plain anchor.
+// FAQ page (app/views/pages/faq.html.erb): one theme at a time, chosen with the shortcuts; instant
+// search over the questions and answers of every theme; and opening the question named by the URL
+// anchor (/faq#horaires). Without JS the page still works: every theme is visible, every question is
+// a native <details>, every shortcut a plain anchor.
 export default class extends Controller {
-  static targets = ["input", "item", "group", "chip", "chipRow", "empty", "status", "chips"]
+  static targets = ["input", "item", "group", "chip", "chipRow", "empty", "status", "chips", "count", "essentials"]
 
   connect () {
-    this.lockedUntil = 0
     this.#syncStickyTop()
     this.onResize = () => this.#syncStickyTop()
     window.addEventListener("resize", this.onResize)
     this.onHashChange = () => this.#openFromHash()
     window.addEventListener("hashchange", this.onHashChange)
+    this.theme = this.groupTargets[0]?.id
+    this.filter() // also undoes a search left in a page Turbo brings back from its cache
     this.#openFromHash()
-    this.#observeGroups()
   }
 
   disconnect () {
     window.removeEventListener("resize", this.onResize)
     window.removeEventListener("hashchange", this.onHashChange)
-    this.observer?.disconnect()
   }
 
   filter () {
@@ -66,13 +65,20 @@ export default class extends Controller {
       item.open = words.length > 0 && match && words.join("").length >= 3
     })
 
+    const searching = this.searching = words.length > 0
     this.groupTargets.forEach((group) => {
-      const visible = this.itemTargets.some(item => group.contains(item) && !item.hidden)
-      group.hidden = !visible
-      const chip = this.chipTargets.find(c => c.dataset.group === group.id)
-      if (chip) chip.hidden = !visible
+      const found = this.itemTargets.filter(item => group.contains(item) && !item.hidden).length
+      const chip = this.#chipOf(group.id)
+      chip.hidden = found === 0
+      chip.querySelector("[data-faq-search-target=count]").textContent = found
+      this.#toggleGroup(group, searching && found > 0)
     })
+    // Every theme with a result is shown: none is "the current one" any more.
+    if (searching) this.#setActive(null)
+    else this.#showTheme(this.theme)
 
+    // Searching: the results come right under the search field.
+    this.essentialsTarget.hidden = searching
     this.emptyTarget.classList.toggle("hidden", shown > 0)
     this.statusTarget.textContent = words.length === 0 ? "" : `${shown} question${shown > 1 ? "s" : ""} trouvée${shown > 1 ? "s" : ""}`
   }
@@ -88,48 +94,62 @@ export default class extends Controller {
     this.inputTarget.focus({ preventScroll: true })
   }
 
-  // Shortcut click: smooth scroll to the group, just below the sticky shortcuts, without a
-  // jump, a Turbo visit or the highlight flickering through the groups crossed on the way.
+  // Shortcut click: shows its theme, or goes to its results while searching.
   activate (event) {
-    const li = event.currentTarget.closest("[data-group]")
-    const group = li && this.groupTargets.find(g => g.id === li.dataset.group)
+    const group = this.#groupOf(event.currentTarget)
     if (!group) return
     event.preventDefault()
 
-    this.#setActive(group.id)
-    this.lockedUntil = Date.now() + 1000
-    // Shortcuts above the questions (phone, tablet) hide their top; in the left column (wide screens) they do not.
-    const beside = this.chipsTarget.getBoundingClientRect().right <= group.getBoundingClientRect().left
-    const offset = (beside ? 12 : this.chipsTarget.getBoundingClientRect().height) + this.#stickyTop() + 12
-    const top = group.getBoundingClientRect().top + window.scrollY - offset
-    window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" })
+    if (this.searching) this.#setActive(group.id)
+    else this.#showTheme(group.id)
+    this.#reveal(group)
     history.replaceState(history.state, "", `#${group.id}`)
+  }
+
+  #groupOf (link) {
+    return this.groupTargets.find(group => group.id === link.closest("[data-group]").dataset.group)
+  }
+
+  #chipOf (groupId) {
+    return this.chipTargets.find(chip => chip.dataset.group === groupId)
+  }
+
+  #showTheme (groupId) {
+    if (!groupId) return
+    this.theme = groupId
+    this.groupTargets.forEach(group => this.#toggleGroup(group, group.id === groupId))
+    this.#setActive(groupId)
+  }
+
+  // `hidden` for browsers that do not know the "scripting" media feature (buttons.css).
+  #toggleGroup (group, shown) {
+    group.toggleAttribute("data-shown", shown)
+    group.hidden = !shown
+  }
+
+  // Scrolls to the group only when its top is out of sight, just below the sticky shortcuts.
+  #reveal (group) {
+    const box = this.chipsTarget.getBoundingClientRect()
+    const beside = box.right <= group.getBoundingClientRect().left
+    const offset = (beside ? 12 : box.height) + this.#stickyTop() + 12
+    const top = group.getBoundingClientRect().top
+    if (top >= offset - 1 && top < window.innerHeight * 0.7) return
+    window.scrollTo({ top: top + window.scrollY - offset, behavior: prefersReducedMotion() ? "auto" : "smooth" })
   }
 
   #openFromHash () {
     const id = decodeURIComponent(window.location.hash.slice(1))
     if (!id) return
     const item = this.itemTargets.find(i => i.id === id)
-    if (!item) return
+    const group = this.groupTargets.find(g => g.id === id || g.contains(item ?? null))
+    if (!group) return
     if (this.inputTarget.value !== "") this.clear()
-    item.open = true
-    item.scrollIntoView({ block: "start" })
+    this.#showTheme(group.id)
+    if (item) item.open = true
+    ;(item ?? group).scrollIntoView({ block: "start" })
   }
 
-  // The shortcut of the group being read takes the site's active tab style (.faq-tab[data-active]:
-  // violet, the others green outline), as the former FAQ tabs did.
-  #observeGroups () {
-    if (!("IntersectionObserver" in window)) return
-    this.inView = new Map()
-    this.observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => this.inView.set(entry.target.id, entry.isIntersecting))
-      if (Date.now() < this.lockedUntil) return
-      const current = this.groupTargets.find(group => !group.hidden && this.inView.get(group.id))
-      if (current) this.#setActive(current.id)
-    }, { rootMargin: "-35% 0px -55% 0px" })
-    this.groupTargets.forEach(group => this.observer.observe(group))
-  }
-
+  // The current theme's shortcut takes the site's active tab style (.faq-tab[data-active]).
   #setActive (groupId) {
     this.chipTargets.forEach((li) => {
       const link = li.querySelector("a")

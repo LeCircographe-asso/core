@@ -122,6 +122,49 @@
     outline-offset: 3px;
   }
 
+  /* FAQ : bouton rond + / –, comme une touche de machine à écrire ; violet quand la question est ouverte. */
+  .faq-key {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 bg-white shadow-sm transition-colors duration-200;
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+
+  .faq-item[open] > summary .faq-key,
+  .faq-item > summary:hover .faq-key {
+    border-color: var(--brand-accent);
+    background-color: var(--brand-accent);
+    color: #fff;
+  }
+
+  /* Fond teinté de la question ouverte : il déborde sur les côtés, le texte ne bouge pas à l'ouverture. */
+  .faq-item {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .faq-item[open]::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.5rem;
+    z-index: -1;
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--brand-primary) 7%, white);
+  }
+
+  @media (min-width: 40rem) {
+    .faq-item[open]::before {
+      inset-inline: -1rem;
+    }
+  }
+
+  /* /faq : un seul thème affiché. Réglé ici pour que les autres n'apparaissent pas un instant au
+     chargement ; sans JS, rien n'est caché. */
+  @media (scripting: enabled) {
+    .faq-group:not([data-shown]) {
+      display: none;
+    }
+  }
+
   .mobile-nav-toggle {
     @apply flex w-full items-center justify-between rounded-xl px-3 py-4 text-left font-medium text-gray-900 transition-colors duration-200 touch-manipulation;
   }

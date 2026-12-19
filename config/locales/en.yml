@@ -1432,6 +1432,8 @@ en:
         confirm: Confirm
         cancel: Back
       opening_hours:
+        volunteers: "Depending on volunteers"
+        next_opening: "Next opening: %{day}, %{hours}"
         week: Week of %{from} to %{to}
         caption: This week's opening hours
         day: Day
@@ -1642,13 +1644,23 @@ en:
         search_label: Search a question
         search_placeholder: Search (price, opening hours…)
         categories_label: FAQ categories
-        categories_title: Topics
         eyebrow: Your questions answered
         no_result: No question matches this search.
         try_examples: 'Try for instance:'
         not_found_title: Didn't find your answer?
         not_found_body: Write to us, we'll be happy to answer.
         write_us: Write to us
+        essentials:
+          eyebrow: "Practical info"
+          heading: "The essentials before you come"
+          hours_link: "All opening hours"
+          address: "Find us"
+          city_and_bus: "%{city} · Bus 15 (Tisséo)"
+          map_link: "See the map"
+          membership: "Yearly membership"
+          circus: "Circus %{price}"
+          reduced: "Reduced rate %{price}"
+          prices_link: "All prices"
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contact Le Circographe: form, opening hours and how to get there in Toulouse.'
