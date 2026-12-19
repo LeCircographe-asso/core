@@ -6,6 +6,8 @@ class ContributionFormula < ApplicationRecord
   include Humanizable
   include Versionable
 
+  # La règle : une adhésion Cirque, quel que soit son tarif ou sa version. La ligne du catalogue gardée
+  # ici ne sert qu'à dire « Cirque » : ne jamais filtrer sur elle, mais passer par for_circus_members.
   belongs_to :membership_type
   has_many :contributions, dependent: :restrict_with_error
   has_many :price_change_logs, as: :loggable, dependent: :destroy
@@ -15,9 +17,10 @@ class ContributionFormula < ApplicationRecord
   validates :duration, presence: true
   validates :price_cents, presence: true, numericality: { greater_than: 0 }
   validates :sessions_count, numericality: { greater_than: 0 }, if: :is_pack?
-  validates :validity_days, numericality: { greater_than: 0 }, if: :is_pack?
   validates :version, presence: true, numericality: { greater_than: 0 }
   validates :effective_from, presence: true
+
+  before_validation :attach_to_circus_membership, on: :create
 
   # Le nom s'affiche dans « Activité récente ».
   after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_name?
@@ -80,6 +83,10 @@ class ContributionFormula < ApplicationRecord
   scope :by_price, -> { order(:price_cents) }
 
   private
+
+  def attach_to_circus_membership
+    self.membership_type ||= MembershipType.circus_types.current_versions.order(:id).first
+  end
 
   def purchases = contributions
 

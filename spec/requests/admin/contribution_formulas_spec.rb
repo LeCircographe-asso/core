@@ -16,7 +16,6 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include('name="contribution_formula[name]"')
-      expect(response.body).to include('name="contribution_formula[membership_type_id]"')
     end
 
     it "is forbidden for a volunteer" do
@@ -29,16 +28,15 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
   describe "POST /admin/contribution_formulas" do
     it "creates a new catalog formula" do
-      membership_type = person.current_membership.membership_type
+      create(:membership_type, category: :circus)
 
       expect do
         post admin_contribution_formulas_path, params: {
           contribution_formula: {
-            name: "Trimestre - #{membership_type.name}",
+            name: "Trimestre",
             description: "Accès aux cours pendant 3 mois",
             duration: "trimester",
             rate_kind: "standard",
-            membership_type_id: membership_type.id,
             price_euros: "60.00",
             effective_from: Date.current
           }
@@ -61,15 +59,32 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
     it "is forbidden for a volunteer" do
       login_as(volunteer)
-      membership_type = person.current_membership.membership_type
 
       expect do
         post admin_contribution_formulas_path, params: {
-          contribution_formula: { name: "X", duration: "trimester", rate_kind: "standard", membership_type_id: membership_type.id, price_euros: "10.00", effective_from: Date.current }
+          contribution_formula: { name: "X", duration: "trimester", rate_kind: "standard", price_euros: "10.00", effective_from: Date.current }
         }
       end.not_to change(ContributionFormula, :count)
 
       expect(response).to redirect_to(admin_dashboard_index_path)
+    end
+  end
+
+  describe "adding a formula open to every circus membership" do
+    let!(:circus_type) { create(:membership_type, category: :circus, price_cents: 1000) }
+
+    it "asks neither for a membership type nor for a validity nobody reads" do
+      get new_admin_contribution_formula_path
+
+      expect(response.body).not_to include("contribution_formula[membership_type_id]", "contribution_formula[validity_days]")
+    end
+
+    it "creates a pack from its name, price and sessions" do
+      post admin_contribution_formulas_path, params: {
+        contribution_formula: { name: "Carnet de 10", duration: "pack10", rate_kind: "standard", price_euros: "30", sessions_count: "10", effective_from: Date.current }
+      }
+
+      expect(ContributionFormula.for_circus_members.current_versions.find_by(name: "Carnet de 10")).to have_attributes(price_cents: 3000, sessions_count: 10)
     end
   end
 

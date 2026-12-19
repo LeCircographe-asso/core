@@ -31,6 +31,15 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response.body).to include('4,50 €')
     end
 
+    it 'keeps the contributions listed after the circus membership changed price' do
+      create(:membership, membership_type: circus_membership_type)
+      circus_membership_type.create_price_change!(1100)
+
+      get adhesion_path
+
+      expect(response.body).to include('11 €', '30 €', '60 €', '120 €')
+    end
+
     it 'affiche les tarifs canoniques et rejette les termes legacy', :aggregate_failures do
       get adhesion_path
 

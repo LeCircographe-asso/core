@@ -160,6 +160,9 @@ fr:
     item_type: "Le type d'article"
   activerecord:
     attributes:
+      membership_type:
+        memberships: "adhésions"
+        contribution_formulas: "formules de cotisation"
       blog:
         title: "Titre"
         content: "Contenu"
@@ -220,6 +223,11 @@ fr:
         image: "Image"
     errors:
       models:
+        membership_type:
+          attributes:
+            base:
+              restrict_dependent_destroy:
+                has_many: "Suppression impossible : des %{record} y sont rattachées. Archivez-le plutôt."
         room_booking_day:
           attributes:
             end_time:
