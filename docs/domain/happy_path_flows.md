@@ -129,7 +129,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 - **Carnet prêté** : une personne sans cotisation utilisable, avec une adhésion Cirque, peut être pointée sur le Pack 10 de quelqu'un d'autre (`lent_contribution_id`). Carnet inutilisable : avertissement, la vente reste.
 - Hors parcours : changement de tarif Cirque en cours d'année.
 - **Événement** (`/admin/events/:id/front_desk`, lien sur l'accueil le jour même et dans la liste des événements) : mêmes étapes avec `visit: FrontDesk::EventVisit`. Adhésion Basique présélectionnée pour un non-adhérent, adhérent seulement pointé, motif de gratuité prérempli avec le nom de l'événement, présences dans la liste de l'événement. Ouvert du jour de l'événement à 30 jours après sa fin : une feuille papier saisie plus tard garde la date de l'événement (présence et début d'adhésion).
-- Annuler le paiement d'un passage arrête aussi les adhésions et cotisations qu'il avait payées, pour toutes les personnes du panier, et rend ce qu'elles remplaçaient (règle : [`business_logic.md`](business_logic.md) §5). Les présences restent : elles se corrigent à part.
+- Annuler le paiement d'un passage arrête aussi les adhésions et cotisations qu'il avait payées et qui sont encore actives, pour toutes les personnes du panier, et rend ce qu'elles remplaçaient (règle : [`business_logic.md`](business_logic.md) §5). Les présences restent : elles se corrigent à part.
 
 ---
 
