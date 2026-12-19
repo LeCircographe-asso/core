@@ -103,11 +103,7 @@ class Payment < ApplicationRecord
       LEFT JOIN contribution_formulas contribution_formulas
         ON contributions.contribution_formula_id = contribution_formulas.id
     SQL
-                 .where(
-                   "direct_formulas.duration = ? OR contribution_formulas.duration = ?",
-                   ContributionFormula.durations[:pack10],
-                   ContributionFormula.durations[:pack10]
-                 )
+                 .where("direct_formulas.sessions_count > 1 OR contribution_formulas.sessions_count > 1")
                  .exists?
   end
 

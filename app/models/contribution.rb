@@ -8,16 +8,15 @@ class Contribution < ApplicationRecord
 
   broadcasts_recent_activity on_change_of: %i[status person_id contribution_formula_id]
 
-  # Passages de formule possibles : toujours vers une formule plus longue.
-  UPGRADES = { "pack10" => %w[trimester annual], "trimester" => %w[annual] }.freeze
-
   belongs_to :person
   belongs_to :contribution_formula
+
+  delegate :pack?, :upgradable_to?, to: :contribution_formula
 
   validates :sessions_remaining, presence: true, numericality: { greater_than_or_equal_to: 0 }, if: :has_session_limit?
   validates :status, presence: true
   validates :purchased_at, presence: true
-  validates :expires_at, presence: true, unless: :is_pack10?
+  validates :expires_at, presence: true, if: -> { contribution_formula&.expires? }
 
   validate :sessions_remaining_validation
   validate :day_pass_single_use_validation
@@ -43,14 +42,14 @@ class Contribution < ApplicationRecord
 
     return false if has_session_limit? && !(sessions_remaining.present? && sessions_remaining.positive?)
 
-    return false if expired? && !is_pack10?
+    return false if expired?
 
     return false unless person.can_buy_contribution_formulas?
 
     true
   end
 
-  # `attendee`: someone else when a Pack10 is lent.
+  # `attendee`: someone else when a pack is lent.
   def use_session!(attendee = person)
     return false unless attendee == person ? can_use? : lendable_to?(attendee)
 
@@ -63,25 +62,18 @@ class Contribution < ApplicationRecord
     save!
   end
 
-  # Un Pack10 peut couvrir la présence d'une autre personne (prêt de carnet) :
+  # Un carnet prêtable peut couvrir la présence d'une autre personne (prêt de carnet) :
   # la condition d'adhésion Cirque porte alors sur le bénéficiaire, pas sur le
   # propriétaire du carnet (contrairement à #can_use?).
   def lendable_to?(recipient)
-    is_pack10? && active? && sessions_remaining.to_i.positive? && recipient.can_buy_contribution_formulas?
-  end
-
-  def upgradable_to?(formula)
-    UPGRADES.fetch(contribution_formula.duration, []).include?(formula.duration)
+    contribution_formula.lendable? && active? && !expired? && sessions_remaining.to_i.positive? && recipient.can_buy_contribution_formulas?
   end
 
   def refund_session!
     return true unless has_session_limit?
 
-    max_sessions = contribution_formula.sessions_count
-    max_sessions ||= is_pack10? ? 10 : 1
-
     self.sessions_remaining ||= 0
-    self.sessions_remaining = [ sessions_remaining + 1, max_sessions ].min
+    self.sessions_remaining = [ sessions_remaining + 1, contribution_formula.sessions_count ].min
     # Only an exhausted contribution opens again: a suspended or cancelled one stays stopped.
     self.status = :active if consumed? && sessions_remaining.positive?
     save!
@@ -94,19 +86,13 @@ class Contribution < ApplicationRecord
   end
 
   def expired?
-    return false if is_pack10?
-
-    return Time.current > expires_at.end_of_day if contribution_formula.duration == "day"
+    return false unless contribution_formula.expires?
 
     Date.current > expires_at.to_date
   end
 
-  def is_pack10?
-    contribution_formula.duration == "pack10"
-  end
-
   def has_session_limit?
-    is_pack10? || contribution_formula.duration == "day"
+    contribution_formula.present? && contribution_formula.limited_sessions?
   end
 
   def remaining_entries
@@ -136,16 +122,16 @@ class Contribution < ApplicationRecord
   }
 
   # Carnets qui peuvent servir à quelqu'un d'autre (voir #lendable_to?).
-  scope :lendable, -> { pack10.usable }
-  scope :pack10, -> { joins(:contribution_formula).where(contribution_formulas: { duration: "pack10" }) }
+  scope :lendable, -> { joins(:contribution_formula).where(contribution_formulas: { lendable: true }).usable }
+  scope :packs, -> { joins(:contribution_formula).merge(ContributionFormula.packs) }
 
-  # Pack 10 mis de côté par un passage à une formule plus longue, une fois celle-ci terminée
+  # Carnets mis de côté par un passage à une formule plus longue, une fois celle-ci terminée
   # (SuspendedPacksReturnJob). Un carnet dont le paiement est annulé n'est pas rendu.
   def self.suspended_packs_to_return
-    covered = currently_active.joins(:contribution_formula).where.not(contribution_formulas: { duration: "pack10" })
+    covered = currently_active.joins(:contribution_formula).merge(ContributionFormula.not_packs)
     cancelled = PaymentLine.contributions.joins(:payment).merge(Payment.cancel)
 
-    suspended.pack10.where.not(person_id: covered.select(:person_id)).where.not(id: cancelled.select(:item_id))
+    suspended.packs.not_expired_by_date.where.not(person_id: covered.select(:person_id)).where.not(id: cancelled.select(:item_id))
   end
 
   def suspend!(reason:)
@@ -175,28 +161,35 @@ class Contribution < ApplicationRecord
   end
 
   def sessions_remaining_validation
-    if contribution_formula&.duration.in?(%w[trimester annual])
-      errors.add(:sessions_remaining, "doit être vide pour les cotisations illimitées") if sessions_remaining.present?
-    elsif has_session_limit?
-      errors.add(:sessions_remaining, "doit être présent et positif pour les Pack 10 et les Journées") if sessions_remaining.blank? || sessions_remaining.negative?
+    return if contribution_formula.nil?
+
+    if has_session_limit?
+      errors.add(:sessions_remaining, "doit être présent et positif pour les cotisations à séances") if sessions_remaining.blank? || sessions_remaining.negative?
+    elsif sessions_remaining.present?
+      errors.add(:sessions_remaining, "doit être vide pour les cotisations illimitées")
     end
   end
 
   def day_pass_single_use_validation
-    return unless contribution_formula&.duration == "day"
+    return unless day_pass?
     return if sessions_remaining.in?([ 0, 1 ])
 
     errors.add(:sessions_remaining, "doit être 1 avant utilisation puis 0 après utilisation pour une cotisation journée")
   end
 
   def day_pass_expiration_validation
-    return unless contribution_formula&.duration == "day"
+    return unless day_pass?
     return if expires_at.blank? || purchased_at.blank?
 
     expected_expiration = purchased_at.end_of_day
     return if expires_at.to_i == expected_expiration.to_i
 
     errors.add(:expires_at, "doit être la fin du jour d'achat pour une cotisation journée")
+  end
+
+  # Une séance, le jour même.
+  def day_pass?
+    contribution_formula.present? && contribution_formula.single_session? && contribution_formula.same_day?
   end
 
   def set_initial_values
