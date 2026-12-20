@@ -9,7 +9,7 @@ module ContributionTerms
   extend ActiveSupport::Concern
 
   UNITS = %w[day month year].freeze
-  # Les quatre formules d'origine. Écrire `duration: :annual` (seeds, specs) remplit le reste.
+  # Les quatre formules d'origine.
   PRESETS = {
     "day" => { duration_value: 1, duration_unit: "day", sessions_count: 1, lendable: false },
     "trimester" => { duration_value: 90, duration_unit: "day", sessions_count: nil, lendable: false },
@@ -28,7 +28,7 @@ module ContributionTerms
     validate :gives_something_limited
     validate :lendable_is_a_pack
 
-    before_validation :match_terms_and_duration
+    before_validation { self.duration_unit = nil unless duration_value? }
   end
 
   class_methods do
@@ -36,11 +36,6 @@ module ContributionTerms
     def by_terms
       includes(:rate).sort_by { |formula| [ formula.pack? ? 1 : 0, formula.length_in_days, formula.sessions_count.to_i, formula.price_cents, formula.id ] }
     end
-  end
-
-  def duration=(value)
-    super
-    assign_attributes(PRESETS[duration]) if duration
   end
 
   def limited_sessions?
@@ -113,18 +108,6 @@ module ContributionTerms
   end
 
   private
-
-  # L'ancienne colonne `duration` suit, encore lue par l'ancienne version du site pendant un déploiement :
-  # la formule d'origine la plus proche.
-  def match_terms_and_duration
-    self.duration_unit = nil unless duration_value?
-    return unless duration_value? || sessions_count?
-
-    closest = preset
-    closest ||= "pack10" if limited_sessions?
-    closest ||= length_in_days < 365 ? "trimester" : "annual"
-    self[:duration] = closest
-  end
 
   # Ni durée ni nombre de séances : la formule ne finirait jamais.
   def gives_something_limited

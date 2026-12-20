@@ -86,7 +86,7 @@
 - **À ne pas confondre** avec un tarif « Famille » (`Rate`), qui est un prix par personne.
 
 #### Formule de cotisation — `ContributionFormula`
-- **Définition** : catalogue versionné des formules d'accès cirque, créées librement par un admin : une **durée** (`duration_value` + `duration_unit` : jours, mois, années ; vide = sans expiration), un **nombre de séances** (`sessions_count` ; vide = illimité), **prêtable** ou non (`lendable`). Un **carnet** est une formule d'au moins 2 séances (`pack?`). Les quatre formules d'origine (Journée, Trimestriel, Annuel, Pack 10) sont `ContributionTerms::PRESETS`. L'ancienne colonne `duration` suit, sans servir de règle. Versionnage identique à `MembershipType`.
+- **Définition** : catalogue versionné des formules d'accès cirque, créées librement par un admin : une **durée** (`duration_value` + `duration_unit` : jours, mois, années ; vide = sans expiration), un **nombre de séances** (`sessions_count` ; vide = illimité), **prêtable** ou non (`lendable`). Un **carnet** est une formule d'au moins 2 séances (`pack?`). Les quatre formules d'origine (Journée, Trimestriel, Annuel, Pack 10) sont `ContributionTerms::PRESETS`. Versionnage identique à `MembershipType`.
 - **Disponibilité** : `Person#contribution_purchase_kind(formula)` dit si elle peut être vendue ; une adhésion Cirque en cours est exigée à la vente.
 - **Usage correct** :
   - « La formule Pack 10 coûte 30 € et donne 10 séances ».

@@ -84,7 +84,7 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
       membership_type = MembershipType.order(:created_at).last
 
       expect(response).to redirect_to(admin_hubs_memberships_path)
-      expect(membership_type).to have_attributes(name: "Adhésion Cirque - Réduit", category: "circus", rate_kind: "reduced", price_cents: 1700)
+      expect(membership_type).to have_attributes(name: "Adhésion Cirque - Réduit", membership_category: MembershipCategory.for_key(:circus), rate: Rate.for_key(:reduced), price_cents: 1700)
     end
   end
 
@@ -104,13 +104,13 @@ RSpec.describe "Admin::MembershipTypes", type: :request do
       membership_type = create(:membership_type, price_cents: 1000, category: "basic", rate_kind: "standard")
 
       patch admin_membership_type_path(membership_type), params: {
-        membership_type: { price_cents: 9999, category: "circus", rate_kind: "reduced" }
+        membership_type: { price_cents: 9999, membership_category_id: MembershipCategory.for_key(:circus).id, rate_id: Rate.for_key(:reduced).id }
       }
 
       membership_type.reload
       expect(membership_type.price_cents).to eq(1000)
-      expect(membership_type.category).to eq("basic")
-      expect(membership_type.rate_kind).to eq("standard")
+      expect(membership_type.membership_category.key).to eq("basic")
+      expect(membership_type.rate).to be_standard
     end
   end
 

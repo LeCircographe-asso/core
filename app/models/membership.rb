@@ -102,8 +102,6 @@ class Membership < ApplicationRecord
   scope :inactive, -> { where(status: :inactive) }
   # Aucun paiement, pas même annulé : l'import ou une saisie à la main ne savait pas combien ni comment.
   scope :without_payment, -> { where.not(status: :pending).where.not(id: PaymentLine.where(item_type: "Membership").select(:item_id)) }
-  scope :basic, -> { joins(:membership_type).where(membership_types: { category: :basic }) }
-  scope :circus, -> { joins(:membership_type).where(membership_types: { category: :circus }) }
   scope :opening_training, -> { joins(:membership_type).merge(MembershipType.opening_training) }
 
   scope :in_category, ->(category_id) { joins(:membership_type).where(membership_types: { membership_category_id: category_id }) }

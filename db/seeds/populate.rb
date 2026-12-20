@@ -87,17 +87,17 @@ NOTES_SNIPPETS = [
   "Mineur — représentant légal OK"
 ].freeze
 
-basic_membership = MembershipType.find_by(category: "basic")
-circus_types = MembershipType.where(category: "circus").order(price_cents: :desc)
+basic_membership = MembershipType.find_by(membership_category: MembershipCategory.for_key(:basic))
+circus_types = MembershipType.opening_training.order(price_cents: :desc)
 circus_full_membership = circus_types.first
 circus_reduced_membership = circus_types.last
 
 admin_user = User.find_by(system_role: "admin")
 raise "seed populate: admin introuvable" if admin_user.nil?
 
-formula_pack10 = ContributionFormula.find_by!(duration: "pack10")
-formula_trimester = ContributionFormula.find_by!(duration: "trimester")
-formula_annual = ContributionFormula.find_by!(duration: "annual")
+formula_pack10 = ContributionFormula.find_by!(ContributionTerms::PRESETS.fetch("pack10"))
+formula_trimester = ContributionFormula.find_by!(ContributionTerms::PRESETS.fetch("trimester"))
+formula_annual = ContributionFormula.find_by!(ContributionTerms::PRESETS.fetch("annual"))
 
 used_emails = {}
 
@@ -186,7 +186,7 @@ POPULATION.times do |i|
   end
 
   person.reload
-  next unless membership_type.circus?
+  next unless membership_type.opens_training?
 
   # Cotisation cirque : ~70 % des profils cirque
   next if RNG.rand > 0.70
@@ -214,14 +214,14 @@ POPULATION.times do |i|
   contribution = cc.contribution.reload
 
   # États variés (pack10 / trimestre)
-  if formula.duration == "pack10" && contribution.active?
+  if formula.pack? && contribution.active?
     case RNG.rand
     when 0..0.12
       RNG.rand(2..6).times { contribution.reload.use_session! }
     when 0.12..0.18
       contribution.suspend!(reason: "Seed — suspension aléatoire")
     end
-  elsif formula.duration == "trimester" && contribution.active? && RNG.rand < 0.15
+  elsif formula == formula_trimester && contribution.active? && RNG.rand < 0.15
     contribution.update!(expires_at: 120.days.ago, status: :expired)
   end
 end

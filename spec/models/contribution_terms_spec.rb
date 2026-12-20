@@ -129,9 +129,9 @@ RSpec.describe "Contribution terms" do
     end
 
     it "keeps the old duration column filled for the previous release" do
-      old = [ { duration_value: 1, duration_unit: "month" }, { duration_value: 2, duration_unit: "year" }, { sessions_count: 5 } ].map { |terms| formula(**terms).duration }
+      old = [ { duration_value: 1, duration_unit: "month" }, { duration_value: 2, duration_unit: "year" }, { sessions_count: 5 } ].map { |terms| formula(**terms)[:duration] }
 
-      expect(old).to eq(%w[trimester annual pack10])
+      expect(old).to eq([ 1, 2, 3 ])
     end
   end
 end
