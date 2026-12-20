@@ -44,6 +44,13 @@ RSpec.describe "Error pages", type: :request do
     end
   end
 
+  it "has a title of its own for each error" do
+    titles = Rails.public_path.glob("{4,5}*.html").map { |file| Nokogiri::HTML(file.read).at_css("h1").text }
+
+    expect(titles.size).to eq(5)
+    expect(titles.uniq).to eq(titles)
+  end
+
   describe "static error pages (served directly by ActionDispatch::PublicExceptions)" do
     %w[400 404 406-unsupported-browser 422 500].each do |name|
       it "#{name}: in French, not indexed, styled from a file, with links that lead somewhere" do
