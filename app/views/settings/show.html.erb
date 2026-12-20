@@ -18,7 +18,7 @@
         <% enabled = @user.public_send(preference).present? %>
         <% switch = render("shared/switch", id: "preference_#{preference}", url: settings_path, params: { user: { preference => enabled ? "0" : "1" } },
                            checked: enabled, label: name, caption: false, form_data: { turbo_action: "replace" }) %>
-        <%= render(layout: "users/space_row", locals: { icon: icon, title: name, action: switch }) { t("settings.show.preferences.#{preference}.hint") } %>
+        <%= render(layout: "shared/icon_row", locals: { icon: icon, title: name, action: switch }) { t("settings.show.preferences.#{preference}.hint") } %>
       <% end %>
     </div>
   </section>

@@ -12,7 +12,7 @@
           <%# Montant = ce que CETTE personne a payé ; 0 si offert ou réglé par quelqu'un d'autre. %>
           <% amount = tag.span(euros(is_beneficiary_only || payment.is_offered? ? 0 : payment.total_cents).strip, class: "whitespace-nowrap text-lg font-semibold tabular-nums text-brand-primary") %>
           <% icon = { "Adhésion" => "fas fa-id-card", "Cotisation" => "fas fa-ticket" }.fetch(payment.payment_type, "fas fa-receipt") %>
-          <%= render layout: "users/space_row", locals: { icon: icon, title: payment.payment_type, action: amount } do %>
+          <%= render layout: "shared/icon_row", locals: { icon: icon, title: payment.payment_type, action: amount } do %>
             <%= [ l(payment.created_at.to_date, format: :long),
                   (t("users.space.paid_by", name: payment.person.full_name) if is_beneficiary_only),
                   (payment.payment_status_humanized unless payment.success?) ].compact.join(" · ") %>

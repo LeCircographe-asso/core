@@ -2,90 +2,67 @@
 <% content_for :description, @event.excerpt.presence || "Événement au Circographe : #{@event.title}." %>
 <% content_for :og_image, rails_representation_url(@event.cover_image) if @event.image.attached? %>
 <% content_for :head, event_structured_data(@event) %>
+<% ends_at = @event.ends_at&.in_time_zone(Time.zone) %>
+<% has_text = @event.summary.present? || @event.description.present? %>
 
-<div class="page-container mb-16" data-gsap-reveal="self">
-  <div class="mb-5">
-    <%= link_to page_path("news", anchor: "evenements"),
-          class: "inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white hover:underline transition-colors text-shadow-hero" do %>
-      <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
-      <%= t("events.show.back") %>
-    <% end %>
-  </div>
+<%# ApplicationCable::Connection refuse les anonymes : on ne les abonne pas (évite un WebSocket rejeté). %>
+<%= turbo_stream_from @event if authenticated? %>
 
-  <%# ApplicationCable::Connection refuse les anonymes : on ne les abonne pas (évite un WebSocket rejeté). %>
-  <%= turbo_stream_from @event if authenticated? %>
+<div class="space-y-5 pb-12">
+  <%= link_to page_path("news", anchor: "evenements"), class: "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white text-shadow-hero hover:underline" do %>
+    <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> <%= t("events.show.back") %>
+  <% end %>
 
-  <article class="public-surface-bordered overflow-hidden">
-    <div class="grid grid-cols-1 md:grid-cols-[2fr_3fr]">
+  <%= render layout: "events/poster", locals: { event: @event } do |date| %>
+    <p class="event-poster__eyebrow"><%= t("events.categories.#{@event.category}") %></p>
+    <h1 class="event-poster__title"><%= @event.title %></h1>
+    <p class="text-lg font-semibold first-letter:uppercase">
+      <%= l(date, format: "%A %-d %B %Y, %H:%M") %>
+      <%= t("events.show.until", time: l(ends_at, format: ends_at < date + 12.hours ? "%H:%M" : "%A %-d %B, %H:%M")) if ends_at %>
+    </p>
+  <% end %>
 
-      <div class="relative aspect-[4/3] md:aspect-auto overflow-hidden bg-gray-100 md:min-h-[28rem]">
-        <%= responsive_image_tag(
-              event_image_source(@event, :cover),
-              sizes: half_page_image_sizes,
-              alt: @event.title,
-              class: "w-full h-full object-cover"
-            ) %>
+  <div class="flex flex-col gap-5 lg:flex-row-reverse lg:items-start">
+    <section class="<%= class_names("space-panel w-full", "lg:w-96 lg:shrink-0": has_text) %>" aria-labelledby="event-info">
+      <div class="space-panel__head"><h2 id="event-info" class="space-title"><%= t("events.show.info") %></h2></div>
+      <div class="space-panel__body">
+        <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-location-dot", title: @event.location.presence || association.name }) { @event.location.present? ? t("events.show.place") : association.address } %>
+        <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-ticket", title: event_price_label(@event) }) { t("events.show.price") } %>
+        <% if @event.capacity %>
+          <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-users", title: t("events.booking.capacity", count: @event.capacity) }) { t("events.show.capacity") } %>
+        <% end %>
       </div>
 
-      <div class="flex flex-col gap-5 p-6 sm:p-8">
-
-        <div class="space-y-2">
-          <span class="badge-accent"><%= t("events.categories.#{@event.category}") %></span>
-          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-snug"><%= @event.title %></h1>
-        </div>
-
-        <% event_time = @event.date&.in_time_zone(Time.zone) %>
-        <div class="flex flex-col gap-2 text-sm text-gray-600">
-          <% if event_time.present? %>
-            <div class="inline-flex items-center gap-2.5">
-              <i class="far fa-clock w-4 text-center text-brand-primary" aria-hidden="true"></i>
-              <span>
-                <%= l(event_time, format: "%A %d %B %Y à %H:%M") %>
-                <% if @event.ends_at %>
-                  <%= t("events.show.until", time: l(@event.ends_at.in_time_zone(Time.zone), format: @event.ends_at.to_date == event_time.to_date ? "%H:%M" : "%A %d %B %H:%M")) %>
-                <% end %>
-              </span>
-            </div>
+      <div class="border-t border-gray-200 px-5 py-5 sm:px-7">
+        <div class="<%= class_names("space-y-3", "mx-auto max-w-md": !has_text) %>">
+          <% if @event.over? %>
+            <p class="text-center text-base text-gray-700"><%= t("events.show.over") %></p>
+          <% else %>
+            <%= render "events/booking", event: @event %>
+            <% if current_user %>
+              <%= render "events/interest_button" %>
+            <% else %>
+              <%= link_to new_session_path, class: "#{@event.ticketing_url ? "btn-tertiary" : "btn-primary"} w-full justify-center" do %>
+                <i class="fas fa-heart" aria-hidden="true"></i> <%= t("events.show.sign_in_for_interest") %>
+              <% end %>
+            <% end %>
           <% end %>
-          <% if @event.location.present? %>
-            <div class="inline-flex items-center gap-2.5">
-              <i class="fas fa-location-dot w-4 text-center text-brand-primary" aria-hidden="true"></i>
-              <span><%= @event.location %></span>
-            </div>
+          <% if @album %>
+            <%= link_to t("events.show.photos"), gallery_album_path(@album), class: "btn-tertiary w-full justify-center" %>
           <% end %>
           <%= render "events/interest_count", event: @event, count: @event.event_interests.size %>
         </div>
-
-        <%= render "events/booking", event: @event %>
-
-        <% if @album %>
-          <%= link_to t("events.show.photos"), gallery_album_path(@album),
-                class: "inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:underline" %>
-        <% end %>
-
-        <% if @event.summary.present? %>
-          <p class="text-base font-medium text-gray-800"><%= @event.summary %></p>
-        <% end %>
-        <% if @event.description.present? %>
-          <div class="flex-1 space-y-3 text-sm leading-relaxed text-gray-700"><%= @event.description %></div>
-        <% end %>
-
-        <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100 mt-auto">
-          <div class="flex-1">
-            <% if @event.over? %>
-              <p class="text-center text-sm text-gray-700"><%= t("events.show.over") %></p>
-            <% elsif current_user %>
-              <%= render "events/interest_button" %>
-            <% else %>
-              <%= link_to new_session_path, class: "public-cta block w-full text-center" do %>
-                <i class="fas fa-heart mr-2" aria-hidden="true"></i>
-                <%= t("events.show.sign_in_for_interest") %>
-              <% end %>
-            <% end %>
-          </div>
-        </div>
-
       </div>
-    </div>
-  </article>
+    </section>
+
+    <% if has_text %>
+      <section class="space-panel w-full min-w-0 lg:flex-1" aria-labelledby="event-details">
+        <div class="space-panel__head"><h2 id="event-details" class="space-title"><%= t("events.show.details") %></h2></div>
+        <div class="space-y-4 px-5 py-5 leading-relaxed text-gray-700 [overflow-wrap:anywhere] sm:px-7 sm:py-6">
+          <% if @event.summary.present? %><p class="text-lg font-medium leading-normal text-gray-900"><%= @event.summary %></p><% end %>
+          <%= @event.description if @event.description.present? %>
+        </div>
+      </section>
+    <% end %>
+  </div>
 </div>

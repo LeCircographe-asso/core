@@ -2374,17 +2374,22 @@ en:
       eyebrow: Events
       heading: 'Coming up at Le Circographe'
     show:
+      info: "Practical info"
+      place: "Place"
+      price: "Price"
+      capacity: "Capacity"
+      details: "In detail"
       photos: "See the photos"
       back: "Back to events"
       over: "This event is over."
-      sign_in_for_interest: "Sign in to show your interest"
+      sign_in_for_interest: "I'm interested (sign in)"
       until: "until %{time}"
     booking:
       free: "Free"
       reduced: "reduced %{price}"
       capacity:
-        one: "Capacity: %{count} seat"
-        other: "Capacity: %{count} seats"
+        one: "%{count} place"
+        other: "%{count} places"
       book: "Book"
   event_interests:
     create:
@@ -2395,8 +2400,8 @@ en:
       interest_removed: You are no longer interested in this event
       interest_remove_error: Could not remove your interest
     button:
-      add: I'm interested
-      remove: Not interested anymore
+      add: "I'm interested"
+      remove: "No longer interested"
     count:
       zero: "%{count} interested"
       one: "%{count} interested"

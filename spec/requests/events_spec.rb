@@ -38,6 +38,24 @@ RSpec.describe "Events", type: :request do
                                          'href="https://www.helloasso.com/associations/circographe/evenements/gala"')
       end
 
+      it "stops offering to book once the event is over" do
+        event.update!(date: 2.days.ago, ends_at: nil, ticketing_url: "https://www.helloasso.com/associations/circographe/evenements/gala")
+
+        get event_path(event)
+
+        page = Nokogiri::HTML(response.body).at_css("main")
+        expect(page.text).to include(I18n.t("events.show.over"))
+        expect(page.css("a[href*='helloasso.com'], a[href='#{new_session_path}']")).to be_empty
+      end
+
+      it "gives the address of the association when no place is set" do
+        event.update!(location: nil)
+
+        get event_path(event)
+
+        expect(CGI.unescapeHTML(response.body)).to include(AssociationProfile.address)
+      end
+
       it "publishes schema.org Event data for search engines" do
         event.update!(category: :show, location: "Chapiteau", price_cents: 1200,
                       ticketing_url: "https://www.helloasso.com/associations/circographe/evenements/gala")

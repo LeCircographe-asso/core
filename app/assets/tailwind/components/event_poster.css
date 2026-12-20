@@ -1,4 +1,4 @@
-/* Le prochain événement, en grande affiche (pages/news/_event_poster). Le texte est dans le flux : l'affiche grandit avec lui. */
+/* Un événement en grande affiche (events/_poster) : « Nos activités » et sa propre page. Le texte est dans le flux : l'affiche grandit avec lui. */
 @layer components {
   .event-poster {
     @apply relative flex min-h-[29rem] items-end overflow-hidden rounded-[28px] bg-black text-white shadow-lg;
@@ -8,6 +8,14 @@
   .event-poster__text {
     @apply relative w-full space-y-2.5 px-5 pb-6 pt-28 sm:px-9 sm:pb-9 sm:pt-40;
     background: linear-gradient(to top, rgb(8 20 18 / 0.9), rgb(8 20 18 / 0.68) calc(100% - 6rem), transparent);
+  }
+
+  .event-poster__eyebrow {
+    @apply text-sm font-medium uppercase tracking-[0.25em];
+  }
+
+  .event-poster__title {
+    @apply font-circographe text-3xl leading-tight [overflow-wrap:anywhere] sm:text-5xl;
   }
 
   .event-poster__date {

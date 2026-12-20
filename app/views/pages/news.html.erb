@@ -24,7 +24,15 @@
       <% if @upcoming_events.any? %>
         <% following = @upcoming_events.second %>
         <div class="<%= class_names("grid gap-6", "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]": following) %>">
-          <%= render "pages/news/event_poster", event: @upcoming_events.first %>
+          <% event = @upcoming_events.first %>
+          <%= render layout: "events/poster", locals: { event: event } do |date| %>
+            <p class="event-poster__eyebrow"><%= t("views.pages.news.events.next") %></p>
+            <h2 class="event-poster__title"><%= event.title %></h2>
+            <p class="font-semibold first-letter:uppercase sm:text-lg"><%= l(date, format: "%A %-d %B, %H:%M") %></p>
+            <p class="text-sm"><%= t("events.categories.#{event.category}") %> · <%= event_price_label(event) %></p>
+            <% if (excerpt = event.excerpt).present? %><p class="line-clamp-3 leading-normal text-white/90"><%= excerpt %></p><% end %>
+            <%= link_to t("views.shared.events.see"), event_path(event), class: "event-poster__link" %>
+          <% end %>
           <%= render "shared/event_card", event: following if following %>
         </div>
       <% else %>
