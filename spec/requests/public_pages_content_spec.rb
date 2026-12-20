@@ -326,6 +326,14 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response.body).not_to include('Comment adhérer')
     end
 
+    it "propose un projet ou un coup de main, sans répéter l'adhésion", :aggregate_failures do
+      get association_path
+
+      links = Nokogiri::HTML(response.body).css("#fonctionnement a").pluck("href")
+      expect(links).to eq([ page_path("contact_us", anchor: "contact-form"), page_path("contact_us", anchor: "horaires") ])
+      expect(Nokogiri::HTML(response.body).css("main a[href='#{adhesion_path}']").size).to eq(2) # bandeau et dernier encart
+    end
+
     it "finit sur l'invitation à adhérer" do
       get association_path
 

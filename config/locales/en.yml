@@ -2097,7 +2097,7 @@ en:
         photos_link: See the photos
         poles:
           eyebrow: Two hubs, one place
-          heading: Circus & graphic arts
+          heading: Circus and graphic arts
           intro: One hangar for training, workshops and creation — a shared space where know-how circulates.
           circus:
             image_alt: Circus training at Le Circographe
@@ -2121,11 +2121,12 @@ en:
           volunteer:
             title: Volunteering in action
             body: Welcome desk, maintenance, workshops, communication… a variety of tasks depending on what you like and what you know.
-          join:
-            title: Join on site
-            body: 'Membership during a visit: tour of the place, safety, questions — and an introduction to the community.'
-          project_html: 'A project in the hall or volunteering: %{link} — we build it with you.'
-          project_link: drop by during opening hours
+          project:
+            title: Suggest a project
+            body_html: "A show, an exhibition, a workshop or time to create: %{link}, we build it with you."
+            link: send us your idea
+          help_html: "Want to lend a hand? %{link}, you are welcome."
+          help_link: Drop by during opening hours
         cta:
           heading: "Come on in, let's spread some culture!"
           body: "You join on site, with the volunteers."

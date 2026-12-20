@@ -2916,7 +2916,7 @@ fr:
         photos_link: Voir les photos
         poles:
           eyebrow: Deux pôles, un même lieu
-          heading: Cirque & arts graphiques
+          heading: Cirque et arts graphiques
           intro: Un même hangar pour entraînements, ateliers et créations — espace partagé, savoirs qui circulent.
           circus:
             image_alt: Entraînement de cirque au Circographe
@@ -2940,11 +2940,12 @@ fr:
           volunteer:
             title: Bénévolat en action
             body: Accueil, maintenance, ateliers, communication… des missions variées selon les envies et les compétences.
-          join:
-            title: Adhérer sur place
-            body: 'Adhésion lors d’une venue : visite du lieu, sécurité, questions — mise en lien avec la communauté.'
-          project_html: 'Projet dans la salle ou bénévolat : %{link} — on construit ça avec toi.'
-          project_link: passe en créneau d’ouverture
+          project:
+            title: Proposer un projet
+            body_html: "Spectacle, expo, atelier ou temps de création : %{link}, on construit ça avec toi."
+            link: écris-nous ton idée
+          help_html: "Envie de donner un coup de main ? %{link}, on t'accueille avec plaisir."
+          help_link: Passe en créneau d’ouverture
         cta:
           heading: "Allez viens, on va tartiner de la culture !"
           body: "L'adhésion se fait sur place, avec les bénévoles."
