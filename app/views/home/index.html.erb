@@ -29,7 +29,8 @@
                   class: "inline-flex w-full min-w-0 items-center justify-center rounded-full border-2 border-white/60 bg-white/10 px-5 py-3 text-base font-medium text-white backdrop-blur-sm transition-colors duration-300 hover:border-brand-accent hover:bg-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent sm:w-auto sm:min-w-[15rem] sm:px-8 sm:py-4 sm:text-lg" %>
     </div>
 
-    <%= render "shared/scroll_hint_arrow", section_id: "opening-hours", position_class: "absolute bottom-6 left-1/2 -translate-x-1/2 sm:bottom-28 md:bottom-32" %>
+    <%# Fenêtre basse : la flèche descend, puis disparaît quand elle passerait sur les boutons. %>
+    <%= render "shared/scroll_hint_arrow", section_id: "opening-hours", position_class: "absolute bottom-6 left-1/2 -translate-x-1/2 sm:bottom-28 md:bottom-32 sm:[@media(max-height:780px)]:bottom-4! [@media(max-height:600px)]:hidden! sm:max-[843px]:[@media(max-height:660px)]:hidden!" %>
 
   </section>
 
