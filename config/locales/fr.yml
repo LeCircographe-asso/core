@@ -2634,13 +2634,8 @@ fr:
       opening_hours:
         volunteers: "Selon la disponibilité des bénévoles"
         next_opening: "Prochaine ouverture : %{day}, %{hours}"
-        week: Semaine du %{from} au %{to}
-        caption: Horaires d'ouverture de la semaine
-        day: Jour
-        hours: Horaires
         today: Aujourd'hui
         closed: Fermé
-        none_yet: Aucun horaire disponible pour le moment.
         none: Aucun horaire disponible.
         exceptional_closure: Fermeture exceptionnelle
         until: jusqu'au %{date}
@@ -3049,10 +3044,6 @@ fr:
     home:
       upcoming_events:
         heading: Prochains événements
-        badge: Prochain événement
-        discover: Découvrir l'événement
-        date_tbd_line_1: Date
-        date_tbd_line_2: à venir
         empty_html: "C'est calme pour le moment. Aucun événement n'est planifié dans l'immédiat. Inscris-toi à %{link} pour être averti·e des prochaines dates."
         newsletter_link: la newsletter
       index:
@@ -3066,9 +3057,9 @@ fr:
         hours_eyebrow: Horaires
         hours_heading: Quand passer nous voir ?
         hours_intro: Retrouve les créneaux d'accueil de la semaine et prépare ta prochaine visite au Circographe.
+        today: "Aujourd'hui, %{day}"
         self_management_cta: Découvrir l'autogestion & le bénévolat
         find_us: Nous trouver
-        address: 97 bis Boulevard de Suisse, 31200 Toulouse
         find_us_body: 'Entraînements libres, murs illustrés par les artistes du lieu et une ambiance chaleureuse : passe quand tu veux, on t’accueille avec plaisir.'
         map_and_access: Voir la carte et l'accès
         install:

@@ -1814,13 +1814,8 @@ en:
       opening_hours:
         volunteers: "Depending on volunteers"
         next_opening: "Next opening: %{day}, %{hours}"
-        week: Week of %{from} to %{to}
-        caption: This week's opening hours
-        day: Day
-        hours: Hours
         today: Today
         closed: Closed
-        none_yet: No opening hours available yet.
         none: No opening hours available.
         exceptional_closure: Exceptional closure
         until: until %{date}
@@ -2229,10 +2224,6 @@ en:
     home:
       upcoming_events:
         heading: Upcoming events
-        badge: Next event
-        discover: Discover the event
-        date_tbd_line_1: Date
-        date_tbd_line_2: to come
         empty_html: "It's quiet for now. No event is planned in the near future. Sign up for %{link} to hear about the next dates."
         newsletter_link: the newsletter
       index:
@@ -2246,9 +2237,9 @@ en:
         hours_eyebrow: Opening hours
         hours_heading: When can you drop by?
         hours_intro: Check this week's opening slots and plan your next visit to Le Circographe.
+        today: "Today, %{day}"
         self_management_cta: Discover self-management & volunteering
         find_us: Find us
-        address: 97 bis Boulevard de Suisse, 31200 Toulouse
         find_us_body: 'Open training, walls painted by the artists of the place and a warm atmosphere: drop by whenever you like, you are welcome.'
         map_and_access: See the map and directions
         install:
