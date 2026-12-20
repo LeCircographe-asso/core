@@ -32,10 +32,10 @@
     <div class="flex flex-col gap-2 sm:flex-row">
       <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
              <%= tag.attributes(data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS) %>
-             class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent"
+             class="admin-field"
              data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
       <% if current_user.can?("members.create") %>
-        <button type="button" class="shrink-0 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        <button type="button" class="admin-btn-secondary shrink-0 justify-center"
                 data-action="front-desk-cart#newPerson"><%= t(".new_person") %></button>
       <% end %>
     </div>
@@ -47,21 +47,22 @@
   <%= form_with url: visit_path(:front_desk, :checkout), id: "front_desk_cart_form", class: "front-desk-form",
                 data: { action: "change->front-desk-cart#refresh input->front-desk-cart#refresh" } do %>
     <%= hidden_field_tag "checkout[request_uuid]", SecureRandom.uuid, id: "checkout_request_uuid" %>
-    <p class="front-desk-cart text-sm text-gray-500" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
+    <p class="front-desk-cart rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
     <div id="front_desk_cart_rows" class="front-desk-cart space-y-4" data-front-desk-cart-target="rows"></div>
     <div id="front_desk_errors" class="front-desk-errors"></div>
 
-    <div class="front-desk-payment surface-card grid gap-4 p-4 sm:grid-cols-2" data-controller="offer-fields">
+    <div class="front-desk-payment surface-card grid content-start gap-4 p-5 sm:grid-cols-2 xl:grid-cols-1" aria-labelledby="front-desk-payment-title" role="group" data-controller="offer-fields">
+      <h2 id="front-desk-payment-title" class="col-span-full text-lg font-semibold text-gray-900"><%= t(".payment") %></h2>
       <%# Visible quand le panier a le bon nombre d'adhésions et que le forfait coûte moins cher. %>
       <% if @group_offers.any? %>
-        <fieldset class="min-w-0 rounded-md border border-brand-accent/30 bg-brand-accent/5 p-3 sm:col-span-2" data-front-desk-cart-target="groupOffers" hidden>
-          <legend class="px-1 text-sm font-medium text-gray-900"><%= t(".group_offer") %></legend>
-          <label class="flex min-h-11 items-center gap-2 text-sm text-gray-800">
+        <fieldset class="col-span-full min-w-0 space-y-2" data-front-desk-cart-target="groupOffers" hidden>
+          <legend class="mb-2 text-sm font-medium text-gray-700"><%= t(".group_offer") %></legend>
+          <label class="front-desk-choice">
             <%= radio_button_tag "checkout[group_offer_id]", "", true, id: nil %>
             <%= t(".no_group_offer") %>
           </label>
           <% @group_offers.each do |offer| %>
-            <label class="flex min-h-11 items-center gap-2 text-sm text-gray-800" hidden data-front-desk-cart-target="groupOffer"
+            <label class="front-desk-choice [&[hidden]]:hidden" hidden data-front-desk-cart-target="groupOffer"
                    data-category-id="<%= offer.membership_category_id %>" data-people-count="<%= offer.people_count %>" data-price-cents="<%= offer.price_cents %>">
               <%= radio_button_tag "checkout[group_offer_id]", offer.id, false, id: nil, disabled: true %>
               <span>
@@ -78,7 +79,7 @@
         <%= select_tag "checkout[payment_method]",
               options_for_select(payment_method_options(offer_permission: "memberships.offer")),
               id: "checkout_payment_method",
-              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
+              class: "admin-field mt-1",
               data: { offer_fields_target: "paymentMethod", front_desk_cart_target: "paymentMethod", action: "offer-fields#refresh" } %>
       </div>
 
@@ -86,7 +87,7 @@
         <div class="hidden" data-offer-fields-target="offerReason">
           <%= label_tag "checkout_offer_reason", t(".offer_reason"), class: "block text-sm font-medium text-gray-700" %>
           <%= text_field_tag "checkout[offer_reason]", visit.default_offer_reason, id: "checkout_offer_reason",
-                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm",
+                class: "admin-field mt-1",
                 data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, offer_fields_target: "offerReasonInput" } %>
           <% if visit.contributions? && !current_user.can?("items.offer") %>
             <p class="mt-1 text-xs text-gray-500"><%= t(".offer_hint") %></p>
@@ -97,7 +98,7 @@
       <div>
         <%= label_tag "checkout_donation_euros", t(".donation"), class: "block text-sm font-medium text-gray-700" %>
         <%= number_field_tag "checkout[donation_euros]", nil, id: "checkout_donation_euros", min: 0, step: "0.01",
-              class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm", data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, front_desk_cart_target: "donation" } %>
+              class: "admin-field mt-1", data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, front_desk_cart_target: "donation" } %>
       </div>
 
       <% if current_user.can?("memberships.offer") %>
@@ -106,17 +107,17 @@
           <%= select_tag "checkout[donation_payment_method]",
                 options_for_select(payment_method_options.reject { |_, value| value == "offered" }),
                 id: "checkout_donation_payment_method",
-                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm" %>
+                class: "admin-field mt-1" %>
           <p class="mt-1 text-xs text-gray-500"><%= t(".donation_payment_method_hint") %></p>
         </div>
       <% end %>
 
-      <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-end sm:justify-between">
-        <p class="text-lg text-gray-900">
-          <%= t(".total") %> <strong data-front-desk-cart-target="total">0,00 €</strong>
+      <div class="col-span-full flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:items-end sm:justify-between xl:flex-col xl:items-stretch">
+        <p class="flex items-baseline justify-between gap-3 text-gray-700">
+          <%= t(".total") %> <strong class="text-3xl font-bold tabular-nums text-gray-900" data-front-desk-cart-target="total">0,00 €</strong>
         </p>
         <%= submit_tag t(".submit"), disabled: true,
-              class: "w-full rounded-md bg-brand-primary px-5 py-3 sm:w-auto text-base font-semibold text-white shadow-sm hover:bg-brand-primary-dark disabled:opacity-50",
+              class: "w-full cursor-pointer rounded-md bg-brand-primary px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto xl:w-full",
               data: { front_desk_cart_target: "submit", pay_label: t(".submit"), check_in_label: t(".submit_check_in"), offer_label: t(".submit_offer"), turbo_submits_with: t(".submitting") } %>
       </div>
     </div>

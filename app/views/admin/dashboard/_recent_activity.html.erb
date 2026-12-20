@@ -3,15 +3,10 @@
 <%= turbo_frame_tag BroadcastsRecentActivity::FRAME_ID, refresh: "morph", target: "_top", class: "block",
                     data: { src: admin_recent_activity_path, idle_timeout_ignore: true } do %>
 <section class="surface-card" aria-labelledby="recent-activity-heading">
-  <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-4 py-3">
-    <h3 id="recent-activity-heading" class="text-base font-semibold text-white flex items-center">
-      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-      </svg>
-      <%= t("admin.dashboard.recent_activity.title") %>
-    </h3>
+  <div class="border-b border-gray-200 px-5 py-4">
+    <h2 id="recent-activity-heading" class="text-base font-semibold text-gray-900"><%= t("admin.dashboard.recent_activity.title") %></h2>
   </div>
-  <div class="p-4">
+  <div class="p-3">
     <% if entries.any? %>
       <ol class="space-y-1">
         <% entries.each do |entry| %>

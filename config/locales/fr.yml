@@ -617,6 +617,23 @@ fr:
       profile: "Mon profil"
       sign_out: "Se déconnecter"
     dashboard:
+      index:
+        title: "Tableau de bord"
+        greeting: "Bonjour %{name} · %{date}"
+        notepad: "Bloc-note"
+        empty_notepad: "Rien de noté pour l'instant."
+      stats:
+        memberships: "Adhésions en cours"
+        to_renew: "Fin sous 30 jours"
+        expired:
+          zero: "Aucune expirée"
+          one: "%{count} déjà expirée"
+          other: "%{count} déjà expirées"
+        contributions: "Cotisations en cours"
+        revenue: "Recettes du mois"
+        revenue_hint: "Adhésions, cotisations, dons"
+        people: "Personnes"
+        people_hint: "%{accounts} comptes web, %{today} ajoutées ce jour"
       edit_notepad: "Modifier"
       recent_activity:
         title: "Activité récente"
@@ -634,6 +651,7 @@ fr:
     front_desks:
       event_closed: "L'accueil de « %{name} » ouvre le jour de l'événement et ferme 30 jours après."
       show:
+        payment: "Paiement"
         subtitle: "Adhésions, cotisations, dons et présences, en un seul passage"
         group_offer: "Forfait de groupe"
         no_group_offer: "Sans forfait"
