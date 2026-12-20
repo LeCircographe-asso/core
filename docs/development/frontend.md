@@ -72,7 +72,7 @@ FAQ, partenaires, CA, types d'adhésion, formules de cotisation : une seule pré
 ## Assets (Propshaft, Tailwind, Importmap)
 
 - **Tailwind v4** : pas de `tailwind.config.js`. Entrée `app/assets/tailwind/application.css`, sortie `app/assets/builds/tailwind.css`. Lancer `bin/dev`. Pas de Sass.
-- **Styles neufs ignorés** : supprimer `public/assets` (reste d'une précompilation), puis redémarrer le serveur.
+- **Styles ou scripts neufs ignorés** : un dossier `public/assets` (reste d'une précompilation) passe avant `app/assets`. `bin/dev` le supprime à chaque démarrage : le relancer. Ne pas lancer `assets:precompile` en développement.
 - **Largeur des pages et grands écrans** : `.page-container`, `.page-container-wide` et `.admin-short-list` prennent leur largeur dans les variables `--page-width*` de `components/layout.css` : les régler là, pas dans les vues. Une page plus étroite ajoute `max-w-*`.
   - Dès 2000 px de large (`--breakpoint-wide`, donc un écran 2560 même zoomé à 125 %), ces variables augmentent. Le site public grandit aussi en entier (`font-size: 112.5%` sur `html`) ; l'admin garde sa taille de texte.
   - La variante `wide:` sert à changer une disposition (ex. Accueil en deux colonnes, `components/front_desk.css`). Les formulaires et les textes longs restent étroits.
