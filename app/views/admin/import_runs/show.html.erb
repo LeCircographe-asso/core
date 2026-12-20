@@ -8,24 +8,15 @@
   <div class="page-container-wide">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= @run.filename %></h1>
-        <p class="text-green-100 mt-1">
-          <%= l(@run.created_at, format: :long) %> · <%= @run.user.person&.full_name %> ·
-          <%= t("admin.import_runs.statuses.#{@run.status}") %>
-          <% if @run.years.any? %> · <%= t("#{scope}.years") %> : <%= @run.years.join(", ") %><% end %>
-        </p>
-      </div>
-    </div>
+    <% details = [ l(@run.created_at, format: :long), @run.user.person&.full_name, t("admin.import_runs.statuses.#{@run.status}"),
+                   ("#{t("#{scope}.years")} : #{@run.years.join(", ")}" if @run.years.any?) ] %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: @run.filename, subtitle: details.compact.join(" · ") } do %><% end %>
 
     <%= render "admin/import_runs/progress", run: @run %>
 
     <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="<%= t("#{scope}.filter") %>">
       <% Admin::ImportRunsController::FILTERS.each do |filter| %>
-        <%= link_to t("#{scope}.filters.#{filter}"), admin_import_run_path(@run, filter: filter),
-              class: "rounded-full px-3 py-1 #{@filter == filter ? 'bg-brand-primary text-white' : 'bg-white text-gray-700 border border-gray-200'}",
-              aria: { current: (@filter == filter ? "page" : nil) } %>
+        <%= admin_filter_link t("#{scope}.filters.#{filter}"), admin_import_run_path(@run, filter: filter), current: @filter == filter %>
       <% end %>
     </nav>
 

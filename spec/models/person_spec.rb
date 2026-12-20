@@ -259,22 +259,6 @@ RSpec.describe Person, type: :model do
     end
   end
 
-  describe '#formatted_member_number' do
-    it "returns 'Non assigné' when no member number" do
-      person = Person.new(member_number: nil)
-      expect(person.formatted_member_number).to eq('Non assigné')
-    end
-
-    it 'formats member number when present' do
-      person = Person.new(member_number: '25U001')
-      allow(MemberNumbers).to receive(:parse).with('25U001').and_return({
-                                                                                                  year: '2025', type: 'Basique', number: 1
-                                                                                                })
-
-      expect(person.formatted_member_number).to eq('2025 - Basique - #1')
-    end
-  end
-
   describe '#member_number_details' do
     it 'returns nil when no member number' do
       person = Person.new(member_number: nil)

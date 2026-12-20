@@ -23,6 +23,8 @@ module Admin
       add_breadcrumb t(".title"), nil
     end
 
-    def pages; end
+    def pages
+      add_breadcrumb t(".title"), nil
+    end
   end
 end

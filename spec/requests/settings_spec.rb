@@ -15,6 +15,15 @@ RSpec.describe "Settings", type: :request do
       expect(response.body).to include(I18n.t("settings.show.page_title"))
     end
 
+    it "offers to close the account, except to the team" do
+      get settings_path
+      expect(response.body).to include(I18n.t("settings.show.destroy_account_cta"))
+
+      login_as(create(:user, :volunteer))
+      get settings_path
+      expect(response.body).not_to include(I18n.t("settings.show.destroy_account_cta"))
+    end
+
     it "redirects guests to sign in" do
       logout
       get settings_path
@@ -29,10 +38,6 @@ RSpec.describe "Settings", type: :request do
 
     def patch_settings(params)
       patch settings_path, params: params
-    end
-
-    def patch_settings_turbo(params)
-      patch settings_path, params: params, headers: { "Accept" => Mime[:turbo_stream].to_s }
     end
 
     it "updates preferences, redirects to settings, and shows the notice" do
@@ -55,24 +60,31 @@ RSpec.describe "Settings", type: :request do
       expect(response.body).to include(I18n.t("settings.update.saved_notice"))
     end
 
-    it "returns turbo-stream replacements for the account section and flash" do
-      person = user.person
+    it "saves one switch at a time and leaves the others alone" do
+      user.person.update_columns(image_rights: true, get_involved: false, dyslexic_font: false) # rubocop:disable Rails/SkipsModelValidations
 
-      patch_settings_turbo(
-        {
-          user: {
-            image_rights: person.image_rights ? "1" : "0",
-            newsletter_subscribed: person.newsletter_subscribed? ? "1" : "0",
-            get_involved: person.get_involved ? "1" : "0",
-            dyslexic_font: person.dyslexic_font ? "1" : "0"
-          }
-        }
-      )
+      patch_settings(user: { get_involved: "1" })
 
-      expect(response).to have_http_status(:ok)
-      expect(response.media_type).to eq(Mime[:turbo_stream])
-      expect(response.body).to include(%(target="#{ProfileSectionDomIds::ACCOUNT_SECTION}"))
-      expect(response.body).to include(%(target="#{ProfileSectionDomIds::FLASH_FRAME}"))
+      expect(user.person.reload).to have_attributes(get_involved: true, image_rights: true, dyslexic_font: false)
+    end
+
+    it "shows each preference as a switch that sends the opposite value" do
+      user.person.update_columns(image_rights: true, get_involved: false) # rubocop:disable Rails/SkipsModelValidations
+
+      get settings_path
+
+      switches = Nokogiri::HTML(response.body).css("#preferences button[role=switch]")
+      states = switches.to_h { |button| [ button["id"], [ button["aria-checked"], button.ancestors("form").first.at_css("input[name^='user[']")["value"] ] ] }
+      expect(states.size).to eq(4)
+      expect(states).to include("preference_image_rights" => %w[true 0], "preference_get_involved" => %w[false 1])
+    end
+
+    it "subscribes to the newsletter, then unsubscribes" do
+      patch_settings(user: { newsletter_subscribed: "1" })
+      expect(User.find(user.id).newsletter_subscribed).to be(true)
+
+      patch_settings(user: { newsletter_subscribed: "0" })
+      expect(User.find(user.id).newsletter_subscribed).to be(false)
     end
 
     it "never changes the login email outside the verification-code flow" do
@@ -93,7 +105,7 @@ RSpec.describe "Settings", type: :request do
     before { login_as(user) }
 
     def email_change(step, email: nil, code: nil, turbo: true)
-      params = { ui_context: "profile", email_change: step, email_verification_code: code, user: ({ email_address: email } if email) }
+      params = { email_change: step, email_verification_code: code, user: ({ email_address: email } if email) }
       patch settings_path, params: params.compact, headers: turbo ? { "Accept" => Mime[:turbo_stream].to_s } : {}
     end
 

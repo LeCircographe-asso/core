@@ -5,15 +5,9 @@
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
 
-    <!-- Header with gradient -->
-    <div class="surface-card mb-6">
-      <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t(".page_title") %></h1>
-        <p class="text-white/80 mt-1">
-          <%= t(".page_subtitle") %>
-        </p>
-      </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".page_title"), subtitle: t(".page_subtitle") } do %><% end %>
 
+    <div class="surface-card mb-6">
       <div class="p-6">
         <!-- Export options -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

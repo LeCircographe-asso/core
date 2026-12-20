@@ -1,35 +1,16 @@
-<% content_for :title, "Ajouter des participants" %>
+<% content_for :title, t(".title") %>
 
 <div class="py-6">
   <div class="page-container max-w-5xl">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
 
-    <!-- Header -->
-    <div class="mb-6">
-      <div class="flex items-center">
-        <% if @attendance_list %>
-          <%= link_to admin_attendance_list_path(@attendance_list), class: "-ml-3 inline-flex min-w-11 items-center justify-center text-gray-500 hover:text-brand-primary", "aria-label": t(".back") do %>
-            <i class="fas fa-arrow-left"></i>
-          <% end %>
-        <% else %>
-          <%= link_to admin_attendances_path, class: "-ml-3 inline-flex min-w-11 items-center justify-center text-gray-500 hover:text-brand-primary", "aria-label": t(".back") do %>
-            <i class="fas fa-arrow-left"></i>
-          <% end %>
-        <% end %>
-        <h1 class="text-2xl font-bold text-gray-900">Ajouter des participants</h1>
-      </div>
+    <% subtitle = "#{t("admin.attendance_lists.types.#{@attendance_list.list_type}")} · #{l(@attendance_list.start_date.to_date, format: :long)}" if @attendance_list %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: subtitle } do %>
       <% if @attendance_list %>
-        <div class="mt-2">
-          <p class="text-sm text-gray-500">
-            Ajout de présences pour <span class="font-medium"><%= t("admin.attendance_lists.types.#{@attendance_list.list_type}") %></span> du
-            <span class="font-medium"><%= @attendance_list.start_date.strftime("%d/%m/%Y") %></span>
-          </p>
-          <%= link_to t(".see_list", count: @attendance_list.attendances.size), admin_attendance_list_path(@attendance_list),
-                class: "touch-target text-sm font-medium text-brand-primary underline underline-offset-2 hover:text-brand-primary-dark" %>
-        </div>
+        <%= link_to t("admin.attendances.new.see_list", count: @attendance_list.attendances.size), admin_attendance_list_path(@attendance_list), class: "admin-btn-secondary" %>
       <% end %>
-    </div>
+    <% end %>
 
     <div class="surface-card">
       <%= form_with url: (@attendance_list ? new_admin_attendance_list_attendance_path(@attendance_list) : new_admin_attendance_path),
@@ -38,7 +19,7 @@
           <%= form.label :q, t(".search_label"), class: "block text-sm font-medium text-gray-700" %>
           <%= form.search_field :q, value: @query, placeholder: t(".search_placeholder"), autocomplete: "off",
                 minlength: PersonNameSearch::MIN_QUERY_LENGTH, required: true, autofocus: @query.blank?,
-                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
+                class: "admin-field mt-1" %>
         </div>
         <%= form.submit t(".search_submit"), name: nil, class: "admin-btn-primary justify-center" %>
       <% end %>
@@ -61,7 +42,7 @@
                     @attendance_list ? admin_attendance_list_attendances_path(@attendance_list) : admin_attendances_path,
                     params: { q: @query, attendance: { person_id: person.id, attendance_list_id: @attendance_list&.id } },
                     form_class: "shrink-0",
-                    class: "px-3 py-1.5 bg-brand-primary hover:bg-brand-primary-dark text-white text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent flex items-center"
+                    class: "admin-btn-primary"
                   ) do %>
                 <i class="fas fa-plus mr-1.5" aria-hidden="true"></i> <%= t(".add") %>
               <% end %>

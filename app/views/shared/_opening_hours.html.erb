@@ -131,9 +131,9 @@
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 <%= px %> <%= py %> <%= row_bg %>">
           <span class="w-24 shrink-0 text-sm <%= name_cls %>"><%= day.to_s.capitalize %></span>
           <% if is_closed %>
-            <span class="text-sm font-medium text-gray-400"><%= t("views.shared.opening_hours.closed") %></span>
+            <span class="text-sm font-medium text-gray-400" data-hours-of="<%= day %>"><%= t("views.shared.opening_hours.closed") %></span>
           <% else %>
-            <span class="text-sm tabular-nums whitespace-nowrap <%= time_cls %>"><%= hours %></span>
+            <span class="text-sm tabular-nums whitespace-nowrap <%= time_cls %>" data-hours-of="<%= day %>"><%= hours %></span>
           <% end %>
           <% if is_today %>
             <span class="ml-auto whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-brand-primary bg-brand-primary/[0.08] border border-brand-primary/20 px-2 py-0.5 rounded-md"><%= t("views.shared.opening_hours.today") %></span>

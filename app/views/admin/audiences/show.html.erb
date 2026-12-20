@@ -4,15 +4,9 @@
   <div class="page-container">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <div>
-          <h1 class="text-2xl font-bold text-white"><%= t(".title") %></h1>
-          <p class="mt-1 text-white/80"><%= t(".subtitle") %></p>
-        </div>
-        <%= link_to t(".open_umami"), Umami::URL, target: "_blank", rel: "noopener", class: "text-sm font-medium text-white underline" %>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
+      <%= link_to t("admin.audiences.show.open_umami"), Umami::URL, target: "_blank", rel: "noopener", class: "admin-btn-secondary" %>
+    <% end %>
 
     <% if @report.site %>
       <div class="mb-6 flex flex-wrap gap-x-8 gap-y-3">

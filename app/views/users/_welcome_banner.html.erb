@@ -1,23 +1,15 @@
+<%# Premiers pas qui manquent encore (User#welcome_steps), une ligne au-dessus de la carte. locals : user. %>
 <% steps = user.welcome_steps %>
-<section id="welcome_banner" class="mb-6 rounded-xl border border-brand-primary/30 bg-white/90 p-4 shadow-sm" aria-labelledby="welcome-heading">
-  <div class="flex items-start justify-between gap-3">
-    <div>
-      <h2 id="welcome-heading" class="text-base font-semibold text-gray-900"><%= t("users.welcome_banner.title", first_name: user.person.first_name) %></h2>
-      <p class="mt-1 text-sm text-gray-600"><%= t("users.welcome_banner.intro") %></p>
-    </div>
-    <%= button_to t("users.welcome_banner.dismiss"), welcome_banner_path, method: :delete, form: { data: { confirm_ignore: true } },
-          class: "shrink-0 text-xs text-gray-500 hover:text-gray-800 hover:underline" %>
-  </div>
-  <ul class="mt-3 space-y-1 text-sm">
-    <% { coordinates: "#contact", membership: adhesion_path }.each do |step, url| %>
-      <li class="flex items-center gap-2">
-        <span aria-hidden="true"><%= steps[step] ? "✓" : "○" %></span>
-        <% if steps[step] %>
-          <span class="text-gray-500 line-through"><%= t("users.welcome_banner.steps.#{step}") %></span>
-        <% else %>
-          <%= link_to t("users.welcome_banner.steps.#{step}"), url, class: "touch-target text-brand-primary hover:underline" %>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
+<section id="welcome_banner" class="space-panel flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-7" aria-labelledby="welcome-heading">
+  <h2 id="welcome-heading" class="space-title"><%= t("users.welcome_banner.title") %></h2>
+  <% unless steps[:coordinates] %>
+    <button type="button" class="space-button" data-modal-open="contact-modal" aria-haspopup="dialog"><%= t("users.welcome_banner.steps.coordinates") %></button>
+  <% end %>
+  <% unless steps[:membership] %>
+    <%# Un bouton, pas un lien : l'ouvrir masque aussi la bannière, et Turbo précharge les liens au simple survol. %>
+    <%= button_to t("users.welcome_banner.steps.membership"), welcome_banner_path, method: :delete, params: { step: :membership },
+          form: { data: { confirm_ignore: true } }, class: "btn-primary" %>
+  <% end %>
+  <%= button_to t("users.welcome_banner.dismiss"), welcome_banner_path, method: :delete, form: { data: { confirm_ignore: true } }, form_class: "ml-auto",
+        class: "inline-flex min-h-11 cursor-pointer items-center text-sm text-gray-600 hover:underline" %>
 </section>

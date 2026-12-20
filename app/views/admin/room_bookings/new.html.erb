@@ -1,11 +1,10 @@
 <% content_for :title, t(".title") %>
-<div class="bg-gray-50 py-6">
+
+<div class="py-6">
   <div class="page-container max-w-3xl">
     <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: nil } do %><% end %>
 
-    <div class="surface-card p-6">
-      <h1 class="mb-4 text-2xl font-bold text-brand-primary"><%= t(".title") %></h1>
-      <%= render "form", room_booking: @room_booking %>
-    </div>
+    <div class="surface-card p-6"><%= render "form", room_booking: @room_booking %></div>
   </div>
 </div>
