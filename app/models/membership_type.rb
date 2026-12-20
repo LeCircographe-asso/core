@@ -61,7 +61,7 @@ class MembershipType < ApplicationRecord
   scope :sold_at_events, -> { joins(:membership_category).where(membership_categories: { sold_at_events: true }) }
   scope :by_price, -> { order(:price_cents) }
   # Dans l'ordre du catalogue : de l'adhésion simple à la pratique, puis par prix.
-  scope :by_category, -> { joins(:membership_category).includes(:membership_category, :rate).order("membership_categories.rank", "membership_categories.id", :price_cents) }
+  scope :by_category, -> { joins(:membership_category).preload(:membership_category, :rate).order("membership_categories.rank", "membership_categories.id", :price_cents) }
   scope :active, -> { joins(:memberships).distinct }
 
   # Le nom vient du catalogue : un admin peut le changer.
