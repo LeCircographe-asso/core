@@ -51,7 +51,7 @@ RSpec.describe Intake::Extraction do
     expect(extract).to have_attributes(read: 3, failed: 0, remaining: 0, unsupported: 1)
 
     expect(sheet.forms.pluck("source_file")).to eq(%w[a.png b.JPG c.jpeg])
-    expect(sheet.forms.first.data).to include("phone" => "+33 6 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x",
+    expect(sheet.forms.first.data).to include("phone" => "06 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x",
                                                  "newsletter" => "oui", "image_rights" => "non")
     expect(dir.join("intake.csv").stat.mode.to_s(8)).to end_with("600")
   end

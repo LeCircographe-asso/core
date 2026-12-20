@@ -2707,6 +2707,7 @@ en:
       export_help: "The file will hold the ready forms that the spreadsheet does not have. Then load it in the admin, Import page."
       export: "Create the file to import"
       exported: "%{count} forms written to %{path}"
+      use: "Use:"
       nothing_marked: "— nothing ringed —"
       rates:
         "7": "reduced"
@@ -2728,6 +2729,9 @@ en:
       number_of_another_year: "Number of the year %{year}."
       number_out_of_range: "Number outside %{first} to %{last}."
       handwritten: "Form written by hand, or not the printed form of 2026: read all of it again, above all the names and dates."
+      address_suggested: "Close official address: %{address}."
+      address_unknown: "Address not found in the national base."
+      email_suggested: "Email probably mistyped, proposal: %{email}."
       postal_code_unusual: "Unusual postal code for %{city}, where most are: %{usual}."
       answer_unclear: "Answer to write oui or non (%{field}): %{value}."
       number_not_in_file: "Number outside those of the file (%{first} to %{last})."

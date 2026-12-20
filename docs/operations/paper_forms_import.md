@@ -25,6 +25,14 @@ Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen3-vl:8b-ins
 Chaque fiche est lue par les deux modèles : un champ qu'ils lisent différemment est signalé (en jaune sur la page). Une
 erreur faite par les deux passe donc inaperçue.
 
+## Adresses, e-mails, téléphones
+
+- **Adresses** : `intake:check` et la page de relecture les comparent à la Base Adresse Nationale, comme le site. Seuls
+  l'adresse, le code postal et la ville sont envoyés, jamais un nom ni un contact ; `INTAKE_ADDRESSES=off` l'évite. La
+  même adresse écrite autrement est mise au propre. Une adresse seulement proche est proposée, à cocher.
+- **E-mails** : espaces, accents et virgules sont retirés ; un fournisseur mal écrit (`gmial.com`) est proposé.
+- **Téléphones** : écrits `06 12 34 56 78`. Un numéro étranger ou incomplet n'est pas touché.
+
 ## Nom des PDF
 
 Un PDF nommé d'après ses numéros (`scan 325 à 374.pdf`) sert au contrôle : un numéro lu hors de cette plage, illisible

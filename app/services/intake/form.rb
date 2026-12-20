@@ -22,6 +22,8 @@ module Intake
 
     def initialize(data)
       @data = COLUMNS.index_with { |column| data[column].to_s.strip.presence }
+      %w[phone emergency_contact_phone].each { |field| @data[field] = Contact.phone(@data[field]) }
+      @data["email"] = Contact.email(@data["email"])
       @data["payment_method"] = known_payment_method || @data["payment_method"]
       @data["payment_amount"] = plain_amount || @data["payment_amount"]
     end

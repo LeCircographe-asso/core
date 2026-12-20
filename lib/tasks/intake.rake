@@ -4,6 +4,8 @@
 # These tasks print counts and member numbers only, never what a form says: the details are in the CSV files.
 namespace :intake do
   sheet = -> { Intake::Sheet.new(Intake.data_dir.join("intake.csv")) }
+  # INTAKE_ADDRESSES=off keeps the addresses on this computer too.
+  addresses = -> { Intake::AddressBook.new(Intake.data_dir.join("addresses.json")) unless ENV["INTAKE_ADDRESSES"] == "off" }
   # Without this, log/development.log would keep names and addresses in its SQL lines.
   quietly = ->(&block) { Rails.logger.silence(Logger::WARN, &block) }
   existing_forms = lambda do
@@ -27,8 +29,10 @@ namespace :intake do
   task check: :environment do
     members = Intake::MembersFile.new
     result = nil
-    existing_forms.call
-    sheet.call.update { |forms| result = quietly.call { Intake::Checker.new(forms, members:).call } }
+    book = addresses.call
+    book&.prepare(existing_forms.call)
+    puts "The addresses were not all compared: #{book.error}" if book&.error
+    sheet.call.update { |forms| result = quietly.call { Intake::Checker.new(forms, members:, addresses: book).call } }
     puts "adherents.csv is not in #{Intake.data_dir}: the forms were not compared with the members' spreadsheet." unless members.exist?
     puts %w[ok warn error known].map { |status| "#{status}: #{result.counts.fetch(status, 0)}" }.join(", ")
     puts "No form for: #{result.missing_numbers.join(', ')}" if result.missing_numbers.any?
@@ -42,7 +46,10 @@ namespace :intake do
     Intake::Scans.allow_pdf!
     Rails.logger.level = Logger::WARN
     scans = Intake::Scans.new(args[:scans_dir] || Intake.data_dir.join("scans"))
-    app = Intake::ReviewApp.new(sheet: sheet.call, scans:, export_path: Intake.data_dir.join("a_importer.csv"))
+    puts "Comparing the addresses with the national address base..."
+    book = addresses.call
+    app = Intake::ReviewApp.new(sheet: sheet.call, scans:, export_path: Intake.data_dir.join("a_importer.csv"), addresses: book)
+    puts "The addresses were not all compared: #{book.error}" if book&.error
     server = Puma::Server.new(app)
     server.add_tcp_listener("127.0.0.1", Intake::ReviewApp::PORT)
     puts "Open http://localhost:#{Intake::ReviewApp::PORT} (Ctrl+C to stop)"

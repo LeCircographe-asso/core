@@ -2,8 +2,8 @@
 
 module Intake
   # Compares each form with the others, the members' spreadsheet and the Circus prices, then fills its `status`
-  # (ok, warn, error, known) and `issues`. Corrects nothing: what is doubtful is for a person to look up on the
-  # paper. "error" is what the members' import would refuse.
+  # (ok, warn, error, known) and `issues`. Corrects nothing but the writing of an address: what is doubtful is for a
+  # person to look up on the paper. "error" is what the members' import would refuse.
   class Checker
     # Days between a form and the ones numbered just before and after.
     DATE_TOLERANCE = 14
@@ -12,9 +12,10 @@ module Intake
     # `missing_numbers`: expected, but neither on a form nor in the members' spreadsheet.
     Result = Struct.new(:counts, :missing_numbers, keyword_init: true)
 
-    def initialize(forms, members: MembersFile.new)
+    def initialize(forms, members: MembersFile.new, addresses: nil)
       @forms = forms
       @members = members
+      @addresses = addresses
     end
 
     def call
@@ -24,7 +25,7 @@ module Intake
 
     private
 
-    attr_reader :forms, :members
+    attr_reader :forms, :members, :addresses
 
     def check(form)
       @form = form
@@ -34,6 +35,7 @@ module Intake
       check_identity
       check_date
       check_contact
+      check_address
       check_payment
       check_consents
       check_other_forms
@@ -130,6 +132,20 @@ module Intake
       @series ||= compared.select(&:number).group_by { |candidate| candidate.number[0, 3] }
                           .transform_values { |group| group.sort_by { |candidate| candidate.parsed_number[:number] } }
       @series.fetch(form.number[0, 3], [])
+    end
+
+    # What a person has read again is right, whatever the services say.
+    def check_address
+      return if @form.reviewed?
+
+      suggested = Contact.email_suggestion(@form["email"], known: members.email_domains)
+      warn(:email_suggested, email: suggested) if suggested
+      return unless addresses
+
+      addresses.tidy(@form)
+      official = addresses.suggestion(@form)
+      warn(:address_suggested, address: official.to_s) if official
+      warn(:address_unknown) if addresses.unknown?(@form)
     end
 
     def check_contact

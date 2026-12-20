@@ -22,11 +22,12 @@ module Intake
     # Anything else can be typed in these.
     FREE = %w[payment_amount occupation].freeze
 
-    def initialize(sheet:, scans:, export_path:, members: MembersFile.new)
+    def initialize(sheet:, scans:, export_path:, members: MembersFile.new, addresses: nil)
       @sheet = sheet
       @pages = scans.pages.index_by(&:name)
       @export_path = export_path
       @members = members
+      @addresses = addresses
       @token = SecureRandom.hex(16)
       update
     end
@@ -48,7 +49,7 @@ module Intake
 
     private
 
-    attr_reader :sheet, :pages, :export_path, :members, :token
+    attr_reader :sheet, :pages, :export_path, :members, :addresses, :token
 
     def show(params, notice: nil)
       forms = sheet.forms
@@ -56,7 +57,7 @@ module Intake
       filter = params["filter"].presence_in(FILTERS) || "todo"
       listed = forms.select { |form| form.state == filter }
       form = params["name"] ? forms.find { |candidate| candidate["source_file"] == params["name"] } : listed.first
-      assigns = { form:, listed:, filter:, token:, counts: forms.map(&:state).tally, missing: @missing,
+      assigns = { form:, suggestions: suggestions(form), listed:, filter:, token:, counts: forms.map(&:state).tally, missing: @missing,
                   notice: notice || (I18n.t("intake.review.still_refused") if params["refused"]) }
       answer(200, ActionController::Base.renderer.render(template: "intake/review", layout: false, assigns:), "text/html; charset=utf-8")
     end
@@ -84,7 +85,27 @@ module Intake
       redirect(name: following(name, before, forms))
     end
 
+    # { field => [value proposed, its text] }, until someone has read the form again.
+    def suggestions(form)
+      return {} if form.nil? || form.reviewed?
+
+      official = addresses&.suggestion(form)
+      email = Contact.email_suggestion(form["email"], known: members.email_domains)
+      { "address" => official&.to_s, "email" => email }.compact
+    end
+
+    # A proposal is taken only if its box was ticked and the field was not changed by hand as well.
+    def accept(form, params)
+      ticked = suggestions(form).select { |field, _text| params["accept_#{field}"] && params[field] == form[field] }
+      params["email"] = ticked["email"] if ticked.key?("email")
+      return unless ticked.key?("address")
+
+      official = addresses.suggestion(form)
+      params.merge!("address" => official.address, "postal_code" => official.postal_code, "city" => official.city)
+    end
+
     def correct(form, params)
+      accept(form, params)
       GROUPS.values.flatten.each { |field| form[field] = params[field].to_s.squish if params.key?(field) }
       form["reviewed"] = params["decision"] == "aside" ? Form::ASIDE : "1"
     end
@@ -103,9 +124,11 @@ module Intake
 
     # Every change is checked against all the other forms at once.
     def update
+      # Outside the lock: the address service may be slow.
+      addresses&.prepare(sheet.forms)
       sheet.update do |forms|
         yield forms if block_given?
-        @missing = Checker.new(forms, members:).call.missing_numbers
+        @missing = Checker.new(forms, members:, addresses:).call.missing_numbers
       end
     end
 

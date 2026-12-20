@@ -2419,6 +2419,7 @@ fr:
       export_help: "Le fichier contiendra les fiches prêtes qui manquent au tableur. Il se charge ensuite dans l'admin, page Import."
       export: "Créer le fichier à importer"
       exported: "%{count} fiches écrites dans %{path}"
+      use: "Utiliser :"
       nothing_marked: "— rien d'entouré —"
       rates:
         "7": "réduit"
@@ -2440,6 +2441,9 @@ fr:
       number_of_another_year: "Numéro de l'année %{year}."
       number_out_of_range: "Numéro en dehors de %{first} à %{last}."
       handwritten: "Fiche écrite à la main, ou qui n'est pas le modèle imprimé 2026 : à relire en entier, surtout le nom, le prénom et les dates."
+      address_suggested: "Adresse officielle proche : %{address}."
+      address_unknown: "Adresse introuvable dans la base nationale."
+      email_suggested: "E-mail sans doute mal écrit, proposition : %{email}."
       postal_code_unusual: "Code postal inhabituel pour %{city}, où l'on trouve surtout : %{usual}."
       answer_unclear: "Réponse à écrire oui ou non (%{field}) : %{value}."
       number_not_in_file: "Numéro en dehors de ceux du fichier (%{first} à %{last})."

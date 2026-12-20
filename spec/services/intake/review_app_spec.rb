@@ -54,6 +54,26 @@ RSpec.describe Intake::ReviewApp do
     expect(form("330")["city"]).to eq("Blagnac")
   end
 
+  it "takes a proposed address or email only when its box is ticked and nobody typed another" do
+    sheet.write(%w[330 331 332].map { |number| intake_form(number, email: "f#{number}@gmial.com", address: "3 chemin de la Gare") })
+    official = Intake::AddressBook::Official.new(address: "3 chemin de la Save", postal_code: "31770", city: "Colomiers")
+    book = instance_double(Intake::AddressBook, prepare: nil, tidy: nil, unknown?: false, suggestion: official)
+    app = described_class.new(sheet:, scans: Intake::Scans.new(dir.join("scans")), export_path: dir.join("a_importer.csv"), addresses: book,
+                              members: Intake::MembersFile.new(dir.join("adherents.csv")))
+    allow(self).to receive(:app).and_return(app)
+    expect(page.css(".proposal").map { |label| label.text.squish }).to eq([ "Utiliser : f330@gmail.com", "Utiliser : 3 chemin de la Save, 31770 Colomiers" ])
+
+    ticked = { accept_address: "1", accept_email: "1", decision: "save" }
+    send_form("/save", name: "330.png", address: "3 chemin de la Gare", email: "f330@gmial.com", **ticked)
+    send_form("/save", name: "331.png", address: "4 rue Juste", email: "juste@example.test", **ticked)
+    send_form("/save", name: "332.png", address: "3 chemin de la Gare", email: "f332@gmial.com", decision: "save")
+
+    expect(sheet.forms.map { |form| form.data.values_at("email", "address", "postal_code") }).to eq([
+      [ "f330@gmail.com", "3 chemin de la Save", "31770" ], [ "juste@example.test", "4 rue Juste", "31000" ], [ "f332@gmial.com", "3 chemin de la Gare", "31000" ]
+    ])
+    expect(sheet.forms.map(&:state)).to all(eq("ready"))
+  end
+
   it "sets a page aside, then writes the file to import once everything is read" do
     send_form("/save", name: "330.png", decision: "aside")
     send_form("/save", name: "331.png", decision: "save")

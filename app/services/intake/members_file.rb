@@ -16,6 +16,9 @@ module Intake
 
     def headers = (exist? ? Imports::MemberRow.parse(path.binread).headers : nil)
 
+    # Providers that at least two members have.
+    def email_domains = @email_domains ||= rows.filter_map { |row| row.email.to_s.split("@", 2).last }.tally.select { |_domain, count| count > 1 }.keys
+
     # Those of a town that at least three members share, most frequent first: to spot a misread digit.
     def postal_codes(town)
       @postal_codes ||= rows.group_by { |row| plain(row.town) }.transform_values do |neighbors|

@@ -24,16 +24,16 @@ RSpec.describe Intake::Exporter do
 
     expect(path.binread.force_encoding("UTF-8")).to eq(<<~CSV.gsub("\n", "\r\n"))
       N° adhérent,N° adhérent fiche,Nom,Prénom,Date de naissance,Adresse,Code postal,Ville,Téléphone,Email,Profession,Spécialité,Droit à l'image,Newsletter,S'investir dans le projet,Montant payé,Type de paiement,Date,Remarques
-      330,26C330,NOM330,Jean-Paul,1990-01-01,1 rue Test,31000,TOULOUSE,06 00 00 03 30,JP@EXAMPLE.TEST,Artisan,,Oui,Non,,10,CB,2026-03-10,"Contact d'urgence : Anne Test, 0611111111 ; Cotisation écrite : carnet de 10"
+      330,26C330,NOM330,Jean-Paul,1990-01-01,1 rue Test,31000,TOULOUSE,06 00 00 03 30,JP@EXAMPLE.TEST,Artisan,,Oui,Non,,10,CB,2026-03-10,"Contact d'urgence : Anne Test, 06 11 11 11 11 ; Cotisation écrite : carnet de 10"
     CSV
   end
 
   it "follows the headers of the spreadsheet at hand, and its line for a number kept in advance" do
     dir.join("adherents.csv").write("#{described_class::HEADERS.join(',')},Autre colonne\n12,26C330,,,,,,,,,,,,,,,,,,\n")
-    export(ready(phone: "+33 6 00 00 03 30"))
+    export(ready(phone: "+32 470 00 03 30"))
 
     expect(lines.headers).to eq([ *described_class::HEADERS, "Autre colonne" ])
-    expect(lines.sole.to_h).to include("N° adhérent" => "12", "Téléphone" => "'+33 6 00 00 03 30", "Autre colonne" => nil)
+    expect(lines.sole.to_h).to include("N° adhérent" => "12", "Téléphone" => "'+32 470 00 03 30", "Autre colonne" => nil)
   end
 
   it "keeps only the Circus forms that are ok, or doubtful but reviewed, in the order of their numbers" do
@@ -46,7 +46,7 @@ RSpec.describe Intake::Exporter do
 
   it "gives a file that the members' import of the admin takes as it is, once" do
     create(:membership_type, :circus, price_cents: 1000)
-    export(ready(phone: "+33 6 00 00 03 30", newsletter: "oui"), ready("331", birth_date: nil, payment_method: "inconnu"))
+    export(ready(phone: "+32 470 00 03 30", newsletter: "oui"), ready("331", birth_date: nil, payment_method: "inconnu"))
 
     reports = Array.new(2) do
       run = create_import_run(path.read, user: User.first || create(:user, :admin))
@@ -56,7 +56,7 @@ RSpec.describe Intake::Exporter do
 
     expect(reports).to eq([ %w[created created], %w[duplicate duplicate] ])
     person = Person.find_by!(member_number: "26C330")
-    expect(person).to have_attributes(full_name: "Prenom NOM330", phone: "+33 6 00 00 03 30", email: "fiche330@example.test", town: "TOULOUSE")
+    expect(person).to have_attributes(full_name: "Prenom NOM330", phone: "+32 470 00 03 30", email: "fiche330@example.test", town: "TOULOUSE")
     expect(person.memberships.sole.started_at).to eq(Date.new(2026, 3, 10))
     expect(person.payments.sole).to have_attributes(total_cents: 1000, payment_method: "cash")
   end

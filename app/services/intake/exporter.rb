@@ -43,19 +43,14 @@ module Intake
       row = form.member_row
       [
         members.line_index(form.number) || form.parsed_number[:number], form.number, row.last_name.upcase, name(row.first_name),
-        row.birth_date&.iso8601, row.address, row.zip_code, row.town&.upcase, phone(row.phone), form["email"]&.upcase,
-        row.occupation, row.specialty, answer(form["image_rights"]), answer(form["newsletter"]), answer(form["get_involved"]),
+        row.birth_date&.iso8601, row.address, row.zip_code, row.town&.upcase, row.phone, form["email"]&.upcase,
+        row.occupation, row.specialty&.upcase_first, answer(form["image_rights"]), answer(form["newsletter"]), answer(form["get_involved"]),
         form["payment_amount"], form["payment_method"], form.date.iso8601, remarks(form)
       ]
     end
 
     # "JEAN-PAUL" => "Jean-Paul"; "Anne-Lise de B" stays as it is.
     def name(text) = text.in?([ text.upcase, text.downcase ]) ? text.downcase.gsub(/\p{L}+/, &:capitalize) : text
-
-    def phone(text)
-      digits = text.to_s.delete("^0-9")
-      digits.match?(/\A0\d{9}\z/) && !text.start_with?("+") ? digits.scan(/../).join(" ") : text
-    end
 
     def answer(text) = text&.capitalize
 
