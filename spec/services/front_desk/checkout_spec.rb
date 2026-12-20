@@ -166,7 +166,7 @@ RSpec.describe FrontDesk::Checkout do
 
     it "lets a volunteer who may only offer memberships add a donation" do
       expect(offered_with_donation.success?).to be(true)
-      expect(person.reload.current_membership).to be_circus
+      expect(person.reload.current_membership).to be_opens_training
     end
 
     it "refuses an offered donation" do
@@ -196,7 +196,7 @@ RSpec.describe FrontDesk::Checkout do
     result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id } ], payment_method: "offered", offer_reason: "Bénévole")
 
     expect(result.success?).to be(true)
-    expect(person.reload.current_membership).to be_circus
+    expect(person.reload.current_membership).to be_opens_training
   end
 
   context "with a reduced rate" do

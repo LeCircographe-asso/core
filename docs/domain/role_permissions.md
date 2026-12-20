@@ -124,6 +124,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`) | ✅ | ✅ | ✅ |
 | Envoyer la notification de fermeture aux adhérents Cirque (`exceptional_closures.notify`) | ✅ | ✅ | ❌ |
 | Modifier la FAQ (`site_pages.manage`) | ✅ | ✅ | ❌ |
+| Modifier les points de repère de la page À propos (`milestones.manage`) | ✅ | ✅ | ❌ |
 | Écrire dans le bloc-notes | ✅ | ✅ | ✅ |
 
 ### Garde serveur et UI
@@ -148,6 +149,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Imports (`Admin::ImportsController`) | ✅ | ✅ | ❌ |
 | Doublons (`Admin::DuplicatesController`) | ✅ | ✅ | ❌ |
 | Rapport d'intégrité des données (`Admin::HealthReportsController`) | ✅ | ❌ | ❌ |
+| Essai SumUp, provisoire (`Admin::SumupTrialsController`, `sumup_trial.run`) | ✅ | ❌ | ❌ |
 | Rôles (`Admin::RolesController`, `Admin::Members::RolesController`) | ✅ | ✅ | ❌ |
 | Messages reçus du formulaire de contact (`Admin::ContactMessagesController`, `contact_messages.manage`) | ✅ | ✅ | ❌ |
 | Planning de la salle (`Admin::RoomBookingsController#planning`) : le bénévole n'y voit que les réservations confirmées, sans lien vers la demande | ✅ | ✅ | ✅ |

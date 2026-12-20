@@ -58,22 +58,13 @@ class Membership < ApplicationRecord
   end
 
   def can_upgrade_to?(membership_type)
-    # Un membre Basic peut passer à Circus
-    # Un membre Circus peut changer de type Circus
     return false if membership_type == self.membership_type
-    return true if basic? && membership_type.circus?
-    return true if circus? && membership_type.circus?
 
-    false
+    # Vers un rang supérieur (Basique → Cirque), ou d'un tarif à l'autre entre adhésions qui ouvrent les entraînements.
+    membership_type.outranks?(self.membership_type) || (opens_training? && membership_type.opens_training?)
   end
 
-  def basic?
-    membership_type&.basic?
-  end
-
-  def circus?
-    membership_type&.circus?
-  end
+  delegate :opens_training?, to: :membership_type
 
   def upgrade_to!(new_membership_type, started_at = Date.current)
     # Vérifier qu'on peut faire l'upgrade
@@ -113,12 +104,15 @@ class Membership < ApplicationRecord
   scope :without_payment, -> { where.not(status: :pending).where.not(id: PaymentLine.where(item_type: "Membership").select(:item_id)) }
   scope :basic, -> { joins(:membership_type).where(membership_types: { category: :basic }) }
   scope :circus, -> { joins(:membership_type).where(membership_types: { category: :circus }) }
+  scope :opening_training, -> { joins(:membership_type).merge(MembershipType.opening_training) }
 
-  # Adhésions en cours par catégorie, en une requête : { active:, basic:, circus: }.
+  scope :in_category, ->(category_id) { joins(:membership_type).where(membership_types: { membership_category_id: category_id }) }
+
+  # Adhésions en cours, en une requête : { active:, by_category: [[catégorie, nombre]] }, dans l'ordre du catalogue.
   # Une seule adhésion en cours par personne, donc active = nombre d'adhérents.
   def self.ongoing_counts
-    by_category = ongoing.joins(:membership_type).group("membership_types.category").count
-    { active: by_category.values.sum, basic: by_category.fetch("basic", 0), circus: by_category.fetch("circus", 0) }
+    counts = ongoing.joins(:membership_type).group("membership_types.membership_category_id").count
+    { active: counts.values.sum, by_category: MembershipCategory.priced.ordered.map { |category| [ category, counts.fetch(category.id, 0) ] } }
   end
 
   private
@@ -130,7 +124,7 @@ class Membership < ApplicationRecord
       broadcast_replace_to(
         current_person,
         target: "membership-status-#{person_id}",
-        partial: "shared/membership_status_tiles",
+        partial: "shared/member_card",
         locals: { person: current_person }
       )
     end

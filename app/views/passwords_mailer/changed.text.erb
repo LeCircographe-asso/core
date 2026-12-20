@@ -1,10 +1,8 @@
-Bonjour <%= @user.email_address %>,
+<%= t("mailers.greeting", name: @user.full_name) %>
 
-Ton mot de passe a été réinitialisé avec succès. Tu peux maintenant te connecter avec ton nouveau mot de passe.
+<%= t("mailers.passwords_mailer.changed.body") %>
 
-⚠️ Tu n'as pas demandé ce changement ?
-Contacte immédiatement notre équipe pour sécuriser ton compte.
+<%= t("mailers.passwords_mailer.changed.warning") %>
 <%= render "shared/mailer/security_contact" %>
 
-Cordialement,
-L'équipe <%= association.name %>
+<%= t("mailers.signature") %>

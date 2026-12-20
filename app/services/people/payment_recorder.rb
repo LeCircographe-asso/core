@@ -7,7 +7,7 @@ module People
 
     Result = Struct.new(:success?, :payment, :payment_lines, :errors, :message, keyword_init: true)
 
-    attr_accessor :person, :recorded_by
+    attr_accessor :person, :recorded_by, :group_offer
 
     attribute :person_id, :integer
     attribute :recorded_by_id, :integer
@@ -47,6 +47,7 @@ module People
           payment_method: payment_method,
           status: status,
           recorded_by: recorder,
+          group_offer: group_offer,
           notes: notes,
           offer_reason: normalized_offer_reason,
           uuid: request_uuid.presence

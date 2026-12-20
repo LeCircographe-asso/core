@@ -1,0 +1,28 @@
+<%# Connexion : email, mot de passe, Google. Renvoyé seul après un changement d'email
+    (ProfileSectionTurboStreams), fenêtre refermée. locals : user. %>
+<%= turbo_frame_tag ProfileSectionDomIds::ACCOUNT_SECTION, target: "_top", class: "block" do %>
+  <% email = tag.button(t("users.space.edit"), type: "button", class: "space-button", data: { modal_open: "email-change-modal" },
+                        aria: { haspopup: "dialog", label: t("settings.show.email_change_cta") }) %>
+  <%= render(layout: "users/space_row", locals: { icon: "fas fa-envelope", title: t("settings.show.field_email"), action: email }) { user.email_address } %>
+
+  <% password = button_to(t("users.space.edit"), request_reset_passwords_path, method: :get, class: "space-button",
+                          aria: { label: t("settings.show.password_reset_cta") },
+                          form: { data: { turbo_confirm: t("settings.show.password_reset_confirm", email: user.email_address) } }) %>
+  <%= render(layout: "users/space_row", locals: { icon: "fas fa-lock", title: t("settings.show.field_password"), action: password }) { t("settings.show.password_hint") } %>
+
+  <%# Google (docs/domain/happy_path_flows.md §10): removing stays possible when the switch is off. %>
+  <% if user.uid.present? %>
+    <% google = button_to(t("settings.show.google_unlink_cta"), google_link_path, method: :delete, class: "space-button",
+                          form: { data: { turbo_confirm: t("settings.show.google_unlink_confirm") } }) %>
+    <%= render(layout: "users/space_row", locals: { icon: "fab fa-google", title: "Google", action: google }) { t("settings.show.google_linked") } %>
+  <% elsif google_sign_in_enabled? %>
+    <% google = button_to(t("settings.show.google_link_short"), "/auth/google_oauth2", method: :post, class: "space-button",
+                          form: { data: { turbo: false } }, aria: { label: t("settings.show.google_link_cta") }) %>
+    <%= render(layout: "users/space_row", locals: { icon: "fab fa-google", title: "Google", action: google }) { t("settings.show.google_hint") } %>
+  <% end %>
+
+  <%= render layout: "users/space_modal",
+             locals: { id: "email-change-modal", title: t("settings.show.email_change_modal_title"), content_id: ProfileSectionDomIds::EMAIL_CHANGE } do %>
+    <%= render "settings/email_change_step", user:, step: user.email_change_pending? ? :code : :address %>
+  <% end %>
+<% end %>

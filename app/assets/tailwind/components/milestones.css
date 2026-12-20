@@ -1,0 +1,315 @@
+/*
+ * « Points de repère » (pages/about/_milestones). Une seule grille : la photo et son texte occupent
+ * tout le cadre, la barre des années se pose dans la rangée laissée libre (--milestones-bar).
+ * Téléphone : titre, photo, années, texte. Ordinateur : photo avec le texte dessus, puis titre et années.
+ */
+@layer components {
+  .milestones {
+    --milestones-photo: 17rem;
+    --milestones-bar: 6.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto var(--milestones-photo) var(--milestones-bar) auto;
+    overflow: hidden;
+  }
+
+  .milestones__header {
+    grid-area: 1 / 1;
+    padding: 1.5rem 1.25rem 1rem;
+    text-align: center;
+  }
+
+  .milestones__header > * + * {
+    margin-top: 0.5rem;
+  }
+
+  /* ── Photo et texte ──────────────────────────────────────────────────── */
+  .milestones__panels {
+    grid-area: 2 / 1 / 5 / 2;
+  }
+
+  .milestones__panel {
+    display: grid;
+    grid-template-rows: var(--milestones-photo) auto;
+    row-gap: var(--milestones-bar);
+  }
+
+  .milestones__photo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--brand-primary);
+  }
+
+  .milestones__photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .milestones__photo img[data-failed] {
+    visibility: hidden;
+  }
+
+  .milestones__big-year,
+  .milestones__year,
+  .milestones__key {
+    font-family: var(--font-circographe);
+    line-height: 1;
+  }
+
+  .milestones__big-year {
+    color: #fff;
+    font-size: 5.5rem;
+  }
+
+  .milestones__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    min-height: 11rem;
+    padding: 0.25rem 1.25rem 1.5rem;
+  }
+
+  /* Sur téléphone, l'année est déjà lisible sur la touche choisie, juste au-dessus. */
+  .milestones__year {
+    display: none;
+    color: var(--brand-primary);
+    font-size: 2.875rem;
+  }
+
+  .milestones__status {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 25%, white);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--brand-primary) 10%, white);
+    color: var(--brand-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .milestones__status--future {
+    border: 1px dashed var(--color-gray-400);
+    background: #fff;
+    color: var(--color-gray-600);
+  }
+
+  /* ── Années ──────────────────────────────────────────────────────────── */
+  .milestones__bar {
+    grid-area: 3 / 1;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: 0 0.5rem;
+  }
+
+  .milestones__rail {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Le fil qui relie les touches */
+  .milestones__rail::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1px) 0.5rem auto;
+    height: 2px;
+    background: color-mix(in srgb, var(--brand-primary) 25%, white);
+  }
+
+  .milestones__track {
+    position: relative; /* offsetLeft des touches mesuré depuis la piste */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Marges pour que la première et la dernière année puissent venir au centre */
+    padding: 1rem calc(50% - 2rem);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .milestones__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .milestones__key {
+    flex: 0 0 4rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--brand-primary);
+    border-radius: 9999px;
+    background: #fff;
+    /* Cercle intérieur d'une touche de machine à écrire */
+    box-shadow:
+      inset 0 0 0 4px #fff,
+      inset 0 0 0 5px color-mix(in srgb, var(--brand-primary) 25%, white),
+      0 4px 8px rgba(0, 0, 0, 0.18);
+    color: var(--brand-primary);
+    cursor: pointer;
+    font-size: 1rem;
+    scroll-snap-align: center;
+    transition: transform 0.25s, background-color 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.25s;
+  }
+
+  .milestones__key--future:not([data-active], :hover) {
+    border-style: dashed;
+  }
+
+  .milestones__key:hover,
+  .milestones__key[data-active] {
+    border-color: var(--brand-accent);
+    background: var(--brand-accent);
+    box-shadow:
+      inset 0 0 0 4px var(--brand-accent),
+      inset 0 0 0 5px rgba(255, 255, 255, 0.6),
+      0 6px 10px rgba(0, 0, 0, 0.2);
+    color: #fff;
+  }
+
+  .milestones__key[data-active] {
+    transform: translateY(-0.5rem);
+  }
+
+  .milestones__key:focus-visible,
+  .milestones__arrow:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+  }
+
+  .milestones__arrow {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    color: var(--brand-primary);
+    transition: background-color 0.2s, opacity 0.2s;
+  }
+
+  .milestones__arrow:hover {
+    background-color: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  }
+
+  .milestones__arrow:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  /* ── Changement d'année ──────────────────────────────────────────────── */
+  .milestones__panel--enter .milestones__photo img {
+    animation: milestones-fade 0.45s ease-out;
+  }
+
+  .milestones__panel--enter .milestones__text {
+    animation: milestones-rise 0.35s ease-out;
+  }
+
+  @keyframes milestones-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes milestones-rise {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+
+  @media (min-width: 40rem) {
+    .milestones {
+      --milestones-photo: 24rem;
+    }
+
+    .milestones__header {
+      padding-top: 2.5rem;
+    }
+
+    .milestones__text {
+      min-height: 9rem;
+      padding: 0.25rem 2.5rem 2.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .milestones {
+      --milestones-bar: 12rem;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto var(--milestones-bar);
+      column-gap: 2rem;
+    }
+
+    .milestones__header {
+      grid-area: 2 / 1;
+      align-self: center;
+      padding: 0 0 0 2.5rem;
+      text-align: left;
+    }
+
+    .milestones__bar {
+      grid-area: 2 / 2;
+      gap: 0.75rem;
+      padding: 0 2.5rem 0 0;
+    }
+
+    .milestones__panels {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+
+    /* Photo et texte dans la même case : un texte long agrandit la photo au lieu de déborder. */
+    .milestones__panel {
+      grid-template-rows: minmax(29rem, auto);
+      row-gap: 0;
+    }
+
+    .milestones__photo,
+    .milestones__text {
+      grid-area: 1 / 1;
+    }
+
+    .milestones__big-year {
+      padding-left: 29rem;
+      font-size: clamp(9rem, 16vw, 13rem);
+    }
+
+    .milestones__text {
+      position: relative;
+      align-self: end;
+      gap: 0.75rem;
+      width: 27rem;
+      min-height: 0;
+      margin: 2.5rem;
+      padding: 1.875rem 2rem;
+      border-radius: 1.5rem;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .milestones__year {
+      display: block;
+    }
+
+    /* Toutes les années d'un coup d'œil ; elles rétrécissent un peu, puis défilent s'il y en a trop. */
+    .milestones__track {
+      justify-content: space-between;
+      padding: 1rem 0.5rem;
+      scroll-snap-type: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .milestones__key {
+      flex: 0 1 4.875rem;
+      min-width: 3.75rem;
+      font-size: 1.25rem;
+    }
+  }
+}

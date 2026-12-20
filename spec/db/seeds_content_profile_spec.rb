@@ -21,12 +21,27 @@ RSpec.describe "db/seeds.rb content-only profile (staging / production)" do
 
   %w[production staging].each do |env_name|
     context "in #{env_name}" do
-      it "seeds FAQ, board members and partners on an empty database" do
+      it "seeds FAQ, board members, partners and milestones on an empty database" do
         run_seeds_as(env_name)
 
         expect(Faq.count).to be_positive
         expect(BoardMember.count).to be_positive
         expect(Partner.count).to be_positive
+        expect(Milestone.all).to be_present.and all(satisfy { |milestone| milestone.photo.attached? })
+      end
+
+      it "creates a milestone without its demo photo when the file is missing" do
+        original = Rails.method(:root)
+        missing = instance_double(Pathname, exist?: false)
+        root = original.call
+        allow(Rails).to receive(:root).and_return(root)
+        allow(root).to receive(:join).and_call_original
+        allow(root).to receive(:join).with("app/assets/images", "hero_14.webp").and_return(missing)
+
+        expect { capture_stdout { load root.join("db/seeds/milestones.rb") } }.to output(/hero_14/).to_stderr
+
+        expect(Milestone.find_by(year: 2022).photo).not_to be_attached
+        expect(Milestone.find_by(year: 2023).photo).to be_attached
       end
 
       it "imports the static gallery photos with their image attached" do

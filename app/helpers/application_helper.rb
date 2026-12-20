@@ -17,13 +17,12 @@ module ApplicationHelper
     options
   end
 
-  # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
-  # 1 €, 7,50 € : montants affichés à la française (les prix sont stockés en centimes).
-  def euros(cents)
-    cents = cents.to_i
-    number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u", precision: (cents % 100).zero? ? 0 : 2)
+  # 1 €, 7,50 € ; avec `decimals: true` : 1,00 € (voir Priceable.format_euros).
+  def euros(cents, decimals: :auto)
+    Priceable.format_euros(cents, decimals: decimals)
   end
 
+  # « lea@exemple.fr » -> « l***@exemple.fr » : confirme l'adresse sans l'exposer.
   def mask_email(email)
     local, domain = email.to_s.split("@", 2)
     return email.to_s if local.blank? || domain.blank?
@@ -77,26 +76,6 @@ module ApplicationHelper
     authenticated? && authorized_roles.include?(Current.user.system_role)
   end
 
-  def render_card_component(title:, description:, image:, alt_text:, link:, button_text:)
-    render partial: "shared/card",
-           locals: { title: title,
-                     description: description,
-                     image: image,
-                     alt_text: alt_text,
-                     link: link,
-                     button_text: button_text }
-  end
-
-  def render_card_component_reverse(title:, description:, image:, alt_text:, link:, button_text:)
-    render partial: "shared/card_reverse",
-           locals: { title: title,
-                     description: description,
-                     image: image,
-                     alt_text: alt_text,
-                     link: link,
-                     button_text: button_text }
-  end
-
   def flash_class(level)
     case level.to_sym
     when :notice, :success
@@ -131,6 +110,12 @@ module ApplicationHelper
     assignments[identifier] = (fixed if fixed && images.include?(fixed)) || images.sample || fallback
   end
 
+  # `sizes` of an image that takes half of a public page. Past the page width (.page-container,
+  # components/layout.css) the image stops growing: "50vw" would fetch the 1800px file for nothing.
+  def half_page_image_sizes
+    "(min-width: 2000px) 720px, (min-width: 1152px) 576px, (min-width: 768px) 50vw, 100vw"
+  end
+
   # image_tag with the 800px copy from app/assets/images/small, when there is one, so that phones
   # do not download the 1800px original. `sizes` is the displayed width (HTML syntax).
   def responsive_image_tag(source, sizes: "100vw", **options)
@@ -138,6 +123,13 @@ module ApplicationHelper
     return image_tag(source, **options) unless source.is_a?(String) && source.start_with?("hero_") && asset_available?(small)
 
     image_tag(source, srcset: { small => "800w", source => "1800w" }, sizes: sizes, **options)
+  end
+
+  # The association's logo, shown 160px wide at most: the 320px copy from app/assets/images/small is
+  # enough except on the sharpest phones. width and height keep its place while it loads.
+  def logo_tag(**options)
+    image_tag("logo.webp", srcset: { "small/logo.webp" => "320w", "logo.webp" => "647w" }, sizes: "160px",
+              width: 647, height: 240, **options)
   end
 
   def available_hero_images(except: [])

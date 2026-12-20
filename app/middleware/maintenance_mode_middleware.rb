@@ -62,7 +62,7 @@ class MaintenanceModeMiddleware
   def static_asset_request?(request)
     return false unless get_or_head?(request)
 
-    request.path.start_with?("/assets/") || %w[/icon.png /icon.svg /robots.txt].include?(request.path)
+    request.path.start_with?("/assets/") || %w[/icon.png /icon.svg /email-logo.png /email-icon.png /robots.txt].include?(request.path)
   end
 
   def get_or_head?(request)

@@ -16,7 +16,6 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include('name="contribution_formula[name]"')
-      expect(response.body).to include('name="contribution_formula[membership_type_id]"')
     end
 
     it "is forbidden for a volunteer" do
@@ -29,30 +28,30 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
   describe "POST /admin/contribution_formulas" do
     it "creates a new catalog formula" do
-      membership_type = person.current_membership.membership_type
+      create(:membership_type, category: :circus)
 
       expect do
         post admin_contribution_formulas_path, params: {
           contribution_formula: {
-            name: "Trimestre - #{membership_type.name}",
+            name: "Trimestre",
             description: "Accès aux cours pendant 3 mois",
-            duration: "trimester",
-            rate_kind: "standard",
-            membership_type_id: membership_type.id,
-            price_euros: "60.00",
-            effective_from: Date.current
+            duration_value: "3",
+            duration_unit: "month",
+            rate_id: Rate.for_key(:standard).id,
+            price_euros: "60.00"
           }
         }
       end.to change(ContributionFormula, :count).by(1)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
-      expect(ContributionFormula.order(:created_at).last.price_cents).to eq(6_000)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
+      expect(ContributionFormula.order(:created_at).last)
+        .to have_attributes(price_cents: 6_000, sessions_count: nil, lendable: false, effective_from: Date.current, terms: "Séances illimitées pendant 3 mois")
     end
 
     it "re-renders the form with errors when invalid" do
       expect do
         post admin_contribution_formulas_path, params: {
-          contribution_formula: { name: "", duration: "trimester" }
+          contribution_formula: { name: "", duration_value: "3", duration_unit: "month" }
         }
       end.not_to change(ContributionFormula, :count)
 
@@ -61,15 +60,56 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
 
     it "is forbidden for a volunteer" do
       login_as(volunteer)
-      membership_type = person.current_membership.membership_type
 
       expect do
         post admin_contribution_formulas_path, params: {
-          contribution_formula: { name: "X", duration: "trimester", rate_kind: "standard", membership_type_id: membership_type.id, price_euros: "10.00", effective_from: Date.current }
+          contribution_formula: { name: "X", duration_value: "3", duration_unit: "month", price_euros: "10.00" }
         }
       end.not_to change(ContributionFormula, :count)
 
       expect(response).to redirect_to(admin_dashboard_index_path)
+    end
+  end
+
+  describe "adding a formula open to every circus membership" do
+    let!(:circus_type) { create(:membership_type, category: :circus, price_cents: 1000) }
+
+    it "asks neither for a membership type nor for a validity nobody reads" do
+      get new_admin_contribution_formula_path
+
+      expect(response.body).not_to include("contribution_formula[membership_type_id]", "contribution_formula[validity_days]")
+    end
+
+    it "creates a pack from its name, price and sessions" do
+      post admin_contribution_formulas_path, params: {
+        contribution_formula: { name: "Carnet de 5", duration_value: "", duration_unit: "month", price_euros: "17", sessions_count: "5", lendable: "1" }
+      }
+
+      expect(ContributionFormula.for_circus_members.current_versions.find_by(name: "Carnet de 5"))
+        .to have_attributes(price_cents: 1700, sessions_count: 5, lendable: true, expires?: false, terms: "5 séances, sans expiration")
+    end
+
+    it "refuses a formula without a duration or a number of sessions" do
+      expect do
+        post admin_contribution_formulas_path, params: { contribution_formula: { name: "Sans fin", duration_value: "", sessions_count: "", price_euros: "10" } }
+      end.not_to change(ContributionFormula, :count)
+
+      expect(Nokogiri::HTML(response.body).at_css("[role=alert]").text).to include("Indiquez une durée, un nombre de séances, ou les deux.")
+    end
+
+    it "starts a new version when the name was archived" do
+      create(:contribution_formula, name: "Mensuel", duration: :trimester, membership_type: circus_type).archive!(user: admin)
+
+      post admin_contribution_formulas_path, params: { contribution_formula: { name: "Mensuel", duration_value: "1", duration_unit: "month", price_euros: "25" } }
+
+      expect(ContributionFormula.current_versions.find_by!(name: "Mensuel")).to have_attributes(version: 2, price_cents: 2500)
+    end
+
+    it "shows a new formula on the public page, with what it gives" do
+      create(:contribution_formula, name: "Mensuel", membership_type: circus_type, duration: nil, duration_value: 1, duration_unit: "month", price_cents: 2500)
+      get adhesion_path
+
+      expect(Nokogiri::HTML(response.body).css("main li").map { |li| li.text.squish }).to include("Mensuel Séances illimitées pendant 1 mois 25 €")
     end
   end
 
@@ -84,7 +124,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
       get edit_admin_contribution_formula_path(formula)
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Tarif standard")
+      expect(response.body).to include("Plein")
       expect(response.body).not_to include('name="contribution_formula[price_cents]"')
       expect(response.body).not_to include('name="contribution_formula[duration]"')
       expect(response.body).not_to include('name="contribution_formula[rate_kind]"')
@@ -103,7 +143,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
       get admin_contribution_formula_path(formula)
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Tarif standard")
+      expect(response.body).to include("Plein")
     end
   end
 
@@ -113,7 +153,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
         contribution_formula: { name: formula.name, description: "Nouvelle description" }
       }
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.description).to eq("Nouvelle description")
     end
 
@@ -137,7 +177,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
         post change_price_admin_contribution_formula_path(formula), params: { price: "30.00", reason: "Correction" }
       end.not_to change(ContributionFormula, :count)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.price_cents).to eq(3000)
     end
 
@@ -169,12 +209,12 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
     it "closes the version and moves it from the catalog listing to the archived list" do
       post archive_admin_contribution_formula_path(formula)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.current_version?).to be false
 
-      get admin_contribution_formulas_path
-      expect(assigns(:contribution_formulas)).not_to include(formula)
-      expect(assigns(:archived_contribution_formulas)).to include(formula)
+      get admin_hubs_memberships_path
+      expect(assigns(:formulas)).not_to include(formula)
+      expect(assigns(:archived_formulas)).to include(formula)
     end
 
     it "is forbidden for a volunteer" do
@@ -191,12 +231,12 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
     it "reopens the version and moves it back to the catalog listing" do
       post unarchive_admin_contribution_formula_path(formula)
 
-      expect(response).to redirect_to(admin_contribution_formulas_path)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
       expect(formula.reload.current_version?).to be true
 
-      get admin_contribution_formulas_path
-      expect(assigns(:contribution_formulas)).to include(formula)
-      expect(assigns(:archived_contribution_formulas)).not_to include(formula)
+      get admin_hubs_memberships_path
+      expect(assigns(:formulas)).to include(formula)
+      expect(assigns(:archived_formulas)).not_to include(formula)
     end
 
     it "refuses when a newer version of the same name is already current" do

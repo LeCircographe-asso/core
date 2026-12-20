@@ -102,58 +102,7 @@
 </section>
 <% end %>
 
-<section class="public-surface-bordered p-6 sm:p-10 mt-12">
-  <header class="text-center mb-8 space-y-2">
-    <p class="section-eyebrow"><%= t("views.pages.about.history.eyebrow") %></p>
-    <h2 class="text-2xl sm:text-3xl font-semibold text-gray-800"><%= t("views.pages.about.history.heading") %></h2>
-  </header>
-  <%#
-    Éditer les entrées ici — status: :past | :present | :future
-    Ordre : de la plus récente à la plus ancienne (à venir, en cours, puis le passé).
-    Passer show_future: false pour masquer les étapes à venir.
-  %>
-  <% history = [
-    {
-      year:   "2027",
-      title:  t("views.pages.about.history.y2027.title"),
-      body:   t("views.pages.about.history.y2027.body"),
-      status: :future
-    },
-    {
-      year:   "2026",
-      title:  t("views.pages.about.history.y2026.title"),
-      body:   t("views.pages.about.history.y2026.body"),
-      status: :present
-    },
-    {
-      year:   "2025",
-      title:  t("views.pages.about.history.y2025.title"),
-      body:   t("views.pages.about.history.y2025.body"),
-      status: :past
-    },
-    {
-      year:   "2024",
-      title:  t("views.pages.about.history.y2024.title"),
-      body:   t("views.pages.about.history.y2024.body"),
-      status: :past
-    },
-    {
-      year:   "2023",
-      title:  t("views.pages.about.history.y2023.title"),
-      body:   t("views.pages.about.history.y2023.body"),
-      status: :past
-    },
-    {
-      year:   "2022",
-      title:  t("views.pages.about.history.y2022.title"),
-      body:   t("views.pages.about.history.y2022.body"),
-      status: :past
-    }
-  ] %>
-  <%# Téléphone et tablette : ruban d'années qui glisse ; ordinateur (lg) : tambour qui tourne. %>
-  <div class="lg:hidden"><%= render "shared/timeline_ribbon", entries: history %></div>
-  <div class="max-lg:hidden max-w-3xl mx-auto"><%= render "shared/timeline_drum", entries: history %></div>
-</section>
+<%= render "pages/about/milestones", milestones: @milestones if @milestones.present? %>
 
 <% if @partners.present? %>
 <section class="public-surface-bordered p-4 sm:p-10 mt-8 sm:mt-12" data-gsap-reveal="self">

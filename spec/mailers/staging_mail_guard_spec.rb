@@ -85,7 +85,7 @@ RSpec.describe StagingMailGuard do
 
   describe "end to end through a real mailer" do
     it "redirects a membership reminder addressed to a member" do
-      membership = create(:membership)
+      membership = create(:membership, started_at: 11.months.ago.to_date, ended_at: 30.days.from_now.to_date)
       mail = UserMailer.membership_expiration_reminder(membership).message
 
       expect(apply(mail, redirect_to: "tests@team.org")).to eq(:redirected)

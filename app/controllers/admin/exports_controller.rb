@@ -7,6 +7,7 @@ module Admin
     require_permission "exports.run"
 
     def index
+      add_breadcrumb t(".page_title"), nil
       @exports = Exports::Catalog::ALL
     end
 

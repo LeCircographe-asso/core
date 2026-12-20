@@ -102,7 +102,7 @@ class PaymentLine < ApplicationRecord
       amount_cents: amount_cents,
       description: I18n.t("payment_line.descriptions.contribution_formula",
                           name: contribution_formula.name,
-                          duration: contribution_formula.duration)
+                          duration: contribution_formula.preset || contribution_formula.terms)
     )
   end
 

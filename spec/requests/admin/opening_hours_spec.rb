@@ -14,7 +14,7 @@ RSpec.describe "Admin::OpeningHours", type: :request do
       get admin_opening_hours_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Horaires d'ouverture")
+      expect(response.body).to include(ERB::Util.html_escape("Horaires d'ouverture"))
       expect(response.body).to include("14:00 - 22:00")
     end
   end

@@ -123,13 +123,26 @@ RSpec.describe "Admin front desk", type: :request do
         end.not_to have_enqueued_mail(AccountActivationMailer, :invite)
       end
 
-      it "re-renders the form with its errors when the birth date is missing" do
+      it "re-renders the form with its errors when the last name is missing" do
         expect do
-          post admin_front_desk_people_path, params: { quick_person: { first_name: "Tom", last_name: "Fil", birth_date: "" } }
+          post admin_front_desk_people_path, params: { quick_person: { first_name: "Tom", last_name: "", birth_date: "" } }
         end.not_to change(Person, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('value="Tom"')
+      end
+
+      it "offers to confirm a namesake, then creates the person" do
+        create(:person, first_name: "Tom", last_name: "Fil")
+        attributes = { first_name: "Tom", last_name: "Fil", birth_date: "" }
+
+        post admin_front_desk_people_path, params: { quick_person: attributes }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("quick_person[confirm_namesake]")
+
+        expect do
+          post admin_front_desk_people_path, headers: turbo_stream, params: { quick_person: attributes.merge(confirm_namesake: "1") }
+        end.to change(Person, :count).by(1)
       end
     end
 

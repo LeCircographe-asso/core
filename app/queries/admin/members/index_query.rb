@@ -19,7 +19,7 @@ module Admin
         Person.active.includes(
           :user,
           :member_number_histories,
-          memberships: :membership_type,
+          memberships: { membership_type: :membership_category },
           contributions: :contribution_formula
         )
       end
@@ -40,6 +40,8 @@ module Admin
           relation.with_user_account
         when "without_user_account"
           relation.without_user_account
+        when /\Acategory_(\d+)\z/
+          relation.where(id: Membership.ongoing.in_category(Regexp.last_match(1)).select(:person_id))
         else
           relation
         end

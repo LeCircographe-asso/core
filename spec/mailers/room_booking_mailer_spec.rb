@@ -15,7 +15,15 @@ RSpec.describe RoomBookingMailer do
 
     expect(mail.to).to eq([ booking.contact_email ])
     expect(mail.reply_to).to eq([ AssociationProfile.email ])
-    expect(mail.subject).to eq("[#{AssociationProfile.name}] Réservation confirmée : Cie du Vent")
+    expect(mail.subject).to eq("[Le Circographe · Salle] Réservation confirmée : Cie du Vent")
+  end
+
+  it "adds the team's note, escaped in HTML and as typed in text" do
+    mail = described_class.with(room_booking: booking, note: "Clé & badge <b>ici</b>\nÀ bientôt").confirmed
+
+    expect(mail.html_part.body.decoded).to include(CGI.escapeHTML("Un mot de l'équipe"), "Clé &amp; badge &lt;b&gt;ici&lt;/b&gt;")
+    expect(mail.text_part.body.decoded).to include("Clé & badge <b>ici</b>\nÀ bientôt")
+    expect(deliver(:confirmed).text_part.body.decoded).not_to include("Un mot de l'équipe")
   end
 
   it "replies to the address that received the request" do
@@ -37,7 +45,7 @@ RSpec.describe RoomBookingMailer do
       text = deliver(status).text_part.body.decoded
 
       expect(text).to include(I18n.t("room_bookings.date_range", from: I18n.l(booking.starts_on, format: :long), to: I18n.l(booking.ends_on, format: :long)))
-      expect(text).not_to include("Trapèze fixe", AssociationProfile.address)
+      expect(text).not_to include("Trapèze fixe", "Adresse de la salle")
     end
   end
 

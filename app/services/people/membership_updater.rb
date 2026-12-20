@@ -90,7 +90,7 @@ module People
       end
 
       MembershipRequirements.validate!(person, type)
-      return if type.circus? || person.currently_active_contributions.none?
+      return if type.opens_training? || person.currently_active_contributions.none?
 
       raise I18n.t("services.errors.membership_correction.active_contributions")
     end
@@ -98,7 +98,7 @@ module People
     # YYTNNN: the letter says Circus (C) or Basic (U). Returns the new number, or nil when it did not change.
     def match_member_number!(membership, user)
       person = membership.person
-      wanted = membership.membership_type.circus? ? "CIRQUE" : "BASIQUE"
+      wanted = membership.membership_type.number_type
       current_code = MemberNumbers::Policy.parse(person.member_number)&.dig(:type_code)
       return if current_code.nil? || current_code == MemberNumbers::Policy.type_code_for(wanted)
 

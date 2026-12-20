@@ -259,22 +259,6 @@ RSpec.describe Person, type: :model do
     end
   end
 
-  describe '#formatted_member_number' do
-    it "returns 'Non assigné' when no member number" do
-      person = Person.new(member_number: nil)
-      expect(person.formatted_member_number).to eq('Non assigné')
-    end
-
-    it 'formats member number when present' do
-      person = Person.new(member_number: '25U001')
-      allow(MemberNumbers).to receive(:parse).with('25U001').and_return({
-                                                                                                  year: '2025', type: 'Basique', number: 1
-                                                                                                })
-
-      expect(person.formatted_member_number).to eq('2025 - Basique - #1')
-    end
-  end
-
   describe '#member_number_details' do
     it 'returns nil when no member number' do
       person = Person.new(member_number: nil)
@@ -441,6 +425,14 @@ RSpec.describe Person, type: :model do
       person = create(:person, birth_date: nil, is_minor: true)
 
       expect(person.reload.is_minor).to be true
+    end
+
+    it 'gives and takes back the reduced rate with the box when birth_date is absent' do
+      person = create(:person, birth_date: nil, is_minor: true)
+      expect(person).to have_attributes(reduced_rate_eligible: true, reduced_rate_reason: 'Mineur')
+
+      person.update!(is_minor: false)
+      expect(person).to have_attributes(reduced_rate_eligible: false, reduced_rate_reason: nil)
     end
 
     it 'updates is_minor when birth_date is changed' do

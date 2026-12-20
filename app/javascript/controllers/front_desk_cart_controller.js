@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // activées seulement avec une adhésion Cirque, total indicatif. Le montant encaissé est celui
 // calculé par FrontDesk::Checkout côté serveur.
 export default class extends Controller {
-  static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error", "paymentMethod"]
+  static targets = ["query", "results", "rows", "row", "payer", "donation", "total", "empty", "submit", "error", "paymentMethod", "groupOffers", "groupOffer"]
   static values = { searchUrl: String, peopleUrl: String, newPersonUrl: String, addError: String, initialPersonId: String, initialDonation: Boolean, debounceMs: { type: Number, default: 250 } }
 
   // Ouvert depuis la fiche membre (?person_id=) : la personne arrive directement dans le panier.
@@ -110,6 +110,7 @@ export default class extends Controller {
   refresh() {
     this.rowTargets.forEach((row) => this.toggleContributions(row))
     this.ensurePayer()
+    this.refreshGroupOffers()
 
     const empty = this.rowTargets.length === 0
     this.emptyTarget.hidden = !empty
@@ -142,6 +143,33 @@ export default class extends Controller {
     fieldset.querySelector("[data-role='needs-circus']").hidden = eligible
   }
 
+  // Un forfait est proposé quand le panier a exactement son nombre d'adhésions, et qu'il fait payer moins.
+  refreshGroupOffers() {
+    if (!this.hasGroupOffersTarget) return
+
+    this.groupOfferTargets.forEach((offer) => {
+      const { count, cents } = this.groupMemberships(offer)
+      const fits = !this.offered() && count === Number(offer.dataset.peopleCount) && cents > Number(offer.dataset.priceCents)
+      const input = offer.querySelector("input")
+      if (!fits && input.checked) this.groupOffersTarget.querySelector("input[value='']").checked = true
+      offer.hidden = input.disabled = !fits
+      offer.querySelector("[data-role='usual-price']").textContent = this.formatEuros(cents)
+    })
+    this.groupOffersTarget.hidden = this.groupOfferTargets.every((offer) => offer.hidden)
+  }
+
+  // Les adhésions cochées que ce forfait remplace : combien, et leur prix habituel.
+  groupMemberships(offer) {
+    const inputs = this.rowTargets.flatMap((row) => [...row.querySelectorAll(`input[data-category-id="${offer.dataset.categoryId}"]:checked`)])
+    return { count: inputs.length, cents: inputs.reduce((sum, input) => sum + Number(input.dataset.priceCents), 0) }
+  }
+
+  // Ce que le forfait choisi fait gagner.
+  groupDiscountCents() {
+    const offer = this.groupOfferTargets.find((target) => target.querySelector("input:checked"))
+    return offer ? this.groupMemberships(offer).cents - Number(offer.dataset.priceCents) : 0
+  }
+
   ensurePayer() {
     if (this.payerTargets.length === 0 || this.payerTargets.some((input) => input.checked)) return
 
@@ -160,7 +188,7 @@ export default class extends Controller {
       .flatMap((row) => [...row.querySelectorAll("input[type='radio'][data-price-cents]:checked:not(:disabled)")])
       .reduce((sum, input) => sum + Number(input.dataset.priceCents), 0)
 
-    return items + this.donationCents()
+    return items - this.groupDiscountCents() + this.donationCents()
   }
 
   donationCents() {

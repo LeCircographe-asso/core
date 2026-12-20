@@ -17,7 +17,7 @@ module Admin
         @query = params[:q].to_s.strip
         found = PersonNameSearch.call(query: @query, exclude_ids: params[:exclude_ids], limit: RESULTS_LIMIT + 1)
                                 .merge(Person.active)
-                                .includes(memberships: :membership_type).to_a
+                                .includes(memberships: { membership_type: :membership_category }).to_a
         @people = found.first(RESULTS_LIMIT)
         @more_results = found.size > RESULTS_LIMIT
       end
@@ -43,7 +43,8 @@ module Admin
       private
 
       def quick_person_params
-        params.expect(quick_person: %i[first_name last_name birth_date email phone emergency_contact_name emergency_contact_phone invite_account])
+        params.expect(quick_person: %i[first_name last_name birth_date is_minor email phone emergency_contact_name
+                                             emergency_contact_phone invite_account confirm_namesake])
       end
     end
   end

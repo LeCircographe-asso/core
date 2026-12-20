@@ -30,22 +30,16 @@ module Admin
         payments.where(status: :cancel).count
       end
 
-      def format_currency(amount_cents)
-        return "0,00 €" if amount_cents.blank? || amount_cents.zero?
-
-        number_to_currency(amount_cents / 100.0, unit: "€", separator: ",", delimiter: " ")
-      end
-
       def total_amount_formatted
-        format_currency(total_amount)
+        helpers.euros(total_amount, decimals: true)
       end
 
       def total_donation_formatted
-        format_currency(total_donation)
+        helpers.euros(total_donation, decimals: true)
       end
 
       def total_offered_formatted
-        format_currency(total_offered)
+        helpers.euros(total_offered, decimals: true)
       end
     end
   end

@@ -38,11 +38,14 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `disclosure` (menu mobile, « Mon espace ») | `popover` place le panneau dans la couche du dessus ; sans *anchor positioning* (pas encore partout), il perd sa position sous le bouton. |
 | `smooth_scroll` | Les animations GSAP d'apparition décalent les blocs : un saut d'ancre natif tombe à côté. |
 | `clickable_row` (liste des adhérents) | Un lien « étiré » (`::after` sur toute la ligne) empêche de sélectionner un email ou un téléphone à la souris. Le contrôleur ignore le clic qui termine une sélection de texte. |
+| `file_picker` (helper `file_picker form.file_field(…)`, tous les champs fichier) | Le navigateur écrit « Choose File / No file chosen » dans sa propre langue, sans moyen de le traduire. Le vrai champ reste, transparent, par-dessus notre bouton ; le JS écrit le nom du fichier choisi. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
 | `sortable` (FAQ, partenaires, CA) | Glisser-déposer à la souris, et ↑ ↓ pour le doigt et le clavier (le glisser HTML ne marche pas au toucher). Chaque déplacement envoie l'ordre au serveur ; en cas d'échec la page se recharge. |
+| `faq_search` (`/faq`) | Recherche instantanée, et un seul thème affiché à la fois. Les autres sont cachés par le CSS `@media (scripting: enabled)` : sans JS, toute la FAQ reste lisible. |
 | `details_anchor` (FAQ hors de `/faq`) | Une ancre vers un `<details>` le fait défiler à l'écran mais le laisse fermé : le contrôleur l'ouvre. Sur `/faq`, `faq_search` le fait. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
 | `lightbox` (galerie) | La visionneuse est une `<dialog>` ; le JS change de photo (flèches, clavier, balayage au doigt avec GSAP Observer) et fait grandir la photo depuis sa vignette (GSAP). Avec « mouvement réduit », elle s'ouvre et se ferme d'un coup. |
+| `milestones` (points de repère, `/about`) | La touche choisie montre la photo et le texte de son année. Le CSS ne sait ni rendre « choisie » l'année centrée au doigt, ni tenir les attributs ARIA. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).
 
@@ -52,6 +55,7 @@ FAQ, partenaires, CA, types d'adhésion, formules de cotisation : une seule pré
 
 - En-tête : `admin/shared/list_header` (titre, ligne de résumé, boutons dans le bloc).
 - Lignes : `admin/shared/list_row`, dans un cadre blanc arrondi. Le contenu vient du bloc ; « Modifier » et « ✕ » restent visibles (pas d'apparition au survol). Passer `label:` : il nomme ↑ ↓ et ✕ pour les lecteurs d'écran.
+- Points de repère : même présentation, mais classés par année (pas de `sortable`).
 - Ordre manuel : `sortable: true`, et la liste dans `admin/shared/sortable_list` (action `reorder` du contrôleur).
 - Anciennes versions d'un tarif : `admin/shared/archived_versions`.
 - Prix : helper `euros(cents)` (« 1 € », « 7,50 € »). Pluriels : `pluralize`, règles françaises dans `config/initializers/inflections.rb`.
@@ -62,15 +66,21 @@ FAQ, partenaires, CA, types d'adhésion, formules de cotisation : une seule pré
 - Une `<dialog>` ouverte avec un `translate` ou un `scale` autre que `none` devient le repère de ses enfants en `position: fixed` : l'état ouvert utilise `none`.
 - **Case à cocher Rails** : `check_box` écrit avant la case un champ caché du même nom (la valeur envoyée quand elle est décochée). En JS, chercher `input[type="checkbox"][name="…"]`, sinon on lit le champ caché.
 - **Lien actif et ancres** : le serveur ne voit jamais le `#ancre` d'une URL. Un lien vers une ancre n'est donc jamais surligné seul ; c'est le lien de la page qui l'est.
-- **Apparition au défilement** : `data-gsap-reveal="self"` (le bloc monte), `data-gsap-reveal` (ses blocs montent en cascade), `data-gsap-reveal-line` (trait qui se déroule), dans `public_animations.js`. Ne jamais cacher un bloc en CSS (`opacity: 0`) en attendant le JS : sans JS ou avec « mouvement réduit », il resterait invisible. Pas sur un ancêtre d'une carte Leaflet ni d'une visionneuse (`position: fixed`) : le `transform` de l'apparition les décale.
+- **Apparition au défilement** : `data-gsap-reveal="self"` (le bloc monte), `data-gsap-reveal` (ses blocs montent en cascade), `data-gsap-reveal-line` (trait qui se déroule), dans `public_animations.js`. Ne jamais cacher un bloc en CSS (`opacity: 0`) en attendant le JS : sans JS ou avec « mouvement réduit », il resterait invisible. C'est aussi ce qui retarde le plus l'affichage sur téléphone (accueil, Lighthouse mobile : LCP de 6 s à 2 s une fois le titre visible d'office). En haut de page, une animation part de la position affichée et y revient (`home_animations.js`). Pas sur un ancêtre d'une carte Leaflet ni d'une visionneuse (`position: fixed`) : le `transform` de l'apparition les décale.
 - Pas de `onclick`, `onchange` ni `style="…"` dans une vue : la CSP les bloque sans message.
 
 ## Assets (Propshaft, Tailwind, Importmap)
 
 - **Tailwind v4** : pas de `tailwind.config.js`. Entrée `app/assets/tailwind/application.css`, sortie `app/assets/builds/tailwind.css`. Lancer `bin/dev`. Pas de Sass.
 - **Styles neufs ignorés** : supprimer `public/assets` (reste d'une précompilation), puis redémarrer le serveur.
+- **Largeur des pages et grands écrans** : `.page-container`, `.page-container-wide` et `.admin-short-list` prennent leur largeur dans les variables `--page-width*` de `components/layout.css` : les régler là, pas dans les vues. Une page plus étroite ajoute `max-w-*`.
+  - Dès 2000 px de large (`--breakpoint-wide`, donc un écran 2560 même zoomé à 125 %), ces variables augmentent. Le site public grandit aussi en entier (`font-size: 112.5%` sur `html`) ; l'admin garde sa taille de texte.
+  - La variante `wide:` sert à changer une disposition (ex. Accueil en deux colonnes, `components/front_desk.css`). Les formulaires et les textes longs restent étroits.
+  - Pas de `min-h-screen` dans les vues admin : `.admin-layout` fait déjà la hauteur de l'écran, la page défilerait toujours (`spec/config/page_width_spec.rb`).
+  - Une image sur une demi-page publique : `responsive_image_tag …, sizes: half_page_image_sizes`.
 - **Admin** : le décalage du menu vient seulement du `padding-left` de `.admin-main` (260 px, 70 px replié). Pas de marge ni de largeur calculée.
-- **CDN** : seulement Font Awesome, CSS Leaflet et Umami. Le reste est servi en local.
+- **CDN** : seulement le CSS de Leaflet, et Umami sur son propre domaine. Le reste est servi en local.
+- **Font Awesome 6.0.0** (gratuit) est servi en local : `vendor/assets/stylesheets/font-awesome.css`, polices `fa-*.woff2` dans `app/assets/images/fonts/`. Le CDN bloquait l'affichage de chaque page et recevait l'adresse IP des visiteurs. Pour changer de version : reprendre `css/all.min.css` et les trois `.woff2`, avec les modifications notées en tête du fichier.
 - **GSAP 3** : **un seul module ESM** servi via importmap (`vendor/javascript/gsap-bootstrap.js`), regénéré avec `bundle exec rake gsap:bootstrap` (*esbuild*) à partir des sources réduites sous `vendor/javascript/gsap/` (≈15 fichiers — uniquement le graphe d’imports du bootstrap ; pas tout le tarball npm). **Pourquoi bundle** : avec Propshaft, les imports relatifs multi-fichiers GSAP **404** sans fichier unique. Entrée du bundle : `app/javascript/lib/gsap/register.esbuild-entry.js`. **Pas de CDN GSAP.**
 - **Modules lourds hors préchargement** : chaque page précharge les modules épinglés sans `preload: false`. Trix et Action Text (~550 Ko) ne sont chargés que par les formulaires à texte riche (`render "shared/rich_text_editor_js"`, module `rich_text_editor`) ; Leaflet (~160 Ko) est importé à la demande par `map_controller`. Un nouveau module lourd ou rare : `preload: false`. Mesure du 2026-12-14 : ~285 Ko de JS préchargé par page publique (contre ~1 Mo avant).
 - **Carrousels** : plus de Swiper, du CSS scroll-snap (`components/carousel.css`) et `carousel_controller.js` pour les flèches.

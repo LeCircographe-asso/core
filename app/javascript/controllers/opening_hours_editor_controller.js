@@ -62,30 +62,8 @@ export default class extends Controller {
   updatePreview(day, value) {
     if (!this.hasPreviewContainerTarget) return
 
-    const rows = this.previewContainerTarget.querySelectorAll("tr")
-    rows.forEach((row) => {
-      const rowText = row.textContent.toLowerCase()
-      if (!rowText.includes(day.toLowerCase())) return
-
-      const hourCell = row.querySelector("td:nth-child(2)")
-      if (!hourCell) return
-
-      if (value.toLowerCase() === "fermé") {
-        hourCell.innerHTML = `
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-            <i class="fas fa-times-circle mr-1"></i>
-            Fermé
-          </span>
-        `
-      } else {
-        hourCell.innerHTML = `
-          <span class="text-gray-800">
-            <i class="far fa-clock text-brand-primary mr-1 hidden sm:inline"></i>
-            ${value}
-          </span>
-        `
-      }
-    })
+    const hours = this.previewContainerTarget.querySelector(`[data-hours-of="${day}"]`)
+    if (hours) hours.textContent = value
   }
 
   initializeSelectors(day, timeValue) {
@@ -117,7 +95,8 @@ export default class extends Controller {
 
   setInputValue(name, value) {
     const input = this.element.querySelector(`select[name="${name}"]`)
-    if (input) input.value = value
+    // The lists hold "0" and "9", the saved hours "00" and "09".
+    if (input) input.value = String(Number(value))
   }
 
   timeInputFor(day) {

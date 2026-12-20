@@ -1,0 +1,79 @@
+/*
+ * Accueil (admin/front_desks/show) : une colonne, puis deux dès un écran de PC (`xl`).
+ * À gauche la recherche et le panier ; à droite le paiement, qui reste visible quand on défile.
+ */
+@layer components {
+  .front-desk {
+    @apply max-w-4xl space-y-6 py-6;
+
+    /* Charte : le violet montre ce qui est choisi. */
+    & input:is([type="radio"], [type="checkbox"]) {
+      @apply border-gray-300 text-brand-accent focus:ring-brand-accent;
+    }
+  }
+
+  .front-desk-form {
+    @apply space-y-4;
+  }
+
+  /* Un choix du panier (adhésion, cotisation, forfait) : toute la case se clique. */
+  .front-desk-choice {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800 transition-colors hover:border-brand-accent/50;
+
+    &:has(:checked) {
+      @apply border-brand-accent bg-brand-accent/5 font-medium;
+    }
+
+    &:has(:disabled) {
+      @apply cursor-not-allowed border-gray-200 bg-transparent opacity-50 hover:border-gray-200;
+    }
+  }
+
+  @variant xl {
+    .front-desk {
+      display: grid;
+      max-width: 96rem;
+      /* La dernière ligne prend la hauteur en trop : le panier ne s'étire pas si le paiement est plus haut. */
+      grid-template: repeat(4, auto) 1fr / minmax(0, 1fr) 20rem;
+      column-gap: 1.5rem;
+    }
+
+    /* Le formulaire s'efface : ses blocs se placent dans la grille, à côté de la recherche. */
+    .front-desk-form {
+      display: contents;
+    }
+
+    .front-desk > *,
+    .front-desk-form > * {
+      grid-column: 1;
+      margin-block: 0;
+    }
+
+    .front-desk > .front-desk-full {
+      grid-column: 1 / -1;
+    }
+
+    .front-desk-form > .front-desk-cart {
+      margin-top: 1.5rem;
+    }
+
+    .front-desk-form > .front-desk-errors {
+      margin-top: 1rem;
+    }
+
+    .front-desk-form > .front-desk-payment {
+      grid-area: 2 / 2 / span 4;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      max-height: calc(100dvh - 3rem);
+      overflow-y: auto;
+    }
+  }
+
+  @variant wide {
+    .front-desk {
+      grid-template-columns: minmax(0, 1fr) 28rem;
+    }
+  }
+}

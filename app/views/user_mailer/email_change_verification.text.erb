@@ -1,11 +1,12 @@
-Bonjour,
+<% scope = "mailers.user_mailer.email_change_verification" %>
+<%= t("mailers.hello") %>
 
-Tu as demandé à changer l'adresse email de ton compte <%= association.name %>.
+<%= t("#{scope}.body") %>
 
-Code de vérification : <%= @code %>
+<%= @code %>
 
-Ce code expire dans <%= @ttl_minutes %> minutes.
-
-Si tu n'es pas à l'origine de cette demande, ignore simplement cet email.
-
+<%= t("#{scope}.validity", minutes: @ttl_minutes) %>
+<%= t("#{scope}.ignore") %>
 <%= render "shared/mailer/security_contact" %>
+
+<%= t("mailers.signature") %>

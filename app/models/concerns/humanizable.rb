@@ -42,20 +42,6 @@ module Humanizable
     end
   end
 
-  def contribution_duration_humanized
-    case duration
-    when "day" then "Journée"
-    when "trimester" then "Trimestriel"
-    when "annual" then "Annuel"
-    when "pack10" then "Carnet de 10"
-    else duration.humanize
-    end
-  end
-
-  def duration_humanized
-    contribution_duration_humanized
-  end
-
   # Méthodes de classe pour les humanizations
   class_methods do
     def humanize_payment_method(method)

@@ -19,8 +19,9 @@ RSpec.describe DonationMailer, type: :mailer do
       mail = described_class.receipt_email(receipt)
 
       expect(mail.to).to eq([ payment.person.email ])
-      expect(mail.body.parts.find { |part| part.content_type.start_with?("text/html") }.decoded)
-        .to include(I18n.t("mailers.donation_mailer.receipt_email.title"))
+      [ mail.html_part, mail.text_part ].each do |part|
+        expect(part.decoded.force_encoding("UTF-8")).to include(receipt.number, "Merci pour ton soutien")
+      end
       expect(mail.attachments.map(&:filename)).to eq([ "recu-don-#{receipt.number}.pdf" ])
     end
 

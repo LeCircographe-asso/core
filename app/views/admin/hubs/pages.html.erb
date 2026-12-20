@@ -1,16 +1,9 @@
-<% content_for :title, "Pages statiques" %>
+<% content_for :title, t(".title") %>
 
-<div class="min-h-screen py-12">
+<div class="py-6">
   <div class="page-container max-w-3xl">
-    <!-- Header -->
-    <div class="mb-12">
-      <%= link_to admin_dashboard_index_path, class: "text-sm text-gray-600 hover:text-gray-900 mb-6 inline-flex items-center" do %>
-        <i class="fas fa-arrow-left mr-2"></i> Retour au dashboard
-      <% end %>
-
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">Pages statiques</h1>
-      <p class="text-gray-600">Sélectionnez la page à modifier</p>
-    </div>
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
 
     <!-- Selection Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -39,6 +32,22 @@
             </div>
             <h2 class="text-lg font-semibold text-gray-900 mb-3">Partenaires</h2>
             <p class="text-sm text-gray-600 mb-6">Gérer les partenaires de l'asso</p>
+            <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary text-xs font-medium group-hover:bg-brand-primary group-hover:text-white transition-colors">
+              Modifier <i class="fas fa-arrow-right ml-2"></i>
+            </span>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Points de repère -->
+      <div class="group">
+        <%= link_to admin_milestones_path, class: "block h-full" do %>
+          <div class="surface-card h-full p-8 hover:shadow-lg transition-all duration-300 flex flex-col items-center justify-center text-center">
+            <div class="w-16 h-16 bg-gradient-to-br from-brand-primary to-brand-primary-dark rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+              <i class="fas fa-timeline text-white text-2xl"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Points de repère</h2>
+            <p class="text-sm text-gray-600 mb-6">Gérer les années de la page À propos</p>
             <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-brand-primary/10 text-brand-primary text-xs font-medium group-hover:bg-brand-primary group-hover:text-white transition-colors">
               Modifier <i class="fas fa-arrow-right ml-2"></i>
             </span>

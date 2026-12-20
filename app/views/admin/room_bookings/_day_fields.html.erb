@@ -15,7 +15,7 @@
   </div>
   <div class="space-y-1 pb-1 text-sm">
     <%= day.label :unused, class: "flex items-center gap-2 text-gray-700" do %>
-      <%= day.check_box :unused %> <%= RoomBookingDay.human_attribute_name(:unused) %>
+      <%= day.check_box :unused, class: "rounded border-gray-300 text-brand-primary focus:ring-brand-accent" %> <%= RoomBookingDay.human_attribute_name(:unused) %>
     <% end %>
     <%= day.hidden_field :_destroy, data: { nested_rows_target: "destroy" } %>
     <button type="button" data-action="nested-rows#remove" class="text-red-600 hover:underline"><%= t("admin.room_bookings.form.remove_day") %></button>

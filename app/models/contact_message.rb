@@ -5,7 +5,7 @@
 class ContactMessage < ApplicationRecord
   include BroadcastsSidebarBadge
 
-  broadcasts_sidebar_badge :contact_messages, -> { pending.count }
+  broadcasts_sidebar_badge :contact_messages, -> { to_handle.count }
 
   CATEGORIES = %w[general technical creative_hosting partnership].freeze
   LEGACY_CATEGORIES = { "residence" => "creative_hosting" }.freeze
@@ -35,6 +35,14 @@ class ContactMessage < ApplicationRecord
   before_create :link_person
 
   scope :recent, -> { order(created_at: :desc) }
+  # Une demande de salle se suit dans « Réservations de salle » : elle n'est pas comptée deux fois.
+  scope :to_handle, -> { FeatureFlag.enabled?(:room_booking) ? pending.where.missing(:room_booking) : pending }
+
+  # « [Contact · Sujet] Nom » : le même objet pour la notification et la réponse, afin que tout
+  # l'échange garde son étiquette dans Gmail.
+  def email_subject
+    I18n.t("mailers.contact_mailer.new_message.subject", category: I18n.t("contact_messages.categories.#{category}"), name: name)
+  end
 
   def recipient_email = self.class.recipient_email_for(category)
 

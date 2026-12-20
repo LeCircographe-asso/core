@@ -6,6 +6,7 @@ module Admin
     before_action :set_faq, only: %i[edit update destroy]
 
     def index
+      add_breadcrumb "FAQ", nil
       @faqs = Faq.ordered.group_by(&:label)
       @labels = Faq::LABELS
     end
