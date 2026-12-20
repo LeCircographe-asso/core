@@ -29,28 +29,37 @@
                   class: "inline-flex w-full min-w-0 items-center justify-center rounded-full border-2 border-white/60 bg-white/10 px-5 py-3 text-base font-medium text-white backdrop-blur-sm transition-colors duration-300 hover:border-brand-accent hover:bg-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent sm:w-auto sm:min-w-[15rem] sm:px-8 sm:py-4 sm:text-lg" %>
     </div>
 
-    <%= render "shared/scroll_hint_arrow", section_id: "opening-hours", position_class: "absolute bottom-6 left-1/2 -translate-x-1/2 sm:bottom-28 md:bottom-32" %>
+    <%# Fenêtre basse : la flèche descend, puis disparaît quand elle passerait sur les boutons. %>
+    <%= render "shared/scroll_hint_arrow", section_id: "opening-hours", position_class: "absolute bottom-6 left-1/2 -translate-x-1/2 sm:bottom-28 md:bottom-32 sm:[@media(max-height:780px)]:bottom-4! [@media(max-height:600px)]:hidden! sm:max-[843px]:[@media(max-height:660px)]:hidden!" %>
 
   </section>
 
   <section class="w-full px-4 sm:px-6 lg:px-8 flex justify-center">
-    <div id="main-content" class="w-full max-w-5xl wide:max-w-6xl space-y-12 mt-12 sm:mt-16 transition-opacity duration-500">
+    <div class="mt-12 w-full max-w-5xl space-y-6 sm:mt-16 wide:max-w-6xl">
       <section class="relative bg-transparent" aria-labelledby="community-highlights">
         <h2 id="community-highlights" class="sr-only"><%= t("views.home.index.key_information") %></h2>
 
-        <div class="grid gap-8 lg:gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start" data-gsap-reveal>
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" data-gsap-reveal>
           <article class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#0C2F2B] via-brand-primary-dark to-brand-primary text-white shadow-2xl p-5 sm:p-8 lg:p-10" data-gsap-reveal-item>
             <%= render "shared/exceptional_closure_ribbon" if @exceptional_closure&.in_effect? %>
             <header class="space-y-2 sm:space-y-3 text-center lg:text-left">
-              <p class="text-sm leading-normal uppercase tracking-[0.35em] text-white/75"><%= t("views.home.index.hours_eyebrow") %></p>
-              <h2 id="opening-hours" class="text-xl sm:text-3xl font-semibold leading-normal"><%= t("views.home.index.hours_heading") %></h2>
-              <p class="text-sm sm:text-base text-white/80 max-w-2xl mx-auto lg:mx-0 leading-normal">
+              <p class="text-sm leading-normal uppercase tracking-[0.35em] text-white"><%= t("views.home.index.hours_eyebrow") %></p>
+              <h2 id="opening-hours" class="panel-title text-white"><%= t("views.home.index.hours_heading") %></h2>
+              <p class="mx-auto max-w-2xl text-base leading-normal text-white lg:mx-0">
                 <%= t("views.home.index.hours_intro") %>
               </p>
             </header>
 
-            <div class="mt-4 sm:mt-7 bg-white/95 text-gray-900 rounded-[20px] shadow-xl p-4 sm:p-6">
-              <%= render "shared/opening_hours", schedule: @opening_hours, table: true, compact: true, show_freshness: true, closure: @exceptional_closure %>
+            <%# Aujourd'hui en grand : la question qu'on se pose en arrivant. Une fermeture exceptionnelle l'annonce déjà dans la liste. %>
+            <% today, today_hours = @opening_hours.to_a.find { |day, _hours| day.to_s == OpeningHour.today_key } %>
+            <% if today && !@exceptional_closure&.in_effect? %>
+              <p class="mt-5 rounded-[20px] bg-white px-4 py-4 text-gray-900 shadow-xl sm:mt-7 sm:px-6 sm:py-5" data-today-hours>
+                <span class="block text-lg font-semibold leading-normal"><%= t("views.home.index.today", day: today) %></span>
+                <span class="block text-[clamp(1.75rem,9vw,2.25rem)] font-bold leading-tight tabular-nums text-brand-primary sm:text-5xl"><%= today_hours.to_s.casecmp?("fermé") ? t("views.shared.opening_hours.closed") : today_hours %></span>
+              </p>
+            <% end %>
+            <div class="<%= @exceptional_closure&.in_effect? ? "mt-5 sm:mt-7" : "mt-3" %> overflow-hidden rounded-[20px] bg-white py-2 text-gray-900 shadow-xl">
+              <%= render "shared/opening_hours", schedule: @opening_hours, large: true, show_freshness: true, closure: @exceptional_closure %>
             </div>
 
             <section class="relative mt-4 rounded-[20px] border border-white/20 bg-white/10 p-4 text-left shadow-lg backdrop-blur-sm"
@@ -89,25 +98,22 @@
             </section>
           </article>
 
-          <div class="flex flex-col gap-5" data-gsap-reveal-item>
-            <turbo-frame id="events_upcoming" loading="lazy" src="<%= upcoming_events_path %>" target="_top" class="block">
-          <%= render "home/upcoming_events", events: @upcoming_events %>
-        </turbo-frame>
-            <div class="text-center">
-              <%= link_to page_path("association", anchor: "fonctionnement"),
-                          class: "public-cta-pill" do %>
-                <%= t("views.home.index.self_management_cta") %>
-              <% end %>
-            </div>
-          </div>
+          <%# Aussi haut que les horaires sur ordinateur. %>
+          <turbo-frame id="events_upcoming" loading="lazy" src="<%= upcoming_events_path %>" target="_top" class="flex flex-col [&>.event-poster]:flex-1" data-gsap-reveal-item>
+            <%= render "home/upcoming_events", events: @upcoming_events %>
+          </turbo-frame>
         </div>
       </section>
-      <section class="public-surface p-6 sm:p-8 space-y-4 text-center" aria-labelledby="find-us">
-        <h2 id="find-us" class="section-eyebrow leading-normal"><%= t("views.home.index.find_us") %></h2>
-        <address class="not-italic text-xl sm:text-2xl font-semibold text-gray-800 text-balance"><%= t("views.home.index.address") %></address>
-        <p class="text-gray-600 max-w-2xl mx-auto"><%= t("views.home.index.find_us_body") %></p>
-        <%= link_to t("views.home.index.map_and_access"), page_path("contact_us", anchor: "map"),
-                    class: "public-cta-pill" %>
+      <section class="public-surface flex flex-col gap-6 p-6 text-center sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:text-left" aria-labelledby="find-us">
+        <div class="space-y-2">
+          <h2 id="find-us" class="panel-title"><%= t("views.home.index.find_us") %></h2>
+          <address class="text-xl font-bold not-italic leading-snug text-gray-900 sm:text-2xl"><%= association.street %><br><%= association.postal_code %> <%= association.city %></address>
+          <p class="max-w-xl text-base leading-normal text-gray-900 max-lg:mx-auto"><%= t("views.home.index.find_us_body") %></p>
+        </div>
+        <div class="flex shrink-0 flex-col gap-3 text-center">
+          <%= link_to t("views.home.index.map_and_access"), page_path("contact_us", anchor: "map"), class: "btn-primary justify-center" %>
+          <%= link_to t("views.home.index.self_management_cta"), page_path("association", anchor: "fonctionnement"), class: "btn-tertiary justify-center" %>
+        </div>
       </section>
     </div>
   </section>

@@ -44,6 +44,19 @@ RSpec.describe "Public pages meta", type: :request do
     expect(response.body).to include("<title>#{I18n.t('views.pages.newsletter_unsubscribe_success.page_title')}</title>")
   end
 
+  # The background is a dark photo: a text put straight on it, without a panel or a hero, cannot be read.
+  it "keeps the titles of these two pages on a panel or a hero, with a way back" do
+    get upcoming_events_path
+    page = Nokogiri::HTML(response.body)
+    expect(page.css("main").size).to eq(1)
+    expect(page.at_css(".public-hero-shell h1").text).to eq(I18n.t("events.upcoming.heading"))
+
+    get page_path("newsletter_unsubscribe_success")
+    panel = Nokogiri::HTML(response.body).at_css("main .public-surface")
+    expect(panel.at_css("h1").text).to eq(I18n.t("views.pages.newsletter_unsubscribe_success.heading"))
+    expect(panel.at_css("a")["href"]).to eq(root_path)
+  end
+
   it "names the browser tab of the sign-in pages" do
     get new_session_path
     expect(response.body).to include("<title>Se connecter</title>")

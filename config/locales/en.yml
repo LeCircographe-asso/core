@@ -1814,13 +1814,8 @@ en:
       opening_hours:
         volunteers: "Depending on volunteers"
         next_opening: "Next opening: %{day}, %{hours}"
-        week: Week of %{from} to %{to}
-        caption: This week's opening hours
-        day: Day
-        hours: Hours
         today: Today
         closed: Closed
-        none_yet: No opening hours available yet.
         none: No opening hours available.
         exceptional_closure: Exceptional closure
         until: until %{date}
@@ -1845,10 +1840,12 @@ en:
       navbar:
         open_menu: Open menu
         place: The Place
+        place_overview: Overview
         circus: Circus
-        graphic_arts: Graphic Arts
+        graphic_arts: Graphic arts
         how_it_works: How it works
-        activities: Our Activities
+        activities: Our activities
+        programme: Programme
         join: Join
         about: About
         contact: Contact us
@@ -1863,11 +1860,8 @@ en:
         sign_in: Sign in
         sign_up: Sign up
         sign_up_disabled_reason: Online account creation is temporarily unavailable.
-        association: Association
-        news: News
-        our_news: Our news
+        association: The association
         photo_gallery: Photo gallery
-        events: Our Events
       scroll_hint:
         down_to_main: Scroll to main content
       footer:
@@ -2009,7 +2003,7 @@ en:
         page_title: 'Le Circographe - Newsletter unsubscribe'
         heading: You have unsubscribed from the newsletter
         thanks: "Thank you for reading us. You can sign up again whenever you like, at the bottom of any page."
-        back: You can now go back to our website and keep browsing.
+        back: "Back to the site"
       terms:
         meta_description: 'Terms of use of the Le Circographe website and services.'
       privacy_policy:
@@ -2235,10 +2229,6 @@ en:
     home:
       upcoming_events:
         heading: Upcoming events
-        badge: Next event
-        discover: Discover the event
-        date_tbd_line_1: Date
-        date_tbd_line_2: to come
         empty_html: "It's quiet for now. No event is planned in the near future. Sign up for %{link} to hear about the next dates."
         newsletter_link: the newsletter
       index:
@@ -2252,9 +2242,9 @@ en:
         hours_eyebrow: Opening hours
         hours_heading: When can you drop by?
         hours_intro: Check this week's opening slots and plan your next visit to Le Circographe.
+        today: "Today, %{day}"
         self_management_cta: Discover self-management & volunteering
         find_us: Find us
-        address: 97 bis Boulevard de Suisse, 31200 Toulouse
         find_us_body: 'Open training, walls painted by the artists of the place and a warm atmosphere: drop by whenever you like, you are welcome.'
         map_and_access: See the map and directions
         install:
@@ -2450,6 +2440,7 @@ en:
       page_title: 'Le Circographe - Coming up'
       eyebrow: Events
       heading: 'Coming up at Le Circographe'
+      all: "See all our activities"
     show:
       info: "Practical info"
       place: "Place"

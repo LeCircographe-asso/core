@@ -1,10 +1,11 @@
-<%# Bandeau d'une page publique sans contenu propre dans son bandeau (pages légales, actualités).
-    locals : image (repère de hero_image), title ; le bloc, facultatif, passe sous le titre. %>
+<%# Bandeau d'une page publique sans contenu propre dans son bandeau (pages légales, actualités, événements à venir).
+    locals : image (repère de hero_image), title, eyebrow (facultatif) ; le bloc, facultatif, passe sous le titre. %>
 <% body = capture { yield } %>
 <section class="public-hero-shell">
   <%= responsive_image_tag hero_image(image), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
   <div class="hero-overlay"></div>
   <div class="hero-panel public-hero-panel-centered">
+    <% if local_assigns[:eyebrow] %><p class="public-hero-eyebrow"><%= eyebrow %></p><% end %>
     <h1 class="public-hero-title text-balance"><%= title %></h1>
     <% if body.present? %><p class="public-hero-body"><%= body %></p><% end %>
   </div>

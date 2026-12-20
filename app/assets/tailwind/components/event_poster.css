@@ -10,6 +10,11 @@
     background: linear-gradient(to top, rgb(8 20 18 / 0.9), rgb(8 20 18 / 0.68) calc(100% - 6rem), transparent);
   }
 
+  /* Accueil : l'affiche est étroite, le texte la couvre presque. Voile plus dense, pour lire sans effort. */
+  .event-poster--dense .event-poster__text {
+    background: linear-gradient(to top, rgb(8 20 18 / 0.95), rgb(8 20 18 / 0.82) calc(100% - 6rem), transparent);
+  }
+
   .event-poster__eyebrow {
     @apply text-sm font-medium uppercase tracking-[0.25em];
   }

@@ -1,17 +1,17 @@
 <% content_for :title, t("events.upcoming.page_title") %>
-<main class="w-full px-4 sm:px-6 lg:px-8 py-12">
-  <div class="max-w-5xl wide:max-w-6xl mx-auto space-y-8">
-    <header class="text-center space-y-2">
-      <p class="section-eyebrow"><%= t("events.upcoming.eyebrow") %></p>
-      <h1 class="text-3xl font-semibold text-gray-800"><%= t("events.upcoming.heading") %></h1>
-    </header>
 
-    <%= render "events/upcoming_frame", events: @events %>
+<div class="space-y-6 pb-12">
+  <%= render layout: "shared/page_hero", locals: { image: :news_hero, title: t(".heading"), eyebrow: t(".eyebrow") } do %><% end %>
 
-    <div class="text-center">
-      <%= link_to "Voir tous les événements", page_path("news", anchor: "evenements"),
-                  class: "inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-brand-primary border-2 border-brand-primary rounded-full shadow-sm hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300" %>
+  <% if @events.any? %>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <% @events.each do |event| %>
+        <%= render "shared/event_card", event: event %>
+      <% end %>
     </div>
-  </div>
-</main>
+  <% else %>
+    <%= render "shared/events_empty_state" %>
+  <% end %>
 
+  <p class="text-center"><%= link_to t(".all"), page_path("news", anchor: "evenements"), class: "btn-primary shadow-lg" %></p>
+</div>

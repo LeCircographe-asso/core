@@ -68,7 +68,7 @@ RSpec.describe "Admin::FeatureFlags", type: :request do
 
     get page_path("news")
     expect(response).to have_http_status(:success)
-    expect(response.body).not_to include("news-tab-actus", "news-panel-actus", "accordion-actualites-body", "translation_missing")
+    expect(response.body).not_to include("news-tab-actus", "news-panel-actus", "translation_missing")
     expect(response.body).to include("news-panel-avenir")
     [ blog_path(blog), newsletter_blogs_path, latest_blogs_path ].each do |path|
       get path

@@ -357,8 +357,10 @@ RSpec.describe 'Public pages content', type: :request do
         expect(response.body).to include('aria-hidden="true"')
         # Sous-menus de la navbar mobile : <details>/<summary> natifs (état ouvert/fermé annoncé par le navigateur).
         expect(response.body).to include('<summary class="mobile-nav-toggle accordion-summary">')
-        # Horaires : un vrai tableau, avec son titre et ses en-têtes.
-        expect(response.body).to include('<caption', 'scope="col"')
+        # Horaires : une vraie liste, un jour par ligne. Une seule zone « contenu principal ».
+        page = Nokogiri::HTML(response.body)
+        expect(page.css('[data-hours-of]').pluck('data-hours-of')).to eq(%w[lundi mardi mercredi jeudi vendredi samedi dimanche])
+        expect(page.css('#main-content').size).to eq(1)
       end
     end
 
