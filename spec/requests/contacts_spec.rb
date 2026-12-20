@@ -142,6 +142,21 @@ RSpec.describe "Contacts", type: :request do
         expect(RoomBooking.last).to have_attributes(requester_notified_status: "received", requester_notified_at: be_present)
       end
 
+      it "announces the request to the team's devices and opens the booking, not the message", :push_notifications do
+        admin_device = create(:push_subscription, user: create(:user, :admin))
+        create(:push_subscription, user: create(:user, :volunteer))
+
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }.to have_enqueued_job(PushNotificationJob).once
+        expect(PushNotificationJob).to have_been_enqueued.with(
+          admin_device, title: "Nouvelle demande de salle", path: admin_room_booking_path(RoomBooking.last),
+                        body: "Du #{I18n.l(Date.current + 10, format: :long)} au #{I18n.l(Date.current + 12, format: :long)}"
+        )
+
+        hosting_params[:room_booking] = booking_params.merge(ends_on: booking_params[:starts_on])
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }.to have_enqueued_job(PushNotificationJob).once
+          .with(admin_device, hash_including(body: I18n.l(Date.current + 10, format: :long)))
+      end
+
       it "sends no acknowledgement for a plain message" do
         expect { post submit_contact_path, params: params.merge(category: "creative_hosting"), as: :turbo_stream }
           .not_to have_enqueued_mail(RoomBookingMailer)

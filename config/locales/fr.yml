@@ -1636,6 +1636,8 @@ fr:
   push_notifications:
     contact_message:
       title: Nouveau message de contact
+    room_booking:
+      title: Nouvelle demande de salle
     membership_expiration:
       title: Ton adhésion se termine bientôt
       body: "Elle est valable jusqu'au %{date}. Pense à la renouveler."

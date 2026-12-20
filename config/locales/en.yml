@@ -2160,6 +2160,8 @@ en:
   push_notifications:
     contact_message:
       title: New contact message
+    room_booking:
+      title: New room request
     membership_expiration:
       title: Your membership ends soon
       body: "It is valid until %{date}. Remember to renew it."
