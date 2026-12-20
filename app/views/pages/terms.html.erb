@@ -1,14 +1,8 @@
 <% content_for :title, "#{association.name} - CGU" %>
 <% content_for :description, t("views.pages.terms.meta_description") %>
 
-<%= render layout: "shared/legal_page_shell" do %>
-  <!-- Title -->
-  <h1 class="mb-10 text-3xl font-bold text-center md:text-5xl">
-    Conditions Générales d'Utilisation (CGU)
-  </h1>
-            <p class="mb-5 text-sm font-bold text-center sm:text-base">
-                Dernière mise à jour le <%= l(LegalTexts.updated_on(:terms), format: :long) %>
-            </p>
+<%= render layout: "shared/legal_page_shell",
+           locals: { title: "Conditions Générales d'Utilisation (CGU)", updated: "Dernière mise à jour le #{l(LegalTexts.updated_on(:terms), format: :long)}" } do %>
             <p class="mb-8 text-sm sm:text-base">
                 Bienvenue sur <%= association.name %>, une plateforme dédiée à la découverte, à l'inscription, et à la participation aux activités proposées par notre association. Ces Conditions Générales d'Utilisation (CGU) définissent les règles d'utilisation de notre site et les droits et obligations des utilisateurs.
             </p>
