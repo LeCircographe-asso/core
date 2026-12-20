@@ -5,12 +5,7 @@
   <div class="page-container">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t("#{scope}.title", line: @row.line_number) %></h1>
-        <p class="text-white/80 mt-1"><%= t("#{scope}.subtitle", filename: @row.import_run.filename) %></p>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("#{scope}.title", line: @row.line_number), subtitle: t("#{scope}.subtitle", filename: @row.import_run.filename) } do %><% end %>
 
     <% if @row.message %>
       <p class="mb-6 rounded-md bg-amber-50 p-3 text-sm text-amber-900" role="status">

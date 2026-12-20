@@ -43,9 +43,9 @@ RSpec.describe "Public pages meta", type: :request do
 
   it "names an admin page without its own title after its last breadcrumb" do
     login_as(create(:user, :admin))
-    get new_admin_event_path
+    get admin_partners_path
 
-    expect(response.body).to include("<title>#{I18n.t('breadcrumbs.admin.events.new_event')}</title>")
+    expect(response.body).to include("<title>#{I18n.t('breadcrumbs.admin.partners.index')}</title>")
   end
 
   it "reads the opening hours only for the pages that show them" do

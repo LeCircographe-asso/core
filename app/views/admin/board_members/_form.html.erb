@@ -32,17 +32,17 @@
 
         <div>
           <%= f.label :name, t("admin.board_members.form.name"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_field :name, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_field :name, class: "admin-field" %>
         </div>
 
         <div>
           <%= f.label :role, t("admin.board_members.form.role"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_field :role, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_field :role, class: "admin-field" %>
         </div>
 
         <div>
           <%= f.label :bio, t("admin.board_members.form.bio"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_area :bio, rows: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_area :bio, rows: 3, class: "admin-field" %>
         </div>
 
         <div>
@@ -53,15 +53,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <%= f.label :instagram_url, t("admin.board_members.form.instagram_url"), class: "block text-xs font-medium text-gray-700 mb-1" %>
-            <%= f.url_field :instagram_url, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+            <%= f.url_field :instagram_url, class: "admin-field" %>
           </div>
           <div>
             <%= f.label :linkedin_url, t("admin.board_members.form.linkedin_url"), class: "block text-xs font-medium text-gray-700 mb-1" %>
-            <%= f.url_field :linkedin_url, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+            <%= f.url_field :linkedin_url, class: "admin-field" %>
           </div>
           <div>
             <%= f.label :behance_url, t("admin.board_members.form.behance_url"), class: "block text-xs font-medium text-gray-700 mb-1" %>
-            <%= f.url_field :behance_url, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+            <%= f.url_field :behance_url, class: "admin-field" %>
           </div>
         </div>
 
@@ -70,7 +70,7 @@
             <%= t("admin.board_members.form.cancel") %>
           </button>
           <%= f.submit board_member.persisted? ? t("admin.board_members.form.save") : t("admin.board_members.form.create"),
-                class: "btn-primary text-sm" %>
+                class: "admin-btn-primary cursor-pointer" %>
         </div>
       <% end %>
     </div>
