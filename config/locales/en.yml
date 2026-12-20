@@ -2009,7 +2009,7 @@ en:
         page_title: 'Le Circographe - Newsletter unsubscribe'
         heading: You have unsubscribed from the newsletter
         thanks: "Thank you for reading us. You can sign up again whenever you like, at the bottom of any page."
-        back: You can now go back to our website and keep browsing.
+        back: "Back to the site"
       terms:
         meta_description: 'Terms of use of the Le Circographe website and services.'
       privacy_policy:
@@ -2444,6 +2444,7 @@ en:
       page_title: 'Le Circographe - Coming up'
       eyebrow: Events
       heading: 'Coming up at Le Circographe'
+      all: "See all our activities"
     show:
       info: "Practical info"
       place: "Place"

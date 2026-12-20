@@ -2016,6 +2016,7 @@ fr:
       page_title: 'Le Circographe - À venir'
       eyebrow: Événements
       heading: 'À venir au Circographe'
+      all: "Voir toutes nos activités"
     show:
       info: "Infos pratiques"
       place: "Lieu"
@@ -2828,7 +2829,7 @@ fr:
         page_title: 'Le Circographe - Désinscription de la newsletter'
         heading: "Ta désinscription de la newsletter est faite"
         thanks: "Merci de nous avoir lus. Tu peux te réinscrire quand tu veux, depuis le bas de chaque page."
-        back: "Tu peux maintenant revenir sur le site."
+        back: "Revenir sur le site"
       terms:
         meta_description: 'Conditions générales d''utilisation du site et des services du Circographe.'
       privacy_policy:
