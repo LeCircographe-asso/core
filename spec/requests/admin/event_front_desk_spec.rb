@@ -55,6 +55,21 @@ RSpec.describe "Admin event front desk", type: :request do
     expect(response.body).to include(I18n.t("admin.front_desk.cart_row.event.check_in").gsub("'", "&#39;"))
   end
 
+  it "takes a name only: the record, the membership and the visit need no birth date" do
+    post admin_event_front_desk_people_path(event), headers: turbo_stream, params: {
+      quick_person: { first_name: "Nina", last_name: "Neige", birth_date: "" }
+    }
+    nina = Person.find_by!(first_name: "Nina", last_name: "Neige")
+    expect(response.body).not_to include("[birth_date]")
+
+    post admin_event_front_desk_checkout_path(event), headers: turbo_stream, params: {
+      checkout: { payer_id: nina.id, payment_method: "cash", items: { nina.id => { person_id: nina.id, membership_type_id: basic.id, check_in: "1" } } }
+    }
+
+    expect(nina.reload).to have_attributes(birth_date: nil, has_active_membership?: true)
+    expect(event.reload.attendance_list.attendances.pluck(:person_id)).to eq([ nina.id ])
+  end
+
   it "is closed before the event and long after it" do
     [ 2.days.from_now, 40.days.ago ].each do |date|
       get admin_event_front_desk_path(create(:event, date: date))

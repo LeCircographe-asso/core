@@ -36,10 +36,10 @@ RSpec.describe ContributionFormula, type: :model do
       expect(plan.errors[:name]).to include(I18n.t('errors.messages.blank'))
     end
 
-    it 'requires a duration' do
+    it 'requires a duration or a number of sessions' do
       plan = build(:contribution_formula, membership_type: circus_membership_type, duration: nil)
       expect(plan).not_to be_valid
-      expect(plan.errors[:duration]).to include(I18n.t('errors.messages.blank'))
+      expect(plan.errors).to be_of_kind(:base, :no_terms)
     end
 
     it 'requires a price_cents' do
@@ -97,7 +97,7 @@ RSpec.describe ContributionFormula, type: :model do
         it 'requires sessions_count' do
           plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, sessions_count: nil)
           expect(plan).not_to be_valid
-          expect(plan.errors[:sessions_count]).to be_present
+          expect(plan.errors).to be_of_kind(:base, :no_terms)
         end
 
         it 'requires sessions_count to be greater than 0' do
@@ -106,20 +106,8 @@ RSpec.describe ContributionFormula, type: :model do
           expect(plan.errors[:sessions_count]).to include(I18n.t('errors.messages.greater_than', count: 0))
         end
 
-        it 'requires validity_days' do
-          plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, validity_days: nil)
-          expect(plan).not_to be_valid
-          expect(plan.errors[:validity_days]).to be_present
-        end
-
-        it 'requires validity_days to be greater than 0' do
-          plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, validity_days: 0)
-          expect(plan).not_to be_valid
-          expect(plan.errors[:validity_days]).to include(I18n.t('errors.messages.greater_than', count: 0))
-        end
-
-        it 'is valid with sessions_count and validity_days present' do
-          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10, validity_days: 365)
+        it 'is valid with sessions_count and no validity (a pack never expires)' do
+          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10, validity_days: nil)
           expect(plan).to be_valid
         end
       end
@@ -205,78 +193,6 @@ RSpec.describe ContributionFormula, type: :model do
   describe 'instance methods' do
     let(:circus_membership_type) { create(:membership_type, category: :circus) }
     let(:basic_membership_type) { create(:membership_type, :basic) }
-
-    describe 'type checkers' do
-      it 'returns true for is_pack? when duration is pack10' do
-        plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type)
-        expect(plan.is_pack?).to be true
-      end
-
-      it 'returns false for is_pack? when duration is not pack10' do
-        plan = build(:contribution_formula, :day, membership_type: circus_membership_type)
-        expect(plan.is_pack?).to be false
-      end
-
-      it 'returns true for is_pack10? when duration is pack10' do
-        plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type)
-        expect(plan.is_pack10?).to be true
-      end
-
-      it 'returns true for is_annual? when duration is annual' do
-        plan = build(:contribution_formula, :annual, membership_type: circus_membership_type)
-        expect(plan.is_annual?).to be true
-      end
-
-      it 'returns true for is_trimester? when duration is trimester' do
-        plan = build(:contribution_formula, :trimester, membership_type: circus_membership_type)
-        expect(plan.is_trimester?).to be true
-      end
-
-      it 'returns true for is_day? when duration is day' do
-        plan = build(:contribution_formula, :day, membership_type: circus_membership_type)
-        expect(plan.is_day?).to be true
-      end
-    end
-
-    describe '#duration_days' do
-      it 'returns 1 for day duration' do
-        plan = build(:contribution_formula, :day, membership_type: circus_membership_type)
-        expect(plan.duration_days).to eq(1)
-      end
-
-      it 'returns 90 for trimester duration' do
-        plan = build(:contribution_formula, :trimester, membership_type: circus_membership_type)
-        expect(plan.duration_days).to eq(90)
-      end
-
-      it 'returns 365 for annual duration' do
-        plan = build(:contribution_formula, :annual, membership_type: circus_membership_type)
-        expect(plan.duration_days).to eq(365)
-      end
-
-      it 'returns nil for pack10 duration (no limited duration)' do
-        plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type)
-        expect(plan.duration_days).to be_nil
-      end
-
-      it 'returns 0 for unknown duration (edge case)' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type)
-        allow(plan).to receive(:duration).and_return('unknown')
-        expect(plan.duration_days).to eq(0)
-      end
-    end
-
-    describe '#sessions_available' do
-      it 'returns sessions_count for pack10' do
-        plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10)
-        expect(plan.sessions_available).to eq(10)
-      end
-
-      it 'returns nil for non-pack plans' do
-        plan = build(:contribution_formula, :day, membership_type: circus_membership_type)
-        expect(plan.sessions_available).to be_nil
-      end
-    end
 
     describe '#for_circus_members?' do
       it 'returns true for circus membership type' do
@@ -528,31 +444,12 @@ RSpec.describe ContributionFormula, type: :model do
       end
     end
 
-    describe 'duration scopes' do
-      let!(:day_plan) { create(:contribution_formula, :day, membership_type: circus_full_type) }
-      let!(:trimester_plan) { create(:contribution_formula, :trimester, membership_type: circus_full_type) }
-      let!(:annual_plan) { create(:contribution_formula, :annual, membership_type: circus_full_type) }
-      let!(:pack_plan) { create(:contribution_formula, :pack10, membership_type: circus_full_type) }
+    it 'separates packs from the other formulas' do
+      plans = %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key, membership_type: circus_full_type) }
 
-      it 'finds day plans' do
-        expect(ContributionFormula.day_plans).to include(day_plan)
-        expect(ContributionFormula.day_plans).not_to include(trimester_plan, annual_plan, pack_plan)
-      end
-
-      it 'finds trimester plans' do
-        expect(ContributionFormula.trimester_plans).to include(trimester_plan)
-        expect(ContributionFormula.trimester_plans).not_to include(day_plan, annual_plan, pack_plan)
-      end
-
-      it 'finds annual plans' do
-        expect(ContributionFormula.annual_plans).to include(annual_plan)
-        expect(ContributionFormula.annual_plans).not_to include(day_plan, trimester_plan, pack_plan)
-      end
-
-      it 'finds pack plans' do
-        expect(ContributionFormula.pack_plans).to include(pack_plan)
-        expect(ContributionFormula.pack_plans).not_to include(day_plan, trimester_plan, annual_plan)
-      end
+      expect(ContributionFormula.packs).to eq([ plans[:pack10] ])
+      expect(ContributionFormula.not_packs).to include(*plans.values_at(:day, :trimester, :annual))
+      expect(ContributionFormula.not_packs).not_to include(plans[:pack10])
     end
 
     describe '.by_price' do
@@ -614,8 +511,8 @@ RSpec.describe ContributionFormula, type: :model do
   end
 
   describe '#available_for?' do
-    let(:standard_formula) { build(:contribution_formula, rate_kind: "standard") }
-    let(:reduced_formula) { build(:contribution_formula, rate_kind: "reduced") }
+    let(:standard_formula) { create(:contribution_formula, rate_kind: "standard") }
+    let(:reduced_formula) { create(:contribution_formula, rate_kind: "reduced") }
     let(:person) { build(:person, reduced_rate_eligible: false) }
 
     it 'allows standard rates for everyone' do
@@ -655,20 +552,6 @@ RSpec.describe ContributionFormula, type: :model do
         plan.price_euros = 25.50
 
         expect(plan.price_cents).to eq(2550)
-      end
-    end
-
-    describe '#formatted_price' do
-      it 'formats price correctly' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: 1500)
-        expect(plan.formatted_price).to eq('15.0€')
-      end
-    end
-
-    describe '#name_with_price' do
-      it 'combines name and formatted price' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', price_cents: 2000)
-        expect(plan.name_with_price).to eq('Test Plan - 20.0€')
       end
     end
   end

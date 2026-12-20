@@ -4,9 +4,46 @@ require "rails_helper"
 
 RSpec.describe MembershipExpirationReminderJob, type: :job do
   include ActiveJob::TestHelper
+  include ActiveSupport::Testing::TimeHelpers
 
   let(:person) { create(:person) }
   let!(:user)  { create(:user, person: person) }
+
+  describe "when the reminders leave" do
+    def planned_times(now, **options)
+      travel_to(now)
+      people = create_list(:person, 8)
+      people.each { |member| create(:membership, person: member, started_at: 11.months.ago.to_date, ended_at: 30.days.from_now.to_date, status: :active) }
+      described_class.perform_now(**options)
+      enqueued_jobs.select { |job| job["job_class"] == "ActionMailer::MailDeliveryJob" }
+                   .map { |job| job["scheduled_at"] && Time.zone.parse(job["scheduled_at"]) }
+    end
+
+    it "spreads them over the working hours of the day" do
+      times = planned_times(Time.zone.local(2026, 12, 16, 8))
+
+      expect(times.uniq.size).to eq(8)
+      expect(times).to all(be_between(Time.zone.local(2026, 12, 16, 9), Time.zone.local(2026, 12, 16, 18)))
+    end
+
+    it "never plans one in the past when the job runs late" do
+      times = planned_times(Time.zone.local(2026, 12, 16, 17, 30))
+
+      expect(times).to all(be_between(Time.zone.local(2026, 12, 16, 17, 30), Time.zone.local(2026, 12, 16, 18)))
+    end
+
+    it "waits for the next working day in the evening and at the weekend" do
+      monday = Time.zone.local(2026, 12, 21, 9)..Time.zone.local(2026, 12, 21, 18)
+
+      expect(planned_times(Time.zone.local(2026, 12, 18, 19))).to all(be_between(monday.begin, monday.end))
+      clear_enqueued_jobs
+      expect(planned_times(Time.zone.local(2026, 12, 19, 8))).to all(be_between(monday.begin, monday.end))
+    end
+
+    it "can send them at once, to try them by hand" do
+      expect(planned_times(Time.zone.local(2026, 12, 19, 8), immediately: true)).to eq([ nil ] * 8)
+    end
+  end
 
   describe "#perform" do
     context "avec une adhésion active expirant dans 30 jours" do

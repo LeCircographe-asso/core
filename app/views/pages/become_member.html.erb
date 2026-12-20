@@ -58,46 +58,36 @@
         <h2 class="text-xl font-semibold text-gray-900"><%= t("views.pages.become_member.memberships.heading") %></h2>
 
         <ul class="divide-y divide-gray-200 -mx-1">
-          <li class="flex items-center justify-between gap-4 px-1 py-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-semibold text-gray-800"><%= t("views.pages.become_member.memberships.visitor.name") %></span>
-                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("views.pages.become_member.memberships.visitor.badge") %></span>
+          <% @membership_prices.each do |category, prices| %>
+            <% main_price, *other_prices = prices %>
+            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_texts? && category.key != "event" %>
+            <li class="flex items-center justify-between gap-4 px-1 py-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold text-gray-800"><%= texts ? t("#{texts}.name") : t("membership_categories.membership_name", category: category.name) %></span>
+                  <% if texts && category.key == "basic" %>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("#{texts}.badge") %></span>
+                  <% end %>
+                </div>
+                <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= texts ? t("#{texts}.detail") : category.description %></p>
+                <% other_prices.each do |price| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) %></span>
+                <% end %>
+                <% @group_offers.fetch(category.id, []).each do |offer| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-brand-accent/30 text-brand-accent"><%= t("views.pages.become_member.memberships.group_offer", name: offer.name, count: offer.people_count, price: euros(offer.price_cents)) %></span>
+                <% end %>
               </div>
-              <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= t("views.pages.become_member.memberships.visitor.detail") %></p>
-            </div>
-            <span class="shrink-0 text-sm font-semibold text-gray-800 tabular-nums">
-              <% if @visitor_membership_min_price_cents %>
-                <%= t("views.pages.become_member.memberships.from", price: number_to_currency(@visitor_membership_min_price_cents / 100.0, unit: "€", format: "%n %u", precision: 0)) %>
-              <% else %>
-                —
-              <% end %>
-              <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
-            </span>
-          </li>
-
-          <li class="flex items-center justify-between gap-4 px-1 py-3">
-            <div class="min-w-0">
-              <span class="text-sm font-semibold text-gray-800"><%= t("views.pages.become_member.memberships.circus.name") %></span>
-              <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= t("views.pages.become_member.memberships.circus.detail") %></p>
-              <% if (reduced = @circus_membership_types["reduced"]) %>
-                <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.circus.reduced", price: number_to_currency(reduced.price_euros, unit: "€", format: "%n %u", precision: 0)) %></span>
-              <% end %>
-            </div>
-            <span class="shrink-0 text-sm font-semibold text-brand-primary tabular-nums">
-              <% if (standard = @circus_membership_types["standard"]) %>
-                <%= number_to_currency(standard.price_euros, unit: "€", format: "%n %u", precision: 0) %>
-              <% else %>
-                —
-              <% end %>
-              <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
-            </span>
-          </li>
+              <span class="shrink-0 text-sm font-semibold tabular-nums <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
+                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>
+                <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
+              </span>
+            </li>
+          <% end %>
         </ul>
 
         <p class="text-sm text-gray-600 bg-brand-primary/5 border border-brand-primary/20 rounded-lg px-3 py-2 leading-normal">
           <%= t("views.pages.become_member.memberships.payment") %>
-          <%= t("views.pages.become_member.memberships.bring") %>
+          <%= t("views.pages.become_member.memberships.bring", category: MembershipCategory.training_names) %>
         </p>
       </div>
 
@@ -108,34 +98,26 @@
         <h2 class="text-xl font-semibold text-gray-900"><%= t("views.pages.become_member.contributions.heading") %></h2>
         <p class="text-sm text-gray-500"><%= t("views.pages.become_member.contributions.intro") %></p>
 
-        <% day_formula = @contribution_formulas["day"]
-           pack10_formula = @contribution_formulas["pack10"]
-           trimester_formula = @contribution_formulas["trimester"]
-           annual_formula = @contribution_formulas["annual"] %>
         <ul class="space-y-2 text-sm">
-          <li class="flex items-center justify-between py-2 border-b border-gray-50">
-            <span class="text-gray-600"><%= t("views.pages.become_member.contributions.day") %></span>
-            <span class="font-semibold text-gray-800 tabular-nums"><%= day_formula ? number_to_currency(day_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
-          </li>
-          <li class="flex items-center justify-between px-3 py-2 rounded-xl border border-brand-accent/20 bg-brand-accent/5">
-            <div class="min-w-0">
-              <span class="font-semibold text-gray-900"><%= t("views.pages.become_member.contributions.pack10") %></span>
-              <span class="ml-2 text-xs font-medium px-1.5 py-0.5 rounded-full bg-brand-accent/10 text-brand-accent"><%= t("views.pages.become_member.contributions.popular") %></span>
-              <p class="text-sm text-gray-500 mt-0.5"><%= t("views.pages.become_member.contributions.pack10_detail") %></p>
-            </div>
-            <span class="font-bold text-brand-accent tabular-nums shrink-0 ml-3"><%= pack10_formula ? number_to_currency(pack10_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
-          </li>
-          <li class="flex items-center justify-between py-2 border-b border-gray-50">
-            <span class="text-gray-600"><%= t("views.pages.become_member.contributions.trimester") %></span>
-            <span class="font-semibold text-gray-800 tabular-nums"><%= trimester_formula ? number_to_currency(trimester_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
-          </li>
-          <li class="flex items-center justify-between px-3 py-2 rounded-xl border border-brand-primary/20 bg-brand-primary/5">
-            <div class="min-w-0">
-              <span class="font-semibold text-gray-900"><%= t("views.pages.become_member.contributions.annual") %></span>
-              <p class="text-sm text-gray-500 mt-0.5"><%= t("views.pages.become_member.contributions.annual_detail") %></p>
-            </div>
-            <span class="font-bold text-brand-primary tabular-nums shrink-0 ml-3"><%= annual_formula ? number_to_currency(annual_formula.price_euros, unit: "€", format: "%n %u", precision: 0) : "—" %></span>
-          </li>
+          <% @contribution_formulas.each do |formula| %>
+            <% original = formula.preset if formula.original_name? %>
+            <% highlight = { "pack10" => "brand-accent", "annual" => "brand-primary" }[original] %>
+            <li class="flex items-center justify-between gap-3 py-2 <%= { "pack10" => "px-3 rounded-xl border border-brand-accent/20 bg-brand-accent/5", "annual" => "px-3 rounded-xl border border-brand-primary/20 bg-brand-primary/5" }.fetch(original, "border-b border-gray-50") %>">
+              <div class="min-w-0">
+                <span class="<%= highlight ? "font-semibold text-gray-900" : "text-gray-600" %>"><%= original ? t("views.pages.become_member.contributions.#{original}") : formula.name %></span>
+                <% if original == "pack10" %>
+                  <span class="ml-2 text-xs font-medium px-1.5 py-0.5 rounded-full bg-brand-accent/10 text-brand-accent"><%= t("views.pages.become_member.contributions.popular") %></span>
+                <% end %>
+                <% unless formula.rate.standard? %>
+                  <span class="ml-2 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.contributions.rate", rate: formula.rate.name.downcase) %></span>
+                <% end %>
+                <% if highlight || original.nil? %>
+                  <p class="text-sm text-gray-500 mt-0.5"><%= original ? t("views.pages.become_member.contributions.#{original}_detail") : formula.terms %></p>
+                <% end %>
+              </div>
+              <span class="shrink-0 tabular-nums <%= { "brand-accent" => "font-bold text-brand-accent", "brand-primary" => "font-bold text-brand-primary" }.fetch(highlight, "font-semibold text-gray-800") %>"><%= euros(formula.price_cents) %></span>
+            </li>
+          <% end %>
         </ul>
       </div>
 

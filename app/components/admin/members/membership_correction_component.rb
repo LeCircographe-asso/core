@@ -25,7 +25,7 @@ module Admin
 
       def type_options
         types = People::MembershipUpdater.types_for(person, membership)
-        helpers.options_for_select(types.map { |type| [ "#{type.name} (#{helpers.number_to_currency(type.price_euros)})", type.id ] },
+        helpers.options_for_select(types.map { |type| [ "#{type.name} (#{helpers.euros(type.price_cents, decimals: true)})", type.id ] },
                                    value(:membership_type_id).to_i)
       end
 

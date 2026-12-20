@@ -24,7 +24,7 @@ module People
       covered_until = nil
       previous = nil
 
-      person.memberships.includes(:membership_type).order(:started_at).each do |membership|
+      person.memberships.includes(membership_type: :membership_category).order(:started_at).each do |membership|
         start = membership.started_at.to_date
         if covered_until && start > covered_until + 1
           events << Event.new(date: covered_until, kind: :lapsed, details: { until: start })
@@ -41,7 +41,7 @@ module People
 
     def kind_for(previous, membership)
       return :joined unless previous
-      return :upgraded if previous.membership_type.basic? && membership.membership_type.circus?
+      return :upgraded if membership.membership_type.outranks?(previous.membership_type)
 
       :renewed
     end

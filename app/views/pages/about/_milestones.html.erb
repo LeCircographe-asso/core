@@ -1,0 +1,84 @@
+<%#
+  « Points de repère » : une grande photo avec le texte posé dessus, et une touche par année.
+  Téléphone et tablette : les touches glissent, celle du centre est choisie ; ordinateur (lg) : elles
+  tiennent sur une ligne. Réglés dans l'admin (Admin::MilestonesController), classés par année.
+  Local : milestones — Milestone visibles, dans l'ordre chronologique.
+%>
+<% milestones = milestones.to_a %>
+<% start_index = milestones.rindex { |milestone| milestone.status != :future } || 0 # l'année en cours, sinon la dernière passée %>
+
+<section class="public-surface-bordered milestones mt-12"
+         aria-labelledby="milestones-heading"
+         data-controller="milestones"
+         data-milestones-index-value="<%= start_index %>">
+  <header class="milestones__header">
+    <p class="section-eyebrow"><%= t("views.pages.about.history.eyebrow") %></p>
+    <h2 id="milestones-heading" class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight"><%= t("views.pages.about.history.heading") %></h2>
+  </header>
+
+  <div class="milestones__bar">
+    <button type="button" class="milestones__arrow" data-milestones-target="prev" data-action="milestones#previous" aria-label="<%= t("views.shared.milestones.previous_year") %>">
+      <svg class="h-5 w-5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+
+    <div class="milestones__rail">
+      <div class="milestones__track"
+           role="tablist"
+           aria-label="<%= t("views.shared.milestones.years") %>"
+           data-milestones-target="track"
+           data-action="scroll->milestones#scrolled keydown->milestones#key">
+        <% milestones.each_with_index do |milestone, i| %>
+          <button type="button"
+                  role="tab"
+                  id="milestone-tab-<%= milestone.id %>"
+                  aria-controls="milestone-panel-<%= milestone.id %>"
+                  aria-selected="<%= i == start_index %>"
+                  tabindex="<%= i == start_index ? 0 : -1 %>"
+                  class="<%= class_names("milestones__key", "milestones__key--future": milestone.status == :future) %>"
+                  <%= "data-active" if i == start_index %>
+                  data-milestones-target="year"
+                  data-action="milestones#choose"
+                  data-index="<%= i %>"><%= milestone.year %></button>
+        <% end %>
+      </div>
+    </div>
+
+    <button type="button" class="milestones__arrow" data-milestones-target="next" data-action="milestones#next" aria-label="<%= t("views.shared.milestones.next_year") %>">
+      <svg class="h-5 w-5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+  </div>
+
+  <div class="milestones__panels" data-action="touchstart->milestones#touchStart touchend->milestones#touchEnd">
+    <% milestones.each_with_index do |milestone, i| %>
+      <div id="milestone-panel-<%= milestone.id %>"
+           role="tabpanel"
+           aria-labelledby="milestone-tab-<%= milestone.id %>"
+           class="milestones__panel"
+           data-milestones-target="panel"
+           <%= "hidden" unless i == start_index %>>
+        <%# L'année sur fond vert est toujours là, sous la photo : c'est elle qu'on voit s'il n'y a pas de
+            photo, ou si son fichier ne se charge pas (photoFailed cache alors l'icône d'image cassée). %>
+        <div class="milestones__photo">
+          <p class="milestones__big-year" aria-hidden="true"><%= milestone.year %></p>
+          <% if milestone.photo.attached? %>
+            <%= image_tag url_for(milestone.photo_variant(1600)),
+                          srcset: { url_for(milestone.photo_variant(800)) => "800w", url_for(milestone.photo_variant(1600)) => "1600w" },
+                          sizes: "(min-width: 72rem) 68rem, 100vw",
+                          alt: "", loading: "lazy", decoding: "async",
+                          data: { milestones_target: "photo", action: "error->milestones#photoFailed load->milestones#photoLoaded" } %>
+          <% end %>
+        </div>
+        <div class="milestones__text">
+          <p class="milestones__year"><%= milestone.year %></p>
+          <% unless milestone.status == :past %>
+            <p class="<%= class_names("milestones__status", "milestones__status--future": milestone.status == :future) %>"><%= t("views.shared.milestones.#{milestone.status}") %></p>
+          <% end %>
+          <h3 class="text-xl lg:text-2xl font-semibold text-gray-900 leading-snug"><%= milestone.title %></h3>
+          <% if milestone.body.present? %>
+            <p class="text-base lg:text-lg text-gray-600 leading-relaxed whitespace-pre-line"><%= milestone.body %></p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

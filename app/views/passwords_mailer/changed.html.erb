@@ -1,29 +1,7 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
-</head>
-<body>
-  <div class="max-w-lg mx-auto font-sans text-gray-800">
-    <div class="bg-gray-100 p-5 text-center border-b border-gray-300">
-      <h1 class="text-xl text-gray-800">Ton mot de passe a été modifié</h1>
-    </div>
-    <div class="p-5">
-      <p>Bonjour <%= @user.email_address %>,</p>
-
-      <p>Ton mot de passe a été réinitialisé avec succès. Tu peux maintenant te connecter avec ton nouveau mot de passe.</p>
-
-      <p class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded">
-        <strong>⚠️ Tu n'as pas demandé ce changement ?</strong><br>
-        Contacte immédiatement notre équipe pour sécuriser ton compte.
-        <%= render "shared/mailer/security_contact" %>
-      </p>
-    </div>
-
-    <div class="bg-gray-100 p-5 text-center border-t border-gray-300">
-      <p>Cordialement,<br>
-      L'équipe <%= association.name %></p>
-    </div>
-  </div>
-</body>
-</html>
+<p><%= t("mailers.greeting", name: @user.full_name) %></p>
+<p><%= t("mailers.passwords_mailer.changed.body") %></p>
+<%= email_panel(tone: :warning) do %>
+  <strong><%= t("mailers.passwords_mailer.changed.warning") %></strong>
+  <%= render "shared/mailer/security_contact" %>
+<% end %>
+<p><%= t("mailers.signature") %></p>

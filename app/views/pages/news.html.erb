@@ -33,7 +33,7 @@
   <div class="public-surface max-w-5xl mx-auto overflow-hidden">
     <div class="flex flex-col lg:flex-row">
       <div class="lg:w-2/5 h-60 lg:h-auto">
-        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: "(min-width: 768px) 50vw, 100vw", class: "w-full h-full object-cover", alt: t("views.pages.news.graphics.image_alt") %>
+        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: half_page_image_sizes, class: "w-full h-full object-cover", alt: t("views.pages.news.graphics.image_alt") %>
       </div>
       <div class="lg:w-3/5 p-6 sm:p-8 space-y-4">
         <p id="pratiques-visuelles" class="section-eyebrow"><%= t("views.pages.news.graphics.eyebrow") %></p>
@@ -193,7 +193,7 @@
           <% news_carousel_image_sources(limit: 12).each_with_index do |filename, index| %>
             <div class="carousel-slide">
               <div class="public-carousel-media rounded-2xl flex justify-center items-center overflow-hidden bg-gray-100 select-none">
-                <%= responsive_image_tag filename, sizes: "(min-width: 768px) 50vw, 100vw",
+                <%= responsive_image_tag filename, sizes: half_page_image_sizes,
                               alt: t("views.pages.news.photos.alt", position: index + 1),
                               draggable: false,
                               class: "object-cover w-full h-full",

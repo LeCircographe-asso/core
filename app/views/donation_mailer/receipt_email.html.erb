@@ -1,5 +1,3 @@
-<h1><%= t("mailers.donation_mailer.receipt_email.title") %></h1>
-
-<p><%= t("mailers.donation_mailer.receipt_email.greeting", name: @payment.person.first_name) %></p>
-
+<p><%= t("mailers.greeting", name: @payment.person.first_name) %></p>
 <p><%= t("mailers.donation_mailer.receipt_email.body", number: @donation_receipt.number) %></p>
+<p><%= t("mailers.signature") %></p>

@@ -35,7 +35,7 @@ module Admin
       def display_amount
         return "-" if payment.total_cents.blank?
 
-        number_to_currency(payment.price_euros, unit: "€", separator: ",", delimiter: " ")
+        Priceable.format_euros(payment.total_cents, decimals: true)
       end
 
       def display_payment_method
@@ -46,7 +46,7 @@ module Admin
         if payment.payment_lines.any?
           payment.payment_lines.map do |line|
             content_tag :div, class: "text-xs" do
-              "#{line.history_description}: #{number_to_currency(line.amount_cents / 100.0, unit: '€', separator: ',', delimiter: ' ')}#{beneficiary_suffix(line)}"
+              "#{line.history_description}: #{Priceable.format_euros(line.amount_cents, decimals: true)}#{beneficiary_suffix(line)}"
             end
           end.join.html_safe
         else
@@ -60,12 +60,6 @@ module Admin
         else
           "Inconnu"
         end
-      end
-
-      def format_currency(amount_cents)
-        return "-" if amount_cents.blank?
-
-        number_to_currency(amount_cents / 100.0, unit: "€", separator: ",", delimiter: " ")
       end
 
       private

@@ -48,10 +48,6 @@ module Admin
         current_membership&.membership_type&.name
       end
 
-      def membership_price
-        current_membership&.membership_type&.price_euros
-      end
-
       def membership_start_date
         current_membership&.started_at&.strftime("%d/%m/%Y")
       end
@@ -61,7 +57,7 @@ module Admin
       end
 
       def is_circus_member?
-        current_membership&.membership_type&.circus?
+        person.can_buy_contribution_formulas?
       end
 
       def can_purchase_contributions?

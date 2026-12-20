@@ -18,7 +18,7 @@ module FrontDesk
     # [[type, ce que l'achat représente]] : règle unique Person#membership_purchase_kind. Les deux tarifs
     # sont proposés : le réduit se déclare en vendant (Person#declare_reduced_rate!).
     def membership_options(person)
-      MembershipType.current_versions.order(:category, :price_cents).filter_map do |membership_type|
+      MembershipType.current_versions.includes(:membership_category, :rate).order(:category, :price_cents).filter_map do |membership_type|
         kind = person.membership_purchase_kind(membership_type)
         [ membership_type, kind ] if kind
       end
@@ -26,7 +26,7 @@ module FrontDesk
 
     # [[formule, ce que l'achat représente]] : règle unique Person#contribution_purchase_kind.
     def contribution_options(person)
-      ContributionFormula.for_circus_members.current_versions.order(:duration, :price_cents).filter_map do |formula|
+      ContributionFormula.for_circus_members.current_versions.by_terms.filter_map do |formula|
         kind = person.contribution_purchase_kind(formula)
         [ formula, kind ] if kind
       end
@@ -37,6 +37,9 @@ module FrontDesk
       Contribution.lendable.where.not(person_id: person.id).joins(:person).merge(Person.active)
                   .includes(:person).order("people.last_name", "people.first_name")
     end
+
+    # Forfaits de groupe proposés ici. L'écran ne montre que ceux qui vont au panier (front_desk_cart_controller.js).
+    def group_offers = GroupOffer.current_versions
 
     def sells_membership?(_membership_type) = true
 

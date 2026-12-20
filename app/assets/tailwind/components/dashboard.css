@@ -49,7 +49,6 @@
 
   .search-input:focus {
     transform: scale(1.02);
-    box-shadow: 0 0 0 3px rgba(31, 92, 85, 0.1);
   }
 
   .stat-card {

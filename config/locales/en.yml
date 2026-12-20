@@ -8,15 +8,39 @@ en:
     tooltip:
       ends_on: "%{name} – ends on %{date}"
       ended_on: "%{name} – ended on %{date}"
+  membership_categories:
+    membership_name: "%{category} membership"
+    or: " or "
+  contribution_terms:
+    unlimited: "Unlimited sessions"
+    sessions:
+      one: "1 session"
+      other: "%{count} sessions"
+    no_expiry: "%{sessions}, no expiry"
+    same_day: "%{sessions}, on the day"
+    during: "%{sessions} for %{duration}"
+    to_use_within: "%{sessions}, to use within %{duration}"
+    units:
+      day:
+        one: "1 day"
+        other: "%{count} days"
+      month:
+        one: "1 month"
+        other: "%{count} months"
+      year:
+        one: "1 year"
+        other: "%{count} years"
+  contribution_badge:
+    none: "None"
+    sessions:
+      one: "1 session"
+      other: "%{count} sessions"
+    left:
+      one: "left"
+      other: "left"
+    tooltip: "%{name}: %{terms}."
+    expires_on: "Expires on %{date}"
   membership_types:
-    categories:
-      basic: "Basic"
-      circus: "Circus"
-      event: "Event"
-    hints:
-      basic: "Basic access to the association"
-      circus: "Access to training sessions, opens contributions"
-      event: "For a specific event"
     circus_required: "Active %{category} membership required"
     circus_required_for_contribution: "This person needs an active %{category} membership to buy a contribution"
     circus_required_for_formulas: "Only %{category} memberships give access to contributions."
@@ -104,6 +128,41 @@ en:
       success: "Your account is active. Welcome!"
   admin:
     shared:
+      form_actions:
+        cancel: "Cancel"
+      price_edit:
+        title: "Edit %{name}"
+        name: "Name"
+        description: "Description"
+        locked_hint: "The rest does not change: people may have bought it as it is. For anything else, create a new price."
+        change_price: "Change the price"
+        current: "Current price: %{price}, %{sales}."
+        unsold_hint: "Never sold: the new amount replaces the old one."
+        sold_hint: "The new price applies from today. People who already bought keep their price."
+        price: "New price (€)"
+        reason: "Reason for the change"
+        confirm_change: "Confirm the price change?"
+        archive: "Archive"
+        archive_hint: "Once archived, this price is no longer offered. Its history is kept."
+        confirm_archive: "Archive %{name}? This price will no longer be offered."
+      price_record:
+        facts: "This price"
+        archived: "Archived on %{date}"
+        since: "Current since"
+        version: "Version"
+        description: "Description"
+        sales:
+          zero: "No sale"
+          one: "%{count} sale"
+          other: "%{count} sales"
+        last_sales: "Last %{count}"
+        statuses:
+          pending: "Pending"
+          inactive: "Inactive"
+          active: "Active"
+          expired: "Expired"
+          consumed: "Used up"
+          suspended: "On hold"
       archived_versions:
         summary:
           one: "History (1 archived version)"
@@ -111,6 +170,7 @@ en:
         unarchive: Unarchive
       list:
         reorder_hint: "drag or use ↑ ↓ to reorder"
+        random_on_site_hint: "random order on the website, this one is for this list only"
         edit: Edit
         delete: "Delete %{label}"
         move_up: "Move %{label} up"
@@ -118,7 +178,37 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      new:
+        title: "New attendance list"
+        subtitle: "For a training session, an event or a meeting"
+        name: "Name of the list"
+        name_placeholder: "Training of 15/04"
+        name_hint: "Leave it empty and the site picks a name."
+        list_type: "Type"
+        choose_type: "Choose a type"
+        start_date: "Start"
+        start_date_hint: "The list ends at the end of that day."
+        submit: "Create the list"
+      edit:
+        title: "Edit the list"
+        name: "Name of the list"
+        list_type: "Type"
+        status: "Status"
+        submit: "Save"
+        delete: "Delete the list"
+        delete_hint: "Deletes the list and all its attendances for good."
+        confirm_delete: "Delete this list and all its attendances? This cannot be undone."
+      show:
+        edit: "Edit the list"
+        add: "Add someone"
       index:
+        title: "Attendance lists"
+        subtitle: "Lists for training, events and meetings"
+        new: "Create a list"
+        filter_type: "Filter by type"
+        add_attendance: "Check in"
+        add_attendance_hint: "Add someone to this list"
+        all_types: "All"
         clear_search: Clear search
       types:
         training: "Training"
@@ -128,6 +218,145 @@ en:
         open: "Open"
         close: "Closed"
         archived: "Archived"
+    group_offers:
+      new:
+        title: "New group offer"
+        subtitle: "One total price for several memberships bought together."
+        name: "Name"
+        name_placeholder: "Family"
+        category: "Membership"
+        category_hint: "Each person gets their own one-year membership."
+        people_count: "Number of people"
+        people_count_hint: "The exact number: the front desk suggests the offer as soon as it is reached."
+        price: "Total price (€)"
+        price_hint: "For the whole group. At least 1 € per person."
+        create: "Put on sale"
+      edit:
+        title: "Edit group offer"
+        locked_hint: "The membership and the number of people no longer change: create another offer."
+        change_price: "Change the price"
+        change_price_sold: "Already sold: the new price applies from today, past purchases keep theirs."
+        change_price_unsold: "Never sold: the price is simply replaced."
+        reason: "Reason for the change"
+        archive: "Archive"
+        archive_hint: "The offer is no longer suggested. Memberships already sold do not change."
+        confirm_archive: "Archive “%{name}”?"
+      create:
+        success: "Group offer created: it is on sale."
+      update:
+        success: "Group offer updated."
+      destroy:
+        success: "Group offer deleted."
+      change_price:
+        success: "Group offer price updated."
+      archive:
+        success: "Group offer archived."
+      unarchive:
+        success: "Group offer on sale again."
+    hubs:
+      pages:
+        title: "Site pages"
+        subtitle: "Choose the part of the site to edit"
+      memberships:
+        groups: "Group offers"
+        groups_intro: "One total price for several memberships bought together, paid at once."
+        new_group: "Add a group offer"
+        no_group: "No group offer."
+        group_terms:
+          one: "%{count} person · %{category} membership"
+          other: "%{count} people · %{category} membership"
+        per_person: "That is %{price} per person"
+        title: "Prices"
+        subtitle: "Memberships and contributions sold at the front desk and shown on the Join page"
+        memberships: "Memberships"
+        see_public_page: "See the Join page"
+        new_membership: "Add a membership"
+        new_price: "Add a price"
+        no_price: "No price yet: this membership is not on sale."
+        rights:
+          opens_training: "Opens training"
+          visits_training: "Visits training"
+          sold_at_events: "Sold at events"
+        rates: "Rates"
+        rates_intro: "Full, reduced, family…: the same for memberships and contributions."
+        new_rate: "Add a rate"
+        reason_required: "Reason required"
+        open_to_all: "Open to everyone"
+        cancel: "Cancel"
+        save: "Save"
+        confirm_delete: "Delete “%{name}”?"
+        memberships_intro: "Being a member of the association, for one year."
+        sold_memberships:
+          zero: "No membership"
+          one: "1 membership"
+          other: "%{count} memberships"
+        contributions: "Contributions"
+        contributions_intro: "Training. Requires a %{category} membership, at any price."
+        new_contribution: "Add a contribution"
+        no_contribution: "No contribution on sale yet."
+        sold_contributions:
+          zero: "No sale"
+          one: "1 sale"
+          other: "%{count} sales"
+        edit: "Edit %{name}"
+    membership_categories:
+      new:
+        title: "New membership"
+        subtitle: "What it allows. You will set its price in the next step."
+      edit:
+        title: "Edit membership"
+        subtitle: "Its name and what it allows. Prices are changed on the Prices page."
+      create:
+        success: "Membership created. Now set its price to put it on sale."
+      update:
+        success: "Membership updated."
+      destroy:
+        success: "Membership deleted."
+      form:
+        name: "Name"
+        name_placeholder: "Graphic arts"
+        name_hint: "Without the word “membership”: it is added automatically."
+        description: "Description"
+        description_hint: "One sentence, shown on the Join page."
+        training_access: "Access to training"
+        training_access_locked: "Can no longer change: this membership already has prices."
+        accesses:
+          none:
+            label: "None"
+            hint: "Being a member, without coming to training."
+          visit:
+            label: "As a visitor"
+            hint: "Coming to watch, without training or paying a contribution."
+          open:
+            label: "Training"
+            hint: "Gives the right to buy a contribution. Emergency contact required for a minor."
+        sold_at_events: "Sold at event front desks"
+        rank: "Level"
+        rank_hint: "During the year, a person can move to a membership of a higher level."
+        other_ranks: "Today: %{list}"
+        create: "Create and set the price"
+    rates:
+      new:
+        title: "New rate"
+        subtitle: "Then add a price for it on each membership concerned."
+      edit:
+        title: "Edit rate"
+        subtitle: "Its name and its rule. Prices are changed on the Prices page."
+      create:
+        success: "Rate created. Now add a price on the memberships concerned."
+      update:
+        success: "Rate updated."
+      destroy:
+        success: "Rate deleted."
+      form:
+        name: "Name"
+        name_placeholder: "Family"
+        requires_reason: "Ask for a reason"
+        requires_reason_hint: "Like the reduced rate: student, low income, disability… The reason is kept on the record."
+        requires_reason_locked: "Can no longer change: this rate is in use."
+        rank: "Display order"
+        rank_hint: "The smallest comes first."
+        create: "Create the rate"
     sidebar:
       journal: "Journal"
       dashboard: "Dashboard"
@@ -151,6 +380,23 @@ en:
       profile: "My profile"
       sign_out: "Sign out"
     dashboard:
+      index:
+        title: "Dashboard"
+        greeting: "Hello %{name} · %{date}"
+        notepad: "Notepad"
+        empty_notepad: "Nothing noted yet."
+      stats:
+        memberships: "Current memberships"
+        to_renew: "Ending within 30 days"
+        expired:
+          zero: "None expired"
+          one: "%{count} already expired"
+          other: "%{count} already expired"
+        contributions: "Current contributions"
+        revenue: "Income this month"
+        revenue_hint: "Memberships, contributions, donations"
+        people: "People"
+        people_hint: "%{accounts} web accounts, %{today} added today"
       edit_notepad: "Edit"
       recent_activity:
         title: "Recent activity"
@@ -168,6 +414,11 @@ en:
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
+        payment: "Payment"
+        subtitle: "Memberships, contributions, donations and attendances in one visit"
+        group_offer: "Group offer"
+        no_group_offer: "No group offer"
+        instead_of: "instead of"
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
@@ -203,12 +454,13 @@ en:
           first_name: "First name"
           last_name: "Last name"
           birth_date: "Date of birth"
+          birth_date_hint: "Optional, except for a %{category} membership."
           email: "Email"
           phone: "Phone"
           emergency_contact: "Emergency contact"
-          emergency_contact_hint: "Required for a minor to take a Circus membership. Prefilled with the cart's payer."
+          emergency_contact_hint: "Required for a minor to take a %{category} membership. Prefilled with the cart's payer."
           invite_account: "Send the link to activate their online space"
-          invite_account_hint: "Adults with an email only. They choose their own password."
+          invite_account_hint: "Adults with an email and a date of birth only. They choose their own password."
           emergency_contact_name: "Contact name"
           emergency_contact_phone: "Contact phone"
           submit: "Create and add to cart"
@@ -242,7 +494,7 @@ en:
         reduced_rate: "Reason for the reduced rate"
         reduced_rate_choose: "Choose a reason"
         reduced_rate_proof: "Details or proof"
-        needs_circus: "Requires a Circus membership (ongoing or selected above)."
+        needs_circus: "Requires a %{category} membership (ongoing or selected above)."
         already_present: "Already checked in today."
         check_in: "Present today"
         event:
@@ -252,7 +504,7 @@ en:
           check_in: "Present at the event"
         kinds:
           new: "New membership"
-          upgrade: "Upgrade to Circus (full price)"
+          upgrade: "Change to this membership (full price)"
           renewal: "Renewal from %{date}"
       checkouts:
         summary:
@@ -320,7 +572,7 @@ en:
             hint: "The amount or the method was not in the file: the money is missing from the totals."
           birth_date_missing:
             title: "Birth date missing"
-            hint: "To ask the person."
+            hint: "To ask the person: it is needed to practise."
           birth_date_implausible:
             title: "Impossible birth date"
             hint: "Often a mistyped year in the file."
@@ -582,10 +834,15 @@ en:
       staff_only_alert: Your account does not have administration access. Use an admin or super-admin account, or ask the team for access.
     new_person_rules:
       already_known: "%{name} already has a record (same name, same date of birth). Find it with the search."
+      namesake: "There is already a record under this name: %{people}. Find it with the search, or confirm this is someone else."
+      confirm_namesake: "This is someone else: create the record anyway"
+    minor_field:
+      label: "Minor (under 18)"
+      hint: "Tick only when the date of birth is not given."
     membership_requirements_fields:
       title: "Missing information"
-      birth_date_hint: "The date of birth is required to become a member."
-      contact_hint: "Emergency contact: required for a minor who takes a Circus membership."
+      birth_date_hint: "Date of birth: only required for a %{category} membership."
+      contact_hint: "Emergency contact: required for a minor who takes a %{category} membership."
       birth_date: "Date of birth"
       emergency_contact_name: "Emergency contact name"
       emergency_contact_phone: "Emergency contact phone"
@@ -637,6 +894,9 @@ en:
       destroy:
         deactivated: "Membership deactivated."
     payments:
+      index:
+        title: "Payment history"
+        subtitle: "Every payment of the association"
       export:
         button: "Export the list (CSV)"
         hint: "One payment per row, with the period and filters shown."
@@ -752,6 +1012,8 @@ en:
         delete_confirm: "Are you sure you want to delete this person?"
         back_to_list: "Back to the list"
       profiles:
+        edit:
+          title: "Edit the details"
         update:
           saved_notice: Record updated.
       accounts:
@@ -788,6 +1050,34 @@ en:
       check_deletion_permissions:
         higher_privileges: "You cannot delete a member whose rights are equal to or higher than yours."
     contribution_formulas:
+      new:
+        title: "New contribution"
+        name: "Name"
+        name_placeholder: "Monthly"
+        name_hint: "Shown at the front desk and on the Join page. For another rate, say so in the name: “Monthly reduced”."
+        duration: "Duration"
+        duration_value: "Number"
+        duration_unit: "Unit"
+        duration_hint: "Empty: never expires. 1 day: the same day. Otherwise date to date: 1 month bought on the 12th runs to the 12th."
+        units:
+          day: "day(s)"
+          month: "month(s)"
+          year: "year(s)"
+        sessions: "Number of sessions"
+        sessions_hint: "Empty: unlimited sessions."
+        lendable: "Can be lent"
+        lendable_hint: "For a pack: another person with the membership can use its sessions."
+        rate: "Rate"
+        price: "Price (€)"
+        description: "Description"
+        create: "Put on sale"
+      show:
+        rate: "Rate"
+        required_membership: "Membership required"
+        terms: "What it gives"
+        lending: "Lending"
+        lendable: "Can be lent"
+        not_lendable: "Cannot be lent"
       create:
         success: Contribution formula created successfully!
       update:
@@ -812,8 +1102,14 @@ en:
       summary: "%{from} to %{to} of %{count}"
     attendances:
       index:
+        title: "Attendances"
+        subtitle:
+          one: "%{count} attendance recorded"
+          other: "%{count} attendances recorded"
+        lists: "See the lists"
         clear_search: "Clear the search"
       new:
+        title: "Add attendances"
         search_label: "Find a person"
         search_placeholder: "Name or member number"
         search_submit: "Search"
@@ -822,7 +1118,6 @@ en:
         more_results: "Only the first %{count} people are shown: type more of the name."
         no_email: "No email"
         add: "Add"
-        back: "Back"
         see_list:
           zero: "See the list (nobody yet)"
           one: "See the list (1 person)"
@@ -833,6 +1128,17 @@ en:
         destroyed: "Attendance deleted"
         failure: "The attendance could not be deleted"
     blogs:
+      new:
+        title: "New post"
+      edit:
+        title: "Edit the post"
+      index:
+        title: "Blog / News"
+        subtitle: "Articles and news published on the site"
+        new: "New article"
+        show: "View"
+        confirm_delete: "Permanently delete this article?"
+        empty: "No article yet."
       disabled: "The blog is switched off: you can prepare articles, but they are not visible on the website."
       form:
         save: "Save"
@@ -891,11 +1197,15 @@ en:
     room_bookings:
       disabled: "Room booking is not enabled."
       notified: "“%{status}” email sent to %{email}."
+      note_not_sent: "The note to the company was not sent: no email went out."
+      requester_note:
+        label: "Note to the company (optional)"
+        hint: "Added to the automatic email, if it goes out. No need to write a second one."
       notify_requester:
         failed: "Email not sent: no email is planned for this status, or sending is switched off on this server, or it could not be sent. Try again later."
       index:
         title: "Room bookings"
-        intro: "Requests received. Adjust the dates as you exchange emails, then confirm."
+        intro: "Requests received. Adjust the dates as you exchange emails, then confirm. Discuss in Gmail, decide here: the site tells the company."
         filter: "Filter requests"
         filters:
           open: "Open"
@@ -921,6 +1231,9 @@ en:
         event: "Event"
         opening_hours: "Open to the public"
       show:
+        agreed_price: "Agreed price:"
+        free: "Free"
+        agreed_price_hint: "(a note, not a payment)"
         contact_message: "View the original message"
         updated_by: "Updated by %{name} on %{date}"
         edit: "Edit"
@@ -928,6 +1241,8 @@ en:
         reply_subject: "Your room request: %{project}"
         notified: "Last email to the requester: “%{status}”, on %{date}."
         not_notified: "No email sent to the requester yet."
+        notified_note: "Note sent with this email"
+        journey_hint: "Discuss by email from the association's Gmail. To confirm, decline or cancel, change the status: the site tells the company."
         notify: "Send the “%{status}” email"
         notify_again: "Send the “%{status}” email again"
         notify_confirm: "Send the “%{status}” email to %{email}?"
@@ -942,6 +1257,7 @@ en:
       form:
         status_hint: "\"On hold\" and \"Confirmed\" need the hours."
         notify_requester: "Email the requester if the status becomes “Confirmed”, “Declined” or “Cancelled”"
+        agreed_price_hint: "A note for admins: not collected, not counted as revenue, not sent to the company. Empty: not agreed yet. 0: free."
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
         add_day: "+ Add a day"
@@ -952,17 +1268,19 @@ en:
     contact_messages:
       index:
         title: "Messages received"
-        intro: "Website contact form. Reply by email, then mark the message as handled."
+        intro: "Website contact form. Reply from the association's Gmail, then mark the message as handled. Room requests are followed in “Room bookings”."
         filter: "Filter messages"
         filters:
           pending: "To handle"
           all: "All"
         handled: "Handled"
+        in_room_bookings: "Followed in room bookings"
         empty: "No message to show."
       show:
         person: "Record: %{name}"
         reply: "Reply by email"
-        reply_subject: "Your message to Le Circographe"
+        reply_hint: "Reply from the association's Gmail, so the whole team sees the exchange. The reply does not appear here."
+        room_booking_hint: "This message is a room request: the exchange and the decision are followed from the booking."
         mark_handled: "Mark as handled"
         room_booking: "View the room request"
         new_room_booking: "Create a room request"
@@ -1021,6 +1339,33 @@ en:
         save: Save
         create: Create
         cancel: Cancel
+    milestones:
+      index:
+        new: "New year"
+        edit: "Edit"
+        confirm_delete: "Remove the %{year} milestone?"
+        empty: "No milestones yet."
+        order_hint: "Sorted automatically, most recent first"
+        hidden: "Hidden on the site"
+      create:
+        created: "Milestone created"
+      update:
+        updated: "Milestone updated"
+      destroy:
+        destroyed: "Milestone removed"
+      form:
+        new_title: "New year"
+        edit_title: "Edit %{year}"
+        year: "Year"
+        title: "Title"
+        body: "Text"
+        photo: "Photo (optional)"
+        photo_hint: "Without a photo, the year is shown large on green."
+        remove_photo: "Remove the photo"
+        visible: "Visible on the site"
+        save: "Save"
+        create: "Create"
+        cancel: "Cancel"
     partners:
       index:
         new: New partner
@@ -1122,6 +1467,38 @@ en:
         cancelled: "This payment is cancelled: its receipt is no longer valid."
         missing: No receipt has been issued for this donation yet.
         resent: Receipt sent by email.
+    sumup_trials:
+      show:
+        title: SumUp trial
+        subtitle: Open the SumUp app from the site, on the front desk Android phone.
+        payment_title: Site trial
+        before_heading: Before tapping
+        before:
+          - Open this page on the Android phone where the SumUp app is installed and signed in.
+          - Note whether the Air reader is on or asleep, to see if it wakes up by itself.
+          - Make one paid trial, then a cancelled one.
+        pay: Take €1
+        real_money: This is a real payment, to be refunded afterwards in the SumUp app. Nothing is recorded in the site's payments.
+        answer_heading: SumUp's answer
+        outcomes:
+          success: SumUp says the payment went through.
+          failed: SumUp says the payment did not go through.
+          unknown: Unexpected answer, to be treated as not paid.
+        failure_causes:
+          transaction-failed: The payment was declined or cancelled.
+          geolocation-required: The phone's location must be turned on.
+          invalid-param: The link sent by the site is incorrect.
+          invalid-token: The SumUp sign-in is not valid.
+        details:
+          sent_reference: Reference sent by the site
+          returned_reference: Reference returned by SumUp
+          transaction_code: SumUp transaction code
+          message: SumUp's message
+        missing: Missing from the answer
+        not_a_proof: This answer goes through the phone and can be forged. Check the payment in the SumUp app.
+        retry: New trial
+        no_key: The SumUp affiliate key is missing.
+        no_key_help: "Create it in the SumUp account for the identifier %{app_id}, then add it to the credentials (sumup, affiliate_key)."
     audiences:
       show:
         title: Audience
@@ -1199,6 +1576,9 @@ en:
             title: "Same phone on several records"
             hint: "To merge on the Duplicates page."
     duplicates:
+      index:
+        title: "Duplicates"
+        subtitle: "Choose the record to keep, tick the others, then merge. Memberships, contributions, payments and attendances move to the kept record, and the ticked records are deleted. This cannot be undone."
       breadcrumb: Duplicates
       same_name:
         title: "Same name, separate records"
@@ -1211,6 +1591,13 @@ en:
         failure_alert: "Merge failed: %{message}"
     events:
       index:
+        title: "Events"
+        subtitle: "Create and manage events"
+        new: "New event"
+        heading:
+          one: "%{count} event"
+          other: "%{count} events"
+        empty: "No event has been created yet."
         front_desk: "Open the front desk"
         attendance_list:
           one: "List (%{count} person)"
@@ -1254,6 +1641,20 @@ en:
         create: "Create event"
         update: "Save"
     membership_types:
+      show:
+        rate: "%{rate} rate"
+        rate_label: "Rate"
+        category: "Membership"
+      new:
+        title: "New price"
+        subtitle: "One membership, one rate, one price."
+        category: "Membership"
+        choose: "Choose a membership"
+        rate: "Rate"
+        rate_hint: "A rate is missing?"
+        price: "Price (€)"
+        price_hint: "For one year. 1 € minimum; a membership can also be offered at the front desk."
+        create: "Put on sale"
       create:
         html_notice: "Membership type created!"
         turbo_notice: "Membership type created!"
@@ -1273,10 +1674,22 @@ en:
         destroyed: "Membership type deleted!"
     notepads:
       edit:
+        title: "Edit the notepad"
+        subtitle: "Shown on the dashboard to the whole team"
+        content: "Content"
+        hint: "You can use Markdown for formatting."
+        submit: "Save"
         breadcrumb_modify: "Edit the notepad"
       update:
         updated: "Notepad updated!"
     opening_hours:
+      edit:
+        title: "Edit the opening hours"
+        subtitle: "Shown on the public site. Choose the times, or tick “Closed”."
+        week: "The week"
+      show:
+        title: "Opening hours"
+        subtitle: "Shown on the public site · week from %{from} to %{to}"
       update:
         success: "Opening hours updated"
     sessions:
@@ -1359,6 +1772,8 @@ en:
         gallery: Gallery photos
       board_members:
         index: Board of directors
+      milestones:
+        index: "Milestones"
       partners:
         index: Partners
       opening_hours:
@@ -1414,12 +1829,16 @@ en:
         button: Join on WhatsApp
       confirm_modal:
         title: Confirmation
-        body: Are you sure you want to go ahead with this action?
         body_html: Are you sure you want to go ahead with this action?
         message: Are you sure you want to continue?
         confirm: Confirm
         cancel: Back
+      switch:
+        "on": "On"
+        "off": "Off"
       opening_hours:
+        volunteers: "Depending on volunteers"
+        next_opening: "Next opening: %{day}, %{hours}"
         week: Week of %{from} to %{to}
         caption: This week's opening hours
         day: Day
@@ -1434,15 +1853,13 @@ en:
       events:
         see: See the event
         empty: It's quiet for now. No event is planned in the near future, but we're preparing what comes next. Come back soon or sign up for the newsletter to hear about the next dates.
-      timeline:
-        label: Timeline of the association
-        years: Years
-        previous_year: Previous year
-        next_year: Next year
-        newer_year: More recent year
-        older_year: Earlier year
-        present: Ongoing
-        future: Coming next
+      milestones:
+        years: "Years"
+        previous_year: "Previous year"
+        next_year: "Next year"
+        past: "Past"
+        present: "Right now"
+        future: "Coming next"
       carousel_arrows:
         previous: Previous
         next: Next
@@ -1516,8 +1933,7 @@ en:
           statistics: Statistics
           total_people: Total people
           new_yesterday: New (yesterday)
-          basic_memberships: Basic memberships
-          circus_memberships: Circus memberships
+          category_memberships: "%{name} memberships"
           active_memberships: Paid-up members
           without_account: Without account
           create_member: Create a Member
@@ -1546,8 +1962,7 @@ en:
           statistics: "Statistics"
           total_people: "Total people"
           new_yesterday: "New (yesterday)"
-          basic_memberships: "Basic memberships"
-          circus_memberships: "Circus memberships"
+          category_memberships: "%{name} memberships"
           active_memberships: "Members"
           without_account: "Without an account"
           create_member: "New member"
@@ -1591,24 +2006,6 @@ en:
         history:
           eyebrow: Our story
           heading: Milestones
-          y2027:
-            title: Coming next
-            body: Projects to be defined with the community — to be updated here.
-          y2026:
-            title: Ongoing
-            body: 'Active season: new collaborations, company residencies and ongoing projects.'
-          y2025:
-            title: New partnerships & beyond our walls
-            body: Outdoor actions, collaborations and touring projects.
-          y2024:
-            title: Self-management strengthened
-            body: A wider board and structured volunteer teams.
-          y2023:
-            title: First public events
-            body: Shared stages, exhibitions and workshops open to the neighbourhood.
-          y2022:
-            title: The hangar opens
-            body: First training slots and the graphic workshops set up.
         partners:
           eyebrow: Partners & supporters
           heading: They make the adventure possible
@@ -1650,13 +2047,22 @@ en:
         search_label: Search a question
         search_placeholder: Search (price, opening hours…)
         categories_label: FAQ categories
-        categories_title: Topics
         eyebrow: Your questions answered
         no_result: No question matches this search.
         try_examples: 'Try for instance:'
         not_found_title: Didn't find your answer?
         not_found_body: Write to us, we'll be happy to answer.
         write_us: Write to us
+        essentials:
+          eyebrow: "Practical info"
+          heading: "The essentials before you come"
+          hours_link: "All opening hours"
+          address: "Find us"
+          city_and_bus: "%{city} · Bus 15 (Tisséo)"
+          map_link: "See the map"
+          membership: "Yearly membership"
+          other_rate: "%{rate} rate %{price}"
+          prices_link: "All prices"
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contact Le Circographe: form, opening hours and how to get there in Toulouse.'
@@ -1826,12 +2232,14 @@ en:
             - Community life & volunteering
             - Community & shared equipment
         memberships:
+          group_offer: "%{name} (%{count} people) — %{price}"
           eyebrow: Annual membership
           heading: Types & prices
           from: from %{price}
+          other_rate: "%{rate} rate — %{price}"
           per_year: / year
           payment: Payment on site — card or cash. Tax receipt on request.
-          bring: "For your record, we will ask for your last name, first name and date of birth."
+          bring: "For your record, we will ask for your last name and first name, and for your date of birth if you take a %{category} membership."
           visitor:
             name: Visitor membership
             badge: pay what you want
@@ -1839,8 +2247,8 @@ en:
           circus:
             name: Circus membership
             detail: Open training · 12 months from the date of joining.
-            reduced: Reduced price — %{price}
         contributions:
+          rate: "%{rate} rate"
           eyebrow: Contributions
           heading: Self-management of the place
           intro: Pick the formula that suits your practice.
@@ -2008,13 +2416,17 @@ en:
       paid_on_out_of_range: "must be between %{from} and %{to}"
       payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
+      contribution_not_lendable: "This pack cannot be used for this person: it must be lendable and ongoing, with sessions left, and the person needs an ongoing %{category} membership."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
-      membership_needs_birth_date: "%{name}'s date of birth is required to become a member."
+      membership_needs_birth_date: "“%{type}” needs %{name}'s date of birth."
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
       membership_overlap: "%{name} already has an active membership for this period."
     front_desk_checkout:
+      group_offer_unavailable: "This group offer is no longer on sale: reload the page."
+      group_offer_not_cheaper: "The “%{name}” offer no longer costs less: reload the page."
+      group_offer_mismatch: "The “%{name}” offer needs %{expected} %{category} memberships in this visit: there are %{count}."
       success: "Visit recorded."
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
@@ -2029,6 +2441,11 @@ en:
       success_title: Thank you!
       sent_notice: Your message was sent successfully. We'll get back to you soon.
       rate_limited: "Too many messages sent from this connection. Try again in an hour."
+  file_picker:
+    choose: Choose a file
+    choose_many: Choose files
+    none: No file chosen
+    many: "%{count} files chosen"
   bug_reports:
     widget:
       button_title: Report a problem
@@ -2194,18 +2611,27 @@ en:
       install: "On iPhone and iPad, install the app first: in Safari, tap Share, then Add to Home Screen. Then open it from your home screen and come back here."
       denied: Notifications are blocked for this site. Allow them in your phone or browser settings, then reload this page.
       unsupported: This browser cannot receive notifications. Try a recent version of Chrome, Firefox, Edge or Safari.
-    nav:
-      home: Home
-      profile: Profile
     show:
       page_title: Account settings
-      lead: Sign-in email, preferences, and security.
-      section_account: Account
-      section_preferences: Preferences
-      section_preferences_edit_hint: Toggle the options below, then save.
-      section_security: Security
-      section_danger: Sensitive actions
-      email_hint: Used to sign in and for venue emails (including password reset).
+      section_sign_in: "Sign-in"
+      section_preferences: "Preferences"
+      field_password: "Password"
+      password_hint: "We send you an email to choose a new one."
+      google_link_short: "Link"
+      close_account_hint: "Your member record and history are kept."
+      preferences:
+        newsletter_subscribed:
+          name: "Newsletter"
+          hint: "The venue's next dates, by email."
+        get_involved:
+          name: "Get involved"
+          hint: "The team sees on your record that you want to lend a hand."
+        image_rights:
+          name: "Image rights"
+          hint: "You agree to appear in photos of the venue."
+        dyslexic_font:
+          name: "Dyslexia-friendly font"
+          hint: "Letters that are easier to tell apart, on the whole site."
       email_change_cta: Change email address
       email_change_modal_title: New email address
       email_change_address_intro: "We send a code to this address to check that it is yours. You will then use it to sign in."
@@ -2220,13 +2646,7 @@ en:
       email_change_confirm_code: Confirm the code
       email_change_resend_code: Send a new code
       email_change_restart: Change the address
-      email_change_close: Close
       field_email: Email address
-      field_image_rights: Image rights consent
-      field_newsletter: Subscribe to the newsletter
-      field_get_involved: Get involved with the project
-      field_dyslexic_font: Use dyslexia-friendly font
-      submit: Save changes
       password_reset_cta: Change password
       google_link_cta: Link my Google account
       google_hint: 'To sign in with "Continue with Google" next time, even if your Google address is different.'
@@ -2236,7 +2656,6 @@ en:
       password_reset_confirm: A reset email will be sent to %{email}. Continue?
       destroy_account_cta: Close my account
       destroy_confirm: Your web account will be closed and you will no longer be able to sign in. Your member record and history are kept; contact the association to reopen it. Continue?
-      staff_account_hint: Team accounts are closed by an administrator.
       validation_errors_intro:
         one: "%{count} error to fix:"
         other: "%{count} errors to fix:"
@@ -2255,33 +2674,33 @@ en:
       email_change_error_invalid_code: "This is not the right code. Check the latest email."
   users:
     welcome_banner:
-      title: "Welcome %{first_name}!"
-      intro: "Your space is ready. To get started:"
+      title: "To get started"
       dismiss: "Hide"
       steps:
-        coordinates: "Complete my contact details (phone, address)"
-        membership: "Become a member of Le Circographe"
+        coordinates: "Fill in my contact details"
+        membership: "Become a member"
     space:
       page_title: My space
-      greeting: "Hello %{first_name}"
-      newsletter_row_label: Newsletter
-      newsletter_subscribed_yes: Subscribed
-      newsletter_subscribed_no: Not subscribed
-      membership_card_settings_link: Account & preferences
-      membership_card:
-        member_number_label: Member no.
-        section_membership: Membership
-        section_contribution: Contribution
-        cotisation_no_membership: Circus contributions are shown when you have an active Basic or Circus membership.
-        cotisation_wrong_category: Your current membership does not include circus contributions.
-        valid_until_label: "Membership valid until:"
-        membership_type_label: "Membership type:"
-        last_membership_ended_label: "Last membership ended:"
-        renew_prompt: Renew your membership to take part in Circographe activities.
-        status_label: "Status:"
-        not_yet_member: Not a member yet
+      membership: "Membership"
+      contribution: "Contribution"
+      paused: "Paused, membership to renew"
+      paused_category: "Paused, needs a %{category} membership"
+      payments: "Payments"
+      rate: "%{rate} rate"
+      until: "Until %{date}"
+      up_to_date: "Up to date"
+      to_renew: "To renew"
+      ended: "Ended on %{date}"
+      none: "None yet"
+      paid_by: "paid by %{name}"
+      sessions_left:
+        one: "%{count} session left"
+        other: "%{count} sessions left"
+      admin_link: "Administration"
+      missing: "To fill in"
+      contact_modal_title: "Edit my contact details"
+      close: "Close"
       contact_heading: Contact details
-      account_heading: Account, preferences & security
       field_phone: Phone
       field_address: Address
       field_zip: Postal code
@@ -2289,16 +2708,8 @@ en:
       field_country: Country
       edit: Edit
       accept: Save
-      preview_submit_title: Check before saving
-      preview_contact_intro: "Review the summary below — your contact details will be saved when you confirm."
-      preview_account_intro: "Review the summary below — your account and preferences will be saved when you confirm."
-      preview_confirm: Confirm and save
-      preview_back: Back to editing
       cancel: Cancel
-      'yes': 'Yes'
-      'no': 'No'
       saving: Saving...
-      unsaved_changes_warning: You have unsaved changes.
     update:
       coordinates_updated: Contact details saved.
     destroy:
@@ -2308,7 +2719,7 @@ en:
     newsletter_signup:
       success: "Noted! If this address had unsubscribed, it receives an email to confirm."
       email_blank_alert: "Please enter a valid email address."
-      manage_newsletter_notice: "Manage your newsletter in your settings by ticking or unticking the box."
+      manage_newsletter_notice: "Manage your newsletter here, with the switch."
       rate_limited: "Too many sign-ups. Try again in an hour."
     unsubscribe_by_token:
       invalid_token_alert: "This unsubscribe link is not valid."
@@ -2386,6 +2797,9 @@ en:
       creative_hosting: "Creative hosting"
       partnership: "Partnership"
   mailers:
+    hello: "Hello,"
+    greeting: "Hello %{name},"
+    signature: "See you soon, the Circographe team"
     backup_mailer:
       snapshot_failed:
         subject: "Nightly backup failed (%{environment})"
@@ -2397,11 +2811,10 @@ en:
       link: "Write to us from the website contact page"
       no_reply: "Do not reply to this email: it is sent from an unattended address."
     room_booking_mailer:
-      greeting: "Hello %{name},"
+      note_title: "A note from the team:"
       summary_title: Your request
       venue: "Venue address: %{address}"
       reply: For any question or detail, just reply to this email.
-      signature: See you soon, the Circographe team
       received:
         subject: "Room request received: %{project}"
         intro: "We received your request to book the room for “%{project}”. The team is looking at it and will get back to you; the room is not booked yet."
@@ -2418,33 +2831,36 @@ en:
     contact_mailer:
       new_message:
         subject: "[Contact · %{category}] %{name}"
+        title: New contact message
         admin_link: "View and mark as handled in the admin"
         room_booking_link: "Open the room request in the admin"
+        room_booking_hint: "To discuss, reply to this email. To confirm or decline, change the status in the admin: the site tells the company."
     account_activation_mailer:
       invite:
         subject: "Activate your online account"
-        heading: "Activate your account"
-        greeting: "Hello %{first_name},"
         body: "Your member record is ready. Click below to choose your password and access your online account:"
         button: "Activate my account"
         validity: "This link is valid for 7 days and works once."
         not_you: "If you did not request this, ignore this email."
-        signature: "The Le Circographe team"
     donation_mailer:
       receipt_email:
         subject: 'Your donation receipt #%{number}'
-        title: Donation receipt
-        greeting: Hello %{name},
         body: "Please find attached your donation receipt #%{number}. Thank you for supporting the association!"
     passwords_mailer:
       reset:
         subject: Reset your password
+        body: "You asked to reset your password. Choose a new one with this link, valid for one hour:"
+        button: "Choose a new password"
+        ignore: "If you did not ask for this, ignore this email: your password stays the same."
       changed:
         subject: Your password has been changed
+        body: "Your password has been changed. You can now sign in with the new one."
+        warning: "If you did not make this change, contact the team quickly to secure your account."
       account_closed:
         subject: "Your account is closed"
         intro: "You asked for a link to sign in, but the account linked to this address is closed: no link can be sent."
         reopen: "To reopen it, come to the front desk or write to us from the contact page of the site."
+        button: "Write to the team"
     newsletter_mailer:
       confirm:
         subject: "Confirm your newsletter subscription"
@@ -2458,8 +2874,6 @@ en:
         cta: Choose my password
       welcome_email:
         subject: 'Welcome to Le Circographe!'
-        title: Welcome to Le Circographe!
-        greeting: Hello %{name},
         fallback_name: new member
         intro: Thank you for joining the association, we are glad to have you with us.
         cta: Visit the website
@@ -2471,24 +2885,27 @@ en:
       newsletter:
         subscribed: You are subscribed to our newsletter.
         unsubscribe: Unsubscribe
-      signature: See you soon, the Circographe team
       email_change_verification:
         subject: "Email change verification code"
+        body: "You asked to change the email address of your account. Enter this code on the website to confirm it:"
+        validity: "This code expires in %{minutes} minutes."
+        ignore: "If you did not request this, simply ignore this email."
       login_email_changed:
         subject: Your login email was changed
-        greeting: "Hello %{name},"
         body: "The login email of your Le Circographe account was changed to %{new_email} by the association team. Your password stays the same; sign in again with this new address."
         body_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> by the association team. Your password stays the same; sign in again with this new address."
         body_self: "The login email of your Le Circographe account was changed to %{new_email} from your account page. Your other devices were signed out; your password stays the same."
         body_self_html: "The login email of your Le Circographe account was changed to <strong>%{new_email}</strong> from your account page. Your other devices were signed out; your password stays the same."
-        not_you: If you did not ask for this, reply to this email or contact the association.
+        not_you: If you did not make this change, reply quickly to this email or contact the association.
       google_linked:
         subject: Your Google account is linked to your account
-        greeting: "Hello %{name},"
         body: "Your Google account %{email} was just linked to your Le Circographe account: you can now sign in with the \"Continue with Google\" button. Your password stays the same."
         not_you: If this was not you, reply to this email or contact the association.
       membership_expiration_reminder:
         subject: Your membership is about to expire!
+        body_html: "Your membership expires on <strong>%{date}</strong>."
+        renew: "To keep enjoying the place, remember to renew it."
+        button: "See memberships"
   # Field names in error messages, for every model and service without its own.
   attributes:
     name: "Name"
@@ -2545,6 +2962,38 @@ en:
     item_type: "The type of item"
   activerecord:
     attributes:
+      group_offer:
+        name: "Name"
+        membership_category: "Membership"
+        people_count: "Number of people"
+        price_cents: "Price"
+      contribution_formula:
+        name: "Name"
+        duration_value: "Duration"
+        duration_unit: "Unit"
+        sessions_count: "Number of sessions"
+        lendable: "Lending"
+        price_cents: "Price"
+      membership_category:
+        name: "Name"
+        training_access: "Access to training"
+        visits_training: "Visiting"
+        rank: "Level"
+      rate:
+        name: "Name"
+        requires_reason: "Reason"
+        rank: "Order"
+      milestone:
+        year: "Year"
+        title: "Title"
+        body: "Text"
+        photo: "Photo"
+      membership_type:
+        membership_category: "Membership"
+        rate: "This rate"
+        price_cents: "Price"
+        memberships: "memberships"
+        contribution_formulas: "contribution formulas"
       blog:
         title: "Title"
         content: "Content"
@@ -2566,6 +3015,8 @@ en:
         unused: "Room not used"
       room_booking:
         days: "Special days"
+        agreed_price_euros: "Agreed price (€)"
+        agreed_price_cents: "The agreed price"
         allow_overlap: "Keep despite the conflict"
         project_name: "Project"
         contact_name: "Contact name"
@@ -2605,6 +3056,43 @@ en:
         image: "Image"
     errors:
       models:
+        group_offer:
+          newer_version: "This group offer already has a current price"
+          attributes:
+            price_cents:
+              below_minimum: "must be at least 1 € per person, that is %{count} €"
+            base:
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: it has already been sold. Archive it instead."
+        contribution_formula:
+          attributes:
+            base:
+              no_terms: "Give a duration, a number of sessions, or both."
+            lendable:
+              not_a_pack: "is only for packs of at least 2 sessions"
+        membership_category:
+          attributes:
+            training_access:
+              locked: "can no longer change: prices already exist"
+            base:
+              built_in: "This membership is part of the site: it can be renamed, not deleted."
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: prices are attached to it."
+        rate:
+          attributes:
+            requires_reason:
+              locked: "can no longer change: this rate is in use"
+            base:
+              built_in: "This rate is part of the site: it can be renamed, not deleted."
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: prices use it."
+        membership_type:
+          attributes:
+            rate:
+              taken_for_category: "already has a price for this membership: edit it instead"
+            base:
+              restrict_dependent_destroy:
+                has_many: "Cannot be deleted: %{record} are attached to it. Archive it instead."
         room_booking_day:
           attributes:
             end_time:
@@ -2660,6 +3148,7 @@ en:
       contribution_fallback: Cotisation
       donation_fallback: Donation
     descriptions:
+      group_offer: "%{line} (group offer %{name})"
       membership: Adhésion %{name}
       contribution_formula: "%{name} (%{duration})"
       membership_type: Adhésion %{name}

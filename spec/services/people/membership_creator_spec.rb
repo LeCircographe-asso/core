@@ -103,6 +103,27 @@ RSpec.describe People::MembershipCreator do
       end
     end
 
+    context "when a renewal sold in December starts in January" do
+      include ActiveSupport::Testing::TimeHelpers
+
+      let(:circus) { create(:membership_type, :circus) }
+      let(:person) { create(:person, :without_membership, member_number: "26C001") }
+
+      before { travel_to Time.zone.local(2026, 12, 19, 19) }
+      after { travel_back }
+
+      it "gives a number of the year the membership starts, which the member sheet finds" do
+        create(:membership, person: person, membership_type: circus, started_at: Date.new(2026, 1, 5), ended_at: Date.new(2027, 1, 5), status: :active)
+
+        result = described_class.new(person: person, membership_type_id: circus.id, recorded_by_id: admin_user.id, started_at: Date.new(2027, 1, 6)).call
+
+        expect(result.new_member_number).to start_with("27C")
+        expect(person.member_number_histories.order(:id).pluck(:member_number, :year)).to eq([ [ "26C001", 2026 ], [ result.new_member_number, 2027 ] ])
+        rows = CSV.parse(Exports::MemberSheet.new.to_csv.delete_prefix(Exports::Base::BOM), headers: true)
+        expect(rows.pluck("N° adhérent")).to contain_exactly("26C001", result.new_member_number)
+      end
+    end
+
     context "when the membership is the person's first (no member number yet)" do
       it "does not report a member number change" do
         result = described_class.new(

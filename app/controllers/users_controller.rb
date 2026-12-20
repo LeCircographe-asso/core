@@ -43,9 +43,7 @@ class UsersController < ApplicationController
       keep_refused_coordinates
       respond_to do |format|
         format.turbo_stream do
-          flash.now[:alert] = result.message
-          render turbo_stream: profile_contact_section_update_streams(@user),
-                 status: :unprocessable_content
+          render turbo_stream: profile_contact_form_error_stream(@user), status: :unprocessable_content
         end
         format.html do
           flash.now[:alert] = result.message
@@ -90,7 +88,7 @@ class UsersController < ApplicationController
 
     # If authenticated, redirect to settings (no form for connected users)
     if authenticated? && Current.user.present?
-      redirect_to user_path(anchor: "account"), notice: t(".manage_newsletter_notice")
+      redirect_to settings_path(anchor: "preferences"), notice: t(".manage_newsletter_notice")
       return
     end
 

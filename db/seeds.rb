@@ -3,8 +3,8 @@
 #
 # Deux profils (voir Seeds::Profile) :
 #   - demo (development/test, ou SEED_DEMO=true hors production) : remise à zéro complète + jeu de démo.
-#   - contenu seul (staging/production par défaut) : FAQ, conseil d'administration, partenaires, galerie,
-#     seulement si leur table est vide. Ne supprime rien, ne crée aucun compte.
+#   - contenu seul (staging/production par défaut) : FAQ, conseil d'administration, partenaires, points de
+#     repère, galerie, seulement si leur table est vide. Ne supprime rien, ne crée aucun compte.
 # `db:prepare` lance ce fichier au premier boot d'une base fraîche : ne jamais y rendre la démo
 # accessible en production.
 
@@ -30,7 +30,8 @@ SEED_STEPS_BASE = [
   ["creation des evenements", "events.rb"],
   ["FAQ", "faq.rb"],
   ["conseil d'administration", "board_members.rb"],
-  ["partenaires", "partners.rb"]
+  ["partenaires", "partners.rb"],
+  ["points de repere", "milestones.rb"]
 ].freeze
 
 SEED_STEPS_FULL = (SEED_STEPS_BASE + [
@@ -123,7 +124,7 @@ def seed_fast_tick(message)
 end
 
 unless SEED_DEMO
-  puts "Le Circographe — seeds de contenu (#{Rails.env}) : FAQ, conseil d'administration, partenaires, galerie"
+  puts "Le Circographe — seeds de contenu (#{Rails.env}) : FAQ, conseil d'administration, partenaires, points de repère, galerie"
   puts "Aucune donnée existante n'est supprimée. Comptes et catalogue (types d'adhésion, formules de cotisation) : à créer via l'admin."
 
   load_seed_file("site_settings.rb")
@@ -158,7 +159,7 @@ if SEED_FAST_TEST
 
   puts "\n--- Mode SEED_FAST_TEST (~1 message / #{SEED_TICK_SECONDS}s) ---\n"
 
-  %w[site_settings.rb admin.rb membership_types.rb contribution_formulas.rb events.rb faq.rb board_members.rb partners.rb].each { |f| load_seed_file(f) }
+  %w[site_settings.rb admin.rb membership_types.rb contribution_formulas.rb events.rb faq.rb board_members.rb partners.rb milestones.rb].each { |f| load_seed_file(f) }
   seed_fast_tick("[1/3] OK — Comptes système + catalogue + événements.")
 
   load_seed_file("populate.rb")

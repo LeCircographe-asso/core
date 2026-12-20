@@ -102,7 +102,7 @@ module People
     end
 
     def euros(cents)
-      ActiveSupport::NumberHelper.number_to_currency(cents.to_i / 100.0)
+      Priceable.format_euros(cents, decimals: true)
     end
 
     # Cancelling and restoring also stop or give back what was bought: each has its own service.

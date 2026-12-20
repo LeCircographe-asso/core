@@ -5,13 +5,13 @@
  */
 @media (pointer: coarse) {
   /* :where, so that an element with a larger min-h-* keeps it. */
-  :where(button:not([role="switch"]), select, summary, a.inline-flex, a.flex, a.white-button, .admin-btn-primary, .faq-tab,
+  :where(button:not([role="switch"]), select, summary, a.inline-flex, a.flex, a.white-button, .admin-btn-primary, .admin-btn-secondary, .faq-tab,
   .sidebar-link, .touch-target,
   input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"])) {
     min-height: 2.75rem;
   }
 
-  :is(a.touch-target, .admin-btn-primary, .faq-tab) {
+  :is(a.touch-target, .admin-btn-primary, .admin-btn-secondary, .faq-tab) {
     display: inline-flex;
     align-items: center;
   }

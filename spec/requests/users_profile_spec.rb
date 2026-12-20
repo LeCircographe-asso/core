@@ -9,17 +9,17 @@ RSpec.describe "User profile (users#show)", type: :request do
 
     before { login_as(user) }
 
-    it "greets the member, with one profile picture in the header, for phones only" do
+    it "names the member on the card, with one profile picture in the header, for phones only" do
       get user_path
 
       page = Nokogiri::HTML(response.body)
-      expect(page.at_css("h1").text.squish).to eq(I18n.t("users.space.greeting", first_name: "Ada"))
+      expect(page.at_css(".member-card h2").text.squish).to eq("Ada Lovelace")
       header_pictures = page.css("nav a[href='#{user_path}'] img")
       expect(header_pictures.size).to eq(1)
       expect(header_pictures.first.ancestors("div").first["class"]).to include("min-[844px]:hidden!")
     end
 
-    it "shows adhesion CTA for a user without membership history" do
+    it "points a user without membership history to the membership page" do
       get user_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="overview"')
@@ -28,19 +28,21 @@ RSpec.describe "User profile (users#show)", type: :request do
       expect(response.body).to include(faq_path)
       expect(response.body).to include("Adhérer")
       expect(response.body).to include(adhesion_path)
-      expect(response.body).to include("Pas d'adhésion en cours")
-      expect(response.body).not_to include("Renouveler mon adhésion")
-      expect(response.body).to include(I18n.t("users.space.membership_card_settings_link"))
+      expect(Nokogiri::HTML(response.body).at_css("[id^=membership-status-]").text).to include(I18n.t("users.space.none"))
+      expect(response.body).not_to include(I18n.t("users.space.to_renew"))
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("main header a[href='#{settings_path}']")).to be_present
+      expect(page.at_css("main header a[aria-current='page']")["href"]).to eq(user_path)
     end
 
-    it "shows renewal CTA and lapsed copy when the last membership is over" do
+    it "says a finished membership is to renew, without a button: it is done on site" do
       create(:membership, person: person_without_membership, membership_type: create(:membership_type, :basic),
                           started_at: 2.years.ago, ended_at: 1.month.ago, status: :expired)
 
       get user_path
-      expect(response.body).to include("Adhésion terminée")
-      expect(response.body).to include("Renouveler mon adhésion")
-      expect(response.body).to include("Fin de la dernière adhésion")
+      expect(Nokogiri::HTML(response.body).at_css(".member-card__status").text.squish).to eq(I18n.t("users.space.to_renew"))
+      expect(Nokogiri::HTML(response.body).css(".member-card a, .member-card button")).to be_empty
     end
 
     it "shows active membership and cotisation summary for a circus member" do
@@ -49,11 +51,34 @@ RSpec.describe "User profile (users#show)", type: :request do
       login_as(circus_user)
 
       get user_path
-      expect(response.body).to include("Adhésion active")
-      expect(response.body).to include("Cotisations actives")
-      expect(response.body).to include("Aucune cotisation active")
-      expect(response.body).to match(/Adhésion valable jusqu/)
-      expect(response.body).not_to include("Renouveler mon adhésion")
+      status = Nokogiri::HTML(response.body).at_css("[id^=membership-status-]").text.squish
+      expect(status).to include("Adhésion Cirque", CGI.unescapeHTML(I18n.t("users.space.until", date: I18n.l(circus_person.current_membership.ended_at.to_date, format: "%d/%m/%Y"))), I18n.t("users.space.up_to_date"))
+      expect(status).to include("Cotisation #{I18n.t("users.space.none")}")
+      expect(response.body).not_to include(I18n.t("users.space.to_renew"))
+    end
+
+    it "says a paid contribution is paused until there is a membership that covers it" do
+      circus_person = create(:person, :with_circus_membership)
+      create(:contribution, person: circus_person, contribution_formula: create(:contribution_formula, :annual))
+      login_as(create(:user, person: circus_person))
+      card = -> { get(user_path) && Nokogiri::HTML(response.body).at_css(".member-card").text.squish }
+
+      expect(card.call).not_to include(I18n.t("users.space.paused"))
+
+      circus_person.current_membership.update!(started_at: 13.months.ago, ended_at: 1.month.ago)
+      expect(card.call).to include(I18n.t("users.space.paused"))
+
+      create(:membership, person: circus_person, membership_type: create(:membership_type, :basic))
+      expect(card.call).to include(I18n.t("users.space.paused_category", category: MembershipCategory.training_names))
+    end
+
+    it "shows the member number as it is, and the role of a team member" do
+      person_without_membership.update_columns(member_number: "25C0123") # rubocop:disable Rails/SkipsModelValidations
+      user.update_columns(system_role: User.system_roles[:volunteer]) # rubocop:disable Rails/SkipsModelValidations
+
+      get user_path
+
+      expect(Nokogiri::HTML(response.body).at_css(".member-card").text.squish).to include("25C0123 #{user.reload.role_humanized}")
     end
 
     it "links privileged users to the administration area" do
@@ -62,13 +87,12 @@ RSpec.describe "User profile (users#show)", type: :request do
       login_as(staff_user)
 
       get user_path
-      expect(response.body).to include("Espace administration")
-      expect(response.body).to include(admin_root_path)
+      expect(Nokogiri::HTML(response.body).at_css("main header a[href='#{admin_root_path}']")).to be_present
     end
 
     it "does not show the administration link to standard visitors" do
       get user_path
-      expect(response.body).not_to include("Espace administration")
+      expect(response.body).not_to include(%(href="#{admin_root_path}"))
     end
   end
 
@@ -124,14 +148,15 @@ RSpec.describe "User profile (users#show)", type: :request do
       # Same section as on the page: it used to change its looks after a save.
       section = ->(html, root) { Nokogiri::HTML(html).at_css("#{root} #contact").css("[class]").pluck("class") }
       streamed = section.call(Nokogiri::HTML(response.body).at_css("template").inner_html, "turbo-frame")
-      expect(Nokogiri::HTML(response.body).at_css("[target=welcome_banner] template").inner_html).to include("line-through")
+      expect(Nokogiri::HTML(response.body).at_css("[target=welcome_banner] template").inner_html).not_to include(I18n.t("users.welcome_banner.steps.coordinates"))
 
       get user_path
       expect(section.call(response.body, "turbo-frame")).to eq(streamed)
     end
   end
 
-  it "keeps the coordinates form open, with what was typed, when the save is refused" do
+  # Only the content of the window changes: it stays open, with what was typed and the error inside.
+  it "keeps the coordinates window open, with what was typed, when the save is refused" do
     create(:person, phone: "0611111111")
     user = create(:user)
     login_as(user)
@@ -139,11 +164,12 @@ RSpec.describe "User profile (users#show)", type: :request do
     patch user_path, params: { user: { phone: "0611111111", address: "1 rue du Cirque" } },
                            headers: { "Accept" => Mime[:turbo_stream].to_s }
 
-    section = Nokogiri::HTML(Nokogiri::HTML(response.body).at_css("template").inner_html)
+    stream = Nokogiri::HTML(response.body).at_css("turbo-stream")
+    form = Nokogiri::HTML(stream.at_css("template").inner_html)
     expect(response).to have_http_status(:unprocessable_content)
-    expect(section.at_css("#contact")["data-section-edit-editing-value"]).to eq("true")
-    expect(section.at_css("[role=alert]").text).to include("Téléphone")
-    expect(section.at_css("input[name='user[address]']")["value"]).to eq("1 rue du Cirque")
+    expect([ stream["action"], stream["target"] ]).to eq([ "update", ProfileSectionDomIds::CONTACT_FORM ])
+    expect(form.at_css("[role=alert]").text).to include("Téléphone")
+    expect(form.at_css("input[name='user[address]']")["value"]).to eq("1 rue du Cirque")
     expect(user.person.reload.address).not_to eq("1 rue du Cirque")
   end
 

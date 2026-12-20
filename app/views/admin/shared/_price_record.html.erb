@@ -1,0 +1,45 @@
+<%# Fiche d'un prix du catalogue (adhésion ou cotisation) : ce qu'il est, puis ses dernières ventes.
+    facts : { libellé => valeur } ; sales : [[personne, détail, détail]] ; edit_path seulement si on peut modifier. %>
+<% scope = "admin.shared.price_record" %>
+<div class="py-6">
+  <div class="page-container max-w-4xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: price.name, subtitle: subtitle } do %>
+      <%= link_to t("admin.shared.list.edit"), edit_path, class: "admin-btn-secondary" if edit_path %>
+    <% end %>
+
+    <section class="surface-card mb-6 p-6" aria-labelledby="price-facts">
+      <h2 id="price-facts" class="mb-4 text-lg font-semibold text-gray-900"><%= t("#{scope}.facts") %></h2>
+      <p class="mb-6 flex flex-wrap items-center gap-3">
+        <span class="text-3xl font-bold tabular-nums <%= accent %>"><%= euros(price.price_cents) %></span>
+        <% unless price.current_version? %>
+          <span class="rounded-full bg-gray-200 px-2.5 py-0.5 text-xs font-medium text-gray-700"><%= t("#{scope}.archived", date: l(price.effective_until, format: "%d/%m/%Y")) %></span>
+        <% end %>
+      </p>
+      <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+        <% facts.merge(t("#{scope}.since") => l(price.effective_from, format: :long), t("#{scope}.version") => price.version,
+                       t("#{scope}.description") => price.description.presence).compact.each do |label, value| %>
+          <div>
+            <dt class="font-medium text-gray-500"><%= label %></dt>
+            <dd class="mt-1 whitespace-pre-line text-gray-900"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+
+    <section class="surface-card" aria-labelledby="price-sales">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 px-6 py-4">
+        <h2 id="price-sales" class="text-lg font-semibold text-gray-900"><%= t("#{scope}.sales", count: sales_count) %></h2>
+        <% if sales_count > sales.size %><p class="text-sm text-gray-500"><%= t("#{scope}.last_sales", count: sales.size) %></p><% end %>
+      </div>
+      <ul class="divide-y divide-gray-100 border-t border-gray-100 text-sm">
+        <% sales.each do |person, *details| %>
+          <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-3">
+            <%= link_to person.full_name, admin_member_path(person), class: "font-medium text-brand-primary hover:underline" %>
+            <span class="text-gray-600"><%= details.compact.join(" · ") %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+</div>

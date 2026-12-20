@@ -1,18 +1,36 @@
 <% content_for :title, t("settings.show.page_title") %>
+<%# Un interrupteur recharge la page sur place, sans la faire sauter (police pour dyslexiques comprise). %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
 
-<div class="page-container max-w-xl pb-16 sm:px-0">
-  <div class="mb-4">
-    <%= link_to user_path, class: "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#0B1220]/60 px-4 text-sm font-medium text-white backdrop-blur hover:bg-[#0B1220]/75" do %>
-      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
-      </svg>
-      Mon espace
-    <% end %>
-  </div>
-  <%= render "settings/account_section",
-      user: @user,
-      frame_id: ProfileSectionDomIds::ACCOUNT_SECTION,
-      embedded: false,
-      compact: false %>
+<div class="mx-auto w-full max-w-3xl space-y-5 pb-12">
+  <%= render "users/space_header", user: @user, current: :settings %>
+
+  <section class="space-panel" aria-labelledby="sign-in-heading">
+    <div class="space-panel__head"><h2 id="sign-in-heading" class="space-title"><%= t("settings.show.section_sign_in") %></h2></div>
+    <div class="space-panel__body"><%= render "settings/sign_in_section", user: @user %></div>
+  </section>
+
+  <section id="preferences" class="space-panel scroll-mt-28" aria-labelledby="preferences-heading">
+    <div class="space-panel__head"><h2 id="preferences-heading" class="space-title"><%= t("settings.show.section_preferences") %></h2></div>
+    <div class="space-panel__body">
+      <% { newsletter_subscribed: "fas fa-bell", get_involved: "fas fa-hand-holding-heart", image_rights: "fas fa-camera", dyslexic_font: "fas fa-font" }.each do |preference, icon| %>
+        <% name = t("settings.show.preferences.#{preference}.name") %>
+        <% enabled = @user.public_send(preference).present? %>
+        <% switch = render("shared/switch", id: "preference_#{preference}", url: settings_path, params: { user: { preference => enabled ? "0" : "1" } },
+                           checked: enabled, label: name, caption: false, form_data: { turbo_action: "replace" }) %>
+        <%= render(layout: "users/space_row", locals: { icon: icon, title: name, action: switch }) { t("settings.show.preferences.#{preference}.hint") } %>
+      <% end %>
+    </div>
+  </section>
+
   <%= render "settings/push_card" if push_notifications_available? %>
+
+  <%# Un compte d'équipe est fermé par un administrateur : rien à proposer ici. %>
+  <% if @user.self_closable? %>
+    <section class="space-panel flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-7">
+      <p class="text-sm text-gray-600"><%= t("settings.show.close_account_hint") %></p>
+      <%= button_to t("settings.show.destroy_account_cta"), user_path, method: :delete, class: "space-button space-button--danger",
+            form: { data: { turbo_confirm: t("settings.show.destroy_confirm") } } %>
+    </section>
+  <% end %>
 </div>

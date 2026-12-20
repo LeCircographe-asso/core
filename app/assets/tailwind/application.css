@@ -9,6 +9,9 @@
  * couleur par défaut, d'où des bordures noires.
  */
 @theme {
+  /* Grands écrans (2560 px, même zoomé à 125 %) : variante `wide:`, dès 2000 px. Largeurs et
+     taille du texte : components/layout.css. Règles : docs/development/frontend.md. */
+  --breakpoint-wide: 125rem;
   /*
    * Texte courant : la police système de chaque appareil (Segoe UI sous Windows, San Francisco
    * sur Mac et iPhone, Roboto sous Android). Le site ne fournit pas de police pour le texte.
@@ -83,7 +86,9 @@
 @import "./components/badges.css";
 @import "./components/layout.css";
 @import "./components/dashboard.css";
-@import "./components/timeline.css";
+@import "./components/front_desk.css";
+@import "./components/milestones.css";
+@import "./components/member_space.css";
 @import "./components/white_page.css";
 @import "./components/admin_sidebar.css";
 @import "./components/animations.css";
@@ -94,6 +99,7 @@
 @import "./components/table_cards.css";
 @import "./components/actiontext.css";
 @import "./components/carousel.css";
+@import "./components/file_picker.css";
 @import "./components/touch.css";
 
 @layer base {
@@ -113,22 +119,6 @@
 
   input:focus {
     border-color: var(--color-blue-600);
-  }
-
-  /* Bouton « Choisir un fichier » (admin : galerie, imports…) */
-  input[type="file"]::file-selector-button {
-    color: #fff;
-    background: var(--color-gray-800);
-    cursor: pointer;
-    border: 0;
-    margin-inline: -1rem 1rem;
-    padding: 0.625rem 1rem 0.625rem 2rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  input[type="file"]::file-selector-button:hover {
-    background: var(--color-gray-700);
   }
 
   /* Local fonts first (Propshaft rewrites /fonts/... to fingerprinted assets) */

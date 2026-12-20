@@ -116,7 +116,7 @@ Une migration qui supprime une table ou une colonne (ou réécrit des données) 
 
 ## 8. Contournements de validations (`Rails/SkipsModelValidations`)
 
-- `intentional_batch` (sous transaction, commenté) : `People::AccountMerger` (transfert des relations), `Versionable` (clôture des versions), `Payment#handle_user_deletion`, `Imports::MemberImportService` (date de paiement historique), `People::AccountInviter` (horodatage de l'invitation).
+- `intentional_batch` (sous transaction, commenté) : `People::AccountMerger` (transfert des relations), `Payment#handle_user_deletion`, `Imports::MemberImportService` (date de paiement historique), `People::AccountInviter` (horodatage de l'invitation).
 - Toute fusion de fiches passe par `People::AccountMerger`.
 
 ## Documentation liée

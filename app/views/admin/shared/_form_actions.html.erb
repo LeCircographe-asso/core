@@ -1,0 +1,5 @@
+<%# Bas d'un formulaire de l'admin : « Annuler » puis l'action principale, toujours au même endroit. %>
+<div class="flex flex-wrap justify-end gap-3 border-t border-gray-200 pt-5">
+  <%= link_to t("admin.shared.form_actions.cancel"), cancel_path, class: "admin-btn-secondary" %>
+  <%= form.submit submit, class: "admin-btn-primary cursor-pointer" %>
+</div>

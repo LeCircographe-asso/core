@@ -94,6 +94,7 @@ Rails.application.routes.draw do
     resources :board_members, only: %i[index new create edit update destroy] do
       collection { patch :reorder }
     end
+    resources :milestones, only: %i[index new create edit update destroy]
     resources :partners, only: %i[index new create edit update destroy] do
       collection { patch :reorder }
     end
@@ -108,10 +109,18 @@ Rails.application.routes.draw do
     end
     resources :health_reports, only: %i[index]
     resource :audience, only: %i[show]
+    resource :sumup_trial, only: %i[show] # trial, issue #859
     resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
     resources :memberships, only: [] do
       resource :payment, module: :memberships, only: %i[new create]
+    end
+    resources :membership_categories, only: %i[new create edit update destroy]
+    resources :rates, only: %i[new create edit update destroy]
+    resources :group_offers, only: %i[show new create edit update destroy] do
+      post :change_price, on: :member
+      post :archive, on: :member
+      post :unarchive, on: :member
     end
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member

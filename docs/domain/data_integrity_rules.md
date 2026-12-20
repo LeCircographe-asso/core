@@ -39,7 +39,8 @@ Checklist des invariants qui ne doivent jamais être violés. Chaque règle indi
 | Règle | Garde |
 |-------|-------|
 | Achat cotisation requiert une `Membership` Cirque active | `Person#can_buy_contribution_formulas?` vérifié dans `ContributionFormulasController#new` |
-| Pack 10 : `sessions_remaining` initialisé à `sessions_count`, jamais nil pour un plan à séances | `ContributionFormula#sessions_count` par défaut 10 |
+| Formule à séances : `sessions_remaining` initialisé à `sessions_count`, jamais nil | `People::ContributionPayloadBuilder`, validation `Contribution` |
+| Formule : une durée, un nombre de séances, ou les deux | `ContributionTerms` |
 | Trimestre / Annuel : `sessions_remaining` doit être `nil` | Invariant métier/documentation à garder aligné avec le modèle |
 | Day : `sessions_remaining` doit être `1` puis `0`, avec expiration fin de journée | Validation modèle `Contribution` |
 | `Contribution#use_session!` refuse si `sessions_remaining == 0` | `can_use?` vérifié avant `use_session!` |
@@ -82,11 +83,11 @@ User.where(person_id: nil)
 # Persons avec plusieurs Users actifs (impossible si contrainte respectée)
 Person.joins(:user).group("people.id").having("count(users.id) > 1")
 
-# Cotisations pack10 avec sessions_remaining nil (invalide)
-Contribution.pack10.where(sessions_remaining: nil)
+# Carnets avec sessions_remaining nil (invalide)
+Contribution.packs.where(sessions_remaining: nil)
 
 # Cotisations illimitées avec sessions_remaining non-nil (invalide)
-Contribution.where.not(contribution_formula: ContributionFormula.pack10).where.not(sessions_remaining: nil)
+Contribution.joins(:contribution_formula).where(contribution_formulas: { sessions_count: nil }).where.not(sessions_remaining: nil)
 
 # Paiements sans payment_lines (invalide si total_cents > 0)
 Payment.left_joins(:payment_lines).where(payment_lines: { id: nil }).where("total_cents > 0")

@@ -1,27 +1,22 @@
 <% content_for :title, t("admin.bug_reports.title") %>
 
-<div class="min-h-screen py-6">
+<div class="py-6">
   <div class="page-container">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t("admin.bug_reports.title") %></h1>
-        <p class="text-white/80 mt-1"><%= t("admin.bug_reports.subtitle") %></p>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("admin.bug_reports.title"), subtitle: t("admin.bug_reports.subtitle") } do %><% end %>
 
     <div class="admin-filter-panel space-y-3">
       <nav class="flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 sm:flex-wrap" aria-label="<%= t("admin.bug_reports.filters.by_status") %>">
         <% @status_counts.each do |status, count| %>
           <% label = BugReport.statuses.key?(status) ? t("admin.bug_reports.statuses.#{status}") : t("admin.bug_reports.filters.#{status}") %>
-          <%= bug_report_filter_link label, count, admin_bug_reports_path(status: status, kind: @kind), current: status == @status %>
+          <%= admin_filter_link label, admin_bug_reports_path(status: status, kind: @kind), current: status == @status, count: count %>
         <% end %>
       </nav>
 
       <nav class="flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 sm:flex-wrap" aria-label="<%= t("admin.bug_reports.filters.by_kind") %>">
         <% @kind_counts.each do |kind, count| %>
-          <%= bug_report_filter_link t("admin.bug_reports.filters.kinds.#{kind || "all"}"), count, admin_bug_reports_path(status: @status, kind: kind), current: kind == @kind %>
+          <%= admin_filter_link t("admin.bug_reports.filters.kinds.#{kind || "all"}"), admin_bug_reports_path(status: @status, kind: kind), current: kind == @kind, count: count %>
         <% end %>
       </nav>
     </div>

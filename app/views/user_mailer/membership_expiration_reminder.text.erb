@@ -1,0 +1,8 @@
+<%= t("mailers.greeting", name: @person.full_name.strip) %>
+
+<%= strip_tags(t("mailers.user_mailer.membership_expiration_reminder.body_html", date: l(@end_date, format: :long))) %>
+
+<%= t("mailers.user_mailer.membership_expiration_reminder.renew") %>
+<%= t("mailers.user_mailer.membership_expiration_reminder.button") %> : <%= adhesion_url %>
+
+<%= t("mailers.signature") %>

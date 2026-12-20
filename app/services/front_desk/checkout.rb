@@ -32,6 +32,8 @@ module FrontDesk
     attribute :donation_payment_method, :string, default: "cash"
     attribute :offer_reason, :string
     attribute :request_uuid, :string
+    # Forfait de groupe : ses adhésions se règlent au prix du forfait, partagé entre elles.
+    attribute :group_offer_id, :integer
 
     validates :payer_id, :recorded_by, presence: true
     validates :payment_method, inclusion: { in: PAYMENT_METHODS }
@@ -39,6 +41,7 @@ module FrontDesk
     validate :cart_has_something_to_record
     validate :cart_people_unique
     validate :cart_sold_here
+    validate :cart_fits_group_offer
 
     def visit
       @visit ||= TrainingVisit.new
@@ -94,10 +97,11 @@ module FrontDesk
         lines << purchase[:line]
       end
 
+      apply_group_offer(lines)
       lines << donation_line if donation_cents.to_i.positive? && !separate_donation?
 
       payments = []
-      payments << record_payment!(lines) if lines.any?
+      payments << record_payment!(lines, group_offer: group_offer) if lines.any?
       payments << record_donation_payment! if separate_donation?
 
       { payments: payments, memberships: memberships, contributions: contributions,
@@ -111,6 +115,29 @@ module FrontDesk
       sale.purchase!
     end
 
+    # Les lignes des adhésions du forfait, dans l'ordre du panier, se partagent son prix.
+    def apply_group_offer(lines)
+      return unless group_offer
+
+      in_group = group_entries.map { |entry| entry[:person].id }
+      group_lines = lines.select { |line| line[:item_type] == "Membership" && line[:person_id].in?(in_group) }
+      group_lines.zip(group_offer.shares) do |line, share|
+        line[:amount_cents] = share
+        line[:description] = I18n.t("payment_line.descriptions.group_offer", line: line[:description], name: group_offer.name)
+      end
+    end
+
+    # Offert : tout est à zéro, un forfait n'y change rien.
+    def group_offer
+      return if group_offer_id.blank? || payment_method == "offered"
+
+      @group_offer ||= visit.group_offers.find_by(id: group_offer_id)
+    end
+
+    def group_entries
+      cart.select { |entry| entry[:membership_type]&.membership_category_id == group_offer.membership_category_id }
+    end
+
     def purchase_contribution!(person, contribution_formula)
       sale = People::ContributionSale.for(person: person, contribution_formula: contribution_formula, **payment_attributes)
       raise I18n.t("services.front_desk_checkout.contribution_already_covered", name: person.full_name) unless sale
@@ -119,7 +146,7 @@ module FrontDesk
     end
 
     def reduced_rate_sold?(entry)
-      [ entry[:membership_type], entry[:contribution_formula] ].compact.any?(&:reduced_rate?)
+      [ entry[:membership_type], entry[:contribution_formula] ].compact.any?(&:requires_reason?)
     end
 
     def payment_attributes
@@ -141,7 +168,7 @@ module FrontDesk
                                          uuid: (Digest::UUID.uuid_v5(request_uuid, "donation") if request_uuid.present?))
     end
 
-    def record_payment!(lines, method: payment_method, uuid: request_uuid)
+    def record_payment!(lines, method: payment_method, uuid: request_uuid, group_offer: nil)
       result = People::PaymentRecorder.new(
         person: payer,
         recorded_by: recorded_by,
@@ -150,6 +177,7 @@ module FrontDesk
         notes: "#{visit.label} : #{lines.pluck(:description).join(', ')}",
         offer_reason: (reason if method == "offered"),
         request_uuid: uuid,
+        group_offer: group_offer,
         total_cents: lines.sum { |line| line[:amount_cents].to_i },
         payment_lines: lines
       ).call
@@ -210,6 +238,20 @@ module FrontDesk
       end
 
       errors.add(:base, I18n.t("services.front_desk_checkout.not_sold_at_event"))
+    end
+
+    # Le nombre exact : avec une personne de plus, qui paierait le forfait ?
+    def cart_fits_group_offer
+      return if group_offer_id.blank? || payment_method == "offered"
+      return errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_unavailable")) unless group_offer
+
+      if group_entries.size != group_offer.people_count
+        errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_mismatch", name: group_offer.name, expected: group_offer.people_count,
+                                                                                      category: group_offer.membership_category.name, count: group_entries.size))
+      elsif group_offer.price_cents >= group_entries.sum { |entry| entry[:membership_type].price_cents }
+        # Comme à l'écran : son prix a pu changer depuis l'ouverture de la page.
+        errors.add(:base, I18n.t("services.front_desk_checkout.group_offer_not_cheaper", name: group_offer.name))
+      end
     end
 
     def cart_people_unique

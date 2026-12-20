@@ -1,30 +1,6 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
-</head>
-<body>
-  <div class="max-w-lg mx-auto font-sans text-gray-800">
-    <div class="bg-gray-100 p-5 text-center border-b border-gray-300">
-      <h1 class="text-xl text-gray-800">Réinitialisation de ton mot de passe</h1>
-    </div>
-    <div class="p-5">
-      <p>Bonjour <%= @user.email_address %>,</p>
-      
-      <p>Tu as demandé la réinitialisation de ton mot de passe. Tu peux le réinitialiser dans l’heure qui suit en cliquant sur le bouton ci-dessous :</p>
-      
-      <p class="text-center">
-        <%= link_to "Réinitialiser mon mot de passe", edit_password_url(@user.generate_token_for(:password_reset)), class: "inline-block px-6 py-3 bg-blue-500 text-white no-underline rounded mt-5" %>
-      </p>
-      
-      <p>Si tu n'as pas demandé cette réinitialisation, ignore cet email.</p>
-      <%= render "shared/mailer/security_contact" %>
-    </div>
-    
-    <div class="bg-gray-100 p-5 text-center border-t border-gray-300">
-      <p>Cordialement,<br>
-      L'équipe <%= association.name %></p>
-    </div>
-  </div>
-</body>
-</html> 
+<p><%= t("mailers.greeting", name: @user.full_name) %></p>
+<p><%= t("mailers.passwords_mailer.reset.body") %></p>
+<%= email_button t("mailers.passwords_mailer.reset.button"), edit_password_url(@user.generate_token_for(:password_reset)) %>
+<%= email_note t("mailers.passwords_mailer.reset.ignore") %>
+<%= render "shared/mailer/security_contact" %>
+<p><%= t("mailers.signature") %></p>

@@ -5,7 +5,6 @@ import { Turbo } from "@hotwired/turbo-rails"
 // et la fermeture avant le cache Turbo. Ici : remplir le texte, ouvrir, et lire la réponse.
 
 const DEFAULT_CONFIRM_MESSAGE = "Es-tu sûr·e de vouloir continuer ?"
-const DEFAULT_CONFIRM_BODY_FALLBACK = "Continuer cette action ?"
 const DEFAULT_CONFIRM_TITLE = "Confirmation"
 
 const DELETE_FORM_SELECTOR = "form"
@@ -51,28 +50,6 @@ function ask({ title, confirmText, cancelText, content }) {
 function showModal(message) {
   const text = message || label("defaultMessage", DEFAULT_CONFIRM_MESSAGE)
   return ask({ content: [paragraph(text)] }) ?? Promise.resolve(window.confirm(text))
-}
-
-export function openRichConfirmModal(options = {}) {
-  const { introText = "", htmlBody = "" } = options
-  const content = []
-
-  if (introText) content.push(paragraph(introText, "text-base leading-relaxed text-gray-700"))
-  if (htmlBody) {
-    const wrap = document.createElement("div")
-    wrap.className =
-      "mt-2 max-h-52 overflow-y-auto rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-900 border border-gray-100"
-    wrap.innerHTML = htmlBody
-    content.push(wrap)
-  }
-  if (content.length === 0) {
-    content.push(paragraph(label("defaultBody", DEFAULT_CONFIRM_BODY_FALLBACK)))
-  }
-
-  return (
-    ask({ ...options, content }) ??
-    Promise.resolve(window.confirm(introText || DEFAULT_CONFIRM_MESSAGE))
-  )
 }
 
 function isDeleteForm(form) {
