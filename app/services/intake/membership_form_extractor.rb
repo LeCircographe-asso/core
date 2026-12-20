@@ -26,7 +26,12 @@ module Intake
         signature or payment, not the birth date.
       - email, phone, postal_code: exactly as written.
       - membership_type: the membership that is ticked or written, with "réduit" if it is the reduced rate.
-      - payment_amount: the total paid, digits only, for example "10" or "19,50".
+      - payment_amount: the amount paid for the membership, digits only, for example "10" or "19,50". If only one total
+        is written, copy the total.
+      - payment_method: how it was paid, as written or ticked (espèces, chèque, carte, virement, offert), or "".
+      - image_rights, newsletter, get_involved (wants to help the association): "oui" or "non" as ticked, or "" when
+        nothing is ticked.
+      - emergency_contact_name, emergency_contact_phone: the person to call in an emergency, or "".
       - pass_product: the training pass bought with the membership (journée, trimestre, année, carnet de 10), or "".
       - tickets_used: one item per used ticket or ticked box of the pass. The item is its date as DD/MM/YYYY when
         day, month and year are written, otherwise "x". An empty list if none is used.

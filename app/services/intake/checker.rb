@@ -1,19 +1,20 @@
 # frozen_string_literal: true
 
 module Intake
-  # Compares each form with the others, the price list and the database, then fills its `status` (ok, warn,
-  # error) and `issues`. Corrects nothing: what is doubtful is for a person to look up on the paper.
+  # Compares each form with the others, the members' spreadsheet and the Circus prices, then fills its `status`
+  # (ok, warn, error, known) and `issues`. Corrects nothing: what is doubtful is for a person to look up on the
+  # paper. "error" is what the members' import would refuse.
   class Checker
     # Days between a form and the ones numbered just before and after.
     DATE_TOLERANCE = 14
     NEIGHBORS = 3
 
-    # `missing_numbers`: no form has them, between the first and the last one expected.
+    # `missing_numbers`: expected, but neither on a form nor in the members' spreadsheet.
     Result = Struct.new(:counts, :missing_numbers, keyword_init: true)
 
-    def initialize(forms, catalogue: Catalogue.new)
+    def initialize(forms, members: MembersFile.new)
       @forms = forms
-      @catalogue = catalogue
+      @members = members
     end
 
     def call
@@ -23,7 +24,7 @@ module Intake
 
     private
 
-    attr_reader :forms, :catalogue
+    attr_reader :forms, :members
 
     def check(form)
       @form = form
@@ -32,13 +33,13 @@ module Intake
       check_identity
       check_date
       check_contact
-      check_purchase
+      check_payment
       check_other_forms
-      imported = check_database
+      known = check_members
       warn(:uncertain, fields: form.uncertain_fields.join(", ")) if form.uncertain_fields.any?
 
-      form["status"] = imported ? "ok" : status
-      form["issues"] = imported ? I18n.t("intake.issues.already_imported") : @issues.map(&:last).join(" ; ")
+      form["status"] = known ? "known" : status
+      form["issues"] = known ? I18n.t("intake.issues.already_in_file") : @issues.map(&:last).join(" ; ")
     end
 
     def status
@@ -56,15 +57,10 @@ module Intake
       error(:number_taken_twice, files: others.pluck("source_file").join(", ")) if others.any?
       number = @form.parsed_number
       warn(:number_of_another_year, year: number[:year]) if number[:year].to_i != Intake.year
-      warn(:number_out_of_range, first: EXPECTED_NUMBERS.first, last: EXPECTED_NUMBERS.last) if @form.circus? && EXPECTED_NUMBERS.exclude?(number[:number])
-      warn(:type_mismatch, type: @form["membership_type"]) if type_written && type_written != number[:type_code]
-    end
+      return error(:basic_membership) unless @form.circus?
 
-    def type_written
-      case I18n.transliterate(@form["membership_type"].to_s).downcase
-      when /cirque/ then "C"
-      when /basique|simple/ then "U"
-      end
+      warn(:number_out_of_range, first: EXPECTED_NUMBERS.first, last: EXPECTED_NUMBERS.last) if EXPECTED_NUMBERS.exclude?(number[:number])
+      warn(:type_mismatch, type: @form["membership_type"]) if I18n.transliterate(@form["membership_type"].to_s).match?(/basique|simple/i)
     end
 
     def check_identity
@@ -115,28 +111,18 @@ module Intake
       warn(:postal_code_length, value: postal_code) if postal_code && !postal_code.match?(/\A\d{5}\z/)
     end
 
-    def check_purchase
-      return unless @form.number
-
-      match = catalogue.match(@form)
-      return error(:no_price) unless match.membership_type
-
-      if @form.amount_cents.nil?
-        warn(:amount_missing)
-      elsif !match.exact
-        warn(:amount_unexpected, amount: @form["payment_amount"], price: Priceable.format_euros(match.membership_type.price_cents + match.formula&.price_cents.to_i))
+    def check_payment
+      row = @form.member_row
+      error(:payment_method_unclear, value: @form["payment_method"] || "∅") unless row.payment_method
+      if row.amount_cents.zero?
+        error(:amount_missing, value: @form["payment_amount"] || "∅") unless row.payment_method == "offered"
+      elsif circus_prices.any? && circus_prices.exclude?(row.amount_cents)
+        warn(:amount_unexpected, amount: @form["payment_amount"], prices: circus_prices.map { |cents| Priceable.format_euros(cents) }.join(", "))
       end
-      check_pass(match)
     end
 
-    def check_pass(match)
-      return (warn(:tickets_without_pass) if @form.tickets.any?) unless @form.pass?
-      return error(:unknown_pass, value: @form["pass_product"]) unless match.formula
-      return error(:pass_needs_circus) unless match.membership_type.opens_training?
-
-      count = match.formula.sessions_count
-      error(:too_many_tickets, used: @form.tickets.size, count:) if count && @form.tickets.size > count
-      warn(:ticket_date_unlikely) if @form.date && @form.ticket_dates.any? { |date| date < @form.date || date.future? }
+    def circus_prices
+      @circus_prices ||= MembershipType.current_versions.opening_training.distinct.pluck(:price_cents).sort
     end
 
     def check_other_forms
@@ -157,30 +143,31 @@ module Intake
 
     def digits(phone) = phone.to_s.delete("^0-9")
 
-    # What the import would answer today. true when this very form is already in.
-    def check_database
-      blocked = @issues.any? { |level, _message| level == :error }
-      status, message, = RowImporter.new(form: @form, catalogue:).classify
-      return true if status == :duplicate && !blocked && Membership.exists?(legacy_number: @form.number)
+    # true when this very form is already in the spreadsheet.
+    def check_members
+      same_number = members.row(@form.number)
+      if same_number
+        return true if same_number.same_identity?(@form.member_row)
 
-      case status
-      when :duplicate then @issues << [ :warn, message ]
-      when :conflict then @issues << [ :error, message ]
-      # classify stops at the first problem: those of the form itself are already listed above.
-      when :error then @issues << [ :error, message ] unless blocked
+        error(:number_of_someone_else, name: name_of(same_number))
       end
+
+      others = members.rows - [ same_number ]
+      same_person, others = others.partition { |row| row.same_identity?(@form.member_row) }
+      this_year = same_person.select { |row| row.number_year == Intake.year }
+      warn(:already_member, numbers: this_year.map(&:member_number).join(", ")) if this_year.any?
+      shared = others.select { |row| shares_contact?(@form.member_row, row) }
+      warn(:contact_in_file, names: shared.map { |row| name_of(row) }.uniq.join(", ")) if shared.any?
       false
     end
+
+    def name_of(row) = "#{row.first_name} #{row.last_name} (#{row.member_number})"
 
     def by_number = @by_number ||= forms.group_by(&:number)
 
     def missing_numbers
-      read = forms.filter_map(&:parsed_number).select { |number| number[:year].to_i == Intake.year }.group_by { |number| number[:type_code] }
-      circus = EXPECTED_NUMBERS.to_a - read.fetch("C", []).pluck(:number)
-      basic = read.fetch("U", []).pluck(:number)
-      basic = basic.any? ? (basic.min..basic.max).to_a - basic : []
-      year = Intake.year % 100
-      circus.map { |number| format("%02dC%03d", year, number) } + basic.map { |number| format("%02dU%03d", year, number) }
+      numbers = EXPECTED_NUMBERS.map { |number| format("%02dC%03d", Intake.year % 100, number) }
+      numbers.reject { |number| by_number.key?(number) || members.row(number) }
     end
   end
 end

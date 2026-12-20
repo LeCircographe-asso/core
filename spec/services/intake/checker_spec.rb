@@ -5,14 +5,18 @@ require "rails_helper"
 RSpec.describe Intake::Checker do
   include ActiveSupport::Testing::TimeHelpers
 
+  let(:dir) { Pathname(Dir.mktmpdir) }
+  let(:members) { Intake::MembersFile.new(dir.join("adherents.csv")) }
+
   before do
     travel_to Time.zone.local(2026, 12, 20, 12)
     create(:membership_type, :circus, price_cents: 1000)
-    create(:membership_type, :basic, price_cents: 100)
   end
 
+  after { dir.rmtree }
+
   def check(*forms)
-    described_class.new(forms).call
+    described_class.new(forms, members:).call
   end
 
   def issue(key, **) = I18n.t("intake.issues.#{key}", **)
@@ -25,12 +29,12 @@ RSpec.describe Intake::Checker do
     expect(result.counts).to eq("ok" => 1)
   end
 
-  it "lists the numbers without a form, for both kinds of membership" do
-    missing = check(intake_form("325"), intake_form("327"), intake_form("26U010", payment_amount: "1", membership_type: "Basique"),
-                    intake_form("26U012", payment_amount: "1", membership_type: "Basique")).missing_numbers
+  it "lists the expected numbers that are neither on a form nor in the spreadsheet" do
+    dir.join("adherents.csv").write(import_csv(import_csv_line(member_number: "26C326"), "328,26C328,,,,,,,,,,,,,,,,,,"))
+    missing = check(intake_form("325"), intake_form("327")).missing_numbers
 
-    expect(missing).to include("26C326", "26C522", "26U011")
-    expect(missing).not_to include("26C325", "26C327", "26U010", "26C523")
+    expect(missing).to start_with("26C328", "26C329").and end_with("26C522")
+    expect(missing.size).to eq(195)
   end
 
   it "refuses a number read on two forms, on both" do
@@ -92,13 +96,19 @@ RSpec.describe Intake::Checker do
     expect(nameless["issues"]).to eq(issue(:name_missing))
   end
 
-  it "asks for the date of birth of circus members only" do
-    circus = intake_form("330", birth_date: nil)
-    basic = intake_form("26U010", birth_date: nil, membership_type: "Basique", payment_amount: "1")
-    check(circus, basic)
+  it "warns about a circus member without a date of birth" do
+    form = intake_form("330", birth_date: nil)
+    check(form)
 
-    expect(circus.data).to include("status" => "warn", "issues" => issue(:birth_date_missing))
-    expect(basic["status"]).to eq("ok")
+    expect(form.data).to include("status" => "warn", "issues" => issue(:birth_date_missing))
+  end
+
+  it "leaves Basic memberships out: the members' import would make them Circus ones" do
+    form = intake_form("26U010", membership_type: "Basique", payment_amount: "1")
+    check(form)
+
+    expect(form["status"]).to eq("error")
+    expect(form["issues"]).to include(issue(:basic_membership))
   end
 
   it "warns about the same person, or the same contact, on two forms" do
@@ -112,41 +122,33 @@ RSpec.describe Intake::Checker do
     expect(parent["status"]).to eq("warn")
   end
 
-  it "compares the amount with the prices, with or without the pass" do
-    create(:contribution_formula, :pack10, name: "Carnet de 10", price_cents: 3000)
-    with_pass = intake_form("330", payment_amount: "40", pass_product: "carnet 10", tickets_used: "x | x")
-    membership_only = intake_form("331", pass_product: "Carnet de 10")
-    wrong = intake_form("332", payment_amount: "17")
-    none = intake_form("333", payment_amount: nil)
-    check(with_pass, membership_only, wrong, none)
+  it "asks for what the members' import refuses to guess: the amount and how it was paid" do
+    total = intake_form("330", payment_amount: "40")
+    unpaid = intake_form("331", payment_amount: nil, payment_method: nil)
+    offered = intake_form("332", payment_amount: nil, payment_method: "offert")
+    check(total, unpaid, offered)
 
-    expect([ with_pass, membership_only ].pluck("status")).to eq(%w[ok ok])
-    expect(wrong["issues"]).to eq(issue(:amount_unexpected, amount: "17", price: "10 €"))
-    expect(none["issues"]).to eq(issue(:amount_missing))
+    expect(total.data).to include("status" => "warn", "issues" => issue(:amount_unexpected, amount: "40", prices: "10 €"))
+    expect(unpaid.data).to include("status" => "error", "issues" => "#{issue(:payment_method_unclear, value: '∅')} ; #{issue(:amount_missing, value: '∅')}")
+    expect(offered["status"]).to eq("ok")
   end
 
-  it "refuses a pass it cannot find, sell or count" do
-    create(:contribution_formula, :pack10, name: "Carnet de 10", price_cents: 3000)
-    unknown = intake_form("330", pass_product: "Stage été")
-    basic = intake_form("26U010", membership_type: "Basique", payment_amount: "1", pass_product: "carnet")
-    too_many = intake_form("331", pass_product: "carnet", tickets_used: ([ "x" ] * 11).join("|"))
-    check(unknown, basic, too_many)
+  it "compares with the members' spreadsheet" do
+    dir.join("adherents.csv").write(import_csv(
+      import_csv_line(member_number: "26C330", first_name: "PRENOM", last_name: "nom330"),
+      import_csv_line(member_number: "26C331", first_name: "Quelqu'un", last_name: "Dautre"),
+      import_csv_line(member_number: "26C100", first_name: "Prenom", last_name: "Nom332"),
+      import_csv_line(member_number: "25C100", first_name: "Prenom", last_name: "Nom333"),
+      import_csv_line(member_number: "26C101", first_name: "Parent", last_name: "Test", email: "fiche334@example.test")
+    ))
+    known, taken, twice, renewal, child = forms = %w[330 331 332 333 334].map { |number| intake_form(number) }
+    check(*forms)
 
-    expect(unknown["issues"]).to include(issue(:unknown_pass, value: "Stage été"))
-    expect(basic["issues"]).to include(issue(:pass_needs_circus))
-    expect(too_many["issues"]).to include(issue(:too_many_tickets, used: 11, count: 10))
-  end
-
-  it "reports who is already in the database" do
-    create(:person, first_name: "Prenom", last_name: "Nom330", member_number: "26C330")
-    create(:person, first_name: "Quelqu'un", last_name: "Dautre", birth_date: "1970-05-05", member_number: "26C331")
-    create(:person, first_name: "Parent", last_name: "Nom332", email: "fiche332@example.test")
-    known, taken, shared = intake_form("330"), intake_form("331"), intake_form("332")
-    check(known, taken, shared)
-
-    expect(known["status"]).to eq("warn")
-    expect(taken.data).to include("status" => "error", "issues" => include("Quelqu'un Dautre"))
-    expect(shared.data).to include("status" => "error", "issues" => I18n.t("imports.rows.shared_contact"))
+    expect(known.data).to include("status" => "known", "issues" => issue(:already_in_file))
+    expect(taken.data).to include("status" => "error", "issues" => issue(:number_of_someone_else, name: "Quelqu'un Dautre (26C331)"))
+    expect(twice.data).to include("status" => "warn", "issues" => issue(:already_member, numbers: "26C100"))
+    expect(renewal["status"]).to eq("ok")
+    expect(child.data).to include("status" => "warn", "issues" => issue(:contact_in_file, names: "Parent Test (26C101)"))
   end
 
   it "warns about what the model was not sure to read" do

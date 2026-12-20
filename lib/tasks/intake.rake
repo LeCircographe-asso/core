@@ -22,24 +22,22 @@ namespace :intake do
     abort e.message
   end
 
-  desc "Check intake.csv (numbers, dates, prices, people already known) and write status and issues in it"
+  desc "Check intake.csv against itself, adherents.csv and the prices, and write status and issues in it"
   task check: :environment do
     forms = existing_forms.call
-    result = quietly.call { Intake::Checker.new(forms).call }
+    members = Intake::MembersFile.new
+    result = quietly.call { Intake::Checker.new(forms, members:).call }
     sheet.call.write(forms)
-    puts %w[ok warn error].map { |status| "#{status}: #{result.counts.fetch(status, 0)}" }.join(", ")
+    puts "adherents.csv is not in #{Intake.data_dir}: the forms were not compared with the members' spreadsheet." unless members.exist?
+    puts %w[ok warn error known].map { |status| "#{status}: #{result.counts.fetch(status, 0)}" }.join(", ")
     puts "No form for: #{result.missing_numbers.join(', ')}" if result.missing_numbers.any?
   end
 
-  desc "Import the forms that are ok or reviewed=1 (DRY_RUN=1 writes nothing in the database)"
-  task import: :environment do
-    dry_run = ActiveModel::Type::Boolean.new.cast(ENV["DRY_RUN"].presence) || false
-    results = quietly.call { Intake::Importer.new(existing_forms.call, dry_run:).call }
-    report = Intake.data_dir.join("intake_report.csv")
-    Intake::Sheet.new(report, columns: Intake::Importer::REPORT_COLUMNS).write(results)
-    results.group_by { |result| result["result"] }.each do |result, lines|
-      puts "#{result}: #{lines.size}#{" (#{lines.filter_map { |line| line['number'] }.join(', ')})" if result.in?(%w[conflict error])}"
-    end
-    puts dry_run ? "Dry run: nothing was saved. Details in #{report}" : "Details in #{report}"
+  desc "Write the forms that are ok or reviewed=1 to a_importer.csv, for the members' import of the admin"
+  task export: :environment do
+    forms = existing_forms.call
+    path = Intake.data_dir.join("a_importer.csv")
+    written = Intake::Exporter.new(forms, path:).call
+    puts "#{written.size} of #{forms.size} forms written to #{path}"
   end
 end

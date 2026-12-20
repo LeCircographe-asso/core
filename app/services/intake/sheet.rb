@@ -10,8 +10,9 @@ module Intake
     BOM = "\uFEFF"
     FORMULA = /\A[=+\-@]/
 
-    def initialize(path, columns: Form::COLUMNS)
+    def initialize(path, columns: Form::COLUMNS, separator: ";")
       @path = Pathname(path)
+      @separator = separator
       @columns = columns
     end
 
@@ -19,7 +20,7 @@ module Intake
       return [] unless path.exist?
 
       content = text
-      table = CSV.parse(content, headers: true, col_sep: separator(content))
+      table = CSV.parse(content, headers: true, col_sep: separator_of(content))
       missing = columns - table.headers.compact.map(&:strip)
       raise Error, "#{path.basename}: missing columns #{missing.join(', ')}" if missing.any?
 
@@ -30,7 +31,7 @@ module Intake
 
     # Through a temporary file: a crash never leaves half a sheet. Readable by its owner only.
     def write(rows)
-      content = CSV.generate(BOM.dup, col_sep: ";") do |csv|
+      content = CSV.generate(BOM.dup, col_sep: separator) do |csv|
         csv << columns
         rows.each { |row| csv << columns.map { |column| guard(row[column]) } }
       end
@@ -42,7 +43,7 @@ module Intake
 
     private
 
-    attr_reader :path, :columns
+    attr_reader :path, :columns, :separator
 
     def text
       content = path.binread.force_encoding("UTF-8")
@@ -50,7 +51,7 @@ module Intake
       content.delete_prefix(BOM)
     end
 
-    def separator(content)
+    def separator_of(content)
       header = content.lines.first.to_s
       [ ";", "\t", "," ].max_by { |candidate| header.count(candidate) }
     end

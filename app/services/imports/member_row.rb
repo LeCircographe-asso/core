@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "csv"
+
 module Imports
   # Une ligne du Google Sheet des adhérents, lue par position (COLUMNS) et normalisée.
   # Les valeurs brutes sont gardées telles quelles dans ImportRow#data pour le rapport et le ré-arbitrage.
@@ -30,6 +32,13 @@ module Imports
     EXPORT_FORMULA_GUARD = /\A'(?=[=+\-@])/
 
     attr_reader :data
+
+    # Google Sheets exporte parfois en tabulations et avec un BOM.
+    def self.parse(content)
+      text = content.dup.force_encoding("UTF-8").delete_prefix("﻿")
+      separator = text.lines.first.to_s.include?("\t") ? "\t" : ","
+      CSV.parse(text, headers: true, col_sep: separator, liberal_parsing: true)
+    end
 
     def self.from_csv(csv_row)
       cells = COLUMNS.transform_values { |index| csv_row[index] }

@@ -1,28 +1,28 @@
 # Import des fiches d'adhésion papier
 
-> **Statut** : internal (import unique)
+> **Statut** : internal (reprise unique)
 > **Code** : `app/services/intake/`, `lib/tasks/intake.rake`
 
-Les fiches scannées sont lues par une IA installée sur l'ordinateur (Ollama). Rien n'est envoyé ailleurs, et les
-fichiers restent hors du dépôt, dans `~/intake-data` (ou `INTAKE_DIR`).
+Les fiches scannées sont lues par une IA installée sur l'ordinateur (Ollama), puis préparées au format du tableur
+des adhérents Cirque. L'import lui-même est celui de l'admin (`/admin/imports`). Ces commandes n'écrivent rien en
+base, et les fichiers restent hors du dépôt, dans `~/intake-data` (ou `INTAKE_DIR`).
 
 | Étape | Commande | Résultat |
 |---|---|---|
-| 1. Lire | `LIMIT=10 bin/rails "intake:extract[~/intake-data/scans]"`, puis sans `LIMIT` | `intake.csv`, une ligne par image PNG ou JPEG ; relancer reprend là où ça s'est arrêté |
-| 2. Contrôler | `bin/rails intake:check` | remplit `status` (`ok`, `warn`, `error`) et `issues` ; affiche les numéros sans fiche |
-| 3. Relire | dans un tableur | corriger, puis mettre `1` dans `reviewed` ; relancer l'étape 2 autant de fois que voulu |
-| 4. Essayer | `DRY_RUN=1 bin/rails intake:import` | fait tout puis annule ; détail dans `intake_report.csv` |
-| 5. Importer | `bin/rails intake:import` | les lignes `ok` ou relues ; relancer ne crée pas de doublon |
+| 1. Préparer | exporter le tableur en CSV | `~/intake-data/adherents.csv`, et les scans PNG ou JPEG dans `scans/` |
+| 2. Lire | `LIMIT=10 bin/rails "intake:extract[~/intake-data/scans]"`, puis sans `LIMIT` | `intake.csv`, une ligne par image ; relancer reprend là où ça s'est arrêté |
+| 3. Contrôler | `bin/rails intake:check` | remplit `status` et `issues` ; affiche les numéros sans fiche |
+| 4. Relire | dans un tableur | corriger `intake.csv`, puis mettre `1` dans `reviewed` ; relancer l'étape 3 autant de fois que voulu |
+| 5. Produire | `bin/rails intake:export` | `a_importer.csv` : les lignes `ok` ou relues qui manquent au tableur |
+| 6. Importer | `/admin/imports` | rapport ligne à ligne, conflits à arbitrer |
 
 Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen2.5vl:7b`).
 
 ## Règles
 
-- `325` devient `26C325`, `26U012` reste tel quel. Mêmes règles que l'import du tableur (personne déjà connue,
-  renouvellement, historique des numéros). Un conflit reste refusé même relu : il se règle sur la fiche.
-- **Aucun paiement n'est créé** : la fiche ne dit pas comment c'était payé. Ces adhésions apparaissent comme
-  « sans paiement » jusqu'à la deuxième passe (comptabilité).
-- `pass_product` devient une cotisation (`Contribution`). `tickets_used` : un élément par séance, séparé par `|`,
-  sa date complète ou `x`. Toutes comptent dans les séances utilisées ; seules les datées créent une présence.
-- `legacy_number`, `import_source` et `imported_at` gardent l'origine sur `memberships`, `contributions` et `attendances`.
-- Le contrôle compare avec la base où il est lancé : le refaire sur la base de destination avant d'y importer.
+- `status` : `ok`, `warn` (à vérifier), `error` (l'import refuserait la ligne), `known` (déjà dans le tableur, jamais
+  reprise). `325` devient `26C325`.
+- Rien n'est deviné : sans mode de paiement, écrire `Inconnu` si personne ne le sait.
+- `payment_amount` doit être la part de l'adhésion : l'import enregistre ce montant comme paiement de l'adhésion.
+- Les adhésions Basiques (`26U…`) ne sont pas exportées, l'import en ferait des adhésions Cirque. `pass_product` et
+  `tickets_used` restent dans `intake.csv` : le format du tableur n'a pas de colonne pour les cotisations.

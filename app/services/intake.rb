@@ -2,9 +2,8 @@
 
 # One-off import of scanned paper membership forms, read by an AI that runs on this computer
 # (docs/operations/paper_forms_import.md). Nothing here sends a form anywhere else.
-# On paper, a "pass" is a Contribution and a ticked "ticket" is an Attendance.
+# The result is a file in the format of the members' spreadsheet, for the import of the admin (Imports).
 module Intake
-  SOURCE = "paper_form"
   # Circus numbers written on the forms without their prefix: "325" is 26C325.
   EXPECTED_NUMBERS = (325..522)
 
