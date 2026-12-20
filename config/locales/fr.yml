@@ -365,6 +365,23 @@ fr:
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : il en faut un autre"
   admin:
     shared:
+      form_actions:
+        cancel: "Annuler"
+      price_edit:
+        title: "Modifier %{name}"
+        name: "Nom"
+        description: "Description"
+        locked_hint: "Le reste ne change pas : des personnes ont pu l'acheter ainsi. Pour autre chose, créez un nouveau prix."
+        change_price: "Changer le prix"
+        current: "Prix actuel : %{price}, %{sales}."
+        unsold_hint: "Jamais vendu : le nouveau montant remplace l'ancien."
+        sold_hint: "Le nouveau prix vaut à partir d'aujourd'hui. Les personnes qui ont déjà acheté gardent leur prix."
+        price: "Nouveau prix (€)"
+        reason: "Raison du changement"
+        confirm_change: "Confirmer le changement de prix ?"
+        archive: "Archiver"
+        archive_hint: "Archivé, ce prix n'est plus proposé. L'historique est gardé."
+        confirm_archive: "Archiver %{name} ? Ce prix ne sera plus proposé."
       price_record:
         facts: "Ce prix"
         archived: "Archivé le %{date}"
@@ -398,6 +415,26 @@ fr:
         moved: "Déplacé en position %{position} sur %{count}"
         reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
+      new:
+        title: "Nouveau registre de présence"
+        subtitle: "Pour un entraînement, un événement ou une réunion"
+        name: "Nom du registre"
+        name_placeholder: "Entraînement du 15/04"
+        name_hint: "Si vous le laissez vide, le site choisit un nom."
+        list_type: "Type"
+        choose_type: "Choisir un type"
+        start_date: "Début"
+        start_date_hint: "Le registre se termine à la fin de cette journée."
+        submit: "Créer le registre"
+      edit:
+        title: "Modifier le registre"
+        name: "Nom du registre"
+        list_type: "Type"
+        status: "Statut"
+        submit: "Enregistrer"
+        delete: "Supprimer le registre"
+        delete_hint: "Supprime le registre et toutes ses présences, sans retour possible."
+        confirm_delete: "Supprimer ce registre et toutes ses présences ? Cette action est irréversible."
       show:
         edit: "Modifier le registre"
         add: "Ajouter une personne"
@@ -1024,6 +1061,7 @@ fr:
         lists: "Voir les registres"
         clear_search: "Effacer la recherche"
       new:
+        title: "Ajouter des présences"
         search_label: "Rechercher une personne"
         search_placeholder: "Nom ou n° d'adhérent"
         search_submit: "Rechercher"
@@ -1032,7 +1070,6 @@ fr:
         more_results: "Seules les %{count} premières personnes sont affichées : précisez le nom."
         no_email: "Pas d'email"
         add: "Ajouter"
-        back: "Retour"
         see_list:
           zero: "Voir le registre (aucun présent)"
           one: "Voir le registre (1 présent)"
@@ -1068,6 +1105,10 @@ fr:
         create: Créer
         cancel: Annuler
     blogs:
+      new:
+        title: "Nouvel article"
+      edit:
+        title: "Modifier l'article"
       index:
         title: "Blog / Actualités"
         subtitle: "Les articles et les nouvelles publiés sur le site"
@@ -1671,10 +1712,19 @@ fr:
         deactivated: Adhésion arrêtée.
     notepads:
       edit:
+        title: "Modifier le bloc-note"
+        subtitle: "Visible sur le tableau de bord, par toute l'équipe"
+        content: "Contenu"
+        hint: "Vous pouvez utiliser le format Markdown pour la mise en forme."
+        submit: "Enregistrer"
         breadcrumb_modify: Modifier le bloc-note
       update:
         updated: Bloc-note mis à jour !
     opening_hours:
+      edit:
+        title: "Modifier les horaires"
+        subtitle: "Affichés sur le site public. Choisissez les heures, ou cochez « Fermé »."
+        week: "La semaine"
       show:
         title: "Horaires d'ouverture"
         subtitle: "Affichés sur le site public · semaine du %{from} au %{to}"
@@ -1853,6 +1903,8 @@ fr:
         delete_confirm: "Êtes-vous sûr de vouloir supprimer cette personne ?"
         back_to_list: "Retour à la liste"
       profiles:
+        edit:
+          title: "Modifier les informations"
         update:
           saved_notice: Fiche mise à jour.
       accounts:

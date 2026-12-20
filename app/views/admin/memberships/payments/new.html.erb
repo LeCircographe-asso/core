@@ -7,12 +7,7 @@
   <div class="page-container max-w-2xl">
     <%= render "shared/breadcrumbs" %>
 
-    <div class="admin-page-header">
-      <div class="px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t("#{scope}.title") %></h1>
-        <p class="mt-1 text-white/80 [overflow-wrap:anywhere]"><%= @person.full_name %></p>
-      </div>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("#{scope}.title"), subtitle: @person.full_name } do %><% end %>
 
     <div class="surface-card space-y-6 p-6">
       <dl class="space-y-3 text-sm">

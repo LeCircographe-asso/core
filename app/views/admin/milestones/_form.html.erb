@@ -27,17 +27,17 @@
         <div class="grid grid-cols-1 sm:grid-cols-[7rem_minmax(0,1fr)] gap-3">
           <div>
             <%= f.label :year, t("admin.milestones.form.year"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.number_field :year, required: true, in: Milestone::YEARS, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+            <%= f.number_field :year, required: true, in: Milestone::YEARS, class: "admin-field" %>
           </div>
           <div>
             <%= f.label :title, t("admin.milestones.form.title"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.text_field :title, required: true, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+            <%= f.text_field :title, required: true, class: "admin-field" %>
           </div>
         </div>
 
         <div>
           <%= f.label :body, t("admin.milestones.form.body"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_area :body, rows: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_area :body, rows: 3, class: "admin-field" %>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-4">
@@ -69,7 +69,7 @@
             <%= t("admin.milestones.form.cancel") %>
           </button>
           <%= f.submit milestone.persisted? ? t("admin.milestones.form.save") : t("admin.milestones.form.create"),
-                class: "btn-primary text-sm" %>
+                class: "admin-btn-primary cursor-pointer" %>
         </div>
       <% end %>
     </div>

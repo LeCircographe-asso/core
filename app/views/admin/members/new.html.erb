@@ -5,11 +5,7 @@
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
     
-    <!-- Header -->
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-gray-900"><%= t("views.admin.members.new.page_title") %></h1>
-      <p class="mt-2 text-sm text-gray-500"><%= t("views.admin.members.new.page_subtitle") %></p>
-    </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("views.admin.members.new.page_title"), subtitle: t("views.admin.members.new.page_subtitle") } do %><% end %>
 
     <!-- Form -->
         <div class="surface-card">
@@ -18,27 +14,7 @@
           </div>
           <div class="p-6">
             <%= form_with(url: admin_members_path, scope: :member, method: :post, data: { turbo: false, controller: "form-toggle minor-calculator" }, class: "space-y-6") do |form| %>
-          <% if @member_creation_form.errors.any? %>
-            <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
-              <div class="flex">
-                <div class="flex-shrink-0">
-                  <i class="fas fa-exclamation-circle text-red-400"></i>
-                </div>
-                <div class="ml-3">
-                  <h3 class="text-sm font-medium text-red-800">
-                    <%= pluralize(@member_creation_form.errors.count, "erreur") %> <%= @member_creation_form.errors.count > 1 ? "empêchent" : "empêche" %> la sauvegarde de cet utilisateur :
-                  </h3>
-                  <div class="mt-2 text-sm text-red-700">
-                    <ul class="list-disc pl-5 space-y-1">
-                      <% @member_creation_form.errors.each do |error| %>
-                        <li><%= error.full_message %></li>
-                      <% end %>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          <% end %>
+          <%= render "admin/shared/form_errors", record: @member_creation_form %>
 
           <!-- Section Compte web (optionnel) -->
           <div class="mb-6">
@@ -113,59 +89,34 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <%= person_form.label :first_name, "Prénom", class: "block text-sm font-medium text-gray-700" %>
-                  <div class="mt-1 relative rounded-md shadow-sm">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <i class="fas fa-user text-gray-400"></i>
-                    </div>
-                    <%= person_form.text_field :first_name, required: @person.nil?, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md" %>
-                  </div>
+                  <%= person_form.text_field :first_name, required: @person.nil?, class: "admin-field mt-1" %>
                 </div>
 
                 <div>
                   <%= person_form.label :last_name, "Nom", class: "block text-sm font-medium text-gray-700" %>
-                  <div class="mt-1 relative rounded-md shadow-sm">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <i class="fas fa-user text-gray-400"></i>
-                    </div>
-                    <%= person_form.text_field :last_name, required: @person.nil?, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md" %>
-                  </div>
+                  <%= person_form.text_field :last_name, required: @person.nil?, class: "admin-field mt-1" %>
                 </div>
 
                 <div>
                   <%= person_form.label :email, "Email", class: "block text-sm font-medium text-gray-700" %>
-                  <div class="mt-1 relative rounded-md shadow-sm">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <i class="fas fa-envelope text-gray-400"></i>
-                    </div>
-                    <%= person_form.email_field :email,
-                        class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md",
+                  <%= person_form.email_field :email,
+                        class: "admin-field mt-1",
                         placeholder: "email@exemple.com",
                         id: "person_email_field",
                         data: { form_toggle_target: "emailField" } %>
-                  </div>
                   <p class="mt-1 text-xs text-gray-500">Obligatoire si compte web activé</p>
                 </div>
 
                 <div>
                   <%= person_form.label :phone, "Téléphone", class: "block text-sm font-medium text-gray-700" %>
-                  <div class="mt-1 relative rounded-md shadow-sm">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <i class="fas fa-phone text-gray-400"></i>
-                    </div>
-                    <%= person_form.telephone_field :phone, class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md", placeholder: "06 12 34 56 78" %>
-                  </div>
+                  <%= person_form.telephone_field :phone, class: "admin-field mt-1", placeholder: "06 12 34 56 78" %>
                 </div>
 
                 <div>
                   <%= person_form.label :birth_date, "Date de naissance", class: "block text-sm font-medium text-gray-700" %>
-                  <div class="mt-1 relative rounded-md shadow-sm">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <i class="fas fa-calendar text-gray-400"></i>
-                    </div>
-                    <%= person_form.date_field :birth_date, max: Date.current,
-                        class: "pl-10 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md",
+                  <%= person_form.date_field :birth_date, max: Date.current,
+                        class: "admin-field mt-1",
                         data: { minor_calculator_target: "birthDate", action: "change->minor-calculator#updateDisplay" } %>
-                  </div>
                   <div class="mt-1">
                     <span data-minor-calculator-target="statusDisplay" class="hidden"></span>
                   </div>
@@ -179,7 +130,7 @@
                   <div>
                     <%= person_form.label field, t("admin.membership_requirements_fields.#{field}"), class: "block text-sm font-medium text-gray-700" %>
                     <%= person_form.public_send(field == :emergency_contact_phone ? :telephone_field : :text_field, field,
-                          class: "mt-1 block w-full focus:ring-brand-accent focus:border-brand-accent sm:text-sm border-gray-300 rounded-md") %>
+                          class: "admin-field mt-1") %>
                     <% if field == :emergency_contact_name %>
                       <p class="mt-1 text-xs text-gray-500"><%= t("admin.membership_requirements_fields.contact_hint", category: MembershipCategory.training_names) %></p>
                     <% end %>
