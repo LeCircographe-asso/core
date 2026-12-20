@@ -2930,7 +2930,7 @@ fr:
         memberships:
           group_offer: "%{name} (%{count} personnes) — %{price}"
           eyebrow: Adhésion annuelle
-          heading: Types & tarifs
+          heading: Types et tarifs
           from: dès %{price}
           other_rate: "Tarif %{rate} — %{price}"
           per_year: / an

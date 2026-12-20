@@ -2111,7 +2111,7 @@ en:
         memberships:
           group_offer: "%{name} (%{count} people) — %{price}"
           eyebrow: Annual membership
-          heading: Types & prices
+          heading: Types and prices
           from: from %{price}
           other_rate: "%{rate} rate — %{price}"
           per_year: / year

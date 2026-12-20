@@ -13,6 +13,13 @@ require 'rails_helper'
 # (mettre à jour le test + docs), soit une régression de vocabulaire est arrivée.
 RSpec.describe 'Public pages content', type: :request do
   describe 'GET /pages/become_member' do
+    it "shows the prices before the reasons to join" do
+      get adhesion_path
+
+      headings = Nokogiri::HTML(response.body).css("#tarifs h2").map(&:text)
+      expect(headings).to eq(%w[memberships contributions why].map { |key| I18n.t("views.pages.become_member.#{key}.heading") })
+    end
+
     let!(:circus_membership_type) { create(:membership_type, category: 'circus', rate_kind: 'standard', price_cents: 1000) }
 
     before do
