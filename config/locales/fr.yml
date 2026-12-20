@@ -2912,8 +2912,14 @@ fr:
         heading: Bienvenue au Circographe
         intro: 'Association loi 1901 : cirque, arts graphiques et projets artistiques, portés par les bénévoles et les adhérent·es.'
         join: Adhérer
-        activities_link: Nos activités
-        photos_link: Voir les photos
+        links:
+          label: "Voir aussi"
+          activities:
+            title: "Nos activités"
+            body: "Entraînements, ateliers et événements"
+          photos:
+            title: "Voir les photos"
+            body: "Le lieu et les spectacles en images"
         poles:
           eyebrow: Deux pôles, un même lieu
           heading: Cirque et arts graphiques
