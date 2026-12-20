@@ -9,6 +9,23 @@ RSpec.describe "Account activation (first login)", type: :request do
   let(:token) { person.generate_token_for(:account_activation) }
   let(:valid_params) { { password: "un-mot-de-passe", password_confirmation: "un-mot-de-passe", terms: "1", privacy: "1" } }
 
+  describe "GET /account_activations/new" do
+    it "points people who are not members yet to sign-up" do
+      allow(FeatureFlag).to receive(:enabled?).and_call_original
+      allow(FeatureFlag).to receive(:enabled?).with(:public_registration).and_return(true)
+      get new_account_activation_path
+      expect(response.body).to include(I18n.t("account_activations.new.not_a_member"))
+    end
+
+    it "does not offer sign-up while it is closed" do
+      allow(FeatureFlag).to receive(:enabled?).and_call_original
+      allow(FeatureFlag).to receive(:enabled?).with(:public_registration).and_return(false)
+      get new_account_activation_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(I18n.t("account_activations.new.not_a_member"))
+    end
+  end
+
   describe "POST /account_activations (request the link)" do
     it "emails the link to a member record without an account" do
       person

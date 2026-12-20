@@ -115,10 +115,12 @@ fr:
       intro: "Adhérent·e du Circographe ? Indique l'email donné à l'accueil : tu recevras un lien pour choisir ton mot de passe."
       email: "Adresse email"
       submit: "Recevoir mon lien d'activation"
+      not_a_member: "Pas encore adhérent·e ?"
+      sign_up: "S'inscrire"
       already_active: "Déjà un compte ?"
       sign_in: "Se connecter"
     create:
-      sent_generic: "Si une fiche adhérent correspond à cette adresse, un email vient d'y être envoyé (lien d'activation valable 7 jours)."
+      sent_generic: "Si nous connaissons cette adresse, un email vient d'y être envoyé. Rien reçu ? Vérifie tes spams et l'adresse saisie."
     edit:
       title: "Choisir mon mot de passe"
       greeting: "Bonjour %{first_name}, tu actives l'espace en ligne lié à %{email}."
@@ -2094,7 +2096,7 @@ fr:
       email: "Adresse email"
       password: "Mot de passe"
       forgot_password: "Mot de passe oublié ?"
-      first_login: "Première connexion ?"
+      first_login: "Déjà adhérent·e, sans mot de passe ?"
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
       registration_closed_hint: "Les inscriptions en ligne sont indisponibles pour le moment. Connecte-toi si tu as déjà un compte."
