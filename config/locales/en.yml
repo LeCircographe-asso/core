@@ -715,6 +715,7 @@ en:
           contribution_id: "Contribution no."
           membership_id: "Membership no."
           payment_method: "Payment method"
+          lines_count: "Number of lines"
           name: "Name"
           email: "Email"
           subscribed: "Subscribed"
@@ -920,6 +921,9 @@ en:
       restore_button: "Restore"
       restore_confirm: "Restore this payment? The membership or contribution it paid for resumes too."
       cancel_confirm: "Cancel this payment? The membership or contribution it paid for stops too."
+      filters:
+        all_statuses: "All statuses"
+        all_methods: "All methods"
       summary:
         offered: "Offered, not received: %{amount}"
       columns:

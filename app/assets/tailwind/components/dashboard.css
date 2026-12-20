@@ -89,6 +89,23 @@
     @apply text-2xl font-bold whitespace-nowrap text-brand-primary tabular-nums;
   }
 
+  /* Figures above a list: cards on a phone, one thin line from md up so the list stays in view. */
+  .stat-strip {
+    @apply grid grid-cols-2 gap-4 md:flex md:flex-wrap md:gap-2;
+  }
+
+  .stat-strip .stat-card--sober {
+    @apply md:flex md:flex-auto md:items-baseline md:justify-between md:gap-2 md:px-3 md:py-2;
+  }
+
+  .stat-strip .stat-card-label {
+    @apply md:text-xs;
+  }
+
+  .stat-strip .stat-card-value {
+    @apply md:text-base;
+  }
+
   .stat-card-value--warning {
     @apply text-orange-700;
   }
