@@ -22,7 +22,7 @@ Mantra : des pages simples, vivantes et fidèles à l'esprit collectif du Circog
 
 ## Texte et photos
 
-- `font-circographe` : grands titres. `font-rough-typewriter` : citations, avec modération. Corps de texte : `font-sans`.
+- `font-circographe` : grands titres seulement (bandeaux, affiches, carte de membre). Ses traits sont trop fins pour un titre d'encart, surtout en vert sur fond clair : `font-bold text-gray-900` à la place. `font-rough-typewriter` : citations, avec modération. Corps de texte : `font-sans`.
 - Texte sur photo : `.hero-img-filter`, `.hero-overlay` et `.hero-panel`. L'accueil reste minimal, avec seulement `.text-shadow-hero`.
 
 ## Fond figé et encarts translucides (charte)

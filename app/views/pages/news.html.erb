@@ -62,7 +62,7 @@
 
   <%# Ce qui se passe toute l'année. Les id servent aux liens de la page Le Lieu. %>
   <section class="public-surface p-5 sm:p-8" aria-labelledby="year-heading" data-gsap-reveal="self">
-    <h2 id="year-heading" class="font-circographe text-2xl leading-tight text-brand-primary sm:text-3xl"><%= t("views.pages.news.year.heading") %></h2>
+    <h2 id="year-heading" class="text-2xl font-bold leading-tight text-gray-900 sm:text-3xl"><%= t("views.pages.news.year.heading") %></h2>
     <div class="mt-5 grid gap-6 md:grid-cols-3">
       <% [ [ "pratiques-regulieres", :circus, hero_image(:association_circus_card), adhesion_path(anchor: "horaires") ],
            [ "pratiques-visuelles", :graphics, hero_image(:association_graphics_card), page_path("gallery") ],

@@ -58,7 +58,7 @@
     <% anchors = Set.new %>
     <% @faq_groups.each_with_index do |(label, faqs), index| %>
       <section id="faq-<%= label.dasherize %>" class="faq-group mb-8 scroll-mt-24" data-faq-search-target="group" <%= "data-shown" if index.zero? %> aria-labelledby="faq-<%= label.dasherize %>-title">
-        <h2 id="faq-<%= label.dasherize %>-title" class="mb-2 font-circographe text-2xl leading-tight text-brand-primary sm:text-3xl"><%= Faq::LABEL_NAMES.fetch(label) %></h2>
+        <h2 id="faq-<%= label.dasherize %>-title" class="mb-2 text-2xl font-bold leading-tight text-gray-900 sm:text-3xl"><%= Faq::LABEL_NAMES.fetch(label) %></h2>
         <%= render "shared/faq_list", faqs: faqs, anchors: anchors, searchable: true %>
       </section>
     <% end %>

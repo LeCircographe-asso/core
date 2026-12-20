@@ -54,9 +54,9 @@
     @apply px-5 py-2 sm:px-7;
   }
 
-  /* Comme les titres de thème de la FAQ. */
+  /* Titre d'encart : foncé et gras. La police du Circographe, trop fine, est illisible à cette taille. */
   .space-title {
-    @apply font-circographe text-2xl leading-tight text-brand-primary;
+    @apply text-xl font-bold leading-tight text-gray-900;
   }
 
   .space-row {
