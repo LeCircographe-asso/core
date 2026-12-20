@@ -48,7 +48,7 @@ module Exports
     # Une adhésion en attente n'est pas encore une ligne du tableur.
     def scope
       Membership.where.not(status: :pending).opening_training
-                .includes(:membership_type, person: :member_number_histories)
+                .preload(:membership_type, person: :member_number_histories)
     end
 
     # Paiements réussis seulement : un paiement annulé ou en attente n'est pas de l'argent reçu.
