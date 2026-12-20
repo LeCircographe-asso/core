@@ -14,7 +14,7 @@
       </svg>
 
       <div class="relative flex items-center justify-between gap-4">
-        <%= image_tag "logo.webp", alt: "", class: "h-10 w-auto brightness-0 invert sm:h-14" %>
+        <%= logo_tag alt: "", class: "h-10 w-auto brightness-0 invert sm:h-14" %>
         <% if last_membership %>
           <p class="<%= class_names("member-card__status", "member-card__status--over": !membership) %>">
             <% if membership %>
