@@ -55,8 +55,10 @@ module Intake
       PrintedForm::CHOICES["occupation"].keys.find { |job| letters(job) == letters(value) } || WRITTEN
     end
 
-    # A profession written by hand, read as nothing ringed, is no gap.
-    def same?(validated, read) = letters(validated) == letters(read) || (validated == WRITTEN && read.nil?)
+    # No gap: a profession written by hand or "Inconnu" where nothing is ringed, an empty box left empty.
+    def same?(validated, read)
+      letters(validated) == letters(read) || (read.nil? && validated.in?([ WRITTEN, Form::PAYMENT_METHODS["unknown"] ])) || (validated.nil? && read == "non")
+    end
 
     def letters(text) = I18n.transliterate(text.to_s).downcase.delete("^a-z0-9")
   end

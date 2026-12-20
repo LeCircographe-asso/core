@@ -82,6 +82,16 @@ RSpec.describe Intake::PrintedForm do
     expect(reading.doubtful).to eq(%w[image_rights])
   end
 
+  it "proposes a small mark on one word alone, for a person to confirm" do
+    reading = read do |image|
+      left, right, _top, bottom = word("payment_method", "Espèces")
+      stroke(image, left, left + ((right - left) / 3), bottom + 5)
+    end
+
+    expect(reading.answers["payment_method"]).to eq("Espèces")
+    expect(reading.doubtful).to eq(%w[payment_method])
+  end
+
   it "does not recognize another sheet" do
     expect(described_class.new(Vips::Image.black(884, 1250).invert.write_to_buffer(".png")).read).to be_nil
   end

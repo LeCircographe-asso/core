@@ -117,16 +117,18 @@ module Intake
     def letters(text) = I18n.transliterate(text.to_s).downcase.delete("^a-z0-9")
 
     # On the printed form, the ink around the words decides: the models always find something ringed. Of their own
-    # answer, only a profession written by hand is kept ("Autre : …").
+    # answer, a profession written by hand is kept ("Autre : …"), and so is one printed job when the ink is unclear:
+    # many people write their job over the printed list. The page then points at it.
     def marked(marks, profession)
       answers = marks.answers.merge(NOT_PRINTED.index_with(nil))
-      answers["occupation"] ||= profession unless printed_job?(profession) || marks.doubtful.include?("occupation")
+      jobs = printed_jobs(profession)
+      answers["occupation"] ||= profession if jobs.none? || (jobs.one? && marks.doubtful.include?("occupation"))
       answers
     end
 
-    # Also true when the model copied the whole printed list.
-    def printed_job?(text)
-      PrintedForm::CHOICES["occupation"].keys.any? { |job| letters(text).include?(letters(job)) }
+    # Several when the model copied the whole printed list.
+    def printed_jobs(text)
+      PrintedForm::CHOICES["occupation"].keys.select { |job| letters(text).include?(letters(job)) }
     end
 
     # The words the members' import understands. Anything else stays as it is, for the check to report.

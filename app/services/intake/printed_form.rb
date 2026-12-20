@@ -44,7 +44,8 @@ module Intake
     DARK = 0.68          # share of the brightness of the paper
     REACH = 13           # a ring or a line under the word stays this close to it
     MARKED = 0.8         # share of the width of a word covered by ink, above plus below (2 for a perfect ring)
-    DOUBTFUL = 0.45
+    FAINT = 0.15         # a small mark on one word alone: proposed, for a person to confirm
+    ALONE = 0.4          # the other words of the line have at most this share of the ink of the marked one
     BELOW = 0.4
     CROSSED = 0.93       # a line of pixels this dark from one end of the word to the other crosses it out
     TICKED = 0.012       # share of ink in a box: none in an empty one, 0.026 for the faintest tick seen
@@ -109,8 +110,10 @@ module Intake
       return [ first.first, true ] if first && first.last >= MARKED && (second.nil? || second.last <= first.last * 0.6)
       # "OUI / NON" with one of them crossed out: the other one is the answer.
       return [ others.first.first, true ] if words.size == 2 && crossed.one?
+      # Seen on real forms: a tick or a small stroke instead of a ring.
+      return [ first.first, false ] if first && first.last >= FAINT && (second.nil? || second.last <= first.last * ALONE)
 
-      [ nil, first.nil? || (first.last < DOUBTFUL && crossed.empty?) ]
+      [ nil, first.nil? || (first.last < FAINT && crossed.empty?) ]
     end
 
     # Share of the columns of the word with ink just below it, plus the same just above. Ink above only is the

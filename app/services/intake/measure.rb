@@ -55,6 +55,12 @@ module Intake
       end
     end
 
-    def signs(field, text) = field == "email" ? text.to_s : I18n.transliterate(text.to_s).downcase.delete("^a-z0-9")
+    def signs(field, text)
+      return text.to_s if field == "email"
+
+      signs = I18n.transliterate(text.to_s).downcase.delete("^a-z0-9")
+      # Left empty or not ticked: the import reads both as a no.
+      field.in?(PrintedForm::BOXES) && signs.empty? ? "non" : signs
+    end
   end
 end
