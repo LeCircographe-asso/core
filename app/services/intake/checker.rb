@@ -34,12 +34,21 @@ module Intake
       check_date
       check_contact
       check_payment
+      check_consents
       check_other_forms
       known = check_members
-      warn(:uncertain, fields: form.uncertain_fields.join(", ")) if form.uncertain_fields.any?
+      warn(:handwritten) if form["handwritten"] == "oui"
+      uncertain = uncertain_fields
+      warn(:uncertain, fields: uncertain.join(", ")) if uncertain.any?
 
       form["status"] = known ? "known" : status
       form["issues"] = known ? I18n.t("intake.issues.already_in_file") : @issues.map(&:last).join(" ; ")
+    end
+
+    # The model also calls uncertain what is simply empty. An empty email or phone is the only one kept: the other
+    # fields that matter are already reported when they are missing.
+    def uncertain_fields
+      @form.uncertain_fields.select { |field| field.in?(%w[email phone]) || (field.in?(Form::COLUMNS) && @form[field]) }
     end
 
     def status
@@ -51,16 +60,34 @@ module Intake
     def warn(key, **) = @issues << [ :warn, I18n.t("intake.issues.#{key}", **) ]
 
     def check_number
-      return error(:number_unreadable, value: @form["membership_number"] || "∅") unless @form.number
+      unless @form.number
+        error(:number_unreadable, value: @form["membership_number"] || "∅")
+        return suggest_number
+      end
 
       others = by_number[@form.number] - [ @form ]
       error(:number_taken_twice, files: others.pluck("source_file").join(", ")) if others.any?
+      suggest_number if others.any?
       number = @form.parsed_number
       warn(:number_of_another_year, year: number[:year]) if number[:year].to_i != Intake.year
       return error(:basic_membership) unless @form.circus?
 
       warn(:number_out_of_range, first: EXPECTED_NUMBERS.first, last: EXPECTED_NUMBERS.last) if EXPECTED_NUMBERS.exclude?(number[:number])
+      check_number_in_file(number[:number])
       warn(:type_mismatch, type: @form["membership_type"]) if I18n.transliterate(@form["membership_type"].to_s).match?(/basique|simple/i)
+    end
+
+    def check_number_in_file(number)
+      range = @form.numbers_in_file
+      return if range.nil? || range.cover?(number)
+
+      warn(:number_not_in_file, first: range.first, last: range.last)
+      suggest_number
+    end
+
+    def suggest_number
+      place = @form.number_by_place
+      warn(:number_by_place, number: place) if place && place != @form.number
     end
 
     def check_identity
@@ -92,9 +119,12 @@ module Intake
       index = series.index(@form)
       return unless index
 
-      [ series[0...index].select(&:date).last(NEIGHBORS), series[(index + 1)..].select(&:date).first(NEIGHBORS) ]
+      [ series[0...index].select { |form| plausible_date?(form) }.last(NEIGHBORS),
+        series[(index + 1)..].select { |form| plausible_date?(form) }.first(NEIGHBORS) ]
         .map { |neighbors| neighbors.map(&:date).sort.then { |dates| dates[dates.size / 2] } }
     end
+
+    def plausible_date?(form) = form.date.present? && !form.date.future? && form.member_row.payment_window.cover?(form.date)
 
     def series_of(form)
       @series ||= forms.select(&:number).group_by { |candidate| candidate.number[0, 3] }
@@ -118,6 +148,14 @@ module Intake
         error(:amount_missing, value: @form["payment_amount"] || "∅") unless row.payment_method == "offered"
       elsif circus_prices.any? && circus_prices.exclude?(row.amount_cents)
         warn(:amount_unexpected, amount: @form["payment_amount"], prices: circus_prices.map { |cents| Priceable.format_euros(cents) }.join(", "))
+      end
+    end
+
+    # An answer the import does not know would count as a no.
+    def check_consents
+      %w[image_rights newsletter get_involved].each do |field|
+        answer = @form[field]
+        warn(:answer_unclear, field:, value: answer) if answer && !answer.downcase.in?(%w[oui yes 1 true x non no 0 false])
       end
     end
 

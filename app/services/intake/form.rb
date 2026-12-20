@@ -5,9 +5,12 @@ module Intake
   class Form
     FIELDS = %w[membership_number last_name first_name birth_date email phone address postal_code city membership_type
                 form_date payment_amount payment_method pass_product tickets_used occupation specialty image_rights newsletter
-                get_involved emergency_contact_name emergency_contact_phone uncertain_fields].freeze
+                get_involved emergency_contact_name emergency_contact_phone handwritten uncertain_fields].freeze
     COLUMNS = [ "source_file", *FIELDS, "status", "issues", "reviewed" ].freeze
     LIST_SEPARATOR = " | "
+
+    # "scan 325 à 374.pdf p.003": the forms 325 to 374, in order.
+    PLACE = /(\d{1,3})\D{1,5}(\d{1,3})\.pdf p\.(\d+)\z/i
 
     attr_reader :data
 
@@ -29,6 +32,20 @@ module Intake
       return format("%02dC%03d", Intake.year % 100, text.to_i) if text.match?(/\A\d{1,3}\z/)
 
       text if MemberNumbers.valid_format?(text)
+    end
+
+    # Numbers announced by the name of the PDF, nil when it has none.
+    def numbers_in_file
+      first, last = self["source_file"].to_s.match(PLACE)&.values_at(1, 2)
+      (first.to_i..last.to_i) if first
+    end
+
+    # The number this page should have if no form is missing before it in the file.
+    def number_by_place
+      return unless numbers_in_file
+
+      number = numbers_in_file.first + self["source_file"][PLACE, 3].to_i - 1
+      format("%02dC%03d", Intake.year % 100, number) if numbers_in_file.cover?(number)
     end
 
     def parsed_number = MemberNumbers.parse(number)

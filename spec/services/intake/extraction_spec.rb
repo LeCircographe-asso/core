@@ -8,7 +8,7 @@ RSpec.describe Intake::Extraction do
   let(:http) { instance_double(Net::HTTP, :open_timeout= => nil, :read_timeout= => nil) }
   let(:answer) do
     { "membership_number" => "325", "first_name" => "Alice", "phone" => "+33 6 00 00 00 00", "email" => "null",
-      "tickets_used" => [ "12/03/2026", "x" ], "uncertain_fields" => [ "email" ] }
+      "tickets_used" => [ "12/03/2026", "x" ], "uncertain_fields" => [ "email" ], "newsletter" => "OK", "image_rights" => "Non coché", "tick_boxes" => 9 }
   end
 
   before do
@@ -34,21 +34,32 @@ RSpec.describe Intake::Extraction do
   it "asks the local model only, without a proxy, with the JSON schema" do
     extract(limit: 1)
 
-    expect(Net::HTTP).to have_received(:new).with("localhost", 11_434, nil)
-    expect(http).to have_received(:request) do |request|
+    expect(Net::HTTP).to have_received(:new).with("localhost", 11_434, nil).twice
+    asked = []
+    expect(http).to have_received(:request).twice do |request|
       body = JSON.parse(request.body)
       expect(request.path).to eq("/api/chat")
-      expect(body["format"]["required"]).to eq(Intake::Form::FIELDS)
       expect(Base64.decode64(body.dig("messages", 0, "images", 0))).to eq("fake image a.png")
+      asked << body["format"]["required"]
     end
+    expect(asked).to eq([ Intake::Form::FIELDS - %w[handwritten], %w[tick_boxes] ])
   end
 
   it "fills the sheet, which survives a round trip and stays private" do
     expect(extract).to have_attributes(read: 3, failed: 0, remaining: 0, unsupported: 1)
 
     expect(sheet.forms.pluck("source_file")).to eq(%w[a.png b.JPG c.jpeg])
-    expect(sheet.forms.first.data).to include("phone" => "+33 6 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x", "uncertain_fields" => "email")
+    expect(sheet.forms.first.data).to include("phone" => "+33 6 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x", "uncertain_fields" => "email",
+                                                 "newsletter" => "oui", "image_rights" => "non")
     expect(dir.join("intake.csv").stat.mode.to_s(8)).to end_with("600")
+  end
+
+  it "recognizes a sheet written entirely by hand: it has no box to tick" do
+    extract(limit: 1)
+    reply(200, answer.merge("tick_boxes" => 0).to_json)
+    extract(limit: 1)
+
+    expect(sheet.forms.pluck("handwritten")).to eq(%w[non oui])
   end
 
   it "reads every page of a PDF as a form, without leaving images behind" do

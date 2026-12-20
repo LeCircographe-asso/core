@@ -18,10 +18,18 @@ base, et les fichiers restent hors du dépôt, dans `~/intake-data` (ou `INTAKE_
 
 Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen2.5vl:7b`).
 
+## Nom des PDF
+
+Un PDF nommé d'après ses numéros (`scan 325 à 374.pdf`) sert au contrôle : un numéro lu hors de cette plage, illisible
+ou en double est signalé, avec celui attendu d'après la place de la page. Ne mettre dans `scans` que des fiches
+d'adhésion, pas la comptabilité.
+
 ## Règles
 
 - `status` : `ok`, `warn` (à vérifier), `error` (l'import refuserait la ligne), `known` (déjà dans le tableur, jamais
   reprise). `325` devient `26C325`.
+- Une fiche écrite entièrement à la main est toujours en `warn` : sans intitulés, le modèle peut inverser le nom et le
+  prénom ou se tromper de date. Une personne la relit en entier.
 - Rien n'est deviné : sans mode de paiement, écrire `Inconnu` si personne ne le sait.
 - `payment_amount` doit être la part de l'adhésion : l'import enregistre ce montant comme paiement de l'adhésion.
 - Les adhésions Basiques (`26U…`) ne sont pas exportées, l'import en ferait des adhésions Cirque. `pass_product` et
