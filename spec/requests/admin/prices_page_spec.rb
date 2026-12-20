@@ -78,8 +78,8 @@ RSpec.describe "Admin prices page", type: :request do
     family = Rate.create!(name: "Famille", rank: 1)
     Rate.for_key(:standard).update!(rank: 50)
     create(:membership_type, category: :circus, rate_kind: nil, rate: family, price_cents: 850)
-    create(:contribution_formula, membership_type: circus, name: "Journée", duration: :day, price_cents: 400)
-    create(:contribution_formula, membership_type: circus, name: "Journée famille", duration: :day, rate_kind: nil, rate: family, price_cents: 300)
+    create(:contribution_formula, name: "Journée", duration: :day, price_cents: 400)
+    create(:contribution_formula, name: "Journée famille", duration: :day, rate_kind: nil, rate: family, price_cents: 300)
 
     get adhesion_path
 

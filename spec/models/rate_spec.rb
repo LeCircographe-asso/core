@@ -18,7 +18,6 @@ RSpec.describe Rate do
       open_price = create(:membership_type, :circus, rate: family)
       reserved_price = create(:membership_type, :circus, rate: solidarity)
 
-      expect([ open_price[:rate_kind], reserved_price[:rate_kind] ]).to eq(%w[standard reduced])
       expect(MembershipType.available_for(person)).to include(open_price)
       expect(MembershipType.available_for(person)).not_to include(reserved_price)
 

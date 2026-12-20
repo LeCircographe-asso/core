@@ -6,7 +6,12 @@ require Rails.root.join("db/migrate/20261202230000_convert_wall_clock_times_to_p
 RSpec.describe ConvertWallClockTimesToParis do
   let(:paris) { ActiveSupport::TimeZone["Europe/Paris"] }
   let(:formula) { create(:contribution_formula, :annual) }
-  let(:day_formula) { create(:contribution_formula, :day) }
+  let(:day_formula) { create(:contribution_formula, :day).tap { |day| connection.execute("UPDATE contribution_formulas SET duration = 0 WHERE id = #{day.id}") } }
+  let(:connection) { ActiveRecord::Base.connection }
+
+  # Colonne présente quand cette migration tourne, supprimée depuis (0 = journée, 2 = annuel).
+  # La transaction du test la retire.
+  before { connection.execute("ALTER TABLE contribution_formulas ADD COLUMN duration integer DEFAULT 2") }
 
   def migrate(direction)
     ActiveRecord::Migration.suppress_messages { described_class.new.public_send(direction) }
