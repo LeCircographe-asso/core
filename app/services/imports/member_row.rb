@@ -37,6 +37,24 @@ module Imports
       new(cells.transform_values { |cell| cell.to_s.strip.sub(EXPORT_FORMULA_GUARD, "").presence })
     end
 
+    # Regex stricte plutôt que Date.strptime : %y de strptime avale « 2006 » en « 20 » (→ 2020).
+    def self.parse_date(value)
+      return nil if value.blank?
+
+      day, month, year =
+        case value
+        when %r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z} then [ $1, $2, $3 ].map(&:to_i)
+        when %r{\A(\d{1,2})/(\d{1,2})/(\d{2})\z} then [ $1.to_i, $2.to_i, ($3.to_i >= 30 ? 1900 : 2000) + $3.to_i ]
+        when %r{\A(\d{4})-(\d{1,2})-(\d{1,2})\z} then [ $3, $2, $1 ].map(&:to_i)
+        else return nil
+        end
+      return nil unless (1900..Date.current.year).cover?(year)
+
+      Date.new(year, month, day)
+    rescue Date::Error
+      nil
+    end
+
     def initialize(data)
       @data = data.to_h.stringify_keys
     end
@@ -116,22 +134,6 @@ module Imports
 
     private
 
-    # Regex stricte plutôt que Date.strptime : %y de strptime avale « 2006 » en « 20 » (→ 2020).
-    def parse_date(value)
-      return nil if value.blank?
-
-      day, month, year =
-        case value
-        when %r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z} then [ $1, $2, $3 ].map(&:to_i)
-        when %r{\A(\d{1,2})/(\d{1,2})/(\d{2})\z} then [ $1.to_i, $2.to_i, ($3.to_i >= 30 ? 1900 : 2000) + $3.to_i ]
-        when %r{\A(\d{4})-(\d{1,2})-(\d{1,2})\z} then [ $3, $2, $1 ].map(&:to_i)
-        else return nil
-        end
-      return nil unless (1900..Date.current.year).cover?(year)
-
-      Date.new(year, month, day)
-    rescue Date::Error
-      nil
-    end
+    def parse_date(value) = self.class.parse_date(value)
   end
 end
