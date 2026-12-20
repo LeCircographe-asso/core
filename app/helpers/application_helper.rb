@@ -125,6 +125,13 @@ module ApplicationHelper
     image_tag(source, srcset: { small => "800w", source => "1800w" }, sizes: sizes, **options)
   end
 
+  # The association's logo, shown 160px wide at most: the 320px copy from app/assets/images/small is
+  # enough except on the sharpest phones. width and height keep its place while it loads.
+  def logo_tag(**options)
+    image_tag("logo.webp", srcset: { "small/logo.webp" => "320w", "logo.webp" => "647w" }, sizes: "160px",
+              width: 647, height: 240, **options)
+  end
+
   def available_hero_images(except: [])
     exclusions = Array(except).map(&:to_s)
     pool = hero_image_pool.reject { |image| exclusions.include?(image.to_s) }

@@ -65,7 +65,7 @@
         <div class="<%= class_names("flex flex-col items-center gap-2 md:gap-4 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-6 sm:gap-y-3", "md:pr-16" => bug_report_widget_enabled?) %>">
             <div class="flex justify-center order-1 sm:order-none">
                 <%= link_to root_path, class: "inline-flex min-h-11 items-center" do %>
-                <%= image_tag "logo.webp", alt: "Logo Circographe", class: "h-8 md:h-10" %>
+                <%= logo_tag alt: "Logo Circographe", class: "h-8 w-auto md:h-10" %>
                 <% end %>
             </div>
             <span class="text-sm text-gray-500 text-center order-3 sm:order-none max-w-prose px-2">© <%= Time.zone.now.year %> <%= link_to t("views.shared.footer.brand"), root_path, class: "hover:underline" %>. <%= t("views.shared.footer.all_rights_reserved") %></span>

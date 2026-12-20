@@ -125,7 +125,7 @@
         <% is_closed  = hours.to_s.downcase == "fermé" %>
         <% row_bg     = is_today ? "bg-brand-primary/[0.06] border-l-2 border-brand-primary" : "" %>
         <% name_cls   = is_today ? "text-brand-primary font-bold" : "text-gray-900" %>
-        <% time_cls   = is_today ? "text-brand-primary/80 font-semibold" : "text-gray-600 font-semibold" %>
+        <% time_cls   = is_today ? "text-brand-primary font-semibold" : "text-gray-600 font-semibold" %>
         <%# flex-wrap : dans une colonne étroite (tableau de bord), le badge du jour passe à la ligne au lieu d'être coupé. %>
         <li class="flex flex-wrap items-center gap-x-3 gap-y-1 <%= px %> <%= py %> <%= row_bg %>">
           <span class="w-24 shrink-0 text-sm <%= name_cls %>"><%= day.to_s.capitalize %></span>

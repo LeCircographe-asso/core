@@ -15,11 +15,11 @@ Rails.application.configure do
     # Inline scripts need the nonce (no 'unsafe-inline').
     policy.script_src :self, "analytics.lecircographe.fr"
 
-    # Styles: self + CDN (FontAwesome, Leaflet)
-    policy.style_src :self, :unsafe_inline, "cdn.jsdelivr.net", "cdnjs.cloudflare.com"
+    # Styles: self + CDN (Leaflet)
+    policy.style_src :self, :unsafe_inline, "cdn.jsdelivr.net"
 
-    # Fonts: self + CDN (FontAwesome)
-    policy.font_src :self, :data, "cdnjs.cloudflare.com"
+    # Fonts: self (Font Awesome included)
+    policy.font_src :self, :data
 
     # Images: self + https external (Unsplash placeholders)
     policy.img_src :self, :data, :https
