@@ -24,7 +24,7 @@ RSpec.describe 'Public pages content', type: :request do
     end
 
     it 'does not round a price that has cents' do
-      ContributionFormula.find_by!(duration: 'day').update!(price_cents: 450)
+      ContributionFormula.find_by!(sessions_count: 1).update!(price_cents: 450)
 
       get adhesion_path
 

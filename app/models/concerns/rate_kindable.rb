@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
+# Un prix du catalogue est vendu à un tarif (Rate) : Plein, Réduit, ou ceux qu'un admin ajoute.
 module RateKindable
   extend ActiveSupport::Concern
 
-  RATE_KINDS = %w[standard reduced].freeze
-
   included do
-    belongs_to :rate, optional: true
-    before_validation :match_rate_and_kind
-    validates :rate_kind, presence: true, inclusion: { in: RATE_KINDS }
+    belongs_to :rate
+    # Sans tarif choisi : le plein tarif.
+    before_validation { self.rate ||= Rate.for_key(:standard) }
     delegate :requires_reason?, to: :rate
 
     # Les prix proposés à cette personne : un tarif qui demande un motif, seulement si elle y a droit.
@@ -17,33 +16,7 @@ module RateKindable
     }
   end
 
-  def standard_rate?
-    rate_kind == "standard"
-  end
-
-  def reduced_rate?
-    rate_kind == "reduced"
-  end
-
   def available_for?(person)
     person.present? && (!requires_reason? || person.reduced_rate_eligible?)
   end
-
-  def rate_kind_humanized
-    rate.name
-  end
-
-  def rate_kind_badge_class
-    requires_reason? ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-800"
-  end
-
-  # `rate` fait foi ; l'ancienne colonne rate_kind suit. Une ligne créée avec rate_kind seul trouve son tarif.
-  def match_rate_and_kind
-    if rate.nil? || (rate_kind_changed? && !rate_id_changed? && !rate.new_record?)
-      self.rate = Rate.for_key(rate_kind)
-    else
-      self.rate_kind = rate.legacy_kind
-    end
-  end
-  private :match_rate_and_kind
 end
