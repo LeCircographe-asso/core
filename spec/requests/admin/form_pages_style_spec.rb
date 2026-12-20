@@ -23,7 +23,7 @@ RSpec.describe "Admin form pages", :room_booking_enabled, type: :request do
       new_admin_member_path, edit_admin_member_profile_path(member), edit_admin_member_account_path(member),
       new_admin_membership_payment_path(membership), edit_admin_opening_hours_path, admin_sumup_trial_path,
       edit_admin_membership_type_path(circus),
-      edit_admin_contribution_formula_path(create(:contribution_formula, :pack10, membership_type: circus))
+      edit_admin_contribution_formula_path(create(:contribution_formula, :pack10))
     ]
 
     aggregate_failures do

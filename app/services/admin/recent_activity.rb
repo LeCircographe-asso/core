@@ -32,14 +32,14 @@ module Admin
     # Les adhésions importées n'ont pas de ligne à elles : un import en ajoute des centaines (voir #imports).
     def memberships
       latest(Membership.where.not(status: %i[pending inactive]).where.not(id: imported_membership_ids).joins(:person).merge(Person.active)
-                       .includes(:person, :membership_type)).map do |membership|
+                       .preload(:person, :membership_type)).map do |membership|
         entry(:membership, membership, record: membership.person, name: membership.membership_type.name)
       end
     end
 
     def contributions
       latest(Contribution.where.not(status: :inactive).joins(:person).merge(Person.active)
-                         .includes(:person, :contribution_formula)).map do |contribution|
+                         .preload(:person, :contribution_formula)).map do |contribution|
         entry(:contribution, contribution, record: contribution.person, name: contribution.contribution_formula.name)
       end
     end

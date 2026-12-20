@@ -6,16 +6,16 @@ RSpec.describe Contribution, type: :model do
   let(:circus_membership_type) { create(:membership_type, category: :circus) }
   let(:basic_membership_type) { create(:membership_type, :basic) }
   let(:person) { create(:person, :with_active_membership) }
-  let(:pack10_plan) { create(:contribution_formula, :pack10, membership_type: circus_membership_type) }
-  let(:day_plan) { create(:contribution_formula, :day, membership_type: circus_membership_type) }
-  let(:trimester_plan) { create(:contribution_formula, :trimester, membership_type: circus_membership_type) }
-  let(:annual_plan) { create(:contribution_formula, :annual, membership_type: circus_membership_type) }
+  let(:pack10_plan) { create(:contribution_formula, :pack10) }
+  let(:day_plan) { create(:contribution_formula, :day) }
+  let(:trimester_plan) { create(:contribution_formula, :trimester) }
+  let(:annual_plan) { create(:contribution_formula, :annual) }
 
   describe 'business defaults' do
     it 'instantiates pack10 books by default' do
       book = create(:contribution)
 
-      expect(book.contribution_formula.duration).to eq('pack10')
+      expect(book.contribution_formula.preset).to eq('pack10')
       expect(book.sessions_remaining).to eq(book.contribution_formula.sessions_count)
       expect(book.expires_at).to be_nil
     end
@@ -337,7 +337,7 @@ RSpec.describe Contribution, type: :model do
 
     context 'with day plan' do
       let(:circus_person) { create(:person, :with_circus_membership) }
-      let(:day_plan) { create(:contribution_formula, :day, membership_type: circus_membership_type) }
+      let(:day_plan) { create(:contribution_formula, :day) }
       let(:day_book) do
         create(:contribution, person: circus_person, contribution_formula: day_plan, sessions_remaining: 1, expires_at: Date.current.end_of_day)
       end
@@ -350,7 +350,7 @@ RSpec.describe Contribution, type: :model do
 
     context 'with trimester plan (unlimited)' do
       let(:circus_person) { create(:person, :with_circus_membership) }
-      let(:trimester_plan) { create(:contribution_formula, :trimester, membership_type: circus_membership_type) }
+      let(:trimester_plan) { create(:contribution_formula, :trimester) }
       let(:trimester_book) do
         create(:contribution, person: circus_person, contribution_formula: trimester_plan, sessions_remaining: nil, expires_at: 3.months.from_now)
       end
@@ -362,7 +362,7 @@ RSpec.describe Contribution, type: :model do
 
     context 'with annual plan (unlimited)' do
       let(:circus_person) { create(:person, :with_circus_membership) }
-      let(:annual_plan) { create(:contribution_formula, :annual, membership_type: circus_membership_type) }
+      let(:annual_plan) { create(:contribution_formula, :annual) }
       let(:annual_book) do
         create(:contribution, person: circus_person, contribution_formula: annual_plan, sessions_remaining: nil, expires_at: 1.year.from_now)
       end

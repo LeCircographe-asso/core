@@ -108,7 +108,7 @@ erDiagram
 
 #### `ContributionFormula` — Catalogue versionné
 - **Champs** : `name`, `duration_value` + `duration_unit` (`day | month | year`), `sessions_count`, `lendable`, `price_cents`, `version`, `effective_from`, `effective_until`.
-- **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `duration` (ancienne liste de quatre) est rempli tout seul et `validity_days` n'est lu par aucune règle : à supprimer plus tard.
+- **Adhésion requise** : celle qui ouvre les entraînements (Cirque), tous tarifs et toutes versions confondus, pour toutes les formules.
 - **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---

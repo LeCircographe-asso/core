@@ -51,14 +51,6 @@ class MembershipCategory < ApplicationRecord
     in_use?
   end
 
-  # Valeur gardée dans l'ancienne colonne membership_types.category, encore lue par les exports : une
-  # adhésion ajoutée par un admin y compte selon qu'elle ouvre ou non les entraînements.
-  def legacy_category
-    return key if DEFAULTS.key?(key)
-
-    opens_training? ? "circus" : "basic"
-  end
-
   # Nom ou description changés par un admin : la page Adhérer montre les siens, plus ceux des traductions.
   def original_texts?
     DEFAULTS.key?(key) && { name:, description: } == DEFAULTS[key].slice(:name, :description)

@@ -7,17 +7,13 @@ class MembershipType < ApplicationRecord
   include Versionable
 
   # Relations
-  belongs_to :membership_category, optional: true
+  belongs_to :membership_category
   has_many :memberships, dependent: :restrict_with_error
-  has_many :contribution_formulas, dependent: :restrict_with_error
   has_many :price_change_logs, as: :loggable, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
 
-  before_validation :match_membership_category
-
   # Validations
   validates :name, presence: true, uniqueness: { scope: :version }
-  validates :category, presence: true
   validates :price_cents, presence: true, numericality: { greater_than: 0 }
   validates :version, presence: true, numericality: { greater_than: 0 }
   validates :effective_from, presence: true
@@ -25,17 +21,9 @@ class MembershipType < ApplicationRecord
   # Le nom s'affiche dans « Activité récente ».
   after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_name?
 
-  # Catégories — voir docs/glossary.md.
-  enum :category, {
-    basic: 0,
-    circus: 1,
-    event: 2
-  }
-
   delegate :opens_training?, :visits_training?, :sold_at_events?, to: :membership_category
 
   # Saisi depuis la page « Tarifs » : une adhésion n'a qu'un prix en vigueur par tarif, sinon lequel vendre ?
-  validates :membership_category, :rate, presence: true, on: :catalogue
   validate :only_price_at_this_rate, on: :catalogue
 
   # « Adhésion Cirque », « Adhésion Cirque - Famille ». Un nom déjà utilisé (prix archivé) reprend sa suite de versions.
@@ -72,6 +60,8 @@ class MembershipType < ApplicationRecord
   # Vendu à l'accueil d'un événement : l'adhésion simple, sans la pratique.
   scope :sold_at_events, -> { joins(:membership_category).where(membership_categories: { sold_at_events: true }) }
   scope :by_price, -> { order(:price_cents) }
+  # Dans l'ordre du catalogue : de l'adhésion simple à la pratique, puis par prix.
+  scope :by_category, -> { joins(:membership_category).preload(:membership_category, :rate).order("membership_categories.rank", "membership_categories.id", :price_cents) }
   scope :active, -> { joins(:memberships).distinct }
 
   # Le nom vient du catalogue : un admin peut le changer.
@@ -98,16 +88,6 @@ class MembershipType < ApplicationRecord
   # Même adhésion au même tarif, quel que soit le nom donné au prix.
   def competing_versions
     same_name_versions.or(self.class.where(membership_category: membership_category, rate: rate))
-  end
-
-  # membership_category fait foi ; l'ancienne colonne category suit. Une ligne créée avec category seule
-  # (seeds, formulaire actuel) trouve sa catégorie.
-  def match_membership_category
-    if membership_category.nil? || (category_changed? && !membership_category_id_changed? && !membership_category.new_record?)
-      self.membership_category = MembershipCategory.for_key(category)
-    else
-      self.category = membership_category.legacy_category
-    end
   end
 
   def purchases = memberships

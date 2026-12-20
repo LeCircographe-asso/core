@@ -47,8 +47,8 @@ RSpec.describe Admin::FrontDesk::CartRowComponent, type: :component do
   end
 
   context "with formulas" do
-    let!(:pack10) { create(:contribution_formula, :pack10, membership_type: circus) }
-    let!(:annual) { create(:contribution_formula, :annual, membership_type: circus) }
+    let!(:pack10) { create(:contribution_formula, :pack10) }
+    let!(:annual) { create(:contribution_formula, :annual) }
 
     def row(for_person = person)
       render_inline(described_class.new(person: Person.find(for_person.id)))

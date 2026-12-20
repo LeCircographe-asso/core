@@ -6,7 +6,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
   let(:admin) { create(:user, :admin) }
   let(:volunteer) { create(:user, :volunteer) }
   let(:person) { create(:person, :with_circus_membership) }
-  let(:formula) { create(:contribution_formula, :pack10, membership_type: person.current_membership.membership_type, price_cents: 2_500) }
+  let(:formula) { create(:contribution_formula, :pack10, price_cents: 2_500) }
 
   before { login_as(admin) }
 
@@ -85,7 +85,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
         contribution_formula: { name: "Carnet de 5", duration_value: "", duration_unit: "month", price_euros: "17", sessions_count: "5", lendable: "1" }
       }
 
-      expect(ContributionFormula.for_circus_members.current_versions.find_by(name: "Carnet de 5"))
+      expect(ContributionFormula.current_versions.find_by(name: "Carnet de 5"))
         .to have_attributes(price_cents: 1700, sessions_count: 5, lendable: true, expires?: false, terms: "5 séances, sans expiration")
     end
 
@@ -98,7 +98,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
     end
 
     it "starts a new version when the name was archived" do
-      create(:contribution_formula, name: "Mensuel", duration: :trimester, membership_type: circus_type).archive!(user: admin)
+      create(:contribution_formula, name: "Mensuel", duration: :trimester).archive!(user: admin)
 
       post admin_contribution_formulas_path, params: { contribution_formula: { name: "Mensuel", duration_value: "1", duration_unit: "month", price_euros: "25" } }
 
@@ -106,7 +106,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
     end
 
     it "shows a new formula on the public page, with what it gives" do
-      create(:contribution_formula, name: "Mensuel", membership_type: circus_type, duration: nil, duration_value: 1, duration_unit: "month", price_cents: 2500)
+      create(:contribution_formula, name: "Mensuel", duration: nil, duration_value: 1, duration_unit: "month", price_cents: 2500)
       get adhesion_path
 
       expect(Nokogiri::HTML(response.body).css("main li").map { |li| li.text.squish }).to include("Mensuel Séances illimitées pendant 1 mois 25 €")
@@ -120,14 +120,14 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
       expect(response).to have_http_status(:success)
     end
 
-    it "shows the current rate_kind as read-only info, with no editable price/duration/rate_kind fields" do
+    it "shows the current rate as read-only info, with no editable price/duration/rate fields" do
       get edit_admin_contribution_formula_path(formula)
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include("Plein")
       expect(response.body).not_to include('name="contribution_formula[price_cents]"')
       expect(response.body).not_to include('name="contribution_formula[duration]"')
-      expect(response.body).not_to include('name="contribution_formula[rate_kind]"')
+      expect(response.body).not_to include('name="contribution_formula[rate_id]"')
     end
 
     it "is forbidden for a volunteer" do
@@ -139,7 +139,7 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
   end
 
   describe "GET /admin/contribution_formulas/:id" do
-    it "shows the rate_kind badge in the catalog details" do
+    it "shows the rate in the catalog details" do
       get admin_contribution_formula_path(formula)
 
       expect(response).to have_http_status(:success)
@@ -161,11 +161,11 @@ RSpec.describe "Admin::ContributionFormulas", type: :request do
       original_price = formula.price_cents
 
       patch admin_contribution_formula_path(formula), params: {
-        contribution_formula: { name: formula.name, rate_kind: "reduced", price_cents: original_price + 500 }
+        contribution_formula: { name: formula.name, rate_id: Rate.for_key(:reduced).id, price_cents: original_price + 500 }
       }
 
       formula.reload
-      expect(formula.rate_kind).not_to eq("reduced")
+      expect(formula.rate).to be_standard
       expect(formula.price_cents).to eq(original_price)
     end
   end

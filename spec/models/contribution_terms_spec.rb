@@ -16,7 +16,7 @@ RSpec.describe "Contribution terms" do
 
   # Written on the code that knew only these four: they must never move.
   describe "the four original formulas" do
-    let(:formulas) { %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key, membership_type: circus) } }
+    let(:formulas) { %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key) } }
 
     it "gives the same end date and sessions" do
       monday = Date.new(2026, 1, 12)
@@ -63,7 +63,7 @@ RSpec.describe "Contribution terms" do
 
   describe "a formula an admin makes" do
     def formula(**terms)
-      create(:contribution_formula, membership_type: circus, duration: nil, **terms)
+      create(:contribution_formula, duration: nil, **terms)
     end
 
     it "runs date to date, for any number of days, months or years" do
@@ -122,16 +122,10 @@ RSpec.describe "Contribution terms" do
     end
 
     it "refuses a formula that never ends, or the loan of a single session" do
-      endless = build(:contribution_formula, membership_type: circus, duration: nil)
+      endless = build(:contribution_formula, duration: nil)
       expect(endless).not_to be_valid
       expect(endless.errors.full_messages).to include("Indiquez une durée, un nombre de séances, ou les deux.")
-      expect(build(:contribution_formula, membership_type: circus, duration: nil, sessions_count: 1, lendable: true)).not_to be_valid
-    end
-
-    it "keeps the old duration column filled for the previous release" do
-      old = [ { duration_value: 1, duration_unit: "month" }, { duration_value: 2, duration_unit: "year" }, { sessions_count: 5 } ].map { |terms| formula(**terms).duration }
-
-      expect(old).to eq(%w[trimester annual pack10])
+      expect(build(:contribution_formula, duration: nil, sessions_count: 1, lendable: true)).not_to be_valid
     end
   end
 end

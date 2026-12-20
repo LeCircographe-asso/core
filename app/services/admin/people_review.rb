@@ -66,7 +66,7 @@ module Admin
       @memberships_without_payment ||= begin
         paid = PaymentLine.joins(:payment).merge(Payment.success).where(item_type: "Membership").select(:item_id)
         to_record = Membership.without_payment.ids.to_set
-        Membership.where.not(status: %i[pending inactive]).where.not(id: paid).circus.order(:started_at).pluck(:person_id, :id, :started_at)
+        Membership.where.not(status: %i[pending inactive]).where.not(id: paid).opening_training.order(:started_at).pluck(:person_id, :id, :started_at)
                   .group_by(&:first).transform_values { |rows| rows.map { |_person_id, id, date| [ (id if to_record.include?(id)), date.to_date ] } }
       end
     end

@@ -4,13 +4,10 @@ require 'rails_helper'
 
 RSpec.describe ContributionFormula, type: :model do
   describe 'validations' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-
     it 'can be created' do
       plan = ContributionFormula.new(
-        membership_type: circus_membership_type,
         name: 'Test Plan',
-        duration: :day,
+        duration_value: 1, duration_unit: 'day',
         price_cents: 800,
         version: 1,
         effective_from: Date.current
@@ -18,75 +15,63 @@ RSpec.describe ContributionFormula, type: :model do
       expect(plan).to be_present
     end
 
-    it 'requires a membership_type' do
-      plan = ContributionFormula.new(
-        name: 'Test Plan',
-        duration: :day,
-        price_cents: 800,
-        version: 1,
-        effective_from: Date.current
-      )
-      expect(plan).not_to be_valid
-      expect(plan.errors[:membership_type]).to include(I18n.t('errors.messages.required'))
-    end
-
     it 'requires a name' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, name: nil)
+      plan = build(:contribution_formula, name: nil)
       expect(plan).not_to be_valid
       expect(plan.errors[:name]).to include(I18n.t('errors.messages.blank'))
     end
 
     it 'requires a duration or a number of sessions' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, duration: nil)
+      plan = build(:contribution_formula, duration: nil)
       expect(plan).not_to be_valid
       expect(plan.errors).to be_of_kind(:base, :no_terms)
     end
 
     it 'requires a price_cents' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: nil)
+      plan = build(:contribution_formula, price_cents: nil)
       expect(plan).not_to be_valid
       expect(plan.errors[:price_cents]).to include(I18n.t('errors.messages.blank'))
     end
 
     it 'requires price_cents to be greater than 0' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: 0)
+      plan = build(:contribution_formula, price_cents: 0)
       expect(plan).not_to be_valid
       expect(plan.errors[:price_cents]).to include(I18n.t('errors.messages.greater_than', count: 0))
     end
 
     it 'requires price_cents to be a number' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: 'not a number')
+      plan = build(:contribution_formula, price_cents: 'not a number')
       expect(plan).not_to be_valid
     end
 
     it 'requires a version' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, version: nil)
+      plan = build(:contribution_formula, version: nil)
       expect(plan).not_to be_valid
       expect(plan.errors[:version]).to include(I18n.t('errors.messages.blank'))
     end
 
     it 'requires version to be greater than 0' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, version: 0)
+      plan = build(:contribution_formula, version: 0)
       expect(plan).not_to be_valid
       expect(plan.errors[:version]).to include(I18n.t('errors.messages.greater_than', count: 0))
     end
 
     it 'requires effective_from' do
-      plan = build(:contribution_formula, membership_type: circus_membership_type, effective_from: nil)
+      plan = build(:contribution_formula, effective_from: nil)
       expect(plan).not_to be_valid
       expect(plan.errors[:effective_from]).to include(I18n.t('errors.messages.blank'))
     end
 
     describe 'name uniqueness scoped by version' do
       it 'allows same name with different version' do
-        create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 1)
-        plan2 = build(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 2)
+        create(:contribution_formula, name: 'Test Plan', version: 1)
+        plan2 = build(:contribution_formula, name: 'Test Plan', version: 2)
         expect(plan2).to be_valid
       end
 
       it 'prevents same name with same version' do
-        create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 1)
-        plan2 = build(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 1)
+        create(:contribution_formula, name: 'Test Plan', version: 1)
+        plan2 = build(:contribution_formula, name: 'Test Plan', version: 1)
         expect(plan2).not_to be_valid
         expect(plan2.errors[:name]).to be_present
       end
@@ -95,19 +80,19 @@ RSpec.describe ContributionFormula, type: :model do
     describe 'conditional validations for pack10' do
       context 'when duration is pack10' do
         it 'requires sessions_count' do
-          plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, sessions_count: nil)
+          plan = build(:contribution_formula, duration: :pack10, sessions_count: nil)
           expect(plan).not_to be_valid
           expect(plan.errors).to be_of_kind(:base, :no_terms)
         end
 
         it 'requires sessions_count to be greater than 0' do
-          plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10, sessions_count: 0)
+          plan = build(:contribution_formula, duration: :pack10, sessions_count: 0)
           expect(plan).not_to be_valid
           expect(plan.errors[:sessions_count]).to include(I18n.t('errors.messages.greater_than', count: 0))
         end
 
         it 'is valid with sessions_count and no validity (a pack never expires)' do
-          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10, validity_days: nil)
+          plan = build(:contribution_formula, :pack10, sessions_count: 10)
           expect(plan).to be_valid
         end
       end
@@ -115,17 +100,12 @@ RSpec.describe ContributionFormula, type: :model do
       context 'when duration is not pack10' do
         %i[day trimester annual].each do |duration|
           it "does not require sessions_count for #{duration}" do
-            plan = build(:contribution_formula, membership_type: circus_membership_type, duration: duration, sessions_count: nil)
-            expect(plan).to be_valid
-          end
-
-          it "does not require validity_days for #{duration}" do
-            plan = build(:contribution_formula, membership_type: circus_membership_type, duration: duration, validity_days: nil)
+            plan = build(:contribution_formula, duration: duration, sessions_count: nil)
             expect(plan).to be_valid
           end
 
           it "allows sessions_count to be present for #{duration} (no validation)" do
-            plan = build(:contribution_formula, membership_type: circus_membership_type, duration: duration, sessions_count: 10)
+            plan = build(:contribution_formula, duration: duration, sessions_count: 10)
             expect(plan).to be_valid
           end
         end
@@ -134,12 +114,7 @@ RSpec.describe ContributionFormula, type: :model do
   end
 
   describe 'associations' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-    let(:plan) { create(:contribution_formula, :pack10, membership_type: circus_membership_type) }
-
-    it 'belongs to a membership_type' do
-      expect(plan.membership_type).to eq(circus_membership_type)
-    end
+    let(:plan) { create(:contribution_formula, :pack10) }
 
     it 'has many contributions' do
       person = create(:person)
@@ -172,43 +147,10 @@ RSpec.describe ContributionFormula, type: :model do
     end
   end
 
-  describe 'enums' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-
-    it 'has correct duration enum values' do
-      day_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :day)
-      expect(day_plan.duration).to eq('day')
-
-      trimester_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :trimester)
-      expect(trimester_plan.duration).to eq('trimester')
-
-      annual_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :annual)
-      expect(annual_plan.duration).to eq('annual')
-
-      pack_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10)
-      expect(pack_plan.duration).to eq('pack10')
-    end
-  end
-
   describe 'instance methods' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-    let(:basic_membership_type) { create(:membership_type, :basic) }
-
-    describe '#for_circus_members?' do
-      it 'returns true for circus membership type' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type)
-        expect(plan.for_circus_members?).to be true
-      end
-
-      it 'returns false for basic membership type' do
-        plan = build(:contribution_formula, membership_type: basic_membership_type)
-        expect(plan.for_circus_members?).to be false
-      end
-    end
-
     describe '#create_price_change!' do
       let(:admin_user) { create(:user, system_role: :admin) }
-      let!(:current_plan) { create(:contribution_formula, membership_type: circus_membership_type, version: 1, effective_from: 1.month.ago) }
+      let!(:current_plan) { create(:contribution_formula, version: 1, effective_from: 1.month.ago) }
 
       context 'when the current version was never sold (no contributions)' do
         it 'merges the price in place instead of creating a new version' do
@@ -297,7 +239,7 @@ RSpec.describe ContributionFormula, type: :model do
         context 'edge cases' do
           it 'handles same day effective_from correctly' do
             today = Date.current
-            plan = create(:contribution_formula, membership_type: circus_membership_type, effective_from: today)
+            plan = create(:contribution_formula, effective_from: today)
             create(:contribution, contribution_formula: plan, person: create(:person))
 
             plan.create_price_change!(10_000, effective_from: today)
@@ -318,16 +260,15 @@ RSpec.describe ContributionFormula, type: :model do
             new_plan = current_plan.create_price_change!(10_000)
 
             expect(new_plan.name).to eq(current_plan.name)
-            expect(new_plan.duration).to eq(current_plan.duration)
+            expect(new_plan.terms).to eq(current_plan.terms)
             expect(new_plan.description).to eq(current_plan.description)
-            expect(new_plan.membership_type).to eq(current_plan.membership_type)
           end
         end
       end
     end
 
     describe '#archive!' do
-      let!(:current_plan) { create(:contribution_formula, membership_type: circus_membership_type, effective_until: nil) }
+      let!(:current_plan) { create(:contribution_formula, effective_until: nil) }
 
       it 'closes the current version without creating a replacement' do
         expect { current_plan.archive! }.not_to change(ContributionFormula, :count)
@@ -354,9 +295,9 @@ RSpec.describe ContributionFormula, type: :model do
     end
 
     describe '#price_evolution' do
-      let!(:plan1) { create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 1, effective_from: 3.months.ago, price_cents: 5000) }
-      let!(:plan2) { create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 2, effective_from: 2.months.ago, effective_until: 1.month.ago, price_cents: 6000) }
-      let!(:plan3) { create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 3, effective_from: 1.month.ago, price_cents: 7000) }
+      let!(:plan1) { create(:contribution_formula, name: 'Test Plan', version: 1, effective_from: 3.months.ago, price_cents: 5000) }
+      let!(:plan2) { create(:contribution_formula, name: 'Test Plan', version: 2, effective_from: 2.months.ago, effective_until: 1.month.ago, price_cents: 6000) }
+      let!(:plan3) { create(:contribution_formula, name: 'Test Plan', version: 3, effective_from: 1.month.ago, price_cents: 7000) }
 
       it 'returns all versions of plans with same name ordered by effective_from' do
         evolution = plan1.price_evolution
@@ -367,15 +308,15 @@ RSpec.describe ContributionFormula, type: :model do
       end
 
       it 'does not include plans with different names' do
-        other_plan = create(:contribution_formula, membership_type: circus_membership_type, name: 'Other Plan', version: 1)
+        other_plan = create(:contribution_formula, name: 'Other Plan', version: 1)
 
         expect(plan1.price_evolution).not_to include(other_plan)
       end
     end
 
     describe '#price_change_percentage' do
-      let!(:old_plan) { create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 1, effective_from: 1.year.ago, price_cents: 5000) }
-      let!(:new_plan) { create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 2, effective_from: Date.current, price_cents: 7000) }
+      let!(:old_plan) { create(:contribution_formula, name: 'Test Plan', version: 1, effective_from: 1.year.ago, price_cents: 5000) }
+      let!(:new_plan) { create(:contribution_formula, name: 'Test Plan', version: 2, effective_from: Date.current, price_cents: 7000) }
 
       it 'calculates percentage correctly for price increase' do
         old_date = 1.year.ago
@@ -388,7 +329,7 @@ RSpec.describe ContributionFormula, type: :model do
       end
 
       it 'calculates percentage correctly for price decrease' do
-        create(:contribution_formula, membership_type: circus_membership_type, name: 'Test Plan', version: 3, effective_from: Date.current + 1.day, price_cents: 3000)
+        create(:contribution_formula, name: 'Test Plan', version: 3, effective_from: Date.current + 1.day, price_cents: 3000)
 
         percentage = old_plan.price_change_percentage(1.year.ago, Date.current + 1.day)
 
@@ -408,8 +349,8 @@ RSpec.describe ContributionFormula, type: :model do
         end
 
         it 'rounds result to 2 decimal places' do
-          odd_plan = create(:contribution_formula, membership_type: circus_membership_type, name: 'Odd Plan', version: 1, effective_from: 1.year.ago, price_cents: 3333)
-          create(:contribution_formula, membership_type: circus_membership_type, name: 'Odd Plan', version: 2, effective_from: Date.current, price_cents: 5000)
+          odd_plan = create(:contribution_formula, name: 'Odd Plan', version: 1, effective_from: 1.year.ago, price_cents: 3333)
+          create(:contribution_formula, name: 'Odd Plan', version: 2, effective_from: Date.current, price_cents: 5000)
 
           percentage = odd_plan.price_change_percentage(1.year.ago, Date.current)
 
@@ -422,30 +363,8 @@ RSpec.describe ContributionFormula, type: :model do
   end
 
   describe 'scopes' do
-    let(:circus_full_type) { create(:membership_type, category: :circus, name: 'Adhésion Cirque Complète', price_cents: 2500) }
-    let(:circus_reduced_type) { create(:membership_type, category: :circus, name: 'Adhésion Cirque Réduite', price_cents: 2000) }
-    let(:basic_type) { create(:membership_type, :basic) }
-
-    describe '.for_circus_members' do
-      let!(:circus_full_plan) { create(:contribution_formula, membership_type: circus_full_type) }
-      let!(:circus_reduced_plan) { create(:contribution_formula, membership_type: circus_reduced_type) }
-      let!(:basic_plan) { create(:contribution_formula, membership_type: basic_type) }
-
-      it 'includes plans for circus_full members' do
-        expect(ContributionFormula.for_circus_members).to include(circus_full_plan)
-      end
-
-      it 'includes plans for circus_reduced members' do
-        expect(ContributionFormula.for_circus_members).to include(circus_reduced_plan)
-      end
-
-      it 'excludes plans for basic members' do
-        expect(ContributionFormula.for_circus_members).not_to include(basic_plan)
-      end
-    end
-
     it 'separates packs from the other formulas' do
-      plans = %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key, membership_type: circus_full_type) }
+      plans = %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key) }
 
       expect(ContributionFormula.packs).to eq([ plans[:pack10] ])
       expect(ContributionFormula.not_packs).to include(*plans.values_at(:day, :trimester, :annual))
@@ -453,9 +372,9 @@ RSpec.describe ContributionFormula, type: :model do
     end
 
     describe '.by_price' do
-      let!(:cheap_plan) { create(:contribution_formula, membership_type: circus_full_type, price_cents: 1000) }
-      let!(:expensive_plan) { create(:contribution_formula, membership_type: circus_full_type, price_cents: 5000) }
-      let!(:medium_plan) { create(:contribution_formula, membership_type: circus_full_type, price_cents: 3000) }
+      let!(:cheap_plan) { create(:contribution_formula, price_cents: 1000) }
+      let!(:expensive_plan) { create(:contribution_formula, price_cents: 5000) }
+      let!(:medium_plan) { create(:contribution_formula, price_cents: 3000) }
 
       it 'orders plans by price ascending' do
         ordered = ContributionFormula.by_price
@@ -465,8 +384,8 @@ RSpec.describe ContributionFormula, type: :model do
     end
 
     describe '.current_versions' do
-      let!(:current_plan) { create(:contribution_formula, membership_type: circus_full_type, effective_until: nil) }
-      let!(:expired_plan) { create(:contribution_formula, membership_type: circus_full_type, effective_until: 1.month.ago) }
+      let!(:current_plan) { create(:contribution_formula, effective_until: nil) }
+      let!(:expired_plan) { create(:contribution_formula, effective_until: 1.month.ago) }
 
       it 'includes plans with effective_until nil' do
         expect(ContributionFormula.current_versions).to include(current_plan)
@@ -479,9 +398,9 @@ RSpec.describe ContributionFormula, type: :model do
 
     describe '.effective_on' do
       let(:target_date) { Date.current }
-      let!(:past_plan) { create(:contribution_formula, membership_type: circus_full_type, effective_from: 2.months.ago, effective_until: 1.month.ago) }
-      let!(:current_plan) { create(:contribution_formula, membership_type: circus_full_type, effective_from: 1.month.ago, effective_until: nil) }
-      let!(:future_plan) { create(:contribution_formula, membership_type: circus_full_type, effective_from: 1.month.from_now) }
+      let!(:past_plan) { create(:contribution_formula, effective_from: 2.months.ago, effective_until: 1.month.ago) }
+      let!(:current_plan) { create(:contribution_formula, effective_from: 1.month.ago, effective_until: nil) }
+      let!(:future_plan) { create(:contribution_formula, effective_from: 1.month.from_now) }
 
       it 'includes plans effective on target date' do
         expect(ContributionFormula.effective_on(target_date)).to include(current_plan)
@@ -497,10 +416,10 @@ RSpec.describe ContributionFormula, type: :model do
     end
 
     describe '.price_history' do
-      let!(:plan1) { create(:contribution_formula, membership_type: circus_full_type, name: 'Plan A', version: 1, effective_from: 3.months.ago) }
-      let!(:plan2) { create(:contribution_formula, membership_type: circus_full_type, name: 'Plan A', version: 2, effective_from: 2.months.ago) }
-      let!(:plan3) { create(:contribution_formula, membership_type: circus_full_type, name: 'Plan A', version: 3, effective_from: 1.month.ago) }
-      let!(:other_plan) { create(:contribution_formula, membership_type: circus_full_type, name: 'Plan B', version: 1) }
+      let!(:plan1) { create(:contribution_formula, name: 'Plan A', version: 1, effective_from: 3.months.ago) }
+      let!(:plan2) { create(:contribution_formula, name: 'Plan A', version: 2, effective_from: 2.months.ago) }
+      let!(:plan3) { create(:contribution_formula, name: 'Plan A', version: 3, effective_from: 1.month.ago) }
+      let!(:other_plan) { create(:contribution_formula, name: 'Plan B', version: 1) }
 
       it 'orders all plans by effective_from and version' do
         history = ContributionFormula.price_history
@@ -532,23 +451,21 @@ RSpec.describe ContributionFormula, type: :model do
   end
 
   describe 'Priceable concern' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-
     describe '#price_euros' do
       it 'converts price_cents to euros correctly' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: 1000)
+        plan = build(:contribution_formula, price_cents: 1000)
         expect(plan.price_euros).to eq(10.0)
       end
 
       it 'handles cents correctly' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, price_cents: 1050)
+        plan = build(:contribution_formula, price_cents: 1050)
         expect(plan.price_euros).to eq(10.50)
       end
     end
 
     describe '#price_euros=' do
       it 'converts euros to price_cents correctly' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type)
+        plan = build(:contribution_formula)
         plan.price_euros = 25.50
 
         expect(plan.price_cents).to eq(2550)
@@ -557,50 +474,48 @@ RSpec.describe ContributionFormula, type: :model do
   end
 
   describe 'Versionable concern' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-
     describe '#current_version?' do
       it 'returns true when effective_until is nil' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_until: nil)
+        plan = build(:contribution_formula, effective_until: nil)
         expect(plan.current_version?).to be true
       end
 
       it 'returns false when effective_until is set' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_until: Date.current)
+        plan = build(:contribution_formula, effective_until: Date.current)
         expect(plan.current_version?).to be false
       end
     end
 
     describe '#expired_version?' do
       it 'returns true when effective_until is in the past' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_until: 1.month.ago)
+        plan = build(:contribution_formula, effective_until: 1.month.ago)
         expect(plan.expired_version?).to be true
       end
 
       it 'returns false when effective_until is in the future' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_until: 1.month.from_now)
+        plan = build(:contribution_formula, effective_until: 1.month.from_now)
         expect(plan.expired_version?).to be false
       end
 
       it 'returns false when effective_until is nil' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_until: nil)
+        plan = build(:contribution_formula, effective_until: nil)
         expect(plan.expired_version?).to be false
       end
     end
 
     describe '#future_version?' do
       it 'returns true when effective_from is in the future' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_from: 1.month.from_now)
+        plan = build(:contribution_formula, effective_from: 1.month.from_now)
         expect(plan.future_version?).to be true
       end
 
       it 'returns false when effective_from is today' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_from: Date.current)
+        plan = build(:contribution_formula, effective_from: Date.current)
         expect(plan.future_version?).to be false
       end
 
       it 'returns false when effective_from is in the past' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type, effective_from: 1.month.ago)
+        plan = build(:contribution_formula, effective_from: 1.month.ago)
         expect(plan.future_version?).to be false
       end
     end
