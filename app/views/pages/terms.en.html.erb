@@ -3,13 +3,8 @@
 <% content_for :title, "#{association.name} - Terms of use" %>
 <% content_for :description, t("views.pages.terms.meta_description") %>
 
-<%= render layout: "shared/legal_page_shell" do %>
-  <h1 class="mb-10 text-3xl font-bold text-center md:text-5xl">
-    Terms of Use
-  </h1>
-  <p class="mb-5 text-sm font-bold text-center sm:text-base">
-    Last updated on <%= l(LegalTexts.updated_on(:terms), format: :long) %>
-  </p>
+<%= render layout: "shared/legal_page_shell",
+           locals: { title: "Terms of Use", updated: "Last updated on #{l(LegalTexts.updated_on(:terms), format: :long)}" } do %>
   <p class="mb-8 rounded-lg border border-brand-primary/20 bg-brand-primary/5 px-4 py-3 text-sm sm:text-base">
     This English version is an indicative translation. Only the French version of these terms is legally binding.
   </p>

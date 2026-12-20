@@ -1,7 +1,7 @@
 <%# Premiers pas qui manquent encore (User#welcome_steps), une ligne au-dessus de la carte. locals : user. %>
 <% steps = user.welcome_steps %>
 <section id="welcome_banner" class="space-panel flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-7" aria-labelledby="welcome-heading">
-  <h2 id="welcome-heading" class="space-title"><%= t("users.welcome_banner.title") %></h2>
+  <h2 id="welcome-heading" class="panel-title"><%= t("users.welcome_banner.title") %></h2>
   <% unless steps[:coordinates] %>
     <button type="button" class="space-button" data-modal-open="contact-modal" aria-haspopup="dialog"><%= t("users.welcome_banner.steps.coordinates") %></button>
   <% end %>

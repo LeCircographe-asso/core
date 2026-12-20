@@ -11,7 +11,7 @@ faq_data = [
   { label: "avant_visite", position: 2, question: "Paiement adhésion ou cotisation",
     answer: "Carte bancaire ou espèces à l'accueil, avec les bénévoles." },
   { label: "avant_visite", position: 3, question: "Je débute : les entraînements libres me concernent ?",
-    answer: "Les créneaux libres cirque sont pour des pratiquant·es autonomes en sécurité. Pour apprendre les bases, une école partenaire ; pour une orientation, <a href=\"#{contact_url}\" class=\"text-[#5836A5] underline\">écris-nous</a> en Question générale." },
+    answer: "Oui, tous les niveaux sont bienvenus. Ce sont des créneaux libres, sans cours ni prof : chacun·e pratique en autonomie et veille à sa sécurité. Pour apprendre les bases, une école partenaire peut t'accompagner. Un doute ? <a href=\"#{contact_url}\" class=\"text-[#5836A5] underline\">Écris-nous</a>." },
   # ADHESION — onglet "Adhérer & pratiquer" sur /faq
   { label: "adhesion", position: 1, question: "Adhésion visiteur ou adhésion cirque : quelle différence ?",
     answer: "L'adhésion visiteur (don libre dès 1 €) donne accès aux temps ouverts sans pratique. L'adhésion cirque (10 €, tarif réduit 7 €) est nécessaire pour les entraînements libres — elle s'accompagne d'une cotisation à choisir selon ta pratique." },

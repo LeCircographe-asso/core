@@ -24,7 +24,7 @@
               <%= image_tag milestone.photo.variant(resize_to_fill: [ 160, 110 ]), alt: "", class: "w-full h-full object-cover" %>
             <% end %>
           </div>
-          <p class="shrink-0 w-14 font-circographe text-xl text-brand-primary"><%= milestone.year %></p>
+          <p class="shrink-0 w-14 text-lg font-bold tabular-nums text-gray-900"><%= milestone.year %></p>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-gray-900 leading-snug"><%= milestone.title %></p>
             <p class="text-xs text-gray-500 mt-0.5">

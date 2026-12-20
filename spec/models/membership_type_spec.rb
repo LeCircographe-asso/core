@@ -75,13 +75,6 @@ RSpec.describe MembershipType, type: :model do
       different_version = MembershipType.new(name: 'Test Type', version: 2, membership_category: MembershipCategory.for_key(:basic), price_cents: 1500, effective_from: Date.current)
       expect(different_version).to be_valid
     end
-
-    # Colonnes encore lues par la version précédente du site (FormerCatalogueColumns).
-    it 'keeps the former columns filled' do
-      types = %i[basic circus event].map { |category| create(:membership_type, category: category) }
-      expect(types.pluck(:category)).to eq([ 0, 1, 2 ])
-      expect(create(:membership_type, :circus_reduced)[:rate_kind]).to eq('reduced')
-    end
   end
 
   describe 'associations' do
@@ -91,23 +84,6 @@ RSpec.describe MembershipType, type: :model do
       membership2 = create(:membership, membership_type: membership_type)
 
       expect(membership_type.memberships).to include(membership1, membership2)
-    end
-
-    it 'is not deleted with the formulas attached to it' do
-      membership_type = create(:membership_type, category: :circus)
-      formula = create(:contribution_formula, membership_type: membership_type)
-
-      expect(membership_type.destroy).to be false
-      expect(membership_type.errors.full_messages.to_sentence).to include('formules de cotisation')
-      expect(ContributionFormula.exists?(formula.id)).to be true
-    end
-
-    it 'has many contribution_formulas' do
-      membership_type = create(:membership_type)
-      plan1 = create(:contribution_formula, membership_type: membership_type)
-      plan2 = create(:contribution_formula, membership_type: membership_type)
-
-      expect(membership_type.contribution_formulas).to include(plan1, plan2)
     end
 
     it 'belongs to created_by_user' do
@@ -197,12 +173,11 @@ RSpec.describe MembershipType, type: :model do
       expect(visitors).to eq([ :basic ])
     end
 
-    it 'follows a category added by an admin, and keeps the former column filled' do
+    it 'follows a category added by an admin' do
       arts = MembershipCategory.create!(name: 'Arts graphiques', rank: 5)
       type = create(:membership_type, membership_category: arts)
 
       expect(type).to have_attributes(opens_training?: false, sold_at_events?: false)
-      expect(type[:category]).to eq(0)
       expect(type.outranks?(create(:membership_type, category: :basic))).to be true
       expect(type.outranks?(create(:membership_type, category: :circus))).to be false
     end

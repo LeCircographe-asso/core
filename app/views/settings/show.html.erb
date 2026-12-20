@@ -6,19 +6,19 @@
   <%= render "users/space_header", user: @user, current: :settings %>
 
   <section class="space-panel" aria-labelledby="sign-in-heading">
-    <div class="space-panel__head"><h2 id="sign-in-heading" class="space-title"><%= t("settings.show.section_sign_in") %></h2></div>
+    <div class="space-panel__head"><h2 id="sign-in-heading" class="panel-title"><%= t("settings.show.section_sign_in") %></h2></div>
     <div class="space-panel__body"><%= render "settings/sign_in_section", user: @user %></div>
   </section>
 
   <section id="preferences" class="space-panel scroll-mt-28" aria-labelledby="preferences-heading">
-    <div class="space-panel__head"><h2 id="preferences-heading" class="space-title"><%= t("settings.show.section_preferences") %></h2></div>
+    <div class="space-panel__head"><h2 id="preferences-heading" class="panel-title"><%= t("settings.show.section_preferences") %></h2></div>
     <div class="space-panel__body">
       <% { newsletter_subscribed: "fas fa-bell", get_involved: "fas fa-hand-holding-heart", image_rights: "fas fa-camera", dyslexic_font: "fas fa-font" }.each do |preference, icon| %>
         <% name = t("settings.show.preferences.#{preference}.name") %>
         <% enabled = @user.public_send(preference).present? %>
         <% switch = render("shared/switch", id: "preference_#{preference}", url: settings_path, params: { user: { preference => enabled ? "0" : "1" } },
                            checked: enabled, label: name, caption: false, form_data: { turbo_action: "replace" }) %>
-        <%= render(layout: "users/space_row", locals: { icon: icon, title: name, action: switch }) { t("settings.show.preferences.#{preference}.hint") } %>
+        <%= render(layout: "shared/icon_row", locals: { icon: icon, title: name, action: switch }) { t("settings.show.preferences.#{preference}.hint") } %>
       <% end %>
     </div>
   </section>

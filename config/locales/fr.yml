@@ -16,7 +16,7 @@ fr:
   contribution_terms:
     unlimited: "Séances illimitées"
     sessions:
-      one: "1 séance"
+      one: "%{count} séance"
       other: "%{count} séances"
     no_expiry: "%{sessions}, sans expiration"
     same_day: "%{sessions}, le jour même"
@@ -24,18 +24,18 @@ fr:
     to_use_within: "%{sessions}, à utiliser en %{duration}"
     units:
       day:
-        one: "1 jour"
+        one: "%{count} jour"
         other: "%{count} jours"
       month:
-        one: "1 mois"
+        one: "%{count} mois"
         other: "%{count} mois"
       year:
-        one: "1 an"
+        one: "%{count} an"
         other: "%{count} ans"
   contribution_badge:
     none: "Aucune"
     sessions:
-      one: "1 séance"
+      one: "%{count} séance"
       other: "%{count} séances"
     left:
       one: "restante"
@@ -123,8 +123,6 @@ fr:
       title: "Choisir mon mot de passe"
       greeting: "Bonjour %{first_name}, tu actives l'espace en ligne lié à %{email}."
       not_you: "Ce n'est pas toi ? Ne continue pas et préviens-nous à contact@lecircographe.fr."
-      password: "Mot de passe"
-      password_confirmation: "Confirmer le mot de passe"
       submit: "Activer mon espace"
     update:
       success: "Ton espace est activé. Bienvenue !"
@@ -1188,7 +1186,7 @@ fr:
         empty: "Aucune photo pour le moment."
       create:
         success:
-          one: "1 photo ajoutée."
+          one: "%{count} photo ajoutée."
           other: "%{count} photos ajoutées."
         no_file: "Aucune photo ajoutée : choisissez au moins un fichier image."
       update:
@@ -2027,7 +2025,7 @@ fr:
   gallery_albums:
     card:
       photos:
-        one: "1 photo"
+        one: "%{count} photo"
         other: "%{count} photos"
     show:
       back: "Retour à la galerie"
@@ -2045,17 +2043,22 @@ fr:
       eyebrow: Événements
       heading: 'À venir au Circographe'
     show:
+      info: "Infos pratiques"
+      place: "Lieu"
+      price: "Tarif"
+      capacity: "Jauge"
+      details: "En détail"
       photos: "Voir les photos"
       back: "Retour aux événements"
       over: "Cet événement est terminé."
-      sign_in_for_interest: "Se connecter pour marquer son intérêt"
+      sign_in_for_interest: "Ça m'intéresse (se connecter)"
       until: "jusqu’à %{time}"
     booking:
       free: "Gratuit"
       reduced: "réduit %{price}"
       capacity:
-        one: "Jauge : %{count} place"
-        other: "Jauge : %{count} places"
+        one: "%{count} place"
+        other: "%{count} places"
       book: "Réserver"
   event_interests:
     create:
@@ -2066,8 +2069,8 @@ fr:
       interest_removed: "C'est noté : cet événement ne t'intéresse plus."
       interest_remove_error: "Impossible de retirer ton intérêt pour le moment."
     button:
-      add: Je suis intéressé
-      remove: Ne plus être intéressé
+      add: "Ça m'intéresse"
+      remove: "Ça ne m'intéresse plus"
     count:
       zero: "%{count} intéressé"
       one: "%{count} intéressé"
@@ -2075,8 +2078,12 @@ fr:
   passwords:
     new:
       page_title: "Mot de passe oublié"
+      intro: "Indique ton adresse : on t'envoie un lien pour en choisir un nouveau."
+      submit: "Recevoir le lien"
+      back: "Revenir à la connexion"
     edit:
       page_title: "Choisir un nouveau mot de passe"
+      submit: "Enregistrer le mot de passe"
     rate_limited_alert: "Trop de tentatives de réinitialisation. Réessaie dans 15 minutes."
     reset_rate_limited_alert: "Trop de changements de mot de passe. Réessaie plus tard."
     create:
@@ -2109,6 +2116,9 @@ fr:
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
     new:
       page_title: "Se connecter"
+      email: "Adresse email"
+      password: "Mot de passe"
+      forgot_password: "Mot de passe oublié ?"
       first_login: "Première connexion ?"
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
@@ -2645,6 +2655,9 @@ fr:
       description: Le Circographe, lieu de cirque vivant, d'entraînement, de rencontres et d'ateliers à Toulouse.
   views:
     shared:
+      new_password:
+        password: "Nouveau mot de passe"
+        confirmation: "Confirmer le mot de passe"
       password_toggle: "Afficher le mot de passe"
       password_hint: "%{count} caractères minimum"
       pwa_install_banner:
@@ -2913,7 +2926,7 @@ fr:
         meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'
         eyebrow: Écris-nous
         heading: Contact
-        intro: "Adhésion, cotisation (accès cirque), temps d'accueil en création ou locaux : passe aux créneaux ou écris via le formulaire ci-dessous."
+        intro: "Une question, un projet ? Écris-nous, ou passe nous voir aux heures d'accueil."
         practical_eyebrow: Infos pratiques
         practical_heading: Horaires, accès et formulaire
         practical_body_html: "Réponse sous quelques jours ouvrés par message ;<br class=\"hidden sm:block\"> conseils sur place aux créneaux d'ouverture."
@@ -2921,14 +2934,12 @@ fr:
         instagram_label: Circographe sur Instagram (ouvre dans un nouvel onglet)
         whatsapp_label: Contact WhatsApp
         access: Accès
-        address: 97 bis boulevard de Suisse — 31200 Toulouse
         bus: Bus 15 (Tisséo) · descends à l'arrêt le plus proche de ton sens de marche
         hours_heading: Horaires d'accueil
-        hours_detail: Du mardi au dimanche · selon disponibilité bénévoles
+        hours_detail: Selon la disponibilité des bénévoles.
         quick_question: Un doute rapide ?
-        quick_question_body: 'Aux créneaux : orientation rapide (adhésion, création, technique).'
-        faq_link: Questions fréquentes
-        faq_contact_link: Contact & projets
+        quick_question_body_html: "La réponse est peut-être déjà dans la %{faq}."
+        faq_link: FAQ
         form:
           heading: Écris-nous
           intro: Une question, un projet de temps d’accueil en création ou un partenariat ? On te répond sous quelques jours ouvrés.
@@ -2969,7 +2980,7 @@ fr:
         photos_link: Voir les photos
         poles:
           eyebrow: Deux pôles, un même lieu
-          heading: Cirque & arts graphiques
+          heading: Cirque et arts graphiques
           intro: Un même hangar pour entraînements, ateliers et créations — espace partagé, savoirs qui circulent.
           circus:
             image_alt: Entraînement de cirque au Circographe
@@ -2993,71 +3004,46 @@ fr:
           volunteer:
             title: Bénévolat en action
             body: Accueil, maintenance, ateliers, communication… des missions variées selon les envies et les compétences.
-          join:
-            title: Adhérer sur place
-            body: 'Adhésion lors d’une venue : visite du lieu, sécurité, questions — mise en lien avec la communauté.'
-          project_html: 'Projet dans la salle ou bénévolat : %{link} — on construit ça avec toi.'
-          project_link: passe en créneau d’ouverture
+          project:
+            title: Proposer un projet
+            body_html: "Spectacle, expo, atelier ou temps de création : %{link}, on construit ça avec toi."
+            link: écris-nous ton idée
+          help_html: "Envie de donner un coup de main ? %{link}, on t'accueille avec plaisir."
+          help_link: Passe en créneau d’ouverture
         cta:
-          body: Envie de rejoindre le lieu ? L’adhésion se fait sur place avec les bénévoles.
-          button: Adhérer au Circographe
+          heading: "Allez viens, on va tartiner de la culture !"
+          body: "L'adhésion se fait sur place, avec les bénévoles."
+          button: Adhérer
       news:
         page_title: Le Circographe - Nos activités
         meta_description: 'Entraînements libres de cirque, accueils de compagnies, expositions et événements au Circographe.'
         eyebrow: Programmation
         heading: Nos activités
-        intro: 'Cours, accueils de compagnies, expos, événements : la programmation du lieu.'
-        circus:
-          eyebrow: Pratiques régulières
-          heading: Le Cirque
-          intro: 'Les entraînements libres sont ouverts sur adhésion et accompagnent les pratiquant·es confirmé·es dans le développement de leur discipline : aérien, jonglage, équilibre, acrobatie, roue cyr, contorsion et bien plus encore.'
-          autonomy:
-            title: Autonomie accompagnée
-            body: Chaque créneau dispose d’une équipe référente qui rappelle les règles de sécurité, facilite les duos et partage les astuces techniques. On progresse à son rythme, ensemble.
-          companies:
-            title: Accueils de compagnies
-            body: Des compagnies circassiennes locales viennent peaufiner leurs numéros grâce à la mise à disposition ponctuelle de la salle. C’est l’occasion de tester des propositions devant la communauté.
-        graphics:
-          image_alt: Pratique graphique au Circographe
-          eyebrow: Pratiques visuelles
-          heading: Les Arts Graphiques
-          body_1: 'L’espace graphique accueille des temps de pratique autonome, des ateliers collaboratifs et des laboratoires d’impression. Illustrateur·ices, sérigraphes, collectifs de dessin : chacun trouve le bon format pour explorer et combiner ses techniques.'
-          body_2: 'Nous organisons aussi des mises à disposition ponctuelles pour des projets collectifs : création d’affiches, fanzines, ateliers participatifs ou expositions éclair partagées avec le cirque.'
+        intro: "Les prochains rendez-vous, et ce qui se passe ici toute l'année."
+        year:
+          heading: "Toute l'année"
+          circus:
+            title: "Le cirque"
+            body: "Entraînements libres sur adhésion, tous niveaux : aérien, jonglage, équilibre, acrobatie, roue Cyr…"
+            link: "Voir les créneaux"
+          graphics:
+            title: "Les arts graphiques"
+            body: "Pratique autonome, ateliers collaboratifs et laboratoires d'impression : illustration, sérigraphie, dessin."
+            link: "Voir les photos"
+          projects:
+            title: "Compagnies et projets"
+            body: "Accueils de compagnies, ateliers sur mesure pour les écoles et les associations, rencontres publiques."
+            link: "Proposer un projet"
         events:
-          eyebrow: Moments partagés
           heading: Événements et actualités
-          heading_without_news: Événements
-          intro: Tout au long de l’année, le Circographe propose des expositions, des plateaux partagés, des soirées d’ouverture de piste et des rendez-vous associatifs ouverts au quartier. Filtre les actualités pour préparer ta prochaine venue.
-          intro_without_news: Tout au long de l’année, le Circographe propose des expositions, des plateaux partagés, des soirées d’ouverture de piste et des rendez-vous associatifs ouverts au quartier.
-          filter_eyebrow: Programmation
-          filter_heading: Filtre les activités qui t'intéressent
+          next: "Prochain rendez-vous"
+          newsletter: "Recevoir les prochaines dates"
+          no_past: "Aucun événement passé pour l'instant."
           filter_label: Filtres des activités
           tabs:
             upcoming: À venir
             past: Passés
             news: Actualités
-        projects:
-          eyebrow: Autres projets
-          heading: Ateliers, médiation et projets hybrides
-          intro: 'En plus des créneaux réguliers, on imagine des formats qui croisent disciplines et publics : ateliers de transmission, médiations scolaires, projections, scènes ouvertes graphiques et rencontres avec les artistes de passage.'
-          workshops:
-            title: Ateliers sur mesure
-            body: Pour les structures culturelles, associations de quartier ou établissements scolaires, on crée des ateliers mêlant pratique circassienne et exploration graphique.
-          meetings:
-            title: Rencontres publiques
-            body: Des temps d’échanges avec les artistes accueilli·es, des restitutions conviviales et des formats participatifs qui ouvrent la salle à toutes et tous.
-          capsules:
-            title: Capsules visuelles
-            body: 'On documente les projets hybrides du lieu pour nourrir la mémoire collective : carnets photo, vidéos courtes, focus bénévoles et cartes postales illustrées.'
-        photos:
-          alt: Photo du Circographe %{position}
-          previous: Photo précédente
-          next: Photo suivante
-          all: Voir toutes les photos
-          label: Photos du Circographe
-        cta:
-          body: Envie de tester un créneau ou de venir en spectateur·rice ?
-          button: Consulter les prochains créneaux
       become_member:
         page_title: Le Circographe - Adhérer
         meta_description: 'Adhérer au Circographe : adhésion, cotisations d''entraînement, tarifs et horaires d''accueil.'
@@ -3079,7 +3065,7 @@ fr:
         memberships:
           group_offer: "%{name} (%{count} personnes) — %{price}"
           eyebrow: Adhésion annuelle
-          heading: Types & tarifs
+          heading: Types et tarifs
           from: dès %{price}
           other_rate: "Tarif %{rate} — %{price}"
           per_year: / an

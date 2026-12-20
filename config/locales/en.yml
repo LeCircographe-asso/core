@@ -14,7 +14,7 @@ en:
   contribution_terms:
     unlimited: "Unlimited sessions"
     sessions:
-      one: "1 session"
+      one: "%{count} session"
       other: "%{count} sessions"
     no_expiry: "%{sessions}, no expiry"
     same_day: "%{sessions}, on the day"
@@ -22,18 +22,18 @@ en:
     to_use_within: "%{sessions}, to use within %{duration}"
     units:
       day:
-        one: "1 day"
+        one: "%{count} day"
         other: "%{count} days"
       month:
-        one: "1 month"
+        one: "%{count} month"
         other: "%{count} months"
       year:
-        one: "1 year"
+        one: "%{count} year"
         other: "%{count} years"
   contribution_badge:
     none: "None"
     sessions:
-      one: "1 session"
+      one: "%{count} session"
       other: "%{count} sessions"
     left:
       one: "left"
@@ -121,8 +121,6 @@ en:
       title: "Choose my password"
       greeting: "Hello %{first_name}, you are activating the online account linked to %{email}."
       not_you: "Not you? Stop here and let us know at contact@lecircographe.fr."
-      password: "Password"
-      password_confirmation: "Confirm password"
       submit: "Activate my account"
     update:
       success: "Your account is active. Welcome!"
@@ -1187,7 +1185,7 @@ en:
         empty: "No photo yet."
       create:
         success:
-          one: "1 photo added."
+          one: "%{count} photo added."
           other: "%{count} photos added."
         no_file: "No photo added: choose at least one image file."
       update:
@@ -1800,6 +1798,9 @@ en:
       description: Le Circographe, a living circus venue for training, meetups and workshops in Toulouse.
   views:
     shared:
+      new_password:
+        password: "New password"
+        confirmation: "Confirm the password"
       password_toggle: "Show the password"
       password_hint: "At least %{count} characters"
       pwa_install_banner:
@@ -2068,7 +2069,7 @@ en:
         meta_description: 'Contact Le Circographe: form, opening hours and how to get there in Toulouse.'
         eyebrow: Write to us
         heading: Contact
-        intro: 'Membership, contribution (circus access), creative residencies or premises: drop by during opening hours or write via the form below.'
+        intro: "A question, a project? Write to us, or drop by during opening hours."
         practical_eyebrow: Practical info
         practical_heading: Opening hours, directions and form
         practical_body_html: "We answer messages within a few working days;<br class=\"hidden sm:block\"> advice on site during opening hours."
@@ -2076,14 +2077,12 @@ en:
         instagram_label: Circographe on Instagram (opens in a new tab)
         whatsapp_label: WhatsApp contact
         access: Directions
-        address: 97 bis boulevard de Suisse — 31200 Toulouse
         bus: Bus 15 (Tisséo) · get off at the stop closest to your direction
         hours_heading: Opening hours
-        hours_detail: Tuesday to Sunday · depending on volunteers' availability
+        hours_detail: Depending on volunteers' availability.
         quick_question: A quick question?
-        quick_question_body: 'During opening hours: quick guidance (membership, creation, technical).'
-        faq_link: Frequently asked questions
-        faq_contact_link: Contact & projects
+        quick_question_body_html: "The answer may already be in the %{faq}."
+        faq_link: FAQ
         form:
           heading: Write to us
           intro: A question, a creative residency project or a partnership? We answer within a few working days.
@@ -2124,7 +2123,7 @@ en:
         photos_link: See the photos
         poles:
           eyebrow: Two hubs, one place
-          heading: Circus & graphic arts
+          heading: Circus and graphic arts
           intro: One hangar for training, workshops and creation — a shared space where know-how circulates.
           circus:
             image_alt: Circus training at Le Circographe
@@ -2148,71 +2147,46 @@ en:
           volunteer:
             title: Volunteering in action
             body: Welcome desk, maintenance, workshops, communication… a variety of tasks depending on what you like and what you know.
-          join:
-            title: Join on site
-            body: 'Membership during a visit: tour of the place, safety, questions — and an introduction to the community.'
-          project_html: 'A project in the hall or volunteering: %{link} — we build it with you.'
-          project_link: drop by during opening hours
+          project:
+            title: Suggest a project
+            body_html: "A show, an exhibition, a workshop or time to create: %{link}, we build it with you."
+            link: send us your idea
+          help_html: "Want to lend a hand? %{link}, you are welcome."
+          help_link: Drop by during opening hours
         cta:
-          body: Want to join the place? Membership is done on site with the volunteers.
-          button: Join Le Circographe
+          heading: "Come on in, let's spread some culture!"
+          body: "You join on site, with the volunteers."
+          button: Join
       news:
         page_title: Le Circographe - Our activities
         meta_description: 'Open circus training, company residencies, exhibitions and events at Le Circographe.'
         eyebrow: Programme
         heading: Our activities
-        intro: 'Classes, company residencies, exhibitions, events: what happens at the place.'
-        circus:
-          eyebrow: Regular practice
-          heading: Circus
-          intro: 'Open training is available with a membership and supports experienced practitioners in developing their discipline: aerial, juggling, balance, acrobatics, Cyr wheel, contortion and much more.'
-          autonomy:
-            title: Supported autonomy
-            body: Each slot has a lead team that reminds everyone of the safety rules, helps duos get together and shares technical tips. Everyone progresses at their own pace, together.
-          companies:
-            title: Company residencies
-            body: Local circus companies come to polish their acts thanks to occasional use of the hall. It's a chance to try new ideas in front of the community.
-        graphics:
-          image_alt: Graphic practice at Le Circographe
-          eyebrow: Visual practice
-          heading: Graphic arts
-          body_1: 'The graphic space hosts independent practice time, collaborative workshops and printing labs. Illustrators, screen printers, drawing collectives: everyone finds the right format to explore and combine their techniques.'
-          body_2: 'We also make the space available for collective projects: posters, fanzines, participatory workshops or pop-up exhibitions shared with the circus.'
+        intro: "The next dates, and what goes on here all year round."
+        year:
+          heading: "All year round"
+          circus:
+            title: "Circus"
+            body: "Open training with a membership, all levels: aerial, juggling, balance, acrobatics, Cyr wheel…"
+            link: "See the slots"
+          graphics:
+            title: "Graphic arts"
+            body: "Independent practice, collaborative workshops and printing labs: illustration, screen printing, drawing."
+            link: "See the photos"
+          projects:
+            title: "Companies and projects"
+            body: "Company residencies, tailor-made workshops for schools and associations, public meetings."
+            link: "Suggest a project"
         events:
-          eyebrow: Shared moments
           heading: Events and news
-          heading_without_news: Events
-          intro: All year round, Le Circographe hosts exhibitions, shared stages, open ring nights and community gatherings open to the neighbourhood. Filter the news to plan your next visit.
-          intro_without_news: All year round, Le Circographe hosts exhibitions, shared stages, open ring nights and community gatherings open to the neighbourhood.
-          filter_eyebrow: Programme
-          filter_heading: Filter the activities you're interested in
+          next: "Next up"
+          newsletter: "Get the next dates"
+          no_past: "No past event yet."
           filter_label: Activity filters
           tabs:
             upcoming: Upcoming
             past: Past
             news: News
-        projects:
-          eyebrow: Other projects
-          heading: Workshops, outreach and hybrid projects
-          intro: 'Beyond the regular slots, we come up with formats that mix disciplines and audiences: teaching workshops, school outreach, screenings, open graphic stages and meetings with visiting artists.'
-          workshops:
-            title: Tailor-made workshops
-            body: For cultural organisations, neighbourhood associations or schools, we create workshops combining circus practice and graphic exploration.
-          meetings:
-            title: Public meetings
-            body: Discussions with the artists in residence, friendly showings and participatory formats that open the hall to everyone.
-          capsules:
-            title: Visual capsules
-            body: 'We document the hybrid projects of the place to build our collective memory: photo books, short videos, volunteer spotlights and illustrated postcards.'
-        photos:
-          alt: Photo of Le Circographe %{position}
-          previous: Previous photo
-          next: Next photo
-          all: See all the photos
-          label: Photos of Le Circographe
-        cta:
-          body: Want to try a slot or come and watch?
-          button: See the next slots
       become_member:
         page_title: Le Circographe - Join
         meta_description: 'Join Le Circographe: membership, training contributions, prices and opening hours.'
@@ -2234,7 +2208,7 @@ en:
         memberships:
           group_offer: "%{name} (%{count} people) — %{price}"
           eyebrow: Annual membership
-          heading: Types & prices
+          heading: Types and prices
           from: from %{price}
           other_rate: "%{rate} rate — %{price}"
           per_year: / year
@@ -2479,7 +2453,7 @@ en:
   gallery_albums:
     card:
       photos:
-        one: "1 photo"
+        one: "%{count} photo"
         other: "%{count} photos"
     show:
       back: "Back to the gallery"
@@ -2497,17 +2471,22 @@ en:
       eyebrow: Events
       heading: 'Coming up at Le Circographe'
     show:
+      info: "Practical info"
+      place: "Place"
+      price: "Price"
+      capacity: "Capacity"
+      details: "In detail"
       photos: "See the photos"
       back: "Back to events"
       over: "This event is over."
-      sign_in_for_interest: "Sign in to show your interest"
+      sign_in_for_interest: "I'm interested (sign in)"
       until: "until %{time}"
     booking:
       free: "Free"
       reduced: "reduced %{price}"
       capacity:
-        one: "Capacity: %{count} seat"
-        other: "Capacity: %{count} seats"
+        one: "%{count} place"
+        other: "%{count} places"
       book: "Book"
   event_interests:
     create:
@@ -2518,8 +2497,8 @@ en:
       interest_removed: You are no longer interested in this event
       interest_remove_error: Could not remove your interest
     button:
-      add: I'm interested
-      remove: Not interested anymore
+      add: "I'm interested"
+      remove: "No longer interested"
     count:
       zero: "%{count} interested"
       one: "%{count} interested"
@@ -2527,8 +2506,12 @@ en:
   passwords:
     new:
       page_title: "Forgotten password"
+      intro: "Enter your address: we'll send you a link to choose a new one."
+      submit: "Send me the link"
+      back: "Back to sign in"
     edit:
       page_title: "Choose a new password"
+      submit: "Save the password"
     create:
       reset_instructions_sent_generic: "If an account or a record matches this address, an email has just been sent to it with what to do next."
     update:
@@ -2561,6 +2544,9 @@ en:
     already_signed_in_notice: You are already signed in. Sign out first to switch accounts.
     new:
       page_title: "Sign in"
+      email: "Email address"
+      password: "Password"
+      forgot_password: "Forgot your password?"
       first_login: "First time here?"
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up

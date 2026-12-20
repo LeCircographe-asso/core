@@ -34,14 +34,14 @@
 
 <% if @gallery_albums.present? %>
   <section class="mb-12" data-gsap-reveal="self" aria-labelledby="gallery-albums-heading">
-    <h2 id="gallery-albums-heading" class="mb-4 text-xl font-semibold text-gray-900"><%= t("views.pages.gallery.albums") %></h2>
+    <h2 id="gallery-albums-heading" class="panel-title mb-4 text-white text-shadow-hero"><%= t("views.pages.gallery.albums") %></h2>
     <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
       <% @gallery_albums.each do |album| %>
         <li><%= render "gallery_albums/card", album: album, cover: @album_covers[album.id], photo_count: @album_photo_counts.fetch(album.id, 0) %></li>
       <% end %>
     </ul>
   </section>
-  <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t("views.pages.gallery.all_photos") %></h2>
+  <h2 class="panel-title mb-4 text-white text-shadow-hero"><%= t("views.pages.gallery.all_photos") %></h2>
 <% end %>
 
 <%= render "pages/photo_grid", items: gallery_items %>

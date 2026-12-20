@@ -92,7 +92,7 @@ module Admin
     end
 
     def build_contribution_invariant_issues
-      contributions = Contribution.includes(:person, :contribution_formula)
+      contributions = Contribution.preload(:person, :contribution_formula)
                                   .joins(:contribution_formula)
                                   .merge(ContributionFormula.not_packs)
                                   .order(:created_at)

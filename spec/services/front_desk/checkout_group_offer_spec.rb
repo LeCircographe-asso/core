@@ -27,7 +27,7 @@ RSpec.describe FrontDesk::Checkout, "with a group offer" do
 
   it "leaves the rest of the visit at its own price" do
     visitor = create(:person)
-    formula = create(:contribution_formula, :day, price_cents: 400, membership_type: circus)
+    formula = create(:contribution_formula, :day, price_cents: 400)
     items = [ *family, visitor ].map { |person| { person_id: person.id, membership_type_id: (person == visitor ? basic : circus).id } }
     items.first[:contribution_formula_id] = formula.id
 

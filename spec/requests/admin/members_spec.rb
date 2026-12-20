@@ -233,8 +233,8 @@ RSpec.describe 'Admin::Members', type: :request do
         create(:membership, person: person, membership_type: membership_type, status: :active)
         payer = create(:person, first_name: 'Alice', last_name: 'Payeuse')
         create(:membership, person: payer, membership_type: membership_type, status: :active)
-        payer_formula = create(:contribution_formula, :annual, membership_type: membership_type, price_cents: 12_000)
-        beneficiary_formula = create(:contribution_formula, :trimester, membership_type: membership_type, price_cents: 6_000)
+        payer_formula = create(:contribution_formula, :annual, price_cents: 12_000)
+        beneficiary_formula = create(:contribution_formula, :trimester, price_cents: 6_000)
 
         FrontDesk::Checkout.new(
           recorded_by: admin,

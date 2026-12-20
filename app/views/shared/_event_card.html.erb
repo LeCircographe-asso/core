@@ -1,36 +1,29 @@
-<div class="w-full rounded-2xl bg-white shadow-md overflow-hidden flex flex-col">
-  <div class="aspect-[3/2] overflow-hidden bg-gray-100 shrink-0">
+<%# Encart d'un événement. locals : event. %>
+<article class="public-surface flex w-full flex-col overflow-hidden">
+  <div class="aspect-[3/2] shrink-0 overflow-hidden bg-gray-100">
     <%= responsive_image_tag(
           event_image_source(event, :card),
           sizes: "(min-width: 768px) 400px, 100vw",
-          alt: event.title,
+          alt: "",
           class: "w-full h-full object-cover transition-transform duration-300 hover:scale-105",
           loading: "lazy",
           decoding: "async"
         ) %>
   </div>
 
-  <div class="flex flex-col flex-1 p-5 gap-3">
+  <div class="flex flex-1 flex-col gap-2 p-5">
     <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
       <span class="badge-accent"><%= t("events.categories.#{event.category}") %></span>
-      <span class="text-gray-600"><%= event_price_label(event) %></span>
+      <span class="text-sm text-gray-600"><%= event_price_label(event) %></span>
     </div>
-    <h5 class="text-lg font-semibold text-gray-900 leading-snug line-clamp-2">
-      <%= event.title %>
-    </h5>
+    <h3 class="line-clamp-2 text-xl font-semibold leading-snug text-gray-900"><%= event.title %></h3>
+    <p class="text-sm font-semibold text-brand-primary first-letter:uppercase"><%= l(event.date.in_time_zone(Time.zone), format: "%A %-d %B %Y, %H:%M") %></p>
     <% if (excerpt = event.excerpt).present? %>
-      <p class="text-sm text-gray-600 leading-normal line-clamp-3 flex-1"><%= excerpt %></p>
+      <p class="line-clamp-3 text-base leading-normal text-gray-600"><%= excerpt %></p>
     <% end %>
-    <% if event.date.present? %>
-      <p class="text-xs font-medium text-brand-primary/70 uppercase tracking-[0.15em]">
-        <%= l(event.date.in_time_zone(Time.zone), format: "%d %B %Y") %>
-      </p>
-    <% end %>
+    <div class="mt-auto pt-2">
+      <%= link_to t("views.shared.events.see"), event_path(event), class: "btn-primary w-full justify-center", aria: { label: "#{t("views.shared.events.see")} : #{event.title}" },
+            data: { turbo_frame: "_top" } %>
+    </div>
   </div>
-
-  <div class="px-5 pb-5">
-    <%= link_to t("views.shared.events.see"), event_path(event),
-         class: "flex items-center justify-center w-full text-center rounded-xl bg-brand-primary py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
-         data: { turbo_frame: "_top" } %>
-  </div>
-</div>
+</article>

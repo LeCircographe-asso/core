@@ -24,6 +24,17 @@ RSpec.describe "Public pages meta", type: :request do
     end
   end
 
+  it "puts the title of the legal pages and of the news in the hero, in French and in English" do
+    %i[fr en].each do |locale|
+      I18n.with_locale(locale) do
+        [ page_path("terms"), page_path("privacy_policy"), newsletter_blogs_path ].each do |path|
+          get path
+          expect(Nokogiri::HTML(response.body).css(".public-hero-shell h1").size).to eq(1), "#{locale} #{path}"
+        end
+      end
+    end
+  end
+
   it "titles the upcoming events and newsletter unsubscribe pages" do
     get upcoming_events_path
     expect(response.body).to include("<title>#{I18n.t('events.upcoming.page_title')}</title>")

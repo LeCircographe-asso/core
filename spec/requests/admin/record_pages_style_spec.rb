@@ -12,7 +12,7 @@ RSpec.describe "Admin record pages", :room_booking_enabled, type: :request do
   it "share the same banner, titled with the name of the record" do
     login_as(admin)
     message = ContactMessage.create!(name: "Grace Hopper", email: "grace@example.com", category: "general", body: "Bonjour")
-    formula = create(:contribution_formula, name: "Mensuel", duration: nil, duration_value: 1, duration_unit: "month", membership_type: membership.membership_type)
+    formula = create(:contribution_formula, name: "Mensuel", duration: nil, duration_value: 1, duration_unit: "month")
     records = {
       admin_attendance_list_path(create(:attendance_list, name: "Entraînement du lundi")) => "Entraînement du lundi",
       admin_blog_path(Blog.create!(title: "Nouvelle saison", content: "Texte")) => "Nouvelle saison",

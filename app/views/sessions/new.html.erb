@@ -6,31 +6,27 @@
     <meta name="turbo-visit-control" content="reload">
   <% end %>
 <% end %>
-<%= render layout: "shared/auth_shell" do %>
-  <div class="text-center mb-4">
-      <h1 class="text-2xl font-bold text-gray-700">Se connecter</h1>
-  </div>
-
+<%= render layout: "shared/auth_shell", locals: { title: t("sessions.new.page_title") } do %>
   <%= form_with url: session_url, class: "space-y-4", data: { turbo: false } do |form| %>
   <!-- Email field -->
   <div>
-      <label for="email_address" class="block mb-2 text-sm text-gray-800">Adresse Email</label>
+      <label for="email_address" class="block mb-2 text-sm text-gray-800"><%= t("sessions.new.email") %></label>
       <%= form.email_field :email_address, required: true, autofocus: @email_address.blank?, autocomplete: "username", placeholder: "jean@example.com", value: @email_address, id: "email_address", class: "auth-field" %>
   </div>
 
   <!-- Password Field -->
   <div class="relative" data-controller="password">
       <div class="flex items-center justify-between mb-2">
-          <label for="password" class="text-sm text-gray-800">Mot de passe</label>
-          <%= link_to "Mot de passe oublié ?", new_password_path, class: "touch-target text-sm text-gray-600 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
+          <label for="password" class="text-sm text-gray-800"><%= t("sessions.new.password") %></label>
+          <%= link_to t("sessions.new.forgot_password"), new_password_path, class: "touch-target text-sm text-gray-600 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
       </div>
-      <%= form.password_field :password, required: true, autofocus: @email_address.present?, autocomplete: "current-password", placeholder: "Mot de passe", maxlength: 72, id: "password", class: "auth-field pr-11" %>
+      <%= form.password_field :password, required: true, autofocus: @email_address.present?, autocomplete: "current-password", placeholder: t("sessions.new.password"), maxlength: 72, id: "password", class: "auth-field pr-11" %>
       <%= render "shared/password_toggle" %>
   </div>
 
   <!-- Submit button -->
   <div>
-      <%= form.submit "Se connecter", class: "w-full btn-primary justify-center rounded-lg shadow-lg" %>
+      <%= form.submit t("sessions.new.page_title"), class: "btn-primary auth-submit" %>
   </div>
 
   <!-- First login: account activation -->

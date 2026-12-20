@@ -5,13 +5,10 @@ class MembershipType < ApplicationRecord
   include Priceable
   include Humanizable
   include Versionable
-  include FormerCatalogueColumns
 
   # Relations
   belongs_to :membership_category
   has_many :memberships, dependent: :restrict_with_error
-  # Ancien lien, gardé tant que la colonne existe : voir FormerCatalogueColumns.
-  has_many :contribution_formulas, dependent: :restrict_with_error
   has_many :price_change_logs, as: :loggable, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
 
@@ -64,7 +61,7 @@ class MembershipType < ApplicationRecord
   scope :sold_at_events, -> { joins(:membership_category).where(membership_categories: { sold_at_events: true }) }
   scope :by_price, -> { order(:price_cents) }
   # Dans l'ordre du catalogue : de l'adhésion simple à la pratique, puis par prix.
-  scope :by_category, -> { joins(:membership_category).includes(:membership_category, :rate).order("membership_categories.rank", "membership_categories.id", :price_cents) }
+  scope :by_category, -> { joins(:membership_category).preload(:membership_category, :rate).order("membership_categories.rank", "membership_categories.id", :price_cents) }
   scope :active, -> { joins(:memberships).distinct }
 
   # Le nom vient du catalogue : un admin peut le changer.

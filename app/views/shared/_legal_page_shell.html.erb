@@ -1,7 +1,6 @@
-<section class="py-8">
-  <div class="page-container max-w-3xl">
-    <div class="public-surface flex flex-col px-6 py-8 md:px-8 md:py-12">
-      <%= yield %>
-    </div>
-  </div>
+<%# Page légale : le titre et la date dans le bandeau, le texte dans l'encart. locals : title, updated. %>
+<%= render(layout: "shared/page_hero", locals: { image: :legal_hero, title: title }) { updated } %>
+
+<section class="public-surface mx-auto mt-6 mb-12 flex max-w-3xl flex-col px-6 py-8 md:px-8 md:py-12">
+  <%= yield %>
 </section>

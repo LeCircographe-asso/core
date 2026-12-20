@@ -119,28 +119,27 @@
     <div class="<%= px %> pt-3"><%= closure_banner %></div>
   <% end %>
   <% if schedule.present? %>
-    <div class="divide-y divide-gray-50 <%= grid_dim_class %>">
+    <ul class="divide-y divide-gray-50 <%= grid_dim_class %>">
       <% schedule.each do |day, hours| %>
         <% is_today   = today_key == day.to_s %>
         <% is_closed  = hours.to_s.downcase == "fermé" %>
-        <% is_weekend = ["samedi", "dimanche"].include?(day.to_s) %>
         <% row_bg     = is_today ? "bg-brand-primary/[0.06] border-l-2 border-brand-primary" : "" %>
-        <% name_cls   = is_today ? "text-brand-primary font-bold" : (is_weekend ? "text-gray-500" : "text-gray-900") %>
-        <% time_cls   = is_today ? "text-brand-primary/80 font-semibold" : "text-gray-600 font-semibold" %>
+        <% name_cls   = is_today ? "text-brand-primary font-bold" : "text-gray-900" %>
+        <% time_cls   = is_today ? "text-brand-primary font-semibold" : "text-gray-600 font-semibold" %>
         <%# flex-wrap : dans une colonne étroite (tableau de bord), le badge du jour passe à la ligne au lieu d'être coupé. %>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 <%= px %> <%= py %> <%= row_bg %>">
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1 <%= px %> <%= py %> <%= row_bg %>">
           <span class="w-24 shrink-0 text-sm <%= name_cls %>"><%= day.to_s.capitalize %></span>
           <% if is_closed %>
-            <span class="text-sm font-medium text-gray-400" data-hours-of="<%= day %>"><%= t("views.shared.opening_hours.closed") %></span>
+            <span class="text-sm font-medium text-gray-600" data-hours-of="<%= day %>"><%= t("views.shared.opening_hours.closed") %></span>
           <% else %>
             <span class="text-sm tabular-nums whitespace-nowrap <%= time_cls %>" data-hours-of="<%= day %>"><%= hours %></span>
           <% end %>
           <% if is_today %>
             <span class="ml-auto whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-brand-primary bg-brand-primary/[0.08] border border-brand-primary/20 px-2 py-0.5 rounded-md"><%= t("views.shared.opening_hours.today") %></span>
           <% end %>
-        </div>
+        </li>
       <% end %>
-    </div>
+    </ul>
   <% else %>
     <p class="<%= px %> py-6 text-sm text-gray-500 text-center"><%= t("views.shared.opening_hours.none") %></p>
   <% end %>

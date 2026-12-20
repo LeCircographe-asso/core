@@ -136,7 +136,7 @@ RSpec.describe Attendances::Creator do
 
     context 'with day pass' do
       let(:circus_membership_type) { create(:membership_type, category: :circus) }
-      let(:day_plan) { create(:contribution_formula, :day, membership_type: circus_membership_type) }
+      let(:day_plan) { create(:contribution_formula, :day) }
       let(:circus_person) { create(:person, :with_circus_membership) }
       let(:attendance_list) { create(:attendance_list) }
       let!(:day_book) do
@@ -161,7 +161,7 @@ RSpec.describe Attendances::Creator do
 
     context 'with trimester subscription' do
       let(:circus_membership_type) { create(:membership_type, category: :circus) }
-      let(:trimester_plan) { create(:contribution_formula, :trimester, membership_type: circus_membership_type) }
+      let(:trimester_plan) { create(:contribution_formula, :trimester) }
       let(:circus_person) { create(:person, :with_circus_membership) }
       let(:attendance_list) { create(:attendance_list) }
       let!(:trimester_book) do
@@ -185,7 +185,7 @@ RSpec.describe Attendances::Creator do
 
     context 'with annual subscription' do
       let(:circus_membership_type) { create(:membership_type, category: :circus) }
-      let(:annual_plan) { create(:contribution_formula, :annual, membership_type: circus_membership_type) }
+      let(:annual_plan) { create(:contribution_formula, :annual) }
       let(:circus_person) { create(:person, :with_circus_membership) }
       let(:attendance_list) { create(:attendance_list) }
       let!(:annual_book) do
@@ -208,7 +208,7 @@ RSpec.describe Attendances::Creator do
 
     context 'refund scenario' do
       let(:circus_membership_type) { create(:membership_type, category: :circus) }
-      let(:pack10_plan) { create(:contribution_formula, :pack10, membership_type: circus_membership_type) }
+      let(:pack10_plan) { create(:contribution_formula, :pack10) }
       let(:circus_person) { create(:person, :with_circus_membership) }
       let(:attendance_list) { create(:attendance_list) }
       let!(:pack_book) do

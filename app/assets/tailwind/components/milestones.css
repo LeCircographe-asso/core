@@ -59,6 +59,7 @@
   .milestones__year,
   .milestones__key {
     font-family: var(--font-circographe);
+    font-weight: 700;
     line-height: 1;
   }
 
