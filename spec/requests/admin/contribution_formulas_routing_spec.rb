@@ -7,10 +7,12 @@ RSpec.describe "Admin contribution formulas routes", type: :request do
 
   before { login_as(admin) }
 
-  it "serves canonical contribution_formulas index route" do
-    get admin_contribution_formulas_path
+  it "sends the former lists to the Prices page" do
+    [ admin_contribution_formulas_path, admin_membership_types_path ].each do |former_path|
+      get former_path
 
-    expect(response).to have_http_status(:success)
+      expect(response).to redirect_to(admin_hubs_memberships_path)
+    end
   end
 
   it "does not expose legacy subscription_plans index route anymore" do

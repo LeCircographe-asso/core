@@ -98,6 +98,15 @@ RSpec.describe MembershipType, type: :model do
       expect(membership_type.memberships).to include(membership1, membership2)
     end
 
+    it 'is not deleted with the formulas attached to it' do
+      membership_type = create(:membership_type, category: :circus)
+      formula = create(:contribution_formula, membership_type: membership_type)
+
+      expect(membership_type.destroy).to be false
+      expect(membership_type.errors.full_messages.to_sentence).to include('formules de cotisation')
+      expect(ContributionFormula.exists?(formula.id)).to be true
+    end
+
     it 'has many contribution_formulas' do
       membership_type = create(:membership_type)
       plan1 = create(:contribution_formula, membership_type: membership_type)
@@ -126,14 +135,14 @@ RSpec.describe MembershipType, type: :model do
     let!(:current_version) { create(:membership_type, effective_until: nil) }
     let!(:old_version) { create(:membership_type, effective_until: Date.current - 1.day) }
 
-    it 'finds circus types' do
-      expect(MembershipType.circus_types).to include(circus_full_type, circus_reduced_type)
-      expect(MembershipType.circus_types).not_to include(basic_type)
+    it 'finds the types that open training' do
+      expect(MembershipType.opening_training).to include(circus_full_type, circus_reduced_type)
+      expect(MembershipType.opening_training).not_to include(basic_type)
     end
 
-    it 'finds basic types' do
-      expect(MembershipType.basic_types).to include(basic_type)
-      expect(MembershipType.basic_types).not_to include(circus_full_type, circus_reduced_type)
+    it 'finds the types sold at events' do
+      expect(MembershipType.sold_at_events).to include(basic_type)
+      expect(MembershipType.sold_at_events).not_to include(circus_full_type, circus_reduced_type)
     end
 
     it 'orders by price' do
@@ -174,43 +183,38 @@ RSpec.describe MembershipType, type: :model do
     end
   end
 
-  describe '#circus?' do
-    it 'returns true for circus category' do
-      membership_type = create(:membership_type, category: :circus)
-      expect(membership_type.circus?).to be true
+  describe 'what its category allows' do
+    it 'opens training and gives a C number for circus' do
+      expect(create(:membership_type, category: :circus)).to have_attributes(opens_training?: true, number_type: 'CIRQUE')
     end
 
-    it 'returns false for basic category' do
-      membership_type = create(:membership_type, category: :basic)
-      expect(membership_type.circus?).to be false
+    it 'does neither for basic and event' do
+      %i[basic event].each do |category|
+        expect(create(:membership_type, category: category)).to have_attributes(opens_training?: false, number_type: 'BASIQUE')
+      end
     end
 
-    it 'returns false for event category' do
-      membership_type = create(:membership_type, category: :event)
-      expect(membership_type.circus?).to be false
-    end
-  end
+    it 'lets only a basic member visit training without a contribution' do
+      visitors = %i[basic circus event].select do |category|
+        create(:membership, :active, :current, membership_type: create(:membership_type, category: category)).person.basic_visitor?
+      end
 
-  describe '#basic?' do
-    it 'returns true for basic category' do
-      membership_type = create(:membership_type, category: :basic)
-      expect(membership_type.basic?).to be true
+      expect(visitors).to eq([ :basic ])
     end
 
-    it 'returns false for circus category' do
-      membership_type = create(:membership_type, category: :circus)
-      expect(membership_type.basic?).to be false
-    end
+    it 'follows a category added by an admin, and keeps the former column filled' do
+      arts = MembershipCategory.create!(name: 'Arts graphiques', rank: 5)
+      type = create(:membership_type, category: nil, membership_category: arts)
 
-    it 'returns false for event category' do
-      membership_type = create(:membership_type, category: :event)
-      expect(membership_type.basic?).to be false
+      expect(type).to have_attributes(opens_training?: false, sold_at_events?: false, category: 'basic')
+      expect(type.outranks?(create(:membership_type, category: :basic))).to be true
+      expect(type.outranks?(create(:membership_type, category: :circus))).to be false
     end
   end
 
   describe '#available_for?' do
-    let(:standard_type) { build(:membership_type, :circus, rate_kind: "standard") }
-    let(:reduced_type) { build(:membership_type, :circus, rate_kind: "reduced") }
+    let(:standard_type) { create(:membership_type, :circus, rate_kind: "standard") }
+    let(:reduced_type) { create(:membership_type, :circus, rate_kind: "reduced") }
     let(:person) { build(:person, reduced_rate_eligible: false) }
 
     it 'allows standard rates for everyone' do
@@ -260,13 +264,6 @@ RSpec.describe MembershipType, type: :model do
       membership_type = create(:membership_type)
       membership_type.price_euros = 15.50
       expect(membership_type.price_cents).to eq(1550)
-    end
-  end
-
-  describe '#name_with_price' do
-    it 'returns name with price in euros' do
-      membership_type = create(:membership_type, name: 'Adhésion Basique', price_cents: 1500)
-      expect(membership_type.name_with_price).to eq('Adhésion Basique - 15.0€')
     end
   end
 

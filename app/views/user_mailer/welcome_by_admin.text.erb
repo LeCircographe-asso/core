@@ -1,6 +1,4 @@
-<%= t("mailers.user_mailer.welcome_email.title") %>
-
-<%= t("mailers.user_mailer.welcome_email.greeting", name: @user.full_name.presence || t("mailers.user_mailer.welcome_email.fallback_name")) %>
+<%= t("mailers.greeting", name: @user.full_name.presence || t("mailers.user_mailer.welcome_email.fallback_name")) %>
 
 <%= t("mailers.user_mailer.welcome_by_admin.intro") %>
 
@@ -12,4 +10,4 @@
 <%= t("mailers.user_mailer.newsletter.subscribed") %> <%= t("mailers.user_mailer.newsletter.unsubscribe") %> : <%= @unsubscribe_url %>
 <% end %>
 
-<%= t("mailers.user_mailer.signature") %>
+<%= t("mailers.signature") %>

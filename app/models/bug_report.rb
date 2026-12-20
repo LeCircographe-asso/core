@@ -16,7 +16,47 @@ class BugReport < ApplicationRecord
   validates :note, presence: true
   validate :validate_screenshot
 
-  scope :ordered, -> { order(created_at: :desc) }
+  OPEN_STATUSES = %w[new_report in_progress].freeze
+  # What the admin list tells apart: a message from someone, a real failure (request or job), a 404.
+  KINDS = %w[server_error user_report not_found].freeze
+  NOT_FOUND_TYPE = "server_not_found"
+  private_constant :NOT_FOUND_TYPE
+
+  # Last seen first: an old error that comes back goes to the top.
+  scope :ordered, -> { order(Arel.sql("COALESCE(bug_reports.last_occurred_at, bug_reports.created_at) DESC"), id: :desc) }
+
+  # "open", "all" or one of the statuses.
+  scope :with_status_filter, lambda { |filter|
+    case filter
+    when "all" then all
+    when "open" then where(status: OPEN_STATUSES)
+    else where(status: filter)
+    end
+  }
+
+  # The type of an automatic report only lives in js_errors (record_automatic!).
+  scope :of_kind, lambda { |kind|
+    case kind
+    when "user_report" then user_report
+    when "not_found" then automatic.where("json_extract(bug_reports.js_errors, '$[0].type') = ?", NOT_FOUND_TYPE)
+    when "server_error" then automatic.where("json_extract(bug_reports.js_errors, '$[0].type') IS NOT ?", NOT_FOUND_TYPE)
+    else all
+    end
+  }
+
+  def kind
+    return "user_report" if user_report?
+
+    not_found? ? "not_found" : "server_error"
+  end
+
+  def not_found?
+    automatic? && js_errors&.first&.dig("type") == NOT_FOUND_TYPE
+  end
+
+  def last_seen_at
+    last_occurred_at || created_at
+  end
 
   # Exceptions volontairement exclues du reporting automatique : bruit connu (scans de bots,
   # sessions expirées) plutôt que de vrais bugs applicatifs — les inclure noierait le signal.

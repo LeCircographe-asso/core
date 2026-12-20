@@ -102,6 +102,19 @@ RSpec.describe 'Admin::Members', type: :request do
         )
       end
 
+      it 'offers to confirm a namesake, keeping the minor box, then creates the person' do
+        create(:person, first_name: 'Camille', last_name: 'Martin')
+        member = { person: { first_name: 'Camille', last_name: 'Martin', birth_date: '', is_minor: '1' } }
+
+        post admin_members_path, params: { member: member }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('member[confirm_namesake]')
+        expect(response.parsed_body.at_css('input[type=checkbox][name="member[person][is_minor]"]')['checked']).to be_present
+
+        expect { post admin_members_path, params: { member: member.merge(confirm_namesake: '1') } }.to change(Person, :count).by(1)
+        expect(Person.order(:id).last).to be_is_minor
+      end
+
       it 'preserves the submitted values and the web account checkbox when re-rendering after a failure' do
         create(:person, email: 'deja-utilise@example.com')
 
@@ -308,6 +321,14 @@ RSpec.describe 'Admin::Members', type: :request do
       person = create(:person)
 
       get "/admin/members/#{person.id}/edit_person"
+
+      expect(response).to redirect_to("/admin/members/#{person.id}/profile/edit")
+    end
+
+    it "redirects the usual edit URL to the profile form" do
+      person = create(:person)
+
+      get "/admin/members/#{person.id}/edit"
 
       expect(response).to redirect_to("/admin/members/#{person.id}/profile/edit")
     end

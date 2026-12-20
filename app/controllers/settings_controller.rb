@@ -17,27 +17,22 @@ class SettingsController < ApplicationController
     @user = current_user
   end
 
+  # Each switch saves on its own; the page is then shown again (the font applies to the whole page).
   def update
     @user = current_user
-    profile_context = params[:ui_context] == "profile"
-
-    return handle_email_change(profile_context) if params.key?(:email_change)
+    return handle_email_change if params.key?(:email_change)
 
     person_params = user_params
-    newsletter_subscribed_value = extract_newsletter_subscribed!(source_params: person_params, person_params:)
-
-    updater = Accounts::Updater.new(
+    newsletter_subscribed = extract_newsletter_subscribed!(source_params: person_params, person_params:)
+    result = Accounts::Updater.new(
       user_id: @user.id,
       person_attributes: person_params,
-      newsletter_subscribed: newsletter_subscribed_value,
+      newsletter_subscribed:,
       updated_by_id: @user.id
-    )
+    ).call
 
-    result = updater.call
-
-    return render_profile_section_success(t(".saved_notice"), profile_context) if result.success?
-
-    render_profile_section_error(result.message, profile_context)
+    message = result.success? ? { notice: t(".saved_notice") } : { alert: result.message }
+    redirect_to settings_path, status: :see_other, **message
   end
 
   private
@@ -55,9 +50,9 @@ class SettingsController < ApplicationController
   end
 
   # Two steps in the same modal: the new address, then the code sent to it.
-  def handle_email_change(profile_context)
+  def handle_email_change
     case params[:email_change]
-    when "confirm" then confirm_email_change!(profile_context)
+    when "confirm" then confirm_email_change!
     when "restart"
       @user.clear_email_change_request!
       render_email_change_step(:address)
@@ -93,7 +88,7 @@ class SettingsController < ApplicationController
     t("settings.update.email_change_error_taken") if User.where.not(id: @user.id).exists?(email_address: new_email)
   end
 
-  def confirm_email_change!(profile_context)
+  def confirm_email_change!
     pending_email = @user.pending_email_address
     return render_email_change_step(:address, error: t("settings.update.email_change_error_no_request")) if pending_email.blank?
     return render_email_change_step(:address, error: t("settings.update.email_change_error_expired"), email: pending_email) if @user.email_change_code_expired?
@@ -112,7 +107,7 @@ class SettingsController < ApplicationController
     end
     UserMailer.login_email_changed(@user, previous_email, by_staff: false).deliver_later
 
-    render_profile_section_success(t("settings.update.email_change_success_notice"), profile_context, reload_user: true)
+    render_email_changed
   rescue ActiveRecord::RecordInvalid => e
     error = e.record.errors.full_messages.to_sentence
     @user.reload
@@ -126,7 +121,7 @@ class SettingsController < ApplicationController
         render turbo_stream: turbo_stream.update(
           ProfileSectionDomIds::EMAIL_CHANGE,
           partial: "settings/email_change_step",
-          locals: { user: @user, embedded: params[:ui_context] == "profile", step:, error:, email: }
+          locals: { user: @user, step:, error:, email: }
         ), status: error ? :unprocessable_content : :ok
       end
       format.html do
@@ -138,36 +133,15 @@ class SettingsController < ApplicationController
     end
   end
 
-  def render_profile_section_success(message, profile_context, reload_user: false)
-    account_user = reload_user ? @user.reload : @user
+  def render_email_changed
+    message = t("settings.update.email_change_success_notice")
 
     respond_to do |format|
       format.turbo_stream do
         flash.now[:notice] = message
-        render turbo_stream: profile_account_section_update_streams(
-          account_user,
-          embedded: profile_context,
-          compact: profile_context
-        )
+        render turbo_stream: profile_sign_in_section_update_streams(@user.reload)
       end
       format.html { redirect_to settings_path, notice: message, status: :see_other }
-    end
-  end
-
-  def render_profile_section_error(message, profile_context)
-    respond_to do |format|
-      format.turbo_stream do
-        flash.now[:alert] = message
-        render turbo_stream: profile_account_section_update_streams(
-          @user,
-          embedded: profile_context,
-          compact: profile_context
-        ), status: :unprocessable_content
-      end
-      format.html do
-        flash.now[:alert] = message
-        render :show, status: :unprocessable_content
-      end
     end
   end
 end

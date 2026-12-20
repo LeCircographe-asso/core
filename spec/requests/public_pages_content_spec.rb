@@ -17,10 +17,27 @@ RSpec.describe 'Public pages content', type: :request do
 
     before do
       create(:membership_type, category: 'circus', rate_kind: 'reduced', price_cents: 700)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'day', price_cents: 400)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'pack10', price_cents: 3000, sessions_count: 10, validity_days: 365)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'trimester', price_cents: 6000)
-      create(:contribution_formula, membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
+      create(:contribution_formula, name: 'Journée', membership_type: circus_membership_type, duration: 'day', price_cents: 400)
+      create(:contribution_formula, name: 'Carnet de 10', membership_type: circus_membership_type, duration: 'pack10', price_cents: 3000)
+      create(:contribution_formula, name: 'Trimestriel', membership_type: circus_membership_type, duration: 'trimester', price_cents: 6000)
+      create(:contribution_formula, name: 'Annuel', membership_type: circus_membership_type, duration: 'annual', price_cents: 12_000)
+    end
+
+    it 'does not round a price that has cents' do
+      ContributionFormula.find_by!(duration: 'day').update!(price_cents: 450)
+
+      get adhesion_path
+
+      expect(response.body).to include('4,50 €')
+    end
+
+    it 'keeps the contributions listed after the circus membership changed price' do
+      create(:membership, membership_type: circus_membership_type)
+      circus_membership_type.create_price_change!(1100)
+
+      get adhesion_path
+
+      expect(response.body).to include('11 €', '30 €', '60 €', '120 €')
     end
 
     it 'affiche les tarifs canoniques et rejette les termes legacy', :aggregate_failures do
@@ -70,6 +87,68 @@ RSpec.describe 'Public pages content', type: :request do
       expect(body).to include('data-controller="faq-search"', 'type="search"')
       expect(body).to include('<a href="/contact">Contact</a>')
       expect(body).not_to include("<script>alert(1)</script>")
+    end
+
+    it "ouvre sur le premier thème et annonce le nombre de questions de chacun", :aggregate_failures do
+      Faq.create!(label: "avant_visite", question: "Comment adhérer ?", answer: "Sur place.")
+      2.times { |n| Faq.create!(label: "general", question: "Question #{n}", answer: "Réponse.") }
+
+      get faq_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css(".faq-group").map { |group| [ group["id"], group.key?("data-shown") ] })
+        .to eq([ [ "faq-avant-visite", true ], [ "faq-general", false ] ])
+      expect(page.css('[data-faq-search-target="count"]').map(&:text)).to eq(%w[1 2])
+    end
+
+    describe "l'essentiel en haut de page" do
+      include ActiveSupport::Testing::TimeHelpers
+
+      let(:cards) { Nokogiri::HTML(response.body).css('[data-faq-search-target="essentials"] a').map { |card| card.text.squish } }
+
+      it "reprend les horaires du jour, l'adresse et les tarifs du catalogue", :aggregate_failures do
+        create(:membership_type, :basic, price_cents: 100)
+        create(:membership_type, :circus, price_cents: 1200)
+        create(:membership_type, :circus_reduced, price_cents: 800)
+
+        travel_to(Time.zone.local(2026, 12, 16, 12)) { get faq_path } # un mercredi
+
+        expect(cards.size).to eq(3)
+        expect(cards[0]).to include("14:00 - 22:00")
+        expect(cards[1]).to include(AssociationProfile.street)
+        expect(cards[2]).to include("Dès 1 €", "Cirque 12 € · tarif réduit 8 €")
+      end
+
+      it "suit une adhésion ajoutée par un admin, sans compter celle d'un événement", :aggregate_failures do
+        aerial = MembershipCategory.create!(name: "Aérien", description: "Tissu et trapèze", training_access: "open", rank: 20)
+        create(:membership_type, membership_category: aerial, price_cents: 3000)
+        create(:membership_type, :circus, price_cents: 1200)
+        create(:membership_type, category: :event, price_cents: 50)
+
+        get faq_path
+
+        expect(cards.last).to include("Dès 12 €", "Cirque 12 € · Aérien 30 €")
+      end
+
+      it "dit quand revenir un jour de fermeture" do
+        travel_to(Time.zone.local(2026, 12, 14, 12)) { get faq_path } # un lundi
+
+        expect(cards[0]).to include("Fermé", "Prochaine ouverture : mardi, 14:00 - 22:00")
+      end
+
+      it "annonce une fermeture exceptionnelle" do
+        ExceptionalClosure.current.update!(active: true, label: "Vacances", ends_on: Date.new(2027, 1, 4))
+
+        travel_to(Time.zone.local(2026, 12, 23, 12)) { get faq_path }
+
+        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 04/01")
+      end
+
+      it "se passe de la carte des tarifs tant que le catalogue est vide" do
+        get faq_path
+
+        expect(cards.size).to eq(2)
+      end
     end
 
     it "garde une ancre unique quand deux questions donnent le même slug" do
@@ -169,6 +248,48 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).not_to include("Le Conseil d'administration")
       expect(response.body).not_to include('Partenaires &amp; soutiens')
+      expect(response.body).not_to include('data-controller="milestones"')
+    end
+
+    describe 'les points de repère' do
+      let(:panels) { Nokogiri::HTML(response.body).css('.milestones__panel') }
+
+      it "les classe par année, sans ceux qui sont masqués, et ouvre l'année en cours", :aggregate_failures do
+        year = Date.current.year
+        create(:milestone, year: year + 1)
+        create(:milestone, year: year - 1)
+        create(:milestone, year: year, title: 'Saison active')
+        create(:milestone, year: year - 2, title: 'Brouillon', visible: false)
+
+        get about_path
+
+        years = Nokogiri::HTML(response.body).css('.milestones__key').map(&:text)
+        expect(years).to eq([ year - 1, year, year + 1 ].map(&:to_s))
+        expect(response.body).not_to include('Brouillon')
+        shown = panels.reject { |panel| panel.key?('hidden') }
+        expect(shown.map { |panel| panel.at_css('h3').text }).to eq([ 'Saison active' ])
+      end
+
+      # Sous chaque photo, l'année sur fond vert : c'est elle qu'on voit si la photo manque.
+      it "garde l'année sur fond uni sous la photo, avec ou sans photo", :aggregate_failures do
+        create(:milestone, year: 2024)
+        create(:milestone, :with_photo, year: 2025)
+
+        get about_path
+
+        expect(panels.map { |panel| panel.at_css('.milestones__big-year').text }).to eq(%w[2024 2025])
+        expect(panels.map { |panel| panel.css('img').size }).to eq([ 0, 1 ])
+        expect(panels.last.at_css('img')['alt']).to eq('')
+      end
+
+      it "s'affiche même si le fichier de la photo a disparu du disque" do
+        milestone = create(:milestone, :with_photo)
+        milestone.photo.blob.service.delete(milestone.photo.blob.key)
+
+        get about_path
+
+        expect(response).to have_http_status(:success)
+      end
     end
   end
 

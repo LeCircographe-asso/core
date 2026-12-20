@@ -1,19 +1,15 @@
 <% content_for :title, t("views.admin.users.index.page_title") %>
 
-<div class="min-h-screen py-6" data-controller="admin-users admin-users-index">
+<div class="py-6" data-controller="admin-users admin-users-index">
   <div class="page-container-wide">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
     
-    <!-- Header avec gradient -->
-    <div class="surface-card mb-6">
-      <div class="bg-gradient-to-r from-brand-primary to-brand-primary-dark px-6 py-4">
-        <h1 class="text-2xl font-bold text-white"><%= t("views.admin.users.index.page_title") %></h1>
-        <p class="text-white/80 mt-1">
-          <%= t("views.admin.users.index.page_subtitle") %>
-        </p>
-      </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("views.admin.users.index.page_title"), subtitle: t("views.admin.users.index.page_subtitle") } do %>
+      <%= link_to t("views.admin.members.index.create_member"), new_admin_member_path, class: "admin-btn-secondary" %>
+    <% end %>
 
+    <div class="surface-card mb-6">
       <div class="p-6">
         <!-- Statistiques -->
         <div class="mb-6">
@@ -37,24 +33,17 @@
               <p class="stat-card-value"><%= @new_users_yesterday %></p>
             </div>
             
-            <!-- Adhésions Basique -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type="basic"
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.basic_memberships") %></p>
-              <p class="stat-card-value"><%= @basic_memberships %></p>
-            </div>
-            
-            <!-- Adhésions Cirque -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type="circus"
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.circus_memberships") %></p>
-              <p class="stat-card-value"><%= @circus_memberships %></p>
-            </div>
-            
+            <!-- Adhésions en cours, par catégorie -->
+            <% @memberships_by_category.each do |category, count| %>
+              <div class="stat-card stat-card--sober cursor-pointer"
+                   data-admin-users-target="statCard"
+                   data-stat-type="category_<%= category.id %>"
+                   data-action="click->admin-users#statCardClick">
+                <p class="stat-card-label"><%= t("views.admin.users.index.category_memberships", name: category.name) %></p>
+                <p class="stat-card-value"><%= count %></p>
+              </div>
+            <% end %>
+
             <!-- Adhésions actives totales -->
             <div class="stat-card stat-card--sober cursor-pointer" 
                  data-admin-users-target="statCard" 
@@ -73,12 +62,6 @@
               <p class="stat-card-value"><%= @people_without_user %></p>
             </div>
           </div>
-        </div>
-
-        <!-- Actions principales -->
-        <div class="flex flex-wrap gap-3 mb-6">
-          <%= link_to t("views.admin.members.index.create_member"), new_admin_member_path,
-              class: "admin-btn-primary" %>
         </div>
 
         <!-- Barre de recherche et filtres -->
@@ -103,14 +86,12 @@
                     placeholder: "Nom, email, téléphone... (Ctrl+K pour focus)",
                     autocomplete: "new-password",
                     spellcheck: "false",
-                    data_lpignore: "true",
-                    data_1p_ignore: "true",
-                    data_form_type: "other",
                     data: {
+                      **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS,
                       admin_users_index_target: "searchInput",
                       action: "input->admin-users-index#debouncedSearch"
                     },
-                    class: "search-input pl-10 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm" %>
+                    class: "admin-field search-input pl-10" %>
                 <% if params[:search].present? %>
                   <button type="button" 
                           data-action="click->admin-users-index#clearSearch"
@@ -131,12 +112,13 @@
                   options_for_select(
                     %w[all with_active_membership with_expiring_membership without_active_membership
                        with_expired_membership without_membership with_user_account without_user_account]
-                      .map { |key| [ t("views.admin.members.index.filters.#{key}"), key == "all" ? "" : key ] },
+                      .map { |key| [ t("views.admin.members.index.filters.#{key}"), key == "all" ? "" : key ] } +
+                      @memberships_by_category.map { |category, _| [ t("views.admin.users.index.category_memberships", name: category.name), "category_#{category.id}" ] },
                     params[:filter]
                   ),
                   {},
                   { 
-                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-accent focus:ring-brand-accent sm:text-sm",
+                    class: "admin-field",
                     data: { controller: "auto-submit", action: "change->auto-submit#submit" }
                   } %>
             </div>

@@ -2,6 +2,8 @@
 
 module Admin
   class BaseController < ApplicationController
+    default_form_builder Admin::FormBuilder
+
     # On évite le before_action global `require_authentication` ici : il ne distingue pas
     # « pas connecté » et « connecté sans rôle staff », ce qui renvoie parfois vers /session/new
     # alors qu’une session cookie existe déjà (compte public). On centralise la logique admin.

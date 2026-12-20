@@ -25,7 +25,9 @@ Rails.application.routes.draw do
       member { get :original }
     end
     resources :gallery_albums, only: %i[new create edit update destroy]
+    get "gallery_albums", to: redirect("/admin/gallery_photos") # no list page: albums are listed in the gallery
     resources :dashboard, only: %i[index], path: "dashboard"
+    resource :recent_activity, only: :show
     resources :imports, only: %i[index create]
     resources :import_runs, only: :show
     resources :import_rows, only: :update do
@@ -37,7 +39,9 @@ Rails.application.routes.draw do
     end
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
-    resources :bug_reports, only: %i[index update]
+    resources :bug_reports, only: %i[index update] do
+      patch :close_not_found, on: :collection
+    end
     resources :contact_messages, only: %i[index show] do
       patch :handle, on: :member
     end
@@ -54,6 +58,7 @@ Rails.application.routes.draw do
       }
     end
     get "members/:id/edit_person", to: redirect("/admin/members/%{id}/profile/edit") # former URL (bookmarks)
+    get "members/:id/edit", to: redirect("/admin/members/%{id}/profile/edit")
     resources :members, controller: "members", except: %i[edit update] do
       post :restore, on: :member
       post :invite_account, on: :member
@@ -87,6 +92,7 @@ Rails.application.routes.draw do
     resources :board_members, only: %i[index new create edit update destroy] do
       collection { patch :reorder }
     end
+    resources :milestones, only: %i[index new create edit update destroy]
     resources :partners, only: %i[index new create edit update destroy] do
       collection { patch :reorder }
     end
@@ -101,10 +107,18 @@ Rails.application.routes.draw do
     end
     resources :health_reports, only: %i[index]
     resource :audience, only: %i[show]
+    resource :sumup_trial, only: %i[show] # trial, issue #859
     resources :attendances, only: %i[index new create destroy]
     get "memberships", to: redirect("/admin/members")
     resources :memberships, only: [] do
       resource :payment, module: :memberships, only: %i[new create]
+    end
+    resources :membership_categories, only: %i[new create edit update destroy]
+    resources :rates, only: %i[new create edit update destroy]
+    resources :group_offers, only: %i[show new create edit update destroy] do
+      post :change_price, on: :member
+      post :archive, on: :member
+      post :unarchive, on: :member
     end
     resources :membership_types, only: %i[index show new create edit update destroy] do
       post :change_price, on: :member

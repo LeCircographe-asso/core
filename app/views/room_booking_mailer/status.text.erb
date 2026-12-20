@@ -1,8 +1,13 @@
 <% scope = "mailers.room_booking_mailer" %>
 <% details = %w[received confirmed].include?(@status) ? room_booking_summary(@room_booking) : room_booking_schedule(@room_booking) %>
-<%= t("#{scope}.greeting", name: @room_booking.contact_name) %>
+<%= t("mailers.greeting", name: @room_booking.contact_name) %>
 
 <%= t("#{scope}.#{@status}.intro", project: @room_booking.project_name) %>
+<% if @note.present? %>
+
+<%= t("#{scope}.note_title") %>
+<%= @note.html_safe %>
+<% end %>
 
 <%= t("#{scope}.#{@status}.summary_title", default: t("#{scope}.summary_title")) %>
 <% details.each do |label, value| %>
@@ -15,4 +20,4 @@
 
 <%= t("#{scope}.reply") %>
 
-<%= t("#{scope}.signature") %>
+<%= t("mailers.signature") %>

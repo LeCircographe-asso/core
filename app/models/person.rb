@@ -3,6 +3,9 @@
 class Person < ApplicationRecord
   include PersonPaymentReporting
   include BroadcastsDashboardStats
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[first_name last_name deleted_at]
 
   after_create_commit :broadcast_dashboard_stats
 
@@ -54,23 +57,14 @@ class Person < ApplicationRecord
     I18n.transliterate("#{first_name} #{last_name}").downcase.squish
   end
 
-  # Très probablement la même personne : même nom et même date de naissance.
-  def self.same_identity(first_name, last_name, birth_date)
+  # Même nom seulement : la même personne ou un homonyme.
+  def self.same_name(first_name, last_name)
     key = identity_key(first_name, last_name)
-    where(birth_date: birth_date).select { |person| identity_key(person.first_name, person.last_name) == key }
+    where(id: PersonNameSearch.matching(key).select(:id)).select { |person| identity_key(person.first_name, person.last_name) == key }
   end
 
   def full_name
     "#{first_name} #{last_name}"
-  end
-
-  def formatted_member_number
-    return "Non assigné" if member_number.blank?
-
-    parsed = MemberNumbers.parse(member_number)
-    return member_number unless parsed
-
-    "#{parsed[:year]} - #{parsed[:type]} - ##{parsed[:number]}"
   end
 
   def member_number_details
@@ -168,25 +162,23 @@ class Person < ApplicationRecord
     covering.exists?
   end
 
-  # A parent or visitor: a Basic membership lets them in for the day, without any contribution.
+  # A parent or visitor: their membership (Basic) lets them in for the day, without any contribution.
   def basic_visitor?
-    current_membership&.membership_type&.basic? || false
+    current_membership&.membership_type&.visits_training? || false
   end
 
   def can_buy_contribution_formulas?
-    return false unless current_membership
-
-    current_membership.membership_type.circus?
+    current_membership&.opens_training? || false
   end
 
   # Ce qu'achète `membership_type` au comptoir (docs/domain/happy_path_flows.md §8) :
-  # :new (aucune adhésion en cours), :upgrade (Basique → Cirque, immédiat, plein tarif),
+  # :new (aucune adhésion en cours), :upgrade (vers une adhésion de rang supérieur : Basique → Cirque, immédiat, plein tarif),
   # :renewal (expire dans les 30 jours : renouvelée à sa date de fin), nil (déjà couverte).
   # Seule règle de vente, pour tous les écrans : voir People::MembershipSale.
   def membership_purchase_kind(membership_type)
     current = current_membership
     return :new unless current
-    return :upgrade if current.basic? && membership_type.circus?
+    return :upgrade if membership_type.outranks?(current.membership_type)
     return :renewal if membership_renewal_date
 
     nil
@@ -232,7 +224,7 @@ class Person < ApplicationRecord
   # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche
   # (ex. picker de bénéficiaires) sans devoir charger puis rejeter chaque candidat
   # en Ruby. Garder les deux définitions alignées si la règle change.
-  scope :eligible_for_contribution_formulas, -> { joins(:memberships).merge(Membership.active.current.circus).distinct }
+  scope :eligible_for_contribution_formulas, -> { joins(:memberships).merge(Membership.active.current.opening_training).distinct }
 
   def minor?
     is_minor
@@ -260,16 +252,6 @@ class Person < ApplicationRecord
 
   def adult?
     !is_minor
-  end
-
-  def allows_rate_kind?(rate_kind)
-    allowed_rate_kinds.include?(rate_kind.to_s.presence || "standard")
-  end
-
-  def allowed_rate_kinds
-    kinds = [ "standard" ]
-    kinds << "reduced" if reduced_rate_eligible?
-    kinds
   end
 
   scope :with_user_account, -> { joins(:user) }
@@ -355,11 +337,10 @@ class Person < ApplicationRecord
     errors.add(:birth_date, :invalid) unless birth_date.between?(MAX_AGE.years.ago.to_date, Date.current)
   end
 
+  # Without a birth date, is_minor is what the team ticked on the record.
   def compute_minor_status
-    return unless birth_date.present?
-
-    self.is_minor = self.class.minor_birth_date?(birth_date)
-    sync_reduced_rate_for_minor
+    self.is_minor = self.class.minor_birth_date?(birth_date) if birth_date.present?
+    sync_reduced_rate_for_minor if birth_date.present? || is_minor? || is_minor_changed?
   end
 
   def sync_reduced_rate_for_minor

@@ -51,6 +51,18 @@ RSpec.describe 'Admin::Dashboard', type: :request do
         expect(response.body).to include('Test notepad content')
       end
 
+      it 'links each recent activity to what it is about' do
+        membership = create(:membership)
+        event = create(:event, creator: admin, created_at: 4.days.ago)
+
+        get admin_dashboard_index_path
+
+        panel = response.parsed_body.at_css('section[aria-labelledby="recent-activity-heading"]')
+        expect(panel.at_css(%(a[href="#{admin_member_path(membership.person)}"])).text)
+          .to include("#{membership.membership_type.name} : #{membership.person.full_name}")
+        expect(panel.at_css(%(a[href="#{event_path(event)}"])).text).to include(event.name, 'il y a 4 jours')
+      end
+
       it 'loads opening_hours from the database' do
         create(:opening_hour, day: :mardi, open_at: '09:00', close_at: '17:00', updated_by_user: admin)
 

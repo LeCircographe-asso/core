@@ -71,6 +71,7 @@ export default class extends Controller {
     if (this.isAnimating) return
 
     this.isAnimating = true
+    this.sidebarTarget.classList.add("animating")
     this.sidebarTarget.classList.toggle('collapsed')
 
     if (this.hasContentTarget) {
@@ -87,7 +88,10 @@ export default class extends Controller {
       localStorage.setItem('sidebarCollapsed', this.sidebarTarget.classList.contains('collapsed'))
     }
 
-    setTimeout(() => { this.isAnimating = false }, 350)
+    setTimeout(() => {
+      this.isAnimating = false
+      this.sidebarTarget.classList.remove("animating")
+    }, 350)
   }
 
   checkInitialState() {

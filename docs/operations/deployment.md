@@ -148,6 +148,8 @@ Aucun retour arrière automatique. Deux pannes possibles :
 - **La nouvelle image ne démarre pas** : Kamal garde l'ancienne, mais des migrations ont pu passer. L'ancien code tourne alors sur la base migrée : restaurer la copie.
 - **Elle démarre, puis le contrôle `/up` de GitHub échoue** : la nouvelle image reste en ligne. Corriger, ou revenir en arrière à la main.
 
+**Avant de revenir à une version antérieure à la migration `20261219230000`** (cotisations à durée libre) : archiver, sur la page « Tarifs », les cotisations autres que Journée, Trimestriel, Annuel et Carnet de 10. L'ancien code ne connaît que ces quatre-là : il vendrait un mois comme un trimestre. Les cotisations déjà vendues gardent leur date de fin et leurs séances, mais l'ancien code propose de prêter tous les carnets : prévenir l'accueil de ne pas prêter ceux qui ne sont pas des Carnets de 10.
+
 
 Procédure répétée en local sur un volume jetable ; à faire calmement, une étape à la fois.
 
@@ -337,8 +339,8 @@ Principe : **la production n'est jamais reseedée.** Une base de production ne r
 
 | Environnement | `db/seeds.rb` exécute | Comptes |
 | --- | --- | --- |
-| `development`, `test` | démo complète : remise à zéro de toutes les tables, comptes système, catalogue, événements, FAQ/CA/partenaires, population aléatoire | `super-admin@rails.com` / `123456`… |
-| `staging` (défaut) | **contenu seul** : FAQ, conseil d'administration, partenaires — uniquement si leur table est vide | aucun |
+| `development`, `test` | démo complète : remise à zéro de toutes les tables, comptes système, catalogue, événements, FAQ/CA/partenaires/points de repère, population aléatoire | `super-admin@rails.com` / `123456`… |
+| `staging` (défaut) | **contenu seul** : FAQ, conseil d'administration, partenaires, points de repère, galerie — uniquement si leur table est vide | aucun |
 | `staging` + `SEED_DEMO=true` (alias `reset_db_demo`) | démo complète, pour tester l'UX | idem dev |
 | `production` | **contenu seul**, comme staging | aucun ; `SEED_DEMO=true` **lève une erreur** |
 

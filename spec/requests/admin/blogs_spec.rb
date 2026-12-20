@@ -37,10 +37,12 @@ RSpec.describe "Admin::Blogs", type: :request do
     form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_blog_path(blog)}']")
     expect(form.css("label").map { |label| label.text.strip }).to eq([ "Titre", "Contenu", "Image de couverture", "Trapèze", "Statut" ])
     expect(form.at_css("input[name='blog[tag_ids][]']")["checked"]).to be_present
-    expect(form.next_sibling.text.strip).to be_empty
+    expect(form.parent.xpath("text()").text.strip).to be_empty
 
     get admin_blog_path(blog)
-    expect(response.body).to include("Titre", "Contenu")
+    article = Nokogiri::HTML(response.body)
+    expect(article.at_css("h1").text.strip).to eq(blog.title)
+    expect(article.at_css("article").text.squish).to include("Trapèze", blog.content.to_plain_text)
     expect(response.body).not_to match(/Title:|Content:/)
   end
 
@@ -79,7 +81,7 @@ RSpec.describe "Admin::Blogs", type: :request do
       patch admin_blog_path(blog), params: { blog: { title: "Changé", cover_image: text_file } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(Nokogiri::HTML(response.body).at_css("#error_explanation").text).to include("Image de couverture doit être une image")
+      expect(Nokogiri::HTML(response.body).at_css("#main-content [role=alert]").text).to include("Image de couverture doit être une image")
       expect(blog.reload).to have_attributes(title: "Original", tags: [ tag ])
       expect(blog.cover_image).not_to be_attached
 

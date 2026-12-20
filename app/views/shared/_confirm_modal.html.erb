@@ -6,14 +6,13 @@
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-message"
         data-default-title="<%= t("views.shared.confirm_modal.title") %>"
-        data-default-body="<%= t("views.shared.confirm_modal.body") %>"
         data-default-message="<%= t("views.shared.confirm_modal.message") %>"
         data-confirm-text="<%= t("views.shared.confirm_modal.confirm") %>"
         data-cancel-text="<%= t("views.shared.confirm_modal.cancel") %>">
   <div class="rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200">
     <form method="dialog" class="px-6 py-5 space-y-4">
       <header class="space-y-2">
-        <p class="text-xs font-medium uppercase tracking-[0.35em] text-brand-primary/70" id="confirm-modal-title">
+        <p class="text-xs font-medium uppercase tracking-[0.35em] text-brand-primary" id="confirm-modal-title">
           <%= t("views.shared.confirm_modal.title") %>
         </p>
         <div id="confirm-modal-message" class="space-y-3 text-gray-700">

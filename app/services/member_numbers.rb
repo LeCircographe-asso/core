@@ -44,8 +44,8 @@ module MemberNumbers
     end
   end
 
-  # Assigne un numéro d'adhérent à une Person
-  def self.assign(person, membership_type = nil)
+  # Assigne un numéro d'adhérent à une Person. `year` : l'année du cycle d'adhésion (voir .reissue!).
+  def self.assign(person, membership_type = nil, year: Date.current.year)
     return person.member_number if person.member_number.present?
 
     # Déterminer le type d'adhésion
@@ -53,15 +53,7 @@ module MemberNumbers
       # Chercher l'adhésion active la plus récente
       active_membership = person.memberships.active.order(:created_at).last
       membership_type = if active_membership
-                          # Utiliser la catégorie pour déterminer le type
-                          case active_membership.membership_type.category
-                          when "circus"
-                            "CIRQUE"
-                          when "basic"
-                            "BASIQUE"
-                          else
-                            "BASIQUE" # Par défaut
-                          end
+                          active_membership.membership_type.number_type
       else
                           # Par défaut, utiliser 'U' (Basique) si pas d'adhésion
                           "U"
@@ -69,7 +61,7 @@ module MemberNumbers
     end
 
     # Générer le nouveau numéro
-    new_number = generate(membership_type)
+    new_number = generate(membership_type, in_year: year)
 
     # Contourner la validation d'adhésion pour l'assignation du numéro
     person.skip_membership_validation = true
@@ -82,7 +74,7 @@ module MemberNumbers
     person.member_number_histories.create!(
       member_number: new_number,
       membership_type: normalized_type,
-      year: Date.current.year,
+      year: year,
       notes: "Numéro d'adhérent initial",
       assigned_at: Time.current
     )
@@ -95,7 +87,7 @@ module MemberNumbers
   # remplace et on trace le changement, sur le même modèle que
   # People::MembershipUpgrader#handle_member_number_change!.
   # `year` : l'année du cycle d'adhésion, celle où l'export (Exports::MemberSheet) cherche le numéro.
-  def self.reissue!(person, membership_type:, recorded_by:, reason: nil, year: Date.current.year)
+  def self.reissue!(person, membership_type:, recorded_by:, year:, reason: nil)
     old_number = person.member_number
     new_number = generate(membership_type, in_year: year)
 

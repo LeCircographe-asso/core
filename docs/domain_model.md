@@ -21,6 +21,9 @@ erDiagram
   Person ||--o{ Payment : "règle"
   Person ||--o| NewsletterSubscriber : "lié par email"
 
+  MembershipCategory ||--o{ MembershipType : "catégorie"
+  Rate ||--o{ MembershipType : "tarif"
+  Rate ||--o{ ContributionFormula : "tarif"
   MembershipType ||--o{ Membership : "type"
   ContributionFormula ||--o{ Contribution : "formule"
   User ||--o{ EventInterest : "s'intéresse"
@@ -90,17 +93,22 @@ erDiagram
 
 #### `Contribution` — Instance achetée
 - **Lien** : `belongs_to :person`, `belongs_to :contribution_formula`.
-- **Champs** : `sessions_remaining` (Pack 10 uniquement), `purchased_at`, `expires_at`, `status`.
+- **Champs** : `sessions_remaining` (formules à séances uniquement), `purchased_at`, `expires_at`, `status`.
 - **Statuts** : `:inactive | :active | :expired | :consumed | :suspended`.
 - **Méthodes** :
   - `#can_use?` — vérifie adhésion Cirque active + sessions restantes.
-  - `#use_session!` — décrémente `sessions_remaining` (Pack 10).
+  - `#use_session!` — décrémente `sessions_remaining` (formules à séances).
   - `#refund_session!` — recrédite (annulation présence).
   - `#suspend!(reason:)` / `#reactivate!`.
 - **Note** : `day` est une cotisation à usage unique valable jusqu'à la fin du jour d'achat ; `trimester` et `annual` restent des cotisations à durée avec expiration.
 
+#### `GroupOffer` — Forfait de groupe versionné
+- **Liens** : `belongs_to :membership_category`, `has_many :payments`.
+- **Champs** : `name`, `people_count`, `price_cents` (total), `version`, `effective_from`, `effective_until`.
+
 #### `ContributionFormula` — Catalogue versionné
-- **Champs** : `name`, `duration` enum (`:day | :trimester | :annual | :pack10`), `price_cents`, `sessions_count`, `validity_days`, `version`, `effective_from`, `effective_until`.
+- **Champs** : `name`, `duration_value` + `duration_unit` (`day | month | year`), `sessions_count`, `lendable`, `price_cents`, `version`, `effective_from`, `effective_until`.
+- **Adhésion requise** : Cirque, tous tarifs et toutes versions confondus (`.for_circus_members`). `membership_type_id` est rempli tout seul et ne doit pas servir de filtre ; `duration` (ancienne liste de quatre) est rempli tout seul et `validity_days` n'est lu par aucune règle : à supprimer plus tard.
 - **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---
@@ -128,7 +136,7 @@ erDiagram
 
 #### `Attendance`
 - **Lien** : `belongs_to :person`, `belongs_to :attendance_list` (optionnel), `belongs_to :contribution`.
-- **Règles d'unicité** : `person_id + date`. Pas de lien direct vers `Event`.
+- **Règles d'unicité** : un seul entraînement par personne et par jour (`person_id + date` quand `list_type` vaut `training`) ; pour un événement ou une réunion, une présence par liste et par jour (`person_id + date + attendance_list_id`). Pas de lien direct vers `Event` : il passe par `AttendanceList`.
 - **Effet de bord** : décrémente la cotisation utilisée si applicable.
 
 #### `AttendanceList`
@@ -144,14 +152,15 @@ erDiagram
 - **GalleryPhoto** : `image` (Active Storage, master web WebP ≤ 2048 px sans EXIF, variantes `thumb` / `full`), `original` (fichier HD envoyé, service `archive` : bucket privé, purgé avec la photo), `caption` (≤ 200, texte alternatif), `gallery_album_id` optionnel, `position`. Envoi groupé : `GalleryPhoto.upload_many`.
 
 #### `ContactMessage`
-- Message du formulaire de contact : `name`, `email` (normalisé), `category` (`general`, `technical`, `creative_hosting`, `partnership` ; `residence` legacy → `creative_hosting`), `body` (≤ 5000), `status` (`pending` / `handled`), `handled_by_user`, `handled_at`, `person` rattachée par email. Enregistré avant la notification email : rien n'est perdu si l'envoi échoue ou si aucune adresse n'est configurée. Boîte : `Admin::ContactMessagesController` (`contact_messages.manage`).
+- Message du formulaire de contact : `name`, `email` (normalisé), `category` (`general`, `technical`, `creative_hosting`, `partnership` ; `residence` legacy → `creative_hosting`), `body` (≤ 5000), `status` (`pending` / `handled`), `handled_by_user`, `handled_at`, `person` rattachée par email. Enregistré avant la notification email : rien n'est perdu si l'envoi échoue ou si aucune adresse n'est configurée. Boîte : `Admin::ContactMessagesController` (`contact_messages.manage`). Un registre, pas une messagerie : les réponses partent de Gmail et n'y figurent pas. `to_handle` (liste « À traiter » et compteur) laisse de côté les messages suivis par une `RoomBooking`, tant que l'interrupteur `room_booking` est allumé.
 
 #### `RoomBooking`
 - Demande de réservation de la salle (temps d'accueil en création) : `contact_name`, `contact_email`, `project_name`, `description`, `participants_count`, `technical_needs`, `starts_on` / `ends_on` (plage de jours), `daily_start_time` / `daily_end_time` (heures habituelles), `internal_notes` (admins seulement), `contact_message` optionnel (une demande par message), `updated_by_user`.
-- **Statuts** : `received`, `in_discussion`, `option`, `confirmed`, `declined`, `cancelled`. `option` et `confirmed` exigent les heures. Dès qu'une demande quitte `received`, son message de contact passe `handled`.
+- **Statuts** : `received`, `in_discussion`, `option`, `confirmed`, `declined`, `cancelled`. `option` et `confirmed` exigent les heures. Dès qu'une demande quitte `received`, ou si l'équipe la crée depuis un message, son message de contact passe `handled`.
 - **Création** : formulaire de contact (sujet `creative_hosting`) ou saisie admin (`Admin::RoomBookingsController`). Derrière l'interrupteur `room_booking` (`/admin/feature_flags`), désactivé par défaut.
-- **Emails au demandeur** (`RoomBookingMailer`, un gabarit) : accusé de réception à la demande publique ; « Confirmée », « Refusée », « Annulée » au changement de statut si la case « Prévenir le demandeur » reste cochée (par défaut), ou depuis le bouton de la fiche (envoyer / renvoyer l'email du statut actuel). Dernier envoi noté dans `requester_notified_status` / `requester_notified_at`. « Répondre » écrit à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`).
+- **Emails au demandeur** (`RoomBookingMailer`, un gabarit) : accusé de réception à la demande publique ; « Confirmée », « Refusée », « Annulée » au changement de statut si la case « Prévenir le demandeur » reste cochée (par défaut), ou depuis le bouton de la fiche (envoyer / renvoyer l'email du statut actuel). Un mot facultatif de l'équipe (1000 caractères) s'ajoute à l'email. Dernier envoi noté dans `requester_notified_status` / `requester_notified_at` / `requester_notified_note`. `in_discussion` et `option` n'envoient rien. « Répondre » écrit à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`).
 - **Jours particuliers** : `RoomBookingDay` (`date`, `start_time` / `end_time`, ou `unused`) remplace les heures habituelles d'un jour. Un jour par date, dans la période, au moins un jour utilisé. Période de 366 jours au plus.
+- **Prix convenu** (`agreed_price_cents`) : repère saisi par un admin, vide = pas convenu, 0 = gratuit. Ce n'est pas un paiement : jamais dans les recettes, les exports de paiements, les emails, le planning des bénévoles ni le site public. L'argent reçu s'enregistre ailleurs.
 - **Conflits** (`RoomBookingConflicts`) : une réservation `option` ou `confirmed` qui chevauche une autre est refusée, sauf case « Garder ce créneau » (`allow_overlap`, redemandée si le créneau change). Les événements (brouillons compris) et les horaires d'ouverture actuels avertissent sans bloquer. Sans heures, une demande compte pour la journée entière.
 - **Accès** : demandes réservées à `room_bookings.manage` (admin, super admin). Le bénévole ne voit que le planning de la semaine (`RoomPlanning`), avec les seules réservations confirmées et sans lien vers la demande.
 - **Pas encore fait** : Google Agenda.
@@ -161,7 +170,7 @@ erDiagram
 ### 2.6 Audit et CRM
 
 #### `MemberNumberHistory`
-- Trace tout changement de numéro d'adhérent (`from_number`, `to_number`, `reason`, `changed_by`).
+- Une ligne par numéro d'adhérent donné : `member_number` (unique), `membership_type`, `year`, `assigned_at`, `replaced_at` (vide pour le numéro actuel), `notes` (motif en texte libre).
 
 #### `PaymentAuditLog`
 - Trace toute opération sur `Payment` (création, annulation, restauration, anonymisation).
@@ -190,11 +199,10 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
   [*] --> active : create_contribution
-  active --> consumed : sessions_remaining == 0 (Pack 10)
-  active --> expired : expires_at < today (non Pack 10)
-  active --> suspended : adhésion Cirque expirée
-  suspended --> active : nouvelle adhésion Cirque active
-  active --> suspended : upgrade Pack 10 → Trimestre/Annuel
+  active --> consumed : sessions_remaining == 0
+  active --> expired : expires_at < today
+  active --> suspended : passage à une formule plus longue
+  suspended --> active : nouvelle formule terminée (carnet) ou son paiement annulé
 ```
 
 ### 3.3 Paiement

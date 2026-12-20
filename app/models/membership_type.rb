@@ -5,13 +5,15 @@ class MembershipType < ApplicationRecord
   include Priceable
   include Humanizable
   include Versionable
-  include Categorizable
 
   # Relations
+  belongs_to :membership_category, optional: true
   has_many :memberships, dependent: :restrict_with_error
-  has_many :contribution_formulas, dependent: :destroy
+  has_many :contribution_formulas, dependent: :restrict_with_error
   has_many :price_change_logs, as: :loggable, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
+
+  before_validation :match_membership_category
 
   # Validations
   validates :name, presence: true, uniqueness: { scope: :version }
@@ -20,6 +22,9 @@ class MembershipType < ApplicationRecord
   validates :version, presence: true, numericality: { greater_than: 0 }
   validates :effective_from, presence: true
 
+  # Le nom s'affiche dans « Activité récente ».
+  after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_name?
+
   # Catégories — voir docs/glossary.md.
   enum :category, {
     basic: 0,
@@ -27,105 +32,87 @@ class MembershipType < ApplicationRecord
     event: 2
   }
 
-  # Méthodes
-  def circus?
-    category == "circus"
+  delegate :opens_training?, :visits_training?, :sold_at_events?, to: :membership_category
+
+  # Saisi depuis la page « Tarifs » : une adhésion n'a qu'un prix en vigueur par tarif, sinon lequel vendre ?
+  validates :membership_category, :rate, presence: true, on: :catalogue
+  validate :only_price_at_this_rate, on: :catalogue
+
+  # « Adhésion Cirque », « Adhésion Cirque - Famille ». Un nom déjà utilisé (prix archivé) reprend sa suite de versions.
+  def name_from_catalogue
+    return unless membership_category && rate
+
+    base = I18n.t("membership_categories.membership_name", category: membership_category.name)
+    self.name = rate.standard? ? base : "#{base} - #{rate.name}"
+    self.version = self.class.where(name: name).maximum(:version).to_i + 1
   end
 
-  # La pratique demande de pouvoir joindre un responsable (voir People::MembershipRequirements).
+  # Passage permis d'une adhésion à l'autre : seulement vers un rang supérieur (Basique → Cirque).
+  def outranks?(other)
+    membership_category.rank > other.membership_category.rank
+  end
+
+  # Lettre du numéro d'adhérent (MemberNumbers) : C si l'adhésion ouvre les entraînements, sinon U.
+  def number_type
+    opens_training? ? "CIRQUE" : "BASIQUE"
+  end
+
+  # La pratique demande de connaître l'âge et de pouvoir joindre un responsable (voir
+  # People::MembershipRequirements). L'adhésion simple se contente du nom et du prénom.
+  def needs_birth_date?
+    opens_training?
+  end
+
   def minors_need_emergency_contact?
-    circus?
-  end
-
-  def basic?
-    category == "basic"
-  end
-  # (price_euros, category_display_name, current_version? maintenant dans les modules)
-
-  # Change de prix. Si la version courante n'a jamais été vendue (aucune
-  # Membership dessus), la correction se fait en place — pas de nouvelle ligne,
-  # le catalogue reste propre. Si elle a déjà été vendue, on ferme cette version
-  # et on en ouvre une nouvelle (les Membership existantes gardent leur ancien
-  # prix, inchangé). Dans tous les cas, la tentative est tracée dans
-  # PriceChangeLog — y compris les corrections mergées, pour garder une trace
-  # consultable des tarifs testés mais jamais vendus.
-  def create_price_change!(new_price_cents, effective_from: Date.current, reason: nil, user: nil)
-    old_price_cents = price_cents
-
-    result = if memberships.empty?
-      update!(price_cents: new_price_cents, change_reason: reason, created_by_user: user)
-      self
-    else
-      update!(effective_until: effective_from - 1.day)
-
-      new_version = dup
-      new_version.assign_attributes(
-        version: version + 1,
-        price_cents: new_price_cents,
-        effective_from: effective_from,
-        effective_until: nil,
-        created_by_user: user,
-        change_reason: reason
-      )
-      new_version.save!
-      new_version
-    end
-
-    PriceChangeLog.log(self, user, result.equal?(self) ? "merged" : "versioned",
-                        old_price_cents: old_price_cents, new_price_cents: new_price_cents, reason: reason)
-
-    result
-  end
-
-  # Ferme la version courante sans en ouvrir de nouvelle : le produit n'est
-  # plus proposé aux nouveaux achats (exclu de current_versions/available_for)
-  # mais les Membership déjà créées dessus restent intactes.
-  def archive!(effective_until: Date.current, user: nil)
-    update!(effective_until: effective_until)
-    PriceChangeLog.log(self, user, "archived", price_cents: price_cents)
-    self
-  end
-
-  # Rouvre une version archivée par erreur. Refuse si une version plus
-  # récente du même nom est déjà courante — on ne veut jamais deux versions
-  # « current » simultanées pour un même type d'adhésion.
-  def unarchive!(user: nil)
-    if self.class.where(name: name).current_versions.where.not(id: id).exists?
-      errors.add(:base, "Une version plus récente de ce type d'adhésion est déjà active")
-      raise ActiveRecord::RecordInvalid, self
-    end
-
-    update!(effective_until: nil)
-    PriceChangeLog.log(self, user, "unarchived", price_cents: price_cents)
-    self
-  end
-
-  def price_evolution
-    # Récupérer l'historique des prix pour ce type d'adhésion
-    MembershipType.where(name: name).price_history
-  end
-
-  def price_change_percentage(from_date, to_date)
-    old_price = MembershipType.where(name: name, effective_from: from_date).first&.price_cents
-    new_price = MembershipType.where(name: name, effective_from: to_date).first&.price_cents
-
-    return nil unless old_price && new_price && old_price.positive?
-
-    ((new_price - old_price).to_f / old_price * 100).round(2)
+    opens_training?
   end
 
   # Scopes
-  scope :circus_types, -> { where(category: :circus) }
-  scope :basic_types, -> { where(category: :basic) }
+  scope :opening_training, -> { joins(:membership_category).where(membership_categories: { opens_training: true }) }
   # Vendu à l'accueil d'un événement : l'adhésion simple, sans la pratique.
-  scope :sold_at_events, -> { basic_types }
+  scope :sold_at_events, -> { joins(:membership_category).where(membership_categories: { sold_at_events: true }) }
   scope :by_price, -> { order(:price_cents) }
   scope :active, -> { joins(:memberships).distinct }
-  scope :current_versions, -> { where(effective_until: nil) }
-  scope :effective_on, ->(date) { where("effective_from <= ? AND (effective_until IS NULL OR effective_until >= ?)", date, date) }
-  scope :price_history, -> { order(:effective_from, :version) }
+
+  # Le nom vient du catalogue : un admin peut le changer.
+  def self.category_name(key)
+    MembershipCategory.for_key(key).name
+  end
+
+  def category_humanized
+    membership_category.name
+  end
 
   def self.available_for(person)
-    current_versions.for_rate_kinds(person.allowed_rate_kinds)
+    current_versions.at_rates_for(person)
+  end
+
+  private
+
+  def only_price_at_this_rate
+    return unless membership_category && rate
+
+    errors.add(:rate, :taken_for_category) if competing_versions.current_versions.where.not(id: id).exists?
+  end
+
+  # Même adhésion au même tarif, quel que soit le nom donné au prix.
+  def competing_versions
+    same_name_versions.or(self.class.where(membership_category: membership_category, rate: rate))
+  end
+
+  # membership_category fait foi ; l'ancienne colonne category suit. Une ligne créée avec category seule
+  # (seeds, formulaire actuel) trouve sa catégorie.
+  def match_membership_category
+    if membership_category.nil? || (category_changed? && !membership_category_id_changed? && !membership_category.new_record?)
+      self.membership_category = MembershipCategory.for_key(category)
+    else
+      self.category = membership_category.legacy_category
+    end
+  end
+
+  def purchases = memberships
+
+  def newer_version_message
+    "Cette adhésion a déjà un prix en vigueur à ce tarif"
   end
 end

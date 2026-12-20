@@ -96,11 +96,11 @@ module People
       transfer_relation(Attendance.where(person_id: source.id), target.id)
     end
 
-    # One membership covers today: Circus wins over Basic, then the one ending last. The others become
+    # One membership covers today: the highest rank wins (Circus over Basic), then the one ending last. The others become
     # inactive, as in an upgrade. A membership already sold for later stays as it is.
     def keep_one_running_membership(target)
-      ongoing = target.memberships.ongoing.includes(:membership_type).to_a
-      kept = ongoing.max_by { |membership| [ membership.circus? ? 1 : 0, membership.ended_at ] }
+      ongoing = target.memberships.ongoing.includes(membership_type: :membership_category).to_a
+      kept = ongoing.max_by { |membership| [ membership.membership_type.membership_category.rank, membership.ended_at ] }
 
       (ongoing - [ kept ]).each { |membership| membership.update!(status: :inactive) }
     end
@@ -184,7 +184,7 @@ module People
       Turbo::StreamsChannel.broadcast_replace_to(
         target_reloaded,
         target: "membership-status-#{target_reloaded.id}",
-        partial: "shared/membership_status_tiles",
+        partial: "shared/member_card",
         locals: { person: target_reloaded }
       )
       Turbo::StreamsChannel.broadcast_replace_to(
@@ -199,6 +199,7 @@ module People
         partial: "admin/dashboard/stats_bar",
         locals: { stats: Admin::DashboardStatsBuilder.call }
       )
+      BroadcastsRecentActivity.signal
     end
 
     def instrument_success(source, target)

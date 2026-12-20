@@ -27,8 +27,10 @@ module FrontDesk
     def membership_options(person)
       return [] if person.current_membership || person.member_on?(date)
 
-      MembershipType.sold_at_events.available_for(person).order(:price_cents).map { |membership_type| [ membership_type, :new ] }
+      MembershipType.sold_at_events.available_for(person).includes(:membership_category, :rate).order(:price_cents).map { |membership_type| [ membership_type, :new ] }
     end
+
+    def group_offers = super.joins(:membership_category).where(membership_categories: { sold_at_events: true })
 
     def sells_membership?(membership_type)
       MembershipType.sold_at_events.exists?(membership_type.id)

@@ -32,32 +32,32 @@
 
         <div>
           <%= f.label :name, t("admin.partners.form.name"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_field :name, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_field :name, class: "admin-field" %>
         </div>
 
         <div>
           <%= f.label :category, t("admin.partners.form.category"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_field :category, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_field :category, class: "admin-field" %>
         </div>
 
         <div>
           <%= f.label :bio, t("admin.partners.form.bio"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_area :bio, rows: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.text_area :bio, rows: 3, class: "admin-field" %>
         </div>
 
         <div>
           <%= f.label :url, t("admin.partners.form.url"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.url_field :url, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+          <%= f.url_field :url, class: "admin-field" %>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <%= f.label :initials, t("admin.partners.form.initials"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.text_field :initials, maxlength: 3, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+            <%= f.text_field :initials, maxlength: 3, class: "admin-field" %>
           </div>
           <div>
             <%= f.label :logo, t("admin.partners.form.logo"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.file_field :logo, accept: "image/*", class: "block text-sm text-gray-700" %>
+            <%= file_picker f.file_field(:logo, accept: "image/*") %>
           </div>
         </div>
 
@@ -66,7 +66,7 @@
             <%= t("admin.partners.form.cancel") %>
           </button>
           <%= f.submit partner.persisted? ? t("admin.partners.form.save") : t("admin.partners.form.create"),
-                class: "btn-primary text-sm" %>
+                class: "admin-btn-primary cursor-pointer" %>
         </div>
       <% end %>
     </div>

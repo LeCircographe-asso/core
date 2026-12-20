@@ -26,6 +26,10 @@ class ImportRow < ApplicationRecord
 
   scope :rejected, -> { where(status: REJECTED) }
 
+  # Une ligne corrigée ou arbitrée change le total de l'import dans « Activité récente ». Pas à la création :
+  # l'import signale lui-même sa fin.
+  after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_status?
+
   def rejected? = status.in?(REJECTED)
 
   def display_name

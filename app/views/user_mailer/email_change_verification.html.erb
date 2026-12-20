@@ -1,13 +1,8 @@
-<p>Bonjour,</p>
-
-<p>Tu as demandé à changer l'adresse email de ton compte <%= association.name %>.</p>
-
-<p>
-  <strong>Code de vérification :</strong>
-  <span style="font-size: 1.25rem; letter-spacing: 0.2em;"><%= @code %></span>
-</p>
-
-<p>Ce code expire dans <%= @ttl_minutes %> minutes.</p>
-
-<p>Si tu n'es pas à l'origine de cette demande, ignore simplement cet email.</p>
+<% scope = "mailers.user_mailer.email_change_verification" %>
+<p><%= t("mailers.hello") %></p>
+<p><%= t("#{scope}.body") %></p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 0.2em; margin: 24px 0;"><%= @code %></p>
+<%= email_note t("#{scope}.validity", minutes: @ttl_minutes) %>
+<%= email_note t("#{scope}.ignore") %>
 <%= render "shared/mailer/security_contact" %>
+<p><%= t("mailers.signature") %></p>

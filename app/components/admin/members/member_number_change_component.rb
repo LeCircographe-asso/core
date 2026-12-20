@@ -32,11 +32,7 @@ module Admin
       end
 
       def current_membership_type
-        if person.current_membership&.membership_type&.circus?
-          "CIRQUE"
-        else
-          "BASIQUE"
-        end
+        person.current_membership&.membership_type&.number_type || "BASIQUE"
       end
     end
   end

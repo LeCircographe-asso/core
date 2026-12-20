@@ -20,6 +20,21 @@ class ApplicationController < ActionController::Base
   # et le reporting automatique de bugs (config/initializers/automatic_bug_reporting.rb) ne le
   # voit jamais.
   def url_not_found
+    report_url_not_found unless request.path.match?(STALE_ASSET_PATH)
+
+    render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
+  end
+
+  # A fingerprinted asset of a former deploy, still asked for by a page opened before it: not a bug.
+  # A missing asset without a fingerprint is one, and stays reported.
+  STALE_ASSET_PATH = %r{\A/assets/.+-\h{7,128}\.[\w.]+\z}
+
+  # Page sizes offered by the admin lists (?items=, admin/shared/_pagination).
+  PER_PAGE_CHOICES = [ 10, 15, 25, 50 ].freeze
+
+  private
+
+  def report_url_not_found
     Support::AutomaticBugReportJob.perform_later(
       error_class: "ActionController::RoutingError",
       message: "No route matches #{request.fullpath}",
@@ -29,14 +44,7 @@ class ApplicationController < ActionController::Base
       person_id: Current.user&.person_id,
       reporter_role: Current.user&.system_role
     )
-
-    render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
   end
-
-  # Page sizes offered by the admin lists (?items=, admin/shared/_pagination).
-  PER_PAGE_CHOICES = [ 10, 15, 25, 50 ].freeze
-
-  private
 
   # One of the offered sizes, 15 otherwise: an odd value cannot ask for 0 or a million rows.
   def per_page_limit(value)

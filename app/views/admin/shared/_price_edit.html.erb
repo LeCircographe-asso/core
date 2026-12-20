@@ -1,0 +1,61 @@
+<%# Modifier un prix du catalogue (adhésion ou cotisation) : son nom, son montant, puis l'archiver ou le supprimer.
+    Le montant a son propre formulaire : un prix déjà vendu ouvre une nouvelle version (Versionable#create_price_change!).
+    price, subtitle, sales_count ; paths : { record:, change_price:, archive: }. %>
+<% scope = "admin.shared.price_edit" %>
+<% label = "block text-sm font-medium text-gray-700" %>
+<% name = price.name_in_database %>
+<% content_for :title, t("#{scope}.title", name: name) %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: name, subtitle: subtitle } do %><% end %>
+
+    <div class="space-y-6">
+      <%= form_with model: [ :admin, price ], class: "surface-card space-y-5 p-6" do |form| %>
+        <%= render "admin/shared/form_errors", record: price %>
+        <div>
+          <%= form.label :name, t("#{scope}.name"), class: label %>
+          <%= form.text_field :name, class: "admin-field mt-1" %>
+          <p class="mt-1 text-sm text-gray-500"><%= t("#{scope}.locked_hint") %></p>
+        </div>
+        <div>
+          <%= form.label :description, t("#{scope}.description"), class: label %>
+          <%= form.text_area :description, rows: 3, class: "admin-field mt-1" %>
+        </div>
+        <%= render "admin/shared/form_actions", form: form, submit: t("admin.hubs.memberships.save"), cancel_path: paths[:record] %>
+      <% end %>
+
+      <%= form_with url: paths[:change_price], method: :post, class: "surface-card space-y-5 p-6" do |form| %>
+        <div>
+          <h2 class="text-lg font-semibold text-gray-900"><%= t("#{scope}.change_price") %></h2>
+          <p class="mt-1 text-sm text-gray-600"><%= t("#{scope}.current", price: euros(price.price_cents), sales: t("admin.shared.price_record.sales", count: sales_count).downcase) %></p>
+          <p class="mt-1 text-sm text-gray-500"><%= t("#{scope}.#{sales_count.zero? ? :unsold_hint : :sold_hint}") %></p>
+        </div>
+        <div>
+          <%= form.label :price, t("#{scope}.price"), class: label %>
+          <%= form.number_field :price, step: "0.01", min: "0", value: price.price_euros, class: "admin-field mt-1 max-w-40" %>
+        </div>
+        <div>
+          <%= form.label :reason, t("#{scope}.reason"), class: label %>
+          <%= form.text_field :reason, class: "admin-field mt-1" %>
+        </div>
+        <div class="flex justify-end">
+          <%= form.submit t("#{scope}.change_price"), data: { turbo_confirm: t("#{scope}.confirm_change") }, class: "admin-btn-primary cursor-pointer" %>
+        </div>
+      <% end %>
+
+      <div class="surface-card flex flex-wrap items-center justify-between gap-4 p-6">
+        <p class="text-sm text-gray-600"><%= t("#{scope}.archive_hint") %></p>
+        <%= button_to t("#{scope}.archive"), paths[:archive], method: :post,
+            form: { data: { turbo_confirm: t("#{scope}.confirm_archive", name: name) } }, class: "admin-btn-secondary" %>
+      </div>
+
+      <% if sales_count.zero? %>
+        <%= button_to t("admin.shared.list.delete", label: name), paths[:record], method: :delete,
+            form: { data: { turbo_confirm: t("admin.hubs.memberships.confirm_delete", name: name) } },
+            class: "touch-target text-sm font-medium text-red-700 underline underline-offset-2" %>
+      <% end %>
+    </div>
+  </div>
+</div>

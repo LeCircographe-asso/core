@@ -4,6 +4,9 @@
 # ou à la main par un admin, puis ajustée au fil des échanges. Une plage de jours aux mêmes heures, sauf jours particuliers (RoomBookingDay).
 class RoomBooking < ApplicationRecord
   include BroadcastsSidebarBadge
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[project_name]
 
   broadcasts_sidebar_badge :room_bookings, -> { received.count }
 
@@ -19,6 +22,7 @@ class RoomBooking < ApplicationRecord
   # Borne les calculs jour par jour (le formulaire est public).
   MAX_DAYS = 366
   TEXT_MAX_LENGTH = ContactMessage::BODY_MAX_LENGTH
+  REQUESTER_NOTE_MAX_LENGTH = 1000
 
   belongs_to :contact_message, optional: true
   belongs_to :updated_by_user, class_name: "User", optional: true
@@ -39,6 +43,9 @@ class RoomBooking < ApplicationRecord
   validates :starts_on, :ends_on, presence: true
   validates :participants_count, numericality: { only_integer: true, in: 1..500 }, allow_nil: true
   validates :description, :technical_needs, :internal_notes, length: { maximum: TEXT_MAX_LENGTH }
+  # Prix convenu avec la compagnie : un repère pour les admins. Jamais un paiement, donc absent des recettes ;
+  # absent aussi des emails (room_booking_summary) et du planning vu par les bénévoles. Vide = pas convenu, 0 = gratuit.
+  validates :agreed_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
   validates :daily_start_time, :daily_end_time, presence: true, if: :holds_slot?
   validates :ends_on, comparison: { greater_than_or_equal_to: :starts_on, message: :before_start },
                       if: -> { starts_on && ends_on }
@@ -72,17 +79,28 @@ class RoomBooking < ApplicationRecord
   # Envoie au demandeur l'email du statut actuel et le note sur la demande. false s'il n'y en a pas
   # pour ce statut, si les envois sont coupés (MAILER_DELIVERIES_ENABLED : rien ne partirait, rien n'est
   # noté) ou si la mise en file échoue (Active Job renvoie false sans lever).
-  def notify_requester!
+  # note : mot de l'équipe joint à cet email, gardé avec lui sur la fiche.
+  def notify_requester!(note: nil)
     return false unless requester_email? && RoomBookingMailer.perform_deliveries
-    return false unless RoomBookingMailer.with(room_booking: self).public_send(status).deliver_later
+    return false unless RoomBookingMailer.with(room_booking: self, note: note).public_send(status).deliver_later
 
-    update_columns(requester_notified_status: status, requester_notified_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    update_columns(requester_notified_status: status, requester_notified_at: Time.current, requester_notified_note: note) # rubocop:disable Rails/SkipsModelValidations
     true
   end
 
   # « Répondre » écrit à l'adresse qui reçoit les demandes de salle.
   def team_email
     contact_message&.recipient_email || ContactMessage.recipient_email_for("creative_hosting") || AssociationProfile.email
+  end
+
+  def agreed_price_euros
+    agreed_price_cents && (agreed_price_cents / 100.0)
+  end
+
+  # Un montant illisible est gardé tel quel pour être refusé : Priceable en ferait 0, donc « gratuit ».
+  def agreed_price_euros=(value)
+    amount = value.to_s.gsub(/[[:space:]]/, "")
+    self.agreed_price_cents = amount.match?(Priceable::EURO_AMOUNT) ? Priceable.euros_to_cents(amount) : value.presence
   end
 
   # Créneaux réels, un par jour utilisé ; vide tant que la période n'est pas exploitable.
@@ -102,12 +120,14 @@ class RoomBooking < ApplicationRecord
     RoomBookingConflicts.new(self)
   end
 
-  # Mise à jour par l'équipe. Une demande prise en charge marque aussi son message de contact « traité ».
+  # Mise à jour par l'équipe. Une demande prise en charge, ou créée par l'équipe depuis un message,
+  # marque aussi ce message « traité ».
   def review(attributes, by:)
+    created = new_record?
     transaction do
       next false unless update(attributes.merge(updated_by_user: by))
 
-      contact_message.mark_handled!(by: by) if contact_message&.pending? && !received?
+      contact_message.mark_handled!(by: by) if contact_message&.pending? && (created || !received?)
       true
     end
   end

@@ -1,12 +1,12 @@
-<div class="min-h-screen bg-gray-50/40 py-6 px-4">
-  <div class="max-w-3xl mx-auto space-y-5">
+<div class="bg-gray-50/40 py-6 px-4">
+  <div class="admin-short-list">
     <%= render 'shared/breadcrumbs' %>
 
-    <%= render layout: "admin/shared/list_header",
-               locals: { title: "Partenaires", subtitle: "#{pluralize(@partners.size, "partenaire")} · #{t("admin.shared.list.reorder_hint")}" } do %>
+    <%= render layout: "admin/shared/page_banner",
+               locals: { title: "Partenaires", subtitle: "#{pluralize(@partners.size, "partenaire")} · #{t("admin.shared.list.random_on_site_hint")}" } do %>
       <%= link_to t("admin.partners.index.new"), new_admin_partner_path,
             data: { turbo_frame: "modal" },
-            class: "btn-primary text-sm" %>
+            class: "admin-btn-secondary" %>
     <% end %>
 
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">

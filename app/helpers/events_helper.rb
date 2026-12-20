@@ -12,10 +12,10 @@ module EventsHelper
   def event_price_label(event)
     return t("events.booking.free") if event.free?
 
-    label = event_euros(event.price_cents)
+    label = euros(event.price_cents, decimals: true)
     return label unless event.reduced_price_cents
 
-    "#{label} · #{t('events.booking.reduced', price: event_euros(event.reduced_price_cents))}"
+    "#{label} · #{t('events.booking.reduced', price: euros(event.reduced_price_cents, decimals: true))}"
   end
 
   # Données structurées schema.org/Event (résultats enrichis Google).
@@ -53,9 +53,5 @@ module EventsHelper
       { "@type": "Offer", price: format("%.2f", cents / 100.0), priceCurrency: "EUR",
         url: event.ticketing_url || event_url(event), availability: "https://schema.org/InStock" }
     end
-  end
-
-  def event_euros(cents)
-    number_to_currency(cents / 100.0, unit: "€", separator: ",", delimiter: " ", format: "%n %u")
   end
 end

@@ -46,9 +46,14 @@ module Admin
 
     # Comparée à la création de la fiche (datée du premier paiement par l'import), pas à aujourd'hui.
     def birth_date_issue(person)
-      return issue(:birth_date_missing) if person.birth_date.blank?
+      return (issue(:birth_date_missing) if practising_ids.include?(person.id)) if person.birth_date.blank?
 
       issue(:birth_date_implausible, person.birth_date) unless Person.plausible_birth_date?(person.birth_date, on: person.created_at.to_date)
+    end
+
+    # Seule la pratique demande la date de naissance (People::MembershipRequirements).
+    def practising_ids
+      @practising_ids ||= Membership.opening_training.distinct.pluck(:person_id).to_set
     end
 
     def dated_issues(person)

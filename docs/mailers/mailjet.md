@@ -25,7 +25,7 @@ Le staging contient des données de test et contiendra bientôt de vrais adhére
 
 Réglage : variables GitHub (*Settings → Secrets and variables → Actions → Variables*) `STAGING_MAIL_ALLOWLIST` et `STAGING_MAIL_REDIRECT_TO`, prises en compte au prochain déploiement staging. Ce sont des adresses, pas des secrets ; elles ne sont jamais écrites dans le dépôt.
 
-Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|redirected|suppressed` (adresses masquées) dans les logs, `pro-applogs staging grep StagingMailGuard 1d`. Déclencher les rappels sans attendre 8 h : `bin/kamal app exec --reuse "bin/rails runner MembershipExpirationReminderJob.perform_now" -c config/deploy.staging.yml` (adhésions actives qui expirent dans exactement 30 jours).
+Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|redirected|suppressed` (adresses masquées) dans les logs, `pro-applogs staging grep StagingMailGuard 1d`. Déclencher les rappels tout de suite, sans attendre leur heure : `bin/kamal app exec --reuse "bin/rails runner 'MembershipExpirationReminderJob.perform_now(immediately: true)'" -c config/deploy.staging.yml` (adhésions actives qui expirent dans exactement 30 jours).
 
 ## Production : « branché mais éteint »
 
@@ -47,22 +47,35 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 
 `UserMailer` (bienvenue, bienvenue par admin, rappel d'expiration, changement d'email), `PasswordsMailer` (reset, changed), `AccountActivationMailer` (lien « Activer mon espace »), `DonationMailer` (reçu), `ContactMailer` (notification interne d'un message du formulaire de contact).
 
+### Design
+
+Un seul gabarit, `layouts/mailer.html.erb` : bandeau vert, titre (l'objet du mail, ou `@email_title`), texte, puis en bas le logo, l'adresse et les liens. Les boutons, liens et encarts viennent de [`MailerHelper`](../../app/helpers/mailer_helper.rb) : pas de classe CSS ni de `<style>` dans un mail, les messageries les ignorent. Les logos sont des PNG de `public/` (`email-logo.png`, `email-icon.png`) : Outlook n'affiche pas le WebP, et leur adresse ne doit pas changer, sinon les mails déjà reçus perdent leur logo.
+
+Voir tous les mails sans en envoyer : `http://localhost:3000/rails/mailers` en développement (exemples dans `spec/mailers/previews`). Un nouveau mail doit y avoir son exemple et une version texte : `spec/mailers/previews_spec.rb` le vérifie.
+
+### Heure d'envoi
+
+Les rappels d'expiration sont le seul envoi groupé. `MembershipExpirationReminderJob` tourne à 8 h et donne à chaque mail une heure au hasard entre 9 h et 18 h, du lundi au vendredi ; ceux du week-end partent le lundi. Au moment de partir, le rappel est abandonné si l'adhésion a été remplacée, prolongée ou supprimée entre-temps. Les autres mails répondent à une action (mot de passe, contact, réservation…) et partent tout de suite.
+
 ## Expéditeur, Reply-To et objets (lot 2, C5–C7)
 
 - **From** : `Le Circographe <no-reply@lecircographe.fr>` (`config.action_mailer.default_options` : `config/application.rb`, `production.rb`) ; staging : `MAILER_FROM` sinon cette valeur.
 - **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion) ; les emails de réservation de salle répondent à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) restent en no-reply sans Reply-To (décision du 2026-12-02) : ils renvoient vers la page contact du site (« Ce n'est pas vous ? », partial `shared/mailer/security_contact`). La notification de contact répond au visiteur.
-- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres).
+- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`), ceux de la réservation de salle par `[Le Circographe · Salle]` (`RoomBookingMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres) ; la réponse écrite depuis l'admin reprend le même objet.
+- **Répondre depuis l'admin** : les liens ouvrent un nouveau message dans le Gmail commun si `gmail_account` est rempli dans `config/association.yml`, sinon la messagerie par défaut de l'appareil (`Admin::TeamMailHelper`). Qui répond où : [parcours §11](../domain/happy_path_flows.md#11-message-de-contact-et-demande-de-salle).
 - **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.production.yml` et `config/deploy.staging.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
 
 ### Filtres Gmail conseillés (boîte de l'association)
 
-| Filtre | Critère | Action |
-|---|---|---|
-| Contact (tous) | `subject:"[Contact ·"` | libellé `Contact` |
-| Contact · Partenariat | `subject:"[Contact · Partenariat]"` | libellé `Contact/Partenariat` |
-| Contact · Technique | `subject:"[Contact · Technique"` | libellé `Contact/Technique` |
-| Contact · Accueil en création | `subject:"[Contact · Temps d’accueil"` | libellé `Contact/Création` |
-| Retours de membres | `to:contact@lecircographe.fr subject:"[Le Circographe]"` | libellé `Membres` |
+| Critère (« Contient les mots ») | Libellé |
+|---|---|
+| `subject:"Contact Question générale"` | `Contact/Général` |
+| `subject:"Contact Partenariat"` | `Contact/Partenariat` |
+| `subject:"Contact Technique"` | `Contact/Technique` |
+| `{subject:"Contact Temps" subject:"Circographe Salle"}` | `Salle` |
+| `to:contact@lecircographe.fr subject:"Le Circographe" -subject:"Circographe Salle"` | `Membres` |
+
+Gmail ignore les crochets et le point médian : les critères n'en contiennent pas. Cocher aussi « Ne jamais envoyer dans le spam ». `Salle` réunit la demande du formulaire et les réponses des compagnies aux emails de réservation. Les textes exacts sont verrouillés par `spec/mailers/contact_mailer_spec.rb` et `spec/mailers/room_booking_mailer_spec.rb`.
 
 Les alias `contact+partenariat@…` ne sont à utiliser dans `CONTACT_EMAIL_*` qu'après avoir vérifié qu'IONOS les accepte (sinon rebond) : le filtre par objet suffit.
 

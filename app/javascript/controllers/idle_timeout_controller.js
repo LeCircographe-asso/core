@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // Reloads the page once the server-side idle timeout has elapsed, so member data
 // does not stay on screen on a shared computer. The reload hits the expired
 // session and lands on the sign-in form. Any Turbo request resets the timer,
-// mirroring server-side activity tracking.
+// mirroring server-side activity tracking, except from a frame that reloads by itself
+// (data-idle-timeout-ignore): nobody touched the page.
 const MARGIN_SECONDS = 5
 
 export default class extends Controller {
@@ -20,7 +21,9 @@ export default class extends Controller {
     clearTimeout(this.timer)
   }
 
-  reset() {
+  reset(event) {
+    if (event?.target.closest?.("[data-idle-timeout-ignore]")) return
+
     clearTimeout(this.timer)
     this.timer = setTimeout(() => window.location.reload(), (this.secondsValue + MARGIN_SECONDS) * 1000)
   }

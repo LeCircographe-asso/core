@@ -46,6 +46,30 @@ RSpec.describe BugReport, type: :model do
     expect(BugReport.ordered).to eq([ newer, older ])
   end
 
+  it "puts an old error that came back before a newer report" do
+    came_back = create(:bug_report, created_at: 5.days.ago, last_occurred_at: 1.hour.ago)
+    newer = create(:bug_report, created_at: 1.day.ago)
+
+    expect(BugReport.ordered).to eq([ came_back, newer ])
+  end
+
+  it "gives every report one kind, the same as the filter" do
+    reports = {
+      "user_report" => create(:bug_report),
+      "not_found" => BugReport.record_automatic!(error_class: "ActiveRecord::RecordNotFound", message: "x", kind: :not_found, path: "/a"),
+      "server_error" => BugReport.record_automatic!(error_class: "StandardError", message: "x", kind: :error, path: "/b")
+    }
+    without_details = create(:bug_report, source: :automatic, js_errors: [])
+
+    reports.each { |kind, report| expect(report.kind).to eq(kind) }
+    expect(without_details.kind).to eq("server_error")
+    expect(BugReport::KINDS.index_with { |kind| BugReport.of_kind(kind).ids.sort }).to eq(
+      "user_report" => [ reports["user_report"].id ],
+      "not_found" => [ reports["not_found"].id ],
+      "server_error" => [ reports["server_error"].id, without_details.id ].sort
+    )
+  end
+
   describe "device/display context" do
     it "accepts a known device_type and display_mode" do
       bug_report = build(:bug_report, device_type: "mobile", display_mode: "standalone")

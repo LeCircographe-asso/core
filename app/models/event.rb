@@ -7,6 +7,9 @@ class Event < ApplicationRecord
   include Dateable
   include AttachedImageValidatable
   include Sluggable
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[name]
 
   slugged_from :name
 

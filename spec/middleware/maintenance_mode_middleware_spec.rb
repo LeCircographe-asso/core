@@ -86,6 +86,7 @@ RSpec.describe MaintenanceModeMiddleware do
 
     it 'allows the favicon icons' do
       expect(call_with('/icon.png').first).to eq(200)
+      expect(call_with('/email-logo.png').first).to eq(200)
       expect(call_with('/icon.svg').first).to eq(200)
     end
 

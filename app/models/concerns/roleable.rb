@@ -4,7 +4,7 @@ module Roleable
   extend ActiveSupport::Concern
 
   # [filename sous app/assets/images, alt text] — source unique, utilisée par
-  # MembershipCardHelper et Admin::Members::MemberHeaderComponent.
+  # shared/_member_card et Admin::Members::MemberHeaderComponent.
   AVATARS = {
     "super_admin" => [ "super_admin.webp", "Avatar Super administrateur" ],
     "admin" => [ "admin.webp", "Avatar Administrateur" ],

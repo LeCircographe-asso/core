@@ -3,6 +3,9 @@
 require "rails_helper"
 
 RSpec.describe UserMailer, type: :mailer do
+  include ActiveJob::TestHelper
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:person) { build(:person) }
   let(:user)   { build(:user, person: person) }
 
@@ -24,7 +27,7 @@ RSpec.describe UserMailer, type: :mailer do
     it "renders translated html and text parts without missing keys" do
       [ mail.html_part, mail.text_part ].each do |part|
         body = part.body.decoded
-        expect(body).to include(I18n.t("mailers.user_mailer.welcome_email.title"))
+        expect(body).to include(I18n.t("mailers.user_mailer.welcome_email.subject"))
         expect(body).not_to match(/translation missing|class="translation_missing"/i)
       end
     end
@@ -128,13 +131,38 @@ RSpec.describe UserMailer, type: :mailer do
     let(:person) { create(:person, first_name: "Ada", last_name: "Lovelace") }
     let(:membership) { create(:membership, person: person, started_at: Date.new(2025, 11, 3), ended_at: Date.new(2026, 11, 2), status: :active) }
 
+    before { travel_to Time.zone.local(2026, 10, 3, 8) }
+
     it "écrit à la personne avec la date de fin de l'adhésion" do
       mail = described_class.membership_expiration_reminder(membership)
 
       expect(mail.to).to eq([ person.email ])
       expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.membership_expiration_reminder.subject")}")
-      expect(mail.body.encoded).to include("Ada Lovelace")
-      expect(mail.body.encoded).to include("02/11/2026")
+      [ mail.html_part, mail.text_part ].each do |part|
+        expect(part.decoded.force_encoding("UTF-8")).to include("Ada Lovelace", "2 novembre 2026", "/adhesion")
+      end
+    end
+
+    it "sends nothing when the membership was replaced or extended, or the address erased, since the planning" do
+      null_mail = ->(record) { described_class.membership_expiration_reminder(record).message.is_a?(ActionMailer::Base::NullMail) }
+
+      membership.update!(status: :inactive)
+      expect(null_mail.(membership)).to be(true)
+
+      membership.update!(status: :active, ended_at: Date.new(2027, 11, 2))
+      expect(null_mail.(membership)).to be(true)
+
+      membership.update!(ended_at: Date.new(2026, 11, 2))
+      person.update!(email: nil)
+      expect(null_mail.(membership.reload)).to be(true)
+    end
+
+    it "does not fail when the membership was deleted since the planning" do
+      described_class.membership_expiration_reminder(membership).deliver_later
+      membership.delete
+
+      expect { perform_enqueued_jobs }.not_to raise_error
+      expect(ActionMailer::Base.deliveries).to be_empty
     end
 
     it "répond vers contact@lecircographe.fr" do

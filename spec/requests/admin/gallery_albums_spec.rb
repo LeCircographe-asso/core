@@ -20,6 +20,12 @@ RSpec.describe "Admin::GalleryAlbums", type: :request do
     expect(response).to redirect_to(edit_admin_gallery_album_path(album))
   end
 
+  it "sends the albums address, which has no list page, to the gallery" do
+    get "/admin/gallery_albums"
+
+    expect(response).to redirect_to(admin_gallery_photos_path)
+  end
+
   it "renders the album page with its photos" do
     album = GalleryAlbum.create!(title: "Gala")
     GalleryPhoto.create!(image: { io: File.open(image_path), filename: "a.webp" }, gallery_album: album, caption: "Final")

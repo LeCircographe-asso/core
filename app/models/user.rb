@@ -4,6 +4,9 @@ class User < ApplicationRecord
   include Roleable
   include Dateable
   include BroadcastsDashboardStats
+  include BroadcastsRecentActivity
+
+  broadcasts_recent_activity on_change_of: %i[deleted deleted_at person_id]
 
   after_create_commit :broadcast_dashboard_stats
 

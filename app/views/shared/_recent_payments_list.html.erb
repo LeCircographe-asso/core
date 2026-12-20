@@ -1,30 +1,24 @@
+<%# Derniers paiements de l'espace membre ; aussi envoyé en direct (Payment, People::AccountMerger). locals : person. %>
 <% recent_payments = PaymentQuery.visible_to(person).includes(:person, payment_lines: :person).order(created_at: :desc).limit(4) %>
-<div id="recent-payments-<%= person.id %>">
+<div id="recent-payments-<%= person.id %>" class="<%= recent_payments.any? ? "flex-1 basis-80" : "hidden" %>">
   <% if recent_payments.any? %>
-    <details class="px-4 py-2 sm:px-5 sm:py-3 border-b border-gray-200">
-      <summary class="text-xs font-semibold uppercase tracking-widest text-brand-primary/70 cursor-pointer select-none">Derniers paiements</summary>
-      <div class="space-y-2 mt-2">
+    <section class="space-panel h-full" aria-labelledby="recent-payments-heading">
+      <div class="space-panel__head">
+        <h2 id="recent-payments-heading" class="space-title"><%= t("users.space.payments") %></h2>
+      </div>
+      <div class="space-panel__body">
         <% recent_payments.each do |payment| %>
           <% is_beneficiary_only = payment.person_id != person.id %>
-          <%# Montant = ce que CETTE personne a payé  ; 0 si offert ou réglé par quelqu'un d'autre. %>
-          <% displayed_amount_cents = is_beneficiary_only || payment.is_offered? ? 0 : payment.total_cents %>
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-1.5 h-1.5 rounded-full shrink-0 <%= payment.success? ? 'bg-green-500' : payment.pending? ? 'bg-amber-400' : 'bg-gray-300' %>"></span>
-              <span class="text-sm text-gray-600 truncate">
-                <%= payment.payment_type %>
-                <% if is_beneficiary_only %>
-                  <span class="text-blue-700">(payé par <%= payment.person.full_name %>)</span>
-                <% end %>
-              </span>
-            </div>
-            <div class="flex items-center gap-3 shrink-0 text-right">
-              <span class="text-sm tabular-nums text-gray-400"><%= payment.created_at.strftime("%d/%m/%Y") %></span>
-              <span class="text-sm font-semibold text-gray-800 tabular-nums w-14 text-right"><%= number_to_currency(displayed_amount_cents / 100.0, unit: "€", format: "%n %u", precision: 2) %></span>
-            </div>
-          </div>
+          <%# Montant = ce que CETTE personne a payé ; 0 si offert ou réglé par quelqu'un d'autre. %>
+          <% amount = tag.span(euros(is_beneficiary_only || payment.is_offered? ? 0 : payment.total_cents).strip, class: "whitespace-nowrap text-lg font-semibold tabular-nums text-brand-primary") %>
+          <% icon = { "Adhésion" => "fas fa-id-card", "Cotisation" => "fas fa-ticket" }.fetch(payment.payment_type, "fas fa-receipt") %>
+          <%= render layout: "users/space_row", locals: { icon: icon, title: payment.payment_type, action: amount } do %>
+            <%= [ l(payment.created_at.to_date, format: :long),
+                  (t("users.space.paid_by", name: payment.person.full_name) if is_beneficiary_only),
+                  (payment.payment_status_humanized unless payment.success?) ].compact.join(" · ") %>
+          <% end %>
         <% end %>
       </div>
-    </details>
+    </section>
   <% end %>
 </div>

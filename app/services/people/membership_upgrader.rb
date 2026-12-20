@@ -155,8 +155,8 @@ module People
     end
 
     def handle_member_number_change!(old_membership_type, new_membership_type, recorded_by)
-      old_type_code = membership_type_code(old_membership_type)
-      new_type_code = membership_type_code(new_membership_type)
+      old_type_code = old_membership_type.number_type
+      new_type_code = new_membership_type.number_type
       return person.member_number if old_type_code == new_type_code
 
       new_member_number = MemberNumbers.generate(new_type_code)
@@ -169,10 +169,6 @@ module People
       )
       person.update!(member_number: new_member_number)
       new_member_number
-    end
-
-    def membership_type_code(membership_type)
-      membership_type.circus? ? "CIRQUE" : "BASIQUE"
     end
 
     def create_member_number_change_history!(old_member_number:, new_member_number:, old_type:, new_type:, recorded_by:)

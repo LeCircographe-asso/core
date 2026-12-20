@@ -47,7 +47,7 @@ module Exports
 
     # Une adhésion en attente n'est pas encore une ligne du tableur.
     def scope
-      Membership.where.not(status: :pending).joins(:membership_type).merge(MembershipType.where(category: :circus))
+      Membership.where.not(status: :pending).opening_training
                 .includes(:membership_type, person: :member_number_histories)
     end
 

@@ -129,6 +129,13 @@ RSpec.describe RoomBooking, type: :model do
       expect(booking.reload.updated_by_user).to eq(admin)
     end
 
+    it "marks the message handled when the team creates the request from it" do
+      created = build(:room_booking, contact_message: message)
+
+      expect(created.review({ status: "received" }, by: admin)).to be(true)
+      expect(message.reload).to be_handled
+    end
+
     it "changes nothing when invalid" do
       expect(booking.review({ status: "confirmed" }, by: admin)).to be(false)
 

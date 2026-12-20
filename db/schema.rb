@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -152,11 +152,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.integer "created_by_user_id"
     t.text "description"
     t.integer "duration", null: false
+    t.string "duration_unit"
+    t.integer "duration_value"
     t.date "effective_from"
     t.date "effective_until"
+    t.boolean "lendable", default: false, null: false
     t.bigint "membership_type_id", null: false
     t.string "name", null: false
     t.integer "price_cents", null: false
+    t.integer "rate_id"
     t.string "rate_kind", default: "standard", null: false
     t.integer "sessions_count"
     t.datetime "updated_at", null: false
@@ -168,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.index ["membership_type_id", "duration"], name: "idx_contribution_formulas_type_duration"
     t.index ["membership_type_id"], name: "index_contribution_formulas_on_membership_type_id"
     t.index ["name", "version"], name: "idx_contribution_formulas_name_version", unique: true
+    t.index ["rate_id"], name: "index_contribution_formulas_on_rate_id"
     t.index ["rate_kind"], name: "index_contribution_formulas_on_rate_kind"
   end
 
@@ -298,6 +303,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.index ["position"], name: "index_gallery_photos_on_position"
   end
 
+  create_table "group_offers", force: :cascade do |t|
+    t.text "change_reason"
+    t.datetime "created_at", null: false
+    t.integer "created_by_user_id"
+    t.date "effective_from", null: false
+    t.date "effective_until"
+    t.integer "membership_category_id", null: false
+    t.string "name", null: false
+    t.integer "people_count", null: false
+    t.integer "price_cents", null: false
+    t.datetime "updated_at", null: false
+    t.integer "version", default: 1, null: false
+    t.index ["membership_category_id"], name: "index_group_offers_on_membership_category_id"
+    t.index ["name", "version"], name: "index_group_offers_on_name_and_version", unique: true
+  end
+
   create_table "import_rows", force: :cascade do |t|
     t.json "conflicting_person_ids", default: [], null: false
     t.datetime "created_at", null: false
@@ -360,6 +381,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.index ["person_id"], name: "index_member_number_histories_on_person_id"
   end
 
+  create_table "membership_categories", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.string "key"
+    t.string "name", null: false
+    t.boolean "opens_training", default: false, null: false
+    t.integer "rank", default: 0, null: false
+    t.boolean "sold_at_events", default: false, null: false
+    t.datetime "updated_at", null: false
+    t.boolean "visits_training", default: false, null: false
+    t.index ["key"], name: "index_membership_categories_on_key", unique: true
+  end
+
   create_table "membership_types", force: :cascade do |t|
     t.integer "category", null: false
     t.text "change_reason"
@@ -368,15 +402,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.text "description"
     t.date "effective_from"
     t.date "effective_until"
+    t.integer "membership_category_id"
     t.string "name", null: false
     t.integer "price_cents", null: false
+    t.integer "rate_id"
     t.string "rate_kind", default: "standard", null: false
     t.datetime "updated_at", null: false
     t.integer "version", default: 1, null: false
     t.index ["category"], name: "index_membership_types_on_category"
     t.index ["created_by_user_id"], name: "index_membership_types_on_created_by_user_id"
     t.index ["effective_from", "effective_until"], name: "idx_membership_types_effective_period"
+    t.index ["membership_category_id"], name: "index_membership_types_on_membership_category_id"
     t.index ["name", "version"], name: "idx_membership_types_name_version", unique: true
+    t.index ["rate_id"], name: "index_membership_types_on_rate_id"
     t.index ["rate_kind"], name: "index_membership_types_on_rate_kind"
   end
 
@@ -395,6 +433,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.index ["person_id"], name: "index_memberships_on_person_id"
     t.index ["started_at", "ended_at"], name: "index_memberships_on_started_at_and_ended_at"
     t.index ["status"], name: "index_memberships_on_status"
+  end
+
+  create_table "milestones", force: :cascade do |t|
+    t.integer "year", null: false
+    t.string "title", null: false
+    t.text "body"
+    t.boolean "visible", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["year"], name: "index_milestones_on_year", unique: true
   end
 
   create_table "newsletter_subscribers", force: :cascade do |t|
@@ -478,6 +526,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   create_table "payments", force: :cascade do |t|
     t.datetime "anonymized_at"
     t.datetime "created_at", null: false
+    t.integer "group_offer_id"
     t.text "notes"
     t.text "offer_reason"
     t.string "original_person_identifier"
@@ -489,6 +538,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.datetime "updated_at", null: false
     t.string "uuid"
     t.index ["anonymized_at"], name: "index_payments_on_anonymized_at"
+    t.index ["group_offer_id"], name: "index_payments_on_group_offer_id"
     t.index ["person_id", "payment_method"], name: "index_payments_on_person_id_and_payment_method"
     t.index ["person_id"], name: "index_payments_on_person_id"
     t.index ["recorded_by_id"], name: "index_payments_on_recorded_by_id"
@@ -546,6 +596,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.index ["user_id"], name: "index_price_change_logs_on_user_id"
   end
 
+  create_table "rates", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key"
+    t.string "name", null: false
+    t.integer "rank", default: 0, null: false
+    t.boolean "requires_reason", default: false, null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_rates_on_key", unique: true
+  end
+
   create_table "room_booking_days", force: :cascade do |t|
     t.integer "room_booking_id", null: false
     t.date "date", null: false
@@ -576,6 +636,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.datetime "updated_at", null: false
     t.string "requester_notified_status"
     t.datetime "requester_notified_at"
+    t.text "requester_notified_note"
+    t.integer "agreed_price_cents"
     t.index ["contact_message_id"], name: "index_room_bookings_on_contact_message_id", unique: true
     t.index ["status", "starts_on"], name: "index_room_bookings_on_status_and_starts_on"
     t.index ["updated_by_user_id"], name: "index_room_bookings_on_updated_by_user_id"
@@ -654,6 +716,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   add_foreign_key "gallery_albums", "events"
   add_foreign_key "gallery_albums", "users", column: "created_by_user_id"
   add_foreign_key "gallery_photos", "gallery_albums"
+  add_foreign_key "group_offers", "membership_categories"
   add_foreign_key "import_rows", "import_runs"
   add_foreign_key "import_rows", "people"
   add_foreign_key "import_rows", "users", column: "resolved_by_user_id"

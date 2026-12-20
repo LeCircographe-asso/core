@@ -15,9 +15,9 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 - **Person** = fiche CRM (identité, historique financier, soft delete `SoftDeletable`). **User** = compte web, toujours lié à une Person (`belongs_to :person`, NOT NULL). Une Person peut exister sans User, jamais l'inverse.
 - Création : `People::Register` orchestre Person + User + adhésion optionnelle ; `People::PersonCreator` seul pour une fiche (admin, comptoir, inscription publique `Web::Signup`, qui ne modifie jamais une fiche existante). Fusion : `People::AccountMerger`.
-- **Créer une fiche depuis l'admin** (liste ou accueil, `Admin::NewPersonRules`) : nom, prénom et date de naissance obligatoires ; email et téléphone facultatifs. Refusé si une fiche a déjà le même nom (sans accents ni casse) et la même date de naissance.
+- **Créer une fiche depuis l'admin** (liste ou accueil, `Admin::NewPersonRules`) : nom et prénom obligatoires ; date de naissance, email et téléphone facultatifs. Refusé si une fiche a déjà le même nom (sans accents ni casse) et la même date de naissance ; si le nom est déjà pris et qu'une des deux dates manque, le formulaire nomme la fiche existante et demande de confirmer que c'est une autre personne (`confirm_namesake`). À l'accueil, le lien d'activation ne part pas sans date de naissance : la personne est peut-être mineure.
 - **Email et téléphone uniques par fiche** : un enfant ne reprend pas ceux du parent (le parent est son contact d'urgence).
-- **Mineur** : `Person.minor_birth_date?` (moins de 18 ans). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
+- **Mineur** : `Person.minor_birth_date?` (moins de 18 ans) ; sans date de naissance, case « Mineur » cochée par l'équipe (`is_minor`). Un mineur est éligible d'office au tarif réduit (motif « Mineur »).
 - **Tarif réduit** : `reduced_rate_eligible` + motif parmi `Person::REDUCED_RATE_REASONS` (RSA, Mineur, handicap, étudiant, Autre — justificatif requis pour « Autre »). Il ouvre l'accès aux types et formules `rate_kind: "reduced"`.
 - **Fermeture de compte** : `User#archive!` (réversible : `deleted`/`deleted_at`, sessions détruites ; restauration super_admin). Interdite au staff. Archivage d'une Person : `Accounts::Deleter`, bloqué s'il existe des données financières (sauf super_admin). Aucune anonymisation des PII aujourd'hui (voir `internal/todo.md`).
 - Rôles : `super_admin`, `admin`, `volunteer`, `no_role` ; ce qu'ils peuvent faire vient du catalogue `Permissions` (`User#can?`).
@@ -26,32 +26,35 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 
 ## 2. Adhésion (Membership)
 
-- **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Catégories `basic` / `circus` / `event` ; le tarif est porté par `rate_kind`, pas par la catégorie.
+- **Catalogue** : adhésions, tarifs et prix se créent sur la page « Tarifs » (`/admin/hubs/memberships`). Une adhésion n'a qu'un prix en vigueur par tarif. Ce qu'elle permet (entraînements) et la règle d'un tarif (motif) ne changent plus dès qu'un prix existe. Les lignes fournies avec le site se renomment, mais ne se suppriment pas.
+- **Types** (versionnés, seeds) : Basique 1 €, Cirque tarif plein 10 €, Cirque tarif réduit 7 €. Chaque type est un prix : une `MembershipCategory` (ce que l'adhésion permet) × un `Rate` (tarif) × une version. Le code demande `opens_training?`, `visits_training?` (venir en visite, sans cotisation), `sold_at_events?` ou `requires_reason?`, jamais un nom. Les anciennes colonnes `category` et `rate_kind` suivent automatiquement (statistiques, exports) ; ne plus écrire de règle dessus.
 - **Durée** : 1 an (`started_at` → `ended_at`). Statuts `pending` / `active` / `inactive` / `expired`. « En cours » = `active` **et** dates couvrant aujourd'hui (aucun job ne passe le statut à `expired`).
 - **Pas de chevauchement** de deux adhésions actives (validation).
 - **Achat** : une seule règle pour tous les écrans, `Person#membership_purchase_kind`, appliquée par `People::MembershipSale` (à l'accueil, seul endroit où l'on vend) :
   - `:new` — aucune adhésion en cours, démarre aujourd'hui ;
-  - `:upgrade` — Basique → Cirque, immédiat, **plein tarif** du nouveau type (pas de prorata) ;
+  - `:upgrade` — vers une catégorie de rang supérieur (Basique → Cirque), immédiat, **plein tarif** du nouveau type (pas de prorata) ;
   - `:renewal` — l'adhésion en cours expire dans les 30 jours : nouvelle adhésion au lendemain de sa fin, une seule fois (`Person#membership_renewal_date`) ;
   - `nil` — déjà couverte, rien à vendre. Cirque → Basique et même type : interdits.
-- **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : date de naissance pour toute adhésion ; contact d'urgence (nom et téléphone) pour un mineur qui prend une adhésion Cirque, facultatif pour une Basique. Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.
+- **Conditions** (`People::MembershipRequirements`, vérifiées à la vente sur tous les écrans) : nom et prénom suffisent pour une Basique ; une adhésion qui ouvre la pratique (Cirque) demande la date de naissance (`needs_birth_date?`) et, pour un mineur, un contact d'urgence (nom et téléphone). Une fiche incomplète se complète pendant la vente ; une information existante n'est jamais remplacée.
 - **Paiement** : toute adhésion vendue produit une `PaymentLine` (`People::MembershipCreator`, `People::MembershipUpgrader`).
 
 ## 3. Numéro d'adhérent
 
-- Format `YYTNNN` : année sur 2 chiffres, `U` (Basique) ou `C` (Cirque), séquence sur 3 chiffres (4 ou 5 au-delà de 999). Unique, vérifié contre les fiches **et** l'historique.
+- Format `YYTNNN` : année où l'adhésion commence sur 2 chiffres (pas celle de la vente : un renouvellement payé en décembre pour janvier porte la nouvelle année), `U` (Basique) ou `C` (Cirque), séquence sur 3 chiffres (4 ou 5 au-delà de 999). Unique, vérifié contre les fiches **et** l'historique.
 - `MemberNumbers` : `.assign` (première adhésion), `.reissue!` (chaque reprise d'adhésion : nouveau numéro), `.generate`, `.parse`, `.valid_format?` ; règles de format dans `MemberNumbers::Policy`.
 - Un passage Basique ↔ Cirque change la lettre, donc le numéro. Tout changement est tracé dans `MemberNumberHistory` (l'ancien numéro est clos, reconstitué s'il n'avait pas d'entrée).
+
+- **Forfait de groupe** (`GroupOffer`, page « Tarifs ») : un prix total pour un nombre exact d'adhésions d'une même catégorie, prises dans le même passage. Chacun garde sa propre adhésion, au tarif choisi ; `FrontDesk::Checkout` partage le prix entre les lignes au centime près. 1 € minimum par personne. L'accueil le propose quand le panier a le bon nombre et qu'il fait payer moins. Sans effet sur une vente offerte. Le paiement garde le forfait (`payments.group_offer_id`).
 
 ## 4. Formule de cotisation (ContributionFormula) et cotisation (Contribution)
 
 - **Formules** (versionnées, rattachées à un type Cirque) : Journée 4 €, Trimestriel 60 €, Annuel 120 €, Carnet de 10 (Pack 10) 30 €. Prix en centimes ; un changement de prix passe par `create_price_change!` (jamais de mutation d'une version déjà vendue), archivage par `archive!`.
 - **Disponibilité** : `Person#contribution_purchase_kind` dit ce qu'on peut vendre ; l'adhésion Cirque en cours est vérifiée à la vente (elle peut être achetée dans le même passage). Formules aux deux tarifs : le réduit se déclare en vendant.
-- **Durées** : Journée jusqu'à la fin du jour d'achat, 1 séance ; Trimestre 90 jours ; Annuel 1 an ; Pack 10 sans expiration, 10 séances.
+- **Ce que donne une formule** (`ContributionTerms`) : durée, séances et prêt, choisis librement à la création, jamais modifiés ensuite. 1 jour = le jour même ; sinon de date à date (un mois pris le 12 va jusqu'au 12). Formules d'origine : Journée (le jour même, 1 séance), Trimestriel (90 jours), Annuel (1 an), Carnet de 10 (sans expiration, prêtable). Une formule a toujours une durée, un nombre de séances, ou les deux.
 - **Une seule cotisation active et utilisable** par personne : en acheter une autre passe par l'upgrade.
-- **Utilisation** (`Contribution#can_use?`) : statut actif, séances restantes si limitées, non expirée, **adhésion Cirque en cours**. Le pointage décompte une séance (Pack 10, Journée) ; Trimestre/Annuel ne décomptent rien.
-- **Prêt de carnet** : un Pack 10 actif avec séances peut couvrir la présence d'une autre personne, si celle-ci a une adhésion Cirque en cours (`#lendable_to?`).
-- **Upgrade** (`People::ContributionUpgrader`) : Pack 10 → Trimestre/Annuel, Trimestre → Annuel ; Journée → autre interdit. La nouvelle formule se paie **plein tarif, sans prorata** (décision 2026-08-19). Le Pack 10 est suspendu (séances conservées) et réactivé à l'expiration de la nouvelle cotisation (`SuspendedPacksReturnJob`, chaque nuit).
+- **Utilisation** (`Contribution#can_use?`) : statut actif, séances restantes si limitées, non expirée, **adhésion Cirque en cours**. Le pointage décompte une séance si elles sont comptées.
+- **Prêt de carnet** : un carnet prêtable, en cours, avec des séances, peut couvrir la présence d'une autre personne, si celle-ci a une adhésion Cirque en cours (`#lendable_to?`).
+- **Upgrade** (`People::ContributionUpgrader`) : vers une formule illimitée, plus longue si l'actuelle est déjà illimitée (`ContributionFormula#upgradable_to?`) ; jamais depuis une séance unique. Donc Pack 10 → Trimestre/Annuel, Trimestre → Annuel. La nouvelle formule se paie **plein tarif, sans prorata** (décision 2026-08-19). Le carnet est suspendu (séances conservées) et réactivé à l'expiration de la nouvelle cotisation, s'il est encore valable (`SuspendedPacksReturnJob`, chaque nuit).
 
 ## 5. Paiement (Payment)
 
@@ -59,7 +62,7 @@ Classification des zones (Zone 1 stable et testée, Zone 2 en cours, Zone 3 futu
 - **Offert** : motif obligatoire (`People::OfferPolicy`). Une adhésion (ou le passage en Cirque) : toute personne qui vend (`memberships.offer`, bénévoles compris) ; une cotisation, un don ou un paiement direct : `items.offer` (admin).
 - **Lignes** : un paiement a une ou plusieurs `PaymentLine` (`Membership`, `MembershipUpgrade`, `Contribution`, `ContributionFormula`, `MembershipType`, `Donation`). Le paiement porte le **payeur**, chaque ligne son **bénéficiaire** (`person_id`). Somme des lignes = total.
 - **Enregistrement** : toujours par `People::PaymentRecorder` (directement ou via les services d'achat), avec `recorded_by` et un `PaymentAuditLog`.
-- **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` ; adhésion, cotisation et présences liées restent (correction sur la fiche). Pas de suppression (`hard_delete!` réservé aux usages techniques).
+- **Annulation** : `People::PaymentCanceller` passe le paiement à `cancel` et arrête ce qu'il avait payé et qui est encore actif, adhésion ou cotisation (`People::PaymentCoverage`, statut `inactive`) ; un Pack 10 déjà épuisé reste `consumed`. Si elles en remplaçaient une autre (passage en Cirque, formule plus longue), l'ancienne est rendue, sauf conflit. Les présences restent. Restaurer le paiement (`People::PaymentRestorer`) refait le chemin inverse, refusé en cas de conflit. Conflit : une autre adhésion active sur les mêmes dates, ou une autre cotisation utilisable. Pas de suppression (`hard_delete!` réservé aux usages techniques).
 - **Don** : ligne `Donation` (seule ou dans un passage) ; reçu de don (non fiscal) via `People::DonationReceiptIssuer`.
 - **RGPD** : `Payment#anonymize!` garde montants et dates, efface l'identité (`original_person_identifier` haché, `anonymized_at`).
 
