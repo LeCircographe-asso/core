@@ -1840,10 +1840,12 @@ en:
       navbar:
         open_menu: Open menu
         place: The Place
+        place_overview: Overview
         circus: Circus
-        graphic_arts: Graphic Arts
+        graphic_arts: Graphic arts
         how_it_works: How it works
-        activities: Our Activities
+        activities: Our activities
+        programme: Programme
         join: Join
         about: About
         contact: Contact us
@@ -1858,11 +1860,8 @@ en:
         sign_in: Sign in
         sign_up: Sign up
         sign_up_disabled_reason: Online account creation is temporarily unavailable.
-        association: Association
-        news: News
-        our_news: Our news
+        association: The association
         photo_gallery: Photo gallery
-        events: Our Events
       scroll_hint:
         down_to_main: Scroll to main content
       footer:

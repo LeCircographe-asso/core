@@ -25,53 +25,23 @@
         <!-- Main menu (desktop) -->
         <div class="hidden min-[844px]:flex min-w-0 flex-1 justify-center items-center mx-2 xl:mx-5 2xl:mx-6">
             <ul class="flex flex-row gap-x-4 xl:gap-x-8 2xl:gap-x-10 font-medium text-base 2xl:text-lg whitespace-nowrap">
-                <!-- The association -->
+                <%# Même liste que le menu du téléphone, plus bas : public_menu (NavigationHelper). %>
+                <% public_menu.each do |entry| %>
                 <li class="group relative">
-                    <%= link_to page_path('association'),
-                                class: class_names("block py-2 text-gray-900 hover:text-brand-accent group-hover:text-brand-accent", "nav-active-link" => nav_link_active?(page_path('association'), section: true)) do %>
-                    <%= t("views.shared.navbar.place") %>
-                    <% end %>
-                    <div class="hidden group-hover:block absolute left-0 top-full z-10 w-48 bg-white rounded-lg shadow-lg">
+                    <%= link_to entry[:label], entry[:path], aria: { current: ("page" if nav_link_active?(entry[:path])) },
+                                class: class_names("block py-2 text-gray-900 hover:text-brand-accent group-hover:text-brand-accent", "nav-active-link" => menu_entry_active?(entry)) %>
+                    <% if entry[:children] %>
+                    <%# Transparent et non masqué (hidden) : au clavier, un sous-menu masqué se referme au moment où l'on y entre. %>
+                    <div class="pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:opacity-100 absolute left-0 top-full z-10 w-48 bg-white rounded-lg shadow-lg">
                         <ul class="py-2 text-sm text-gray-700">
-                            <li>
-                                <%= link_to t("views.shared.navbar.circus"), page_path('association', anchor: 'le-cirque'), class: "block px-4 py-2 hover:bg-gray-100" %>
-                            </li>
-                            <li>
-                                <%= link_to t("views.shared.navbar.graphic_arts"), page_path('association', anchor: 'les-arts-graphiques'), class: "block px-4 py-2 hover:bg-gray-100" %>
-                            </li>
-                            <li>
-                                <%= link_to t("views.shared.navbar.how_it_works"), page_path('association', anchor: 'fonctionnement'), class: "block px-4 py-2 hover:bg-gray-100" %>
-                            </li>
+                            <% entry[:children].each do |label, path| %>
+                            <li><%= link_to label, path, class: "block px-4 py-2 hover:bg-gray-100" %></li>
+                            <% end %>
                         </ul>
                     </div>
-                </li>
-
-                <li>
-                    <%= link_to t("views.shared.navbar.activities"), page_path('news'), class: class_names("block py-2 text-gray-900 hover:text-brand-accent", "nav-active-link" => nav_link_active?(page_path('news'))) %>
-                </li>
-
-                <li>
-                    <%= link_to t("views.shared.navbar.join"), page_path('become_member'), class: class_names("block py-2 text-gray-900 hover:text-brand-accent", "nav-active-link" => nav_link_active?(page_path('become_member'))) %>
-                </li>
-
-                <!-- About -->
-                <li class="group relative">
-                    <%= link_to page_path('about'), class: class_names("block py-2 text-gray-900 hover:text-brand-accent group-hover:text-brand-accent", "nav-active-link" => nav_link_active?(page_path('about'), section: true)) do %>
-                    <%= t("views.shared.navbar.about") %>
                     <% end %>
-                    <div class="hidden group-hover:block absolute left-0 top-full z-10 w-48 bg-white rounded-lg shadow-lg">
-                        <ul class="py-2 text-sm text-gray-700">
-                            <li>
-                                <%= link_to t("views.shared.navbar.contact"), page_path("contact_us"), class: "block px-4 py-2 hover:bg-gray-100" %>
-                            </li>
-                        </ul>
-                    </div>
                 </li>
-
-                <!-- F.A.Q -->
-                <li>
-                    <%= link_to t("views.shared.navbar.faq"), page_path("faq"), class: "block py-2 text-gray-900 hover:text-brand-accent" %>
-                </li>
+                <% end %>
             </ul>
         </div>
 
@@ -146,98 +116,25 @@
         <div class="flex flex-col items-start w-full p-4 bg-white">
             <!-- Accordions for mobile -->
             <div id="accordion-menu" class="w-full">
-                <!-- The Accordion Place -->
+                <% public_menu.each do |entry| %>
+                <% if entry[:children] %>
                 <details class="border-b border-gray-200">
                     <summary class="mobile-nav-toggle accordion-summary">
-                        <span><%= t("views.shared.navbar.place") %></span>
+                        <span><%= entry[:label] %></span>
                         <svg aria-hidden="true" class="accordion-icon w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
                         </svg>
                     </summary>
-                    <div id="accordion-lieu-body">
-                        <div class="pb-4 pl-4">
-                            <ul class="space-y-2">
-                                <li>
-                                    <%= link_to t("views.shared.navbar.association"), page_path('association'), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('association'))) %>
-                                </li>
-                                <li>
-                                    <%= link_to t("views.shared.navbar.circus"), page_path('association', anchor: 'le-cirque'), class: "mobile-nav-link" %>
-                                </li>
-                                <li>
-                                    <%= link_to t("views.shared.navbar.graphic_arts"), page_path('association', anchor: 'les-arts-graphiques'), class: "mobile-nav-link" %>
-                                </li>
-                                <li>
-                                    <%= link_to t("views.shared.navbar.how_it_works"), page_path('association', anchor: 'fonctionnement'), class: "mobile-nav-link" %>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </details>
-
-                <!-- Our accordion news -->
-                <% if blog_enabled? %>
-                <details class="border-b border-gray-200">
-                    <summary class="mobile-nav-toggle accordion-summary">
-                        <span><%= t("views.shared.navbar.news") %></span>
-                        <svg aria-hidden="true" class="accordion-icon w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
-                        </svg>
-                    </summary>
-                    <div id="accordion-actualites-body">
-                        <div class="pb-4 pl-4">
-                            <ul class="space-y-2">
-                                <li>
-                                    <%= link_to t("views.shared.navbar.our_news"), page_path("news"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('news'))) %>
-                                </li>
-                                <li>
-                                    <%= link_to t("views.shared.navbar.photo_gallery"), page_path("gallery"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('gallery'))) %>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
+                    <ul class="space-y-2 pb-4 pl-4">
+                        <% entry[:children].each do |label, path| %>
+                        <li><%= mobile_menu_link label, path %></li>
+                        <% end %>
+                    </ul>
                 </details>
                 <% else %>
-                <div class="border-b border-gray-200">
-                    <%= link_to t("views.shared.navbar.photo_gallery"), page_path("gallery"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('gallery'))) %>
-                </div>
+                <div class="border-b border-gray-200"><%= mobile_menu_link entry[:label], entry[:path] %></div>
                 <% end %>
-
-                <!-- Our events (simple link) -->
-                <div class="border-b border-gray-200">
-                    <%= link_to t("views.shared.navbar.events"), page_path("news", anchor: "evenements"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('news'))) %>
-                </div>
-
-                <!-- Become a Member (simple link) -->
-                <div class="border-b border-gray-200">
-            <%= link_to t("views.shared.navbar.join"), page_path("become_member"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('become_member'))) %>
-                </div>
-
-                <!-- About accordion -->
-                <details class="border-b border-gray-200">
-                    <summary class="mobile-nav-toggle accordion-summary">
-                        <span><%= t("views.shared.navbar.about") %></span>
-                        <svg aria-hidden="true" class="accordion-icon w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5 5 1 1 5" />
-                        </svg>
-                    </summary>
-                    <div id="accordion-apropos-body">
-                        <div class="pb-4 pl-4">
-                            <ul class="space-y-2">
-                                <li>
-                                    <%= link_to t("views.shared.navbar.about"), page_path("about"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('about'))) %>
-                                </li>
-                                <li>
-                                    <%= link_to t("views.shared.navbar.contact"), page_path("contact_us"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('contact_us'))) %>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </details>
-
-                <!-- F.A.Q (link simple) -->
-                <div class="border-b border-gray-200">
-                    <%= link_to t("views.shared.navbar.faq"), page_path("faq"), class: class_names("mobile-nav-link", "text-brand-primary font-semibold bg-brand-primary/5" => nav_link_active?(page_path('faq'))) %>
-                </div>
+                <% end %>
             </div>
 
             <!-- User buttons (mobile) -->

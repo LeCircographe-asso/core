@@ -2660,12 +2660,14 @@ fr:
       navbar:
         open_menu: Ouvrir le menu
         place: Le Lieu
-        circus: Le Cirque
-        graphic_arts: Les Arts Graphiques
+        place_overview: Présentation
+        circus: Le cirque
+        graphic_arts: Les arts graphiques
         how_it_works: Fonctionnement
-        activities: Nos Activités
+        activities: Nos activités
+        programme: Programmation
         join: Adhérer
-        about: À Propos
+        about: À propos
         contact: Nous contacter
         faq: FAQ
         logo_alt: "Le Circographe, accueil"
@@ -2678,11 +2680,8 @@ fr:
         sign_in: Se connecter
         sign_up: S'inscrire
         sign_up_disabled_reason: Création de compte en ligne indisponible pour le moment.
-        association: L'Association
-        news: Actualités
-        our_news: Nos actualités
-        photo_gallery: Galerie Photos
-        events: Nos Événements
+        association: L'association
+        photo_gallery: Galerie photos
       scroll_hint:
         down_to_main: Descendre au contenu principal
       footer:
