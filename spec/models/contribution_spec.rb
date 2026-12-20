@@ -15,7 +15,7 @@ RSpec.describe Contribution, type: :model do
     it 'instantiates pack10 books by default' do
       book = create(:contribution)
 
-      expect(book.contribution_formula.duration).to eq('pack10')
+      expect(book.contribution_formula.preset).to eq('pack10')
       expect(book.sessions_remaining).to eq(book.contribution_formula.sessions_count)
       expect(book.expires_at).to be_nil
     end

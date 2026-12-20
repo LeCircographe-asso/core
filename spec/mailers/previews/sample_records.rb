@@ -13,7 +13,7 @@ module SampleRecords
   end
 
   def sample_membership(person: sample_person)
-    Membership.new(id: 0, person: person, membership_type: MembershipType.new(name: "Cirque", category: :circus),
+    Membership.new(id: 0, person: person, membership_type: MembershipType.new(name: "Cirque", membership_category: MembershipCategory.new(MembershipCategory::DEFAULTS["circus"])),
                    status: :active, started_at: 11.months.ago.to_date, ended_at: 30.days.from_now.to_date)
   end
 

@@ -7,10 +7,9 @@ admin_user = User.find_by(system_role: "super_admin")
 contribution_formulas = [
   {
     name: "Journée",
-    duration: "day",
+    **ContributionTerms::PRESETS.fetch("day"),
     price_cents: 400, # 4€
     description: "Accès pour une journée complète",
-    membership_type: MembershipType.find_by(category: "circus"),
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -19,10 +18,9 @@ contribution_formulas = [
   },
   {
     name: "Trimestriel",
-    duration: "trimester",
+    **ContributionTerms::PRESETS.fetch("trimester"),
     price_cents: 6000, # 60€
     description: "Accès pour un trimestre (3 mois)",
-    membership_type: MembershipType.find_by(category: "circus"),
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -31,10 +29,9 @@ contribution_formulas = [
   },
   {
     name: "Annuel",
-    duration: "annual",
+    **ContributionTerms::PRESETS.fetch("annual"),
     price_cents: 12000, # 120€
     description: "Accès pour une année complète",
-    membership_type: MembershipType.find_by(category: "circus"),
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -43,11 +40,9 @@ contribution_formulas = [
   },
   {
     name: "Carnet de 10",
-    duration: "pack10",
+    **ContributionTerms::PRESETS.fetch("pack10"),
     price_cents: 3000, # 30€
     description: "10 séances, sans expiration",
-    membership_type: MembershipType.find_by(category: "circus"),
-    sessions_count: 10,
     version: 1,
     effective_from: Date.current,
     effective_until: nil,
@@ -58,7 +53,7 @@ contribution_formulas = [
 
 contribution_formulas.each do |attrs|
   formula = ContributionFormula.create!(attrs)
-  puts "  - #{formula.name} (#{formula.price_euros}€) — #{formula.membership_type.name} — version #{formula.version}"
+  puts "  - #{formula.name} (#{formula.price_euros}€) — version #{formula.version}"
 end
 
 puts "  #{ContributionFormula.count} formules de cotisation créées."

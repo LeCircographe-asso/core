@@ -43,9 +43,9 @@ RSpec.describe DataReport do
         "unlimited_with_sessions_remaining" => 0, "day_pass_invalid_sessions" => 0, "pack10_without_sessions_remaining" => 0
       )
 
-      Contribution.joins(:contribution_formula).where(contribution_formulas: { duration: :annual })
+      Contribution.joins(:contribution_formula).where(contribution_formulas: { duration_unit: "year" })
                   .update_all(sessions_remaining: 3) # rubocop:disable Rails/SkipsModelValidations -- raw data
-      Contribution.joins(:contribution_formula).where(contribution_formulas: { duration: :day })
+      Contribution.joins(:contribution_formula).where(contribution_formulas: { sessions_count: 1 })
                   .update_all(sessions_remaining: 4) # rubocop:disable Rails/SkipsModelValidations -- raw data
       expect(described_class.report["checks"]).to include("unlimited_with_sessions_remaining" => 1, "day_pass_invalid_sessions" => 1)
     end

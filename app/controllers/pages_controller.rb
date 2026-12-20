@@ -48,7 +48,7 @@ class PagesController < ApplicationController
       @membership_prices = current_membership_prices
       @group_offers = GroupOffer.current_versions.ordered.group_by(&:membership_category_id)
       # La séance seule, les carnets, puis les formules illimitées de la plus courte à la plus longue.
-      @contribution_formulas = ContributionFormula.for_circus_members.current_versions.includes(:rate).sort_by do |formula|
+      @contribution_formulas = ContributionFormula.current_versions.includes(:rate).sort_by do |formula|
         kind = [ formula.single_session?, formula.pack? ].index(true) || 2
         [ kind, formula.length_in_days, formula.sessions_count.to_i, *formula.rate.public_order, formula.id ]
       end
