@@ -21,6 +21,26 @@ RSpec.describe "First paint", type: :request do
     expect(preload["crossorigin"]).to eq("anonymous")
   end
 
+  it "keeps the place of every image while it loads" do
+    get root_path
+
+    images = Nokogiri::HTML5(response.body).css("img")
+    expect(images.reject { |image| image["width"] && image["height"] }.pluck("src")).to be_empty
+  end
+
+  it "offers the small logo to the screens that need no more" do
+    get root_path
+
+    logos = Nokogiri::HTML5(response.body).css("img[src*='/logo-']")
+    expect(logos.pluck("srcset")).to all(match(%r{\A/assets/small/logo-\h+\.webp 320w, /assets/logo-\h+\.webp 647w\z}))
+    expect(logos.size).to eq(2)
+  end
+
+  # Every visitor downloads it: tab icon, install banner, app icon.
+  it "keeps the site icon light" do
+    expect(Rails.public_path.join("icon.png").size).to be < 30.kilobytes
+  end
+
   it "loads no stylesheet from another server" do
     get root_path
 

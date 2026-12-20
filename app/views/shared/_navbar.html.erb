@@ -4,7 +4,7 @@
         <!-- Logo and profile combined for mobile -->
         <div class="flex shrink-0 items-center justify-between w-full min-[844px]:w-auto min-[844px]:justify-start">
             <!-- Logo -->
-            <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= image_tag("logo.webp", alt: t("views.shared.navbar.logo_alt"), class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
+            <%= link_to root_path, class: class_names("flex shrink-0 select-none items-center caret-transparent overflow-hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary", "nav-active-link" => nav_link_active?(root_path)) do %><%= logo_tag(alt: t("views.shared.navbar.logo_alt"), class: "block h-auto w-40 min-[844px]:w-36 xl:w-40") %><% end %>
 
             <!-- Elements grouped on the right for mobile: never shown next to the desktop menu (hence the !) -->
             <div class="flex items-center min-[844px]:hidden!">
