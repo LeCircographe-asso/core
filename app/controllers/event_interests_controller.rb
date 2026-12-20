@@ -20,9 +20,9 @@ class EventInterestsController < ApplicationController
     @interest = current_user.event_interests.find_by(event: @event)
 
     if @interest&.destroy
-      redirect_to @event, notice: t(".interest_removed")
+      redirect_to @event, notice: t(".interest_removed"), status: :see_other
     else
-      redirect_to @event, alert: t(".interest_remove_error")
+      redirect_to @event, alert: t(".interest_remove_error"), status: :see_other
     end
   end
 

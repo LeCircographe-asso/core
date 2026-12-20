@@ -8,7 +8,7 @@
   <div class="hero-panel public-hero-panel-centered">
     <p class="public-hero-eyebrow"><%= t("views.pages.contact.eyebrow") %></p>
     <h1 class="public-hero-title"><%= t("views.pages.contact.heading") %></h1>
-    <p class="public-hero-body"><%= t("views.pages.contact.intro") %></p>
+    <p class="public-hero-body text-balance"><%= t("views.pages.contact.intro") %></p>
   </div>
 </section>
 
@@ -21,7 +21,7 @@
       <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div class="min-w-0">
           <p class="text-xs uppercase tracking-[0.35em] text-brand-accent"><%= t("views.pages.contact.practical_eyebrow") %></p>
-          <h2 class="mt-2 text-3xl font-semibold text-brand-primary"><%= t("views.pages.contact.practical_heading") %></h2>
+          <h2 class="panel-title mt-2"><%= t("views.pages.contact.practical_heading") %></h2>
           <p class="mt-3 text-sm sm:text-base text-gray-600">
             <%= t("views.pages.contact.practical_body_html") %>
           </p>
@@ -62,7 +62,7 @@
     </header>
 
     <%# ── Grille principale ── %>
-    <div class="px-4 sm:px-10 pb-6 sm:pb-8 grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div class="px-4 sm:px-10 py-6 sm:py-8 grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
 
       <%# Colonne gauche : Accès+Carte & Horaires %>
       <div class="space-y-6 order-2 lg:order-1 min-w-0">
@@ -71,8 +71,8 @@
         <div id="map" class="rounded-2xl border border-brand-primary/25 bg-white overflow-hidden shadow-sm public-anchor-section">
           <div class="px-5 pt-5 pb-3">
             <p class="text-xs uppercase tracking-[0.25em] text-brand-primary mb-2"><%= t("views.pages.contact.access") %></p>
-            <p class="text-sm font-semibold text-gray-900"><%= t("views.pages.contact.address") %></p>
-            <p class="text-xs text-gray-500 mt-1"><%= t("views.pages.contact.bus") %></p>
+            <p class="text-sm font-semibold text-gray-900"><%= association.address %></p>
+            <p class="text-sm leading-normal text-gray-600 mt-1"><%= t("views.pages.contact.bus") %></p>
           </div>
           <%= render "shared/map_embed", height: 280, caption: nil %>
         </div>
@@ -80,11 +80,11 @@
         <%# Horaires d'accueil %>
         <div id="horaires" class="relative rounded-2xl border border-brand-primary/25 bg-white overflow-hidden shadow-sm public-anchor-section">
           <%= render "shared/exceptional_closure_ribbon" if @exceptional_closure&.in_effect? %>
-          <div class="px-5 pt-4 pb-2 border-b border-gray-50">
+          <div class="px-4 pt-4 pb-2 border-b border-gray-50">
             <p class="text-xs uppercase tracking-[0.25em] text-brand-primary"><%= t("views.pages.contact.hours_heading") %></p>
-            <p class="text-xs text-gray-500 mt-1"><%= t("views.pages.contact.hours_detail") %></p>
+            <p class="text-sm leading-normal text-gray-600 mt-1"><%= t("views.pages.contact.hours_detail") %></p>
           </div>
-          <%= render "shared/opening_hours", schedule: @opening_hours, table: true, show_freshness: true, closure: @exceptional_closure %>
+          <%= render "shared/opening_hours", schedule: @opening_hours, show_freshness: true, closure: @exceptional_closure %>
         </div>
 
       </div>
@@ -93,18 +93,19 @@
       <div class="space-y-5 order-1 lg:order-2 min-w-0">
         <div class="rounded-2xl border border-brand-accent/30 bg-white px-5 py-5 sm:px-6 sm:py-6 shadow-sm">
           <p class="text-xs uppercase tracking-[0.25em] text-brand-accent mb-2"><%= t("views.pages.contact.quick_question") %></p>
-          <p class="text-gray-700 text-sm sm:text-base leading-relaxed"><%= t("views.pages.contact.quick_question_body") %></p>
+          <p class="text-gray-700 text-sm sm:text-base leading-relaxed"><%= t("views.pages.contact.quick_question_body_html", faq: link_to(t("views.pages.contact.faq_link"), page_path("faq"), class: "font-semibold text-brand-primary underline underline-offset-2")) %></p>
         </div>
         <div id="contact-form" class="public-anchor-section">
-          <%= render "pages/contact/form", contact: @contact || {}, status: nil, embedded: true %>
+          <div class="rounded-2xl border border-brand-accent/25 bg-white px-4 py-6 shadow-sm sm:px-6 sm:py-7">
+            <h2 class="panel-title"><%= t("views.pages.contact.form.heading") %></h2>
+            <p class="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base"><%= t("views.pages.contact.form.intro") %></p>
+            <%= turbo_frame_tag "contact_form" do %>
+              <%= render "pages/contact/form_inner", contact: @contact || {} %>
+            <% end %>
+          </div>
         </div>
       </div>
 
     </div>
-  </div>
-
-  <div class="flex flex-wrap justify-center gap-2" data-gsap-reveal="self">
-    <%= link_to t("views.pages.contact.faq_link"), page_path("faq"), class: "faq-tab" %>
-    <%= link_to t("views.pages.contact.faq_contact_link"), page_path("faq", anchor: "faq-contact"), class: "faq-tab" %>
   </div>
 </section>

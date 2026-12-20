@@ -4,14 +4,17 @@ import { gsap, gsapScoped } from "lib/gsap/register"
 document.addEventListener("turbo:load", animateHero)
 
 /**
- * A wave runs through the title, then through the intro and the buttons.
- * Everything is visible from the first paint and only moves from its resting place and back:
- * never hide these blocks (opacity) while waiting for this file. On a phone the text would show up
+ * Once the title is revealed (in CSS: home-title-reveal), a wave runs through it, then through the
+ * intro and the buttons. Nothing waits for this file to show up: it only moves blocks from their
+ * resting place and back. Never hide them (opacity) from here. On a phone the text would show up
  * seconds later, or blink if it was already painted.
  */
-function animateHero () {
+async function animateHero () {
   const title = document.querySelector(".home-hero-title")
   if (!title || prefersReducedMotion()) return
+
+  await Promise.allSettled(title.getAnimations({ subtree: true }).map((reveal) => reveal.finished))
+  if (!title.isConnected) return
 
   const scope = title.closest("[data-home-animations-scope]")
   const followers = gsap.utils.toArray(scope.querySelectorAll(".hero-intro, .main-button"))

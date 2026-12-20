@@ -84,13 +84,12 @@ Ajouter un plugin plus tard coûte environ 3 Ko compressés (SplitText 3,1 ; Ine
 
 **Reste à faire (proposé)** :
 - **`gsap.matchMedia()`** au lieu de tester `prefersReducedMotion()` dans chaque script : si l'utilisateur change le réglage, les animations s'annulent toutes seules, et le nettoyage est fait pour nous.
-- Petit détail : `accordion`. Si on change de page pendant les 0,3 s d'animation, `globalTimeline.clear()` tue l'animation sans remettre la hauteur, et la copie gardée en cache par Turbo garde un `height` en dur. Il suffit d'ajouter un `clearProps` dans le nettoyage.
 
-**Fichiers (reste)** : `public_animations.js`, `turbo_page_reveal.js`, `home_animations.js`, `accordion_controller.js`.
+**Fichiers (reste)** : `public_animations.js`, `turbo_page_reveal.js`, `home_animations.js`.
 
 ## 4. SplitText pour les titres
 
-**Mise à jour du 20/12/2026** : le titre de l'accueil ne s'écrit plus lettre par lettre, une vague le traverse. Il porte un `aria-label` pendant la vague, puis retrouve son texte d'origine : le souci des lecteurs d'écran décrit ci-dessous est réglé sans SplitText.
+**Mise à jour du 20/12/2026** : le titre de l'accueil ne s'écrit plus lettre par lettre, il se découvre d'un trait (en CSS), puis une vague le traverse. Il porte un `aria-label` pendant la vague, puis retrouve son texte d'origine : le souci des lecteurs d'écran décrit ci-dessous est réglé sans SplitText.
 
 **Constat** : `home_animations.js` découpe le titre « Le Circographe » en lettres à la main (`buildLetterSpans`). Les lecteurs d'écran reçoivent 13 `<span>` séparés, et certains peuvent épeler le titre lettre par lettre.
 
