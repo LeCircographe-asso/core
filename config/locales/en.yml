@@ -2093,8 +2093,14 @@ en:
         heading: Welcome to Le Circographe
         intro: 'Non-profit association: circus, graphic arts and artistic projects, run by volunteers and members.'
         join: Join
-        activities_link: Our activities
-        photos_link: See the photos
+        links:
+          label: "See also"
+          activities:
+            title: "Our activities"
+            body: "Training, workshops and events"
+          photos:
+            title: "See the photos"
+            body: "The place and the shows in pictures"
         poles:
           eyebrow: Two hubs, one place
           heading: Circus and graphic arts
