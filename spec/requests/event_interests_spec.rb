@@ -40,7 +40,7 @@ RSpec.describe "EventInterests", type: :request do
 
       get event_path(event)
       expect(response.body).to include("Cet événement est terminé.")
-      expect(response.body).not_to include("Je suis intéressé")
+      expect(Nokogiri::HTML(response.body).css("main form[action*='event_interests']")).to be_empty
     end
 
     it "refuse de liker un brouillon" do
@@ -66,7 +66,16 @@ RSpec.describe "EventInterests", type: :request do
       it "supprime le like et redirige vers l'événement" do
         expect { delete event_interest_path(event.id) }.to change(EventInterest, :count).by(-1)
         expect(response).to redirect_to(event)
+        expect(response).to have_http_status(:see_other)
         expect(flash[:notice]).to be_present
+      end
+
+      it "se retire d'un clic, sans la fenêtre de confirmation des suppressions" do
+        get event_path(event)
+
+        form = Nokogiri::HTML(response.body).at_css("#interest_button form")
+        expect(form.at_css("input[name='_method']")["value"]).to eq("delete")
+        expect(form["data-confirm-ignore"]).to eq("true")
       end
     end
 
