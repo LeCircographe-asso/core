@@ -3,6 +3,6 @@
 <article class="event-poster">
   <%= responsive_image_tag event_image_source(event, :cover), sizes: "(min-width: 1024px) 1090px, 100vw", alt: "", fetchpriority: "high",
         class: "absolute inset-0 size-full object-cover" %>
-  <p class="event-poster__date" aria-hidden="true"><span class="block text-4xl leading-none sm:text-5xl"><%= date.day %></span><span class="mt-1.5 block font-sans text-base font-bold leading-none"><%= l(date, format: "%b") %></span></p>
+  <p class="event-poster__date" aria-hidden="true"><span class="block text-4xl leading-none sm:text-5xl"><%= date.day %></span><span class="mt-1.5 block text-xl leading-none"><%= l(date, format: "%b") %></span></p>
   <div class="event-poster__text"><%= yield date %></div>
 </article>

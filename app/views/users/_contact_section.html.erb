@@ -3,7 +3,7 @@
 <%= turbo_frame_tag ProfileSectionDomIds::CONTACT_SECTION, class: "block flex-1 basis-80" do %>
   <section id="contact" class="space-panel h-full scroll-mt-28" aria-labelledby="contact-heading">
     <div class="space-panel__head">
-      <h2 id="contact-heading" class="space-title"><%= t("users.space.contact_heading") %></h2>
+      <h2 id="contact-heading" class="panel-title"><%= t("users.space.contact_heading") %></h2>
       <button type="button" class="space-button" data-modal-open="contact-modal" aria-haspopup="dialog" aria-label="<%= t("users.space.contact_modal_title") %>"><%= t("users.space.edit") %></button>
     </div>
     <div class="space-panel__body">

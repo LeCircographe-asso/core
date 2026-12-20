@@ -24,7 +24,7 @@
 
   <div class="flex flex-col gap-5 lg:flex-row-reverse lg:items-start">
     <section class="<%= class_names("space-panel w-full", "lg:w-96 lg:shrink-0": has_text) %>" aria-labelledby="event-info">
-      <div class="space-panel__head"><h2 id="event-info" class="space-title"><%= t("events.show.info") %></h2></div>
+      <div class="space-panel__head"><h2 id="event-info" class="panel-title"><%= t("events.show.info") %></h2></div>
       <div class="space-panel__body">
         <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-location-dot", title: @event.location.presence || association.name }) { @event.location.present? ? t("events.show.place") : association.address } %>
         <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-ticket", title: event_price_label(@event) }) { t("events.show.price") } %>
@@ -57,7 +57,7 @@
 
     <% if has_text %>
       <section class="space-panel w-full min-w-0 lg:flex-1" aria-labelledby="event-details">
-        <div class="space-panel__head"><h2 id="event-details" class="space-title"><%= t("events.show.details") %></h2></div>
+        <div class="space-panel__head"><h2 id="event-details" class="panel-title"><%= t("events.show.details") %></h2></div>
         <div class="space-y-4 px-5 py-5 leading-relaxed text-gray-700 [overflow-wrap:anywhere] sm:px-7 sm:py-6">
           <% if @event.summary.present? %><p class="text-lg font-medium leading-normal text-gray-900"><%= @event.summary %></p><% end %>
           <%= @event.description if @event.description.present? %>

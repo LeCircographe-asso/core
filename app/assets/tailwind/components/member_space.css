@@ -18,11 +18,11 @@
   }
 
   .member-card__name {
-    @apply font-circographe text-2xl leading-tight [overflow-wrap:anywhere] sm:text-4xl;
+    @apply font-circographe text-2xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-4xl;
   }
 
   .member-card__number {
-    @apply mt-1.5 font-circographe text-2xl tracking-widest sm:text-3xl;
+    @apply mt-1.5 font-circographe text-2xl font-bold tracking-widest sm:text-3xl;
   }
 
   .member-card__facts {
@@ -54,9 +54,9 @@
     @apply px-5 py-2 sm:px-7;
   }
 
-  /* Titre d'encart : foncé et gras. La police du Circographe, trop fine, est illisible à cette taille. */
-  .space-title {
-    @apply text-xl font-bold leading-tight text-gray-900;
+  /* Titre d'encart, aussi sur la FAQ et « Nos activités ». Toujours en gras : en normal, la police a des traits trop fins pour être lus. */
+  .panel-title {
+    @apply font-circographe text-2xl font-bold leading-tight text-brand-primary sm:text-3xl;
   }
 
   .space-row {

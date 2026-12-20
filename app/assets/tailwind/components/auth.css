@@ -18,7 +18,7 @@
   }
 
   .auth-card__title {
-    @apply mb-4 text-center text-2xl font-bold text-gray-700 lg:mb-6 lg:text-left lg:text-3xl lg:text-gray-900;
+    @apply mb-4 text-center text-2xl font-bold text-gray-700 lg:mb-6 lg:text-left lg:font-circographe lg:text-3xl lg:leading-tight lg:text-brand-primary;
   }
 
   .auth-card__title:has(+ .auth-card__intro) {

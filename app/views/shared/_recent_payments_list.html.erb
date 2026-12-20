@@ -4,7 +4,7 @@
   <% if recent_payments.any? %>
     <section class="space-panel h-full" aria-labelledby="recent-payments-heading">
       <div class="space-panel__head">
-        <h2 id="recent-payments-heading" class="space-title"><%= t("users.space.payments") %></h2>
+        <h2 id="recent-payments-heading" class="panel-title"><%= t("users.space.payments") %></h2>
       </div>
       <div class="space-panel__body">
         <% recent_payments.each do |payment| %>
