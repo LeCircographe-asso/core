@@ -1,10 +1,10 @@
-<div class="admin-dashboard">
-  <div class="page-container max-w-4xl py-6">
-    <%= render "shared/breadcrumbs" %>
+<% content_for :title, t(".title") %>
 
-    <div class="form-container surface-card p-6">
-      <h1 class="text-2xl font-bold text-brand-primary mb-4"><%= t(".title") %></h1>
-      <%= render "form", event: @event %>
-    </div>
+<div class="py-6">
+  <div class="page-container max-w-4xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: @event.name_in_database } do %><% end %>
+
+    <div class="surface-card p-6"><%= render "form", event: @event %></div>
   </div>
 </div>

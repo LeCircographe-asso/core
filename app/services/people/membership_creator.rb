@@ -104,7 +104,7 @@ module People
       )
 
       old_member_number = person.member_number
-      new_member_number = assign_or_reissue_member_number!(membership_type, recorded_by)
+      new_member_number = assign_or_reissue_member_number!(membership_type, recorded_by, start_date.year)
 
       {
         membership: membership,
@@ -145,13 +145,15 @@ module People
     # Reprise (numéro déjà présent — la garde en tête de #call garantit qu'on n'arrive
     # ici que si la personne n'avait aucune adhésion en cours) : on réémet un nouveau
     # numéro et on trace le changement, même logique que People::MembershipUpgrader.
-    def assign_or_reissue_member_number!(membership_type, recorded_by)
+    # `year` : l'année où l'adhésion commence, pas celle de la vente (renouvellement payé en décembre pour
+    # janvier, événement de décembre saisi en janvier).
+    def assign_or_reissue_member_number!(membership_type, recorded_by, year)
       category = membership_type.number_type
 
       if person.member_number.present?
-        MemberNumbers.reissue!(person, membership_type: category, recorded_by: recorded_by)
+        MemberNumbers.reissue!(person, membership_type: category, recorded_by: recorded_by, year: year)
       else
-        MemberNumbers.assign(person, category) unless Rails.env.test?
+        MemberNumbers.assign(person, category, year: year) unless Rails.env.test?
         person.member_number
       end
     end

@@ -15,7 +15,7 @@
       <div>
         <%= form.label "gallery_photo[gallery_album_id]", t("#{scope}.album"), class: "block text-sm font-medium text-gray-700" %>
         <%= form.select "gallery_photo[gallery_album_id]", options_from_collection_for_select(albums, :id, :title),
-              { include_blank: t("#{scope}.no_album") }, class: "mt-1 block rounded-md border-gray-300 text-sm" %>
+              { include_blank: t("#{scope}.no_album") }, class: "admin-field mt-1" %>
       </div>
     <% end %>
     <%= form.submit t("#{scope}.submit"), data: { turbo_submits_with: t("#{scope}.submitting") },
