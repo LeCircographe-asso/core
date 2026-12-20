@@ -21,18 +21,18 @@
           <%= f.label :label, t("admin.faqs.form.label"), class: "block text-sm font-medium text-gray-700 mb-1" %>
           <%= f.select :label, Faq::LABELS.map { |l| [Faq::LABEL_NAMES.fetch(l, l.humanize), l] },
                 { selected: faq.label },
-                class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" %>
+                class: "admin-field" %>
         </div>
 
         <div>
           <%= f.label :question, t("admin.faqs.form.question"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_field :question, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm",
+          <%= f.text_field :question, class: "admin-field",
                 placeholder: t("admin.faqs.form.question_placeholder") %>
         </div>
 
         <div>
           <%= f.label :answer, t("admin.faqs.form.answer"), class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= f.text_area :answer, rows: 4, class: "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm",
+          <%= f.text_area :answer, rows: 4, class: "admin-field",
                 placeholder: t("admin.faqs.form.answer_placeholder") %>
         </div>
 
@@ -41,7 +41,7 @@
             <%= t("admin.faqs.form.cancel") %>
           </button>
           <%= f.submit faq.persisted? ? t("admin.faqs.form.save") : t("admin.faqs.form.create"),
-                class: "btn-primary text-sm" %>
+                class: "admin-btn-primary cursor-pointer" %>
         </div>
       <% end %>
     </div>

@@ -4,6 +4,7 @@ module Admin
   class BlogsController < BaseController
     require_permission "blog.manage", only: %i[new create edit update destroy]
     before_action :set_blog, only: %i[show edit update destroy]
+    before_action :set_form_breadcrumbs, only: %i[new create edit update]
 
     def index
       add_breadcrumb t(".title"), nil
@@ -65,6 +66,12 @@ module Admin
     end
 
     private
+
+    def set_form_breadcrumbs
+      add_breadcrumb t("admin.blogs.index.title"), admin_blogs_path
+      add_breadcrumb @blog.title, admin_blog_path(@blog) if @blog
+      add_breadcrumb @blog ? t("breadcrumbs.admin.common.edit") : t("admin.blogs.new.title"), nil
+    end
 
     def set_blog
       @blog = Blog.find_by_param!(params.expect(:id))
