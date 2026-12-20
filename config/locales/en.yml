@@ -380,6 +380,23 @@ en:
       profile: "My profile"
       sign_out: "Sign out"
     dashboard:
+      index:
+        title: "Dashboard"
+        greeting: "Hello %{name} · %{date}"
+        notepad: "Notepad"
+        empty_notepad: "Nothing noted yet."
+      stats:
+        memberships: "Current memberships"
+        to_renew: "Ending within 30 days"
+        expired:
+          zero: "None expired"
+          one: "%{count} already expired"
+          other: "%{count} already expired"
+        contributions: "Current contributions"
+        revenue: "Income this month"
+        revenue_hint: "Memberships, contributions, donations"
+        people: "People"
+        people_hint: "%{accounts} web accounts, %{today} added today"
       edit_notepad: "Edit"
       recent_activity:
         title: "Recent activity"
@@ -397,6 +414,7 @@ en:
     front_desks:
       event_closed: "The front desk of \"%{name}\" opens on the day of the event and closes 30 days later."
       show:
+        payment: "Payment"
         subtitle: "Memberships, contributions, donations and attendances in one visit"
         group_offer: "Group offer"
         no_group_offer: "No group offer"
