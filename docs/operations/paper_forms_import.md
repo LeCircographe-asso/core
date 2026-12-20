@@ -17,7 +17,9 @@ base, et les fichiers restent hors du dépôt, dans `~/intake-data` (ou `INTAKE_
 
 La page de relecture ne tourne que sur l'ordinateur, le temps de la commande ; elle ne fait pas partie du site. Chaque
 enregistrement refait le contrôle de toutes les fiches. « Mettre de côté » écarte une page vide, un doublon ou une
-adhésion Basique (`reviewed` = `non`). Sans la page : `bin/rails intake:check`, corriger `intake.csv` dans un tableur,
+adhésion Basique (`reviewed` = `non`). Quand une feuille porte plusieurs membres, « Une autre personne sur cette page »
+garde ce qui est tapé, sans valider la fiche, et ouvre une fiche vide à côté du même scan (nommée `… p.012 #2`) ; l'IA
+ne la lit pas, elle se remplit à la main. Sans la page : `bin/rails intake:check`, corriger `intake.csv` dans un tableur,
 mettre `1` dans `reviewed`, puis `intake:export`. Une ligne `error` n'est jamais exportée, même relue.
 
 Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen3-vl:8b-instruct`), `INTAKE_SECOND_MODEL` (`qwen2.5vl:7b`).

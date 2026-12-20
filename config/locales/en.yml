@@ -2702,6 +2702,8 @@ en:
       save: "Save and next"
       aside: "Set aside"
       aside_help: "Blank page, duplicate, Basic membership…: will not be imported"
+      another_person: "Another person on this page"
+      another_person_help: "Keeps what is typed here, without validating this form, and opens an empty form beside the same scan"
       still_refused: "Saved, but the import would still refuse this form: see below."
       all_read: "No form left to read again"
       nothing: "No form here"

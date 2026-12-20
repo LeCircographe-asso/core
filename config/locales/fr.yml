@@ -2414,6 +2414,8 @@ fr:
       save: "Enregistrer et suivante"
       aside: "Mettre de côté"
       aside_help: "Page vide, fiche en double, adhésion Basique… : ne sera pas importée"
+      another_person: "Une autre personne sur cette page"
+      another_person_help: "Garde ce qui est tapé ici, sans valider cette fiche, et ouvre une fiche vide à côté du même scan"
       still_refused: "Enregistré, mais l'import refuserait encore cette fiche : voir ci-dessous."
       all_read: "Plus aucune fiche à relire"
       nothing: "Aucune fiche ici"

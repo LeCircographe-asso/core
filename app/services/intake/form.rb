@@ -20,6 +20,8 @@ module Intake
 
     # "scan 325 à 374.pdf p.003": the forms 325 to 374, in order.
     PLACE = /(\d{1,3})\D{1,5}(\d{1,3})\.pdf p\.(\d+)\z/i
+    # Another person written on the same page, added in the review page: "scan 325 à 374.pdf p.012 #2".
+    EXTRA = / #\d+\z/
 
     attr_reader :data
 
@@ -58,19 +60,24 @@ module Intake
 
     # Numbers announced by the name of the PDF, nil when it has none.
     def numbers_in_file
-      first, last = self["source_file"].to_s.match(PLACE)&.values_at(1, 2)
+      first, last = page_name.match(PLACE)&.values_at(1, 2)
       (first.to_i..last.to_i) if first
     end
 
-    # The number this page should have if no form is missing before it in the file.
+    # The number this page should have if no form is missing before it in the file. None for a second person.
     def number_by_place
-      return unless numbers_in_file
+      return if numbers_in_file.nil? || extra?
 
-      number = numbers_in_file.first + self["source_file"][PLACE, 3].to_i - 1
+      number = numbers_in_file.first + page_name[PLACE, 3].to_i - 1
       format("%02dC%03d", Intake.year % 100, number) if numbers_in_file.cover?(number)
     end
 
     def parsed_number = MemberNumbers.parse(number)
+
+    # The scanned page this form is on.
+    def page_name = self["source_file"].to_s.sub(EXTRA, "")
+
+    def extra? = self["source_file"].to_s.match?(EXTRA)
 
     def circus? = parsed_number&.fetch(:type_code) == "C"
 

@@ -97,6 +97,19 @@ RSpec.describe Intake::ReviewApp do
     expect(dir.join("a_importer.csv").read).to match(/26C331.*26C332/m)
   end
 
+  it "opens an empty form beside the same scan for another person on the sheet" do
+    answer = send_form("/add", name: "330.png", last_name: "Corrigé")
+
+    expect(answer.location).to eq("/?#{{ name: '330.png #2' }.to_query}")
+    expect(form("330").data).to include("last_name" => "Corrigé", "reviewed" => nil)
+    expect(visit(page(answer.location).at_css(".scan img")["src"]).body).to eq("image 330")
+    expect(page(answer.location).at_css("input[name=last_name]")["value"]).to be_nil
+
+    send_form("/add", name: "330.png #2")
+    expect(sheet.forms.pluck("source_file")).to eq([ "330.png", "330.png #2", "330.png #3", "331.png", "332.png" ])
+    expect(sheet.forms.second.state).to eq("todo")
+  end
+
   it "answers this computer's browser only, and never another website" do
     expect(visit("/", host: "evil.example:4747").status).to eq(403)
     expect(send_form("/save", host: "evil.example:4747", name: "330.png").status).to eq(403)

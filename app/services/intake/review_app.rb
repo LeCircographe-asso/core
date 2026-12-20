@@ -44,6 +44,7 @@ module Intake
       when %w[GET /] then show(request.params)
       when %w[GET /scan] then scan(request.params["name"])
       when %w[POST /save] then save(request.params)
+      when %w[POST /add] then add(request.params)
       when %w[POST /export] then export
       else answer(404, "")
       end
@@ -65,7 +66,7 @@ module Intake
     end
 
     def scan(name)
-      page = pages[name]
+      page = pages[name.to_s.sub(Form::EXTRA, "")]
       return answer(404, "") unless page
 
       answer(200, page.read, page.number || name.downcase.end_with?(".png") ? "image/png" : "image/jpeg")
@@ -85,6 +86,24 @@ module Intake
       return redirect(name:, refused: 1) if params["decision"] != "aside" && forms.find { |form| form["source_file"] == name }.state == "todo"
 
       redirect(name: following(name, before, forms))
+    end
+
+    # Several people on one sheet: keeps what was typed on this form, without saying it was read again, and opens an
+    # empty one on the same scan, placed after the others of this page.
+    def add(params)
+      added = nil
+      update do |current|
+        form = current.find { |candidate| candidate["source_file"] == params["name"] }
+        return answer(404, "") unless form
+
+        reviewed = form["reviewed"]
+        correct(form, current, params)
+        form["reviewed"] = reviewed
+        names = current.pluck("source_file")
+        added = (2..).lazy.map { |count| "#{form.page_name} ##{count}" }.find { |name| names.exclude?(name) }
+        current.insert(current.rindex { |candidate| candidate.page_name == form.page_name } + 1, Form.new("source_file" => added))
+      end
+      redirect(name: added)
     end
 
     # { name of the proposal => { text:, values: { field => value } } }, until someone has read the form again.
