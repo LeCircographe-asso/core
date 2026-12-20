@@ -12,10 +12,11 @@ module Intake
     # `missing_numbers`: expected, but neither on a form nor in the members' spreadsheet.
     Result = Struct.new(:counts, :missing_numbers, keyword_init: true)
 
-    def initialize(forms, members: MembersFile.new, addresses: nil)
+    def initialize(forms, members: MembersFile.new, addresses: nil, people: nil)
       @forms = forms
       @members = members
       @addresses = addresses
+      @people = people
     end
 
     def call
@@ -25,7 +26,7 @@ module Intake
 
     private
 
-    attr_reader :forms, :members, :addresses
+    attr_reader :forms, :members, :addresses, :people
 
     def check(form)
       @form = form
@@ -140,6 +141,8 @@ module Intake
 
       suggested = Contact.email_suggestion(@form["email"], known: members.email_domains)
       warn(:email_suggested, email: suggested) if suggested
+      corrections = people&.corrections(@form)
+      warn(:known_person, details: corrections.map { |field, value| "#{label(field)} : #{value}" }.join(", ")) if corrections.present?
       return unless addresses
 
       addresses.tidy(@form)

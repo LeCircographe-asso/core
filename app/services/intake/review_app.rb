@@ -9,25 +9,27 @@ module Intake
     FILTERS = %w[todo ready aside known].freeze
     GROUPS = {
       identity: %w[membership_number last_name first_name birth_date],
-      membership: %w[form_date payment_amount payment_method],
+      membership: %w[form_date payment_amount payment_method reduced_rate_reason],
       contact: %w[email phone address postal_code city],
       about: %w[occupation specialty image_rights newsletter get_involved emergency_contact_name emergency_contact_phone],
       pass: %w[pass_product tickets_used]
     }.freeze
     ANSWERS = %w[oui non].freeze
     OPTIONS = {
-      "payment_amount" => %w[7 10], "payment_method" => Form::PAYMENT_METHODS.values, "occupation" => PrintedForm::CHOICES["occupation"].keys,
+      "payment_amount" => %w[7 10], "payment_method" => Form::PAYMENT_METHODS.values, "reduced_rate_reason" => PrintedForm::REASONS.keys,
+      "occupation" => PrintedForm::CHOICES["occupation"].keys,
       "image_rights" => ANSWERS, "newsletter" => ANSWERS, "get_involved" => ANSWERS
     }.freeze
     # Anything else can be typed in these.
     FREE = %w[payment_amount occupation].freeze
 
-    def initialize(sheet:, scans:, export_path:, members: MembersFile.new, addresses: nil)
+    def initialize(sheet:, scans:, export_path:, members: MembersFile.new, addresses: nil, people: nil)
       @sheet = sheet
       @pages = scans.pages.index_by(&:name)
       @export_path = export_path
       @members = members
       @addresses = addresses
+      @people = people
       @token = SecureRandom.hex(16)
       update
     end
@@ -49,7 +51,7 @@ module Intake
 
     private
 
-    attr_reader :sheet, :pages, :export_path, :members, :addresses, :token
+    attr_reader :sheet, :pages, :export_path, :members, :addresses, :people, :token
 
     def show(params, notice: nil)
       forms = sheet.forms
@@ -57,7 +59,7 @@ module Intake
       filter = params["filter"].presence_in(FILTERS) || "todo"
       listed = forms.select { |form| form.state == filter }
       form = params["name"] ? forms.find { |candidate| candidate["source_file"] == params["name"] } : listed.first
-      assigns = { form:, suggestions: suggestions(form), listed:, filter:, token:, counts: forms.map(&:state).tally, missing: @missing,
+      assigns = { form:, suggestions: suggestions(form, forms), listed:, filter:, token:, counts: forms.map(&:state).tally, missing: @missing,
                   notice: notice || (I18n.t("intake.review.still_refused") if params["refused"]) }
       answer(200, ActionController::Base.renderer.render(template: "intake/review", layout: false, assigns:), "text/html; charset=utf-8")
     end
@@ -78,34 +80,56 @@ module Intake
         form = current.find { |candidate| candidate["source_file"] == name }
         return answer(404, "") unless form
 
-        correct(form, params)
+        correct(form, current, params)
       end
       return redirect(name:, refused: 1) if params["decision"] != "aside" && forms.find { |form| form["source_file"] == name }.state == "todo"
 
       redirect(name: following(name, before, forms))
     end
 
-    # { field => [value proposed, its text] }, until someone has read the form again.
-    def suggestions(form)
+    # { name of the proposal => { text:, values: { field => value } } }, until someone has read the form again.
+    def suggestions(form, forms)
       return {} if form.nil? || form.reviewed?
 
+      { "person" => known_person(form), "membership_number" => number_by_place(form, forms), "address" => official_address(form), "email" => right_email(form) }.compact
+    end
+
+    def known_person(form)
+      values = people&.corrections(form)
+      { text: values.map { |field, value| "#{I18n.t("intake.fields.#{field}")} : #{value}" }.join(", "), values: } if values.present?
+    end
+
+    def number_by_place(form, forms)
+      place = form.number_by_place
+      return if place.nil? || place == form.number
+      return if form.number && forms.one? { |other| other.number == form.number && !other.set_aside? } && form.numbers_in_file.cover?(form.parsed_number[:number])
+
+      { text: place, values: { "membership_number" => place } }
+    end
+
+    def official_address(form)
       official = addresses&.suggestion(form)
+      { text: official.to_s, values: { "address" => official.address, "postal_code" => official.postal_code, "city" => official.city } } if official
+    end
+
+    def right_email(form)
       email = Contact.email_suggestion(form["email"], known: members.email_domains)
-      { "address" => official&.to_s, "email" => email }.compact
+      { text: email, values: { "email" => email } } if email
     end
 
-    # A proposal is taken only if its box was ticked and the field was not changed by hand as well.
-    def accept(form, params)
-      ticked = suggestions(form).select { |field, _text| params["accept_#{field}"] && params[field] == form[field] }
-      params["email"] = ticked["email"] if ticked.key?("email")
-      return unless ticked.key?("address")
+    # A proposal is taken only if its box was ticked, and never over a field changed by hand as well. An address goes
+    # with its postal code and town: all or nothing.
+    def accept(form, forms, params)
+      suggestions(form, forms).each do |name, proposal|
+        next unless params["accept_#{name}"]
 
-      official = addresses.suggestion(form)
-      params.merge!("address" => official.address, "postal_code" => official.postal_code, "city" => official.city)
+        untouched = proposal[:values].select { |field, _value| params.fetch(field, form[field]).to_s.squish == form[field].to_s }
+        params.merge!(untouched) if name == "person" || untouched.size == proposal[:values].size
+      end
     end
 
-    def correct(form, params)
-      accept(form, params)
+    def correct(form, forms, params)
+      accept(form, forms, params)
       GROUPS.values.flatten.each { |field| form[field] = params[field].to_s.squish if params.key?(field) }
       form["reviewed"] = params["decision"] == "aside" ? Form::ASIDE : "1"
     end
@@ -128,7 +152,7 @@ module Intake
       addresses&.prepare(sheet.forms)
       sheet.update do |forms|
         yield forms if block_given?
-        @missing = Checker.new(forms, members:, addresses:).call.missing_numbers
+        @missing = Checker.new(forms, members:, addresses:, people:).call.missing_numbers
       end
     end
 

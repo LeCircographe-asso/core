@@ -17,7 +17,7 @@ RSpec.describe Intake::Extraction do
     allow(Net::HTTP).to receive(:new).and_return(http)
     allow(http).to receive(:start).and_yield(http)
     reply(200, answer.to_json)
-    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: nil))
+    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: nil, handwriting: nil))
   end
 
   after do
@@ -41,7 +41,7 @@ RSpec.describe Intake::Extraction do
       body = JSON.parse(request.body)
       expect(request.path).to eq("/api/chat")
       expect(Base64.decode64(body.dig("messages", 0, "images", 0))).to eq("fake image a.png")
-      expect(body["format"]["required"]).to eq(Intake::Form::FIELDS - %w[handwritten uncertain_fields])
+      expect(body["format"]["required"]).to eq(Intake::Form::FIELDS - %w[reduced_rate_reason handwritten uncertain_fields])
       models << body["model"]
     end
     expect(models).to eq([ Intake::OllamaClient::DEFAULT_MODEL, Intake::MembershipFormExtractor::SECOND_MODEL ])
@@ -60,7 +60,7 @@ RSpec.describe Intake::Extraction do
     marks = Intake::PrintedForm::Reading.new(doubtful: %w[payment_amount], answers: {
       "occupation" => nil, "image_rights" => "oui", "payment_amount" => nil, "payment_method" => nil, "newsletter" => "oui", "get_involved" => "non"
     })
-    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: marks))
+    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: marks, handwriting: nil))
     extract(limit: 1)
     reply(200, answer.merge("occupation" => "Cordiste").to_json)
     extract(limit: 1)
@@ -84,6 +84,22 @@ RSpec.describe Intake::Extraction do
     extract(limit: 1)
 
     expect(sheet.forms.sole.data).to include("postal_code" => "31200", "uncertain_fields" => "postal_code")
+  end
+
+  it "reads the handwriting a third time, enlarged, and keeps what two readings agree on" do
+    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: nil, handwriting: "enlarged"))
+    read = { "enlarged" => { "last_name" => "Dupont", "specialty" => "Jonglerie", "city" => "Albi" }, "first" => { "last_name" => "Dupond", "specialty" => "Jongleur", "city" => "Alby" },
+             "second" => { "last_name" => "DUPONT", "specialty" => "..J.o.n.g.l.e.r.i.e..", "city" => "Alba" } }
+    allow(http).to receive(:request) do |request|
+      body = JSON.parse(request.body)
+      reader = if Base64.decode64(body.dig("messages", 0, "images", 0)) == "enlarged" then "enlarged"
+      else body["model"] == Intake::MembershipFormExtractor::SECOND_MODEL ? "second" : "first"
+      end
+      instance_double(Net::HTTPResponse, code: "200", body: { message: { content: answer.merge(read[reader]).to_json } }.to_json)
+    end
+    extract(limit: 1)
+
+    expect(sheet.forms.sole.data).to include("last_name" => "Dupont", "specialty" => "Jonglerie", "city" => "Albi", "uncertain_fields" => "city")
   end
 
   it "keeps the answers of the model for another kind of sheet, to be read again by a person" do

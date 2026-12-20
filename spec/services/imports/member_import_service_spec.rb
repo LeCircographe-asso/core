@@ -176,6 +176,32 @@ RSpec.describe Imports::MemberImportService do
     expect(run_import(import_csv_line(payment_method: "Autre")).import_rows.sole).to be_duplicate
   end
 
+  it "records why the rate was reduced, so that the front desk does not ask again" do
+    people = run_import(
+      import_csv_line(reduced_rate_reason: "RSA"),
+      import_csv_line(member_number: "25C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111", reduced_rate_reason: "Autre"),
+      import_csv_line(member_number: "25C003", first_name: "Max", email: "max@example.test", phone: "0622222222")
+    ).import_rows.map(&:person)
+
+    expect(people.map { |person| [ person.reduced_rate_eligible, person.reduced_rate_reason, person.reduced_rate_proof ] })
+      .to eq([ [ true, "RSA", nil ], [ true, "Autre", "Import CSV" ], [ false, nil, nil ] ])
+  end
+
+  it "adds the reason to a member who renews, and never replaces one already recorded" do
+    run_import(import_csv_line)
+    person = run_import(import_csv_line(member_number: "26C014", payment_date: "15/01/2026", reduced_rate_reason: "Étudiant")).import_rows.sole.person
+    expect(person.reload).to have_attributes(reduced_rate_eligible: true, reduced_rate_reason: "Étudiant")
+
+    person.member_number_histories.where(member_number: "26C014").delete_all
+    person.update!(member_number: "25C001")
+    run_import(import_csv_line(member_number: "26C015", payment_date: "16/01/2026", reduced_rate_reason: "RSA"))
+    expect(person.reload.reduced_rate_reason).to eq("Étudiant")
+  end
+
+  it "refuses an unknown reason instead of losing it" do
+    expect(run_import(import_csv_line(reduced_rate_reason: "Chômage")).import_rows.sole).to have_attributes(status: "error", message: include("Chômage", "RSA"))
+  end
+
   it "reads the emergency contact by its header, never another column that comes after the date" do
     contact = [ "Paul Dupont", "0655555555" ]
     person = run_import(import_csv_line(birth_date: "01/01/2015", emergency_contact: contact)).import_rows.sole.person

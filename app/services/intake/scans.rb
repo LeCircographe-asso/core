@@ -13,11 +13,11 @@ module Intake
     Error = Class.new(StandardError)
     # `name` is what the sheet calls it: "a.png", or "forms.pdf p.012".
     Page = Struct.new(:name, :path, :number) do
-      # Image bytes. A PDF page is drawn in memory, never written to the disk.
-      def read
+      # Image bytes. A PDF page is drawn in memory, never written to the disk; `zoom` draws it larger.
+      def read(zoom: 1)
         return path.binread unless number
 
-        Vips::Image.thumbnail("#{path}[page=#{number - 1}]", PAGE_WIDTH, height: PAGE_HEIGHT)
+        Vips::Image.thumbnail("#{path}[page=#{number - 1}]", PAGE_WIDTH * zoom, height: PAGE_HEIGHT * zoom)
                    .then { |image| image.has_alpha? ? image.flatten(background: 255) : image }.write_to_buffer(".png")
       rescue Vips::Error
         raise Error, "page #{number} cannot be drawn"

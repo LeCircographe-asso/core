@@ -96,6 +96,12 @@
         <% if @form["issues"] %>
           <div class="issues <%= @form["status"] %>"><ul><% @form["issues"].split(" ; ").each do |issue| %><li><%= issue %></li><% end %></ul></div>
         <% end %>
+        <% proposal = lambda do |name| %>
+          <% tag.label(class: "proposal") do %>
+            <% safe_join([ tag.input(type: "checkbox", name: "accept_#{name}", value: "1"), tag.span { safe_join([ t.(name == "person" ? :use_person : :use), " ", tag.strong(@suggestions[name][:text]) ]) } ]) %>
+          <% end %>
+        <% end %>
+        <%= proposal.call("person") if @suggestions.key?("person") %>
         <% Intake::ReviewApp::GROUPS.each do |group, fields| %>
           <fieldset>
             <legend><%= t.("groups.#{group}") %></legend>
@@ -112,9 +118,7 @@
                   <%= tag.input name: field, value: @form[field], autofocus: field == "last_name", data: { lpignore: true } %>
                 <% end %>
               </label>
-              <% if (proposal = @suggestions[field]) %>
-                <label class="proposal"><input type="checkbox" name="accept_<%= field %>" value="1"> <span><%= t.(:use) %> <strong><%= proposal %></strong></span></label>
-              <% end %>
+              <%= proposal.call(field) if @suggestions.key?(field) %>
             <% end %>
           </fieldset>
         <% end %>

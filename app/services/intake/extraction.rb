@@ -33,7 +33,7 @@ module Intake
     attr_reader :scans, :sheet, :extractor, :limit, :again
 
     def read(page)
-      form = Form.new(extractor.call(page.read).merge("source_file" => page.name))
+      form = Form.new(extractor.call(page.read, page.read(zoom: 2)).merge("source_file" => page.name))
       sheet.update do |forms|
         place = forms.index { |known| known["source_file"] == page.name }
         next forms << form unless place

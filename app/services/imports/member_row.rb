@@ -20,12 +20,13 @@ module Imports
       address: "Adresse", zip_code: "CP", town: "Ville", phone: "Téléphone", email: "Email", occupation: "Profession",
       specialty: "Spécialité", image_rights: "Droit image", newsletter: "Newsletter", get_involved: "Implication",
       amount: "Montant", payment_method: "Méthode", payment_date: "Date paiement",
-      emergency_contact_name: "Contact d'urgence", emergency_contact_phone: "Téléphone d'urgence"
+      emergency_contact_name: "Contact d'urgence", emergency_contact_phone: "Téléphone d'urgence",
+      reduced_rate_reason: "Motif tarif réduit"
     }.freeze
 
     # Colonnes en plus, reconnues à leur en-tête et jamais à leur place : le Google Sheet a déjà d'autres
     # colonnes après la date de paiement (« Remarques »).
-    OPTIONAL_KEYS = %i[emergency_contact_name emergency_contact_phone].freeze
+    OPTIONAL_KEYS = %i[emergency_contact_name emergency_contact_phone reduced_rate_reason].freeze
     KEYS = (COLUMNS.keys + OPTIONAL_KEYS).freeze
 
     # Protection contre les formules ajoutée par nos exports (« '+33… ») : retirée à la relecture.
@@ -69,7 +70,7 @@ module Imports
     end
 
     %w[member_number first_name last_name address zip_code town occupation specialty
-       emergency_contact_name emergency_contact_phone].each do |key|
+       emergency_contact_name emergency_contact_phone reduced_rate_reason].each do |key|
       define_method(key) { data[key] }
     end
 

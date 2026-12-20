@@ -20,7 +20,7 @@ module Intake
 
       content = text
       table = CSV.parse(content, headers: true, col_sep: separator_of(content))
-      missing = columns - table.headers.compact.map(&:strip)
+      missing = columns - Form::LATE_COLUMNS - table.headers.compact.map(&:strip)
       raise Error, "#{path.basename}: missing columns #{missing.join(', ')}" if missing.any?
 
       table.reject { |row| row.fields.all?(&:blank?) }.map do |row|
@@ -40,6 +40,15 @@ module Intake
       end
     end
 
+    # A copy beside the sheet, before anything that changes many forms at once.
+    def backup
+      return unless path.exist?
+
+      copy = path.dirname.join("backups", "#{path.basename('.csv')}-#{Time.current.strftime('%Y%m%d-%H%M%S')}.csv")
+      self.class.save(copy, path.binread)
+      copy
+    end
+
     def write(rows)
       self.class.save(path, CSV.generate(BOM.dup, col_sep: ";") do |csv|
         csv << columns
@@ -51,7 +60,7 @@ module Intake
     def self.save(path, content)
       path.dirname.mkpath
       temporary = path.sub_ext(".tmp")
-      File.open(temporary, "w", 0o600) { |file| file.write(content) }
+      File.open(temporary, "wb", 0o600) { |file| file.write(content) }
       temporary.rename(path)
     end
 

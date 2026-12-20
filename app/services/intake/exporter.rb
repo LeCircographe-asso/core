@@ -13,6 +13,11 @@ module Intake
       "Type de paiement", "Date", "Remarques"
     ].freeze
 
+    # One more column at the end, that the import knows by its header.
+    REASON = Imports::MemberRow::SHEET_HEADERS.fetch(:reduced_rate_reason)
+    # Not written until the association decides to keep it: it says something about a person's health.
+    KEPT_BACK = [ "Situation Handicap" ].freeze
+
     def initialize(forms, path:, members: MembersFile.new)
       @forms = forms
       @path = Pathname(path)
@@ -25,7 +30,7 @@ module Intake
       # As Google Sheets exports it: commas, no BOM, Windows line ends.
       Sheet.save(path, CSV.generate(row_sep: "\r\n") do |csv|
         csv << headers
-        ready.each { |form| csv << line(form).map { |value| Sheet.guard(value) }.fill(nil, HEADERS.size...headers.size) }
+        ready.each { |form| csv << headers.zip(line(form)).map { |header, value| Sheet.guard(header == REASON ? reason(form) : value) } }
       end)
       ready
     end
@@ -36,7 +41,7 @@ module Intake
 
     # Those of the spreadsheet at hand, as long as it still begins with the columns that the import reads.
     def headers
-      @headers ||= members.headers.then { |found| found && found.size >= HEADERS.size ? found : HEADERS }
+      @headers ||= members.headers.then { |found| found && found.size >= HEADERS.size ? found : HEADERS } | [ REASON ]
     end
 
     def line(form)
@@ -51,6 +56,8 @@ module Intake
 
     # "JEAN-PAUL" => "Jean-Paul"; "Anne-Lise de B" stays as it is.
     def name(text) = text.in?([ text.upcase, text.downcase ]) ? text.downcase.gsub(/\p{L}+/, &:capitalize) : text
+
+    def reason(form) = form["reduced_rate_reason"].presence_in(Person::REDUCED_RATE_REASONS - KEPT_BACK)
 
     def answer(text) = text&.capitalize
 

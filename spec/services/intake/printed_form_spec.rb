@@ -46,6 +46,31 @@ RSpec.describe Intake::PrintedForm do
                                   "newsletter" => "oui", "get_involved" => "non")
   end
 
+  it "reads why the rate is reduced, and leaves two reasons to a person" do
+    tick = ->(image, reason) { left, right, top, bottom = described_class::REASONS[reason]; image.draw_rect!([ 0 ], left + 6, top + 6, right - left - 12, bottom - top - 12, fill: true) }
+
+    expect(read { |image| tick.call(image, "RSA") }.answers["reduced_rate_reason"]).to eq("RSA")
+    both = read { |image| %w[RSA Étudiant].each { |reason| tick.call(image, reason) } }
+    expect(both).to have_attributes(doubtful: %w[reduced_rate_reason], answers: hash_excluding("reduced_rate_reason"))
+    expect(described_class::REASONS.keys - Person::REDUCED_RATE_REASONS).to be_empty
+  end
+
+  it "cuts the handwriting out of the larger drawing" do
+    image = page(turn: 0.8, shift: 9)
+    larger = Vips::Image.new_from_buffer(image, "").resize(2).write_to_buffer(".png")
+    cut = Vips::Image.new_from_buffer(described_class.new(image).handwriting(larger), "")
+
+    expect(cut.width).to be_between(2600, 2800)
+    expect(cut.height).to be_between(1300, 1500)
+    expect(described_class.new(Vips::Image.black(884, 1250).invert.write_to_buffer(".png")).handwriting(larger)).to be_nil
+  end
+
+  it "points at a trace in a box instead of deciding alone" do
+    reading = read { |image| image.draw_rect!([ 0 ], 154, 733, 1, 2, fill: true) }
+
+    expect(reading.doubtful).to eq(%w[newsletter])
+  end
+
   it "takes the other answer when one of two is crossed out" do
     expect(read { |image| stroke(image, 582, 618, 580) }.answers["image_rights"]).to eq("oui")
   end

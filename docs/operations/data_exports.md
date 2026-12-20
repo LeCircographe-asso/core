@@ -31,7 +31,7 @@ Adhésions en attente et autres catégories exclues ; seuls les paiements réuss
 offerte sort avec le prix de son tarif et la méthode « Offert » : l'import retrouve le tarif et enregistre
 une adhésion offerte (paiement offert à 0, motif « Import CSV »).
 
-Deux colonnes en plus, à la fin : `Contact d'urgence` et `Téléphone d'urgence`. L'import les reconnaît à leur
+Trois colonnes en plus, à la fin : `Contact d'urgence`, `Téléphone d'urgence` et `Motif tarif réduit`. L'import les reconnaît à leur
 en-tête, pas à leur place (le Google Sheet a déjà une colonne « Remarques » après la date de paiement).
 
 Avant l'envoi : `/admin/imports` liste les « Fiches à compléter » (naissance impossible, mineur sans contact

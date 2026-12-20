@@ -22,8 +22,26 @@ mettre `1` dans `reviewed`, puis `intake:export`. Une ligne `error` n'est jamais
 
 Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen3-vl:8b-instruct`), `INTAKE_SECOND_MODEL` (`qwen2.5vl:7b`).
 
-Chaque fiche est lue par les deux modèles : un champ qu'ils lisent différemment est signalé (en jaune sur la page). Une
-erreur faite par les deux passe donc inaperçue.
+Chaque fiche est lue trois fois : la page entière par les deux modèles, et la partie manuscrite agrandie par le premier.
+Ce que deux lectures sur trois disent est gardé. Un désaccord est signalé en jaune ; pour le numéro, la naissance,
+l'e-mail, le téléphone et le code postal, une seule lecture différente suffit. Une erreur commune passe inaperçue.
+
+## Mesurer la lecture
+
+`bin/rails "intake:measure[~/intake-data/scans]"` relit les fiches déjà corrigées et compte les écarts par champ. Elle
+n'affiche que des nombres et ne change rien.
+
+## Adhérents déjà connus
+
+Les fichiers `adherents*.csv` du dossier (par exemple `adherents_2025.csv`) servent à reconnaître quelqu'un : nom proche et
+même naissance, e-mail ou téléphone. Ce qui diffère de peu est proposé, à cocher ; une nouvelle adresse e-mail ou un
+nouveau numéro ne l'est pas.
+
+## Motif du tarif réduit
+
+Lu dans les cases en bas de la fiche, et écrit dans la colonne `Motif tarif réduit`, que l'import de l'admin reconnaît à
+son en-tête. « Situation Handicap » reste dans `intake.csv` et n'est pas exporté (`Exporter::KEPT_BACK`).
+`bin/rails "intake:reasons[~/intake-data/scans]"` remplit ce champ sur les fiches déjà lues, sans toucher au reste.
 
 ## Adresses, e-mails, téléphones
 
@@ -47,12 +65,13 @@ choix : profession, droit à l'image, 7 € / 10 €, mode de paiement, cases à
 réponses entourées sont laissées à une personne. Si la mise en page du bulletin change, refaire les images et les
 positions en haut de cette classe. Une feuille non reconnue est marquée « à relire en entier ».
 
-`AGAIN=1` devant `intake:extract` relit les fiches que personne n'a encore corrigées.
+`AGAIN=1` devant `intake:extract` relit les fiches que personne n'a encore corrigées. Une copie de `intake.csv` est gardée
+dans `backups/` avant, et à chaque ouverture de la page.
 
 ## Fichier produit
 
 `a_importer.csv` reprend l'onglet `2026_Export_CSV` : mêmes 19 colonnes (ou les en-têtes de `adherents.csv` s'il est
-là), noms, villes et e-mails en majuscules, dates `AAAA-MM-JJ`, `Oui` / `Non`, virgules, sans BOM. La cotisation et le
+là), puis `Motif tarif réduit`, noms, villes et e-mails en majuscules, dates `AAAA-MM-JJ`, `Oui` / `Non`, virgules, sans BOM. La cotisation et le
 contact d'urgence, sans colonne, vont dans « Remarques ».
 
 ## Règles

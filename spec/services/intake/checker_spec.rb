@@ -207,6 +207,14 @@ RSpec.describe Intake::Checker do
     expect([ right, unknown ].pluck("status")).to eq(%w[ok ok])
   end
 
+  it "points at a member already known" do
+    form = intake_form
+    people = instance_double(Intake::KnownPeople, corrections: { "last_name" => "Durand" })
+    described_class.new([ form ], members:, people:).call
+
+    expect(form.data).to include("status" => "warn", "issues" => issue(:known_person, details: "Nom : Durand"))
+  end
+
   it "warns about the fields that the two models read differently" do
     form = intake_form(uncertain_fields: "email | city", email: nil)
     check(form)

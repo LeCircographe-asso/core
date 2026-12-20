@@ -74,6 +74,19 @@ RSpec.describe Intake::ReviewApp do
     expect(sheet.forms.map(&:state)).to all(eq("ready"))
   end
 
+  it "proposes the place of the page for a doubtful number, and what a known member already gave" do
+    sheet.write([ intake_form("999", source_file: "scan 325 à 374.pdf p.004", last_name: "Durant", first_name: "Hugo", email: "hugo@example.test", address: nil) ])
+    dir.join("adherents_2025.csv").write(import_csv(import_csv_line(first_name: "Hugo", last_name: "Durand", email: "hugo@example.test")))
+    app = described_class.new(sheet:, scans: Intake::Scans.new(dir.join("scans")), export_path: dir.join("a_importer.csv"), people: Intake::KnownPeople.new(dir),
+                              members: Intake::MembersFile.new(dir.join("adherents.csv")))
+    allow(self).to receive(:app).and_return(app)
+    expect(page.css(".proposal").map { |label| label.text.squish }).to eq([ "Déjà connu, reprendre : Nom : Durand", "Utiliser : 26C328" ])
+
+    send_form("/save", name: "scan 325 à 374.pdf p.004", accept_person: "1", accept_membership_number: "1", decision: "save")
+
+    expect(sheet.forms.sole.data).to include("membership_number" => "26C328", "last_name" => "Durand")
+  end
+
   it "sets a page aside, then writes the file to import once everything is read" do
     send_form("/save", name: "330.png", decision: "aside")
     send_form("/save", name: "331.png", decision: "save")

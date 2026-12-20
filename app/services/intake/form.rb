@@ -4,9 +4,12 @@ module Intake
   # One line of the sheet: what was read on a form, then the result of the check and the human review.
   class Form
     FIELDS = %w[membership_number last_name first_name birth_date email phone address postal_code city
-                form_date payment_amount payment_method pass_product tickets_used occupation specialty image_rights newsletter
+                form_date payment_amount payment_method reduced_rate_reason pass_product tickets_used occupation specialty image_rights newsletter
                 get_involved emergency_contact_name emergency_contact_phone handwritten uncertain_fields].freeze
     COLUMNS = [ "source_file", *FIELDS, "status", "issues", "reviewed" ].freeze
+    # Added since the first forms were read: their sheet does not have them.
+    LATE_COLUMNS = %w[reduced_rate_reason].freeze
+    TEXTS = %w[last_name first_name address city occupation specialty emergency_contact_name].freeze
     LIST_SEPARATOR = " | "
     # As written in the spreadsheet of 2026.
     PAYMENT_METHODS = {
@@ -22,7 +25,11 @@ module Intake
 
     def initialize(data)
       @data = COLUMNS.index_with { |column| data[column].to_s.strip.presence }
+      TEXTS.each { |field| @data[field] = Contact.text(@data[field]) }
+      %w[birth_date form_date].each { |field| @data[field] = Contact.date(@data[field]) }
       %w[phone emergency_contact_phone].each { |field| @data[field] = Contact.phone(@data[field]) }
+      @data["postal_code"] = Contact.postal_code(@data["postal_code"])
+      @data["membership_number"] = number || @data["membership_number"]
       @data["email"] = Contact.email(@data["email"])
       @data["payment_method"] = known_payment_method || @data["payment_method"]
       @data["payment_amount"] = plain_amount || @data["payment_amount"]
@@ -36,12 +43,17 @@ module Intake
       data[column] = value.presence
     end
 
-    # "325" => "26C325", "26u 012" => "26U012", nil when it is not a member number.
+    # Always the year, a C and three digits on these forms: "325", "26 C 358", "26<358" and "260358" (the C read as a
+    # 0) all give 26C325 or 26C358. A whole number of another kind ("26U012") is kept. nil when it cannot be told.
     def number
       text = self["membership_number"].to_s.upcase.gsub(/[^0-9A-Z]/, "")
-      return format("%02dC%03d", Intake.year % 100, text.to_i) if text.match?(/\A\d{1,3}\z/)
+      return text if MemberNumbers.valid_format?(text)
 
-      text if MemberNumbers.valid_format?(text)
+      year = format("%02d", Intake.year % 100)
+      text = text.sub(/(?<=C).{3}\z/) { |tail| tail.tr("OQDILSBZ", "00011582") }
+      digits = text.delete("^0-9")
+      whole = text.match?(/C\d{3}\z/) || (digits.start_with?(year) && digits.size.between?(5, 6)) || text.match?(/\A\d{1,3}\z/)
+      format("#{year}C%03d", digits.last(3).to_i) if whole
     end
 
     # Numbers announced by the name of the PDF, nil when it has none.

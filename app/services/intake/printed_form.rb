@@ -30,6 +30,13 @@ module Intake
     BOXES = { "newsletter" => [ 144, 166, 723, 747 ], "get_involved" => [ 144, 166, 753, 777 ] }.freeze
 
     PIECE = 110          # the lines are looked for in short pieces, which stay alike when the page is askew
+    # Why the rate is reduced, in the words of Person::REDUCED_RATE_REASONS.
+    REASONS = {
+      "Mineur" => [ 143, 165, 891, 914 ], "RSA" => [ 254, 277, 891, 914 ], "Situation Handicap" => [ 342, 364, 891, 914 ], "Étudiant" => [ 527, 549, 891, 914 ]
+    }.freeze
+    # Where people write by hand: the frame of the number, then from the name to the discipline.
+    NUMBER_FRAME = [ 520, 712, 104, 162 ].freeze
+    IDENTITY = [ 122, 830, 256, 548 ].freeze
     SEARCH = 48          # how far from its place a piece is looked for
     LIKENESS = 0.5       # correlation above which it is the same text
     MAX_GAP = 3.0        # distance allowed between a piece and the place given by the others
@@ -40,7 +47,8 @@ module Intake
     DOUBTFUL = 0.45
     BELOW = 0.4
     CROSSED = 0.93       # a line of pixels this dark from one end of the word to the other crosses it out
-    TICKED = 0.035
+    TICKED = 0.012       # share of ink in a box: none in an empty one, 0.026 for the faintest tick seen
+    TRACE = (0.004..0.02) # a speck or a faint tick: for a person to look at
 
     Reading = Struct.new(:answers, :doubtful, keyword_init: true)
 
@@ -61,8 +69,26 @@ module Intake
         answers[field], sure = choose(words)
         doubtful << field unless sure
       end
-      BOXES.each { |field, box| answers[field] = ink_in(box) > TICKED ? "oui" : "non" }
+      BOXES.each do |field, box|
+        ink = ink_in(box)
+        answers[field] = ink > TICKED ? "oui" : "non"
+        doubtful << field if TRACE.cover?(ink)
+      end
+      reasons = reduced_rate_reasons
+      answers["reduced_rate_reason"] = reasons.first if reasons.one?
+      doubtful << "reduced_rate_reason" if reasons.many?
       Reading.new(answers:, doubtful:)
+    end
+
+    # The boxes ticked under "Si tarif réduit merci de préciser", nil on another sheet.
+    def reduced_rate_reasons = place && REASONS.select { |_reason, box| ink_in(box) > TICKED }.keys
+
+    # Image bytes: only the handwriting, cut out of the same page drawn larger. nil on another sheet.
+    def handwriting(larger)
+      return unless place
+
+      source = Vips::Image.new_from_buffer(larger, "").colourspace(:b_w).extract_band(0)
+      source.then { |image| cut(image, NUMBER_FRAME).join(cut(image, IDENTITY), :vertical, expand: true, shim: 20, background: 255) }.write_to_buffer(".png")
     end
 
     # How the words of a line are marked, to adjust the limits above.
@@ -114,6 +140,14 @@ module Intake
       left, right, top, bottom = box
       dark = dark_pixels(left + 5, right - 5, top + 5, bottom - 5)
       dark.flatten.count(true).fdiv(dark.flatten.size)
+    end
+
+    def cut(image, (left, right, top, bottom))
+      zoom = image.width.fdiv(LAYOUT_WIDTH)
+      corners = [ left, right ].product([ top, bottom ]).map { |x, y| locate(Complex(x, y)) * zoom }
+      x, far_x = corners.map(&:real).minmax.map { |value| value.round.clamp(0, image.width - 1) }
+      y, far_y = corners.map(&:imaginary).minmax.map { |value| value.round.clamp(0, image.height - 1) }
+      image.crop(x, y, far_x - x + 1, far_y - y + 1)
     end
 
     # Rows of booleans. The turn of the page is followed along the word, so that a band stays off the letters.

@@ -17,12 +17,40 @@ namespace :intake do
   task :extract, [ :scans_dir ] => :environment do |_task, args|
     Intake::Scans.allow_pdf!
     limit = Integer(ENV["LIMIT"]) if ENV["LIMIT"].present?
+    puts "Copy kept: #{sheet.call.backup}" if ENV["AGAIN"].present?
     extraction = Intake::Extraction.new(scans_dir: args[:scans_dir] || Intake.data_dir.join("scans"), sheet: sheet.call, limit:, again: ENV["AGAIN"].present?)
     result = extraction.call { |position, total, error| puts "#{position}/#{total} #{error ? "failed: #{error}" : 'read'}" }
     puts "#{result.read} read, #{result.failed} failed, #{result.remaining} left to read."
     puts "#{result.unsupported} files are neither PDF, PNG nor JPEG and were left out." if result.unsupported.positive?
   rescue Intake::OllamaClient::Unavailable, ArgumentError => e
     abort e.message
+  end
+
+  desc "Read again the forms that a person corrected and count the differences by field (changes nothing; LIMIT=n)"
+  task :measure, [ :scans_dir ] => :environment do |_task, args|
+    Intake::Scans.allow_pdf!
+    limit = Integer(ENV["LIMIT"]) if ENV["LIMIT"].present?
+    measure = Intake::Measure.new(scans_dir: args[:scans_dir] || Intake.data_dir.join("scans"), forms: existing_forms.call, limit:)
+    abort "No form was saved in the review page yet." if measure.forms.empty?
+
+    lines = measure.call { |position| print "\r#{position}/#{measure.forms.size}" }
+    puts "\n#{'field'.ljust(20)}right  differs, reported  differs, not reported  reported for nothing"
+    lines.each { |field, line| puts "#{field.ljust(20)}#{line.right.to_s.rjust(5)}#{line.reported.to_s.rjust(19)}#{line.missed.to_s.rjust(23)}#{line.needless.to_s.rjust(22)}" }
+  rescue Intake::OllamaClient::Unavailable, ArgumentError => e
+    abort e.message
+  end
+
+  desc "Fill in why the rate is reduced on the forms already read, from the boxes ticked (changes no other field)"
+  task :reasons, [ :scans_dir ] => :environment do |_task, args|
+    Intake::Scans.allow_pdf!
+    pages = Intake::Scans.new(args[:scans_dir] || Intake.data_dir.join("scans")).pages.index_by(&:name)
+    wanted = existing_forms.call.select { |form| form["reduced_rate_reason"].nil? && pages.key?(form["source_file"]) }.pluck("source_file")
+    found = wanted.index_with { |name| Array(Intake::PrintedForm.new(pages[name].read).reduced_rate_reasons) }
+    puts "Copy kept: #{sheet.call.backup}"
+    sheet.call.update do |forms|
+      forms.each { |form| form["reduced_rate_reason"] ||= found[form["source_file"]].first if found[form["source_file"]]&.one? }
+    end
+    puts "#{found.values.count(&:one?)} reasons filled in, #{found.values.count(&:many?)} forms with several boxes ticked, #{wanted.size} forms looked at."
   end
 
   desc "Check intake.csv against itself, adherents.csv and the prices, and write status and issues in it"
@@ -32,7 +60,7 @@ namespace :intake do
     book = addresses.call
     book&.prepare(existing_forms.call)
     puts "The addresses were not all compared: #{book.error}" if book&.error
-    sheet.call.update { |forms| result = quietly.call { Intake::Checker.new(forms, members:, addresses: book).call } }
+    sheet.call.update { |forms| result = quietly.call { Intake::Checker.new(forms, members:, addresses: book, people: Intake::KnownPeople.new(Intake.data_dir)).call } }
     puts "adherents.csv is not in #{Intake.data_dir}: the forms were not compared with the members' spreadsheet." unless members.exist?
     puts %w[ok warn error known].map { |status| "#{status}: #{result.counts.fetch(status, 0)}" }.join(", ")
     puts "No form for: #{result.missing_numbers.join(', ')}" if result.missing_numbers.any?
@@ -46,9 +74,11 @@ namespace :intake do
     Intake::Scans.allow_pdf!
     Rails.logger.level = Logger::WARN
     scans = Intake::Scans.new(args[:scans_dir] || Intake.data_dir.join("scans"))
+    sheet.call.backup
     puts "Comparing the addresses with the national address base..."
     book = addresses.call
-    app = Intake::ReviewApp.new(sheet: sheet.call, scans:, export_path: Intake.data_dir.join("a_importer.csv"), addresses: book)
+    app = Intake::ReviewApp.new(sheet: sheet.call, scans:, export_path: Intake.data_dir.join("a_importer.csv"), addresses: book,
+                                people: Intake::KnownPeople.new(Intake.data_dir))
     puts "The addresses were not all compared: #{book.error}" if book&.error
     server = Puma::Server.new(app)
     server.add_tcp_listener("127.0.0.1", Intake::ReviewApp::PORT)
