@@ -49,4 +49,5 @@ Les pages publiques ont une **photo de fond fixe** : elle ne défile pas, ce son
 
 - Sur téléphone, avec de vraies captures d'écran défilé (le fond fixe n'apparaît pas sur une capture « page entière »).
 - Contraste : Lighthouse ou `npx @axe-core/cli`, 4,5:1 au minimum pour le texte.
+- Pas de petit texte en vert transparent (`text-brand-primary/70` : 3,7:1 sur blanc, trop pâle). Le vert plein donne 7,7:1. La transparence reste possible pour un pictogramme.
 - Ménage CSS censé ne rien changer : comparer les styles calculés avant/après.
