@@ -1,65 +1,25 @@
-<div class="bg-white rounded-lg border border-gray-200 shadow-sm mb-4 overflow-hidden">
-  <div class="px-4 py-2 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between">
-    <span class="text-xs font-semibold uppercase tracking-widest text-brand-primary/70">Vue d'ensemble</span>
-    <span class="text-xs text-gray-400 tabular-nums"><%= l(Date.current, format: "%-d %B %Y") %></span>
-  </div>
-
-  <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:divide-x sm:divide-gray-100">
-
-    <%# Groupe — Adhésions %>
-    <div class="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-stretch sm:divide-x sm:divide-gray-100 wide:flex-5 wide:*:flex-1">
-      <%= link_to admin_members_path, class: "group flex flex-col justify-center px-4 py-3 hover:bg-gray-50 transition-colors min-w-[5.5rem]" do %>
-        <span class="text-xs font-semibold uppercase tracking-widest text-brand-primary/70 whitespace-nowrap">Actives</span>
-        <span class="text-2xl font-bold text-gray-900 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:memberships_active] %></span>
-      <% end %>
-      <% stats[:memberships_by_category].each do |category, count| %>
-        <div class="flex flex-col justify-center px-4 py-3 min-w-[4.5rem]">
-          <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap"><%= category.name %></span>
-          <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= count %></span>
-        </div>
-      <% end %>
-      <div class="flex flex-col justify-center px-4 py-3 min-w-[5rem]">
-        <span class="text-xs font-semibold uppercase tracking-widest <%= stats[:memberships_expiring_30] > 0 ? 'text-amber-500' : 'text-gray-400' %> whitespace-nowrap" title="Adhésions expirant dans les 30 prochains jours">Exp. 30j</span>
-        <span class="text-xl font-bold <%= stats[:memberships_expiring_30] > 0 ? 'text-amber-600' : 'text-gray-800' %> tabular-nums leading-tight"><%= stats[:memberships_expiring_30] %></span>
-      </div>
-      <div class="flex flex-col justify-center px-4 py-3 min-w-[5rem]">
-        <span class="text-xs font-semibold uppercase tracking-widest <%= stats[:memberships_expired] > 0 ? 'text-red-400' : 'text-gray-400' %> whitespace-nowrap">Expirées</span>
-        <span class="text-xl font-bold <%= stats[:memberships_expired] > 0 ? 'text-red-500' : 'text-gray-800' %> tabular-nums leading-tight"><%= stats[:memberships_expired] %></span>
-      </div>
+<%# Chiffres du tableau de bord. Rendu aussi par diffusion (sans utilisateur connecté) : pas de current_user ici.
+    [libellé, chiffre, détails, adresse] ; les détails en alerte sont ceux qui demandent une relance. %>
+<% scope = "admin.dashboard.stats" %>
+<% cards = [
+     [ :memberships, stats[:memberships_active], stats[:memberships_by_category].map { |category, count| "#{category.name} #{count}" }.join(" · "), admin_members_path ],
+     [ :to_renew, stats[:memberships_expiring_30], t("#{scope}.expired", count: stats[:memberships_expired]), admin_members_path ],
+     [ :contributions, stats[:contributions_active], nil, nil ],
+     [ :revenue, euros(stats[:revenue_month_cents], decimals: false), t("#{scope}.revenue_hint"), nil ],
+     [ :people, stats[:persons], t("#{scope}.people_hint", accounts: stats[:users], today: stats[:new_members_today]), admin_members_path ]
+   ] %>
+<dl class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-4">
+  <% cards.each do |key, value, hint, path| %>
+    <div class="surface-card relative p-4 first:col-span-2 lg:first:col-span-1 <%= "transition-shadow hover:shadow-lg" if path %>">
+      <dt class="text-sm font-medium text-gray-600">
+        <% if path %>
+          <%= link_to t("#{scope}.#{key}"), path, class: "after:absolute after:inset-0 hover:text-brand-primary" %>
+        <% else %>
+          <%= t("#{scope}.#{key}") %>
+        <% end %>
+      </dt>
+      <dd class="mt-1 text-2xl font-bold tabular-nums <%= key == :to_renew && value.positive? ? "text-amber-700" : "text-gray-900" %>"><%= value %></dd>
+      <% if hint.present? %><dd class="mt-1 text-xs text-gray-500"><%= hint %></dd><% end %>
     </div>
-
-    <%# Groupe — Cotisations %>
-    <div class="flex flex-col justify-center px-4 py-3 min-w-[5.5rem] wide:flex-1">
-      <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Cotisations</span>
-      <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= stats[:contributions_active] %></span>
-      <span class="text-xs text-gray-400 whitespace-nowrap">actives</span>
-    </div>
-
-    <%# Groupe — Membres / Comptes %>
-    <div class="contents sm:flex sm:items-stretch sm:divide-x sm:divide-gray-100 wide:flex-2 wide:*:flex-1">
-      <%= link_to admin_members_path, class: "group flex flex-col justify-center px-4 py-3 hover:bg-gray-50 transition-colors min-w-[4.5rem]" do %>
-        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Personnes</span>
-        <span class="text-xl font-bold text-gray-800 group-hover:text-brand-primary tabular-nums leading-tight"><%= stats[:persons] %></span>
-      <% end %>
-      <div class="flex flex-col justify-center px-4 py-3 min-w-[4.5rem]">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap">Comptes</span>
-        <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= stats[:users] %></span>
-      </div>
-    </div>
-
-    <%# Groupe — Finances %>
-    <div class="flex flex-col justify-center px-4 py-3 min-w-[6rem] wide:flex-1">
-      <span class="text-xs font-semibold uppercase tracking-widest text-gray-400 whitespace-nowrap" title="Recettes encaissées ce mois-ci (adhésions, cotisations, dons)">Ce mois</span>
-      <span class="text-xl font-bold text-gray-800 tabular-nums leading-tight"><%= euros(stats[:revenue_month_cents], decimals: false) %></span>
-      <span class="text-xs text-gray-400 whitespace-nowrap">recettes</span>
-    </div>
-
-    <%# Aujourd'hui %>
-    <div class="flex flex-col justify-center px-4 py-3 min-w-[5rem] wide:flex-1">
-      <span class="text-xs font-semibold uppercase tracking-widest <%= stats[:new_members_today] > 0 ? 'text-brand-primary/70' : 'text-gray-400' %> whitespace-nowrap" title="Nouveaux adhérents créés aujourd'hui">Auj.</span>
-      <span class="text-xl font-bold <%= stats[:new_members_today] > 0 ? 'text-brand-primary' : 'text-gray-800' %> tabular-nums leading-tight"><%= stats[:new_members_today] %></span>
-      <span class="text-xs text-gray-400 whitespace-nowrap">nouveaux</span>
-    </div>
-
-  </div>
-</div>
+  <% end %>
+</dl>
