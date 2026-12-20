@@ -94,6 +94,9 @@ module Intake
     # How the words of a line are marked, to adjust the limits above.
     def scores(field) = CHOICES.fetch(field).transform_values { |word| [ around(word).round(2), crossed?(word) ] }
 
+    # Share of ink in a box to tick, to adjust TICKED and TRACE.
+    def box_ink(field) = ink_in(BOXES.fetch(field)).round(4)
+
     private
 
     attr_reader :page, :small

@@ -31,6 +31,10 @@ l'e-mail, le téléphone et le code postal, une seule lecture différente suffit
 `bin/rails "intake:measure[~/intake-data/scans]"` relit les fiches déjà corrigées et compte les écarts par champ. Elle
 n'affiche que des nombres et ne change rien.
 
+`bin/rails "intake:ink[~/intake-data/scans]"` fait la même chose en quelques secondes, sans IA, pour ce qui est entouré
+ou coché : elle liste les pages où l'encre mesurée dit autre chose que la fiche validée, avec la mesure, et la quantité
+d'encre dans les cases. Elle n'affiche ni nom ni écriture (une profession écrite à la main est masquée).
+
 ## Adhérents déjà connus
 
 Les fichiers `adherents*.csv` du dossier (par exemple `adherents_2025.csv`) servent à reconnaître quelqu'un : nom proche et

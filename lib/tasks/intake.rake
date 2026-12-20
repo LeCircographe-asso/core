@@ -40,6 +40,21 @@ namespace :intake do
     abort e.message
   end
 
+  # Prints page names, printed answers and numbers only.
+  desc "Compare what is ringed or ticked on the forms a person corrected with the ink measured (no AI, changes nothing)"
+  task :ink, [ :scans_dir ] => :environment do |_task, args|
+    Intake::Scans.allow_pdf!
+    check = Intake::InkCheck.new(scans_dir: args[:scans_dir] || Intake.data_dir.join("scans"), forms: existing_forms.call)
+    abort "No form was saved in the review page yet." if check.looked_at.zero?
+
+    result = check.call { |position| print "\r#{position}/#{check.looked_at}" }
+    puts "\n#{result.not_printed.size} pages without the printed form found: #{result.not_printed.join(', ')}" if result.not_printed.any?
+    puts "\n#{result.gaps.size} differences (page | field | validated | read from the ink | ink measured):"
+    result.gaps.each { |gap| puts [ gap.page, gap.field, gap.validated || "-", gap.read || "-", gap.ink.inspect ].join(" | ") }
+    puts "\nInk in the boxes (a tick is counted above #{Intake::PrintedForm::TICKED}):"
+    result.box_levels.each { |field, levels| levels.each { |answer, inks| puts "#{field} #{answer.presence || '-'}: #{inks.sort.join(' ')}" } }
+  end
+
   desc "Fill in why the rate is reduced on the forms already read, from the boxes ticked (changes no other field)"
   task :reasons, [ :scans_dir ] => :environment do |_task, args|
     Intake::Scans.allow_pdf!

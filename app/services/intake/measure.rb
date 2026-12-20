@@ -36,13 +36,22 @@ module Intake
     def compare(corrected, read, lines)
       FIELDS.each do |field|
         line = lines[field]
-        flagged = read.uncertain_fields.include?(field)
+        flagged = read.uncertain_fields.include?(field) || refused?(read, field)
         if signs(field, corrected[field]) == signs(field, read[field])
           line.right += 1
           line.needless += 1 if flagged
         else
           flagged ? line.reported += 1 : line.missed += 1
         end
+      end
+    end
+
+    # The check stops a form without a payment method or an amount: the page points at them too.
+    def refused?(read, field)
+      case field
+      when "payment_method" then read.member_row.payment_method.nil?
+      when "payment_amount" then read.member_row.amount_cents.zero?
+      else false
       end
     end
 
