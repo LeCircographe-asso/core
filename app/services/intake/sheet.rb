@@ -10,9 +10,8 @@ module Intake
     BOM = "\uFEFF"
     FORMULA = /\A[=+\-@]/
 
-    def initialize(path, columns: Form::COLUMNS, separator: ";")
+    def initialize(path, columns: Form::COLUMNS)
       @path = Pathname(path)
-      @separator = separator
       @columns = columns
     end
 
@@ -41,21 +40,27 @@ module Intake
       end
     end
 
-    # Through a temporary file: a crash never leaves half a sheet. Readable by its owner only.
     def write(rows)
-      content = CSV.generate(BOM.dup, col_sep: separator) do |csv|
+      self.class.save(path, CSV.generate(BOM.dup, col_sep: ";") do |csv|
         csv << columns
-        rows.each { |row| csv << columns.map { |column| guard(row[column]) } }
-      end
+        rows.each { |row| csv << columns.map { |column| self.class.guard(row[column]) } }
+      end)
+    end
+
+    # Through a temporary file: a crash never leaves half a sheet. Readable by its owner only.
+    def self.save(path, content)
       path.dirname.mkpath
       temporary = path.sub_ext(".tmp")
       File.open(temporary, "w", 0o600) { |file| file.write(content) }
       temporary.rename(path)
     end
 
+    # A spreadsheet would run a cell that starts like a formula, and turn "+33…" into a number.
+    def self.guard(value) = value.to_s.match?(FORMULA) ? "'#{value}" : value
+
     private
 
-    attr_reader :path, :columns, :separator
+    attr_reader :path, :columns
 
     def text
       content = path.binread.force_encoding("UTF-8")
@@ -66,11 +71,6 @@ module Intake
     def separator_of(content)
       header = content.lines.first.to_s
       [ ";", "\t", "," ].max_by { |candidate| header.count(candidate) }
-    end
-
-    # A spreadsheet would run a cell that starts like a formula, and turn "+33…" into a number.
-    def guard(value)
-      value.to_s.match?(FORMULA) ? "'#{value}" : value
     end
   end
 end

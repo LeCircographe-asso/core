@@ -11,11 +11,11 @@ namespace :intake do
   end
 
   # LIMIT=10 bin/rails "intake:extract[~/intake-data/scans]"
-  desc "Read the scanned forms with the local AI into intake.csv (LIMIT=n for a first try; starts again where it stopped)"
+  desc "Read the scanned forms with the local AI into intake.csv (LIMIT=n for a first try; AGAIN=1 to read once more those nobody corrected)"
   task :extract, [ :scans_dir ] => :environment do |_task, args|
     Intake::Scans.allow_pdf!
     limit = Integer(ENV["LIMIT"]) if ENV["LIMIT"].present?
-    extraction = Intake::Extraction.new(scans_dir: args[:scans_dir] || Intake.data_dir.join("scans"), sheet: sheet.call, limit:)
+    extraction = Intake::Extraction.new(scans_dir: args[:scans_dir] || Intake.data_dir.join("scans"), sheet: sheet.call, limit:, again: ENV["AGAIN"].present?)
     result = extraction.call { |position, total, error| puts "#{position}/#{total} #{error ? "failed: #{error}" : 'read'}" }
     puts "#{result.read} read, #{result.failed} failed, #{result.remaining} left to read."
     puts "#{result.unsupported} files are neither PDF, PNG nor JPEG and were left out." if result.unsupported.positive?

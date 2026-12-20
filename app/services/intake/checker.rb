@@ -39,17 +39,10 @@ module Intake
       check_other_forms
       known = check_members
       warn(:handwritten) if form["handwritten"] == "oui"
-      uncertain = uncertain_fields
-      warn(:uncertain, fields: uncertain.map { |field| label(field) }.join(", ")) if uncertain.any?
+      warn(:uncertain, fields: form.uncertain_fields.map { |field| label(field) }.join(", ")) if form.uncertain_fields.any?
 
       form["status"] = known ? "known" : status
       form["issues"] = known ? I18n.t("intake.issues.already_in_file") : @issues.map(&:last).join(" ; ")
-    end
-
-    # The model also calls uncertain what is simply empty. An empty email or phone is the only one kept: the other
-    # fields that matter are already reported when they are missing.
-    def uncertain_fields
-      @form.uncertain_fields.select { |field| field.in?(%w[email phone]) || (field.in?(Form::COLUMNS) && @form[field]) }
     end
 
     def status
@@ -77,7 +70,6 @@ module Intake
 
       warn(:number_out_of_range, first: EXPECTED_NUMBERS.first, last: EXPECTED_NUMBERS.last) if EXPECTED_NUMBERS.exclude?(number[:number])
       check_number_in_file(number[:number])
-      warn(:type_mismatch, type: @form["membership_type"]) if I18n.transliterate(@form["membership_type"].to_s).match?(/basique|simple/i)
     end
 
     def check_number_in_file(number)
@@ -146,7 +138,10 @@ module Intake
       error(:phone_invalid, value: phone) if phone && !phone.match?(Person::PHONE_FORMAT)
       # A spreadsheet drops the first 0 of a number.
       warn(:phone_length, value: phone) if phone&.match?(Person::PHONE_FORMAT) && !phone.start_with?("+", "00") && phone.delete("^0-9").size != 10
-      warn(:postal_code_length, value: postal_code) if postal_code && !postal_code.match?(/\A\d{5}\z/)
+      return (warn(:postal_code_length, value: postal_code) if postal_code) unless postal_code&.match?(/\A\d{5}\z/)
+
+      usual = members.postal_codes(@form["city"])
+      warn(:postal_code_unusual, city: @form["city"], usual: usual.first(6).join(", ")) if usual.any? && usual.none? { |code| code[0, 2] == postal_code[0, 2] }
     end
 
     def check_payment

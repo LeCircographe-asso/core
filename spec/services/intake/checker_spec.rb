@@ -72,13 +72,11 @@ RSpec.describe Intake::Checker do
     expect(copy.state).to eq("aside")
   end
 
-  it "warns about a number out of the expected ones, or of the other kind of membership" do
+  it "warns about a number out of the expected ones" do
     out = intake_form("600")
-    other_kind = intake_form("331", membership_type: "Adhésion basique")
-    check(out, other_kind)
+    check(out)
 
     expect(out.data).to include("status" => "warn", "issues" => issue(:number_out_of_range, first: 325, last: 522))
-    expect(other_kind["issues"]).to eq(issue(:type_mismatch, type: "Adhésion basique"))
   end
 
   it "spots a date far from its neighbors without blaming them, and suggests theirs when it is missing" do
@@ -153,7 +151,7 @@ RSpec.describe Intake::Checker do
   end
 
   it "leaves Basic memberships out: the members' import would make them Circus ones" do
-    form = intake_form("26U010", membership_type: "Basique", payment_amount: "1")
+    form = intake_form("26U010", payment_amount: "1")
     check(form)
 
     expect(form["status"]).to eq("error")
@@ -200,8 +198,17 @@ RSpec.describe Intake::Checker do
     expect(child.data).to include("status" => "warn", "issues" => issue(:contact_in_file, names: "Parent Test (26C101)"))
   end
 
-  it "warns about what the model was not sure to read, but not about fields that are simply empty" do
-    form = intake_form(uncertain_fields: "email | city | occupation", email: nil)
+  it "spots a postal code of another department than the one of the town" do
+    dir.join("adherents.csv").write(import_csv(*Array.new(3) { |index| import_csv_line(member_number: "26C00#{index}", last_name: "Autre#{index}", email: "", phone: "") }))
+    wrong, right, unknown = intake_form("330", postal_code: "39200"), intake_form("331", postal_code: "31400"), intake_form("332", postal_code: "39200", city: "Ailleurs")
+    check(wrong, right, unknown)
+
+    expect(wrong["issues"]).to eq(issue(:postal_code_unusual, city: "Toulouse", usual: "31000"))
+    expect([ right, unknown ].pluck("status")).to eq(%w[ok ok])
+  end
+
+  it "warns about the fields that the two models read differently" do
+    form = intake_form(uncertain_fields: "email | city", email: nil)
     check(form)
 
     expect(form.data).to include("status" => "warn", "issues" => issue(:uncertain, fields: "E-mail, Ville"))

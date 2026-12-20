@@ -20,13 +20,32 @@ enregistrement refait le contrôle de toutes les fiches. « Mettre de côté » 
 adhésion Basique (`reviewed` = `non`). Sans la page : `bin/rails intake:check`, corriger `intake.csv` dans un tableur,
 mettre `1` dans `reviewed`, puis `intake:export`. Une ligne `error` n'est jamais exportée, même relue.
 
-Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen2.5vl:7b`).
+Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen3-vl:8b-instruct`), `INTAKE_SECOND_MODEL` (`qwen2.5vl:7b`).
+
+Chaque fiche est lue par les deux modèles : un champ qu'ils lisent différemment est signalé (en jaune sur la page). Une
+erreur faite par les deux passe donc inaperçue.
 
 ## Nom des PDF
 
 Un PDF nommé d'après ses numéros (`scan 325 à 374.pdf`) sert au contrôle : un numéro lu hors de cette plage, illisible
 ou en double est signalé, avec celui attendu d'après la place de la page. Ne mettre dans `scans` que des fiches
 d'adhésion, pas la comptabilité.
+
+## Ce qui est entouré
+
+Les modèles ne savent pas dire que rien n'est entouré : ils choisissent une réponse. Sur le modèle imprimé 2026,
+`Intake::PrintedForm` cale donc la page sur ses lignes imprimées (`printed_lines/`), puis mesure l'encre autour de chaque
+choix : profession, droit à l'image, 7 € / 10 €, mode de paiement, cases à cocher. Rien d'entouré reste vide, deux
+réponses entourées sont laissées à une personne. Si la mise en page du bulletin change, refaire les images et les
+positions en haut de cette classe. Une feuille non reconnue est marquée « à relire en entier ».
+
+`AGAIN=1` devant `intake:extract` relit les fiches que personne n'a encore corrigées.
+
+## Fichier produit
+
+`a_importer.csv` reprend l'onglet `2026_Export_CSV` : mêmes 19 colonnes (ou les en-têtes de `adherents.csv` s'il est
+là), noms, villes et e-mails en majuscules, dates `AAAA-MM-JJ`, `Oui` / `Non`, virgules, sans BOM. La cotisation et le
+contact d'urgence, sans colonne, vont dans « Remarques ».
 
 ## Règles
 
@@ -37,4 +56,4 @@ d'adhésion, pas la comptabilité.
 - Rien n'est deviné : sans mode de paiement, écrire `Inconnu` si personne ne le sait.
 - `payment_amount` doit être la part de l'adhésion : l'import enregistre ce montant comme paiement de l'adhésion.
 - Les adhésions Basiques (`26U…`) ne sont pas exportées, l'import en ferait des adhésions Cirque. `pass_product` et
-  `tickets_used` restent dans `intake.csv` : le format du tableur n'a pas de colonne pour les cotisations.
+  `tickets_used` ne créent pas de cotisation : ils sont seulement recopiés dans « Remarques ».

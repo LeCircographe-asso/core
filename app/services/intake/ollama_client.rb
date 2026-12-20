@@ -12,7 +12,7 @@ module Intake
 
     HOST = "localhost"
     PORT = 11_434
-    DEFAULT_MODEL = "qwen2.5vl:7b"
+    DEFAULT_MODEL = "qwen3-vl:8b-instruct"
     OPEN_TIMEOUT = 5
     # Without a graphics card, one form can take several minutes.
     READ_TIMEOUT = 600

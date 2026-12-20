@@ -99,14 +99,16 @@
           <fieldset>
             <legend><%= t.("groups.#{group}") %></legend>
             <% fields.each do |field| %>
-              <% choices = { "payment_method" => Intake::ReviewApp::PAYMENT_METHODS, "image_rights" => Intake::ReviewApp::ANSWERS,
-                             "newsletter" => Intake::ReviewApp::ANSWERS, "get_involved" => Intake::ReviewApp::ANSWERS }[field] %>
-              <label class="<%= class_names("field", wide: field.in?(%w[email address]), uncertain: field.in?(@form.uncertain_fields)) %>">
+              <% choices = Intake::ReviewApp::OPTIONS[field] %>
+              <label class="<%= class_names("field", wide: field.in?(%w[email address occupation]), uncertain: field.in?(@form.uncertain_fields)) %>">
                 <%= I18n.t("intake.fields.#{field}") %>
-                <% if choices %>
-                  <select name="<%= field %>"><%= options_for_select([ [ "—", "" ], *(choices | [ @form[field] ].compact) ], @form[field]) %></select>
+                <% if choices && field.in?(Intake::ReviewApp::FREE) %>
+                  <%= tag.input name: field, value: @form[field], list: "#{field}_choices", placeholder: t.(:nothing_marked), data: { lpignore: true } %>
+                  <datalist id="<%= field %>_choices"><% choices.each do |choice| %><option value="<%= choice %>"><%= t.("rates.#{choice}") if field == "payment_amount" %></option><% end %></datalist>
+                <% elsif choices %>
+                  <select name="<%= field %>"><%= options_for_select([ [ t.(:nothing_marked), "" ], *(choices | [ @form[field] ].compact) ], @form[field]) %></select>
                 <% else %>
-                  <%= tag.input name: field, value: @form[field], autofocus: field == "last_name" %>
+                  <%= tag.input name: field, value: @form[field], autofocus: field == "last_name", data: { lpignore: true } %>
                 <% end %>
               </label>
             <% end %>

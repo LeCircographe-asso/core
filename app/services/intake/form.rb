@@ -3,11 +3,15 @@
 module Intake
   # One line of the sheet: what was read on a form, then the result of the check and the human review.
   class Form
-    FIELDS = %w[membership_number last_name first_name birth_date email phone address postal_code city membership_type
+    FIELDS = %w[membership_number last_name first_name birth_date email phone address postal_code city
                 form_date payment_amount payment_method pass_product tickets_used occupation specialty image_rights newsletter
                 get_involved emergency_contact_name emergency_contact_phone handwritten uncertain_fields].freeze
     COLUMNS = [ "source_file", *FIELDS, "status", "issues", "reviewed" ].freeze
     LIST_SEPARATOR = " | "
+    # As written in the spreadsheet of 2026.
+    PAYMENT_METHODS = {
+      "cash" => "Espèces", "card" => "CB", "cheque" => "Chèque", "transfer" => "Virement", "offered" => "Offert", "unknown" => "Inconnu"
+    }.freeze
     # In the "reviewed" column: a person decided not to import this page.
     ASIDE = "non"
 
@@ -18,6 +22,8 @@ module Intake
 
     def initialize(data)
       @data = COLUMNS.index_with { |column| data[column].to_s.strip.presence }
+      @data["payment_method"] = known_payment_method || @data["payment_method"]
+      @data["payment_amount"] = plain_amount || @data["payment_amount"]
     end
 
     def [](column) = data.fetch(column)
@@ -65,9 +71,20 @@ module Intake
       )
     end
 
+    # "CB", "en liquide" => the word of the spreadsheet, nil when it is none of them.
+    def known_payment_method = PAYMENT_METHODS[member_row.payment_method]
+
+    # "10€", "10,00" => "10", nil when it is not an amount.
+    def plain_amount
+      cents = member_row.amount_cents
+      return unless cents.positive?
+
+      (cents % 100).zero? ? (cents / 100).to_s : format("%.2f", cents / 100.0).tr(".", ",")
+    end
+
     def date = Imports::MemberRow.parse_date(self["form_date"])
 
-    def uncertain_fields = self["uncertain_fields"].to_s.split("|").map(&:strip).compact_blank
+    def uncertain_fields = self["uncertain_fields"].to_s.split("|").map(&:strip) & FIELDS
 
     def reviewed? = self["reviewed"].to_s.downcase.in?(%w[1 x oui yes true])
 

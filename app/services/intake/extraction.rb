@@ -6,16 +6,18 @@ module Intake
   class Extraction
     Result = Struct.new(:read, :failed, :remaining, :unsupported, keyword_init: true)
 
-    def initialize(scans_dir:, sheet:, extractor: MembershipFormExtractor.new, limit: nil)
+    def initialize(scans_dir:, sheet:, extractor: MembershipFormExtractor.new, limit: nil, again: false)
       @scans = Scans.new(scans_dir)
       @sheet = sheet
       @extractor = extractor
       @limit = limit
+      @again = again
     end
 
     # Yields (position, total, error or nil) after each page. Raises OllamaClient::Unavailable when nobody answers.
     def call
-      done = sheet.forms.pluck("source_file")
+      # `again`: read once more the forms that nobody has corrected or set aside yet.
+      done = sheet.forms.select { |form| !again || form["reviewed"] }.pluck("source_file")
       todo = scans.pages.reject { |page| page.name.in?(done) }
       batch = limit ? todo.first(limit) : todo
       failed = batch.each_with_index.count do |page, index|
@@ -28,11 +30,16 @@ module Intake
 
     private
 
-    attr_reader :scans, :sheet, :extractor, :limit
+    attr_reader :scans, :sheet, :extractor, :limit, :again
 
     def read(page)
       form = Form.new(extractor.call(page.read).merge("source_file" => page.name))
-      sheet.update { |forms| forms << form }
+      sheet.update do |forms|
+        place = forms.index { |known| known["source_file"] == page.name }
+        next forms << form unless place
+
+        forms[place] = form unless forms[place]["reviewed"]
+      end
       nil
     rescue OllamaClient::Unavailable
       raise

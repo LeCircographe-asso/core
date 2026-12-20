@@ -9,13 +9,18 @@ module Intake
     FILTERS = %w[todo ready aside known].freeze
     GROUPS = {
       identity: %w[membership_number last_name first_name birth_date],
-      membership: %w[form_date payment_amount payment_method membership_type],
+      membership: %w[form_date payment_amount payment_method],
       contact: %w[email phone address postal_code city],
       about: %w[occupation specialty image_rights newsletter get_involved emergency_contact_name emergency_contact_phone],
       pass: %w[pass_product tickets_used]
     }.freeze
-    PAYMENT_METHODS = %w[Espèces Chèque Carte Virement Offert Inconnu].freeze
     ANSWERS = %w[oui non].freeze
+    OPTIONS = {
+      "payment_amount" => %w[7 10], "payment_method" => Form::PAYMENT_METHODS.values, "occupation" => PrintedForm::CHOICES["occupation"].keys,
+      "image_rights" => ANSWERS, "newsletter" => ANSWERS, "get_involved" => ANSWERS
+    }.freeze
+    # Anything else can be typed in these.
+    FREE = %w[payment_amount occupation].freeze
 
     def initialize(sheet:, scans:, export_path:, members: MembersFile.new)
       @sheet = sheet

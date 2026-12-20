@@ -44,7 +44,7 @@ RSpec.describe Intake::ReviewApp do
     answer = send_form("/save", name: "330.png", last_name: " Corrigé ", payment_method: "Carte", status: "ok", decision: "save")
 
     expect(answer.location).to eq("/?name=331.png")
-    expect(form("330").data).to include("last_name" => "Corrigé", "payment_method" => "Carte", "reviewed" => "1", "email" => "fiche330@example.test")
+    expect(form("330").data).to include("last_name" => "Corrigé", "payment_method" => "CB", "reviewed" => "1", "email" => "fiche330@example.test")
     expect(form("330").state).to eq("ready")
   end
 

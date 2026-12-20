@@ -8,7 +8,7 @@ RSpec.describe Intake::Extraction do
   let(:http) { instance_double(Net::HTTP, :open_timeout= => nil, :read_timeout= => nil) }
   let(:answer) do
     { "membership_number" => "325", "first_name" => "Alice", "phone" => "+33 6 00 00 00 00", "email" => "null",
-      "tickets_used" => [ "12/03/2026", "x" ], "uncertain_fields" => [ "email" ], "newsletter" => "OK", "image_rights" => "Non coché", "tick_boxes" => 9 }
+      "tickets_used" => [ "12/03/2026", "x" ], "newsletter" => "OK", "image_rights" => "Non coché", "occupation" => "Étudiant.e", "payment_method" => "espèces", "pass_product" => "Fil" }
   end
 
   before do
@@ -17,6 +17,7 @@ RSpec.describe Intake::Extraction do
     allow(Net::HTTP).to receive(:new).and_return(http)
     allow(http).to receive(:start).and_yield(http)
     reply(200, answer.to_json)
+    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: nil))
   end
 
   after do
@@ -35,31 +36,70 @@ RSpec.describe Intake::Extraction do
     extract(limit: 1)
 
     expect(Net::HTTP).to have_received(:new).with("localhost", 11_434, nil).twice
-    asked = []
+    models = []
     expect(http).to have_received(:request).twice do |request|
       body = JSON.parse(request.body)
       expect(request.path).to eq("/api/chat")
       expect(Base64.decode64(body.dig("messages", 0, "images", 0))).to eq("fake image a.png")
-      asked << body["format"]["required"]
+      expect(body["format"]["required"]).to eq(Intake::Form::FIELDS - %w[handwritten uncertain_fields])
+      models << body["model"]
     end
-    expect(asked).to eq([ Intake::Form::FIELDS - %w[handwritten], %w[tick_boxes] ])
+    expect(models).to eq([ Intake::OllamaClient::DEFAULT_MODEL, Intake::MembershipFormExtractor::SECOND_MODEL ])
   end
 
   it "fills the sheet, which survives a round trip and stays private" do
     expect(extract).to have_attributes(read: 3, failed: 0, remaining: 0, unsupported: 1)
 
     expect(sheet.forms.pluck("source_file")).to eq(%w[a.png b.JPG c.jpeg])
-    expect(sheet.forms.first.data).to include("phone" => "+33 6 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x", "uncertain_fields" => "email",
+    expect(sheet.forms.first.data).to include("phone" => "+33 6 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x",
                                                  "newsletter" => "oui", "image_rights" => "non")
     expect(dir.join("intake.csv").stat.mode.to_s(8)).to end_with("600")
   end
 
-  it "recognizes a sheet written entirely by hand: it has no box to tick" do
+  it "trusts the ink, not the model, for what is ringed on the printed form" do
+    marks = Intake::PrintedForm::Reading.new(doubtful: %w[payment_amount], answers: {
+      "occupation" => nil, "image_rights" => "oui", "payment_amount" => nil, "payment_method" => nil, "newsletter" => "oui", "get_involved" => "non"
+    })
+    allow(Intake::PrintedForm).to receive(:new).and_return(instance_double(Intake::PrintedForm, read: marks))
     extract(limit: 1)
-    reply(200, answer.merge("tick_boxes" => 0).to_json)
+    reply(200, answer.merge("occupation" => "Cordiste").to_json)
     extract(limit: 1)
 
-    expect(sheet.forms.pluck("handwritten")).to eq(%w[non oui])
+    expect(sheet.forms.first.data).to include("occupation" => nil, "payment_method" => nil, "image_rights" => "oui", "handwritten" => "non",
+                                              "pass_product" => nil, "uncertain_fields" => "payment_amount")
+    expect(sheet.forms.last["occupation"]).to eq("Cordiste")
+
+    reply(200, answer.merge("occupation" => "Étudiant.e / Intermittent.e du spectacle / Employé.e").to_json)
+    extract(limit: 1)
+    expect(sheet.forms.last["occupation"]).to be_nil
+  end
+
+  it "reports what the two models read differently, whatever the accents and spaces" do
+    second = answer.merge("first_name" => "ALICÉ", "phone" => "+33600000000", "birth_date" => "1/2/90", "postal_code" => "39200")
+    first = answer.merge("birth_date" => "01/02/1990", "postal_code" => "31200")
+    allow(http).to receive(:request) do |request|
+      content = JSON.parse(request.body)["model"] == Intake::MembershipFormExtractor::SECOND_MODEL ? second : first
+      instance_double(Net::HTTPResponse, code: "200", body: { message: { content: content.to_json } }.to_json)
+    end
+    extract(limit: 1)
+
+    expect(sheet.forms.sole.data).to include("postal_code" => "31200", "uncertain_fields" => "postal_code")
+  end
+
+  it "keeps the answers of the model for another kind of sheet, to be read again by a person" do
+    extract(limit: 1)
+
+    expect(sheet.forms.sole.data).to include("occupation" => "Étudiant.e", "payment_method" => "Espèces", "handwritten" => "oui")
+  end
+
+  it "reads again, when asked, only the forms that nobody has corrected" do
+    extract
+    sheet.update { |forms| forms.first["reviewed"] = "1" }
+    reply(200, answer.merge("first_name" => "Relue").to_json)
+
+    expect(extract).to have_attributes(read: 0)
+    expect(extract(again: true)).to have_attributes(read: 2)
+    expect(sheet.forms.map { |form| [ form["source_file"], form["first_name"] ] }).to eq([ %w[a.png Alice], %w[b.JPG Relue], %w[c.jpeg Relue] ])
   end
 
   it "reads every page of a PDF as a form, without leaving images behind" do

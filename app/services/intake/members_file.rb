@@ -14,6 +14,17 @@ module Intake
 
     def row(number) = by_number[number]
 
+    def headers = (exist? ? Imports::MemberRow.parse(path.binread).headers : nil)
+
+    # Those of a town that at least three members share, most frequent first: to spot a misread digit.
+    def postal_codes(town)
+      @postal_codes ||= rows.group_by { |row| plain(row.town) }.transform_values do |neighbors|
+        codes = neighbors.filter_map(&:zip_code).grep(/\A\d{5}\z/).tally
+        codes.values.sum >= 3 ? codes.select { |_code, count| count * 10 >= codes.values.sum }.sort_by { |_code, count| -count }.map(&:first) : []
+      end
+      @postal_codes.fetch(plain(town), [])
+    end
+
     def directory = @directory ||= Directory.new(rows.index_with(&:itself).compare_by_identity)
 
     # "N°", first column of the spreadsheet, also on the lines kept in advance.
@@ -29,6 +40,8 @@ module Intake
     def lines
       @lines ||= exist? ? Imports::MemberRow.parse(path.binread).map { |line| Imports::MemberRow.from_csv(line) } : []
     end
+
+    def plain(text) = I18n.transliterate(text.to_s).downcase.squish.presence || :none
 
     def by_number = @by_number ||= rows.select(&:member_number).index_by(&:member_number)
   end
