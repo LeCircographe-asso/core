@@ -113,10 +113,12 @@ en:
       intro: "Member of Le Circographe? Enter the email given at the front desk: you will receive a link to choose your password."
       email: "Email address"
       submit: "Send my activation link"
+      not_a_member: "Not a member yet?"
+      sign_up: "Sign up"
       already_active: "Already have an account?"
       sign_in: "Sign in"
     create:
-      sent_generic: "If a member record matches this address, an email has just been sent to it (activation link valid for 7 days)."
+      sent_generic: "If we know this address, an email has just been sent to it. Nothing received? Check your spam folder and the address you entered."
     edit:
       title: "Choose my password"
       greeting: "Hello %{first_name}, you are activating the online account linked to %{email}."
@@ -2518,7 +2520,7 @@ en:
       email: "Email address"
       password: "Password"
       forgot_password: "Forgot your password?"
-      first_login: "First time here?"
+      first_login: "Already a member, no password yet?"
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up
       registration_closed_hint: Online sign-up is unavailable for now. Sign in if you already have an account.
