@@ -89,7 +89,7 @@ Ajouter un plugin plus tard coûte environ 3 Ko compressés (SplitText 3,1 ; Ine
 
 ## 4. SplitText pour les titres
 
-**Mise à jour du 20/12/2026** : le titre de l'accueil ne s'écrit plus lettre par lettre, il se découvre mot par mot (en CSS), puis une vague le traverse. Il porte un `aria-label` pendant la vague, puis retrouve son texte d'origine : le souci des lecteurs d'écran décrit ci-dessous est réglé sans SplitText.
+**Mise à jour du 20/12/2026** : le titre de l'accueil ne s'écrit plus lettre par lettre, il se découvre d'un trait (en CSS), puis une vague le traverse. Il porte un `aria-label` pendant la vague, puis retrouve son texte d'origine : le souci des lecteurs d'écran décrit ci-dessous est réglé sans SplitText.
 
 **Constat** : `home_animations.js` découpe le titre « Le Circographe » en lettres à la main (`buildLetterSpans`). Les lecteurs d'écran reçoivent 13 `<span>` séparés, et certains peuvent épeler le titre lettre par lettre.
 
