@@ -30,11 +30,11 @@ class PushSubscription < ApplicationRecord
   end
 
   # One job per device of the relation, e.g. user.push_subscriptions.notify(title:, body:, path:).
-  # The text shows on a locked screen: nothing personal in it.
-  def self.notify(title:, body:, path:)
+  # The text shows on a locked screen: nothing personal in it. `at:` sends it later.
+  def self.notify(title:, body:, path:, at: nil)
     return unless available?
 
-    find_each { |device| PushNotificationJob.perform_later(device, title:, body:, path:) }
+    find_each { |device| PushNotificationJob.set(wait_until: at).perform_later(device, title:, body:, path:) }
   end
 
   private

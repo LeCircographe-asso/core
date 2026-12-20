@@ -59,7 +59,7 @@ Interrupteur éteint ou clés absentes : `notify` ne fait rien.
 | --- | --- | --- | --- |
 | Nouveau message de contact | Comptes ayant `contact_messages.manage` (admins, super admins) | À l'envoi du formulaire. Le sujet seulement, ni le nom ni le texte | `ContactsController#notify_team_devices` |
 | Nouvelle demande de salle | Comptes ayant `room_bookings.manage` (admins, super admins) | À l'envoi du formulaire, à la place de la précédente. Les dates seulement ; ouvre la fiche dans « Réservations » | `ContactsController#notify_room_booking_devices` |
-| Fin d'adhésion | Le membre concerné, **en plus** de l'email | 30 jours avant, à 8 h | `MembershipExpirationReminderJob` |
+| Fin d'adhésion | Le membre concerné, **en plus** de l'email | 30 jours avant, en même temps que l'email : une heure au hasard entre 9 h et 18 h, du lundi au vendredi | `MembershipExpirationReminderJob` |
 | Rappel d'un événement | Ceux qui ont cliqué « Je suis intéressé » | La veille à 18 h, si l'événement est publié | `EventReminderJob` |
 | Fermeture exceptionnelle | Adhérents **Cirque** dont l'adhésion est en cours | Sur demande de l'équipe, avec garde-fou | `ExceptionalClosure#announce!` |
 

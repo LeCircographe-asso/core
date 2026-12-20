@@ -116,6 +116,24 @@ RSpec.describe MembershipExpirationReminderJob, type: :job do
           .to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
           .and have_enqueued_job(PushNotificationJob).once.with(device, hash_including(path: "/mon-compte", body: include(I18n.l(membership.ended_at, format: :long))))
       end
+
+      it "part à la même heure que l'email, jamais le week-end" do
+        travel_to(Time.zone.local(2026, 12, 19, 8)) # a Saturday
+        membership.update!(ended_at: 30.days.from_now.to_date)
+        described_class.perform_now
+
+        sendings = %w[ActionMailer::MailDeliveryJob PushNotificationJob]
+        times = enqueued_jobs.select { |job| sendings.include?(job["job_class"]) }.map { |job| Time.zone.parse(job["scheduled_at"]) }
+        expect(times.size).to eq(2)
+        expect(times.uniq.size).to eq(1)
+        expect(times.first).to be_between(Time.zone.local(2026, 12, 21, 9), Time.zone.local(2026, 12, 21, 18))
+      end
+
+      it "part tout de suite avec l'email quand on essaie à la main" do
+        described_class.perform_now(immediately: true)
+
+        expect(enqueued_jobs.select { |job| job["job_class"] == "PushNotificationJob" }.pluck("scheduled_at")).to eq([ nil ])
+      end
     end
 
     context "sans adhésion concernée" do

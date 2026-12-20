@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# Plans the reminders of the day (memberships ending in 30 days). Each email leaves at its own random
-# time during working hours, so that they do not all arrive at once; a weekend's wait until Monday.
-# The devices that turned notifications on get one as well, when the job runs.
+# Plans the reminders of the day (memberships ending in 30 days): an email, and a notification on the
+# devices that turned them on. Each member's leave together, at a random time during working hours, so
+# that they do not all go at once; a weekend's wait until Monday.
 class MembershipExpirationReminderJob < ApplicationJob
   OPENING_HOUR = 9
   CLOSING_HOUR = 18
@@ -14,23 +14,24 @@ class MembershipExpirationReminderJob < ApplicationJob
     memberships = Membership.active.where(ended_at: 30.days.from_now.to_date).includes(person: :user)
 
     memberships.each do |membership|
-      send_email(membership, immediately) if membership.person&.email.present?
-      notify_devices(membership)
+      time = random_working_time unless immediately
+      send_email(membership, time) if membership.person&.email.present?
+      notify_devices(membership, time)
     end
   end
 
   private
 
-  def send_email(membership, immediately)
-    options = immediately ? {} : { wait_until: random_working_time }
-    UserMailer.membership_expiration_reminder(membership).deliver_later(**options)
+  def send_email(membership, time)
+    UserMailer.membership_expiration_reminder(membership).deliver_later(wait_until: time)
   end
 
-  def notify_devices(membership)
+  def notify_devices(membership, time)
     membership.person&.user&.push_subscriptions&.notify(
       title: I18n.t("push_notifications.membership_expiration.title"),
       body: I18n.t("push_notifications.membership_expiration.body", date: I18n.l(membership.ended_at, format: :long)),
-      path: Rails.application.routes.url_helpers.user_path
+      path: Rails.application.routes.url_helpers.user_path,
+      at: time
     )
   end
 
