@@ -1,0 +1,48 @@
+/* Pages de compte (shared/_auth_shell). Le téléphone garde sa présentation ; l'affiche commence à lg. */
+@layer components {
+  .auth-shell {
+    @apply relative flex flex-1 items-center justify-center overflow-hidden bg-white px-4 py-8 lg:bg-transparent lg:px-6 lg:py-10;
+  }
+
+  /* Blanc plein, et pas 95 % comme ailleurs : sur le fond noir du hangar, il virait au gris. */
+  .auth-card {
+    @apply flex w-full justify-center lg:relative lg:grid lg:max-w-5xl lg:grid-cols-2 lg:overflow-hidden lg:rounded-[28px] lg:bg-white lg:shadow-2xl;
+  }
+
+  .auth-card__art {
+    @apply absolute inset-0 opacity-20 lg:relative lg:min-h-[36rem] lg:opacity-100;
+  }
+
+  .auth-card__form {
+    @apply relative w-full max-w-md rounded-[28px] border border-white/80 bg-white/95 p-5 shadow-lg sm:p-6 lg:flex lg:max-w-none lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:bg-transparent lg:p-12 lg:shadow-none;
+  }
+
+  .auth-card__title {
+    @apply mb-4 text-center text-2xl font-bold text-gray-700 lg:mb-6 lg:text-left lg:font-circographe lg:text-3xl lg:font-normal lg:text-brand-primary;
+  }
+
+  .auth-card__title:has(+ .auth-card__intro) {
+    @apply mb-2 lg:mb-3;
+  }
+
+  .auth-card__intro {
+    @apply mb-4 text-center text-sm text-gray-600 lg:mb-6 lg:text-left lg:text-base lg:leading-normal lg:text-gray-700;
+  }
+
+  .auth-label {
+    @apply mb-1 block text-sm text-gray-800;
+  }
+
+  .auth-submit {
+    @apply w-full cursor-pointer justify-center rounded-lg shadow-lg lg:rounded-full;
+  }
+
+  /* Les autres chemins : s'inscrire, activer, revenir. */
+  .auth-card__more {
+    @apply mt-4 space-y-1 text-center text-sm text-gray-600;
+  }
+
+  .auth-link {
+    @apply inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-brand-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent;
+  }
+}

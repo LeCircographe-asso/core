@@ -121,8 +121,6 @@ en:
       title: "Choose my password"
       greeting: "Hello %{first_name}, you are activating the online account linked to %{email}."
       not_you: "Not you? Stop here and let us know at contact@lecircographe.fr."
-      password: "Password"
-      password_confirmation: "Confirm password"
       submit: "Activate my account"
     update:
       success: "Your account is active. Welcome!"
@@ -1704,6 +1702,9 @@ en:
       description: Le Circographe, a living circus venue for training, meetups and workshops in Toulouse.
   views:
     shared:
+      new_password:
+        password: "New password"
+        confirmation: "Confirm the password"
       password_toggle: "Show the password"
       password_hint: "At least %{count} characters"
       pwa_install_banner:
@@ -2409,8 +2410,12 @@ en:
   passwords:
     new:
       page_title: "Forgotten password"
+      intro: "Enter your address: we'll send you a link to choose a new one."
+      submit: "Send me the link"
+      back: "Back to sign in"
     edit:
       page_title: "Choose a new password"
+      submit: "Save the password"
     create:
       reset_instructions_sent_generic: "If an account or a record matches this address, an email has just been sent to it with what to do next."
     update:
@@ -2443,6 +2448,9 @@ en:
     already_signed_in_notice: You are already signed in. Sign out first to switch accounts.
     new:
       page_title: "Sign in"
+      email: "Email address"
+      password: "Password"
+      forgot_password: "Forgot your password?"
       first_login: "First time here?"
       activate_account: "Activate my account"
       sign_up_prompt: No account yet? Sign up

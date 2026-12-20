@@ -123,8 +123,6 @@ fr:
       title: "Choisir mon mot de passe"
       greeting: "Bonjour %{first_name}, tu actives l'espace en ligne lié à %{email}."
       not_you: "Ce n'est pas toi ? Ne continue pas et préviens-nous à contact@lecircographe.fr."
-      password: "Mot de passe"
-      password_confirmation: "Confirmer le mot de passe"
       submit: "Activer mon espace"
     update:
       success: "Ton espace est activé. Bienvenue !"
@@ -1984,8 +1982,12 @@ fr:
   passwords:
     new:
       page_title: "Mot de passe oublié"
+      intro: "Indique ton adresse : on t'envoie un lien pour en choisir un nouveau."
+      submit: "Recevoir le lien"
+      back: "Revenir à la connexion"
     edit:
       page_title: "Choisir un nouveau mot de passe"
+      submit: "Enregistrer le mot de passe"
     rate_limited_alert: "Trop de tentatives de réinitialisation. Réessaie dans 15 minutes."
     reset_rate_limited_alert: "Trop de changements de mot de passe. Réessaie plus tard."
     create:
@@ -2018,6 +2020,9 @@ fr:
     already_signed_in_notice: Tu es déjà connecté·e. Déconnecte-toi pour te connecter avec un autre compte.
     new:
       page_title: "Se connecter"
+      email: "Adresse email"
+      password: "Mot de passe"
+      forgot_password: "Mot de passe oublié ?"
       first_login: "Première connexion ?"
       activate_account: "Activer mon espace"
       sign_up_prompt: Pas encore de compte ? S'inscrire
@@ -2516,6 +2521,9 @@ fr:
       description: Le Circographe, lieu de cirque vivant, d'entraînement, de rencontres et d'ateliers à Toulouse.
   views:
     shared:
+      new_password:
+        password: "Nouveau mot de passe"
+        confirmation: "Confirmer le mot de passe"
       password_toggle: "Afficher le mot de passe"
       password_hint: "%{count} caractères minimum"
       pwa_install_banner:
