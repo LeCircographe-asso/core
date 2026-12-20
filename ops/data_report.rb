@@ -91,11 +91,19 @@ module DataReport
 
   # Session invariants per kind of formula, as in Admin::HealthReport: packs and day passes count
   # sessions (day: 1 then 0), formulas without a number of sessions are unlimited (nil).
-  # name => [formulas concerned, SQL condition on contributions.sessions_remaining that is invalid]
   CONTRIBUTION_SESSION_CHECKS = {
-    "pack10_without_sessions_remaining" => [ "contribution_formulas.sessions_count > 1", "contributions.sessions_remaining IS NULL" ],
-    "day_pass_invalid_sessions" => [ "contribution_formulas.sessions_count = 1", "(contributions.sessions_remaining IS NULL OR contributions.sessions_remaining NOT IN (0, 1))" ],
-    "unlimited_with_sessions_remaining" => [ "contribution_formulas.sessions_count IS NULL", "contributions.sessions_remaining IS NOT NULL" ]
+    "pack10_without_sessions_remaining" => <<~SQL.squish,
+      SELECT COUNT(*) FROM contributions c JOIN contribution_formulas f ON f.id = c.contribution_formula_id
+      WHERE f.sessions_count > 1 AND c.sessions_remaining IS NULL
+    SQL
+    "day_pass_invalid_sessions" => <<~SQL.squish,
+      SELECT COUNT(*) FROM contributions c JOIN contribution_formulas f ON f.id = c.contribution_formula_id
+      WHERE f.sessions_count = 1 AND (c.sessions_remaining IS NULL OR c.sessions_remaining NOT IN (0, 1))
+    SQL
+    "unlimited_with_sessions_remaining" => <<~SQL.squish
+      SELECT COUNT(*) FROM contributions c JOIN contribution_formulas f ON f.id = c.contribution_formula_id
+      WHERE f.sessions_count IS NULL AND c.sessions_remaining IS NOT NULL
+    SQL
   }.freeze
   # duration_value: before it existed, sessions_count was not filled for every formula.
   CONTRIBUTION_NEEDS = { "contributions" => %w[contribution_formula_id sessions_remaining], "contribution_formulas" => %w[sessions_count duration_value] }.freeze
@@ -103,7 +111,7 @@ module DataReport
   def checks
     results = CHECKS.transform_values { |(sql, needs)| available?(needs) ? count(sql) : "skipped" }
     results["unknown_line_item_types"] = unknown_line_item_types
-    CONTRIBUTION_SESSION_CHECKS.each { |name, (formulas, condition)| results[name] = contribution_session_check(formulas, condition) }
+    CONTRIBUTION_SESSION_CHECKS.each { |name, sql| results[name] = available?(CONTRIBUTION_NEEDS) ? count(sql) : "skipped" }
     results
   end
 
@@ -116,14 +124,6 @@ module DataReport
     return "skipped" unless available?("payment_lines" => %w[item_type])
 
     count("SELECT COUNT(*) FROM payment_lines WHERE item_type NOT IN (?)", allowed_line_item_types)
-  end
-
-  def contribution_session_check(formulas, condition)
-    return "skipped" unless available?(CONTRIBUTION_NEEDS)
-
-    count("SELECT COUNT(*) FROM contributions JOIN contribution_formulas " \
-          "ON contribution_formulas.id = contributions.contribution_formula_id " \
-          "WHERE #{formulas} AND #{condition}")
   end
 
   def report
