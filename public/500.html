@@ -5,114 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Un grain de sable – Le Circographe</title>
-  <style>
-    :root {
-      --brand-primary: #1F5C55;
-      --brand-accent: #5836A5;
-      --bg: #f7f7f7;
-      --highlight: #fee2e2;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg);
-      color: #1c1c1c;
-      overflow: hidden;
-    }
-    .card {
-      background: rgba(255,255,255,0.97);
-      border-radius: 32px;
-      padding: clamp(2.5rem, 6vw, 4rem);
-      max-width: 680px;
-      width: calc(100% - 2.5rem);
-      text-align: center;
-      box-shadow: 0 28px 60px rgba(24,70,64,0.22);
-      backdrop-filter: blur(8px);
-      position: relative;
-      z-index: 1;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.45rem 1.25rem;
-      border-radius: 9999px;
-      border: 1px solid rgba(220,53,69,0.25);
-      background: var(--highlight);
-      color: rgba(220,53,69,0.9);
-      font-size: 0.8rem;
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      margin-bottom: 1.75rem;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(2.6rem, 6vw, 4.1rem);
-      font-weight: 700;
-      color: var(--brand-primary);
-      text-shadow: 0 10px 26px rgba(31,92,85,0.2);
-    }
-    p {
-      font-size: 1.05rem;
-      line-height: 1.65;
-      color: #343434;
-      margin: 1.5rem 0 2.75rem;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.9rem;
-      justify-content: center;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.95rem 1.9rem;
-      border-radius: 9999px;
-      text-decoration: none;
-      font-weight: 600;
-      border: 2px solid transparent;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-primary {
-      background: var(--brand-primary);
-      color: #fff;
-      box-shadow: 0 14px 30px rgba(31,92,85,0.26);
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 36px rgba(31,92,85,0.34);
-    }
-    .btn-ghost {
-      border-color: rgba(31,92,85,0.35);
-      color: var(--brand-primary);
-      background: rgba(255,255,255,0.8);
-    }
-    .btn-ghost:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(31,92,85,0.20);
-    }
-    footer {
-      margin-top: 2.75rem;
-      font-size: 0.9rem;
-      color: rgba(28,28,28,0.65);
-    }
-    .sparkles {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: url("data:image/svg+xml,%3Csvg width='240' height='240' viewBox='0 0 240 240' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M120 40l8 18 18 8-18 8-8 18-8-18-18-8 18-8 8-18z' fill='rgba(88,54,165,0.08)'/%3E%3Cpath d='M40 180l6 12 12 6-12 6-6 12-6-12-12-6 12-6 6-12z' fill='rgba(31,92,85,0.10)'/%3E%3C/svg%3E") repeat;
-      animation: twinkle 18s linear infinite;
-    }
-    @keyframes twinkle {
-      to { transform: translate3d(40px, -20px, 0); opacity: 0.85; }
-    }
-  </style>
+  <link rel="stylesheet" href="/500.css" />
 </head>
 <body>
   <div class="sparkles"></div>
@@ -122,8 +15,8 @@
     <p>Notre équipe bénévole remet les projecteurs en route. Réessaie dans un instant ou contacte-nous si le problème persiste. Merci pour ta patience et ton soutien au Circographe.</p>
     <div class="actions">
       <a class="btn btn-primary" href="/">Retour à l’accueil</a>
-      <a class="btn btn-ghost" href="/pages/contact_us">Nous contacter</a>
-      <a class="btn btn-ghost" href="/pages/news">Voir les actualités</a>
+      <a class="btn btn-ghost" href="/contact">Nous contacter</a>
+      <a class="btn btn-ghost" href="/actualites">Voir les activités</a>
     </div>
     <footer>
       Le Circographe · Toulouse — Cirque & arts graphiques en autogestion

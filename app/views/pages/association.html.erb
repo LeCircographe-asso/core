@@ -17,7 +17,7 @@
 <section class="public-section-shell space-y-6 sm:space-y-8 !py-8 sm:!py-12 lg:!py-14" data-gsap-reveal>
   <header id="le-cirque" class="public-anchor-section max-w-3xl mx-auto text-center space-y-3" data-gsap-reveal-item>
     <p class="section-eyebrow"><%= t("views.pages.association.poles.eyebrow") %></p>
-    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t("views.pages.association.poles.heading") %></h2>
+    <h2 class="panel-title"><%= t("views.pages.association.poles.heading") %></h2>
     <p class="text-sm sm:text-base text-gray-700 leading-relaxed"><%= t("views.pages.association.poles.intro") %></p>
   </header>
 
@@ -61,17 +61,24 @@
     </article>
   </div>
 
-  <footer class="bg-brand-primary/5 border border-brand-primary/10 rounded-2xl px-5 sm:px-7 py-3.5 text-center text-sm text-gray-700" data-gsap-reveal-item>
-    <%= link_to t("views.pages.association.activities_link"), page_path("news"), class: "inline-flex min-h-11 items-center font-semibold text-brand-primary hover:text-brand-primary-dark underline-offset-2 hover:underline" %>
-    <span class="text-gray-400 mx-2">·</span>
-    <%= link_to t("views.pages.association.photos_link"), page_path("gallery"), class: "inline-flex min-h-11 items-center font-semibold text-brand-primary hover:text-brand-primary-dark underline-offset-2 hover:underline" %>
-  </footer>
+  <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-8" aria-label="<%= t("views.pages.association.links.label") %>" data-association-links data-gsap-reveal-item>
+    <% { activities: [ page_path("news"), "fa-calendar-days" ], photos: [ page_path("gallery"), "fa-images" ] }.each do |key, (path, icon)| %>
+      <%= link_to path, class: "group flex items-center gap-4 rounded-2xl border border-brand-primary/20 bg-white p-4 shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-brand-primary hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent sm:p-5" do %>
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-lg text-brand-primary transition-colors duration-300 group-hover:bg-brand-primary group-hover:text-white" aria-hidden="true"><i class="fas <%= icon %>"></i></span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-lg font-semibold text-gray-900"><%= t("views.pages.association.links.#{key}.title") %></span>
+          <span class="block text-sm text-gray-700 sm:text-base"><%= t("views.pages.association.links.#{key}.body") %></span>
+        </span>
+        <i class="fas fa-arrow-right shrink-0 text-brand-primary transition-transform duration-300 motion-safe:group-hover:translate-x-1" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
+  </nav>
 </section>
 
 <section id="fonctionnement" class="public-card-shell public-anchor-section mt-8 mb-8 md:mt-10 md:mb-12" data-gsap-reveal>
   <header class="text-center mb-5 sm:mb-6 space-y-2" data-gsap-reveal-item>
     <p class="section-eyebrow"><%= t("views.pages.association.engagement.eyebrow") %></p>
-    <h2 class="text-2xl sm:text-3xl font-bold text-black"><%= t("views.pages.association.engagement.heading") %></h2>
+    <h2 class="panel-title"><%= t("views.pages.association.engagement.heading") %></h2>
     <p class="max-w-2xl mx-auto text-gray-700 text-sm sm:text-base"><%= t("views.pages.association.engagement.intro") %></p>
   </header>
   <div class="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
@@ -84,16 +91,17 @@
       <p class="text-gray-600 text-sm leading-relaxed"><%= t("views.pages.association.engagement.volunteer.body") %></p>
     </article>
     <article class="p-5 rounded-lg bg-white shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300" data-gsap-reveal-item>
-      <h3 class="text-xl font-semibold text-gray-800 mb-3"><%= t("views.pages.association.engagement.join.title") %></h3>
-      <p class="text-gray-600 text-sm leading-relaxed"><%= t("views.pages.association.engagement.join.body") %></p>
+      <h3 class="text-xl font-semibold text-gray-800 mb-3"><%= t("views.pages.association.engagement.project.title") %></h3>
+      <p class="text-gray-600 text-sm leading-relaxed"><%= t("views.pages.association.engagement.project.body_html", link: link_to(t("views.pages.association.engagement.project.link"), page_path("contact_us", anchor: "contact-form"), class: "font-semibold text-brand-primary underline underline-offset-2")) %></p>
     </article>
   </div>
   <div class="mt-6 bg-brand-primary/5 border border-brand-primary/10 rounded-2xl px-5 py-3.5 text-center text-sm text-gray-600" data-gsap-reveal-item>
-    <%= t("views.pages.association.engagement.project_html", link: link_to(t("views.pages.association.engagement.project_link"), page_path("contact_us", anchor: "horaires"), class: "font-semibold text-brand-primary hover:text-brand-primary-dark underline-offset-2 hover:underline")) %>
+    <%= t("views.pages.association.engagement.help_html", link: link_to(t("views.pages.association.engagement.help_link"), page_path("contact_us", anchor: "horaires"), class: "font-semibold text-brand-primary hover:text-brand-primary-dark underline-offset-2 hover:underline")) %>
   </div>
 </section>
 
-<section class="public-surface p-6 sm:p-7 text-center mt-10 md:mt-14 mb-10 md:mb-14 space-y-3 border border-gray-200 max-w-4xl mx-auto w-full" data-gsap-reveal="self">
-  <p class="text-base sm:text-lg text-gray-700 font-medium"><%= t("views.pages.association.cta.body") %></p>
-  <%= link_to t("views.pages.association.cta.button"), page_path('become_member'), class: "public-cta" %>
+<section class="public-surface p-6 sm:p-7 text-center mt-10 md:mt-14 mb-10 md:mb-14 space-y-3 max-w-4xl mx-auto w-full" data-gsap-reveal="self" aria-labelledby="join-heading">
+  <h2 id="join-heading" class="panel-title text-balance"><%= t("views.pages.association.cta.heading") %></h2>
+  <p class="text-base text-gray-700 sm:text-lg"><%= t("views.pages.association.cta.body") %></p>
+  <%= link_to t("views.pages.association.cta.button"), page_path('become_member'), class: "btn-primary mt-2" %>
 </section>

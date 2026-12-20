@@ -11,7 +11,11 @@ RSpec.describe ConvertWallClockTimesToParis do
 
   # Colonne présente quand cette migration tourne, supprimée depuis (0 = journée, 2 = annuel).
   # La transaction du test la retire.
-  before { connection.execute("ALTER TABLE contribution_formulas ADD COLUMN duration integer DEFAULT 2") }
+  before do
+    # Colonnes lues avant l'ajout : sinon Rails garderait celle-ci en mémoire pour les tests suivants.
+    ContributionFormula.load_schema
+    connection.execute("ALTER TABLE contribution_formulas ADD COLUMN duration integer DEFAULT 2")
+  end
 
   def migrate(direction)
     ActiveRecord::Migration.suppress_messages { described_class.new.public_send(direction) }

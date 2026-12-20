@@ -47,9 +47,14 @@ if [[ -n "$DB_SYSTEM_ACCOUNTS_STATUS" ]]; then
   echo "[dev.db.guard] Run: bin/rails circographe:seed_system_accounts (or bin/rails circographe:fix_local_db)"
 fi
 
-echo "Precompiling assets..."
-if ! bundle exec rails assets:precompile; then
-  echo "Error: assets:precompile failed."
+# Never precompile here: with files in public/assets, the server keeps serving that copy, and later
+# changes to styles or scripts do not show up. Without them it reads app/assets on every request.
+rm -rf public/assets
+
+# The first page needs the stylesheet before the watcher (Procfile.dev) has built it.
+echo "Building styles..."
+if ! bundle exec rails tailwindcss:build; then
+  echo "Error: tailwindcss:build failed."
   exit 1
 fi
 

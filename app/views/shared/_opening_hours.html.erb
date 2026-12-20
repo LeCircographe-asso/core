@@ -1,14 +1,15 @@
-<%# Params: schedule (hash), compact (bool), table (bool), show_freshness (bool), closure (ExceptionalClosure) %>
+<%# Params: schedule (hash), large (bool : accueil, texte plus grand, sans l'étiquette du jour déjà annoncé au-dessus), show_freshness (bool), closure (ExceptionalClosure) %>
 <% schedule       = local_assigns[:schedule] || local_assigns[:horaires] || @opening_hours || @horaires %>
-<% compact        = local_assigns.fetch(:compact, false) %>
-<% table          = local_assigns.fetch(:table, false) %>
+<% large          = local_assigns.fetch(:large, false) %>
 <% show_freshness = local_assigns.fetch(:show_freshness, false) %>
 <% closure        = local_assigns[:closure] %>
 <% today_key      = OpeningHour.today_key %>
 <% closed_now     = closure&.in_effect? %>
 <% updated_at     = show_freshness ? OpeningHour.latest_update_entry&.updated_at : nil %>
-<% px             = compact ? "px-3" : "px-4" %>
-<% py             = compact ? "py-2" : "py-2.5" %>
+<% px             = large ? "px-4 sm:px-6" : "px-4" %>
+<% py             = "py-2.5" %>
+<% size           = large ? "text-base max-[359px]:text-sm" : "text-sm" %>
+<% day_width      = large ? "w-[5.75rem] sm:w-24" : "w-24" %>
 <% grid_dim_class = closed_now ? "opacity-25 grayscale" : "" %>
 
 <%
@@ -27,7 +28,7 @@
 
   freshness_badge = capture do
     if !closed_now && show_freshness && updated_at.present?
-      concat content_tag(:div, class: "flex justify-center #{compact ? 'mt-1.5' : 'mt-2.5'}") {
+      concat content_tag(:div, class: "mt-2.5 flex justify-center") {
         content_tag(:span, class: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-brand-primary/10 text-brand-primary") do
           concat content_tag(:i, nil, class: "far fa-clock", "aria-hidden": true)
           concat t("views.shared.opening_hours.updated", time: l(updated_at.in_time_zone(Time.zone), format: '%-d/%m %H:%M'))
@@ -37,114 +38,33 @@
   end
 %>
 
-<% if table %>
-
-  <%# ── Variante table (home page) ── %>
-  <% badge_margin = compact ? "mb-1.5 sm:mb-2" : "mb-2 sm:mb-3" %>
-  <% cell_py      = compact ? "py-1.5 sm:py-2" : "py-2 sm:py-3" %>
-  <% head_py      = compact ? "py-1 sm:py-1.5" : "py-1.5 sm:py-2" %>
-
-  <div class="<%= compact ? 'space-y-1.5 sm:space-y-2' : 'space-y-2 sm:space-y-3' %>">
-    <div class="text-center <%= badge_margin %>">
-      <span class="inline-flex items-center px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-medium bg-brand-primary/10 text-brand-primary">
-        <i class="fas fa-calendar-week mr-1.5 sm:mr-2 text-[0.85em]" aria-hidden="true"></i>
-        <%= t("views.shared.opening_hours.week", from: Date.current.beginning_of_week.strftime("%d/%m"), to: Date.current.end_of_week.strftime("%d/%m/%Y")) %>
-      </span>
-    </div>
-
-    <%= closure_banner %>
-
-    <% if schedule.present? %>
-      <table class="w-full border-collapse <%= grid_dim_class %>">
-        <caption class="sr-only"><%= t("views.shared.opening_hours.caption") %></caption>
-        <thead>
-          <tr>
-            <th scope="col" class="border-b-2 border-brand-primary/20 <%= head_py %> text-center text-sm font-medium text-gray-600"><%= t("views.shared.opening_hours.day") %></th>
-            <th scope="col" class="border-b-2 border-brand-primary/20 <%= head_py %> text-center text-sm font-medium text-gray-600"><%= t("views.shared.opening_hours.hours") %></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% schedule.each do |day, hours| %>
-            <%
-              is_weekend = ["samedi", "dimanche"].include?(day.to_s)
-              is_today   = today_key == day.to_s
-              is_closed  = hours.to_s.downcase == "fermé"
-              icon_class = is_weekend ? "fas fa-umbrella-beach" : "fas fa-briefcase"
-              row_bg     = is_today ? "bg-brand-primary/5" : "hover:bg-gray-50"
-            %>
-            <tr class="border-b border-gray-100 <%= row_bg %>">
-              <td class="<%= cell_py %> text-center">
-                <%# Sur téléphone, le badge passe sous le nom du jour : à côté, il pousse les horaires sur deux lignes. %>
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
-                  <i class="<%= icon_class %> text-gray-400 text-xs hidden sm:inline" aria-hidden="true"></i>
-                  <span class="text-sm <%= is_weekend ? 'font-medium text-brand-primary' : 'text-gray-700' %> <%= is_today ? 'font-bold' : '' %>">
-                    <%= day.to_s.capitalize %>
-                  </span>
-                  <% if is_today %>
-                    <span class="text-[0.65rem] sm:text-xs font-bold uppercase tracking-wide whitespace-nowrap text-white bg-brand-primary px-1.5 py-0.5 rounded-full"><%= t("views.shared.opening_hours.today") %></span>
-                  <% end %>
-                </div>
-              </td>
-              <td class="<%= cell_py %> text-center">
-                <% if is_closed %>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                    <i class="fas fa-times-circle" aria-hidden="true"></i>
-                    <%= t("views.shared.opening_hours.closed") %>
-                  </span>
-                <% else %>
-                  <span class="text-sm text-gray-800 tabular-nums whitespace-nowrap">
-                    <i class="far fa-clock text-brand-primary mr-1 hidden sm:inline" aria-hidden="true"></i>
-                    <%= hours %>
-                  </span>
-                <% end %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    <% else %>
-      <div class="text-center py-4 text-gray-500">
-        <i class="fas fa-clock text-brand-primary text-3xl mb-2" aria-hidden="true"></i>
-        <p class="text-sm"><%= t("views.shared.opening_hours.none_yet") %></p>
-      </div>
-    <% end %>
-
-    <%= freshness_badge %>
-  </div>
-
-<% else %>
-
-  <%# ── Variante liste (autres pages) ── %>
-  <% if closed_now %>
-    <div class="<%= px %> pt-3"><%= closure_banner %></div>
-  <% end %>
-  <% if schedule.present? %>
-    <div class="divide-y divide-gray-50 <%= grid_dim_class %>">
-      <% schedule.each do |day, hours| %>
-        <% is_today   = today_key == day.to_s %>
-        <% is_closed  = hours.to_s.downcase == "fermé" %>
-        <% is_weekend = ["samedi", "dimanche"].include?(day.to_s) %>
-        <% row_bg     = is_today ? "bg-brand-primary/[0.06] border-l-2 border-brand-primary" : "" %>
-        <% name_cls   = is_today ? "text-brand-primary font-bold" : (is_weekend ? "text-gray-500" : "text-gray-900") %>
-        <% time_cls   = is_today ? "text-brand-primary/80 font-semibold" : "text-gray-600 font-semibold" %>
-        <%# flex-wrap : dans une colonne étroite (tableau de bord), le badge du jour passe à la ligne au lieu d'être coupé. %>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 <%= px %> <%= py %> <%= row_bg %>">
-          <span class="w-24 shrink-0 text-sm <%= name_cls %>"><%= day.to_s.capitalize %></span>
-          <% if is_closed %>
-            <span class="text-sm font-medium text-gray-400" data-hours-of="<%= day %>"><%= t("views.shared.opening_hours.closed") %></span>
-          <% else %>
-            <span class="text-sm tabular-nums whitespace-nowrap <%= time_cls %>" data-hours-of="<%= day %>"><%= hours %></span>
-          <% end %>
-          <% if is_today %>
-            <span class="ml-auto whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-brand-primary bg-brand-primary/[0.08] border border-brand-primary/20 px-2 py-0.5 rounded-md"><%= t("views.shared.opening_hours.today") %></span>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  <% else %>
-    <p class="<%= px %> py-6 text-sm text-gray-500 text-center"><%= t("views.shared.opening_hours.none") %></p>
-  <% end %>
-
-  <%= freshness_badge %>
-
+<% if closed_now %>
+  <div class="<%= px %> pt-3"><%= closure_banner %></div>
 <% end %>
+<% if schedule.present? %>
+  <ul class="divide-y divide-gray-50 <%= grid_dim_class %>">
+    <% schedule.each do |day, hours| %>
+      <% is_today   = today_key == day.to_s %>
+      <% is_closed  = hours.to_s.downcase == "fermé" %>
+      <% row_bg     = is_today ? "bg-brand-primary/[0.06] border-l-2 border-brand-primary" : "" %>
+      <% name_cls   = is_today ? "text-brand-primary font-bold" : "text-gray-900" %>
+      <% time_cls   = is_today ? "text-brand-primary font-semibold" : (large ? "text-gray-900 font-semibold" : "text-gray-600 font-semibold") %>
+      <%# flex-wrap : dans une colonne étroite (tableau de bord), le badge du jour passe à la ligne au lieu d'être coupé. %>
+      <li class="flex flex-wrap items-center gap-x-3 gap-y-1 <%= px %> <%= py %> <%= row_bg %>">
+        <span class="<%= day_width %> shrink-0 <%= size %> <%= name_cls %>"><%= day.to_s.capitalize %></span>
+        <% if is_closed %>
+          <span class="<%= size %> font-medium text-gray-600" data-hours-of="<%= day %>"><%= t("views.shared.opening_hours.closed") %></span>
+        <% else %>
+          <span class="<%= size %> tabular-nums whitespace-nowrap <%= time_cls %>" data-hours-of="<%= day %>"><%= hours %></span>
+        <% end %>
+        <% if is_today && !large %>
+          <span class="ml-auto whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-brand-primary bg-brand-primary/[0.08] border border-brand-primary/20 px-2 py-0.5 rounded-md"><%= t("views.shared.opening_hours.today") %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="<%= px %> py-6 text-sm text-gray-500 text-center"><%= t("views.shared.opening_hours.none") %></p>
+<% end %>
+
+<%= freshness_badge %>

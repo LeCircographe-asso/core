@@ -1,0 +1,10 @@
+<%# Le prochain événement en affiche : « Nos activités » et l'accueil.
+    locals : event ; lazy (facultatif) : l'affiche est plus bas que le premier écran. %>
+<%= render layout: "events/poster", locals: { event: event, lazy: local_assigns.fetch(:lazy, false) } do |date| %>
+  <p class="event-poster__eyebrow"><%= t("views.pages.news.events.next") %></p>
+  <h2 class="event-poster__title"><%= event.title %></h2>
+  <p class="text-lg font-semibold first-letter:uppercase"><%= l(date, format: "%A %-d %B, %H:%M") %></p>
+  <p class="text-base"><%= t("events.categories.#{event.category}") %> · <%= event_price_label(event) %></p>
+  <% if (excerpt = event.excerpt).present? %><p class="line-clamp-3 leading-normal"><%= excerpt %></p><% end %>
+  <%= link_to t("views.shared.events.see"), event_path(event), class: "event-poster__link" %>
+<% end %>

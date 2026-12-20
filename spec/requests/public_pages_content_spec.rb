@@ -13,6 +13,13 @@ require 'rails_helper'
 # (mettre à jour le test + docs), soit une régression de vocabulaire est arrivée.
 RSpec.describe 'Public pages content', type: :request do
   describe 'GET /pages/become_member' do
+    it "shows the prices before the reasons to join" do
+      get adhesion_path
+
+      headings = Nokogiri::HTML(response.body).css("#tarifs h2").map(&:text)
+      expect(headings).to eq(%w[memberships contributions why].map { |key| I18n.t("views.pages.become_member.#{key}.heading") })
+    end
+
     let!(:circus_membership_type) { create(:membership_type, category: 'circus', rate_kind: 'standard', price_cents: 1000) }
 
     before do
@@ -170,22 +177,40 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response.body).not_to include("Abonne-toi à la newsletter")
     end
 
-    it "affiche les vraies photos de la galerie dans le carrousel quand elle est peuplée (une seule slide, pas le pool de 12)" do
-      image_path = Rails.root.join("app/assets/images/lelieu1.webp")
-      GalleryPhoto.create!(image: { io: File.open(image_path), filename: "lelieu1.webp" })
+    it "shows the next event as a poster and one more, no further", :aggregate_failures do
+      create(:event, :workshop, status: :published, name: "Cabaret", date: 2.days.from_now, price_cents: 800)
+      create(:event, status: :published, name: "Spectacle", date: 5.days.from_now)
+      create(:event, status: :published, name: "Plus tard", date: 9.days.from_now)
+      create(:event, status: :draft, name: "Secret", date: 1.day.from_now)
 
       get actualites_path
 
-      expect(response.body.scan("carousel-slide\"").count).to eq(1)
+      panel = Nokogiri::HTML(response.body).at_css("#news-panel-avenir")
+      expect(panel.at_css(".event-poster").text.squish).to include("Cabaret", I18n.t("events.categories.workshop"), "8,00 €")
+      expect(panel.css("h3").map { |title| title.text.strip }).to eq([ "Spectacle" ])
+      expect(response.body).not_to include("Plus tard")
+      expect(response.body).not_to include("Secret")
     end
 
-    it "retombe sur le pool générique (12 slides) quand la galerie est vide" do
-      expect(GalleryPhoto.count).to eq(0)
+    it "keeps the last two past events, and says so when nothing is planned", :aggregate_failures do
+      3.times { |index| create(:event, status: :published, name: "Souvenir #{index}", date: (index + 1).weeks.ago) }
 
       get actualites_path
 
-      expect(response).to have_http_status(:success)
-      expect(response.body.scan("carousel-slide\"").count).to eq(12)
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("#news-panel-passes h3").map { |title| title.text.strip }).to eq([ "Souvenir 0", "Souvenir 1" ])
+      expect(page.at_css("#news-panel-avenir").text.squish).to include(I18n.t("views.shared.events.empty"))
+      expect(page.at_css("#news-panel-avenir a")["href"]).to eq("#newsletter-footer")
+    end
+
+    it "keeps the anchors the place page links to" do
+      get actualites_path
+      anchors = Nokogiri::HTML(response.body).css("[id]").pluck("id")
+
+      get page_path("association")
+      links = Nokogiri::HTML(response.body).css("main a[href*='actualites#']").map { |link| link["href"].split("#").last }
+      expect(links).to be_present
+      expect(anchors).to include(*links)
     end
   end
 
@@ -300,6 +325,22 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).not_to include('Comment adhérer')
     end
+
+    it "propose un projet ou un coup de main, sans répéter l'adhésion", :aggregate_failures do
+      get association_path
+
+      links = Nokogiri::HTML(response.body).css("#fonctionnement a").pluck("href")
+      expect(links).to eq([ page_path("contact_us", anchor: "contact-form"), page_path("contact_us", anchor: "horaires") ])
+      expect(Nokogiri::HTML(response.body).css("main a[href='#{adhesion_path}']").size).to eq(2) # bandeau et dernier encart
+    end
+
+    it "finit sur l'invitation à adhérer" do
+      get association_path
+
+      invitation = Nokogiri::HTML(response.body).at_css("section[aria-labelledby=join-heading]")
+      expect(invitation.at_css("h2").text).to eq("Allez viens, on va tartiner de la culture\u00A0!")
+      expect(invitation.at_css("a")["href"]).to eq(page_path("become_member"))
+    end
   end
 
   describe 'WCAG accessibility — pages publiques' do
@@ -316,15 +357,17 @@ RSpec.describe 'Public pages content', type: :request do
         expect(response.body).to include('aria-hidden="true"')
         # Sous-menus de la navbar mobile : <details>/<summary> natifs (état ouvert/fermé annoncé par le navigateur).
         expect(response.body).to include('<summary class="mobile-nav-toggle accordion-summary">')
+        # Horaires : une vraie liste, un jour par ligne. Une seule zone « contenu principal ».
+        page = Nokogiri::HTML(response.body)
+        expect(page.css('[data-hours-of]').pluck('data-hours-of')).to eq(%w[lundi mardi mercredi jeudi vendredi samedi dimanche])
+        expect(page.css('#main-content').size).to eq(1)
       end
     end
 
     describe 'GET /pages/contact_us' do
-      it 'respecte les critères WCAG formulaire et tableau', :aggregate_failures do
+      it 'respecte les critères WCAG formulaire', :aggregate_failures do
         get contact_path
 
-        expect(response.body).to include('<caption')
-        expect(response.body).to include('scope="col"')
         expect(response.body).to include('autocomplete="name"')
         expect(response.body).to include('autocomplete="email"')
         expect(response.body).to include('required="required"')

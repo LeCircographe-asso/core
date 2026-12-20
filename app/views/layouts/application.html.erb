@@ -68,10 +68,11 @@
         </div>
     </div>
 
-    <%# Connexion et inscription (formulaire renvoyé avec erreurs compris) : plein écran, sans pied de page.
+    <%# Pages de compte (formulaire renvoyé avec erreurs compris) : une seule chose à faire, donc sans pied de page.
         min-h et non h : sur un petit téléphone, la page doit pouvoir défiler. %>
-    <% elsif %w[sessions registrations].include?(controller_path) %>
+    <% elsif %w[sessions registrations passwords account_activations consents google_accounts google_links].include?(controller_path) %>
 
+    <%= render 'shared/public_background' %>
     <div class="flex min-h-[100dvh] flex-col w-full">
         <header>
             <%= render 'shared/navbar' %>
@@ -88,14 +89,7 @@
     
     <% else %>
 
-    <style nonce="<%= content_security_policy_nonce %>">
-      .public-bg-image {
-        background-image: url('<%= asset_path(content_for(:background_image) || 'background.webp') %>');
-        transform: translateZ(0);
-        backface-visibility: hidden;
-      }
-    </style>
-    <div class="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat public-bg-image <%= controller_name == 'home' && action_name == 'index' ? 'home-mobile-background' : '' %>"></div>
+    <%= render 'shared/public_background' %>
     <header>
         <%= render 'shared/navbar' %>
     </header>

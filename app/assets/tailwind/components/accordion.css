@@ -1,7 +1,7 @@
 /*
- * Sections repliables en <details>/<summary> (navbar mobile, projets de la page Actualités).
+ * Sections repliables en <details>/<summary> (navbar mobile).
  * Le navigateur gère l'ouverture, le clavier et la recherche dans la page (Ctrl+F ouvre la
- * section qui contient le mot) ; accordion_controller.js ajoute seulement l'animation GSAP.
+ * section qui contient le mot).
  */
 @layer components {
   .accordion-summary {

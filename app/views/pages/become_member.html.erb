@@ -17,25 +17,109 @@
   </div>
 </section>
 
-<%# Grid 2×2 — croix séparatrice, apparition en cascade (GSAP, public_animations.js), pas d’accordéon %>
+<%# Les prix, la note à retenir, puis le pourquoi : quatre cases en croix, apparition en cascade (GSAP, public_animations.js), pas d’accordéon %>
 <section id="tarifs" data-gsap-reveal data-gsap-reveal-y="8">
   <div class="public-surface overflow-hidden">
 
-    <%# ── Grille 2×2 ── %>
+    <%# ── Les prix d’abord ── %>
     <div class="grid grid-cols-1 md:grid-cols-2">
 
-      <%# Q1 — Pourquoi adhérer (haut-gauche) %>
-      <div data-gsap-reveal-item class="tarif-quad space-y-3 p-6 sm:p-8 border-b md:border-r border-gray-200 bg-white">
+      <%# Q3 — Types & tarifs (haut-gauche) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50">
+        <div class="w-6 h-[3px] rounded-full bg-gray-400 mb-1"></div>
+        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.memberships.eyebrow") %></p>
+        <h2 class="panel-title"><%= t("views.pages.become_member.memberships.heading") %></h2>
+
+        <ul class="divide-y divide-gray-200 -mx-1">
+          <% @membership_prices.each do |category, prices| %>
+            <% main_price, *other_prices = prices %>
+            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_texts? && category.key != "event" %>
+            <li class="flex items-center justify-between gap-4 px-1 py-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-semibold text-gray-800"><%= texts ? t("#{texts}.name") : t("membership_categories.membership_name", category: category.name) %></span>
+                  <% if texts && category.key == "basic" %>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("#{texts}.badge") %></span>
+                  <% end %>
+                </div>
+                <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= texts ? t("#{texts}.detail") : category.description %></p>
+                <% other_prices.each do |price| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) %></span>
+                <% end %>
+                <% @group_offers.fetch(category.id, []).each do |offer| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-brand-accent/30 text-brand-accent"><%= t("views.pages.become_member.memberships.group_offer", name: offer.name, count: offer.people_count, price: euros(offer.price_cents)) %></span>
+                <% end %>
+              </div>
+              <span class="shrink-0 text-xl font-bold tabular-nums sm:text-[1.375rem] <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
+                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>
+                <span class="font-normal text-sm text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+
+        <p class="text-sm text-gray-600 bg-brand-primary/5 border border-brand-primary/20 rounded-lg px-3 py-2 leading-normal">
+          <%= t("views.pages.become_member.memberships.payment") %>
+          <%= t("views.pages.become_member.memberships.bring", category: MembershipCategory.training_names) %>
+        </p>
+      </div>
+
+      <%# Q4 — Cotisations (haut-droite) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 bg-brand-accent/4">
+        <div class="w-6 h-[3px] rounded-full mb-1 bg-brand-accent"></div>
+        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.contributions.eyebrow") %></p>
+        <h2 class="panel-title"><%= t("views.pages.become_member.contributions.heading") %></h2>
+        <p class="text-sm text-gray-500"><%= t("views.pages.become_member.contributions.intro") %></p>
+
+        <ul class="space-y-2">
+          <% @contribution_formulas.each do |formula| %>
+            <% original = formula.preset if formula.original_name? %>
+            <% highlight = { "pack10" => "brand-accent", "annual" => "brand-primary" }[original] %>
+            <li class="flex items-center justify-between gap-3 py-2 <%= { "pack10" => "px-3 rounded-xl border border-brand-accent/20 bg-brand-accent/5", "annual" => "px-3 rounded-xl border border-brand-primary/20 bg-brand-primary/5" }.fetch(original, "border-b border-gray-50") %>">
+              <div class="min-w-0">
+                <span class="mr-2 <%= highlight ? "font-semibold text-gray-900" : "text-gray-600" %>"><%= original ? t("views.pages.become_member.contributions.#{original}") : formula.name %></span>
+                <% if original == "pack10" %>
+                  <span class="mr-2 text-xs font-medium px-1.5 py-0.5 rounded-full bg-brand-accent/10 text-brand-accent"><%= t("views.pages.become_member.contributions.popular") %></span>
+                <% end %>
+                <% unless formula.rate.standard? %>
+                  <span class="text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.contributions.rate", rate: formula.rate.name.downcase) %></span>
+                <% end %>
+                <% if highlight || original.nil? %>
+                  <p class="text-sm text-gray-500 mt-0.5"><%= original ? t("views.pages.become_member.contributions.#{original}_detail") : formula.terms %></p>
+                <% end %>
+              </div>
+              <span class="shrink-0 text-xl font-bold tabular-nums sm:text-[1.375rem] <%= { "brand-accent" => "text-brand-accent", "brand-primary" => "text-brand-primary" }.fetch(highlight, "text-gray-800") %>"><%= euros(formula.price_cents) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+
+    </div>
+
+    <%# Bande "À retenir" %>
+    <div data-gsap-reveal-item class="tarif-note border-t border-gray-200 px-6 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <p class="text-sm text-gray-600 leading-relaxed max-w-prose">
+        <%= t("views.pages.become_member.note_html") %>
+      </p>
+      <%= link_to t("views.pages.become_member.volunteering_link"), page_path("association", anchor: "fonctionnement"),
+                  class: "shrink-0 inline-flex min-h-11 items-center text-sm font-semibold text-brand-primary hover:underline underline-offset-2 whitespace-nowrap" %>
+    </div>
+
+    <%# ── Puis le projet ── %>
+    <div class="grid grid-cols-1 border-t border-gray-200 md:grid-cols-2">
+
+      <%# Q1 — Pourquoi adhérer (bas-gauche) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-3 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-gray-200 bg-white">
         <div class="w-6 h-[3px] rounded-full bg-brand-primary mb-1"></div>
         <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.why.eyebrow") %></p>
-        <h2 class="text-xl sm:text-2xl font-semibold text-gray-900"><%= t("views.pages.become_member.why.heading") %></h2>
+        <h2 class="panel-title"><%= t("views.pages.become_member.why.heading") %></h2>
         <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-prose">
           <%= t("views.pages.become_member.why.body") %>
         </p>
       </div>
 
-      <%# Q2 — En résumé (haut-droite) %>
-      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 border-b border-gray-200 bg-brand-primary/7">
+      <%# Q2 — En résumé (bas-droite) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 bg-brand-primary/7">
         <div class="w-6 h-[3px] rounded-full bg-brand-primary mb-1"></div>
         <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.summary.eyebrow") %></p>
         <ul class="space-y-2.5">
@@ -51,85 +135,6 @@
         </ul>
       </div>
 
-      <%# Q3 — Types & tarifs (bas-gauche) %>
-      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50">
-        <div class="w-6 h-[3px] rounded-full bg-gray-400 mb-1"></div>
-        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.memberships.eyebrow") %></p>
-        <h2 class="text-xl font-semibold text-gray-900"><%= t("views.pages.become_member.memberships.heading") %></h2>
-
-        <ul class="divide-y divide-gray-200 -mx-1">
-          <% @membership_prices.each do |category, prices| %>
-            <% main_price, *other_prices = prices %>
-            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_texts? && category.key != "event" %>
-            <li class="flex items-center justify-between gap-4 px-1 py-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-semibold text-gray-800"><%= texts ? t("#{texts}.name") : t("membership_categories.membership_name", category: category.name) %></span>
-                  <% if texts && category.key == "basic" %>
-                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("#{texts}.badge") %></span>
-                  <% end %>
-                </div>
-                <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= texts ? t("#{texts}.detail") : category.description %></p>
-                <% other_prices.each do |price| %>
-                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) %></span>
-                <% end %>
-                <% @group_offers.fetch(category.id, []).each do |offer| %>
-                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-brand-accent/30 text-brand-accent"><%= t("views.pages.become_member.memberships.group_offer", name: offer.name, count: offer.people_count, price: euros(offer.price_cents)) %></span>
-                <% end %>
-              </div>
-              <span class="shrink-0 text-sm font-semibold tabular-nums <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
-                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>
-                <span class="font-normal text-xs text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
-              </span>
-            </li>
-          <% end %>
-        </ul>
-
-        <p class="text-sm text-gray-600 bg-brand-primary/5 border border-brand-primary/20 rounded-lg px-3 py-2 leading-normal">
-          <%= t("views.pages.become_member.memberships.payment") %>
-          <%= t("views.pages.become_member.memberships.bring", category: MembershipCategory.training_names) %>
-        </p>
-      </div>
-
-      <%# Q4 — Cotisations (bas-droite) %>
-      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 bg-brand-accent/4">
-        <div class="w-6 h-[3px] rounded-full mb-1 bg-brand-accent"></div>
-        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.contributions.eyebrow") %></p>
-        <h2 class="text-xl font-semibold text-gray-900"><%= t("views.pages.become_member.contributions.heading") %></h2>
-        <p class="text-sm text-gray-500"><%= t("views.pages.become_member.contributions.intro") %></p>
-
-        <ul class="space-y-2 text-sm">
-          <% @contribution_formulas.each do |formula| %>
-            <% original = formula.preset if formula.original_name? %>
-            <% highlight = { "pack10" => "brand-accent", "annual" => "brand-primary" }[original] %>
-            <li class="flex items-center justify-between gap-3 py-2 <%= { "pack10" => "px-3 rounded-xl border border-brand-accent/20 bg-brand-accent/5", "annual" => "px-3 rounded-xl border border-brand-primary/20 bg-brand-primary/5" }.fetch(original, "border-b border-gray-50") %>">
-              <div class="min-w-0">
-                <span class="<%= highlight ? "font-semibold text-gray-900" : "text-gray-600" %>"><%= original ? t("views.pages.become_member.contributions.#{original}") : formula.name %></span>
-                <% if original == "pack10" %>
-                  <span class="ml-2 text-xs font-medium px-1.5 py-0.5 rounded-full bg-brand-accent/10 text-brand-accent"><%= t("views.pages.become_member.contributions.popular") %></span>
-                <% end %>
-                <% unless formula.rate.standard? %>
-                  <span class="ml-2 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.contributions.rate", rate: formula.rate.name.downcase) %></span>
-                <% end %>
-                <% if highlight || original.nil? %>
-                  <p class="text-sm text-gray-500 mt-0.5"><%= original ? t("views.pages.become_member.contributions.#{original}_detail") : formula.terms %></p>
-                <% end %>
-              </div>
-              <span class="shrink-0 tabular-nums <%= { "brand-accent" => "font-bold text-brand-accent", "brand-primary" => "font-bold text-brand-primary" }.fetch(highlight, "font-semibold text-gray-800") %>"><%= euros(formula.price_cents) %></span>
-            </li>
-          <% end %>
-        </ul>
-      </div>
-
-    </div><%# /grid 2×2 %>
-
-    <%# Bande "À retenir" %>
-    <div data-gsap-reveal-item class="tarif-note border-t border-gray-200 px-6 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <p class="text-sm text-gray-600 leading-relaxed max-w-prose">
-        <%= t("views.pages.become_member.note_html") %>
-      </p>
-      <%= link_to t("views.pages.become_member.volunteering_link"), page_path("association", anchor: "fonctionnement"),
-                  class: "shrink-0 inline-flex min-h-11 items-center text-sm font-semibold text-brand-primary hover:underline underline-offset-2 whitespace-nowrap" %>
     </div>
 
   </div>

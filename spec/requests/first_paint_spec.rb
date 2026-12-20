@@ -12,6 +12,15 @@ RSpec.describe "First paint", type: :request do
     expect(hero.css("[class~='opacity-0']")).to be_empty
   end
 
+  it "reveals the home title in CSS, and leaves it alone for people who prefer less motion" do
+    css = Rails.root.join("app/assets/tailwind/components/layout.css").read
+    script = Rails.root.join("app/javascript/home_animations.js").read
+
+    expect(css[/@media \(prefers-reduced-motion: no-preference\) \{.*/m]).to include("animation: home-title-reveal")
+    expect(css.split("@media (prefers-reduced-motion: no-preference)").first).not_to include("home-title-reveal")
+    expect(script).not_to match(/opacity:/)
+  end
+
   it "preloads the font of the home title, so the title does not jump" do
     get root_path
 

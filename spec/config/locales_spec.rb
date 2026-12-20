@@ -23,4 +23,13 @@ RSpec.describe "Locale files" do
 
     expect(texts("fr").reject { |key, text| variables.(text) == variables.(english[key]) }.keys).to be_empty
   end
+
+  # French uses the singular for zero: a « 1 » written in the text would show « 1 séance » for an empty pack.
+  it "never shows 1 for a count of zero" do
+    french = texts("fr")
+    counts = french.select { |key, text| key.end_with?(".one") && text.to_s.match?(/\A1\b/) }.keys
+
+    expect(counts.reject { |key| french.key?(key.sub(/one\z/, "zero")) }).to be_empty
+    expect(I18n.t("contribution_badge.sessions", count: 0, locale: :fr)).to eq("0 séance")
+  end
 end

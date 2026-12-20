@@ -211,33 +211,4 @@
     @apply border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
   }
 
-  .public-cta {
-    @apply inline-flex items-center justify-center rounded-lg border-2 px-6 py-3 text-base font-bold tracking-wide shadow-lg transition-all duration-300 sm:px-8 sm:py-4 sm:text-lg;
-    background-color: var(--brand-primary);
-    border-color: var(--brand-primary);
-    color: #fff;
-  }
-
-  .public-cta:hover {
-    background-color: #f3f4f6;
-    color: var(--brand-primary);
-    border-color: var(--brand-primary);
-  }
-
-  .public-cta:hover,
-  .public-cta:focus-visible {
-    transform: translateY(-0.25rem);
-  }
-
-  .public-cta-pill {
-    @apply inline-flex items-center justify-center rounded-full border px-6 py-3 text-sm font-medium shadow-md transition-colors duration-300;
-    background-color: var(--brand-primary);
-    border-color: var(--brand-primary);
-    color: #fff;
-  }
-
-  .public-cta-pill:hover {
-    background-color: #fff;
-    color: var(--brand-primary);
-  }
 }

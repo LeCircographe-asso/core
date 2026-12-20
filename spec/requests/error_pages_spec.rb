@@ -35,11 +35,36 @@ RSpec.describe "Error pages", type: :request do
     end
   end
 
-  describe "public/404.html and public/500.html (served directly by ActionDispatch::PublicExceptions)" do
-    it "both carry a noindex meta tag" do
-      %w[404.html 500.html].each do |file|
-        expect(File.read(Rails.public_path.join(file)))
-          .to include('<meta name="robots" content="noindex, nofollow" />')
+  describe "an outdated browser" do
+    it "gets its page in French, styled from a file" do
+      get root_path, headers: { "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.93 Safari/537.36" }
+
+      expect(response).to have_http_status(:not_acceptable)
+      expect(response.body).to include("Ton navigateur est trop ancien", 'href="/500.css"')
+    end
+  end
+
+  it "has a title of its own for each error" do
+    titles = Rails.public_path.glob("{4,5}*.html").map { |file| Nokogiri::HTML(file.read).at_css("h1").text }
+
+    expect(titles.size).to eq(5)
+    expect(titles.uniq).to eq(titles)
+  end
+
+  describe "static error pages (served directly by ActionDispatch::PublicExceptions)" do
+    %w[400 404 406-unsupported-browser 422 500].each do |name|
+      it "#{name}: in French, not indexed, styled from a file, with links that lead somewhere" do
+        html = Rails.public_path.join("#{name}.html").read
+        page = Nokogiri::HTML(html)
+
+        expect(page.at_css("html")["lang"]).to eq("fr")
+        expect(html).to include('<meta name="robots" content="noindex, nofollow" />')
+        expect(page.css("style, [style]")).to be_empty
+        expect(Rails.public_path.join(page.at_css("link[rel=stylesheet]")["href"].delete_prefix("/"))).to exist
+        page.css("a").pluck("href").each do |path|
+          get path
+          expect(response).to have_http_status(:ok), "#{path} -> #{response.status}"
+        end
       end
     end
   end

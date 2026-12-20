@@ -1,17 +1,14 @@
 <% content_for :title, "#{association.name} – #{t(".heading")}" %>
 <% content_for :description, t(".meta_description") %>
 
-<div class="page-container mb-16" data-gsap-reveal="self">
-  <div class="mb-5">
-    <%= link_to page_path("news"),
-          class: "inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white hover:underline transition-colors text-shadow-hero" do %>
-      <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
-      <%= t(".back") %>
-    <% end %>
-  </div>
+<div class="space-y-5 pb-12">
+  <%= link_to page_path("news"), class: "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white text-shadow-hero hover:underline" do %>
+    <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> <%= t(".back") %>
+  <% end %>
 
-  <section class="public-card-shell space-y-8">
-    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900"><%= t(".heading") %></h1>
+  <%= render layout: "shared/page_hero", locals: { image: :news_hero, title: t(".heading") } do %><% end %>
+
+  <section class="public-card-shell" data-gsap-reveal="self">
     <%= render "pages/news/blog_grid", blogs: @blogs, heading_tag: :h2 %>
   </section>
 </div>

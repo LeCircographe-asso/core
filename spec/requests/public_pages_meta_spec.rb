@@ -24,6 +24,17 @@ RSpec.describe "Public pages meta", type: :request do
     end
   end
 
+  it "puts the title of the legal pages and of the news in the hero, in French and in English" do
+    %i[fr en].each do |locale|
+      I18n.with_locale(locale) do
+        [ page_path("terms"), page_path("privacy_policy"), newsletter_blogs_path ].each do |path|
+          get path
+          expect(Nokogiri::HTML(response.body).css(".public-hero-shell h1").size).to eq(1), "#{locale} #{path}"
+        end
+      end
+    end
+  end
+
   it "titles the upcoming events and newsletter unsubscribe pages" do
     get upcoming_events_path
     expect(response.body).to include("<title>#{I18n.t('events.upcoming.page_title')}</title>")
@@ -31,6 +42,19 @@ RSpec.describe "Public pages meta", type: :request do
 
     get page_path("newsletter_unsubscribe_success")
     expect(response.body).to include("<title>#{I18n.t('views.pages.newsletter_unsubscribe_success.page_title')}</title>")
+  end
+
+  # The background is a dark photo: a text put straight on it, without a panel or a hero, cannot be read.
+  it "keeps the titles of these two pages on a panel or a hero, with a way back" do
+    get upcoming_events_path
+    page = Nokogiri::HTML(response.body)
+    expect(page.css("main").size).to eq(1)
+    expect(page.at_css(".public-hero-shell h1").text).to eq(I18n.t("events.upcoming.heading"))
+
+    get page_path("newsletter_unsubscribe_success")
+    panel = Nokogiri::HTML(response.body).at_css("main .public-surface")
+    expect(panel.at_css("h1").text).to eq(I18n.t("views.pages.newsletter_unsubscribe_success.heading"))
+    expect(panel.at_css("a")["href"]).to eq(root_path)
   end
 
   it "names the browser tab of the sign-in pages" do

@@ -1,83 +1,12 @@
-<% events ||= [] %>
-<% upcoming_event = events.first %>
-
-<div class="public-surface-bordered overflow-hidden">
-  <% if upcoming_event.present? %>
-    <%# ApplicationCable::Connection refuse les anonymes : on ne les abonne pas (évite un WebSocket rejeté). %>
-    <%= turbo_stream_from upcoming_event if authenticated? %>
-    <% event_time = upcoming_event.date&.in_time_zone(Time.zone) %>
-
-    <div class="relative aspect-[16/7] overflow-hidden bg-gray-100">
-      <%= responsive_image_tag(
-            event_image_source(upcoming_event, :card),
-            sizes: "(min-width: 768px) 400px, 100vw",
-            alt: upcoming_event.title,
-            class: "w-full h-full object-cover",
-            loading: "eager",
-            decoding: "async"
-          ) %>
-      <div class="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent pointer-events-none" aria-hidden="true"></div>
-      <% if event_time.present? %>
-        <div class="absolute top-3 left-3 flex flex-col items-center justify-center w-14 h-14 rounded-2xl bg-white/92 backdrop-blur-sm text-brand-primary font-semibold uppercase tracking-wider shadow-sm">
-          <span class="text-base leading-none"><%= event_time.strftime("%d") %></span>
-          <span class="text-xs leading-none mt-0.5"><%= l(event_time, format: "%b") %></span>
-        </div>
-      <% else %>
-        <div class="absolute top-3 left-3 flex flex-col items-center justify-center w-14 h-14 rounded-2xl bg-white/92 backdrop-blur-sm text-brand-primary font-semibold uppercase tracking-wider shadow-sm">
-          <span class="text-xs leading-none"><%= t("views.home.upcoming_events.date_tbd_line_1") %></span>
-          <span class="text-xs leading-none mt-0.5"><%= t("views.home.upcoming_events.date_tbd_line_2") %></span>
-        </div>
-      <% end %>
-    </div>
-
-    <div class="p-5 sm:p-7 space-y-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="badge-accent">
-          <i class="fas fa-calendar-alt mr-1"></i>
-          <%= t("views.home.upcoming_events.badge") %>
-        </span>
-        <span class="badge-accent"><%= t("events.categories.#{upcoming_event.category}") %></span>
-        <span class="text-xs font-medium text-gray-600"><%= event_price_label(upcoming_event) %></span>
-      </div>
-
-      <h3 class="text-xl font-semibold text-gray-900 leading-snug"><%= upcoming_event.title %></h3>
-
-
-      <% if (excerpt = upcoming_event.excerpt).present? %>
-        <p class="text-sm leading-relaxed text-gray-600 line-clamp-3"><%= excerpt %></p>
-      <% end %>
-
-      <% if event_time.present? || upcoming_event.location.present? %>
-        <div class="flex flex-col gap-1.5 text-sm text-gray-600">
-          <% if event_time.present? %>
-            <div class="inline-flex items-center gap-2">
-              <i class="far fa-clock text-brand-primary" aria-hidden="true"></i>
-              <span><%= l(event_time, format: "%A %d %B %H:%M") %></span>
-            </div>
-          <% end %>
-          <% if upcoming_event.location.present? %>
-            <div class="inline-flex items-center gap-2">
-              <i class="fas fa-location-dot text-brand-primary" aria-hidden="true"></i>
-              <span><%= upcoming_event.location %></span>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
-        <%= render "events/interest_count", event: upcoming_event, count: upcoming_event.event_interests.size %>
-        <%= link_to t("views.home.upcoming_events.discover"), event_path(upcoming_event),
-                    class: "btn-primary shadow-sm",
-                    data: { turbo_frame: "_top" } %>
-      </div>
-    </div>
-
-  <% else %>
-    <div class="p-6 sm:p-7 space-y-3">
-      <h2 class="text-center section-eyebrow leading-normal"><%= t("views.home.upcoming_events.heading") %></h2>
-      <% empty_message = t("views.home.upcoming_events.empty_html",
-        link: link_to(t("views.home.upcoming_events.newsletter_link"), root_path(anchor: "newsletter-footer"), class: "font-semibold text-brand-primary underline decoration-dotted underline-offset-2", data: { turbo: false })) %>
-      <%= render "shared/events_empty_state", variant: :inline, message: empty_message %>
-    </div>
-  <% end %>
-</div>
+<%# Contenu du cadre #events_upcoming de l'accueil, aussi rendu par EventsController#upcoming. locals : events. %>
+<% if (event = events.first) %>
+  <%= render "events/next_event", event: event, lazy: true %>
+<% else %>
+  <div class="public-surface p-6 text-center sm:p-8">
+    <h2 class="panel-title"><%= t("views.home.upcoming_events.heading") %></h2>
+    <p class="mt-3 text-base leading-relaxed text-gray-900">
+      <%= t("views.home.upcoming_events.empty_html",
+            link: link_to(t("views.home.upcoming_events.newsletter_link"), root_path(anchor: "newsletter-footer"), class: "font-semibold text-brand-primary underline underline-offset-2", data: { turbo: false })) %>
+    </p>
+  </div>
+<% end %>

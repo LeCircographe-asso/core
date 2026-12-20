@@ -37,17 +37,6 @@ RSpec.describe "Gallery albums", type: :request do
     expect(card.call(other).at_css("img")["src"]).to include(other_cover.image.blob.signed_id)
   end
 
-  it "never shows a draft album's photo in the news page carousel" do
-    draft = GalleryAlbum.create!(title: "Album en préparation")
-    hidden = photo_in(draft)
-    published = photo_in(GalleryAlbum.create!(title: "Gala 2026", status: :published))
-
-    get page_path("news")
-
-    expect(response.body).to include(published.image.blob.signed_id)
-    expect(response.body).not_to include(hidden.image.blob.signed_id)
-  end
-
   # A transform on an ancestor makes position: fixed relative to it: the enlarged photo opened off screen.
   it "keeps the lightbox out of animated blocks" do
     get page_path("gallery")

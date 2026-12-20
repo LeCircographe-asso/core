@@ -82,23 +82,6 @@
     @apply scroll-mt-[5.25rem] md:scroll-mt-28 lg:scroll-mt-32;
   }
 
-  .public-carousel-media {
-    aspect-ratio: 4 / 5;
-  }
-
-  @media (min-width: 640px) {
-    .public-carousel-media {
-      aspect-ratio: 4 / 3;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .public-carousel-media {
-      aspect-ratio: auto;
-      height: 24rem;
-    }
-  }
-
   /* Typography primitives */
   /* Petite ligne en majuscules au-dessus des titres de section (pages publiques). */
   .section-eyebrow {
@@ -122,9 +105,37 @@
     }
   }
 
+  .home-hero-title-word {
+    display: inline-block;
+    max-width: 100%;
+  }
+
   @media (max-width: 640px) {
     .home-hero-title-word {
       display: block;
+      width: fit-content;
+      margin-inline: auto;
+    }
+  }
+
+  /* Le titre de l'accueil se découvre d'un trait, de gauche à droite. En CSS, donc dès le premier affichage :
+     en JavaScript, il restait caché plusieurs secondes sur téléphone. La vague de home_animations.js vient après. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Un seul mouvement : le deuxième mot part quand le premier finit (espace compris), à la même vitesse.
+       Durées dans le rapport des largeurs de « Le » et « Circographe ». */
+    .home-hero-title-word {
+      animation: home-title-reveal 0.28s cubic-bezier(0.35, 0.15, 0.6, 0.6) 0.15s backwards;
+    }
+
+    .home-hero-title-word + .home-hero-title-word {
+      animation-duration: 1.2s;
+      animation-timing-function: cubic-bezier(0.4, 0.4, 0.7, 1);
+      animation-delay: 0.43s;
+    }
+
+    /* Copie affichée par Turbo en attendant la vraie page : sans cette pause, le titre se découvrirait deux fois. */
+    html[data-turbo-preview] .home-hero-title-word {
+      animation-play-state: paused;
     }
   }
 

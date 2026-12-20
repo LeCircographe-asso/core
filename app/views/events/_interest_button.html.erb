@@ -1,29 +1,17 @@
+<%# « Ça m'intéresse » ; renvoyé seul après un clic (EventInterestsController). Principal seulement s'il n'y a rien à réserver.
+    Un clic suffit dans les deux sens : confirm_ignore évite la fenêtre de confirmation des suppressions. %>
 <%= turbo_frame_tag "interest_button", class: "block w-full" do %>
   <% if current_user.is_interested_in?(@event.id) %>
-    <!-- Bouton "Ne plus être intéressé" -->
-    <%= link_to event_interest_path(@event), 
-        class: "public-cta block w-full cursor-pointer text-center !bg-white !text-brand-primary hover:!bg-brand-primary hover:!text-white",
-        data: { 
-          turbo_method: :delete
-        } do %>
-      <i class="fas fa-heart-broken mr-2" aria-hidden="true"></i>
-      <%= t("event_interests.button.remove") %>
+    <%= button_to event_interest_path(@event), method: :delete, form: { data: { confirm_ignore: true } }, class: "btn-tertiary w-full cursor-pointer justify-center" do %>
+      <i class="fas fa-heart-broken" aria-hidden="true"></i> <%= t("event_interests.button.remove") %>
     <% end %>
   <% else %>
-    <!-- Bouton "Je suis intéressé" -->
-    <%= link_to event_interests_path(event_id: @event.id), 
-        class: "public-cta block w-full cursor-pointer text-center",
-        data: { 
-          turbo_method: :post
-        } do %>
-      <i class="fas fa-heart mr-2" aria-hidden="true"></i>
-      <%= t("event_interests.button.add") %>
+    <%= button_to event_interests_path, params: { event_id: @event.id }, class: "#{@event.ticketing_url ? "btn-tertiary" : "btn-primary"} w-full cursor-pointer justify-center" do %>
+      <i class="fas fa-heart" aria-hidden="true"></i> <%= t("event_interests.button.add") %>
     <% end %>
   <% end %>
-  
+
   <% if local_assigns[:error] %>
-    <div class="mt-2 text-red-500 text-sm text-center">
-      <%= local_assigns[:error] %>
-    </div>
+    <p class="mt-2 text-center text-sm text-red-700" role="alert"><%= local_assigns[:error] %></p>
   <% end %>
 <% end %>
