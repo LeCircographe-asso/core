@@ -27,7 +27,7 @@ Treize concerns dans `app/models/concerns/` :
 - `Versionable` — versioning des catalogues : changement de prix, archivage, historique (§4.3).
 - `SoftDeletable` — soft delete avec `deleted_at`.
 - `EmailNormalizable` — normalisation email.
-- `RateKindable` — lien vers le tarif (`Rate`) ; `rate_kind` en est la copie.
+- `RateKindable` — lien vers le tarif (`Rate`), le plein tarif par défaut.
 - `CatalogueDefault` — lignes du catalogue connues du code par une clé fixe (`MembershipCategory`, `Rate`).
 - `PersonPaymentReporting` — agrégats paiements par personne.
 - `BroadcastsDashboardStats` — diffusion des stats du dashboard admin (Turbo Streams).

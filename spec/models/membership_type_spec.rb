@@ -7,7 +7,7 @@ RSpec.describe MembershipType, type: :model do
     it 'can be created' do
       membership_type = MembershipType.new(
         name: 'Adhésion Basique',
-        category: :basic,
+        membership_category: MembershipCategory.for_key(:basic),
         price_cents: 1500,
         version: 1,
         effective_from: Date.current
@@ -16,7 +16,7 @@ RSpec.describe MembershipType, type: :model do
     end
 
     it 'requires name' do
-      membership_type = MembershipType.new(category: :basic, price_cents: 1500, version: 1, effective_from: Date.current)
+      membership_type = MembershipType.new(membership_category: MembershipCategory.for_key(:basic), price_cents: 1500, version: 1, effective_from: Date.current)
       expect(membership_type).not_to be_valid
       expect(membership_type.errors[:name]).to include(I18n.t('errors.messages.blank'))
     end
@@ -24,17 +24,17 @@ RSpec.describe MembershipType, type: :model do
     it 'requires category' do
       membership_type = MembershipType.new(name: 'Test', price_cents: 1500, version: 1, effective_from: Date.current)
       expect(membership_type).not_to be_valid
-      expect(membership_type.errors[:category]).to include(I18n.t('errors.messages.blank'))
+      expect(membership_type.errors[:membership_category]).to include(I18n.t('errors.messages.required'))
     end
 
     it 'requires price_cents' do
-      membership_type = MembershipType.new(name: 'Test', category: :basic, version: 1, effective_from: Date.current)
+      membership_type = MembershipType.new(name: 'Test', membership_category: MembershipCategory.for_key(:basic), version: 1, effective_from: Date.current)
       expect(membership_type).not_to be_valid
       expect(membership_type.errors[:price_cents]).to include(I18n.t('errors.messages.blank'))
     end
 
     it 'requires price_cents to be greater than 0' do
-      membership_type = MembershipType.new(name: 'Test', category: :basic, price_cents: 0, version: 1, effective_from: Date.current)
+      membership_type = MembershipType.new(name: 'Test', membership_category: MembershipCategory.for_key(:basic), price_cents: 0, version: 1, effective_from: Date.current)
       expect(membership_type).not_to be_valid
       expect(membership_type.errors[:price_cents]).to include(I18n.t('errors.messages.greater_than', count: 0))
     end
@@ -44,28 +44,27 @@ RSpec.describe MembershipType, type: :model do
     # end
 
     it 'requires version to be greater than 0' do
-      membership_type = MembershipType.new(name: 'Test', category: :basic, price_cents: 1500, version: 0, effective_from: Date.current)
+      membership_type = MembershipType.new(name: 'Test', membership_category: MembershipCategory.for_key(:basic), price_cents: 1500, version: 0, effective_from: Date.current)
       expect(membership_type).not_to be_valid
       expect(membership_type.errors[:version]).to include(I18n.t('errors.messages.greater_than', count: 0))
     end
 
     it 'requires effective_from' do
-      membership_type = MembershipType.new(name: 'Test', category: :basic, price_cents: 1500, version: 1)
+      membership_type = MembershipType.new(name: 'Test', membership_category: MembershipCategory.for_key(:basic), price_cents: 1500, version: 1)
       expect(membership_type).not_to be_valid
       expect(membership_type.errors[:effective_from]).to include(I18n.t('errors.messages.blank'))
     end
 
-    it 'requires a valid rate_kind' do
-      membership_type = build(:membership_type, rate_kind: "vip")
+    it 'is sold at the standard rate when none is chosen' do
+      membership_type = create(:membership_type, rate: nil)
 
-      expect(membership_type).not_to be_valid
-      expect(membership_type.errors[:rate_kind]).to include(I18n.t('errors.messages.inclusion'))
+      expect(membership_type.rate).to be_standard
     end
 
     it 'validates name uniqueness scoped to version' do
       create(:membership_type, name: 'Test Type', version: 1)
 
-      duplicate = MembershipType.new(name: 'Test Type', version: 1, category: :basic, price_cents: 1500, effective_from: Date.current)
+      duplicate = MembershipType.new(name: 'Test Type', version: 1, membership_category: MembershipCategory.for_key(:basic), price_cents: 1500, effective_from: Date.current)
       expect(duplicate).not_to be_valid
       expect(duplicate.errors[:name]).to include(I18n.t('errors.messages.taken'))
     end
@@ -73,19 +72,15 @@ RSpec.describe MembershipType, type: :model do
     it 'allows same name with different version' do
       create(:membership_type, name: 'Test Type', version: 1)
 
-      different_version = MembershipType.new(name: 'Test Type', version: 2, category: :basic, price_cents: 1500, effective_from: Date.current)
+      different_version = MembershipType.new(name: 'Test Type', version: 2, membership_category: MembershipCategory.for_key(:basic), price_cents: 1500, effective_from: Date.current)
       expect(different_version).to be_valid
     end
 
-    it 'has valid category values' do
-      membership_type = create(:membership_type, category: :basic)
-      expect(membership_type.category).to eq('basic')
-
-      membership_type = create(:membership_type, category: :circus)
-      expect(membership_type.category).to eq('circus')
-
-      membership_type = create(:membership_type, category: :event)
-      expect(membership_type.category).to eq('event')
+    # Colonnes encore lues par la version précédente du site (FormerCatalogueColumns).
+    it 'keeps the former columns filled' do
+      types = %i[basic circus event].map { |category| create(:membership_type, category: category) }
+      expect(types.pluck(:category)).to eq([ 0, 1, 2 ])
+      expect(create(:membership_type, :circus_reduced)[:rate_kind]).to eq('reduced')
     end
   end
 
@@ -204,9 +199,10 @@ RSpec.describe MembershipType, type: :model do
 
     it 'follows a category added by an admin, and keeps the former column filled' do
       arts = MembershipCategory.create!(name: 'Arts graphiques', rank: 5)
-      type = create(:membership_type, category: nil, membership_category: arts)
+      type = create(:membership_type, membership_category: arts)
 
-      expect(type).to have_attributes(opens_training?: false, sold_at_events?: false, category: 'basic')
+      expect(type).to have_attributes(opens_training?: false, sold_at_events?: false)
+      expect(type[:category]).to eq(0)
       expect(type.outranks?(create(:membership_type, category: :basic))).to be true
       expect(type.outranks?(create(:membership_type, category: :circus))).to be false
     end

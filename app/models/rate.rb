@@ -29,13 +29,6 @@ class Rate < ApplicationRecord
     key.present? || in_use?
   end
 
-  # Valeur gardée dans l'ancienne colonne rate_kind.
-  def legacy_kind
-    return key if DEFAULTS.key?(key)
-
-    requires_reason? ? "reduced" : "standard"
-  end
-
   def in_use?
     persisted? && (membership_types.exists? || contribution_formulas.exists?)
   end
