@@ -3,9 +3,18 @@
 FactoryBot.define do
   factory :contribution_formula do
     association :membership_type
-    rate_kind { "standard" }
+    # Raccourcis : la clé d'un tarif (Rate) et d'une formule d'origine (ContributionTerms::PRESETS).
+    transient do
+      rate_kind { "standard" }
+      duration { :day }
+      preset_terms { ContributionTerms::PRESETS.fetch(duration.to_s, {}) }
+    end
+    rate { Rate.for_key(rate_kind) }
+    duration_value { preset_terms[:duration_value] }
+    duration_unit { preset_terms[:duration_unit] }
+    sessions_count { preset_terms[:sessions_count] }
+    lendable { preset_terms.fetch(:lendable, false) }
     sequence(:name) { |n| "Test Plan #{n}" }
-    duration { :day }
     price_cents { 800 }
     description { "Cotisation de test" }
     version { 1 }
@@ -34,7 +43,6 @@ FactoryBot.define do
       duration { :pack10 }
       sequence(:name) { |n| "Pack 10 séances #{n}" }
       price_cents { 7000 }
-      sessions_count { 10 }
     end
   end
 end

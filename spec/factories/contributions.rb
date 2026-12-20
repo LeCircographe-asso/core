@@ -21,7 +21,7 @@ FactoryBot.define do
       status { :expired }
       purchased_at { 1.day.ago }
       expires_at do
-        contribution_formula.duration == "day" ? purchased_at.end_of_day : 1.day.ago
+        contribution_formula.same_day? ? purchased_at.end_of_day : 1.day.ago
       end
     end
 

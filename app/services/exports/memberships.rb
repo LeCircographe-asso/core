@@ -8,7 +8,8 @@ module Exports
     column(:membership_id, &:id)
     person_columns(&:person)
     column(:membership_type) { |membership| membership.membership_type.name }
-    column(:category) { |membership| membership.membership_type.category }
+    # La clé des adhésions d'origine (basic, circus), le nom de celles ajoutées par un admin.
+    column(:category) { |membership| membership.membership_type.membership_category.then { |category| category.key || category.name } }
     column(:status, &:status)
     column(:started_at, &:started_at)
     column(:ended_at, &:ended_at)
@@ -18,7 +19,7 @@ module Exports
     private
 
     def scope
-      Membership.includes(:person, :membership_type)
+      Membership.includes(:person, membership_type: :membership_category)
     end
   end
 end

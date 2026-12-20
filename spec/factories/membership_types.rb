@@ -3,8 +3,13 @@
 FactoryBot.define do
   factory :membership_type do
     sequence(:name) { |n| "Membership Type #{n}" }
-    category { :basic }
-    rate_kind { "standard" }
+    # Raccourcis : la clé d'une adhésion (MembershipCategory) et d'un tarif (Rate) d'origine.
+    transient do
+      category { :basic }
+      rate_kind { "standard" }
+    end
+    membership_category { MembershipCategory.for_key(category) }
+    rate { Rate.for_key(rate_kind) }
     price_cents { 1500 }
     description { "Adhésion de test" }
     version { 1 }

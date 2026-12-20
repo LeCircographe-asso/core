@@ -75,7 +75,7 @@ RSpec.describe FrontDesk::EventVisit do
       result = checkout(items: [ { person_id: person.id, **item } ])
       expect(result.message).to include(I18n.t("services.front_desk_checkout.not_sold_at_event"))
     end
-    expect(described_class.new(event).membership_options(person).map(&:first)).to all(be_basic)
+    expect(described_class.new(event).membership_options(person).map(&:first)).to all(be_sold_at_events)
   end
 
   it "records a paper list afterwards on the day of the event" do

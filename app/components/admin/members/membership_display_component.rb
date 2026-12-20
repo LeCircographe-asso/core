@@ -65,7 +65,7 @@ module Admin
       end
 
       def contribution_formulas
-        @contribution_formulas ||= ContributionFormula.for_circus_members
+        @contribution_formulas ||= ContributionFormula.all
       end
     end
   end

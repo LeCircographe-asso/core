@@ -10,7 +10,7 @@ RSpec.describe ContributionFormula, type: :model do
       plan = ContributionFormula.new(
         membership_type: circus_membership_type,
         name: 'Test Plan',
-        duration: :day,
+        duration_value: 1, duration_unit: 'day',
         price_cents: 800,
         version: 1,
         effective_from: Date.current
@@ -21,7 +21,7 @@ RSpec.describe ContributionFormula, type: :model do
     it 'requires a membership_type' do
       plan = ContributionFormula.new(
         name: 'Test Plan',
-        duration: :day,
+        duration_value: 1, duration_unit: 'day',
         price_cents: 800,
         version: 1,
         effective_from: Date.current
@@ -107,7 +107,7 @@ RSpec.describe ContributionFormula, type: :model do
         end
 
         it 'is valid with sessions_count and no validity (a pack never expires)' do
-          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10, validity_days: nil)
+          plan = build(:contribution_formula, :pack10, membership_type: circus_membership_type, sessions_count: 10)
           expect(plan).to be_valid
         end
       end
@@ -116,11 +116,6 @@ RSpec.describe ContributionFormula, type: :model do
         %i[day trimester annual].each do |duration|
           it "does not require sessions_count for #{duration}" do
             plan = build(:contribution_formula, membership_type: circus_membership_type, duration: duration, sessions_count: nil)
-            expect(plan).to be_valid
-          end
-
-          it "does not require validity_days for #{duration}" do
-            plan = build(:contribution_formula, membership_type: circus_membership_type, duration: duration, validity_days: nil)
             expect(plan).to be_valid
           end
 
@@ -172,39 +167,9 @@ RSpec.describe ContributionFormula, type: :model do
     end
   end
 
-  describe 'enums' do
-    let(:circus_membership_type) { create(:membership_type, category: :circus) }
-
-    it 'has correct duration enum values' do
-      day_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :day)
-      expect(day_plan.duration).to eq('day')
-
-      trimester_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :trimester)
-      expect(trimester_plan.duration).to eq('trimester')
-
-      annual_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :annual)
-      expect(annual_plan.duration).to eq('annual')
-
-      pack_plan = build(:contribution_formula, membership_type: circus_membership_type, duration: :pack10)
-      expect(pack_plan.duration).to eq('pack10')
-    end
-  end
-
   describe 'instance methods' do
     let(:circus_membership_type) { create(:membership_type, category: :circus) }
     let(:basic_membership_type) { create(:membership_type, :basic) }
-
-    describe '#for_circus_members?' do
-      it 'returns true for circus membership type' do
-        plan = build(:contribution_formula, membership_type: circus_membership_type)
-        expect(plan.for_circus_members?).to be true
-      end
-
-      it 'returns false for basic membership type' do
-        plan = build(:contribution_formula, membership_type: basic_membership_type)
-        expect(plan.for_circus_members?).to be false
-      end
-    end
 
     describe '#create_price_change!' do
       let(:admin_user) { create(:user, system_role: :admin) }
@@ -318,9 +283,8 @@ RSpec.describe ContributionFormula, type: :model do
             new_plan = current_plan.create_price_change!(10_000)
 
             expect(new_plan.name).to eq(current_plan.name)
-            expect(new_plan.duration).to eq(current_plan.duration)
+            expect(new_plan.terms).to eq(current_plan.terms)
             expect(new_plan.description).to eq(current_plan.description)
-            expect(new_plan.membership_type).to eq(current_plan.membership_type)
           end
         end
       end
@@ -425,24 +389,6 @@ RSpec.describe ContributionFormula, type: :model do
     let(:circus_full_type) { create(:membership_type, category: :circus, name: 'Adhésion Cirque Complète', price_cents: 2500) }
     let(:circus_reduced_type) { create(:membership_type, category: :circus, name: 'Adhésion Cirque Réduite', price_cents: 2000) }
     let(:basic_type) { create(:membership_type, :basic) }
-
-    describe '.for_circus_members' do
-      let!(:circus_full_plan) { create(:contribution_formula, membership_type: circus_full_type) }
-      let!(:circus_reduced_plan) { create(:contribution_formula, membership_type: circus_reduced_type) }
-      let!(:basic_plan) { create(:contribution_formula, membership_type: basic_type) }
-
-      it 'includes plans for circus_full members' do
-        expect(ContributionFormula.for_circus_members).to include(circus_full_plan)
-      end
-
-      it 'includes plans for circus_reduced members' do
-        expect(ContributionFormula.for_circus_members).to include(circus_reduced_plan)
-      end
-
-      it 'excludes plans for basic members' do
-        expect(ContributionFormula.for_circus_members).not_to include(basic_plan)
-      end
-    end
 
     it 'separates packs from the other formulas' do
       plans = %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key, membership_type: circus_full_type) }

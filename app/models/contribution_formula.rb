@@ -5,9 +5,11 @@ class ContributionFormula < ApplicationRecord
   include Priceable
   include Humanizable
   include Versionable
+  include ContributionTerms
+  include FormerCatalogueColumns
 
-  # La règle : une adhésion Cirque, quel que soit son tarif ou sa version. La ligne du catalogue gardée
-  # ici ne sert qu'à dire « Cirque » : ne jamais filtrer sur elle, mais passer par for_circus_members.
+  # La règle : toute adhésion qui ouvre les entraînements donne droit à toutes les formules
+  # (Person#can_buy_contribution_formulas?). Ancien lien, plus lu : voir FormerCatalogueColumns.
   belongs_to :membership_type
   has_many :contributions, dependent: :restrict_with_error
   has_many :price_change_logs, as: :loggable, dependent: :destroy
@@ -23,20 +25,6 @@ class ContributionFormula < ApplicationRecord
   # Le nom s'affiche dans « Activité récente ».
   after_update_commit -> { BroadcastsRecentActivity.signal }, if: :saved_change_to_name?
 
-  enum :duration, {
-    day: 0,
-    trimester: 1,
-    annual: 2,
-    pack10: 3
-  }
-  # Après l'enum : le module complète `duration=`.
-  include ContributionTerms
-
-  def for_circus_members?
-    membership_type.opens_training?
-  end
-
-  scope :for_circus_members, -> { joins(:membership_type).merge(MembershipType.opening_training) }
   scope :by_price, -> { order(:price_cents) }
 
   private
