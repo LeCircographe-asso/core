@@ -40,7 +40,7 @@ nouveau numéro ne l'est pas.
 ## Motif du tarif réduit
 
 Lu dans les cases en bas de la fiche, et écrit dans la colonne `Motif tarif réduit`, que l'import de l'admin reconnaît à
-son en-tête. « Situation Handicap » reste dans `intake.csv` et n'est pas exporté (`Exporter::KEPT_BACK`).
+son en-tête. Les quatre motifs sont exportés (décision du 2026-12-20).
 `bin/rails "intake:reasons[~/intake-data/scans]"` remplit ce champ sur les fiches déjà lues, sans toucher au reste.
 
 ## Adresses, e-mails, téléphones

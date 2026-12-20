@@ -36,10 +36,11 @@ RSpec.describe Intake::Exporter do
     expect(lines.sole.to_h).to include("N° adhérent" => "12", "Téléphone" => "'+32 470 00 03 30", "Autre colonne" => nil)
   end
 
-  it "does not write a reason that tells about someone's health" do
-    export(ready(reduced_rate_reason: "Situation Handicap"))
+  it "writes every reason of the form in the words of the app, and nothing else" do
+    reasons = [ *Intake::PrintedForm::REASONS.keys, "Chômage" ]
+    export(*reasons.each_with_index.map { |reason, index| ready((330 + index).to_s, reduced_rate_reason: reason) })
 
-    expect(lines.sole["Motif tarif réduit"]).to be_nil
+    expect(lines["Motif tarif réduit"]).to eq([ "Mineur", "RSA", "Situation Handicap", "Étudiant", nil ])
   end
 
   it "keeps only the Circus forms that are ok, or doubtful but reviewed, in the order of their numbers" do

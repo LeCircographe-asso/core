@@ -15,8 +15,6 @@ module Intake
 
     # One more column at the end, that the import knows by its header.
     REASON = Imports::MemberRow::SHEET_HEADERS.fetch(:reduced_rate_reason)
-    # Not written until the association decides to keep it: it says something about a person's health.
-    KEPT_BACK = [ "Situation Handicap" ].freeze
 
     def initialize(forms, path:, members: MembersFile.new)
       @forms = forms
@@ -57,7 +55,7 @@ module Intake
     # "JEAN-PAUL" => "Jean-Paul"; "Anne-Lise de B" stays as it is.
     def name(text) = text.in?([ text.upcase, text.downcase ]) ? text.downcase.gsub(/\p{L}+/, &:capitalize) : text
 
-    def reason(form) = form["reduced_rate_reason"].presence_in(Person::REDUCED_RATE_REASONS - KEPT_BACK)
+    def reason(form) = form["reduced_rate_reason"].presence_in(Person::REDUCED_RATE_REASONS)
 
     def answer(text) = text&.capitalize
 
