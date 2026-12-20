@@ -1971,22 +1971,25 @@ en:
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contact Le Circographe: form, opening hours and how to get there in Toulouse.'
-        eyebrow: Find us, write to us
+        eyebrow: Write to us
         heading: Contact
         intro: "A question, a project? Write to us, or drop by during opening hours."
+        practical_eyebrow: Practical info
+        practical_heading: Opening hours, directions and form
+        practical_body_html: "We answer messages within a few working days;<br class=\"hidden sm:block\"> advice on site during opening hours."
         facebook_label: Circographe on Facebook (opens in a new tab)
         instagram_label: Circographe on Instagram (opens in a new tab)
         whatsapp_label: WhatsApp contact
-        social: Or find us here
-        access: Come and see us
-        bus: Bus 15 (Tisséo)
-        bus_detail: Get off at the stop closest to your direction.
+        access: Directions
+        bus: Bus 15 (Tisséo) · get off at the stop closest to your direction
         hours_heading: Opening hours
         hours_detail: Depending on volunteers' availability.
+        quick_question: A quick question?
+        quick_question_body_html: "The answer may already be in the %{faq}."
+        faq_link: FAQ
         form:
           heading: Write to us
-          intro_html: "The answer may already be in the %{faq}. If not, we reply within a few working days."
-          faq: FAQ
+          intro: A question, a creative residency project or a partnership? We answer within a few working days.
           name_label: Full name
           name_placeholder: First and last name
           email_label: Email address

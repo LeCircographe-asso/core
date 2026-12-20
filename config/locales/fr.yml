@@ -2790,22 +2790,25 @@ fr:
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'
-        eyebrow: Nous trouver, nous écrire
+        eyebrow: Écris-nous
         heading: Contact
         intro: "Une question, un projet ? Écris-nous, ou passe nous voir aux heures d'accueil."
+        practical_eyebrow: Infos pratiques
+        practical_heading: Horaires, accès et formulaire
+        practical_body_html: "Réponse sous quelques jours ouvrés par message ;<br class=\"hidden sm:block\"> conseils sur place aux créneaux d'ouverture."
         facebook_label: Circographe sur Facebook (ouvre dans un nouvel onglet)
         instagram_label: Circographe sur Instagram (ouvre dans un nouvel onglet)
         whatsapp_label: Contact WhatsApp
-        social: Ou retrouve-nous ici
-        access: Venir nous voir
-        bus: Bus 15 (Tisséo)
-        bus_detail: Descends à l'arrêt le plus proche, selon ton sens de marche.
+        access: Accès
+        bus: Bus 15 (Tisséo) · descends à l'arrêt le plus proche de ton sens de marche
         hours_heading: Horaires d'accueil
         hours_detail: Selon la disponibilité des bénévoles.
+        quick_question: Un doute rapide ?
+        quick_question_body_html: "La réponse est peut-être déjà dans la %{faq}."
+        faq_link: FAQ
         form:
           heading: Écris-nous
-          intro_html: "La réponse est peut-être déjà dans la %{faq}. Sinon, on te répond sous quelques jours ouvrés."
-          faq: FAQ
+          intro: Une question, un projet de temps d’accueil en création ou un partenariat ? On te répond sous quelques jours ouvrés.
           name_label: Nom complet
           name_placeholder: Nom Prénom
           email_label: Adresse email

@@ -7,20 +7,19 @@
 <% else %>
   <% form_data = { turbo_stream: true } %>
   <% form_data.merge!(controller: "category-fields", category_fields_show_value: "creative_hosting") if room_booking_enabled? %>
-  <%= form_with url: submit_contact_path, method: :post, data: form_data, class: "mt-5 space-y-5" do |form| %>
-    <div class="grid gap-5 sm:grid-cols-2">
-      <div>
-        <%= form.label :name, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
-          <%= t("views.pages.contact.form.name_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
-        <% end %>
-        <%= form.text_field :name, value: contact[:name], placeholder: t("views.pages.contact.form.name_placeholder"), required: true, autocomplete: "name", aria: { required: "true" }, class: "block w-full min-h-[2.75rem] px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation" %>
-      </div>
-      <div>
-        <%= form.label :email, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
-          <%= t("views.pages.contact.form.email_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
-        <% end %>
-        <%= form.email_field :email, value: contact[:email], placeholder: t("views.pages.contact.form.email_placeholder"), required: true, autocomplete: "email", aria: { required: "true" }, class: "block w-full min-h-[2.75rem] px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation" %>
-      </div>
+  <%= form_with url: submit_contact_path, method: :post, data: form_data, class: "space-y-5 mt-5 sm:mt-6" do |form| %>
+    <div>
+      <%= form.label :name, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
+        <%= t("views.pages.contact.form.name_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
+      <% end %>
+      <%= form.text_field :name, value: contact[:name], placeholder: t("views.pages.contact.form.name_placeholder"), required: true, autocomplete: "name", aria: { required: "true" }, class: "block w-full min-h-[2.75rem] px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation" %>
+    </div>
+
+    <div>
+      <%= form.label :email, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
+        <%= t("views.pages.contact.form.email_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
+      <% end %>
+      <%= form.email_field :email, value: contact[:email], placeholder: t("views.pages.contact.form.email_placeholder"), required: true, autocomplete: "email", aria: { required: "true" }, class: "block w-full min-h-[2.75rem] px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation" %>
     </div>
 
     <div>
@@ -49,7 +48,7 @@
       <%= form.label :message, class: "block mb-1.5 text-sm font-medium text-gray-700" do %>
         <%= t("views.pages.contact.form.message_label") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
       <% end %>
-      <%= form.text_area :message, value: contact[:message], rows: 5, required: true, maxlength: ContactMessage::BODY_MAX_LENGTH, placeholder: t("views.pages.contact.form.message_placeholder"), class: "block w-full px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation resize-y min-h-[8rem] lg:min-h-56" %>
+      <%= form.text_area :message, value: contact[:message], rows: 5, required: true, maxlength: ContactMessage::BODY_MAX_LENGTH, placeholder: t("views.pages.contact.form.message_placeholder"), class: "block w-full px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation resize-y min-h-[8rem]" %>
     </div>
 
     <%# Piège à robots : invisible et hors tabulation, un humain le laisse vide. %>
@@ -58,6 +57,8 @@
       <%= form.text_field ContactsController::HONEYPOT_FIELD, tabindex: -1, autocomplete: "off" %>
     </div>
 
-    <%= form.submit t("views.pages.contact.form.submit"), data: { turbo_submits_with: t("views.pages.contact.form.submitting") }, class: "btn-primary w-full cursor-pointer justify-center sm:w-auto sm:px-8" %>
+    <div class="flex flex-col gap-2 pt-1">
+      <%= form.submit t("views.pages.contact.form.submit"), data: { turbo_submits_with: t("views.pages.contact.form.submitting") }, class: "inline-flex items-center justify-center w-full sm:w-auto min-h-[3rem] px-6 py-3 text-base tracking-wide text-white font-bold bg-brand-primary border-2 border-brand-primary rounded-full shadow-md hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300 cursor-pointer touch-manipulation" %>
+    </div>
   <% end %>
 <% end %>
