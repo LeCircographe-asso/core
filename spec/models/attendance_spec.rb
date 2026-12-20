@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe Attendance, type: :model do
   let(:person) { create(:person) }
   let(:circus_membership_type) { create(:membership_type, category: :circus) }
-  let(:pack10_plan) { create(:contribution_formula, :pack10, membership_type: circus_membership_type) }
+  let(:pack10_plan) { create(:contribution_formula, :pack10) }
 
   describe 'associations' do
     it { should belong_to(:person) }

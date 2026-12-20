@@ -20,7 +20,7 @@ RSpec.describe Versionable do
 
   describe ContributionFormula do
     let(:sold) do
-      create(:contribution_formula, membership_type: create(:membership_type, category: :circus)).tap do |formula|
+      create(:contribution_formula).tap do |formula|
         create(:contribution, contribution_formula: formula)
       end
     end

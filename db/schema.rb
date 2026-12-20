@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -151,29 +151,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
     t.datetime "created_at", null: false
     t.integer "created_by_user_id"
     t.text "description"
-    t.integer "duration", null: false
     t.string "duration_unit"
     t.integer "duration_value"
     t.date "effective_from"
     t.date "effective_until"
     t.boolean "lendable", default: false, null: false
-    t.bigint "membership_type_id", null: false
     t.string "name", null: false
     t.integer "price_cents", null: false
     t.integer "rate_id"
-    t.string "rate_kind", default: "standard", null: false
     t.integer "sessions_count"
     t.datetime "updated_at", null: false
-    t.integer "validity_days"
     t.integer "version", default: 1, null: false
     t.index ["created_by_user_id"], name: "index_contribution_formulas_on_created_by_user_id"
-    t.index ["duration"], name: "index_contribution_formulas_on_duration"
     t.index ["effective_from", "effective_until"], name: "idx_contribution_formulas_effective_period"
-    t.index ["membership_type_id", "duration"], name: "idx_contribution_formulas_type_duration"
-    t.index ["membership_type_id"], name: "index_contribution_formulas_on_membership_type_id"
     t.index ["name", "version"], name: "idx_contribution_formulas_name_version", unique: true
     t.index ["rate_id"], name: "index_contribution_formulas_on_rate_id"
-    t.index ["rate_kind"], name: "index_contribution_formulas_on_rate_kind"
   end
 
   create_table "contributions", force: :cascade do |t|
@@ -395,7 +387,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
   end
 
   create_table "membership_types", force: :cascade do |t|
-    t.integer "category", null: false
     t.text "change_reason"
     t.datetime "created_at", null: false
     t.integer "created_by_user_id"
@@ -406,16 +397,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
     t.string "name", null: false
     t.integer "price_cents", null: false
     t.integer "rate_id"
-    t.string "rate_kind", default: "standard", null: false
     t.datetime "updated_at", null: false
     t.integer "version", default: 1, null: false
-    t.index ["category"], name: "index_membership_types_on_category"
     t.index ["created_by_user_id"], name: "index_membership_types_on_created_by_user_id"
     t.index ["effective_from", "effective_until"], name: "idx_membership_types_effective_period"
     t.index ["membership_category_id"], name: "index_membership_types_on_membership_category_id"
     t.index ["name", "version"], name: "idx_membership_types_name_version", unique: true
     t.index ["rate_id"], name: "index_membership_types_on_rate_id"
-    t.index ["rate_kind"], name: "index_membership_types_on_rate_kind"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -703,7 +691,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
   add_foreign_key "bug_reports", "users", column: "updated_by_user_id"
   add_foreign_key "contact_messages", "people"
   add_foreign_key "contact_messages", "users", column: "handled_by_user_id"
-  add_foreign_key "contribution_formulas", "membership_types"
   add_foreign_key "contribution_formulas", "users", column: "created_by_user_id"
   add_foreign_key "contributions", "contribution_formulas"
   add_foreign_key "contributions", "people"

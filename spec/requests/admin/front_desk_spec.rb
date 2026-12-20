@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Admin front desk", type: :request do
   let(:volunteer) { create(:user, :volunteer, person: create(:person)) }
   let(:circus) { create(:membership_type, :circus, price_cents: 1000) }
-  let(:pack10) { create(:contribution_formula, :pack10, membership_type: circus, price_cents: 7000) }
+  let(:pack10) { create(:contribution_formula, :pack10, price_cents: 7000) }
   let(:person) { create(:person, first_name: "Lola", last_name: "Trapeze") }
   let(:turbo_stream) { { "Accept" => "text/vnd.turbo-stream.html" } }
 

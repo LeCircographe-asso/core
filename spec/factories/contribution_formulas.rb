@@ -2,7 +2,6 @@
 
 FactoryBot.define do
   factory :contribution_formula do
-    association :membership_type
     # Raccourcis : la clé d'un tarif (Rate) et d'une formule d'origine (ContributionTerms::PRESETS).
     transient do
       rate_kind { "standard" }

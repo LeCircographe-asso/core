@@ -5,13 +5,10 @@ class MembershipType < ApplicationRecord
   include Priceable
   include Humanizable
   include Versionable
-  include FormerCatalogueColumns
 
   # Relations
   belongs_to :membership_category
   has_many :memberships, dependent: :restrict_with_error
-  # Ancien lien, gardé tant que la colonne existe : voir FormerCatalogueColumns.
-  has_many :contribution_formulas, dependent: :restrict_with_error
   has_many :price_change_logs, as: :loggable, dependent: :destroy
   belongs_to :created_by_user, class_name: "User", optional: true
 
