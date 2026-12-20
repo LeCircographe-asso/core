@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Intake
-  # Reads one scanned form: image file => Hash with the keys of Form::FIELDS, as strings ready for the sheet.
+  # Reads one scanned form: image bytes => Hash with the keys of Form::FIELDS, as strings ready for the sheet.
   class MembershipFormExtractor
     LISTS = %w[tickets_used uncertain_fields].freeze
     READ_FIELDS = (Form::FIELDS - %w[uncertain_fields]).freeze
@@ -17,10 +17,11 @@ module Intake
 
     PROMPT = <<~TEXT
       This is a scanned paper membership form of a French circus association, filled in by hand.
-      Copy what is written. Never guess, complete or correct anything.
+      Copy what is written. Never complete or correct anything.
 
-      - Leave a field empty ("") when nothing is written. Add its name to uncertain_fields only if something is
-        written but you are not sure you read it correctly.
+      - Leave a field empty ("") when nothing is written.
+      - When something is written but hard to read, give your best reading and add the name of the field to
+        uncertain_fields.
       - membership_number: exactly as written, for example "325" or "26U012".
       - birth_date, form_date: French dates are day/month/year. Answer as DD/MM/YYYY. form_date is the date of the
         signature or payment, not the birth date.
@@ -41,8 +42,8 @@ module Intake
       @client = client
     end
 
-    def call(path)
-      answer = client.read_image(File.binread(path), prompt: PROMPT, schema: SCHEMA)
+    def call(image)
+      answer = client.read_image(image, prompt: PROMPT, schema: SCHEMA)
       Form::FIELDS.index_with do |field|
         next clean(answer[field]) unless field.in?(LISTS)
 

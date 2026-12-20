@@ -13,13 +13,16 @@ RSpec.describe Intake::Extraction do
 
   before do
     dir.join("scans").mkpath
-    %w[a.png b.JPG c.jpeg notes.pdf].each { |name| dir.join("scans", name).write("fake image #{name}") }
+    %w[a.png b.JPG c.jpeg notes.txt].each { |name| dir.join("scans", name).write("fake image #{name}") }
     allow(Net::HTTP).to receive(:new).and_return(http)
     allow(http).to receive(:start).and_yield(http)
     reply(200, answer.to_json)
   end
 
-  after { dir.rmtree }
+  after do
+    dir.rmtree
+    Vips.block("VipsForeignLoadPdf", true)
+  end
 
   def reply(code, content)
     body = { message: { content: } }.to_json
@@ -46,6 +49,29 @@ RSpec.describe Intake::Extraction do
     expect(sheet.forms.pluck("source_file")).to eq(%w[a.png b.JPG c.jpeg])
     expect(sheet.forms.first.data).to include("phone" => "+33 6 00 00 00 00", "email" => nil, "tickets_used" => "12/03/2026 | x", "uncertain_fields" => "email")
     expect(dir.join("intake.csv").stat.mode.to_s(8)).to end_with("600")
+  end
+
+  it "reads every page of a PDF as a form, without leaving images behind" do
+    Intake::Scans.allow_pdf!
+    dir.join("scans").children.each(&:delete)
+    Prawn::Document.generate(dir.join("scans/fiches.pdf").to_s) { 2.times { start_new_page } }
+    images = []
+    allow(http).to receive(:request) do |request|
+      images << Base64.decode64(JSON.parse(request.body).dig("messages", 0, "images", 0))
+      instance_double(Net::HTTPResponse, code: "200", body: { message: { content: answer.to_json } }.to_json)
+    end
+
+    expect(extract(limit: 2)).to have_attributes(read: 2, remaining: 1)
+    expect(extract).to have_attributes(read: 1, remaining: 0)
+    expect(sheet.forms.pluck("source_file")).to eq([ "fiches.pdf p.001", "fiches.pdf p.002", "fiches.pdf p.003" ])
+    expect(images.map { |image| Vips::Image.new_from_buffer(image, "").height }).to all(be_between(2100, 2339))
+    expect(dir.glob("**/*").select(&:file?).map { |path| path.basename.to_s }).to contain_exactly("fiches.pdf", "intake.csv")
+  end
+
+  it "says so when a PDF cannot be opened" do
+    dir.join("scans/fiches.pdf").write("not a PDF")
+
+    expect { extract }.to raise_error(ArgumentError, /fiches.pdf cannot be opened/)
   end
 
   it "goes on where it stopped and keeps the corrections" do

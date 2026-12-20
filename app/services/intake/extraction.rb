@@ -2,46 +2,42 @@
 
 module Intake
   # Reads the scans of a folder one after the other and adds each to the sheet at once: stopped halfway, it goes
-  # on with the scans that are not in the sheet yet.
+  # on with the pages that are not in the sheet yet.
   class Extraction
-    IMAGES = %w[.png .jpg .jpeg].freeze
     Result = Struct.new(:read, :failed, :remaining, :unsupported, keyword_init: true)
 
     def initialize(scans_dir:, sheet:, extractor: MembershipFormExtractor.new, limit: nil)
-      @scans_dir = Pathname(File.expand_path(scans_dir))
+      @scans = Scans.new(scans_dir)
       @sheet = sheet
       @extractor = extractor
       @limit = limit
     end
 
-    # Yields (position, total, error or nil) after each scan. Raises OllamaClient::Unavailable when nobody answers.
+    # Yields (position, total, error or nil) after each page. Raises OllamaClient::Unavailable when nobody answers.
     def call
-      raise ArgumentError, "#{scans_dir} is not a folder" unless scans_dir.directory?
-
-      files = scans_dir.glob("**/*").select(&:file?).map { |path| path.relative_path_from(scans_dir).to_s }.reject { |name| name.start_with?(".") }.sort
-      images, unsupported = files.partition { |name| File.extname(name).downcase.in?(IMAGES) }
-      todo = images - sheet.forms.pluck("source_file")
+      done = sheet.forms.pluck("source_file")
+      todo = scans.pages.reject { |page| page.name.in?(done) }
       batch = limit ? todo.first(limit) : todo
-      failed = batch.each_with_index.count do |name, index|
-        error = read(name)
+      failed = batch.each_with_index.count do |page, index|
+        error = read(page)
         yield index + 1, batch.size, error if block_given?
         error
       end
-      Result.new(read: batch.size - failed, failed:, remaining: todo.size - batch.size + failed, unsupported: unsupported.size)
+      Result.new(read: batch.size - failed, failed:, remaining: todo.size - batch.size + failed, unsupported: scans.unsupported.size)
     end
 
     private
 
-    attr_reader :scans_dir, :sheet, :extractor, :limit
+    attr_reader :scans, :sheet, :extractor, :limit
 
-    def read(name)
-      form = Form.new(extractor.call(scans_dir.join(name)).merge("source_file" => name))
+    def read(page)
+      form = Form.new(extractor.call(page.read).merge("source_file" => page.name))
       # Read again each time: the sheet may have been corrected meanwhile.
       sheet.write(sheet.forms << form)
       nil
     rescue OllamaClient::Unavailable
       raise
-    rescue OllamaClient::Error => e
+    rescue OllamaClient::Error, Scans::Error => e
       e.message
     end
   end

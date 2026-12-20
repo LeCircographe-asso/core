@@ -9,8 +9,8 @@ base, et les fichiers restent hors du dépôt, dans `~/intake-data` (ou `INTAKE_
 
 | Étape | Commande | Résultat |
 |---|---|---|
-| 1. Préparer | exporter le tableur en CSV | `~/intake-data/adherents.csv`, et les scans PNG ou JPEG dans `scans/` |
-| 2. Lire | `LIMIT=10 bin/rails "intake:extract[~/intake-data/scans]"`, puis sans `LIMIT` | `intake.csv`, une ligne par image ; relancer reprend là où ça s'est arrêté |
+| 1. Préparer | exporter le tableur en CSV | `~/intake-data/adherents.csv`, et les scans (PDF, PNG ou JPEG) dans `scans/` |
+| 2. Lire | `LIMIT=10 bin/rails "intake:extract[~/intake-data/scans]"`, puis sans `LIMIT` | `intake.csv`, une ligne par image ou par page de PDF (une fiche par page) ; relancer reprend là où ça s'est arrêté |
 | 3. Contrôler | `bin/rails intake:check` | remplit `status` et `issues` ; affiche les numéros sans fiche |
 | 4. Relire | dans un tableur | corriger `intake.csv`, puis mettre `1` dans `reviewed` ; relancer l'étape 3 autant de fois que voulu |
 | 5. Produire | `bin/rails intake:export` | `a_importer.csv` : les lignes `ok` ou relues qui manquent au tableur |
