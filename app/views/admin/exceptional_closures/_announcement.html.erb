@@ -9,7 +9,7 @@
   <% elsif recipients.zero? %>
     <p class="mt-1 text-sm text-gray-700"><%= t(".nobody") %></p>
   <% else %>
-    <p class="mt-1 text-sm text-gray-700"><%= t(".recipients", count: recipients, total: Membership.ongoing_counts[:circus]) %></p>
+    <p class="mt-1 text-sm text-gray-700"><%= t(".recipients", count: recipients, total: closure.concerned_memberships.count) %></p>
     <blockquote class="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900">
       <strong class="block"><%= closure.announcement_title %></strong>
       <%= closure.announcement_body %>

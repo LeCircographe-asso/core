@@ -26,6 +26,7 @@ RSpec.describe "Admin::ExceptionalClosures::Announcements", :push_notifications,
     get admin_opening_hours_path
     page = Nokogiri::HTML(response.body)
     expect(page.at_css("section[aria-labelledby=closure-announcement-heading] blockquote").text).to include(body)
+    expect(page.at_css("section[aria-labelledby=closure-announcement-heading]").text).to include("1 adhérent Cirque sur 1 a activé")
     expect(page.at_css("form[action='#{admin_exceptional_closure_announcement_path}']")["data-turbo-confirm"])
       .to include("une notification va partir tout de suite", "1 adhérent Cirque")
   end

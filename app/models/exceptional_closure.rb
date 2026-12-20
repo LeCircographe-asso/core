@@ -28,9 +28,12 @@ class ExceptionalClosure < ApplicationRecord
     [ label.presence, closed ].compact.join(" : ").upcase_first
   end
 
-  # Devices of the accounts whose Circus membership covers today.
+  # The people a closure concerns: their membership covers today and gives access to the training.
+  def concerned_memberships = Membership.ongoing.opening_training
+
+  # Devices of their accounts.
   def announcement_devices
-    PushSubscription.where(user: User.not_deleted.where(person_id: Membership.ongoing.circus.select(:person_id)))
+    PushSubscription.where(user: User.not_deleted.where(person_id: concerned_memberships.select(:person_id)))
   end
 
   # Returns :sent, or why nothing was sent. `body` is the text the sender read: if the closure changed
