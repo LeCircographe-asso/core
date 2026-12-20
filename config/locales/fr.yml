@@ -952,6 +952,7 @@ fr:
           contribution_id: "N° de cotisation"
           membership_id: "N° d'adhésion"
           payment_method: "Moyen de paiement"
+          lines_count: "Nombre de lignes"
           name: "Nom"
           email: "E-mail"
           subscribed: "Inscrit"
@@ -1784,6 +1785,9 @@ fr:
       restore_button: "Restaurer"
       restore_confirm: "Restaurer ce paiement ? L'adhésion ou la cotisation payée reprend aussi."
       cancel_confirm: "Annuler ce paiement ? L'adhésion ou la cotisation payée s'arrête aussi."
+      filters:
+        all_statuses: "Tous les statuts"
+        all_methods: "Toutes les méthodes"
       summary:
         offered: "Offert, non encaissé : %{amount}"
       columns:

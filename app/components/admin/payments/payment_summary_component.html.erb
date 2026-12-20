@@ -1,6 +1,6 @@
-<div class="payment-summary mb-6">
-  <h2 class="text-lg font-semibold text-gray-900 mb-3">Résumé des paiements</h2>
-  <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4">
+<div class="payment-summary mb-6 md:mb-3">
+  <h2 class="text-lg font-semibold text-gray-900 mb-3 md:sr-only">Résumé des paiements</h2>
+  <div class="stat-strip">
     <!-- Total des paiements -->
     <div class="stat-card stat-card--sober">
       <p class="stat-card-label">Total paiements</p>
@@ -28,13 +28,13 @@
     <!-- Montant total -->
     <div class="stat-card stat-card--sober">
       <p class="stat-card-label">Montant total</p>
-      <p class="stat-card-value text-lg sm:text-xl"><%= total_amount_formatted %></p>
+      <p class="stat-card-value max-md:text-lg sm:max-md:text-xl"><%= total_amount_formatted %></p>
     </div>
     
     <!-- Donations totales -->
     <div class="stat-card stat-card--sober">
       <p class="stat-card-label">Donations</p>
-      <p class="stat-card-value text-lg sm:text-xl"><%= total_donation_formatted %></p>
+      <p class="stat-card-value max-md:text-lg sm:max-md:text-xl"><%= total_donation_formatted %></p>
     </div>
   </div>
   

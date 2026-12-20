@@ -8,7 +8,7 @@
               data-tabs-name-value="<%= tab[:id] %>"
               data-action="click->tabs#select keydown->tabs#move"
               aria-selected="<%= tab[:id] == active_tab %>">
-        <span class="sm:inline" aria-hidden="true"><%= tab[:icon] %> </span>
+        <i class="fas <%= tab[:icon] %>" aria-hidden="true"></i>
         <span class="ml-1"><%= tab[:label] %></span>
       </button>
     <% end %>

@@ -15,6 +15,12 @@ RSpec.describe Admin::JournalHelper, type: :helper do
     expect(helper.journal_details(entry)).to eq("Du : 2026-01-01 · Au : 2026-06-30")
   end
 
+  it "names the payment method and the number of lines in plain words" do
+    entry = JournalEntry.new(event: "payment.created", data: { "payment_method" => "transfer", "lines_count" => 2 })
+
+    expect(helper.journal_details(entry)).to eq("Moyen de paiement : Virement · Nombre de lignes : 2")
+  end
+
   it "falls back on a readable name for a field without a label" do
     entry = JournalEntry.new(event: "payment.updated", data: { "to_formula_id" => 4 })
 

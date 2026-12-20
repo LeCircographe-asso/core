@@ -8,12 +8,12 @@
     <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
 
     <div class="surface-card mb-6">
-      <div class="p-6">
+      <div class="p-6 md:p-4">
         <!-- Période : mois en cours par défaut, flèches vers la période voisine -->
         <% period_scope = "admin.payments.period" %>
         <% list_filters = @filter_params.to_unsafe_h %>
         <% anchor = @period.reference_date %>
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="mb-4 md:mb-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <% [ [ -1, :previous, "M15 19l-7-7 7-7" ], [ 1, :next, "M9 5l7 7-7 7" ] ].each_with_index do |(step, name, path), index| %>
               <% if index == 1 %>
@@ -44,10 +44,10 @@
 
         <!-- Barre de recherche et filtres -->
         <div class="admin-filter-panel">
-          <%= form_with url: admin_payments_path, method: :get, local: true, class: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" do |form| %>
-            <!-- Recherche (pleine largeur, les filtres en dessous) -->
-            <div class="sm:col-span-2 xl:col-span-4">
-              <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
+          <%= form_with url: admin_payments_path, method: :get, local: true, class: "grid grid-cols-1 sm:grid-cols-2 gap-4 md:flex md:flex-wrap md:items-center md:gap-3" do |form| %>
+            <!-- Recherche et filtres : une seule ligne quand la largeur le permet -->
+            <div class="sm:col-span-2 md:min-w-56 md:flex-1">
+              <label for="search" class="block text-sm font-medium text-gray-700 mb-1 md:sr-only">Recherche</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -73,10 +73,10 @@
             
             <!-- Filtres -->
             <div>
-              <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+              <label for="status" class="block text-sm font-medium text-gray-700 mb-1 md:sr-only">Statut</label>
               <%= form.select :status, 
                   options_for_select([
-                    ['Tous', ''],
+                    [t("admin.payments.filters.all_statuses"), ''],
                     ['Succès', 'success'],
                     ['En attente', 'pending'],
                     ['Annulé', 'cancel']
@@ -93,24 +93,24 @@
             <% if @period.calendar? %>
               <%= hidden_field_tag :start_date, @period.range.begin.iso8601, id: nil %>
             <% elsif @period.kind == "custom" %>
-              <div>
-                <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1"><%= t("admin.payments.period.from") %></label>
+              <div class="md:flex md:items-center md:gap-2">
+                <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1 md:mb-0"><%= t("admin.payments.period.from") %></label>
                 <%= form.date_field :start_date, value: @period.range&.begin, max: Date.current,
                     class: "admin-field" %>
               </div>
 
-              <div>
-                <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1"><%= t("admin.payments.period.to") %></label>
+              <div class="md:flex md:items-center md:gap-2">
+                <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1 md:mb-0"><%= t("admin.payments.period.to") %></label>
                 <%= form.date_field :end_date, value: @period.range&.end, max: Date.current,
                     class: "admin-field" %>
               </div>
             <% end %>
 
             <div>
-              <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-1">Méthode</label>
+              <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-1 md:sr-only">Méthode</label>
               <%= form.select :payment_method,
                   options_for_select([
-                    [ 'Toutes', '' ],
+                    [ t("admin.payments.filters.all_methods"), '' ],
                     [ 'Espèces', 'cash' ],
                     [ 'Carte bancaire', 'card' ],
                     [ 'Chèque', 'cheque' ],
@@ -125,7 +125,7 @@
                   } %>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-4 sm:col-span-2 xl:col-span-4">
+            <div class="flex flex-wrap items-center justify-between gap-4 sm:col-span-2 md:ml-auto md:gap-3">
               <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <%= form.check_box :donations_only,
                     { checked: ActiveModel::Type::Boolean.new.cast(params[:donations_only]), data: { controller: "auto-submit", action: "change->auto-submit#submit" } },

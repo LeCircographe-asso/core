@@ -17,6 +17,8 @@ module Admin
     end
 
     def journal_field_value(key, value)
+      return t("payment_methods.#{value}", default: value.to_s) if key.to_s == "payment_method" && value.present?
+
       case value
       when true, false then t(value ? "admin.journal_entries.index.yes" : "admin.journal_entries.index.no")
       when Hash, Array then value.to_json
