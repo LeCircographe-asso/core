@@ -32,8 +32,7 @@ module Intake
 
     def read(page)
       form = Form.new(extractor.call(page.read).merge("source_file" => page.name))
-      # Read again each time: the sheet may have been corrected meanwhile.
-      sheet.write(sheet.forms << form)
+      sheet.update { |forms| forms << form }
       nil
     rescue OllamaClient::Unavailable
       raise

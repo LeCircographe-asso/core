@@ -64,6 +64,14 @@ RSpec.describe Intake::Checker do
     expect(form["status"]).to eq("ok")
   end
 
+  it "forgets a page that was set aside, such as the same form scanned twice" do
+    kept, copy = intake_form("330"), intake_form("330", source_file: "copy.png", reviewed: "non")
+    check(kept, copy)
+
+    expect(kept["status"]).to eq("ok")
+    expect(copy.state).to eq("aside")
+  end
+
   it "warns about a number out of the expected ones, or of the other kind of membership" do
     out = intake_form("600")
     other_kind = intake_form("331", membership_type: "Adhésion basique")
@@ -96,7 +104,7 @@ RSpec.describe Intake::Checker do
     form = intake_form(newsletter: "peut-être", image_rights: "non", get_involved: "oui")
     check(form)
 
-    expect(form.data).to include("status" => "warn", "issues" => issue(:answer_unclear, field: "newsletter", value: "peut-être"))
+    expect(form.data).to include("status" => "warn", "issues" => issue(:answer_unclear, field: "Newsletter", value: "peut-être"))
   end
 
   it "asks a person to read a sheet written entirely by hand" do
@@ -196,6 +204,6 @@ RSpec.describe Intake::Checker do
     form = intake_form(uncertain_fields: "email | city | occupation", email: nil)
     check(form)
 
-    expect(form.data).to include("status" => "warn", "issues" => issue(:uncertain, fields: "email, city"))
+    expect(form.data).to include("status" => "warn", "issues" => issue(:uncertain, fields: "E-mail, Ville"))
   end
 end

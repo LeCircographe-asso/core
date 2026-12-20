@@ -29,6 +29,18 @@ module Intake
       end
     end
 
+    # Changes the forms under a lock: the reading of the scans and a correction may happen at the same time.
+    def update
+      path.dirname.mkpath
+      File.open(path.sub_ext(".lock"), File::RDWR | File::CREAT, 0o600) do |lock|
+        lock.flock(File::LOCK_EX)
+        current = forms
+        yield current
+        write(current)
+        current
+      end
+    end
+
     # Through a temporary file: a crash never leaves half a sheet. Readable by its owner only.
     def write(rows)
       content = CSV.generate(BOM.dup, col_sep: separator) do |csv|

@@ -28,6 +28,7 @@ module Intake
 
     def check(form)
       @form = form
+      @row = form.member_row
       @issues = []
       check_number
       check_identity
@@ -39,7 +40,7 @@ module Intake
       known = check_members
       warn(:handwritten) if form["handwritten"] == "oui"
       uncertain = uncertain_fields
-      warn(:uncertain, fields: uncertain.join(", ")) if uncertain.any?
+      warn(:uncertain, fields: uncertain.map { |field| label(field) }.join(", ")) if uncertain.any?
 
       form["status"] = known ? "known" : status
       form["issues"] = known ? I18n.t("intake.issues.already_in_file") : @issues.map(&:last).join(" ; ")
@@ -59,13 +60,15 @@ module Intake
     def error(key, **) = @issues << [ :error, I18n.t("intake.issues.#{key}", **) ]
     def warn(key, **) = @issues << [ :warn, I18n.t("intake.issues.#{key}", **) ]
 
+    def label(field) = I18n.t("intake.fields.#{field}")
+
     def check_number
       unless @form.number
         error(:number_unreadable, value: @form["membership_number"] || "∅")
         return suggest_number
       end
 
-      others = by_number[@form.number] - [ @form ]
+      others = by_number.fetch(@form.number, []) - [ @form ]
       error(:number_taken_twice, files: others.pluck("source_file").join(", ")) if others.any?
       suggest_number if others.any?
       number = @form.parsed_number
@@ -94,7 +97,7 @@ module Intake
       error(:name_missing) if @form["first_name"].blank? || @form["last_name"].blank?
       return (warn(:birth_date_missing) if @form.circus?) if @form["birth_date"].blank?
 
-      error(:birth_date_invalid, value: @form["birth_date"]) unless @form.member_row.birth_date_acceptable?
+      error(:birth_date_invalid, value: @form["birth_date"]) unless @row.birth_date_acceptable?
     end
 
     def check_date
@@ -104,7 +107,7 @@ module Intake
       return error(:date_missing, value: @form["form_date"] || "∅", suggestion:) unless @form.date
       return error(:date_in_future) if @form.date.future?
 
-      window = @form.member_row.payment_window
+      window = @row.payment_window
       return error(:date_out_of_season, suggestion:) if window && !window.cover?(@form.date)
 
       early = before && @form.date < before - DATE_TOLERANCE
@@ -119,17 +122,22 @@ module Intake
       index = series.index(@form)
       return unless index
 
-      [ series[0...index].select { |form| plausible_date?(form) }.last(NEIGHBORS),
-        series[(index + 1)..].select { |form| plausible_date?(form) }.first(NEIGHBORS) ]
-        .map { |neighbors| neighbors.map(&:date).sort.then { |dates| dates[dates.size / 2] } }
+      [ series[0...index].filter_map { |form| dates[form] }.last(NEIGHBORS), series[(index + 1)..].filter_map { |form| dates[form] }.first(NEIGHBORS) ]
+        .map { |neighbors| neighbors.sort.then { |sorted| sorted[sorted.size / 2] } }
     end
 
-    def plausible_date?(form) = form.date.present? && !form.date.future? && form.member_row.payment_window.cover?(form.date)
+    # Dates that can speak for the neighbors. Read once: each form looks at all the others of its series.
+    def dates
+      @dates ||= compared.select(&:number).index_with do |form|
+        date = form.date
+        date if date && !date.future? && form.member_row.payment_window.cover?(date)
+      end
+    end
 
     def series_of(form)
-      @series ||= forms.select(&:number).group_by { |candidate| candidate.number[0, 3] }
-                       .transform_values { |group| group.sort_by { |candidate| candidate.parsed_number[:number] } }
-      @series.fetch(form.number[0, 3])
+      @series ||= compared.select(&:number).group_by { |candidate| candidate.number[0, 3] }
+                          .transform_values { |group| group.sort_by { |candidate| candidate.parsed_number[:number] } }
+      @series.fetch(form.number[0, 3], [])
     end
 
     def check_contact
@@ -142,7 +150,7 @@ module Intake
     end
 
     def check_payment
-      row = @form.member_row
+      row = @row
       error(:payment_method_unclear, value: @form["payment_method"] || "∅") unless row.payment_method
       if row.amount_cents.zero?
         error(:amount_missing, value: @form["payment_amount"] || "∅") unless row.payment_method == "offered"
@@ -155,7 +163,7 @@ module Intake
     def check_consents
       %w[image_rights newsletter get_involved].each do |field|
         answer = @form[field]
-        warn(:answer_unclear, field:, value: answer) if answer && !answer.downcase.in?(%w[oui yes 1 true x non no 0 false])
+        warn(:answer_unclear, field: label(field), value: answer) if answer && !answer.downcase.in?(%w[oui yes 1 true x non no 0 false])
       end
     end
 
@@ -164,44 +172,38 @@ module Intake
     end
 
     def check_other_forms
-      row = @form.member_row
-      name = identity(@form)
-      same_person = forms.select { |form| form != @form && name.present? && identity(form) == name }
+      same_person = directory.same_name(@row) - [ @form ]
       warn(:same_person, files: same_person.pluck("source_file").join(", ")) if same_person.any?
 
-      shared = forms.select { |form| form != @form && same_person.exclude?(form) && shares_contact?(row, form.member_row) }
+      shared = directory.same_contact(@row) - same_person - [ @form ]
       warn(:shared_contact, files: shared.pluck("source_file").join(", ")) if shared.any?
     end
 
-    def identity(form) = Person.identity_key(form["first_name"], form["last_name"])
+    def directory = @directory ||= Directory.new(compared.index_with(&:member_row))
 
-    def shares_contact?(row, other)
-      (row.email.present? && row.email == other.email) || (digits(row.phone).present? && digits(row.phone) == digits(other.phone))
-    end
-
-    def digits(phone) = phone.to_s.delete("^0-9")
+    # What was set aside (a blank page, the same form scanned twice) no longer counts for the others.
+    def compared = @compared ||= forms.reject(&:set_aside?)
 
     # true when this very form is already in the spreadsheet.
     def check_members
       same_number = members.row(@form.number)
       if same_number
-        return true if same_number.same_identity?(@form.member_row)
+        return true if same_number.same_identity?(@row)
 
         error(:number_of_someone_else, name: name_of(same_number))
       end
 
-      others = members.rows - [ same_number ]
-      same_person, others = others.partition { |row| row.same_identity?(@form.member_row) }
+      same_person = members.directory.same_name(@row)
       this_year = same_person.select { |row| row.number_year == Intake.year }
       warn(:already_member, numbers: this_year.map(&:member_number).join(", ")) if this_year.any?
-      shared = others.select { |row| shares_contact?(@form.member_row, row) }
-      warn(:contact_in_file, names: shared.map { |row| name_of(row) }.uniq.join(", ")) if shared.any?
+      shared = members.directory.same_contact(@row) - same_person - [ same_number ]
+      warn(:contact_in_file, names: shared.map { |row| name_of(row) }.join(", ")) if shared.any?
       false
     end
 
     def name_of(row) = "#{row.first_name} #{row.last_name} (#{row.member_number})"
 
-    def by_number = @by_number ||= forms.group_by(&:number)
+    def by_number = @by_number ||= compared.group_by(&:number)
 
     def missing_numbers
       numbers = EXPECTED_NUMBERS.map { |number| format("%02dC%03d", Intake.year % 100, number) }

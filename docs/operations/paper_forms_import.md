@@ -11,10 +11,14 @@ base, et les fichiers restent hors du dépôt, dans `~/intake-data` (ou `INTAKE_
 |---|---|---|
 | 1. Préparer | exporter le tableur en CSV | `~/intake-data/adherents.csv`, et les scans (PDF, PNG ou JPEG) dans `scans/` |
 | 2. Lire | `LIMIT=10 bin/rails "intake:extract[~/intake-data/scans]"`, puis sans `LIMIT` | `intake.csv`, une ligne par image ou par page de PDF (une fiche par page) ; relancer reprend là où ça s'est arrêté |
-| 3. Contrôler | `bin/rails intake:check` | remplit `status` et `issues` ; affiche les numéros sans fiche |
-| 4. Relire | dans un tableur | corriger `intake.csv`, puis mettre `1` dans `reviewed` ; relancer l'étape 3 autant de fois que voulu |
-| 5. Produire | `bin/rails intake:export` | `a_importer.csv` : les lignes `ok` ou relues qui manquent au tableur |
-| 6. Importer | `/admin/imports` | rapport ligne à ligne, conflits à arbitrer |
+| 3. Relire | `bin/rails intake:review` | page `http://localhost:4747` : le scan à côté des champs, les fiches douteuses d'abord |
+| 4. Produire | bouton « Créer le fichier à importer », ou `bin/rails intake:export` | `a_importer.csv` : les fiches prêtes qui manquent au tableur |
+| 5. Importer | `/admin/imports` | rapport ligne à ligne, conflits à arbitrer |
+
+La page de relecture ne tourne que sur l'ordinateur, le temps de la commande ; elle ne fait pas partie du site. Chaque
+enregistrement refait le contrôle de toutes les fiches. « Mettre de côté » écarte une page vide, un doublon ou une
+adhésion Basique (`reviewed` = `non`). Sans la page : `bin/rails intake:check`, corriger `intake.csv` dans un tableur,
+mettre `1` dans `reviewed`, puis `intake:export`. Une ligne `error` n'est jamais exportée, même relue.
 
 Réglages : `INTAKE_DIR`, `INTAKE_YEAR` (2026), `INTAKE_MODEL` (`qwen2.5vl:7b`).
 

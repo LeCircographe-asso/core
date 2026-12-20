@@ -14,6 +14,8 @@ module Intake
 
     def row(number) = by_number[number]
 
+    def directory = @directory ||= Directory.new(rows.index_with(&:itself).compare_by_identity)
+
     # "N°", first column of the spreadsheet, also on the lines kept in advance.
     def line_index(number)
       @line_indexes ||= lines.to_h { |line| [ line.member_number, line.data["row_index"] ] }

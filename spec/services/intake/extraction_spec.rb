@@ -76,7 +76,7 @@ RSpec.describe Intake::Extraction do
     expect(extract).to have_attributes(read: 1, remaining: 0)
     expect(sheet.forms.pluck("source_file")).to eq([ "fiches.pdf p.001", "fiches.pdf p.002", "fiches.pdf p.003" ])
     expect(images.map { |image| Vips::Image.new_from_buffer(image, "").height }).to all(be_between(2100, 2339))
-    expect(dir.glob("**/*").select(&:file?).map { |path| path.basename.to_s }).to contain_exactly("fiches.pdf", "intake.csv")
+    expect(dir.glob("**/*").select(&:file?).map { |path| path.basename.to_s }).to contain_exactly("fiches.pdf", "intake.csv", "intake.lock")
   end
 
   it "says so when a PDF cannot be opened" do

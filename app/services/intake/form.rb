@@ -8,6 +8,8 @@ module Intake
                 get_involved emergency_contact_name emergency_contact_phone handwritten uncertain_fields].freeze
     COLUMNS = [ "source_file", *FIELDS, "status", "issues", "reviewed" ].freeze
     LIST_SEPARATOR = " | "
+    # In the "reviewed" column: a person decided not to import this page.
+    ASIDE = "non"
 
     # "scan 325 à 374.pdf p.003": the forms 325 to 374, in order.
     PLACE = /(\d{1,3})\D{1,5}(\d{1,3})\.pdf p\.(\d+)\z/i
@@ -70,8 +72,19 @@ module Intake
     def reviewed? = self["reviewed"].to_s.downcase.in?(%w[1 x oui yes true])
 
     # The members' import only knows Circus memberships. "known": already in the members' spreadsheet.
+    # "error" is never ready, even reviewed: the import would refuse it.
     def ready?
-      circus? && self["status"] != "known" && (self["status"] == "ok" || reviewed?)
+      circus? && !set_aside? && (self["status"] == "ok" || (self["status"] == "warn" && reviewed?))
+    end
+
+    def set_aside? = self["reviewed"].to_s.downcase == ASIDE
+
+    # Where the form stands for the person who reads them again.
+    def state
+      return "aside" if set_aside?
+      return "known" if self["status"] == "known"
+
+      ready? ? "ready" : "todo"
     end
   end
 end

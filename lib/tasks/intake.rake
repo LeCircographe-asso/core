@@ -25,18 +25,35 @@ namespace :intake do
 
   desc "Check intake.csv against itself, adherents.csv and the prices, and write status and issues in it"
   task check: :environment do
-    forms = existing_forms.call
     members = Intake::MembersFile.new
-    result = quietly.call { Intake::Checker.new(forms, members:).call }
-    sheet.call.write(forms)
+    result = nil
+    existing_forms.call
+    sheet.call.update { |forms| result = quietly.call { Intake::Checker.new(forms, members:).call } }
     puts "adherents.csv is not in #{Intake.data_dir}: the forms were not compared with the members' spreadsheet." unless members.exist?
     puts %w[ok warn error known].map { |status| "#{status}: #{result.counts.fetch(status, 0)}" }.join(", ")
     puts "No form for: #{result.missing_numbers.join(', ')}" if result.missing_numbers.any?
   end
 
-  desc "Write the forms that are ok or reviewed=1 to a_importer.csv, for the members' import of the admin"
-  task export: :environment do
-    forms = existing_forms.call
+  # On this computer only: nothing else on the network can open it.
+  desc "Open the page where a person compares each scan with what was read, on http://localhost:4747"
+  task :review, [ :scans_dir ] => :environment do |_task, args|
+    require "puma"
+    existing_forms.call
+    Intake::Scans.allow_pdf!
+    Rails.logger.level = Logger::WARN
+    scans = Intake::Scans.new(args[:scans_dir] || Intake.data_dir.join("scans"))
+    app = Intake::ReviewApp.new(sheet: sheet.call, scans:, export_path: Intake.data_dir.join("a_importer.csv"))
+    server = Puma::Server.new(app)
+    server.add_tcp_listener("127.0.0.1", Intake::ReviewApp::PORT)
+    puts "Open http://localhost:#{Intake::ReviewApp::PORT} (Ctrl+C to stop)"
+    server.run.join
+  rescue Interrupt
+    server&.stop(true)
+  end
+
+  desc "Check again, then write the forms that are ok, or warn with reviewed=1, to a_importer.csv for the import of the admin"
+  task export: :check do
+    forms = sheet.call.forms
     path = Intake.data_dir.join("a_importer.csv")
     written = Intake::Exporter.new(forms, path:).call
     puts "#{written.size} of #{forms.size} forms written to #{path}"

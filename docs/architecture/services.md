@@ -84,7 +84,7 @@ Cette séparation “Entity / Account” garantit :
 - Rien n'est résolu automatiquement : un conflit (email / téléphone d'une autre personne, ou même personne avec un autre numéro) s'arbitre ligne par ligne via `Imports::ConflictResolution` (créer sans le contact pris, rattacher à la fiche existante, ignorer).
 
 ### ✅ Intake (reprise unique des fiches papier)
-- `Intake::Extraction` → `MembershipFormExtractor` → `OllamaClient` : lit les scans avec une IA locale vers un CSV hors du dépôt. `Intake::Checker` les compare au tableur des adhérents (`MembersFile`), `Intake::Exporter` écrit les lignes manquantes au format de l'import ci-dessus. Rien n'est écrit en base. Voir [`../operations/paper_forms_import.md`](../operations/paper_forms_import.md).
+- `Intake::Extraction` → `MembershipFormExtractor` → `OllamaClient` : lit les scans avec une IA locale vers un CSV hors du dépôt. `Intake::Checker` les compare au tableur des adhérents (`MembersFile`), une personne les relit à côté du scan (`ReviewApp`, petit serveur local hors des routes du site), puis `Intake::Exporter` écrit les lignes manquantes au format de l'import ci-dessus. Rien n'est écrit en base. Voir [`../operations/paper_forms_import.md`](../operations/paper_forms_import.md).
 
 ### ✅ PersonManagement — supprimé
 - ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Les fusions passent par `People::AccountMerger`.

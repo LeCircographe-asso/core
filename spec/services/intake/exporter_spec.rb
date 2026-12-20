@@ -27,9 +27,9 @@ RSpec.describe Intake::Exporter do
                                        "Méthode" => "Espèces", "Date paiement" => "10/03/2026", "Téléphone" => "'+33 6 00 00 03 30")
   end
 
-  it "keeps only the Circus forms that are ok or reviewed, in the order of their numbers" do
-    written = export(ready("340"), ready("331", status: "warn"), ready("332", status: "error", reviewed: "1"),
-                     ready("333", status: "known", reviewed: "1"), ready("26U001", reviewed: "1"), ready("334", status: nil))
+  it "keeps only the Circus forms that are ok, or doubtful but reviewed, in the order of their numbers" do
+    written = export(ready("340"), ready("331", status: "warn"), ready("332", status: "warn", reviewed: "1"), ready("335", status: "error", reviewed: "1"),
+                     ready("333", status: "known", reviewed: "1"), ready("26U001", reviewed: "1"), ready("334", status: nil), ready("336", reviewed: "non"))
 
     expect(written.map(&:number)).to eq(%w[26C332 26C340])
     expect(lines["N° adhérent"]).to eq(%w[26C332 26C340])
