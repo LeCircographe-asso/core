@@ -150,6 +150,8 @@ Aucun retour arrière automatique. Deux pannes possibles :
 
 **Avant de revenir à une version antérieure à la migration `20261219230000`** (cotisations à durée libre) : archiver, sur la page « Tarifs », les cotisations autres que Journée, Trimestriel, Annuel et Carnet de 10. L'ancien code ne connaît que ces quatre-là : il vendrait un mois comme un trimestre. Les cotisations déjà vendues gardent leur date de fin et leurs séances, mais l'ancien code propose de prêter tous les carnets : prévenir l'accueil de ne pas prêter ceux qui ne sont pas des Carnets de 10.
 
+**Avant de revenir à une version qui lit ou remplit encore les anciennes colonnes du catalogue** (avant la migration `20261220200000`) : annuler d'abord cette migration avec la version en place, `bin/rails db:migrate:down VERSION=20261220200000`. Elle recrée les colonnes et les remplit. Sans cela, l'ancienne version ne peut plus enregistrer ni changer un prix, et les plus anciennes n'affichent plus les tarifs.
+
 
 Procédure répétée en local sur un volume jetable ; à faire calmement, une étape à la fois.
 

@@ -108,7 +108,7 @@ erDiagram
 
 #### `ContributionFormula` — Catalogue versionné
 - **Champs** : `name`, `duration_value` + `duration_unit` (`day | month | year`), `sessions_count`, `lendable`, `price_cents`, `version`, `effective_from`, `effective_until`.
-- **Adhésion requise** : celle qui ouvre les entraînements (Cirque), tous tarifs et toutes versions confondus, pour toutes les formules. Les colonnes `membership_type_id`, `duration`, `rate_kind` et `validity_days` ne sont plus lues : elles partent dans la version suivante (`FormerCatalogueColumns`).
+- **Adhésion requise** : celle qui ouvre les entraînements (Cirque), tous tarifs et toutes versions confondus, pour toutes les formules.
 - **Vente** : `Person#contribution_purchase_kind(formula)` — voir `domain/business_logic.md` §4.
 
 ---

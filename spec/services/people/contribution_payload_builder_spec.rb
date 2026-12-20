@@ -14,7 +14,7 @@ RSpec.describe People::ContributionPayloadBuilder do
     end
 
     it "builds payload for trimester contributions" do
-      formula = create(:contribution_formula, :trimester, validity_days: 90)
+      formula = create(:contribution_formula, :trimester)
 
       payload = described_class.call(formula, reference_date: Date.new(2026, 1, 15))
 
@@ -23,7 +23,7 @@ RSpec.describe People::ContributionPayloadBuilder do
     end
 
     it "builds payload for pack10 contributions" do
-      formula = create(:contribution_formula, duration: "pack10", sessions_count: 12, validity_days: 1)
+      formula = create(:contribution_formula, duration: "pack10", sessions_count: 12)
 
       payload = described_class.call(formula)
 
@@ -32,7 +32,7 @@ RSpec.describe People::ContributionPayloadBuilder do
     end
 
     it "builds payload for annual contributions" do
-      formula = create(:contribution_formula, duration: "annual", validity_days: 365)
+      formula = create(:contribution_formula, duration: "annual")
 
       payload = described_class.call(formula, reference_date: Date.new(2026, 1, 15))
 

@@ -175,7 +175,7 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
   describe "sales (Admin::FrontDesk::CheckoutsController)" do
     let(:person) { create(:person) }
     let(:circus) { create(:membership_type, :circus) }
-    let(:formula) { create(:contribution_formula, :pack10, membership_type: circus) }
+    let(:formula) { create(:contribution_formula, :pack10) }
 
     def sell(item, **payment)
       post admin_front_desk_checkout_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }, params: {

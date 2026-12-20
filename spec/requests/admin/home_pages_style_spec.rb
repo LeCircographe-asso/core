@@ -19,7 +19,7 @@ RSpec.describe "Admin dashboard and front desk", type: :request do
   end
 
   it "shows each price of the front desk next to its choice" do
-    formula = create(:contribution_formula, :pack10, membership_type: create(:membership_type, :circus), price_cents: 3000)
+    formula = create(:contribution_formula, :pack10, price_cents: 3000)
     login_as(create(:user, :volunteer))
     get admin_front_desk_person_path(create(:person))
 
