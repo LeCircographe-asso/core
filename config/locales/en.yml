@@ -14,7 +14,7 @@ en:
   contribution_terms:
     unlimited: "Unlimited sessions"
     sessions:
-      one: "1 session"
+      one: "%{count} session"
       other: "%{count} sessions"
     no_expiry: "%{sessions}, no expiry"
     same_day: "%{sessions}, on the day"
@@ -22,18 +22,18 @@ en:
     to_use_within: "%{sessions}, to use within %{duration}"
     units:
       day:
-        one: "1 day"
+        one: "%{count} day"
         other: "%{count} days"
       month:
-        one: "1 month"
+        one: "%{count} month"
         other: "%{count} months"
       year:
-        one: "1 year"
+        one: "%{count} year"
         other: "%{count} years"
   contribution_badge:
     none: "None"
     sessions:
-      one: "1 session"
+      one: "%{count} session"
       other: "%{count} sessions"
     left:
       one: "left"
@@ -1118,7 +1118,7 @@ en:
         empty: "No photo yet."
       create:
         success:
-          one: "1 photo added."
+          one: "%{count} photo added."
           other: "%{count} photos added."
         no_file: "No photo added: choose at least one image file."
       update:
@@ -1971,27 +1971,22 @@ en:
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contact Le Circographe: form, opening hours and how to get there in Toulouse.'
-        eyebrow: Write to us
+        eyebrow: Find us, write to us
         heading: Contact
-        intro: 'Membership, contribution (circus access), creative residencies or premises: drop by during opening hours or write via the form below.'
-        practical_eyebrow: Practical info
-        practical_heading: Opening hours, directions and form
-        practical_body_html: "We answer messages within a few working days;<br class=\"hidden sm:block\"> advice on site during opening hours."
+        intro: "A question, a project? Write to us, or drop by during opening hours."
         facebook_label: Circographe on Facebook (opens in a new tab)
         instagram_label: Circographe on Instagram (opens in a new tab)
         whatsapp_label: WhatsApp contact
-        access: Directions
-        address: 97 bis boulevard de Suisse — 31200 Toulouse
-        bus: Bus 15 (Tisséo) · get off at the stop closest to your direction
+        social: Or find us here
+        access: Come and see us
+        bus: Bus 15 (Tisséo)
+        bus_detail: Get off at the stop closest to your direction.
         hours_heading: Opening hours
-        hours_detail: Tuesday to Sunday · depending on volunteers' availability
-        quick_question: A quick question?
-        quick_question_body: 'During opening hours: quick guidance (membership, creation, technical).'
-        faq_link: Frequently asked questions
-        faq_contact_link: Contact & projects
+        hours_detail: Depending on volunteers' availability.
         form:
           heading: Write to us
-          intro: A question, a creative residency project or a partnership? We answer within a few working days.
+          intro_html: "The answer may already be in the %{faq}. If not, we reply within a few working days."
+          faq: FAQ
           name_label: Full name
           name_placeholder: First and last name
           email_label: Email address
@@ -2059,8 +2054,9 @@ en:
           project_html: 'A project in the hall or volunteering: %{link} — we build it with you.'
           project_link: drop by during opening hours
         cta:
-          body: Want to join the place? Membership is done on site with the volunteers.
-          button: Join Le Circographe
+          heading: "Come on in, let's spread some culture!"
+          body: "You join on site, with the volunteers."
+          button: Join
       news:
         page_title: Le Circographe - Our activities
         meta_description: 'Open circus training, company residencies, exhibitions and events at Le Circographe.'
@@ -2357,7 +2353,7 @@ en:
   gallery_albums:
     card:
       photos:
-        one: "1 photo"
+        one: "%{count} photo"
         other: "%{count} photos"
     show:
       back: "Back to the gallery"

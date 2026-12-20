@@ -16,7 +16,7 @@ fr:
   contribution_terms:
     unlimited: "Séances illimitées"
     sessions:
-      one: "1 séance"
+      one: "%{count} séance"
       other: "%{count} séances"
     no_expiry: "%{sessions}, sans expiration"
     same_day: "%{sessions}, le jour même"
@@ -24,18 +24,18 @@ fr:
     to_use_within: "%{sessions}, à utiliser en %{duration}"
     units:
       day:
-        one: "1 jour"
+        one: "%{count} jour"
         other: "%{count} jours"
       month:
-        one: "1 mois"
+        one: "%{count} mois"
         other: "%{count} mois"
       year:
-        one: "1 an"
+        one: "%{count} an"
         other: "%{count} ans"
   contribution_badge:
     none: "Aucune"
     sessions:
-      one: "1 séance"
+      one: "%{count} séance"
       other: "%{count} séances"
     left:
       one: "restante"
@@ -1121,7 +1121,7 @@ fr:
         empty: "Aucune photo pour le moment."
       create:
         success:
-          one: "1 photo ajoutée."
+          one: "%{count} photo ajoutée."
           other: "%{count} photos ajoutées."
         no_file: "Aucune photo ajoutée : choisissez au moins un fichier image."
       update:
@@ -1929,7 +1929,7 @@ fr:
   gallery_albums:
     card:
       photos:
-        one: "1 photo"
+        one: "%{count} photo"
         other: "%{count} photos"
     show:
       back: "Retour à la galerie"
@@ -2790,27 +2790,22 @@ fr:
       contact:
         page_title: Le Circographe - Contact
         meta_description: 'Contacter le Circographe : formulaire, horaires d''accueil et plan d''accès à Toulouse.'
-        eyebrow: Écris-nous
+        eyebrow: Nous trouver, nous écrire
         heading: Contact
-        intro: "Adhésion, cotisation (accès cirque), temps d'accueil en création ou locaux : passe aux créneaux ou écris via le formulaire ci-dessous."
-        practical_eyebrow: Infos pratiques
-        practical_heading: Horaires, accès et formulaire
-        practical_body_html: "Réponse sous quelques jours ouvrés par message ;<br class=\"hidden sm:block\"> conseils sur place aux créneaux d'ouverture."
+        intro: "Une question, un projet ? Écris-nous, ou passe nous voir aux heures d'accueil."
         facebook_label: Circographe sur Facebook (ouvre dans un nouvel onglet)
         instagram_label: Circographe sur Instagram (ouvre dans un nouvel onglet)
         whatsapp_label: Contact WhatsApp
-        access: Accès
-        address: 97 bis boulevard de Suisse — 31200 Toulouse
-        bus: Bus 15 (Tisséo) · descends à l'arrêt le plus proche de ton sens de marche
+        social: Ou retrouve-nous ici
+        access: Venir nous voir
+        bus: Bus 15 (Tisséo)
+        bus_detail: Descends à l'arrêt le plus proche, selon ton sens de marche.
         hours_heading: Horaires d'accueil
-        hours_detail: Du mardi au dimanche · selon disponibilité bénévoles
-        quick_question: Un doute rapide ?
-        quick_question_body: 'Aux créneaux : orientation rapide (adhésion, création, technique).'
-        faq_link: Questions fréquentes
-        faq_contact_link: Contact & projets
+        hours_detail: Selon la disponibilité des bénévoles.
         form:
           heading: Écris-nous
-          intro: Une question, un projet de temps d’accueil en création ou un partenariat ? On te répond sous quelques jours ouvrés.
+          intro_html: "La réponse est peut-être déjà dans la %{faq}. Sinon, on te répond sous quelques jours ouvrés."
+          faq: FAQ
           name_label: Nom complet
           name_placeholder: Nom Prénom
           email_label: Adresse email
@@ -2878,8 +2873,9 @@ fr:
           project_html: 'Projet dans la salle ou bénévolat : %{link} — on construit ça avec toi.'
           project_link: passe en créneau d’ouverture
         cta:
-          body: Envie de rejoindre le lieu ? L’adhésion se fait sur place avec les bénévoles.
-          button: Adhérer au Circographe
+          heading: "Allez viens, on va tartiner de la culture !"
+          body: "L'adhésion se fait sur place, avec les bénévoles."
+          button: Adhérer
       news:
         page_title: Le Circographe - Nos activités
         meta_description: 'Entraînements libres de cirque, accueils de compagnies, expositions et événements au Circographe.'

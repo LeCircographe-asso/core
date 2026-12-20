@@ -318,6 +318,14 @@ RSpec.describe 'Public pages content', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).not_to include('Comment adhérer')
     end
+
+    it "finit sur l'invitation à adhérer" do
+      get association_path
+
+      invitation = Nokogiri::HTML(response.body).at_css("section[aria-labelledby=join-heading]")
+      expect(invitation.at_css("h2").text).to eq("Allez viens, on va tartiner de la culture\u00A0!")
+      expect(invitation.at_css("a")["href"]).to eq(page_path("become_member"))
+    end
   end
 
   describe 'WCAG accessibility — pages publiques' do
@@ -334,15 +342,15 @@ RSpec.describe 'Public pages content', type: :request do
         expect(response.body).to include('aria-hidden="true"')
         # Sous-menus de la navbar mobile : <details>/<summary> natifs (état ouvert/fermé annoncé par le navigateur).
         expect(response.body).to include('<summary class="mobile-nav-toggle accordion-summary">')
+        # Horaires : un vrai tableau, avec son titre et ses en-têtes.
+        expect(response.body).to include('<caption', 'scope="col"')
       end
     end
 
     describe 'GET /pages/contact_us' do
-      it 'respecte les critères WCAG formulaire et tableau', :aggregate_failures do
+      it 'respecte les critères WCAG formulaire', :aggregate_failures do
         get contact_path
 
-        expect(response.body).to include('<caption')
-        expect(response.body).to include('scope="col"')
         expect(response.body).to include('autocomplete="name"')
         expect(response.body).to include('autocomplete="email"')
         expect(response.body).to include('required="required"')
