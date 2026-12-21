@@ -198,6 +198,20 @@ RSpec.describe Imports::MemberImportService do
     expect(person.reload.reduced_rate_reason).to eq("Étudiant")
   end
 
+  it "adds a missing reason when the same file is loaded again, and changes nothing else" do
+    lines = [ import_csv_line(reduced_rate_reason: "RSA"), import_csv_line(member_number: "25C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111") ]
+    people = run_import(*lines).import_rows.map(&:person)
+    people.first.update!(reduced_rate_eligible: false, reduced_rate_reason: nil)
+    people.second.update!(reduced_rate_eligible: true, reduced_rate_reason: "Étudiant")
+
+    rows = run_import(lines.first, import_csv_line(member_number: "25C002", first_name: "Léo", email: "leo@example.test", phone: "0611111111", reduced_rate_reason: "Mineur")).import_rows
+
+    expect(rows.map(&:status)).to eq(%w[duplicate duplicate])
+    expect(rows.first.message).to include("RSA")
+    expect(people.map { |person| person.reload.reduced_rate_reason }).to eq(%w[RSA Étudiant])
+    expect(people.first.memberships.count).to eq(1)
+  end
+
   it "refuses an unknown reason instead of losing it" do
     expect(run_import(import_csv_line(reduced_rate_reason: "Chômage")).import_rows.sole).to have_attributes(status: "error", message: include("Chômage", "RSA"))
   end

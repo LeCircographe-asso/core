@@ -2778,6 +2778,7 @@ en:
       amount_missing: "Amount paid missing (\"%{value}\")"
       payment_date_out_of_range: "Payment date %{date} does not match number %{number}: expected from %{from} to %{to}"
       duplicate_number: "Member number %{number} already stored"
+      reduced_rate_reason_added: "reason for the reduced rate added: %{reason}"
       duplicate_person: "Same person already stored (same name, email or phone)"
       shared_contact: "Email or phone already used by another person"
       other_number: "Same person already a member that year with another number (%{number} in the file): second membership?"

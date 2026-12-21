@@ -62,6 +62,7 @@ module Imports
         case status
         when nil then create_person!
         when :renewal then renew!(Person.find(person_ids.first))
+        when :duplicate then (message = add_missing_reason(person_ids.first, message)) && nil
         end
       status = { nil => :created, renewal: :renewed }.fetch(status, status)
       message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
@@ -197,6 +198,18 @@ module Imports
       return {} unless row.reduced_rate_reason
 
       { reduced_rate_eligible: true, reduced_rate_reason: row.reduced_rate_reason, reduced_rate_proof: ("Import CSV" if row.reduced_rate_reason == "Autre") }
+    end
+
+    # Une ligne déjà importée par son numéro apporte encore le motif qui manque : le fichier peut être chargé à
+    # nouveau quand un import plus ancien ne lisait pas cette colonne. Sans numéro, la ressemblance ne suffit pas.
+    def add_missing_reason(person_id, message)
+      return message unless row.member_number && reason_known? && reduced_rate.any?
+
+      person = Person.find(person_id)
+      return message if person.reduced_rate_eligible?
+
+      person.update!(reduced_rate)
+      "#{message} ; #{I18n.t('imports.rows.reduced_rate_reason_added', reason: row.reduced_rate_reason)}"
     end
 
     # Un motif déjà enregistré n'est jamais remplacé.

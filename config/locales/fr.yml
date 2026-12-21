@@ -2490,6 +2490,7 @@ fr:
       amount_missing: "Montant payé manquant (« %{value} »)"
       payment_date_out_of_range: "Date de paiement %{date} incohérente avec le numéro %{number} : attendue du %{from} au %{to}"
       duplicate_number: "Numéro d'adhérent %{number} déjà en base"
+      reduced_rate_reason_added: "motif du tarif réduit ajouté : %{reason}"
       duplicate_person: "Même personne déjà en base (même nom, email ou téléphone)"
       shared_contact: "Email ou téléphone déjà utilisé par une autre personne"
       other_number: "Même personne déjà adhérente cette année-là avec un autre numéro (%{number} dans le fichier) : deuxième adhésion ?"
