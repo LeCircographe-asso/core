@@ -106,6 +106,7 @@ Un document dont le sujet est clos (migration faite, plan exécuté) est **suppr
 - [`operations/logs.md`](operations/logs.md) — diagnostic staging/prod : Rapports de bug (requêtes + jobs), compte SSH `logs` en lecture seule, logs persistants dans journald.
 - [`operations/analytics.md`](operations/analytics.md) — Umami self-hosted (validé en staging, prod à activer).
 - [`operations/data_exports.md`](operations/data_exports.md) — exports CSV CRM (lignes de paiement, adhésions, cotisations, présences, dons), permission `exports.run`.
+- [`operations/paper_forms_import.md`](operations/paper_forms_import.md) — import unique des fiches d'adhésion papier scannées, lues par une IA locale.
 - [`operations/new_association.md`](operations/new_association.md) — installer le logiciel pour une autre association : règles métier fixes, ce qui se change depuis l'admin, dans un fichier ou dans le code, étapes d'installation.
 - [`operations/backup_restore.md`](operations/backup_restore.md) — sauvegarde/restauration (Litestream → Scaleway, snapshot nocturne rclone → pCloud, originaux HD de la galerie dans un bucket par environnement).
 - [`mailers/mailjet.md`](mailers/mailjet.md) — livraison des emails par environnement (Letter Opener / Mailjet sandbox / Mailjet prod).

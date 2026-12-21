@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "csv"
-
 module Imports
   # Traite un ImportRun (lot 1, S1–S3) : chaque ligne du fichier devient une ImportRow avec son résultat.
   # Rien n'est jamais résolu automatiquement : un conflit attend l'arbitrage de l'admin (ConflictResolution).
@@ -14,7 +12,7 @@ module Imports
 
     def call
       run.update!(status: :running, started_at: Time.current)
-      rows = parse(run.file.download)
+      rows = MemberRow.parse(run.file.download)
       run.update!(total_rows: rows.size)
       report_progress(0)
 
@@ -37,13 +35,6 @@ module Imports
     private
 
     attr_reader :run
-
-    # Google Sheets exporte parfois en tabulations et avec un BOM.
-    def parse(content)
-      text = content.dup.force_encoding("UTF-8").delete_prefix("﻿")
-      separator = text.lines.first.to_s.include?("\t") ? "\t" : ","
-      CSV.parse(text, headers: true, col_sep: separator, liberal_parsing: true)
-    end
 
     # Au plus une mise à jour par PROGRESS_INTERVAL : la barre avance en direct sans saturer la base ni le navigateur.
     def report_progress(processed)

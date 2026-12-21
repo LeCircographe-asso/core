@@ -83,6 +83,9 @@ Cette séparation “Entity / Account” garantit :
 - **Historique sur plusieurs années (H1, H3, H5)** : le numéro change à chaque année civile d'adhésion (`25C…` puis `26C…`). Même personne avec un numéro d'une autre année → **renouvellement** (`renewed`) : adhésion, paiement et numéro ajoutés, la fiche garde le numéro le plus récent quel que soit l'ordre des imports (chaîne `member_number_histories` reconstruite). Même nom et même date de naissance avec d'autres contacts → conflit « même personne ? », jamais un second enregistrement. `ImportRun#years` liste les années du fichier. `People::MembershipTimeline` reconstitue le parcours (admin : onglet Adhésion de la fiche).
 - Rien n'est résolu automatiquement : un conflit (email / téléphone d'une autre personne, ou même personne avec un autre numéro) s'arbitre ligne par ligne via `Imports::ConflictResolution` (créer sans le contact pris, rattacher à la fiche existante, ignorer).
 
+### ✅ Intake (reprise unique des fiches papier)
+- `Intake::Extraction` → `MembershipFormExtractor` → `OllamaClient` : lit les scans avec une IA locale vers un CSV hors du dépôt. `Intake::Checker` les compare au tableur des adhérents (`MembersFile`), une personne les relit à côté du scan (`ReviewApp`, petit serveur local hors des routes du site), puis `Intake::Exporter` écrit les lignes manquantes au format de l'import ci-dessus. Rien n'est écrit en base. Voir [`../operations/paper_forms_import.md`](../operations/paper_forms_import.md).
+
 ### ✅ PersonManagement — supprimé
 - ~~Ancien namespace conservé uniquement pour compatibilité~~ : n'existe plus du tout dans `app/`. Les fusions passent par `People::AccountMerger`.
 

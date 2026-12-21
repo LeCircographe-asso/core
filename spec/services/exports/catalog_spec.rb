@@ -44,7 +44,7 @@ RSpec.describe Exports::Catalog do
       Exports::MemberSheet => [ 1, [
         "N°", "N° adhérent", "Nom", "Prénom", "Naissance", "Adresse", "CP", "Ville", "Téléphone", "Email",
         "Profession", "Spécialité", "Droit image", "Newsletter", "Implication", "Montant", "Méthode", "Date paiement",
-        "Contact d'urgence", "Téléphone d'urgence"
+        "Contact d'urgence", "Téléphone d'urgence", "Motif tarif réduit"
       ] ]
     }.each do |export, (version, headers)|
       it "locks #{export.key} v#{version} headers" do
