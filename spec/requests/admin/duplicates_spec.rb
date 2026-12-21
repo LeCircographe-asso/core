@@ -26,6 +26,7 @@ RSpec.describe 'Admin::Duplicates', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.body).to include(person_a.full_name)
       expect(response.body).to include(person_b.full_name)
+      expect(response.body).to include('Fiche à garder', 'À verser dedans')
     end
 
     it 'lists namesakes with their birth dates, whatever the accents or the case' do

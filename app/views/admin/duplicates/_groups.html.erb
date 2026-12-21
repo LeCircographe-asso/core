@@ -13,11 +13,11 @@
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-700">
                   <label class="inline-flex items-center gap-1">
                     <%= radio_button_tag :target_person_id, person.id, false, id: nil, class: "text-brand-primary" %>
-                    <span class="text-xs text-gray-500">garder</span>
+                    <span class="text-xs text-gray-500"><%= t("admin.duplicates.index.keep") %></span>
                   </label>
                   <label class="inline-flex items-center gap-1">
                     <%= check_box_tag "source_person_ids[]", person.id, false, id: nil %>
-                    <span class="text-xs text-gray-500">fusionner</span>
+                    <span class="text-xs text-gray-500"><%= t("admin.duplicates.index.merge_into") %></span>
                   </label>
                   <%= link_to person.full_name, admin_member_path(person), class: "text-brand-primary hover:underline" %>
                   <span class="min-w-0 text-gray-500 [overflow-wrap:anywhere]"><%= [ person.member_number, (person.birth_date ? l(person.birth_date) : t("admin.duplicates.same_name.birth_date_unknown")), person.email, person.phone ].compact_blank.join(" · ") %></span>
