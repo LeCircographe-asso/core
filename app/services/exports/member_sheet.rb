@@ -36,7 +36,8 @@ module Exports
       payment_method: ->(membership) { payment_method_label(@lines[membership.id]&.payment) },
       payment_date: ->(membership) { sheet_date(@lines[membership.id]&.payment&.created_at) },
       emergency_contact_name: ->(membership) { membership.person.emergency_contact_name },
-      emergency_contact_phone: ->(membership) { membership.person.emergency_contact_phone }
+      emergency_contact_phone: ->(membership) { membership.person.emergency_contact_phone },
+      reduced_rate_reason: ->(membership) { membership.person.reduced_rate_reason if membership.person.reduced_rate_eligible? }
     }.freeze
 
     Imports::MemberRow::KEYS.each { |key| column(key, &VALUES.fetch(key)) }

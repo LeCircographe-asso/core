@@ -13,9 +13,9 @@ module Admin
 
       def tabs
         [
-          { id: "personal", label: "Infos", icon: "👤" },
-          { id: "membership", label: "Adhésion", icon: "🎪" },
-          { id: "payments", label: "Paiements", icon: "💳" }
+          { id: "personal", label: "Infos", icon: "fa-user" },
+          { id: "membership", label: "Adhésion", icon: "fa-id-card" },
+          { id: "payments", label: "Paiements", icon: "fa-receipt" }
         ]
       end
 

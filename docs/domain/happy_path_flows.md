@@ -137,7 +137,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 
 **Acteur :** personne ayant une fiche (adhérent·e, payeur, inscrit·e au comptoir) sans compte web
 **Service :** `People::AccountActivator`
-**Contrôleur :** `AccountActivationsController` (`/account_activations/new`, lien « Première connexion » de la page de connexion)
+**Contrôleur :** `AccountActivationsController` (`/account_activations/new`, lien « Activer mon espace » de la page de connexion)
 
 Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la fiche. Décisions L1–L9 du 2026-12-01.
 

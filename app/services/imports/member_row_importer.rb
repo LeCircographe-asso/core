@@ -49,6 +49,7 @@ module Imports
     def value_problem
       raw = row.data
       return I18n.t("imports.rows.birth_date_invalid", value: raw["birth_date"]) unless row.birth_date_acceptable?
+      return I18n.t("imports.rows.reduced_rate_reason_unknown", value: row.reduced_rate_reason, reasons: Person::REDUCED_RATE_REASONS.join(", ")) unless reason_known?
       return I18n.t("imports.rows.payment_method_unknown", value: raw["payment_method"].presence || "∅") unless row.payment_method
 
       I18n.t("imports.rows.amount_missing", value: raw["amount"].presence || "∅") unless row.amount_cents.positive? || offered?
@@ -61,6 +62,7 @@ module Imports
         case status
         when nil then create_person!
         when :renewal then renew!(Person.find(person_ids.first))
+        when :duplicate then (message = add_missing_reason(person_ids.first, message)) && nil
         end
       status = { nil => :created, renewal: :renewed }.fetch(status, status)
       message ||= I18n.t("imports.rows.renewed", year: row.number_year) if status == :renewed
@@ -86,6 +88,7 @@ module Imports
     # et le numéro de l'année ; la fiche garde le numéro le plus récent, quel que soit l'ordre des imports.
     def attach_to!(person)
       ActiveRecord::Base.transaction do
+        declare_reduced_rate(person)
         track_current_number(person)
         record_member_number(person)
         apply_newsletter_answer(person)
@@ -184,8 +187,34 @@ module Imports
         address: row.address, zip_code: row.zip_code, town: row.town, occupation: row.occupation,
         specialty: row.specialty, image_rights: row.image_rights?, get_involved: row.get_involved?,
         emergency_contact_name: row.emergency_contact_name, emergency_contact_phone: row.emergency_contact_phone,
-        member_number: row.member_number
+        member_number: row.member_number, **reduced_rate
       }
+    end
+
+    def reason_known? = row.reduced_rate_reason.nil? || row.reduced_rate_reason.in?(Person::REDUCED_RATE_REASONS)
+
+    # Le motif du fichier, pour que l'accueil n'ait pas à le redemander. « Autre » exige une précision sur la fiche.
+    def reduced_rate
+      return {} unless row.reduced_rate_reason
+
+      { reduced_rate_eligible: true, reduced_rate_reason: row.reduced_rate_reason, reduced_rate_proof: ("Import CSV" if row.reduced_rate_reason == "Autre") }
+    end
+
+    # Une ligne déjà importée par son numéro apporte encore le motif qui manque : le fichier peut être chargé à
+    # nouveau quand un import plus ancien ne lisait pas cette colonne. Sans numéro, la ressemblance ne suffit pas.
+    def add_missing_reason(person_id, message)
+      return message unless row.member_number && reason_known? && reduced_rate.any?
+
+      person = Person.find(person_id)
+      return message if person.reduced_rate_eligible?
+
+      person.update!(reduced_rate)
+      "#{message} ; #{I18n.t('imports.rows.reduced_rate_reason_added', reason: row.reduced_rate_reason)}"
+    end
+
+    # Un motif déjà enregistré n'est jamais remplacé.
+    def declare_reduced_rate(person)
+      person.update!(reduced_rate) if reduced_rate.any? && !person.reduced_rate_eligible?
     end
 
     # Trace du numéro dès l'import (sinon la fiche a un numéro sans historique).

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "csv"
+
 module Imports
   # Une ligne du Google Sheet des adhérents, lue par position (COLUMNS) et normalisée.
   # Les valeurs brutes sont gardées telles quelles dans ImportRow#data pour le rapport et le ré-arbitrage.
@@ -18,12 +20,13 @@ module Imports
       address: "Adresse", zip_code: "CP", town: "Ville", phone: "Téléphone", email: "Email", occupation: "Profession",
       specialty: "Spécialité", image_rights: "Droit image", newsletter: "Newsletter", get_involved: "Implication",
       amount: "Montant", payment_method: "Méthode", payment_date: "Date paiement",
-      emergency_contact_name: "Contact d'urgence", emergency_contact_phone: "Téléphone d'urgence"
+      emergency_contact_name: "Contact d'urgence", emergency_contact_phone: "Téléphone d'urgence",
+      reduced_rate_reason: "Motif tarif réduit"
     }.freeze
 
     # Colonnes en plus, reconnues à leur en-tête et jamais à leur place : le Google Sheet a déjà d'autres
     # colonnes après la date de paiement (« Remarques »).
-    OPTIONAL_KEYS = %i[emergency_contact_name emergency_contact_phone].freeze
+    OPTIONAL_KEYS = %i[emergency_contact_name emergency_contact_phone reduced_rate_reason].freeze
     KEYS = (COLUMNS.keys + OPTIONAL_KEYS).freeze
 
     # Protection contre les formules ajoutée par nos exports (« '+33… ») : retirée à la relecture.
@@ -31,10 +34,35 @@ module Imports
 
     attr_reader :data
 
+    # Google Sheets exporte parfois en tabulations et avec un BOM.
+    def self.parse(content)
+      text = content.dup.force_encoding("UTF-8").delete_prefix("﻿")
+      separator = text.lines.first.to_s.include?("\t") ? "\t" : ","
+      CSV.parse(text, headers: true, col_sep: separator, liberal_parsing: true)
+    end
+
     def self.from_csv(csv_row)
       cells = COLUMNS.transform_values { |index| csv_row[index] }
       OPTIONAL_KEYS.each { |key| cells[key] = csv_row[SHEET_HEADERS.fetch(key)] }
       new(cells.transform_values { |cell| cell.to_s.strip.sub(EXPORT_FORMULA_GUARD, "").presence })
+    end
+
+    # Regex stricte plutôt que Date.strptime : %y de strptime avale « 2006 » en « 20 » (→ 2020).
+    def self.parse_date(value)
+      return nil if value.blank?
+
+      day, month, year =
+        case value
+        when %r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z} then [ $1, $2, $3 ].map(&:to_i)
+        when %r{\A(\d{1,2})/(\d{1,2})/(\d{2})\z} then [ $1.to_i, $2.to_i, ($3.to_i >= 30 ? 1900 : 2000) + $3.to_i ]
+        when %r{\A(\d{4})-(\d{1,2})-(\d{1,2})\z} then [ $3, $2, $1 ].map(&:to_i)
+        else return nil
+        end
+      return nil unless (1900..Date.current.year).cover?(year)
+
+      Date.new(year, month, day)
+    rescue Date::Error
+      nil
     end
 
     def initialize(data)
@@ -42,7 +70,7 @@ module Imports
     end
 
     %w[member_number first_name last_name address zip_code town occupation specialty
-       emergency_contact_name emergency_contact_phone].each do |key|
+       emergency_contact_name emergency_contact_phone reduced_rate_reason].each do |key|
       define_method(key) { data[key] }
     end
 
@@ -116,22 +144,6 @@ module Imports
 
     private
 
-    # Regex stricte plutôt que Date.strptime : %y de strptime avale « 2006 » en « 20 » (→ 2020).
-    def parse_date(value)
-      return nil if value.blank?
-
-      day, month, year =
-        case value
-        when %r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z} then [ $1, $2, $3 ].map(&:to_i)
-        when %r{\A(\d{1,2})/(\d{1,2})/(\d{2})\z} then [ $1.to_i, $2.to_i, ($3.to_i >= 30 ? 1900 : 2000) + $3.to_i ]
-        when %r{\A(\d{4})-(\d{1,2})-(\d{1,2})\z} then [ $3, $2, $1 ].map(&:to_i)
-        else return nil
-        end
-      return nil unless (1900..Date.current.year).cover?(year)
-
-      Date.new(year, month, day)
-    rescue Date::Error
-      nil
-    end
+    def parse_date(value) = self.class.parse_date(value)
   end
 end
