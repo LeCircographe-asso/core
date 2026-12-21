@@ -1576,7 +1576,9 @@ en:
     duplicates:
       index:
         title: "Duplicates"
-        subtitle: "Choose the record to keep, tick the others, then merge. Memberships, contributions, payments and attendances move to the kept record, and the ticked records are deleted. This cannot be undone."
+        subtitle: "Choose the record to keep, tick the ones to merge into it, then merge. The kept record receives the memberships, contributions, payments, attendances and former member numbers. It keeps its own details and only takes what it lacks from the others. Correct it first if needed. The merged records are deleted: this cannot be undone."
+        keep: "Record to keep"
+        merge_into: "Merge into it"
       breadcrumb: Duplicates
       same_name:
         title: "Same name, separate records"

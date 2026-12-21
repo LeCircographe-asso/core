@@ -1574,7 +1574,9 @@ fr:
     duplicates:
       index:
         title: "Doublons"
-        subtitle: "Choisissez la fiche à garder, cochez les autres, puis fusionnez. Adhésions, cotisations, paiements et présences passent sur la fiche gardée, et les fiches cochées sont supprimées. Cette action est irréversible."
+        subtitle: "Choisissez la fiche à garder, cochez celles à verser dedans, puis fusionnez. La fiche gardée reçoit les adhésions, cotisations, paiements, présences et anciens numéros d'adhérent. Elle garde ses propres infos et ne prend des autres que ce qui lui manque. Corrigez-la d'abord si besoin. Les fiches versées sont supprimées : c'est irréversible."
+        keep: "Fiche à garder"
+        merge_into: "À verser dedans"
       breadcrumb: Doublons
       same_name:
         title: "Même nom, fiches différentes"
