@@ -186,6 +186,7 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      whole_day: "All day"
       new:
         title: "New attendance list"
         subtitle: "For a training session, an event or a meeting"
@@ -494,7 +495,7 @@ en:
         keep_contribution: "Keep the current contribution"
         contribution_kinds:
           upgrade: "Replaces the current contribution (full price)"
-        loan: "Use someone else's pack"
+        loan: "Someone else's pack"
         loan_label: "Pack lent by"
         loan_none: "No lent pack"
         loan_option:

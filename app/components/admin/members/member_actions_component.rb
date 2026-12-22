@@ -122,23 +122,23 @@ module Admin
       end
 
       def edit_information_action
-        link_to i18n(:edit_information),
+        link_to safe_join([ helpers.tag.i(class: "fas fa-pen", aria: { hidden: true }), i18n(:edit_information) ]),
                 edit_admin_member_profile_path(person),
-                class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
+                class: "admin-btn-quiet"
       end
 
       def payment_history_action
-        link_to i18n(:payment_history),
+        link_to safe_join([ helpers.tag.i(class: "fas fa-money-bill-wave", aria: { hidden: true }), i18n(:payment_history) ]),
                 admin_payments_path(person_id: person.id),
-                class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
+                class: "admin-btn-quiet"
       end
 
       def make_donation_action
         return unless current_user.can?("sales.record")
 
-        link_to i18n(:make_donation),
+        link_to safe_join([ helpers.tag.i(class: "fas fa-heart", aria: { hidden: true }), i18n(:make_donation) ]),
                 helpers.admin_front_desk_path(person_id: person.id, donation: 1),
-                class: "touch-target text-brand-primary hover:text-brand-primary-dark hover:underline"
+                class: "admin-btn-quiet"
       end
 
       def restore_user_form
@@ -166,7 +166,7 @@ module Admin
                   admin_member_path(person),
                   method: :delete,
                   form: { data: { turbo_confirm: i18n(:delete_confirm) } },
-                  class: "text-red-600 hover:text-red-800 hover:underline bg-transparent border-none cursor-pointer"
+                  class: "admin-btn-quiet-danger"
       end
     end
   end

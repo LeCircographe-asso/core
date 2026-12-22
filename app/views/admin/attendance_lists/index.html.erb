@@ -133,10 +133,10 @@
                       </div>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <%= attendance_list.start_date.strftime("%d/%m/%Y %H:%M") %>
+                      <%= register_start(attendance_list) %>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <%= attendance_list.end_date.strftime("%d/%m/%Y %H:%M") %>
+                      <%= register_end(attendance_list) %>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap">
                       <% 
@@ -164,7 +164,7 @@
                                  show_path: admin_attendance_list_path(attendance_list),
                                  edit_path: edit_admin_attendance_list_path(attendance_list),
                                  extra_actions: link_to(t(".add_attendance"), new_admin_attendance_list_attendance_path(attendance_list), title: t(".add_attendance_hint"),
-                                                        class: "inline-flex items-center text-xs px-2 py-1 rounded-md border border-brand-primary/40 text-brand-primary hover:bg-brand-primary/10 transition-colors") %>
+                                                        class: "admin-btn-secondary !px-3 !py-1.5") %>
                     </td>
                   </tr>
                 <% end %>
@@ -235,11 +235,11 @@
               <div class="grid grid-cols-2 gap-2 text-xs text-gray-600">
                 <div>
                   <div class="font-medium">Début:</div>
-                  <div><%= attendance_list.start_date.strftime("%d/%m/%Y %H:%M") %></div>
+                  <div><%= register_start(attendance_list) %></div>
                 </div>
                 <div>
                   <div class="font-medium">Fin:</div>
-                  <div><%= attendance_list.end_date.strftime("%d/%m/%Y %H:%M") %></div>
+                  <div><%= register_end(attendance_list) %></div>
                 </div>
               </div>
             </div>

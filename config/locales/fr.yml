@@ -423,6 +423,7 @@ fr:
         moved: "Déplacé en position %{position} sur %{count}"
         reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
+      whole_day: "Toute la journée"
       new:
         title: "Nouveau registre de présence"
         subtitle: "Pour un entraînement, un événement ou une réunion"
@@ -731,7 +732,7 @@ fr:
         keep_contribution: "Garder la cotisation en cours"
         contribution_kinds:
           upgrade: "Remplace la cotisation en cours (plein tarif)"
-        loan: "Utiliser le carnet de quelqu'un d'autre"
+        loan: "Le carnet de quelqu'un d'autre"
         loan_label: "Carnet prêté par"
         loan_none: "Aucun carnet prêté"
         loan_option:

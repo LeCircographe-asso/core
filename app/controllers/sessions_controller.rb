@@ -11,6 +11,7 @@ class SessionsController < ApplicationController
     return redirect_to(root_path, status: :see_other) if authenticated?
 
     flash.keep if turbo_frame_request? # the page reloads itself, see the view
+    remember_page_before_sign_in
     @email_address = params[:email_address].presence || session.delete(:reauth_email)
   end
 
@@ -54,6 +55,23 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  # « Se connecter » clicked from a page of the site: the sign-in comes back to it. A page that asked
+  # for the sign-in itself (Authentication#store_return_location) keeps priority; the account pages
+  # (sign-in, sign-up, password, activation) are never a place to come back to.
+  ACCOUNT_PAGES = %r{\A/(session|registration|passwords|activation|consent)(/|\z)}
+
+  def remember_page_before_sign_in
+    return if session[:return_to_after_authenticating].present? || request.referer.blank?
+
+    referer = URI.parse(request.referer)
+    return unless referer.host == request.host && referer.port == request.port
+    return if referer.path.blank? || referer.path == "/" || ACCOUNT_PAGES.match?(referer.path)
+
+    session[:return_to_after_authenticating] = [ referer.path, referer.query ].compact.join("?")
+  rescue URI::InvalidURIError
+    nil
+  end
 
   def log_system_account_login_incident(email_address)
     return unless Rails.env.development?
