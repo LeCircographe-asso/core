@@ -1839,7 +1839,14 @@ fr:
         all_statuses: "Tous les statuts"
         all_methods: "Toutes les méthodes"
       summary:
-        offered: "Offert, non encaissé : %{amount}"
+        label: "Filtrer par statut"
+        all: "Tous"
+        success: "Réussis"
+        pending: "En attente"
+        cancel: "Annulés"
+        received: "encaissés"
+        donations: "dont dons : %{amount}"
+        offered: "offert, non encaissé : %{amount}"
       columns:
         date: Date
         person: Personne
@@ -2435,7 +2442,7 @@ fr:
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       reopen_needs_admin: "Ce registre est fermé : seul un admin peut le rouvrir."
-      attendance_list_not_open: "Le registre « %{name} » est fermé : rouvrez-le pour pointer."
+      attendance_list_not_open: "Le registre « %{name} » est fermé : demandez à un admin de le rouvrir pour pointer."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
       membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."

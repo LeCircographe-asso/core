@@ -9,14 +9,10 @@ module Admin
     def index
       @filter_params = payments_index_filter_params
       service_result = Admin::PaymentsService.new(@filter_params.to_unsafe_h).call
-
-      @total_amount = service_result[:total_amount]
-      @total_donation = service_result[:total_donation]
-      @total_offered = service_result[:total_offered]
+      @summary = payment_summary_locals(@filter_params)
       @period = service_result[:period]
 
       sorted_payments = service_result[:payments]
-      @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)
 
       @pagy, @payments = pagy(sorted_payments, limit: per_page_limit(@filter_params[:items]))
       PaymentLine.preload_for_display(@payments.flat_map(&:payment_lines))
@@ -195,11 +191,15 @@ module Admin
       Payment.includes(:person, :recorded_by, payment_lines: :person).find(id)
     end
 
+    # The band above the list: one figure per status, each a filter, counted without the status
+    # filter in use so they stay put; then the money of what is listed.
     def payment_summary_locals(filter_params)
-      service_result = Admin::PaymentsService.new(filter_params.to_unsafe_h).call
+      filters = filter_params.to_unsafe_h
+      service_result = Admin::PaymentsService.new(filters).call
 
       {
-        payments: service_result[:payments].includes(:person, :recorded_by, :payment_lines),
+        status_counts: Admin::PaymentsService.new(filters.except("status")).filtered.unscope(:order).group(:status).count,
+        filter_params: filters,
         total_amount: service_result[:total_amount],
         total_donation: service_result[:total_donation],
         total_offered: service_result[:total_offered]

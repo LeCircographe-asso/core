@@ -26,16 +26,16 @@ export default class extends Controller {
     }, this.debounceMsValue)
   }
 
+  // Empties the field and reloads the results only, like typing does.
   clearSearch(event) {
     event.preventDefault()
-    event.stopPropagation()
-
     if (this.searchTimeout) clearTimeout(this.searchTimeout)
+    if (!this.hasSearchInputTarget) return
 
-    const url = new URL(window.location.href)
-    url.searchParams.delete("search")
-    url.searchParams.delete("page")
-    window.location.href = url.toString()
+    this.searchInputTarget.value = ""
+    this.syncSearchValue()
+    this.searchInputTarget.form.requestSubmit()
+    this.searchInputTarget.focus()
   }
 
   handleGlobalKeydown(event) {

@@ -38,17 +38,15 @@
                       admin_users_index_target: "searchInput",
                       action: "input->admin-users-index#debouncedSearch"
                     },
-                    class: "admin-field search-input pl-10" %>
-                <% if params[:search].present? %>
+                    class: "admin-field search-input peer pl-10" %>
                   <button type="button" 
                           data-action="click->admin-users-index#clearSearch"
-                          class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                          class="absolute inset-y-0 right-0 pr-3 flex items-center peer-placeholder-shown:hidden"
                           aria-label="Effacer la recherche">
                     <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                   </button>
-                <% end %>
               </div>
             </div>
             
@@ -89,12 +87,8 @@
                [ "with_expiring_membership", t("views.admin.members.index.quick_filters.expiring"), @expiring_members ],
                [ "with_expired_membership", t("views.admin.members.index.quick_filters.expired"), @expired_members ],
                [ "without_user_account", t("views.admin.members.index.quick_filters.without_account"), @people_without_user ] ].each do |key, label, count| %>
-            <% current = params[:filter].to_s == key %>
-            <%= link_to admin_members_path(filter: key.presence, search: params[:search].presence),
-                  class: "faq-tab shrink-0 whitespace-nowrap !px-4 !py-2", aria: { current: ("true" if current) },
-                  data: { active: ("" if current), stat_type: key } do %>
-              <%= label %> <span class="ml-1 font-bold tabular-nums"><%= count %></span>
-            <% end %>
+            <%= admin_filter_link label, admin_members_path(filter: key.presence, search: params[:search].presence),
+                  current: params[:filter].to_s == key, count: count %>
           <% end %>
         </nav>
 
