@@ -3,6 +3,10 @@ production:
     class: MembershipExpirationReminderJob
     queue: default
     schedule: every day at 8am
+  event_reminder:
+    class: EventReminderJob
+    queue: default
+    schedule: every day at 6pm
   nightly_snapshot:
     class: Backups::NightlySnapshotJob
     queue: default
@@ -27,6 +31,10 @@ staging:
     class: MembershipExpirationReminderJob
     queue: default
     schedule: every day at 8am
+  event_reminder:
+    class: EventReminderJob
+    queue: default
+    schedule: every day at 6pm
   suspended_packs_return:
     class: SuspendedPacksReturnJob
     queue: default

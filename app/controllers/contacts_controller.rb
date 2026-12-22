@@ -60,10 +60,31 @@ class ContactsController < ApplicationController
   # Sans adresse configurée ou si la mise en file échoue (Active Job renvoie false sur EnqueueError,
   # sans lever), le message reste dans la boîte admin : on le signale sans échouer ni dupliquer.
   def notify_team
+    notify_team_devices
     return log_kept_in_inbox("no CONTACT_EMAIL_* configured") unless @contact_message.recipient_email
     return if ContactMailer.new_message(@contact_message).deliver_later
 
     log_kept_in_inbox("notification could not be enqueued")
+  end
+
+  # A room request is followed in « Réservations », any other message in « Messages reçus ». The
+  # subject or the dates only: the name and the text are not for a locked screen.
+  def notify_team_devices
+    return notify_room_booking_devices if @room_booking
+
+    PushSubscription.where(user: User.allowed_to("contact_messages.manage")).notify(
+      title: t("push_notifications.contact_message.title"),
+      body: t("contact_messages.categories.#{@contact_message.category}"),
+      path: admin_contact_message_path(@contact_message)
+    )
+  end
+
+  def notify_room_booking_devices
+    PushSubscription.where(user: User.allowed_to("room_bookings.manage")).notify(
+      title: t("push_notifications.room_booking.title"),
+      body: helpers.room_booking_dates(@room_booking).upcase_first,
+      path: admin_room_booking_path(@room_booking)
+    )
   end
 
   def log_kept_in_inbox(reason)

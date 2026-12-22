@@ -25,6 +25,7 @@ class JournalEntry < ApplicationRecord
     "import.row_corrected" => "admin",
     "newsletter.updated" => "admin",
     "account.invitation_sent" => "admin",
+    "exceptional_closure.announced" => "admin",
     "user.role_changed" => "super_admin",
     "user.login_email_changed" => "super_admin",
     "user.updated" => "super_admin",

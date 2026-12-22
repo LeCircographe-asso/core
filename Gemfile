@@ -46,6 +46,7 @@ gem "mailjet" # Email service
 gem "omniauth-google-oauth2" # "Continuer avec Google" (docs/domain/happy_path_flows.md §10)
 gem "omniauth-rails_csrf_protection" # CSRF protection for the OmniAuth request phase
 gem "rack-cors" # Cross-Origin Resource Sharing
+gem "web-push", "~> 3.1" # Web Push (RFC 8030, VAPID): notifications of the installed app, see docs/development/push_notifications.md
 
 # Development and Testing
 group :development, :test do

@@ -242,6 +242,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
     t.string "label"
     t.datetime "updated_at", null: false
     t.integer "updated_by_user_id"
+    t.datetime "announced_at"
     t.index ["updated_by_user_id"], name: "index_exceptional_closures_on_updated_by_user_id"
   end
 
@@ -584,6 +585,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
     t.index ["user_id"], name: "index_price_change_logs_on_user_id"
   end
 
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
+  end
+
   create_table "rates", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "key"
@@ -723,6 +736,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
   add_foreign_key "payment_lines", "people"
   add_foreign_key "payments", "people"
   add_foreign_key "payments", "users", column: "recorded_by_id"
+  add_foreign_key "push_subscriptions", "users", on_delete: :cascade
   add_foreign_key "room_booking_days", "room_bookings"
   add_foreign_key "room_bookings", "contact_messages"
   add_foreign_key "room_bookings", "users", column: "updated_by_user_id"

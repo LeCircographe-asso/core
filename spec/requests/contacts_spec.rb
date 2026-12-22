@@ -31,6 +31,17 @@ RSpec.describe "Contacts", type: :request do
     expect(response.body).to include(%(<turbo-stream action="update" target="#{ProfileSectionDomIds::FLASH_FRAME}"><template></template>))
   end
 
+  it "notifies the devices of the accounts that handle messages, without the name nor the text", :push_notifications do
+    admin_device = create(:push_subscription, user: create(:user, :admin))
+    create(:push_subscription, user: create(:user, :volunteer))
+    create(:push_subscription)
+    ENV.delete("CONTACT_EMAIL_GENERAL") # no email goes out, the notification still does
+
+    expect { post submit_contact_path, params: params, as: :turbo_stream }.to have_enqueued_job(PushNotificationJob).once
+      .with(admin_device, title: "Nouveau message de contact", body: I18n.t("contact_messages.categories.partnership"),
+                          path: "/admin/contact_messages/#{ContactMessage.maximum(:id).to_i + 1}")
+  end
+
   it "routes to the category inbox when configured, legacy residence included" do
     ENV["CONTACT_EMAIL_CREATIVE_HOSTING"] = "hosting@example.com"
 
@@ -129,6 +140,21 @@ RSpec.describe "Contacts", type: :request do
           .to have_enqueued_mail(RoomBookingMailer, :received)
 
         expect(RoomBooking.last).to have_attributes(requester_notified_status: "received", requester_notified_at: be_present)
+      end
+
+      it "announces the request to the team's devices and opens the booking, not the message", :push_notifications do
+        admin_device = create(:push_subscription, user: create(:user, :admin))
+        create(:push_subscription, user: create(:user, :volunteer))
+
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }.to have_enqueued_job(PushNotificationJob).once
+        expect(PushNotificationJob).to have_been_enqueued.with(
+          admin_device, title: "Nouvelle demande de salle", path: admin_room_booking_path(RoomBooking.last),
+                        body: "Du #{I18n.l(Date.current + 10, format: :long)} au #{I18n.l(Date.current + 12, format: :long)}"
+        )
+
+        hosting_params[:room_booking] = booking_params.merge(ends_on: booking_params[:starts_on])
+        expect { post submit_contact_path, params: hosting_params, as: :turbo_stream }.to have_enqueued_job(PushNotificationJob).once
+          .with(admin_device, hash_including(body: I18n.l(Date.current + 10, format: :long)))
       end
 
       it "sends no acknowledgement for a plain message" do

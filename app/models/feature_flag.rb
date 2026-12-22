@@ -18,7 +18,8 @@ class FeatureFlag
     room_booking: "ROOM_BOOKING_ENABLED",
     blog: nil,
     bug_report_widget: nil,
-    google_sign_in: nil
+    google_sign_in: nil,
+    push_notifications: nil
   }.freeze
 
   class << self
@@ -39,6 +40,7 @@ class FeatureFlag
       when :blog then true
       when :bug_report_widget then false
       when :google_sign_in then false # off until the Google keys are set and the journeys reviewed
+      when :push_notifications then false # off until the VAPID keys are set and tried on real phones
       else raise ArgumentError, "Unknown switch: #{key}"
       end
     end
