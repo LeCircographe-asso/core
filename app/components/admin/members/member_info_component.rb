@@ -59,8 +59,12 @@ module Admin
         end
       end
 
-      def preference_status(enabled)
-        enabled ? "bg-brand-primary" : "bg-gray-200"
+      # A tick or a cross, with the word for screen readers: a coloured dot alone said nothing.
+      def preference_mark(enabled)
+        safe_join([
+          content_tag(:i, nil, class: "fas #{enabled ? 'fa-check text-brand-primary' : 'fa-xmark text-gray-400'} mr-2 w-4 shrink-0 text-center", aria: { hidden: true }),
+          content_tag(:span, enabled ? t("yes", default: "Oui") : t("no", default: "Non"), class: "sr-only")
+        ])
       end
     end
   end

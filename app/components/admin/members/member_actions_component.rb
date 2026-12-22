@@ -8,7 +8,6 @@ module Admin
                "focus:outline-none focus:ring-2 focus:ring-offset-2"
       PRIMARY_BUTTON = "#{BUTTON} border-transparent text-white bg-brand-primary hover:bg-brand-primary-dark focus:ring-brand-accent"
       ACCENT_BUTTON = "#{BUTTON} border-transparent text-white bg-brand-accent hover:bg-brand-accent-dark focus:ring-brand-accent"
-      GREEN_BUTTON = "#{BUTTON} border-transparent text-white bg-green-600 hover:bg-green-700 focus:ring-green-500"
       OUTLINE_BUTTON = "#{BUTTON} border-brand-primary font-semibold text-brand-primary bg-white hover:bg-brand-primary/10 focus:ring-brand-accent"
 
       def initialize(person:, current_user:, is_deleted: false)
@@ -72,7 +71,8 @@ module Admin
           remaining = active_contribution.remaining_entries.to_i
           label = i18n(:view_contribution_remaining, count: remaining) if remaining.positive?
         end
-        link_to label, admin_member_path(person, anchor: "membership"), class: OUTLINE_BUTTON
+        link_to safe_join([ helpers.tag.i(class: "fas fa-ticket", aria: { hidden: true }), label ]),
+                admin_member_path(person, anchor: "membership"), class: "admin-btn-quiet"
       end
 
       # Seule façon de vendre : le passage (adhésion, cotisation, don, présence, un seul paiement), avec
@@ -92,7 +92,7 @@ module Admin
         confirm = i18n(:mark_present_confirm, count: contribution.sessions_remaining - 1) if contribution&.has_session_limit?
         helpers.button_to i18n(:mark_present), helpers.admin_member_attendances_path(person),
                           form: { class: "w-full sm:w-auto", data: { turbo_confirm: confirm }.compact },
-                          class: GREEN_BUTTON
+                          class: OUTLINE_BUTTON
       end
 
       def contribution_missing?
@@ -150,7 +150,7 @@ module Admin
 
         form_tag restore_admin_member_path(person), method: :post, class: "flex items-center" do
           submit_tag(i18n(:restore_user),
-                     class: GREEN_BUTTON)
+                     class: PRIMARY_BUTTON)
         end
       end
 

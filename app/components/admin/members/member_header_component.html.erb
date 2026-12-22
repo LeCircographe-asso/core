@@ -47,6 +47,9 @@
       <% end %>
       <%= render AttendanceStatusComponent.new(person: person) %>
     </div>
+    <% if !is_deleted && standing.any? %>
+      <p class="mt-2 text-sm text-gray-600"><%= safe_join(standing, " · ") %></p>
+    <% end %>
     <% if is_deleted %>
       <p class="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="status">
         <% if person.archived? %>

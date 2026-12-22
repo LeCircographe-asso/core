@@ -12,6 +12,15 @@
         current_user: current_user
       ) %>
 
+      <%# What one came to do sits under the name, before the tabs (2026-12-23): no scrolling to act. %>
+      <div class="px-4 pb-4 sm:px-6">
+        <%= render Admin::Members::MemberActionsComponent.new(
+          person: @person,
+          is_deleted: @person.archived? || @user&.deleted?,
+          current_user: current_user
+        ) %>
+      </div>
+
       <div data-controller="tabs"
            data-tabs-initial-value="personal"
            data-tabs-use-hash-value="true">
@@ -27,13 +36,6 @@
           current_user: current_user %>
       </div>
 
-      <div class="border-t border-gray-200 bg-gray-50 px-4 sm:px-6 py-4">
-        <%= render Admin::Members::MemberActionsComponent.new(
-          person: @person,
-          is_deleted: @person.archived? || @user&.deleted?,
-          current_user: current_user
-        ) %>
-      </div>
     </div>
   </div>
 </div>

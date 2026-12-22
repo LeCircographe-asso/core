@@ -22,4 +22,13 @@ RSpec.describe Admin::Members::MemberHeaderComponent, type: :component do
 
     expect(page).to have_css(".membership-badge", text: "Cirque")
   end
+  it "says where the person stands, in the words of the till" do
+    person = create(:person)
+    membership = create(:membership, :circus_full, person: person)
+
+    render_for(person.reload)
+
+    expect(page).to have_text("jusqu'au #{I18n.l(membership.ended_at)}")
+    expect(page).to have_text("Aucune cotisation utilisable")
+  end
 end
