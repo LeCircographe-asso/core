@@ -765,8 +765,8 @@ en:
           stored_data_purged: "Data older than a year erased"
           feature_flag_switched: "Feature switched"
     mail_audience:
-      team_only: "Emails: team only. Members receive no email (invitation, donation receipt, reminder)."
-      team_and_reminders: "Emails: team and membership reminders. Members receive no other email (invitation, donation receipt)."
+      team_only: "Emails: team only. Members only receive their access links (activation, password): no donation receipt, reminder or newsletter."
+      team_and_reminders: "Emails: team and membership reminders. Members also receive their access links (activation, password), nothing else."
       change: "Change"
     feature_flags:
       index:
@@ -974,6 +974,15 @@ en:
       not_found_alert: Payment not found.
     roles:
       no_web_account: This person has no web account, there is no role to change.
+      account_opened:
+        label: "Role to give"
+        submit: "Give this role"
+        confirm: "Create %{name}'s account with this role? An email goes to %{email} to choose a password."
+        success: "Account created for %{name}. An email went to %{email} to choose a password (valid 7 days)."
+        archived: "This record is archived: restore it first."
+        has_account: "This person already has an account."
+        needs_email: "Add an email to the record first."
+        email_taken: "Another account already uses this record's email."
       labels:
         super_admin: Super administrator
         admin: Administrator
