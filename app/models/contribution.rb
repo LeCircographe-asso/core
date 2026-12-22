@@ -17,6 +17,9 @@ class Contribution < ApplicationRecord
   validates :status, presence: true
   validates :purchased_at, presence: true
   validates :expires_at, presence: true, if: -> { contribution_formula&.expires? }
+  # A formula without a duration (the Pack 10) never expires: its contributions carry no end date, so that
+  # `expired?`, `currently_active` and `usable` cannot disagree. An end date typed or imported is dropped.
+  before_validation -> { self.expires_at = nil }, if: -> { contribution_formula && !contribution_formula.expires? }
 
   validate :sessions_remaining_validation
   validate :day_pass_single_use_validation
