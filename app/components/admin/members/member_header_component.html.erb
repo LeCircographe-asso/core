@@ -48,8 +48,12 @@
       <%= render AttendanceStatusComponent.new(person: person) %>
     </div>
     <% if is_deleted %>
-      <p class="text-red-500 text-xs mt-1">
-        Compte supprimé le <%= user&.deleted_at&.strftime("%d/%m/%Y à %H:%M") %>
+      <p class="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="status">
+        <% if person.archived? %>
+          <%= t("admin.members.member_header.archived_on", date: l(person.deleted_at, format: :short)) %>
+        <% else %>
+          <%= t("admin.members.member_header.account_closed_on", date: l(user.deleted_at, format: :short)) %>
+        <% end %>
       </p>
     <% end %>
   </div>
