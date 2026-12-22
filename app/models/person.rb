@@ -208,8 +208,16 @@ class Person < ApplicationRecord
     current.ended_at + 1.day
   end
 
+  # Read from the birth date on the day it is asked: the stored is_minor is only refreshed
+  # when the record is saved. Without a birth date, it is what the team ticked.
   def minor?
-    is_minor
+    birth_date.present? ? self.class.minor_birth_date?(birth_date) : is_minor
+  end
+
+  # The "Mineur" reason stops giving the reduced rate on the 18th birthday, even if the record
+  # has not been saved since. Another reason can then be declared (declare_reduced_rate!).
+  def reduced_rate_eligible?
+    super && !(reduced_rate_reason == "Mineur" && !minor?)
   end
 
   # Lien « Activer mon espace » (docs/domain/happy_path_flows.md §9) : signé pour CETTE fiche,
@@ -272,9 +280,8 @@ class Person < ApplicationRecord
 
   private
 
-  # NOTE: is_minor and the associated reduced rate are recomputed on each save.
-  # If a person turns 18 between two saves, the flag won't auto-update until
-  # the record is next written. Consider a nightly job if real-time accuracy matters.
+  # NOTE: the stored is_minor and "Mineur" reason are only refreshed on save. Read minor? and
+  # reduced_rate_eligible? instead of the columns: they follow the birth date.
   def birth_date_possible
     return if birth_date.blank?
 

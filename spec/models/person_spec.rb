@@ -354,6 +354,33 @@ RSpec.describe Person, type: :model do
     end
   end
 
+  describe 'a minor who turns 18 without the record being saved' do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:person) { create(:person, birth_date: 17.years.ago.to_date) }
+    let!(:reduced) { create(:membership_type, :circus_reduced) }
+
+    before do
+      person
+      travel_to 2.years.from_now
+    end
+
+    it 'is no longer a minor and loses the reduced rate of the "Mineur" reason' do
+      expect(person.reload).to have_attributes(is_minor: true, reduced_rate_reason: 'Mineur')
+      expect(person.minor?).to be false
+      expect(person.reduced_rate_eligible?).to be false
+      expect(MembershipType.at_rates_for(person)).not_to include(reduced)
+    end
+
+    it 'can declare another reason' do
+      person.declare_reduced_rate!(reason: 'RSA')
+      person.save!
+
+      expect(person.reload).to have_attributes(is_minor: false, reduced_rate_reason: 'RSA')
+      expect(person.reduced_rate_eligible?).to be true
+    end
+  end
+
   describe '#compute_minor_status (before_save)' do
     it 'sets is_minor to true when birth_date is less than 18 years ago' do
       person = create(:person, birth_date: 10.years.ago.to_date, is_minor: false)
