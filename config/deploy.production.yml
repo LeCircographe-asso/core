@@ -42,6 +42,9 @@ env:
     # Activée dès maintenant : sans effet tant que MAINTENANCE_MODE bloque tout
     # (rien à indexer), mais évite d'avoir un 2e flag à changer le jour J.
     SEO_INDEXABLE: true
+    # Ouverture sans inscription publique (décision du 2026-12-22) : la connexion et « Activer mon espace »
+    # restent possibles. Un super admin la rouvre sur /admin/feature_flags, sans redéploiement.
+    PUBLIC_REGISTRATION_ENABLED: false
     # Mailer branché mais éteint : aucun mail ne part tant que ce flag n'est pas "true"
     # (config/environments/production.rb). Ne passer à true qu'après validation en staging.
     MAILER_DELIVERIES_ENABLED: false

@@ -18,7 +18,10 @@ class FeatureFlag
     room_booking: "ROOM_BOOKING_ENABLED",
     blog: nil,
     bug_report_widget: nil,
-    google_sign_in: nil
+    google_sign_in: nil,
+    # Who receives emails in production, beyond the team (MailAudienceGuard).
+    membership_reminder_emails: nil,
+    member_emails: nil
   }.freeze
 
   class << self
@@ -39,6 +42,7 @@ class FeatureFlag
       when :blog then true
       when :bug_report_widget then false
       when :google_sign_in then false # off until the Google keys are set and the journeys reviewed
+      when :membership_reminder_emails, :member_emails then false # the team only, until a super admin opens them
       else raise ArgumentError, "Unknown switch: #{key}"
       end
     end

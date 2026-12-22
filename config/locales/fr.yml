@@ -988,6 +988,10 @@ fr:
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
           feature_flag_switched: "Fonctionnalité changée"
+    mail_audience:
+      team_only: "Emails : équipe seulement. Les membres ne reçoivent aucun email (invitation, reçu de don, rappel)."
+      team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres ne reçoivent aucun autre email (invitation, reçu de don)."
+      change: "Changer"
     feature_flags:
       index:
         title: Fonctionnalités
@@ -1022,6 +1026,12 @@ fr:
           bug_report_widget:
             name: Signalement de problèmes
             description: Bouton « Signaler un problème » affiché sur tout le site.
+          membership_reminder_emails:
+            name: "Emails : rappels d'adhésion aux membres"
+            description: "En production et sur staging, seuls les comptes de l'équipe (bénévoles, admins, super admins) et les boîtes de l'association reçoivent des emails. Activé : le rappel « ton adhésion se termine dans 30 jours » part aussi aux membres concernés, y compris ceux qui auraient dû le recevoir avant."
+          member_emails:
+            name: "Emails : tout le monde"
+            description: "Activé : tous les emails partent à leurs destinataires (activation de compte, mot de passe, newsletter, reçus de don, réservation de salle). Désactivé : l'équipe seulement, et le formulaire newsletter du site est masqué."
           google_sign_in:
             name: Connexion avec Google
             description: "Bouton « Continuer avec Google » sur la page de connexion. Demande les clés GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sur le serveur."
@@ -2806,6 +2816,7 @@ fr:
       footer:
         newsletter_cta: Reçois les prochaines dates par la newsletter
         manage_newsletter: Gérer ma newsletter
+        newsletter_soon: "La newsletter arrive bientôt."
         email_placeholder: Ton adresse e-mail
         sign_up: S'inscrire
         discover: Découvrir
