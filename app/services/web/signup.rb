@@ -24,7 +24,9 @@ module Web
       return false unless valid?
 
       person = Person.active.find_by(email: email) || create_person
-      People::AccountInviter.new(person: person).call if person
+      # The address is not proven yet: the newsletter wish travels in the activation link, and the
+      # activation form, reached from that address only, is where it is confirmed.
+      People::AccountInviter.new(person: person, newsletter: newsletter_subscribed).call if person
       true
     end
 
@@ -32,8 +34,7 @@ module Web
 
     def create_person
       result = People::PersonCreator.new(
-        first_name: first_name.strip, last_name: last_name.strip, email: email,
-        newsletter_subscribed: newsletter_subscribed, newsletter_source: "web"
+        first_name: first_name.strip, last_name: last_name.strip, email: email
       ).call
       return result.person if result.success?
 

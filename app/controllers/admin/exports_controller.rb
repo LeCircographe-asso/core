@@ -73,9 +73,10 @@ module Admin
       return "" if subscribers.empty?
 
       CSV.generate(headers: true) do |csv|
-        csv << %i[first_name last_name email]
+        csv << %i[first_name last_name email unsubscribe_url]
         subscribers.each do |subscriber|
-          csv << [ subscriber.person&.first_name, subscriber.person&.last_name, subscriber.email ]
+          csv << [ subscriber.person&.first_name, subscriber.person&.last_name, subscriber.email,
+                   (newsletter_unsubscribe_url(token: subscriber.unsubscribe_token) if subscriber.unsubscribe_token) ]
         end
       end
     end

@@ -2,7 +2,9 @@
 
 module People
   # Inscription à la newsletter depuis le site. Une adresse valide reçoit toujours la même réponse : on ne dit
-  # pas qui est déjà inscrit. Une adresse désinscrite doit confirmer par email, n'importe qui peut la saisir.
+  # pas qui est déjà inscrit. Personne n'est inscrit ici : l'adresse est gardée en attente (subscribed: false)
+  # et reçoit un email, que seule la personne qui la lit peut confirmer (People::NewsletterConfirmation).
+  # Une adresse déjà inscrite ne reçoit rien.
   class NewsletterSignup < BaseService
     attribute :email, :string
     attribute :source, :string, default: "web"
@@ -16,24 +18,18 @@ module People
     def call
       return failure(I18n.t("users.newsletter_signup.email_blank_alert")) unless valid?
 
-      existing = NewsletterSubscriber.find_by(email:)
-      if existing.nil?
-        subscribe
-      elsif !existing.subscribed?
-        NewsletterMailer.confirm(existing).deliver_later
-      end
+      subscriber = NewsletterSubscriber.find_by(email:) || waiting_subscriber
+      NewsletterMailer.confirm(subscriber).deliver_later unless subscriber.subscribed?
 
       success(message: I18n.t("users.newsletter_signup.success"))
     end
 
     private
 
-    def subscribe
-      subscriber = NewsletterSubscriber.create!(email:, subscribed: true, source:, person: Person.find_by(email:))
-      ActiveSupport::Notifications.instrument("people.newsletter_signed_up", email:, person_id: subscriber.person_id,
-                                                                             subscriber_id: subscriber.id, source:)
+    def waiting_subscriber
+      NewsletterSubscriber.create!(email:, subscribed: false, source:, person: Person.find_by(email:))
     rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
-      raise unless NewsletterSubscriber.exists?(email:) # sent twice: the first one did the job
+      NewsletterSubscriber.find_by(email:) || raise # sent twice: the first one did the job
     end
   end
 end

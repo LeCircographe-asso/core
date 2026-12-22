@@ -53,6 +53,6 @@ class AccountActivationsController < ApplicationController
   end
 
   def activation_params
-    params.permit(:password, :password_confirmation, :terms, :privacy).to_h.symbolize_keys
+    params.permit(:password, :password_confirmation, :terms, :privacy, :newsletter).to_h.symbolize_keys
   end
 end
