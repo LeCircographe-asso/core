@@ -1004,6 +1004,8 @@ en:
       member_header:
         archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
         account_closed_on: "Web account closed on %{date}."
+      web_account_icon:
+        closed: "Web account closed"
       membership_type_badge:
         none: "None"
       member_actions:
@@ -1033,6 +1035,8 @@ en:
       profiles:
         edit:
           title: "Edit the details"
+          occupation: "Occupation"
+          specialty: "Specialty"
         update:
           saved_notice: Record updated.
       accounts:
