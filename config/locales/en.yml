@@ -1991,6 +1991,13 @@ en:
             contributions: Contributions
             account: Account
             actions: Actions
+          quick_filters:
+            label: "Quick filters"
+            all: "All"
+            members: "Members"
+            expiring: "Expiring soon"
+            expired: "Membership expired"
+            without_account: "No account"
           filters:
             all: All members
             with_active_membership: Paid-up members

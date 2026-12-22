@@ -15,12 +15,14 @@ module Admin
 
       @pagy, @people = pagy(people_scope, limit: per_page_limit(params[:items]))
 
-      statistics = Admin::MemberListStats.new(base_people: people_scope).call
+      # The figures are the quick filters of the list: counted without the filter in use, so they stay put.
+      statistics = Admin::MemberListStats.new(base_people: Admin::Members::IndexQuery.new(params.except(:filter)).call).call
       @total_people = statistics[:total_people]
       @people_without_user = statistics[:people_without_user]
-      @new_users_yesterday = statistics[:new_users_yesterday]
       @memberships_by_category = statistics[:memberships_by_category]
-      @active_memberships = statistics[:active_memberships]
+      @active_members = statistics[:active_members]
+      @expiring_members = statistics[:expiring_members]
+      @expired_members = statistics[:expired_members]
 
       add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), nil
     end

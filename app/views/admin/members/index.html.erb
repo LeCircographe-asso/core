@@ -11,58 +11,24 @@
 
     <div class="surface-card mb-6">
       <div class="p-6 md:p-4">
-        <!-- Statistiques -->
-        <div class="mb-6 md:mb-3">
-          <h2 class="text-lg font-semibold text-gray-900 mb-3 md:sr-only"><%= t("views.admin.users.index.statistics") %></h2>
-          <div class="stat-strip">
-            <!-- Total personnes -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type=""
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.total_people") %></p>
-              <p class="stat-card-value"><%= @total_people %></p>
-            </div>
-            
-            <!-- Nouveaux d'hier -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type=""
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.new_yesterday") %></p>
-              <p class="stat-card-value"><%= @new_users_yesterday %></p>
-            </div>
-            
-            <!-- Adhésions en cours, par catégorie -->
-            <% @memberships_by_category.each do |category, count| %>
-              <div class="stat-card stat-card--sober cursor-pointer"
-                   data-admin-users-target="statCard"
-                   data-stat-type="category_<%= category.id %>"
-                   data-action="click->admin-users#statCardClick">
-                <p class="stat-card-label"><%= t("views.admin.users.index.category_memberships", name: category.name) %></p>
-                <p class="stat-card-value"><%= count %></p>
-              </div>
+        <%# Chiffres = filtres (décision du 2026-12-23) : chaque chiffre est un lien qui filtre la liste,
+            celui en cours est en violet. Les chiffres comptent toute la base (ou la recherche en cours),
+            pas la liste déjà filtrée : ils ne bougent pas quand on clique. %>
+        <nav class="mb-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible" aria-label="<%= t("views.admin.members.index.quick_filters.label") %>">
+          <% [ [ "", t("views.admin.members.index.quick_filters.all"), @total_people ],
+               [ "with_active_membership", t("views.admin.members.index.quick_filters.members"), @active_members ],
+               *@memberships_by_category.map { |category, count| [ "category_#{category.id}", category.name, count ] },
+               [ "with_expiring_membership", t("views.admin.members.index.quick_filters.expiring"), @expiring_members ],
+               [ "with_expired_membership", t("views.admin.members.index.quick_filters.expired"), @expired_members ],
+               [ "without_user_account", t("views.admin.members.index.quick_filters.without_account"), @people_without_user ] ].each do |key, label, count| %>
+            <% current = params[:filter].to_s == key %>
+            <%= link_to admin_members_path(filter: key.presence, search: params[:search].presence),
+                  class: "faq-tab shrink-0 whitespace-nowrap !px-4 !py-2", aria: { current: ("true" if current) },
+                  data: { active: ("" if current), stat_type: key } do %>
+              <%= label %> <span class="ml-1 font-bold tabular-nums"><%= count %></span>
             <% end %>
-
-            <!-- Adhésions actives totales -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type="with_active_membership"
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.active_memberships") %></p>
-              <p class="stat-card-value"><%= @active_memberships %></p>
-            </div>
-            
-            <!-- Personnes sans compte -->
-            <div class="stat-card stat-card--sober cursor-pointer" 
-                 data-admin-users-target="statCard" 
-                 data-stat-type="without_user_account"
-                 data-action="click->admin-users#statCardClick">
-              <p class="stat-card-label"><%= t("views.admin.users.index.without_account") %></p>
-              <p class="stat-card-value"><%= @people_without_user %></p>
-            </div>
-          </div>
-        </div>
+          <% end %>
+        </nav>
 
         <!-- Barre de recherche et filtres -->
         <div class="admin-filter-panel">
