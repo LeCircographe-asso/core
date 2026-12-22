@@ -994,6 +994,7 @@ fr:
           user_updated: "Compte modifié"
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
+          site_setting_updated: "Réglage du site changé"
           user_account_closed: "Compte fermé par la personne"
           person_restored: "Fiche restaurée"
           person_purged: "Fiche de test supprimée"
@@ -1002,6 +1003,19 @@ fr:
           stored_data_deleted: "Donnée supprimée par un super admin"
           stored_data_purged: "Données de plus d'un an effacées"
           feature_flag_switched: "Fonctionnalité changée"
+    whatsapp_links:
+      edit:
+        title: "Groupe WhatsApp"
+        subtitle: "Le lien d'invitation affiché sur le site. Le QR code est dessiné à partir de lui."
+        label: "Lien d'invitation du groupe"
+        hint: "Dans WhatsApp : le groupe, « Inviter via un lien », « Copier le lien ». Il commence par https://chat.whatsapp.com/"
+        submit: "Enregistrer"
+        preview: "QR code affiché sur le site"
+        card: "Changer le lien et le QR code du groupe"
+        card_action: "Modifier"
+      update:
+        updated: "Lien WhatsApp enregistré. Le QR code du site est à jour."
+        invalid: "Ce lien n'est pas un lien d'invitation WhatsApp : il doit commencer par https://chat.whatsapp.com/"
     mail_audience:
       team_only: "Emails : équipe seulement. Les membres ne reçoivent que leurs liens d'accès (activation, mot de passe) : ni reçu de don, ni rappel, ni newsletter."
       team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres reçoivent aussi leurs liens d'accès (activation, mot de passe), rien d'autre."
