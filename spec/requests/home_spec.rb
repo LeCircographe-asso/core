@@ -60,4 +60,12 @@ RSpec.describe "Home page", type: :request do
 
     expect(page.at_css("address").text).to include(AssociationProfile.street, AssociationProfile.postal_code, AssociationProfile.city)
   end
+  it "offers the install once: its own card on the home page, the banner on the other pages" do
+    get root_path
+    expect(response.body).to include('data-controller="pwa-install"')
+    expect(response.body).not_to include('id="pwa-install-banner"')
+
+    get contact_path
+    expect(response.body).to include('id="pwa-install-banner"')
+  end
 end

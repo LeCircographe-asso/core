@@ -1607,6 +1607,7 @@ en:
         title: "Duplicates"
         subtitle: "Choose the record to keep, tick the ones to merge into it, then merge. The kept record receives the memberships, contributions, payments, attendances and former member numbers. It keeps its own details and only takes what it lacks from the others. Correct it first if needed. The merged records are deleted: this cannot be undone."
         keep: "Record to keep"
+        first_groups: "The first %{shown} groups out of %{total}. The next ones appear as you deal with these."
         merge_into: "Merge into it"
       breadcrumb: Duplicates
       same_name:
@@ -2400,6 +2401,8 @@ en:
       restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
       membership_already_paid: "This membership already has a payment (perhaps cancelled: restore it from the payments list)."
       paid_on_out_of_range: "must be between %{from} and %{to}"
+      offered_with_donation: "This payment holds a donation: it cannot be turned into an offered one."
+      paid_total_must_be_positive: "A payment of 0 € can only be an offered one."
       payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_lendable: "This pack cannot be used for this person: it must be lendable and ongoing, with sessions left, and the person needs an ongoing %{category} membership."

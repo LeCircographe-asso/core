@@ -39,7 +39,8 @@ module People
       ActiveRecord::Base.transaction do
         # Reads the latest status under the write lock: a colleague may have just changed it.
         target_payment.reload
-        problem = cancellation_message(target_payment) || total_cents_mismatch_message(target_payment, update_attrs)
+        problem = cancellation_message(target_payment) || total_cents_mismatch_message(target_payment, update_attrs) ||
+                  creation_rule_message(target_payment, update_attrs)
         return failure(problem) if problem
 
         if update_attrs.any?
@@ -99,6 +100,19 @@ module People
       return nil if update_attrs[:total_cents].to_i == lines_sum
 
       I18n.t("services.errors.payment_total_mismatch", lines: euros(lines_sum), total: euros(update_attrs[:total_cents]))
+    end
+
+    # The rules a payment met when it was recorded (People::PaymentRecorder, FrontDesk::Checkout)
+    # still hold after a correction.
+    def creation_rule_message(target_payment, update_attrs)
+      method = (update_attrs[:payment_method] || target_payment.payment_method).to_s
+      total = (update_attrs[:total_cents] || target_payment.total_cents).to_i
+
+      if method == "offered"
+        I18n.t("services.errors.offered_with_donation") if target_payment.payment_lines.donations.exists?
+      elsif !total.positive?
+        I18n.t("services.errors.paid_total_must_be_positive")
+      end
     end
 
     def euros(cents)
