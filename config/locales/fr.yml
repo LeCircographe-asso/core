@@ -3108,6 +3108,8 @@ fr:
           heading: Événements et actualités
           next: "Prochain rendez-vous"
           newsletter: "Recevoir les prochaines dates"
+          all_upcoming: "Tous les événements à venir"
+          all_posts: "Tous les articles"
           no_past: "Aucun événement passé pour l'instant."
           filter_label: Filtres des activités
           tabs:

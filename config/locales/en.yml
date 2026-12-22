@@ -2179,6 +2179,8 @@ en:
           heading: Events and news
           next: "Next up"
           newsletter: "Get the next dates"
+          all_upcoming: "All upcoming events"
+          all_posts: "All articles"
           no_past: "No past event yet."
           filter_label: Activity filters
           tabs:
