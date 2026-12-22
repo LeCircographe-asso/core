@@ -28,6 +28,8 @@ RSpec.describe "Admin sidebar current page", type: :request do
     login_as(create(:user, :volunteer))
     get admin_payments_path
 
-    expect(Nokogiri::HTML(response.body).css("#admin-sidebar details")).to be_empty
+    groups = Nokogiri::HTML(response.body).css("#admin-sidebar details")
+    # Since 2026-12-22 a volunteer reads the opening hours and the prices from the menu: two groups, one link each.
+    expect(groups.map { |group| group.css("a").map { |a| a["href"] } }).to eq([ [ admin_opening_hours_path ], [ admin_hubs_memberships_path ] ])
   end
 end
