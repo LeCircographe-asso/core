@@ -19,23 +19,26 @@
       <h2 id="assign-role-title" class="text-lg font-semibold text-gray-900 mb-1"><%= t("admin.roles.index.search_title") %></h2>
       <p class="text-sm text-gray-600 mb-3"><%= t("admin.roles.index.search_hint") %></p>
 
-      <%= form_with url: admin_roles_path, method: :get, class: "flex flex-wrap items-center gap-2 mb-4" do |form| %>
+      <%= form_with url: admin_roles_path, method: :get, data: { controller: "live-search", turbo_frame: "roles_results", turbo_action: "advance" }, class: "flex flex-wrap items-center gap-2 mb-4" do |form| %>
         <%= form.label :search, t("admin.roles.index.search_label"), class: "sr-only" %>
         <%= form.search_field :search,
                               value: @search,
-                              placeholder: t("admin.roles.index.search_placeholder"),
-                              class: "flex-1 min-w-0 rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
+                              placeholder: t("admin.shared.person_search.placeholder"),
+                              data: { action: "input->live-search#search" },
+                              class: "admin-field flex-1" %>
         <%= form.submit t("admin.roles.index.search_submit"),
                         name: nil,
-                        class: "rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-white hover:bg-brand-primary-dark" %>
+                        class: "admin-btn-primary" %>
       <% end %>
 
+      <%= turbo_frame_tag "roles_results", target: "_top" do %>
       <% if @search.present? %>
         <% if @search_results.any? %>
           <%= render "users_list", users: @search_results %>
         <% else %>
           <p class="text-sm text-gray-500"><%= t("admin.roles.index.no_results", search: @search) %></p>
         <% end %>
+      <% end %>
       <% end %>
     </section>
   </div>

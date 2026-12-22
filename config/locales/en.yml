@@ -136,6 +136,9 @@ en:
       confirm_file: "Delete the imported file? The import and its rows stay visible. This cannot be undone."
       deleted: "Deleted."
     shared:
+      person_search:
+        placeholder: "Name, member number, email or phone"
+        placeholder_with_amount: "Name, member number, email, phone or amount"
       form_actions:
         cancel: "Cancel"
       price_edit:
@@ -432,7 +435,7 @@ en:
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
-        search_placeholder: "Name or member number"
+        search_placeholder: "Name, member number, email or phone"
         checkout_member: "Check out at the front desk"
         new_person: "New record"
         empty_cart: "Empty cart: search for a person to add them."
@@ -1174,7 +1177,7 @@ en:
       new:
         title: "Add attendances"
         search_label: "Find a person"
-        search_placeholder: "Name or member number"
+        search_placeholder: "Name, member number, email or phone"
         search_submit: "Search"
         search_hint: "Type a name to find the person to add."
         no_results: "No one found, or already on this list."

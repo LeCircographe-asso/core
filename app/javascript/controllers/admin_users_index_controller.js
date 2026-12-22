@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["searchInput", "hiddenSearch"]
-  static values = { debounceMs: { type: Number, default: 500 } }
+  static values = { debounceMs: { type: Number, default: 300 } }
 
   connect() {
     this.boundHandleGlobalKeydown = this.handleGlobalKeydown.bind(this)
