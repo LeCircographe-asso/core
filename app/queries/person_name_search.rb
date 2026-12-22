@@ -20,7 +20,8 @@ module PersonNameSearch
   def self.call(query:, exclude_ids: [], limit: 10)
     return Person.none if query.to_s.strip.length < MIN_QUERY_LENGTH
 
-    matching(query).where.not(id: Array(exclude_ids)).order(BY_NAME, :id).limit(limit)
+    # Names and numbers first of all, and the email or phone someone gives at the desk (Person.search_by_contact).
+    Person.unscoped.search_by_contact(query).where.not(id: Array(exclude_ids)).order(BY_NAME, :id).limit(limit)
   end
 
   # Sans longueur minimale ni limite : pour filtrer une liste déjà paginée.

@@ -373,6 +373,9 @@ fr:
       confirm_file: "Supprimer le fichier importé ? L'import et ses lignes restent visibles. Cette action ne peut pas être annulée."
       deleted: "Supprimé."
     shared:
+      person_search:
+        placeholder: "Nom, n° d'adhérent, email ou téléphone"
+        placeholder_with_amount: "Nom, n° d'adhérent, email, téléphone ou montant"
       form_actions:
         cancel: "Annuler"
       price_edit:
@@ -669,7 +672,7 @@ fr:
         title: "Caisse"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
-        search_placeholder: "Nom ou n° d'adhérent"
+        search_placeholder: "Nom, n° d'adhérent, email ou téléphone"
         checkout_member: "Encaisser à la caisse"
         new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
@@ -1123,7 +1126,7 @@ fr:
       new:
         title: "Ajouter des présences"
         search_label: "Rechercher une personne"
-        search_placeholder: "Nom ou n° d'adhérent"
+        search_placeholder: "Nom, n° d'adhérent, email ou téléphone"
         search_submit: "Rechercher"
         search_hint: "Tapez un nom pour trouver la personne à ajouter."
         no_results: "Aucune personne trouvée, ou déjà dans cette liste."
