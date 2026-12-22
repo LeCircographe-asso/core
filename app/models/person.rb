@@ -272,7 +272,8 @@ class Person < ApplicationRecord
   include EmailNormalizable
 
   def has_financial_data?
-    payments.exists? || memberships.exists?(status: :active)
+    # A membership whose end date has passed no longer blocks, even if nothing set its status back.
+    payments.exists? || memberships.active.exists?(ended_at: Date.current..)
   end
 
   def archive!

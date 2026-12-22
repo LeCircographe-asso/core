@@ -8,7 +8,7 @@ module Admin
       PERMITTED_ATTRIBUTES = %i[
         first_name last_name email phone address zip_code town country birth_date
         emergency_contact_name emergency_contact_phone notes newsletter_subscribed
-        get_involved image_rights is_minor reduced_rate_eligible reduced_rate_reason reduced_rate_proof
+        occupation specialty get_involved image_rights is_minor reduced_rate_eligible reduced_rate_reason reduced_rate_proof
       ].freeze
 
       before_action :set_person

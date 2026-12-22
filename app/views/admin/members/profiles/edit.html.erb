@@ -69,6 +69,18 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <%= form.label :occupation, t(".occupation"), class: "block text-sm font-medium text-gray-700" %>
+              <%= form.text_field :occupation, class: "admin-field mt-1" %>
+            </div>
+
+            <div>
+              <%= form.label :specialty, t(".specialty"), class: "block text-sm font-medium text-gray-700" %>
+              <%= form.text_field :specialty, class: "admin-field mt-1" %>
+            </div>
+          </div>
+
           <div>
             <%= form.label :notes, "Notes", class: "block text-sm font-medium text-gray-700" %>
             <%= form.text_area :notes, rows: 3,

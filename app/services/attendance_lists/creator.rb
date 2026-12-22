@@ -8,7 +8,6 @@ module AttendanceLists
     attribute :start_date, :datetime
     attribute :created_by_id, :integer
 
-    validates :name, presence: true
     validates :start_date, presence: true
     validates :created_by_id, presence: true
 

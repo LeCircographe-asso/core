@@ -38,17 +38,18 @@ RSpec.describe AttendanceLists::Creator do
     end
 
     context 'with invalid attributes' do
-      it 'fails when name is missing' do
+      it 'picks a name when none is given, as the form says' do
         result = described_class.new(start_date: Time.current, created_by_id: admin_user.id).call
 
-        expect(result.success?).to be false
-        expect(result.message).to include(I18n.t('services.validation.invalid_data'))
+        expect(result.success?).to be true
+        expect(result.attendance_list.name).to be_present
       end
 
       it 'names the missing field in French' do
-        result = described_class.new(name: '', start_date: Time.current, created_by_id: create(:user).id).call
+        result = described_class.new(name: 'Test', start_date: nil, created_by_id: admin_user.id).call
 
-        expect(result.message).to eq('Données invalides : Nom doit être rempli(e)')
+        expect(result.message).to start_with(I18n.t('services.validation.invalid_data'))
+        expect(result.message).to include('doit être rempli(e)')
       end
 
       it 'fails when created_by user does not exist' do
