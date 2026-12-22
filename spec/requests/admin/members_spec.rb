@@ -368,9 +368,36 @@ RSpec.describe 'Admin::Members', type: :request do
 
       it 'redirects to users list with notice' do
         post restore_admin_member_path(deleted_user)
-        expect(response).to redirect_to(admin_members_path)
+        expect(response).to redirect_to(admin_member_path(deleted_user.person))
         follow_redirect!
         expect(response.body).to include('restauré')
+      end
+
+      it 'brings an archived person back, with its web account' do
+        user = create(:user)
+        Accounts::Deleter.new(person_id: user.person_id, deleted_by_id: super_admin.id, reason: 'spec').call
+
+        get admin_members_path
+        expect(response.body).not_to include(admin_member_path(user.person))
+        get admin_members_path(filter: 'archived')
+        expect(response.body).to include(admin_member_path(user.person))
+        get admin_member_path(user.person)
+        expect(response.body).to include('Fiche archivée le', restore_admin_member_path(user.person))
+
+        post restore_admin_member_path(user.person)
+
+        expect(user.person.reload).not_to be_archived
+        expect(user.reload).not_to be_deleted
+        expect(JournalEntry.last).to have_attributes(event: 'person.restored', person: user.person, actor: super_admin)
+      end
+
+      it 'brings back an archived person who has no web account' do
+        person = create(:person)
+        person.archive!
+
+        post restore_admin_member_path(person)
+
+        expect(person.reload).not_to be_archived
       end
     end
 

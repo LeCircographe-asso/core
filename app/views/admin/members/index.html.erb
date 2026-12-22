@@ -111,7 +111,7 @@
               <%= form.select :filter, 
                   options_for_select(
                     %w[all with_active_membership with_expiring_membership without_active_membership
-                       with_expired_membership without_membership with_user_account without_user_account]
+                       with_expired_membership without_membership with_user_account without_user_account archived]
                       .map { |key| [ t("views.admin.members.index.filters.#{key}"), key == "all" ? "" : key ] } +
                       @memberships_by_category.map { |category, _| [ t("views.admin.users.index.category_memberships", name: category.name), "category_#{category.id}" ] },
                     params[:filter]

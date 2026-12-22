@@ -16,13 +16,16 @@ module Admin
       attr_reader :params
 
       def base_query
-        Person.active.includes(
+        (archived? ? Person.archived : Person.active).includes(
           :user,
           :member_number_histories,
           memberships: { membership_type: :membership_category },
           contributions: :contribution_formula
         )
       end
+
+      # The only filter that leaves the active records.
+      def archived? = params[:filter] == "archived"
 
       def apply_filter(relation)
         case params[:filter]

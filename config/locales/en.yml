@@ -746,6 +746,7 @@ en:
           user_updated: "Account edited"
           people_account_merged: "Records merged"
           person_archived: "Record archived"
+          person_restored: "Record restored"
           person_purged: "Test record deleted"
           import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
@@ -986,6 +987,9 @@ en:
           lapsed: "No membership until %{until}"
           expired: "Last membership ended"
           number: "Member number %{number}"
+      member_header:
+        archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
+        account_closed_on: "Web account closed on %{date}."
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
         view_contribution: "View contribution"
@@ -1004,11 +1008,11 @@ en:
         edit_information: "Edit details"
         payment_history: "View payments"
         make_donation: "Record a donation"
-        restore_user: "Restore user"
+        restore_user: "Restore the record"
         delete_blocked: "Cannot delete (financial records)"
         delete_blocked_hint: "This person has active memberships or payments. Cancel the memberships first to delete them."
         delete: "Delete"
-        delete_confirm: "Are you sure you want to delete this person?"
+        delete_confirm: "Archive this record? It leaves the list and its web account is closed. A super admin can restore it."
         back_to_list: "Back to the list"
       profiles:
         edit:
@@ -1042,8 +1046,8 @@ en:
         person_deleted_notice: "Person deleted."
         destruction_failed_alert_html: "❌ %{message}"
       restore:
-        restored_notice: "Web account restored."
-        restore_failed_alert: "This account could not be restored."
+        restored_notice: "Record restored. Its web account, if any, is open again."
+        restore_failed_alert: "This record could not be restored."
       check_deletion_permissions:
         higher_privileges: "You cannot delete a member whose rights are equal to or higher than yours."
     contribution_formulas:
@@ -1933,6 +1937,7 @@ en:
             without_membership: "↳ Never joined"
             with_user_account: With web account
             without_user_account: Without web account
+            archived: Archived records
           page_title: "Members"
           page_subtitle: "One place to manage people, memberships and contributions"
           statistics: "Statistics"

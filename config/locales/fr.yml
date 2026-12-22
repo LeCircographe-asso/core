@@ -983,6 +983,7 @@ fr:
           user_updated: "Compte modifié"
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
+          person_restored: "Fiche restaurée"
           person_purged: "Fiche de test supprimée"
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
@@ -1903,6 +1904,9 @@ fr:
           lapsed: "Sans adhésion jusqu'au %{until}"
           expired: "Fin de la dernière adhésion"
           number: "Numéro d'adhérent %{number}"
+      member_header:
+        archived_on: "Fiche archivée le %{date}. Elle n'apparaît plus dans la liste et son compte web est fermé."
+        account_closed_on: "Compte web fermé le %{date}."
       member_actions:
         renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
         view_contribution: "Voir cotisation"
@@ -1921,11 +1925,11 @@ fr:
         edit_information: "Modifier les informations"
         payment_history: "Voir les paiements"
         make_donation: "Enregistrer un don"
-        restore_user: "Restaurer l'utilisateur"
+        restore_user: "Restaurer la fiche"
         delete_blocked: "Suppression impossible (données financières)"
         delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."
         delete: "Supprimer"
-        delete_confirm: "Êtes-vous sûr de vouloir supprimer cette personne ?"
+        delete_confirm: "Archiver cette fiche ? Elle quitte la liste et son compte web est fermé. Un super admin peut la restaurer."
         back_to_list: "Retour à la liste"
       profiles:
         edit:
@@ -1956,8 +1960,8 @@ fr:
         person_deleted_notice: Personne supprimée avec succès.
         destruction_failed_alert_html: "❌ %{message}"
       restore:
-        restored_notice: Compte web restauré avec succès.
-        restore_failed_alert: Impossible de restaurer ce compte.
+        restored_notice: Fiche restaurée. Son compte web, s'il existe, est rouvert.
+        restore_failed_alert: Impossible de restaurer cette fiche.
       check_deletion_permissions:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
@@ -2870,6 +2874,7 @@ fr:
             without_membership: "↳ Jamais adhéré"
             with_user_account: Avec compte web
             without_user_account: Sans compte web
+            archived: Fiches archivées
     pages:
       about:
         page_title: Le Circographe - À propos

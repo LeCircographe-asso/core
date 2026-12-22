@@ -20,6 +20,16 @@ RSpec.describe Accounts::Deleter do
     expect(JournalEntry.last).to have_attributes(event: "person.archived", person: person, actor: admin, audience: "super_admin")
   end
 
+  it "closes the web account of the archived person and ends its sessions" do
+    user = create(:user)
+    user.sessions.create!
+
+    expect(call(user.person, admin)).to be_success
+    expect(user.reload).to be_deleted
+    expect(user.sessions).to be_empty
+    expect(JournalEntry.last.data).to include("account" => true)
+  end
+
   it "refuses an admin deleting a person with payments" do
     person = create(:person)
     create(:payment, :success, person: person)
