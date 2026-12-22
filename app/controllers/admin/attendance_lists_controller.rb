@@ -79,6 +79,13 @@ module Admin
     end
 
     def update
+      # A closed register is reopened by an admin only (decision of 2026-12-22): the right that already
+      # guards the heavy register actions, `attendance_lists.delete`.
+      if @attendance_list.close? && attendance_list_params[:status] == "open" && !Current.user.can?("attendance_lists.delete")
+        redirect_to admin_attendance_lists_path, alert: t("services.errors.reopen_needs_admin"), status: :see_other
+        return
+      end
+
       updater = AttendanceLists::Updater.new(
         attendance_list_id: @attendance_list.id,
         name: attendance_list_params[:name],

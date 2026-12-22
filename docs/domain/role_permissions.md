@@ -144,6 +144,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Supprimer une présence | ✅ | ✅ | ✅ |
 | Créer / modifier une liste de présence | ✅ | ✅ | ✅ |
 | Supprimer une liste entière, avec toutes ses présences (`attendance_lists.delete`) | ✅ | ✅ | ❌ |
+| Rouvrir un registre fermé (même droit `attendance_lists.delete`) ; les registres dont la journée est finie sont fermés chaque nuit par `AttendanceListsClosingJob` (décision du 2026-12-22) | ✅ | ✅ | ❌ |
 
 ### Outils d'administration
 
