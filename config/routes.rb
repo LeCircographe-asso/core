@@ -199,7 +199,6 @@ Rails.application.routes.draw do
     get :latest, on: :collection
     get :index, on: :collection, as: :newsletter
   end
-  resources :partners, only: %i[index]
   # The member's own account, never someone else's: no id in the address.
   resource :user, only: %i[show update destroy], path: "mon-compte"
   get "/users/:id", to: redirect("/mon-compte", status: 301)
