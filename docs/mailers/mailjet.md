@@ -39,9 +39,9 @@ Vérifier un flux : chaque mail laisse une ligne `[StagingMailGuard] delivered|r
 ## Domaine et adresses
 
 - Domaine `lecircographe.fr` validé chez Mailjet via le lien IONOS : SPF unique (`include:spf.mailjet.com` + `include:_spf-eu.ionos…`), DKIM `mailjet._domainkey`, DKIM IONOS, DMARC géré par IONOS (CNAME). Un seul SPF dans la zone, à ne jamais dupliquer.
-- Les mails automatiques partent de `no-reply@lecircographe.fr` (aucune boîte nécessaire : l'envoi est autorisé par la validation du domaine).
+- Les mails du site partent de `contact@lecircographe.fr` (`sender_email` de `config/association.yml`, décision du 2026-12-22) : une réponse arrive à l'équipe, et l'adresse peut porter une photo de profil. L'envoi est autorisé par la validation du domaine.
 - `contact@lecircographe.fr` : boîte IONOS Email Basic avec redirection vers le Gmail de l'association ; Gmail « Envoyer en tant que » via `smtp.ionos.fr:587` pour répondre depuis cette adresse.
-- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM` (variable GitHub `STAGING_MAILER_FROM`, à créer avant le déploiement ; absente, staging utilise `no-reply@lecircographe.fr`).
+- Staging (compte perso) ne peut pas envoyer depuis `@lecircographe.fr` (domaine non validé sur ce compte) : l'expéditeur doit y être une adresse validée sur le compte perso, via `MAILER_FROM` (variable GitHub `STAGING_MAILER_FROM`, à créer avant le déploiement ; absente, staging utilise `contact@lecircographe.fr`).
 
 ## Mailers
 
@@ -59,9 +59,9 @@ Les rappels d'expiration sont le seul envoi groupé. `MembershipExpirationRemind
 
 ## Expéditeur, Reply-To et objets (lot 2, C5–C7)
 
-- **From** : `Le Circographe <no-reply@lecircographe.fr>` (`config.action_mailer.default_options` : `config/application.rb`, `production.rb`) ; staging : `MAILER_FROM` sinon cette valeur.
-- **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion) ; les emails de réservation de salle répondent à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) restent en no-reply sans Reply-To (décision du 2026-12-02) : ils renvoient vers la page contact du site (« Ce n'est pas vous ? », partial `shared/mailer/security_contact`). La notification de contact répond au visiteur.
-- **Objets** : tous les mails aux membres commencent par `[Le Circographe]` (`ApplicationMailer.subject_prefix`), ceux de la réservation de salle par `[Le Circographe · Salle]` (`RoomBookingMailer.subject_prefix`). La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres) ; la réponse écrite depuis l'admin reprend le même objet.
+- **From** : `Le Circographe <contact@lecircographe.fr>` (`config.action_mailer.default_options` : `config/application.rb`, `production.rb`) ; staging : `MAILER_FROM` sinon cette valeur.
+- **Reply-To** : `contact@lecircographe.fr` sur les mails aux membres (bienvenue, activation, rappel, reçu de don, changement d'email de connexion) ; les emails de réservation de salle répondent à l'adresse qui reçoit les demandes de salle (`RoomBooking#team_email`). Les mails de sécurité (réinitialisation et changement de mot de passe, code de vérification d'email) n'ont pas de Reply-To : depuis le 2026-12-22 une réponse arrive quand même à l'équipe, puisque l'expéditeur est la boîte de contact ; leur texte renvoie vers la page contact du site.
+- **Objets** : pas de préfixe sur les mails aux membres depuis le 2026-12-22 (le nom de l'expéditeur dit déjà qui écrit ; `ApplicationMailer.subject_prefix` vaut `nil`). Ceux de la réservation de salle gardent `[Le Circographe · Salle]` (`RoomBookingMailer.subject_prefix`), dont dépend le filtre `Salle`. La notification de contact porte `[Contact · <Sujet>] <Nom>` (étiquette stable : la changer casse les filtres) ; la réponse écrite depuis l'admin reprend le même objet.
 - **Répondre depuis l'admin** : les liens ouvrent un nouveau message dans le Gmail commun si `gmail_account` est rempli dans `config/association.yml`, sinon la messagerie par défaut de l'appareil (`Admin::TeamMailHelper`). Qui répond où : [parcours §11](../domain/happy_path_flows.md#11-message-de-contact-et-demande-de-salle).
 - **Routage du contact** : `CONTACT_EMAIL_GENERAL` (défini dans `config/deploy.production.yml` et `config/deploy.staging.yml`), et optionnellement `CONTACT_EMAIL_TECHNICAL`, `CONTACT_EMAIL_PARTNERSHIP`, `CONTACT_EMAIL_CREATIVE_HOSTING`. Chaque message est d'abord enregistré (admin « Messages reçus ») : une adresse manquante ne perd rien.
 
@@ -73,9 +73,8 @@ Les rappels d'expiration sont le seul envoi groupé. `MembershipExpirationRemind
 | `subject:"Contact Partenariat"` | `Contact/Partenariat` |
 | `subject:"Contact Technique"` | `Contact/Technique` |
 | `{subject:"Contact Temps" subject:"Circographe Salle"}` | `Salle` |
-| `to:contact@lecircographe.fr subject:"Le Circographe" -subject:"Circographe Salle"` | `Membres` |
 
-Gmail ignore les crochets et le point médian : les critères n'en contiennent pas. Cocher aussi « Ne jamais envoyer dans le spam ». `Salle` réunit la demande du formulaire et les réponses des compagnies aux emails de réservation. Les textes exacts sont verrouillés par `spec/mailers/contact_mailer_spec.rb` et `spec/mailers/room_booking_mailer_spec.rb`.
+Gmail ignore les crochets et le point médian : les critères n'en contiennent pas. Cocher aussi « Ne jamais envoyer dans le spam ». Il n'y a plus de filtre `Membres` : sans préfixe dans l'objet, les réponses des membres n'ont plus de marque commune et arrivent dans la boîte de réception, sans libellé. `Salle` réunit la demande du formulaire et les réponses des compagnies aux emails de réservation. Les textes exacts sont verrouillés par `spec/mailers/contact_mailer_spec.rb` et `spec/mailers/room_booking_mailer_spec.rb`.
 
 Les alias `contact+partenariat@…` ne sont à utiliser dans `CONTACT_EMAIL_*` qu'après avoir vérifié qu'IONOS les accepte (sinon rebond) : le filtre par objet suffit.
 

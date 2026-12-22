@@ -70,7 +70,7 @@ Rails.application.configure do
   }
 
   # Domaine lecircographe.fr validé côté Mailjet (compte Circographe) : nom et adresse de
-  # config/association.yml (noreply_email), pas besoin de passer par ENV/credentials ici.
+  # config/association.yml (sender_email), pas besoin de passer par ENV/credentials ici.
   config.action_mailer.default_options = { from: config.x.mailer_sender }
 
   # Mailjet (compte Circographe) : branché mais ÉTEINT. Tant que MAILER_DELIVERIES_ENABLED n'est pas

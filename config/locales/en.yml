@@ -2861,7 +2861,6 @@ en:
     security_contact:
       not_you: "Not you?"
       link: "Write to us from the website contact page"
-      no_reply: "Do not reply to this email: it is sent from an unattended address."
     room_booking_mailer:
       note_title: "A note from the team:"
       summary_title: Your request

@@ -17,7 +17,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.welcome_email.subject")}")
+      expect(mail.subject).to eq("#{I18n.t("mailers.user_mailer.welcome_email.subject")}")
     end
 
     it "répond vers contact@lecircographe.fr" do
@@ -58,7 +58,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.welcome_by_admin.subject")}")
+      expect(mail.subject).to eq("#{I18n.t("mailers.user_mailer.welcome_by_admin.subject")}")
     end
 
     it "inclut l'url de reset dans le corps" do
@@ -79,7 +79,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it "a le bon sujet" do
-      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.email_change_verification.subject")}")
+      expect(mail.subject).to eq("#{I18n.t("mailers.user_mailer.email_change_verification.subject")}")
     end
 
     it "inclut le code de vérification dans le corps" do
@@ -100,7 +100,7 @@ RSpec.describe UserMailer, type: :mailer do
 
       expect(mail.to).to eq([ "old@example.com" ])
       expect(mail.reply_to).to eq([ "contact@lecircographe.fr" ])
-      expect(mail.from).to eq([ "no-reply@lecircographe.fr" ])
+      expect(mail.from).to eq([ "contact@lecircographe.fr" ])
     end
 
     it "says who changed it: the team, or the member from their account page" do
@@ -137,7 +137,7 @@ RSpec.describe UserMailer, type: :mailer do
       mail = described_class.membership_expiration_reminder(membership)
 
       expect(mail.to).to eq([ person.email ])
-      expect(mail.subject).to eq("[Le Circographe] #{I18n.t("mailers.user_mailer.membership_expiration_reminder.subject")}")
+      expect(mail.subject).to eq("#{I18n.t("mailers.user_mailer.membership_expiration_reminder.subject")}")
       [ mail.html_part, mail.text_part ].each do |part|
         expect(part.decoded.force_encoding("UTF-8")).to include("Ada Lovelace", "2 novembre 2026", "/adhesion")
       end

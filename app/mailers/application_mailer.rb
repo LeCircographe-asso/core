@@ -3,9 +3,9 @@
 class ApplicationMailer < ActionMailer::Base
   REPLY_TO = AssociationProfile.email
 
-  # Préfixe commun des objets (lot 2, C5) : un seul filtre Gmail « [Nom de l'association] » trie tout.
-  # Les notifications internes (ContactMailer) portent leur propre étiquette.
-  class_attribute :subject_prefix, default: "[#{AssociationProfile.name}]"
+  # No prefix by default: the sender's name already says who writes. A mailer whose subjects must be
+  # told apart in the team's inbox sets its own (RoomBookingMailer).
+  class_attribute :subject_prefix, default: nil
   helper_method :association
   helper MailerHelper
 
