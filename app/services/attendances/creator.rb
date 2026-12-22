@@ -20,6 +20,7 @@ module Attendances
           person: person,
           attendance_list_id: attendance_list_id,
           contribution_id: contribution_id,
+          recorded_by: Current.user,
           date: date || Date.current
         )
 

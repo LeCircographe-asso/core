@@ -1007,6 +1007,10 @@ en:
         account_closed_on: "Web account closed on %{date}."
       web_account_icon:
         closed: "Web account closed"
+      membership_display:
+        pack_set_aside:
+          one: "%{name} set aside: %{count} session, given back when the current formula ends."
+          other: "%{name} set aside: %{count} sessions, given back when the current formula ends."
       membership_type_badge:
         none: "None"
       member_actions:
