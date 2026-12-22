@@ -6,6 +6,7 @@
     <%= render 'shared/breadcrumbs' %>
     
     <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
+      <%= link_to t("admin.attendance_lists.index.all_attendances"), admin_attendances_path, class: "admin-btn-secondary" %>
       <%= link_to t("admin.attendance_lists.index.new"), new_admin_attendance_list_path, class: "admin-btn-secondary" %>
     <% end %>
 

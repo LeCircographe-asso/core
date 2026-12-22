@@ -8,6 +8,15 @@ module RoomBookingsHelper
     "confirmed" => "bg-green-100 text-green-800"
   }.freeze
 
+  # An email to a requester cannot leave: sending is off on this server, or only the team receives emails for now.
+  def requester_emails_blocked?
+    !ActionMailer::Base.perform_deliveries || MailAudienceGuard.team_only?
+  end
+
+  def requester_emails_blocked_note
+    tag.p(t("admin.room_bookings.emails_blocked"), class: "mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900")
+  end
+
   def room_booking_status_badge(booking)
     tag.span(t("room_bookings.statuses.#{booking.status}"),
              class: "inline-flex rounded-full px-2 text-xs font-semibold leading-5 " \
