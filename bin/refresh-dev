@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Replace the local development database with an anonymized copy of staging.
+# Run by a person, never by an agent: the raw copy holds the association's real data.
+#
+#   bin/refresh-dev --from-file <copy.sqlite3>   a copy you already fetched
+#   bin/refresh-dev --from-staging               fetch it over ssh (Litestream restore to a temporary
+#                                                file inside the staging container, then deleted there)
+#
+# What happens, in order:
+#   1. the raw copy goes to $REFRESH_DEV_WORKDIR (default ~/private/circographe-refresh, mode 700),
+#      outside the repository;
+#   2. `anonymize:all` replaces or deletes every personal value in that copy, then checks it;
+#   3. the current development database is kept as <target>.before-refresh;
+#   4. the anonymized copy becomes the development database, then `db:migrate` runs;
+#   5. the raw copy is erased, also when a step fails.
+# Files (photos, attachments) are not copied: images will be missing locally.
+# Every account then signs in with the password printed at the end.
+#
+# Settings:
+#   REFRESH_DEV_SSH      ssh host or alias of the server (needed by --from-staging)
+#   REFRESH_DEV_WORKDIR  where the raw copy lives while it is anonymized
+#   REFRESH_DEV_TARGET   database to replace (default storage/development.sqlite3)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKDIR="${REFRESH_DEV_WORKDIR:-$HOME/private/circographe-refresh}"
+TARGET="${REFRESH_DEV_TARGET:-$ROOT/storage/development.sqlite3}"
+COPY="$WORKDIR/copy.sqlite3"
+
+usage() { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
+say() { echo "[refresh-dev] $*"; }
+die() { echo "[refresh-dev] $*" >&2; exit 1; }
+
+erase_raw_copy() {
+  for file in "$COPY" "$COPY-wal" "$COPY-shm" "$COPY-journal"; do
+    [ -e "$file" ] || continue
+    shred -u "$file" 2>/dev/null || rm -f "$file"
+  done
+}
+
+fetch_from_staging() {
+  local host="${REFRESH_DEV_SSH:-}" container remote="/tmp/refresh-dev-$$.sqlite3"
+  [ -n "$host" ] || die "set REFRESH_DEV_SSH to the ssh host or alias of the server"
+  container="$(ssh "$host" "docker ps --filter name=circographe-staging-web --format '{{.Names}}' | head -n 1")"
+  [ -n "$container" ] || die "no running staging container on $host"
+  say "restoring the staging replica to a temporary file in $container"
+  # Always with -o: never restore over the live database.
+  ssh "$host" "docker exec $container bin/rails litestream:restore -- -database=storage/staging.sqlite3 -o=$remote"
+  ssh "$host" "docker exec $container cat $remote" > "$COPY" || { ssh "$host" "docker exec $container rm -f $remote"; die "the copy could not be read"; }
+  ssh "$host" "docker exec $container rm -f $remote"
+}
+
+[ "${RAILS_ENV:-development}" = "development" ] || die "development only (RAILS_ENV=${RAILS_ENV})"
+case "${1:-}" in
+  --from-file) [ -n "${2:-}" ] && [ -f "$2" ] || die "--from-file needs an existing SQLite file"; SOURCE="$2" ;;
+  --from-staging) SOURCE="" ;;
+  -h|--help) usage 0 ;;
+  *) usage ;;
+esac
+[ ! -f "$ROOT/tmp/pids/server.pid" ] || die "stop the development server first (tmp/pids/server.pid exists)"
+case "$WORKDIR/" in "$ROOT"/*) die "REFRESH_DEV_WORKDIR must be outside the repository" ;; esac
+
+mkdir -p "$WORKDIR"
+chmod 700 "$WORKDIR"
+umask 077
+trap erase_raw_copy EXIT
+erase_raw_copy
+
+if [ -n "$SOURCE" ]; then
+  say "copying $SOURCE"
+  cp "$SOURCE" "$COPY"
+else
+  fetch_from_staging
+fi
+[ -s "$COPY" ] || die "the copy is empty"
+
+cd "$ROOT"
+say "anonymizing the copy"
+CONFIRM=anonymize ANONYMIZE_DATABASE="$COPY" bin/rails anonymize:all
+ANONYMIZE_DATABASE="$COPY" bin/rails anonymize:check
+
+if [ -f "$TARGET" ]; then
+  say "keeping the current database as $(basename "$TARGET").before-refresh"
+  mv "$TARGET" "$TARGET.before-refresh"
+  rm -f "$TARGET-wal" "$TARGET-shm"
+fi
+# The copy is anonymized now: it may enter the repository's storage.
+mv "$COPY" "$TARGET"
+if [ "$TARGET" = "$ROOT/storage/development.sqlite3" ]; then
+  say "bringing the schema up to date"
+  bin/rails db:migrate
+fi
+say "done: $TARGET is an anonymized copy."
