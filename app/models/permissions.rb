@@ -9,14 +9,14 @@ module Permissions
   FRONT_DESK = %w[
     admin_zone.access
     members.create members.edit_profile accounts.invite
-    sales.record memberships.offer attendances.manage events.manage notepad.write exceptional_closures.manage
+    sales.record memberships.offer attendances.manage events.manage notepad.write
   ].freeze
 
   ADMIN = (FRONT_DESK + %w[
     members.archive accounts.manage roles.assign contact_messages.manage room_bookings.manage
     attendance_lists.delete payments.correct memberships.correct items.offer member_numbers.edit pricing.manage
     site_pages.manage blog.manage gallery.manage board_members.manage partners.manage milestones.manage
-    opening_hours.manage
+    opening_hours.manage exceptional_closures.manage
     exports.run imports.run duplicates.merge bug_reports.review donation_receipts.issue journal.read
   ]).freeze
 
