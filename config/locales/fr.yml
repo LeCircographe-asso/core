@@ -994,6 +994,7 @@ fr:
           user_updated: "Compte modifié"
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
+          user_account_closed: "Compte fermé par la personne"
           person_restored: "Fiche restaurée"
           person_purged: "Fiche de test supprimée"
           import_row_corrected: "Ligne d'import corrigée"

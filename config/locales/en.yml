@@ -757,6 +757,7 @@ en:
           user_updated: "Account edited"
           people_account_merged: "Records merged"
           person_archived: "Record archived"
+          user_account_closed: "Account closed by the person"
           person_restored: "Record restored"
           person_purged: "Test record deleted"
           import_row_corrected: "Import row corrected"

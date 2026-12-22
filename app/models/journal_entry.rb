@@ -32,6 +32,7 @@ class JournalEntry < ApplicationRecord
     "user.updated" => "super_admin",
     "people.account_merged" => "super_admin",
     "person.archived" => "super_admin",
+    "user.account_closed" => "super_admin",
     "person.restored" => "super_admin",
     "person.purged" => "super_admin",
     "import.completed" => "super_admin",
