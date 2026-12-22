@@ -2408,6 +2408,7 @@ en:
       contribution_not_lendable: "This pack cannot be used for this person: it must be lendable and ongoing, with sessions left, and the person needs an ongoing %{category} membership."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
+      attendance_list_not_open: "The register “%{name}” is closed: reopen it to check someone in."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
       membership_needs_birth_date: "“%{type}” needs %{name}'s date of birth."
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
