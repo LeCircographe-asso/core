@@ -23,10 +23,7 @@
       </div>
 
       <div class="flex justify-center">
-        <%= image_tag "whatsApp-QRcode.svg",
-                      alt: t("views.shared.whatsapp_qr_modal.qr_alt"),
-                      width: 192, height: 192,
-                      class: "w-48 h-48 rounded-xl border border-gray-100 shadow-sm" %>
+        <div class="h-48 w-48 rounded-xl border border-gray-100 bg-white p-2 shadow-sm"><%= whatsapp_qr_svg(association.social(:whatsapp)) %></div>
       </div>
 
       <p class="text-sm text-center text-gray-600 leading-relaxed">

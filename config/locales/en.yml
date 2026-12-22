@@ -757,6 +757,8 @@ en:
           user_updated: "Account edited"
           people_account_merged: "Records merged"
           person_archived: "Record archived"
+          site_setting_updated: "Site setting changed"
+          user_account_closed: "Account closed by the person"
           person_restored: "Record restored"
           person_purged: "Test record deleted"
           import_row_corrected: "Import row corrected"
@@ -764,6 +766,19 @@ en:
           stored_data_deleted: "Stored data deleted by a super admin"
           stored_data_purged: "Data older than a year erased"
           feature_flag_switched: "Feature switched"
+    whatsapp_links:
+      edit:
+        title: "WhatsApp group"
+        subtitle: "The invitation link shown on the site. The QR code is drawn from it."
+        label: "Group invitation link"
+        hint: "In WhatsApp: the group, \"Invite via link\", \"Copy link\". It starts with https://chat.whatsapp.com/"
+        submit: "Save"
+        preview: "QR code shown on the site"
+        card: "Change the group's link and QR code"
+        card_action: "Edit"
+      update:
+        updated: "WhatsApp link saved. The site's QR code is up to date."
+        invalid: "This is not a WhatsApp invitation link: it must start with https://chat.whatsapp.com/"
     mail_audience:
       team_only: "Emails: team only. Members only receive their access links (activation, password): no donation receipt, reminder or newsletter."
       team_and_reminders: "Emails: team and membership reminders. Members also receive their access links (activation, password), nothing else."

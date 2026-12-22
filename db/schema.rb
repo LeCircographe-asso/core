@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_203205) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -641,6 +641,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_150000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "site_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.integer "updated_by_id"
+    t.string "value"
+    t.index ["key"], name: "index_site_settings_on_key", unique: true
+    t.index ["updated_by_id"], name: "index_site_settings_on_updated_by_id"
+  end
+
   create_table "tag_blogs", force: :cascade do |t|
     t.bigint "blog_id", null: false
     t.datetime "created_at", null: false
@@ -728,6 +738,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_150000) do
   add_foreign_key "room_bookings", "contact_messages"
   add_foreign_key "room_bookings", "users", column: "updated_by_user_id"
   add_foreign_key "sessions", "users"
+  add_foreign_key "site_settings", "users", column: "updated_by_id", on_delete: :nullify
   add_foreign_key "tag_blogs", "blogs"
   add_foreign_key "tag_blogs", "tags"
   add_foreign_key "users", "people"

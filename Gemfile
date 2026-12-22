@@ -87,3 +87,5 @@ gem "litestream", "~> 0.16.2"
 
 # PDF generation (reçus de don) - pur Ruby, aucune dépendance système/Node
 gem "prawn"
+
+gem "rqrcode", "~> 3.2"
