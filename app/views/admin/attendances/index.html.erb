@@ -70,7 +70,7 @@
                   <div class="text-sm font-medium text-gray-900">
                     <%= link_to attendance.person.full_name, admin_member_path(attendance.person), class: "hover:text-brand-primary hover:underline" %>
                   </div>
-                  <div class="truncate text-sm text-gray-500"><%= attendance.person.email.presence || "Pas d'email" %></div>
+                  <div class="truncate text-sm text-gray-500"><%= contact_or_member_number(attendance.person, blank: "Pas d'email") %></div>
                 </div>
               </div>
               <div class="shrink-0 text-right">

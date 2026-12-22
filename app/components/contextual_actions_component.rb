@@ -22,7 +22,8 @@ class ContextualActionsComponent < ViewComponent::Base
                    class: "action-icon inline-flex items-center justify-center pointer-coarse:min-w-11 text-green-600 hover:text-green-800",
                    title: t("admin.members.member_actions.invite_account"),
                    data: { turbo_method: :post,
-                           turbo_confirm: t("admin.members.member_actions.invite_account_confirm", name: person.full_name, email: person.email) } }
+                           turbo_confirm: t("admin.members.member_actions.invite_account_confirm", name: person.full_name,
+                                           email: helpers.contact_details_visible? ? person.email : helpers.masked_email(person.email)) } }
     end
 
     actions.concat(membership_actions_data)
