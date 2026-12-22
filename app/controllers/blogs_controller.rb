@@ -29,9 +29,7 @@ class BlogsController < ApplicationController
   end
 
   def show
-    return redirect_to(blog_path(@blog), status: :moved_permanently) if @blog.readable_param_differs?(params[:id])
-
-    @tags = @blog.tags
+    redirect_to(blog_path(@blog), status: :moved_permanently) if @blog.readable_param_differs?(params[:id])
   end
 
   private

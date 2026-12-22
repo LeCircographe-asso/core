@@ -5,7 +5,7 @@ module Admin
   # les demandes des compagnies (règle du 2026-12-17). Il voit seulement le planning, pour savoir à
   # l'accueil si la salle est prise : réservations confirmées, sans lien vers les demandes.
   class RoomBookingsController < BaseController
-    FILTERS = %w[open confirmed closed all].freeze
+    FILTERS = %w[open confirmed past closed all].freeze
 
     before_action :ensure_room_booking_enabled
     require_permission "room_bookings.manage", except: :planning
@@ -92,8 +92,9 @@ module Admin
     def filtered_bookings
       scope = RoomBooking.chronological
       case @filter
-      when "open" then scope.open_requests
-      when "confirmed" then scope.confirmed
+      when "open" then scope.open_requests.not_over
+      when "confirmed" then scope.confirmed.not_over
+      when "past" then RoomBooking.over.order(starts_on: :desc, id: :desc)
       when "closed" then scope.closed
       else scope
       end

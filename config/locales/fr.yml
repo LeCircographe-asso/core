@@ -1224,7 +1224,8 @@ fr:
         filters:
           open: "En cours"
           confirmed: "Confirmées"
-          closed: "Terminées"
+          past: "Passées"
+          closed: "Refusées ou annulées"
           all: "Toutes"
         new: "Nouvelle demande"
         empty: "Aucune demande à afficher."
@@ -2393,6 +2394,7 @@ fr:
       contribution_not_lendable: "Ce carnet ne peut pas servir à cette personne : il doit être prêtable et en cours, avec des séances restantes, et la personne doit avoir une adhésion %{category} en cours."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
+      attendance_list_not_open: "Le registre « %{name} » est fermé : rouvrez-le pour pointer."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
       membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."

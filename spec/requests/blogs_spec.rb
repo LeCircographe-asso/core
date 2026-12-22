@@ -36,7 +36,7 @@ RSpec.describe "Blogs", type: :request do
       Nokogiri::HTML(response.body)
     end
 
-    it "shows the article with its title, date, content, tags and a way back" do
+    it "shows the article with its title, date, content and a way back, without its tags" do
       blog.tags << Tag.create!(name: "Trapèze")
       get blog_path(blog)
 
@@ -44,7 +44,7 @@ RSpec.describe "Blogs", type: :request do
       expect(page_html.css("h1").map { |h1| h1.text.strip }).to eq([ "Nouvelle saison" ])
       expect(article.at_css("time").text).to eq("14 mars 2026")
       expect(article.at_css("strong").text).to eq("lundi")
-      expect(article.css("li").map(&:text)).to eq([ "Trapèze" ])
+      expect(article.text).not_to include("Trapèze") # tags are off the screens (2026-12-22)
       expect(article.at_css("img")).to be_nil
       expect(page_html.at_css("a[href='#{page_path('news')}']:contains('#{I18n.t('blogs.show.back')}')")).to be_present
       expect(page_html.at_css("meta[name=description]")["content"]).to eq("On rouvre lundi.")
