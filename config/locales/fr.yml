@@ -1224,7 +1224,8 @@ fr:
         filters:
           open: "En cours"
           confirmed: "Confirmées"
-          closed: "Terminées"
+          past: "Passées"
+          closed: "Refusées ou annulées"
           all: "Toutes"
         new: "Nouvelle demande"
         empty: "Aucune demande à afficher."

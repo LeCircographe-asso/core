@@ -1237,7 +1237,8 @@ en:
         filters:
           open: "Open"
           confirmed: "Confirmed"
-          closed: "Closed"
+          past: "Past"
+          closed: "Declined or cancelled"
           all: "All"
         new: "New request"
         empty: "No request to show."

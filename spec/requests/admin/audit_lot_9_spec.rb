@@ -26,4 +26,19 @@ RSpec.describe "Audit fixes, lot 9", type: :request do
       expect(Attendances::Creator.new(person_id: person.id, attendance_list_id: list.id).call).to be_success
     end
   end
+  describe "room requests whose dates are over", :room_booking_enabled do
+    let!(:past) { create(:room_booking, project_name: "Projet d'hier", status: :received, starts_on: 9.days.ago, ends_on: 8.days.ago) }
+    let!(:coming) { create(:room_booking, project_name: "Projet de demain", status: :received, starts_on: 8.days.from_now, ends_on: 9.days.from_now) }
+
+    it "leave the open list and the menu badge, and are listed under the past ones" do
+      expect(RoomBooking.awaiting_answer).to contain_exactly(coming)
+
+      get admin_room_bookings_path(filter: "open")
+      expect(CGI.unescapeHTML(response.body)).to include("Projet de demain")
+      expect(CGI.unescapeHTML(response.body)).not_to include("Projet d'hier")
+
+      get admin_room_bookings_path(filter: "past")
+      expect(CGI.unescapeHTML(response.body)).to include("Projet d'hier")
+    end
+  end
 end
