@@ -24,19 +24,6 @@
     <p id="blog_cover_image_hint" class="mt-1 text-sm text-gray-600"><%= t("admin.blogs.form.cover_hint", max: AttachedImageValidatable::MAX_UPLOAD_SIZE / 1.megabyte) %></p>
   </div>
 
-  <% if @tags.any? %>
-    <fieldset>
-      <legend class="text-sm font-medium text-gray-700"><%= Blog.human_attribute_name(:tags) %></legend>
-      <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-        <% @tags.each do |tag| %>
-          <span class="inline-flex items-center gap-2">
-            <%= check_box_tag "blog[tag_ids][]", tag.id, blog.tags.include?(tag), id: "tag_#{tag.id}", class: "rounded border-gray-300 text-brand-primary focus:ring-brand-accent" %>
-            <%= label_tag "tag_#{tag.id}", tag.name %>
-          </span>
-        <% end %>
-      </div>
-    </fieldset>
-  <% end %>
 
   <div>
     <%= form.label :status, t("admin.blogs.publication.status_label"), class: "block text-sm font-medium text-gray-700" %>

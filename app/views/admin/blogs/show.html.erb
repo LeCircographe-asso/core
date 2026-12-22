@@ -12,7 +12,6 @@
     <article class="surface-card space-y-5 p-6">
       <p class="flex flex-wrap items-center gap-2">
         <%= render "admin/blogs/status_badge", blog: @blog %>
-        <% @tags.each do |tag| %><span class="badge-accent"><%= tag.name %></span><% end %>
       </p>
       <div class="text-gray-800"><%= @blog.content %></div>
     </article>

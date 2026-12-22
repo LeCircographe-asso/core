@@ -15,43 +15,31 @@ module Admin
     def show
       add_breadcrumb t("admin.blogs.index.title"), admin_blogs_path
       add_breadcrumb @blog.title, nil
-      @tags = @blog.tags
     end
 
     def new
       @blog = Blog.new
-      @tags = Tag.all
     end
 
-    def edit
-      @tags = Tag.all
-    end
+    # Article tags: decision of 2026-12-22, off the screens until someone needs them. The tables and
+    # the models stay (Tag, BlogTag), and an article keeps the tags it has.
+    def edit; end
 
     def create
       @blog = Blog.new(blog_params)
-      @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
 
       if @blog.save
         redirect_to admin_blog_path(@blog), notice: t(".created")
       else
-        @tags = Tag.all
         flash.now[:alert] = @blog.errors.full_messages.to_sentence
         render :new, status: :unprocessable_content
       end
     end
 
     def update
-      # `tag_ids=` écrit tout de suite en base : annulé si l'article est refusé (image non valide).
-      saved = Blog.transaction do
-        @blog.assign_attributes(blog_params)
-        @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
-        @blog.save || raise(ActiveRecord::Rollback)
-      end
-
-      if saved
+      if @blog.update(blog_params)
         redirect_to admin_blogs_path, notice: t(".updated")
       else
-        @tags = Tag.all
         flash.now[:alert] = @blog.errors.full_messages.to_sentence
         render :edit, status: :unprocessable_content
       end
