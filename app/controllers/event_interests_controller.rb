@@ -4,6 +4,12 @@
 class EventInterestsController < ApplicationController
   before_action :set_event
 
+  # Where "Ça m'intéresse (se connecter)" leads a visitor: signing in is asked first, and brings back here,
+  # then to the event, where the button waits. Nothing is ticked on the member's behalf.
+  def new
+    redirect_to @event
+  end
+
   def create
     return redirect_to(@event, alert: t(".event_over")) if @event.over?
 

@@ -194,7 +194,7 @@ Rails.application.routes.draw do
     delete :decline
   end
   resource :welcome_banner, only: :destroy
-  resources :event_interests, only: %i[create destroy]
+  resources :event_interests, only: %i[new create destroy]
   resources :blogs, only: %i[show] do
     get :latest, on: :collection
     get :index, on: :collection, as: :newsletter
