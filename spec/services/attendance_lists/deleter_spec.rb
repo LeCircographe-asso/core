@@ -26,6 +26,29 @@ RSpec.describe AttendanceLists::Deleter do
       end
     end
 
+    context 'when attendances used Pack 10 sessions' do
+      let(:person) { create(:person, :with_circus_membership) }
+      let(:pack) { create(:contribution, person: person, contribution_formula: create(:contribution_formula, :pack10), sessions_remaining: 6) }
+      let(:params) { { attendance_list_id: attendance_list.id, deleted_by_id: admin_user.id } }
+
+      before do
+        create(:attendance, person: person, attendance_list: attendance_list, contribution: pack, date: Date.current)
+        create(:attendance, person: create(:person, :with_circus_membership), attendance_list: attendance_list, contribution: pack, date: Date.current)
+      end
+
+      it 'gives every session back' do
+        before_delete = pack.reload.sessions_remaining
+
+        expect(described_class.new(params).call.success?).to be true
+        expect(pack.reload.sessions_remaining).to eq(before_delete + 2)
+      end
+
+      it 'writes the counts to the journal' do
+        expect { described_class.new(params).call }.to change(JournalEntry, :count).by(1)
+        expect(JournalEntry.last.data).to include('attendances' => 2, 'sessions_refunded' => 2)
+      end
+    end
+
     context 'with invalid attributes' do
       it 'fails when attendance_list_id is missing' do
         result = described_class.new(deleted_by_id: admin_user.id).call

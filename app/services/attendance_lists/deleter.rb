@@ -16,6 +16,8 @@ module AttendanceLists
         User.find(deleted_by_id)
 
         ActiveRecord::Base.transaction do
+          attendances_count = attendance_list.attendances.count
+          sessions_refunded = refund_sessions!(attendance_list)
           attendance_list.destroy!
 
           # Instrumentation pour audit
@@ -23,6 +25,8 @@ module AttendanceLists
             "attendance_list.deleted",
             attendance_list_id: attendance_list.id,
             name: attendance_list.name,
+            attendances: attendances_count,
+            sessions_refunded: sessions_refunded,
             deleted_by_id: deleted_by_id
           )
 
@@ -36,6 +40,18 @@ module AttendanceLists
       end
     end
 
-    # success et failure hérités de BaseService
+    private
+
+    # Deleting the list destroys its attendances: each one gives its session back,
+    # as Attendances::Remover does for a single attendance. Returns how many were given back.
+    def refund_sessions!(attendance_list)
+      attendance_list.attendances.includes(contribution: :contribution_formula).count do |attendance|
+        contribution = attendance.contribution
+        next false unless contribution&.has_session_limit?
+
+        contribution.refund_session!
+        true
+      end
+    end
   end
 end
