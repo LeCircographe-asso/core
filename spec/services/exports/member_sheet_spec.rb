@@ -89,6 +89,17 @@ RSpec.describe Exports::MemberSheet do
     expect(CSV.parse(sheet_lines.join("\n"), headers: true).sole["N° adhérent"]).to eq("25C004")
   end
 
+  it "writes the current Circus number when the year holds a replaced one too" do
+    person = create(:person, member_number: "25C009")
+    { "25C001" => [ 3, Date.new(2025, 4, 1) ], "25U002" => [ 4, Date.new(2025, 5, 1) ], "25C009" => [ 5, nil ] }.each do |number, (month, replaced_at)|
+      person.member_number_histories.create!(member_number: number, membership_type: number[2] == "C" ? "Cirque" : "Basique",
+                                             year: 2025, assigned_at: Date.new(2025, month, 1), replaced_at:)
+    end
+    create(:membership, person:, membership_type: circus_type, started_at: Date.new(2025, 3, 1), ended_at: Date.new(2026, 3, 1), status: :expired)
+
+    expect(CSV.parse(sheet_lines.join("\n"), headers: true).sole["N° adhérent"]).to eq("25C009")
+  end
+
   it "writes the number of the membership's year and leaves out other categories and pending memberships" do
     person = create(:person, member_number: "26C007")
     person.member_number_histories.create!(member_number: "25C003", membership_type: "Cirque", year: 2025, assigned_at: Date.new(2025, 9, 1))
