@@ -9,6 +9,14 @@ class MaintenanceModeMiddleware
     }))
   JS
 
+  # Same registration as app/javascript/application.js, which this page does not load: with the
+  # manifest link, it lets the browser offer the installation while the site is closed.
+  REGISTER_SERVICE_WORKER = <<~JS.squish
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", () => navigator.serviceWorker.register("/service-worker", { scope: "/" }).catch(() => {}))
+    }
+  JS
+
   def initialize(app)
     @app = app
   end
@@ -78,6 +86,10 @@ class MaintenanceModeMiddleware
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>Le site est en maintenance</title>
+          <link rel="manifest" href="/manifest.json" />
+          <meta name="theme-color" content="#1F5C55" />
+          <link rel="icon" href="/icon.png" type="image/png" />
+          <link rel="apple-touch-icon" href="/icon.png" />
           <style>
             /* Contraste et lisibilité renforcés + tailles cohérentes */
             :root { --bg: #f7fafc; --panel: #ffffff; --text: #0b1220; --muted: #334155; --border: #cbd5e1; --accent: #1f5c55; --accent-dark: #164742; }
@@ -107,6 +119,7 @@ class MaintenanceModeMiddleware
             .icon { width: 22px; height: 22px; display: inline-block; overflow: visible; }
           </style>
           #{analytics_tag}
+          <script>#{REGISTER_SERVICE_WORKER}</script>
         </head>
         <body>
           <div class="card">
