@@ -84,6 +84,15 @@ RSpec.describe People::AccountMerger do
         expect(report.reload.person).to eq(target_person)
       end
 
+      it 'keeps the journal of the record that goes away' do
+        entry = JournalEntry.create!(event: 'person.archived', audience: JournalEntry::EVENTS.fetch('person.archived'),
+                                     person: source_person, data: {})
+
+        merge!
+
+        expect(entry.reload.person).to eq(target_person)
+      end
+
       it 'handles every table that points to a person' do
         tables = ApplicationRecord.connection.tables.select do |table|
           ApplicationRecord.connection.foreign_keys(table).any? { |key| key.to_table == 'people' }
