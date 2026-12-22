@@ -66,7 +66,7 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+          <button type="submit" formmethod="dialog" formnovalidate class="admin-btn-secondary">
             <%= t("admin.board_members.form.cancel") %>
           </button>
           <%= f.submit board_member.persisted? ? t("admin.board_members.form.save") : t("admin.board_members.form.create"),

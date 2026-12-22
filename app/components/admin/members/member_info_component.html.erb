@@ -86,7 +86,7 @@
           <span class="text-sm font-semibold text-gray-900 text-right">
             <%= user.email_address %>
             <% if current_user&.can_manage_account_of?(user) %>
-              <%= link_to t("admin.members.member_info.edit_login_email"), edit_admin_member_account_path(person), class: "ml-2 text-xs font-medium text-brand-primary hover:underline" %>
+              <%= link_to t("admin.members.member_info.edit_login_email"), edit_admin_member_account_path(person), class: "admin-btn-quiet ml-1 !px-1.5 !py-0.5 !text-xs" %>
             <% end %>
           </span>
         </div>

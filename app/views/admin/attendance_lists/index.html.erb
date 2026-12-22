@@ -244,17 +244,17 @@
               </div>
             </div>
             
-            <div class="px-4 py-3 flex justify-between space-x-2">
-              <%= link_to admin_attendance_list_path(attendance_list.id), class: "px-3 py-2 flex-1 bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium rounded flex items-center justify-center", title: "Voir les détails" do %>
-                <i class="fas fa-eye"></i>
+            <div class="flex flex-wrap items-center gap-2 px-4 py-3">
+              <%= link_to admin_attendance_list_path(attendance_list.id), class: "admin-btn-quiet" do %>
+                <i class="fas fa-eye" aria-hidden="true"></i>Voir
               <% end %>
               
-              <%= link_to edit_admin_attendance_list_path(attendance_list.id), class: "px-3 py-2 flex-1 bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium rounded flex items-center justify-center", title: "Modifier la liste" do %>
-                <i class="fas fa-edit"></i>
+              <%= link_to edit_admin_attendance_list_path(attendance_list.id), class: "admin-btn-quiet" do %>
+                <i class="fas fa-pen" aria-hidden="true"></i>Modifier
               <% end %>
               
-              <%= link_to new_admin_attendance_list_attendance_path(attendance_list.id), class: "px-3 py-2 flex-1 bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium rounded flex items-center justify-center", title: "Ajouter un participant" do %>
-                <i class="fas fa-user-plus"></i>
+              <%= link_to new_admin_attendance_list_attendance_path(attendance_list.id), class: "admin-btn-primary flex-1 justify-center" do %>
+                <i class="fas fa-user-plus mr-2" aria-hidden="true"></i><%= t(".add_attendance") %>
               <% end %>
             </div>
           </div>

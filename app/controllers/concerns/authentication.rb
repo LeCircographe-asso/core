@@ -146,11 +146,10 @@ module Authentication
     default_url_after_authentication
   end
 
-  # Sans page demandée : le staff arrive sur l'accueil admin, un membre sur son espace.
+  # Sans page d'où revenir : chacun arrive sur son espace, l'équipe comprise (décision du 2026-12-22).
   def default_url_after_authentication
     user = Current.user
     return root_path unless user
-    return admin_dashboard_index_path if user.can_access_admin_zone?
 
     user_path
   end

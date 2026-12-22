@@ -1299,7 +1299,7 @@ fr:
         agreed_price_hint: "Repère pour les admins : ni encaissé, ni compté dans les recettes, ni envoyé à la compagnie. Vide : pas encore convenu. 0 : gratuit."
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
-        add_day: "+ Ajouter un jour"
+        add_day: "Ajouter un jour"
         remove_day: "Retirer ce jour"
         allow_overlap: "Garder ce créneau malgré l'autre réservation"
         create: "Enregistrer la demande"

@@ -33,7 +33,7 @@
 
       <div class="flex flex-wrap items-center gap-3">
         <%= form.submit t("#{scope}.submit"), class: "admin-btn-primary" %>
-        <%= link_to t("#{scope}.cancel"), admin_import_run_path(@row.import_run, filter: "rejected"), class: "text-sm text-gray-600 hover:underline" %>
+        <%= link_to t("#{scope}.cancel"), admin_import_run_path(@row.import_run, filter: "rejected"), class: "admin-btn-secondary" %>
       </div>
     <% end %>
   </div>
