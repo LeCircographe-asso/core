@@ -64,7 +64,7 @@
     </section>
   <% end %>
 
-  <% person.contributions.suspended.packs.each do |pack| %>
+  <% person.contributions.packs_set_aside.each do |pack| %>
     <p class="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
       <%= t("admin.members.membership_display.pack_set_aside", name: pack.contribution_formula.name, count: pack.sessions_remaining.to_i) %>
     </p>
