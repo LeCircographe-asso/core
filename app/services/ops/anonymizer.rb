@@ -99,7 +99,7 @@ module Ops
     }.freeze
 
     # Files attached to deleted rows: the rows go, and so do their blobs (the files are never copied).
-    DELETED_ATTACHMENT_OWNERS = %w[BugReport ImportRun].freeze
+    DELETED_ATTACHMENT_OWNERS = "'BugReport', 'ImportRun'"
     EMAIL_COLUMNS = { "people" => "email", "users" => "email_address", "newsletter_subscribers" => "email",
                       "contact_messages" => "email", "room_bookings" => "contact_email" }.freeze
     LIVE_DATABASES = %w[staging.sqlite3 production.sqlite3].freeze
@@ -130,7 +130,7 @@ module Ops
         RULES.each do |table, rule|
           next unless connection.table_exists?(table)
 
-          counts[table] = rule == DELETE ? connection.delete("DELETE FROM #{table}") : scrub(table, rule) unless rule == PUBLIC
+          counts[table] = rule == DELETE ? connection.delete("DELETE FROM #{connection.quote_table_name(table)}") : scrub(table, rule) unless rule == PUBLIC
         end
       end
       counts
@@ -141,14 +141,15 @@ module Ops
       emails = EMAIL_COLUMNS.filter_map do |table, column|
         next unless connection.table_exists?(table) && connection.column_exists?(table, column)
 
-        count = connection.select_value("SELECT COUNT(*) FROM #{table} WHERE #{column} IS NOT NULL AND #{column} != '' " \
-                                        "AND #{column} NOT LIKE '%@#{EMAIL_DOMAIN}'")
+        name = connection.quote_column_name(column)
+        count = connection.select_value("SELECT COUNT(*) FROM #{connection.quote_table_name(table)} " \
+                                        "WHERE #{name} IS NOT NULL AND #{name} != '' AND #{name} NOT LIKE '%@#{EMAIL_DOMAIN}'")
         "#{table}.#{column}: #{count} real address(es)" if count.positive?
       end
       leftovers = RULES.select { |_table, rule| rule == DELETE }.keys.filter_map do |table|
         next unless connection.table_exists?(table)
 
-        count = connection.select_value("SELECT COUNT(*) FROM #{table}")
+        count = connection.select_value("SELECT COUNT(*) FROM #{connection.quote_table_name(table)}")
         "#{table}: #{count} row(s) left" if count.positive?
       end
       emails + leftovers
@@ -172,8 +173,7 @@ module Ops
     def delete_attachments
       return unless connection.table_exists?("active_storage_attachments")
 
-      owners = DELETED_ATTACHMENT_OWNERS.map { |owner| connection.quote(owner) }.join(", ")
-      connection.delete("DELETE FROM active_storage_attachments WHERE record_type IN (#{owners})")
+      connection.delete("DELETE FROM active_storage_attachments WHERE record_type IN (#{DELETED_ATTACHMENT_OWNERS})")
       orphans = "SELECT id FROM active_storage_blobs WHERE id NOT IN (SELECT blob_id FROM active_storage_attachments)"
       connection.delete("DELETE FROM active_storage_variant_records WHERE blob_id IN (#{orphans})") if connection.table_exists?("active_storage_variant_records")
       connection.delete("DELETE FROM active_storage_blobs WHERE id IN (#{orphans})")
