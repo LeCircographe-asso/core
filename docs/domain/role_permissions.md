@@ -122,7 +122,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Voir le blog / les horaires | ✅ | ✅ | ✅ |
 | Créer / modifier / supprimer un article | ✅ | ✅ | ❌ |
 | Modifier les horaires | ✅ | ✅ | ❌ |
-| Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`) | ✅ | ✅ | ✅ |
+| Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`, décision du 2026-12-22) | ✅ | ✅ | ❌ |
 | Modifier la FAQ (`site_pages.manage`) | ✅ | ✅ | ❌ |
 | Modifier les points de repère de la page À propos (`milestones.manage`) | ✅ | ✅ | ❌ |
 | Écrire dans le bloc-notes | ✅ | ✅ | ✅ |

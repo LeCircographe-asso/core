@@ -169,6 +169,7 @@
   - Lien vers `Event` par sa liste (`AttendanceList#event`).
 
 #### Liste de présence — `AttendanceList`
+- **Statut** (décision du 2026-12-22) : seule une liste `open` accepte un pointage ; `close` ou `archived` le refuse jusqu'à sa réouverture (`Attendances::Creator`).
 - **Définition** : conteneur d'`Attendance` pour un jour ou un événement. Statuts : `:open`, `:close`, `:archived`. La liste « training » quotidienne est créée par `AttendanceLists::DailyGenerator`, tous les jours y compris le lundi ; celle d'un événement par `Event#attendance_list!` (une par événement).
 
 #### Événement — `Event`
@@ -237,7 +238,7 @@
 | Liste de présence | `AttendanceList` | canonique | quotidienne ou événement |
 | Événement | `Event` | canonique | likes via `EventInterest` |
 | Temps d’accueil en création | formulaire contact : `creative_hosting` (`residence` legacy) | canonique (UI FR) | env : `CONTACT_EMAIL_CREATIVE_HOSTING` (+ fallback `CONTACT_EMAIL_RESIDENCE`) |
-| Réservation de la salle | `RoomBooking` | canonique | demande suivie en backoffice, derrière l'interrupteur `room_booking` |
+| Réservation de la salle | `RoomBooking` | canonique | demande suivie en backoffice, derrière l'interrupteur `room_booking` ; passée sa date de fin, elle est rangée dans « Passées » (`RoomBooking.over`), sans état à poser |
 | Intérêt pour un événement | `EventInterest` | canonique | like d'un compte web, `User × Event` unique |
 | Réservation événement | `Event#ticketing_url` | canonique | lien externe (HelloAsso), pas de table d'inscription |
 | Numéro d'adhérent | `member_number` | canonique | format `25U001` / `25C001` |
