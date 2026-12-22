@@ -17,9 +17,7 @@ RSpec.describe Admin::MemberCreationForm do
 
   describe '#call' do
     context 'when creating a brand new person with membership and web account' do
-      let(:membership_type) { create(:membership_type, :circus, price_cents: 2500) }
-
-      it 'creates the person, membership, payment, newsletter and user' do
+      it 'creates the person, newsletter and user, and sells nothing' do
         form = described_class.new(
           first_name: 'Jane',
           last_name: 'Doe',
@@ -27,9 +25,6 @@ RSpec.describe Admin::MemberCreationForm do
           email: 'jane.doe@example.com',
           phone: '0600000000',
           newsletter_subscribed: true,
-          create_membership: true,
-          membership_type_id: membership_type.id,
-          payment_method: 'cash',
           create_web_account: true,
           email_address: 'jane.doe@example.com',
           system_role: 'volunteer'
@@ -39,24 +34,18 @@ RSpec.describe Admin::MemberCreationForm do
         expect do
           result = form.call
         end.to change(Person, :count).by(1)
-                                     .and change(Membership, :count).by(1)
-                                                                    .and change(Payment, :count).by(1)
-                                                                                                .and change(NewsletterSubscriber, :count).by(1)
-                                                                                                                                         .and change(User, :count).by(1)
+                                     .and change(NewsletterSubscriber, :count).by(1)
+                                     .and change(User, :count).by(1)
+                                     .and not_change(Membership, :count)
+                                     .and not_change(Payment, :count)
 
         expect(result.success?).to be(true)
         expect(result.message).to include('succès')
 
         person = Person.order(:created_at).last
-        membership = person.memberships.last
-        payment = person.payments.last
 
         expect(person.user).to be_present
         expect(person.user.system_role).to eq('volunteer')
-        expect(membership.membership_type).to eq(membership_type)
-        expect(payment.total_cents).to eq(2500)
-        expect(payment.recorded_by).to eq(admin_user)
-        expect(payment.payment_lines.first.item_id).to eq(membership.id)
         subscriber = NewsletterSubscriber.find_by(person: person)
         expect(subscriber).not_to be_nil
         expect(subscriber.subscribed?).to be(true)
@@ -94,7 +83,7 @@ RSpec.describe Admin::MemberCreationForm do
 
     context 'when attributes are invalid' do
       it 'returns a failure with error messages' do
-        form = described_class.new(create_membership: true, membership_type_id: nil, payment_method: 'cash')
+        form = described_class.new(first_name: '', last_name: '')
 
         result = form.call
 

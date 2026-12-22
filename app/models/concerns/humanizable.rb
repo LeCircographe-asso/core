@@ -31,50 +31,8 @@ module Humanizable
     payment_status_humanized
   end
 
-  # Humanization des statuts d'adhésion
-  def membership_status_humanized
-    case status
-    when "active" then "Actif"
-    when "pending" then "En attente"
-    when "expired" then "Expiré"
-    when "canceled" then "Annulé"
-    else status.humanize
-    end
-  end
-
   # Méthodes de classe pour les humanizations
   class_methods do
-    def humanize_payment_method(method)
-      case method.to_s
-      when "cash" then "Espèces"
-      when "card" then "Carte bancaire"
-      when "cheque" then "Chèque"
-      when "transfer" then "Virement"
-      when "offered" then "Offert"
-      when "unknown" then "Moyen inconnu"
-      else method.to_s.humanize
-      end
-    end
-
-    def humanize_payment_status(status)
-      case status.to_s
-      when "success" then "Réussi"
-      when "pending" then "En attente"
-      when "cancel" then "Annulé"
-      else status.to_s.humanize
-      end
-    end
-
-    def humanize_membership_status(status)
-      case status.to_s
-      when "active" then "Actif"
-      when "pending" then "En attente"
-      when "expired" then "Expiré"
-      when "canceled" then "Annulé"
-      else status.to_s.humanize
-      end
-    end
-
     def humanize_contribution_duration(duration)
       case duration.to_s
       when "day" then "Journée"

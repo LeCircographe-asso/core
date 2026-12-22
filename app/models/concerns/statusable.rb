@@ -34,10 +34,6 @@ module Statusable
     status == "inactive"
   end
 
-  def successful?
-    status == "success"
-  end
-
   def cancelled?
     status == "cancel"
   end
@@ -54,19 +50,6 @@ module Statusable
 
   # Méthodes de classe pour les humanizations
   class_methods do
-    def humanize_status(status)
-      case status.to_s
-      when "pending" then "En attente"
-      when "active" then "Actif"
-      when "inactive" then "Inactif"
-      when "expired" then "Expiré"
-      when "success" then "Réussi"
-      when "cancel" then "Annulé"
-      when "consumed" then "Consommé"
-      else status.to_s.humanize
-      end
-    end
-
     def status_badge_class(status)
       case status.to_s
       when "active", "success" then "bg-green-100 text-green-800"

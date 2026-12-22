@@ -843,7 +843,7 @@ fr:
           hint: "Nouvelles fiches et nouvelles adhésions"
         known:
           title: "Déjà connues"
-          hint: "Rien n'a changé"
+          hint: "Rien d'ajouté en double"
         rejected:
           title: "À traiter"
           hint: "Rien n'est enregistré sans votre choix"
@@ -949,6 +949,7 @@ fr:
           account: "Compte en ligne"
           attendance_id: "N° de présence"
           attendance_list_id: "N° de liste"
+          sessions_refunded: "Séances rendues"
           contribution_id: "N° de cotisation"
           membership_id: "N° d'adhésion"
           payment_method: "Moyen de paiement"
@@ -982,6 +983,7 @@ fr:
           user_updated: "Compte modifié"
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
+          person_restored: "Fiche restaurée"
           person_purged: "Fiche de test supprimée"
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
@@ -1574,7 +1576,9 @@ fr:
     duplicates:
       index:
         title: "Doublons"
-        subtitle: "Choisissez la fiche à garder, cochez les autres, puis fusionnez. Adhésions, cotisations, paiements et présences passent sur la fiche gardée, et les fiches cochées sont supprimées. Cette action est irréversible."
+        subtitle: "Choisissez la fiche à garder, cochez celles à verser dedans, puis fusionnez. La fiche gardée reçoit les adhésions, cotisations, paiements, présences et anciens numéros d'adhérent. Elle garde ses propres infos et ne prend des autres que ce qui lui manque. Corrigez-la d'abord si besoin. Les fiches versées sont supprimées : c'est irréversible."
+        keep: "Fiche à garder"
+        merge_into: "À verser dedans"
       breadcrumb: Doublons
       same_name:
         title: "Même nom, fiches différentes"
@@ -1900,6 +1904,9 @@ fr:
           lapsed: "Sans adhésion jusqu'au %{until}"
           expired: "Fin de la dernière adhésion"
           number: "Numéro d'adhérent %{number}"
+      member_header:
+        archived_on: "Fiche archivée le %{date}. Elle n'apparaît plus dans la liste et son compte web est fermé."
+        account_closed_on: "Compte web fermé le %{date}."
       member_actions:
         renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
         view_contribution: "Voir cotisation"
@@ -1918,11 +1925,11 @@ fr:
         edit_information: "Modifier les informations"
         payment_history: "Voir les paiements"
         make_donation: "Enregistrer un don"
-        restore_user: "Restaurer l'utilisateur"
+        restore_user: "Restaurer la fiche"
         delete_blocked: "Suppression impossible (données financières)"
         delete_blocked_hint: "Cette personne a des adhésions actives ou des paiements. Annulez d'abord les adhésions pour pouvoir la supprimer."
         delete: "Supprimer"
-        delete_confirm: "Êtes-vous sûr de vouloir supprimer cette personne ?"
+        delete_confirm: "Archiver cette fiche ? Elle quitte la liste et son compte web est fermé. Un super admin peut la restaurer."
         back_to_list: "Retour à la liste"
       profiles:
         edit:
@@ -1944,9 +1951,7 @@ fr:
         edit_login_email: Modifier
       create:
         invalid_data_alert: 'Données invalides : %{details}'
-        success_person_user_membership: Personne, compte web et adhésion créés avec succès !
         success_person_user: Personne et compte web créés avec succès !
-        success_person_membership: Personne et adhésion créées avec succès !
         success_person_only: Personne créée avec succès !
         error_existing_web_account: Cette personne a déjà un compte web.
         error_email_required: Un email est obligatoire pour créer un compte web.
@@ -1955,8 +1960,8 @@ fr:
         person_deleted_notice: Personne supprimée avec succès.
         destruction_failed_alert_html: "❌ %{message}"
       restore:
-        restored_notice: Compte web restauré avec succès.
-        restore_failed_alert: Impossible de restaurer ce compte.
+        restored_notice: Fiche restaurée. Son compte web, s'il existe, est rouvert.
+        restore_failed_alert: Impossible de restaurer cette fiche.
       check_deletion_permissions:
         higher_privileges: Impossible de supprimer un membre avec des privilèges égaux ou supérieurs.
       attendances:
@@ -2357,6 +2362,7 @@ fr:
       group_offer_not_cheaper: "Le forfait « %{name} » ne fait plus payer moins : rechargez la page."
       group_offer_mismatch: "Le forfait « %{name} » demande %{expected} adhésions %{category} dans ce passage : il y en a %{count}."
       success: "Passage enregistré."
+      no_longer_sold: "« %{name} » n'est plus en vente. Rechargez la page pour voir les tarifs du moment."
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
       membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."
@@ -2868,6 +2874,7 @@ fr:
             without_membership: "↳ Jamais adhéré"
             with_user_account: Avec compte web
             without_user_account: Sans compte web
+            archived: Fiches archivées
     pages:
       about:
         page_title: Le Circographe - À propos

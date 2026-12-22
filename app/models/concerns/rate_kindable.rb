@@ -15,8 +15,4 @@ module RateKindable
       person.reduced_rate_eligible? ? all : joins(:rate).where(rates: { requires_reason: false })
     }
   end
-
-  def available_for?(person)
-    person.present? && (!requires_reason? || person.reduced_rate_eligible?)
-  end
 end

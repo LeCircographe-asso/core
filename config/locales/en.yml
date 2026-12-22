@@ -606,7 +606,7 @@ en:
           hint: "New records and new memberships"
         known:
           title: "Already known"
-          hint: "Nothing changed"
+          hint: "Nothing added twice"
         rejected:
           title: "To handle"
           hint: "Nothing is saved without your choice"
@@ -712,6 +712,7 @@ en:
           account: "Online account"
           attendance_id: "Attendance no."
           attendance_list_id: "List no."
+          sessions_refunded: "Sessions given back"
           contribution_id: "Contribution no."
           membership_id: "Membership no."
           payment_method: "Payment method"
@@ -745,6 +746,7 @@ en:
           user_updated: "Account edited"
           people_account_merged: "Records merged"
           person_archived: "Record archived"
+          person_restored: "Record restored"
           person_purged: "Test record deleted"
           import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
@@ -985,6 +987,9 @@ en:
           lapsed: "No membership until %{until}"
           expired: "Last membership ended"
           number: "Member number %{number}"
+      member_header:
+        archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
+        account_closed_on: "Web account closed on %{date}."
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
         view_contribution: "View contribution"
@@ -1003,11 +1008,11 @@ en:
         edit_information: "Edit details"
         payment_history: "View payments"
         make_donation: "Record a donation"
-        restore_user: "Restore user"
+        restore_user: "Restore the record"
         delete_blocked: "Cannot delete (financial records)"
         delete_blocked_hint: "This person has active memberships or payments. Cancel the memberships first to delete them."
         delete: "Delete"
-        delete_confirm: "Are you sure you want to delete this person?"
+        delete_confirm: "Archive this record? It leaves the list and its web account is closed. A super admin can restore it."
         back_to_list: "Back to the list"
       profiles:
         edit:
@@ -1032,9 +1037,7 @@ en:
           recorded: "Attendance recorded: %{name}."
       create:
         invalid_data_alert: "Invalid data: %{details}"
-        success_person_user_membership: "Person, web account and membership created!"
         success_person_user: "Person and web account created!"
-        success_person_membership: "Person and membership created!"
         success_person_only: "Person created!"
         error_existing_web_account: "This person already has a web account."
         error_email_required: "An email is required to create a web account."
@@ -1043,8 +1046,8 @@ en:
         person_deleted_notice: "Person deleted."
         destruction_failed_alert_html: "❌ %{message}"
       restore:
-        restored_notice: "Web account restored."
-        restore_failed_alert: "This account could not be restored."
+        restored_notice: "Record restored. Its web account, if any, is open again."
+        restore_failed_alert: "This record could not be restored."
       check_deletion_permissions:
         higher_privileges: "You cannot delete a member whose rights are equal to or higher than yours."
     contribution_formulas:
@@ -1576,7 +1579,9 @@ en:
     duplicates:
       index:
         title: "Duplicates"
-        subtitle: "Choose the record to keep, tick the others, then merge. Memberships, contributions, payments and attendances move to the kept record, and the ticked records are deleted. This cannot be undone."
+        subtitle: "Choose the record to keep, tick the ones to merge into it, then merge. The kept record receives the memberships, contributions, payments, attendances and former member numbers. It keeps its own details and only takes what it lacks from the others. Correct it first if needed. The merged records are deleted: this cannot be undone."
+        keep: "Record to keep"
+        merge_into: "Merge into it"
       breadcrumb: Duplicates
       same_name:
         title: "Same name, separate records"
@@ -1932,6 +1937,7 @@ en:
             without_membership: "↳ Never joined"
             with_user_account: With web account
             without_user_account: Without web account
+            archived: Archived records
           page_title: "Members"
           page_subtitle: "One place to manage people, memberships and contributions"
           statistics: "Statistics"
@@ -2378,6 +2384,7 @@ en:
       group_offer_not_cheaper: "The “%{name}” offer no longer costs less: reload the page."
       group_offer_mismatch: "The “%{name}” offer needs %{expected} %{category} memberships in this visit: there are %{count}."
       success: "Visit recorded."
+      no_longer_sold: "\"%{name}\" is no longer on sale. Reload the page to see the current prices."
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
       membership_already_covered: "%{name} already has an ongoing membership: nothing to buy."

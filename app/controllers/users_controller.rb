@@ -127,7 +127,6 @@ class UsersController < ApplicationController
   # The service saves its own copy of the record: show the form again with what was typed and its errors.
   def keep_refused_coordinates
     @user.person.assign_attributes(coordinate_params)
-    @user.person.skip_membership_validation = true
     @user.person.valid?
   end
 

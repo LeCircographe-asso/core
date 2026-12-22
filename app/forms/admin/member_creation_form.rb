@@ -35,11 +35,6 @@ module Admin
     attribute :email_address, :string
     attribute :system_role, :string, default: "no_role"
 
-    # Attributs pour l'adhésion
-    attribute :create_membership, :boolean, default: false
-    attribute :membership_type_id, :integer
-    attribute :payment_method, :string, default: "cash"
-
     # ID de personne existante (si on crée un compte pour une personne existante)
     attribute :person_id, :integer
 
@@ -47,8 +42,6 @@ module Admin
 
     validates :email_address, presence: true, if: -> { create_web_account == true }
     validates :system_role, inclusion: { in: %w[super_admin admin volunteer no_role] }
-    validates :membership_type_id, presence: true, if: :membership_requested?
-    validates :payment_method, inclusion: { in: %w[cash card cheque transfer offered] }
     validate :system_role_assignable_by_current_user
 
     def call
@@ -63,9 +56,7 @@ module Admin
         newsletter_subscribed: newsletter_subscribed,
         newsletter_source: "admin",
         create_user_account: create_web_account,
-        user_params: user_creation_params(compact: true),
-        create_membership: membership_requested?,
-        membership_params: membership_creation_params
+        user_params: user_creation_params(compact: true)
       ).call
 
       if result.success?
@@ -118,20 +109,6 @@ module Admin
       compact ? payload.compact_blank : payload
     end
 
-    def membership_creation_params
-      return {} unless membership_requested?
-
-      {
-        membership_type_id: membership_type_id,
-        payment_method: payment_method,
-        recorded_by_id: Current.user&.id
-      }.compact_blank
-    end
-
-    def membership_requested?
-      create_membership || membership_type_id.present?
-    end
-
     # Le formulaire admin whiteliste system_role sans distinguer qui édite (cf.
     # User#assignable_roles) — revalidation ici pour empêcher un admin non
     # super_admin d'attribuer un rôle au-delà de ce qu'il a le droit de distribuer.
@@ -161,12 +138,8 @@ module Admin
     end
 
     def translate_success_message(result)
-      if result.user && result.membership
-        I18n.t("admin.members.create.success_person_user_membership")
-      elsif result.user
+      if result.user
         I18n.t("admin.members.create.success_person_user")
-      elsif result.membership
-        I18n.t("admin.members.create.success_person_membership")
       else
         I18n.t("admin.members.create.success_person_only")
       end

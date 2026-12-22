@@ -91,13 +91,12 @@ module Admin
     end
 
     def restore
-      @person = Person.find(params.expect(:id))
-      @user = User.unscoped.find_by!(person_id: @person.id)
+      result = Accounts::Restorer.new(person_id: params.expect(:id), restored_by_id: current_user.id).call
 
-      if @user.update(deleted: false, deleted_at: nil)
-        redirect_to admin_members_path, notice: t(".restored_notice")
+      if result.success?
+        redirect_to admin_member_path(result.person), status: :see_other, notice: t(".restored_notice")
       else
-        redirect_to admin_members_path, alert: t(".restore_failed_alert")
+        redirect_to admin_members_path, status: :see_other, alert: t(".restore_failed_alert")
       end
     end
 

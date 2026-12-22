@@ -10,18 +10,6 @@ class MemberNumberHistory < ApplicationRecord
 
   scope :current, -> { where(replaced_at: nil) }
   scope :historical, -> { where.not(replaced_at: nil) }
-  scope :by_year, ->(year) { where(year: year) }
-  scope :by_type, ->(type) { where(membership_type: type) }
-
-  # Retourne le numéro d'adhérent actuel pour une Person
-  def self.current_for_person(person)
-    where(person: person, replaced_at: nil).first
-  end
-
-  # Retourne l'historique complet pour une Person
-  def self.history_for_person(person)
-    where(person: person).order(:assigned_at)
-  end
 
   # Marque ce numéro comme remplacé
   def mark_as_replaced!
@@ -42,13 +30,5 @@ class MemberNumberHistory < ApplicationRecord
   # Retourne les détails du numéro
   def parsed_number
     MemberNumbers.parse(member_number)
-  end
-
-  # Affiche le numéro de manière lisible
-  def formatted_number
-    parsed = parsed_number
-    return member_number unless parsed
-
-    "#{parsed[:year]} - #{parsed[:type]} - ##{parsed[:number]}"
   end
 end

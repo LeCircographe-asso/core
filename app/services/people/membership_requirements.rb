@@ -43,10 +43,7 @@ module People
       person.birth_date.blank?
     end
 
-    # D'après la date : is_minor n'est recalculé qu'à l'enregistrement, il reste vrai après les 18 ans.
-    def minor?
-      Person.minor_birth_date?(person.birth_date)
-    end
+    delegate :minor?, to: :person
 
     def emergency_contact_missing?
       CONTACT_FIELDS.any? { |field| person[field].blank? }
