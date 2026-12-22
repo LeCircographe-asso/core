@@ -2,8 +2,8 @@
     [libellé, chiffre, détails, adresse] ; les détails en alerte sont ceux qui demandent une relance. %>
 <% scope = "admin.dashboard.stats" %>
 <% cards = [
-     [ :memberships, stats[:memberships_active], stats[:memberships_by_category].map { |category, count| "#{category.name} #{count}" }.join(" · "), admin_members_path ],
-     [ :to_renew, stats[:memberships_expiring_30], t("#{scope}.expired", count: stats[:memberships_expired]), admin_members_path ],
+     [ :memberships, stats[:memberships_active], stats[:memberships_by_category].map { |category, count| "#{category.name} #{count}" }.join(" · "), admin_members_path(filter: "with_active_membership") ],
+     [ :to_renew, stats[:memberships_expiring_30], t("#{scope}.expired", count: stats[:memberships_expired]), admin_members_path(filter: "with_expiring_membership") ],
      [ :contributions, stats[:contributions_active], nil, nil ],
      [ :revenue, euros(stats[:revenue_month_cents], decimals: false), t("#{scope}.revenue_hint"), nil ],
      [ :people, stats[:persons], t("#{scope}.people_hint", accounts: stats[:users], today: stats[:new_members_today]), admin_members_path ]
