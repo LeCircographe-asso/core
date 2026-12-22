@@ -996,6 +996,7 @@ fr:
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
           site_setting_updated: "Réglage du site changé"
+          member_contact_revealed: "Coordonnées d'un adhérent affichées"
           user_account_closed: "Compte fermé par la personne"
           person_restored: "Fiche restaurée"
           person_purged: "Fiche de test supprimée"
@@ -2010,6 +2011,9 @@ fr:
         contact_email: Email
         login_email: Email de connexion
         edit_login_email: Modifier
+        reveal_contact: Afficher les coordonnées
+        reveal_contact_hint: "Coordonnées masquées. Les afficher est noté au journal."
+        hidden_value: masqué
       create:
         invalid_data_alert: 'Données invalides : %{details}'
         success_person_user: Personne et compte web créés avec succès !

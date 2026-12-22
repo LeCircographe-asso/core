@@ -69,6 +69,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Modifier l'email de connexion d'un membre (`Admin::Members::AccountsController`) | ✅ (rang inférieur) | ✅ (rang inférieur) | ❌ |
 | Inviter à activer l'espace (lien envoyé à l'email de la fiche, `accounts.invite`) | ✅ | ✅ | ✅ |
 | Supprimer/archiver un membre | ✅ (si rôle inférieur) | ✅ (si rôle inférieur) | ❌ |
+| Voir les coordonnées d'un membre (email, téléphone, adresse, date de naissance) — `members.read_contact` | ✅ | ✅ | Sur demande, fiche par fiche : bouton « Afficher les coordonnées », noté au journal (`member.contact_revealed`). Listes et registres : numéro d'adhérent à la place de l'email. La recherche par email ou téléphone reste possible. |
 | Restaurer un compte archivé | ✅ | ❌ | ❌ |
 
 > Un admin ne peut pas supprimer un user avec un rôle ≥ au sien (`has_higher_permissions?`).

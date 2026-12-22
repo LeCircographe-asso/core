@@ -3,16 +3,25 @@
 module Admin
   module Members
     class MemberInfoComponent < ViewComponent::Base
-      def initialize(user:, person:, is_person_without_user: false, current_user: nil)
+      def initialize(user:, person:, is_person_without_user: false, current_user: nil, contact_visible: true)
         @user = user
         @person = person
         @is_person_without_user = is_person_without_user
         @current_user = current_user
+        @contact_visible = contact_visible
       end
 
       private
 
-      attr_reader :user, :person, :is_person_without_user, :current_user
+      attr_reader :user, :person, :is_person_without_user, :current_user, :contact_visible
+
+      # A contact detail, or dots when it is shown on request only (ContactPrivacyHelper).
+      def sensitive(value)
+        return value if contact_visible
+
+        content_tag(:span, "•••", class: "text-gray-400", title: t("admin.members.member_info.hidden_value"),
+                                  aria: { label: t("admin.members.member_info.hidden_value") })
+      end
 
       def display_value(value)
         value.presence || content_tag(:span, "Non renseigné", class: "text-gray-400 italic")
