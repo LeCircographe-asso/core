@@ -1877,6 +1877,7 @@ en:
         down_to_main: Scroll to main content
       footer:
         newsletter_cta: Stay informed by subscribing to our newsletter
+        manage_newsletter: Manage my newsletter
         email_placeholder: Your email address
         sign_up: Sign up
         discover: Discover
@@ -2651,12 +2652,23 @@ en:
       destroy_failed_alert: Your account could not be closed. Please contact the association.
       staff_account_alert: Team accounts are closed by an administrator.
     newsletter_signup:
-      success: "Noted! If this address had unsubscribed, it receives an email to confirm."
+      success: "Noted! If this address is not subscribed yet, it receives an email: click its link to confirm."
       email_blank_alert: "Please enter a valid email address."
       manage_newsletter_notice: "Manage your newsletter here, with the switch."
       rate_limited: "Too many sign-ups. Try again in an hour."
     unsubscribe_by_token:
       invalid_token_alert: "This unsubscribe link is not valid."
+    newsletter_confirmation:
+      page_title: "Le Circographe - Confirm the newsletter"
+      heading: "Confirm your newsletter subscription"
+      intro: "You will receive the Circographe newsletter at %{email}."
+      button: "Confirm my subscription"
+      note: "Every newsletter has a link to unsubscribe."
+    newsletter_unsubscription:
+      page_title: "Le Circographe - Unsubscribe from the newsletter"
+      heading: "Unsubscribe from the newsletter?"
+      intro: "The address %{email} will no longer receive the Circographe newsletter."
+      button: "Unsubscribe"
     confirm_newsletter:
       success: "Your newsletter subscription is confirmed."
       invalid_token_alert: "This link is no longer valid. Sign up again at the bottom of the page."
@@ -2893,7 +2905,8 @@ en:
     newsletter_mailer:
       confirm:
         subject: "Confirm your newsletter subscription"
-        intro: "You had unsubscribed from our newsletter, and this address has just been entered again on the site. To receive the newsletter, confirm:"
+        intro: "This address has just been entered on our site to receive the Circographe newsletter. To receive it, confirm:"
+        unsubscribe: "Every newsletter has a link to unsubscribe."
         button: "Confirm my subscription"
         ignore: "If this was not you, ignore this email: you will receive nothing."
     user_mailer:

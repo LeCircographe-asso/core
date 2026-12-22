@@ -23,10 +23,11 @@ RSpec.describe "Registrations", type: :request do
   end
 
   describe "POST /registration" do
-    it "creates the record with the normalized email, subscribes the newsletter and emails the activation link" do
+    it "creates the record with the normalized email, emails the activation link and asks to confirm the newsletter" do
       expect { post registration_path, params: params }.to change(Person, :count).by(1)
-        .and change(NewsletterSubscriber, :count).by(1)
         .and have_enqueued_mail(AccountActivationMailer, :invite)
+        .and have_enqueued_mail(NewsletterMailer, :confirm).with("jeanne@example.com")
+        .and not_change(NewsletterSubscriber, :count)
 
       person = Person.find_by!(email: "jeanne@example.com")
       expect(person).to have_attributes(first_name: "Jeanne", last_name: "Dupont", user: nil)

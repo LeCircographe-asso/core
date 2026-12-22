@@ -14,7 +14,7 @@ class UsersController < ApplicationController
   # - SessionsController: Handling login/logout
   rate_limit to: 10, within: 1.hour, only: :newsletter_signup,
              with: -> { redirect_back_or_to root_path, alert: I18n.t("users.newsletter_signup.rate_limited") }
-  before_action :require_authentication, except: %i[newsletter_signup confirm_newsletter unsubscribe_by_token]
+  before_action :require_authentication, except: %i[newsletter_signup newsletter_confirmation confirm_newsletter newsletter_unsubscription unsubscribe_by_token]
   before_action :set_user, only: %i[show update destroy]
 
   # User profile view
@@ -97,23 +97,34 @@ class UsersController < ApplicationController
     redirect_back_or_to(root_path, flash: { (result.success? ? :notice : :alert) => result.message })
   end
 
-  # Lien de l'email envoyé à une adresse désinscrite qui veut revenir (People::NewsletterSignup).
-  def confirm_newsletter
-    subscriber = NewsletterSubscriber.find_by_token_for(:resubscription, params[:token])
-    return redirect_to(root_path, alert: t(".invalid_token_alert")) unless subscriber
-
-    subscriber.resubscribe!
-    redirect_to root_path, notice: t(".success")
+  # Lien de l'email de confirmation (People::NewsletterSignup). La page ne fait que proposer le bouton :
+  # un lien ouvert par un antivirus de messagerie n'inscrit personne.
+  def newsletter_confirmation
+    @email = People::NewsletterConfirmation.new(params[:token]).email
+    redirect_to(root_path, alert: t("users.confirm_newsletter.invalid_token_alert")) unless @email
   end
 
-  # Handle token-based unsubscription (public access from emails)
+  def confirm_newsletter
+    if People::NewsletterConfirmation.new(params[:token]).call
+      redirect_to root_path, status: :see_other, notice: t(".success")
+    else
+      redirect_to root_path, status: :see_other, alert: t(".invalid_token_alert")
+    end
+  end
+
+  # Lien de désinscription des emails et de l'export : une page avec un bouton, pour la même raison.
+  def newsletter_unsubscription
+    @subscriber = NewsletterSubscriber.find_by(unsubscribe_token: params[:token])
+    redirect_to(root_path, alert: t("users.unsubscribe_by_token.invalid_token_alert")) unless @subscriber
+  end
+
   def unsubscribe_by_token
     subscriber = NewsletterSubscriber.find_by(unsubscribe_token: params[:token])
     if subscriber
       subscriber.unsubscribe!
-      redirect_to page_path("newsletter_unsubscribe_success")
+      redirect_to page_path("newsletter_unsubscribe_success"), status: :see_other
     else
-      redirect_to root_path, alert: t(".invalid_token_alert")
+      redirect_to root_path, status: :see_other, alert: t(".invalid_token_alert")
     end
   end
 

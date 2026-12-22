@@ -2225,12 +2225,23 @@ fr:
       destroy_failed_alert: "Impossible de fermer ton compte. Contacte l'association."
       staff_account_alert: Un compte d'équipe est fermé par un administrateur.
     newsletter_signup:
-      success: "C'est noté ! Si cette adresse s'était désinscrite, elle reçoit un email pour confirmer."
+      success: "C'est noté ! Si cette adresse n'est pas déjà inscrite, elle reçoit un email : clique sur son lien pour confirmer."
       email_blank_alert: "Indique une adresse email valide."
       manage_newsletter_notice: "Gère ta newsletter ici, avec l'interrupteur."
       rate_limited: "Trop d'inscriptions. Réessaie dans une heure."
     unsubscribe_by_token:
       invalid_token_alert: "Ce lien de désinscription n'est pas valide."
+    newsletter_confirmation:
+      page_title: "Le Circographe - Confirmer la newsletter"
+      heading: "Confirmer ton inscription à la newsletter"
+      intro: "Tu vas recevoir la newsletter du Circographe à l'adresse %{email}."
+      button: "Confirmer mon inscription"
+      note: "Chaque newsletter contient un lien pour te désinscrire."
+    newsletter_unsubscription:
+      page_title: "Le Circographe - Se désinscrire de la newsletter"
+      heading: "Te désinscrire de la newsletter ?"
+      intro: "L'adresse %{email} ne recevra plus la newsletter du Circographe."
+      button: "Me désinscrire"
     confirm_newsletter:
       success: "Ton inscription à la newsletter est confirmée."
       invalid_token_alert: "Ce lien n'est plus valable. Inscris-toi à nouveau en bas de page."
@@ -2604,7 +2615,8 @@ fr:
     newsletter_mailer:
       confirm:
         subject: "Confirme ton inscription à la newsletter"
-        intro: "Tu t'étais désinscrit·e de notre newsletter, et cette adresse vient d'être saisie à nouveau sur le site. Pour recevoir la newsletter, confirme :"
+        intro: "Cette adresse vient d'être saisie sur notre site pour recevoir la newsletter du Circographe. Pour la recevoir, confirme :"
+        unsubscribe: "Chaque newsletter contient un lien pour te désinscrire."
         button: "Confirmer mon inscription"
         ignore: "Si ce n'est pas toi, ignore cet email : tu ne recevras rien."
     user_mailer:
@@ -2793,6 +2805,7 @@ fr:
         down_to_main: Descendre au contenu principal
       footer:
         newsletter_cta: Reçois les prochaines dates par la newsletter
+        manage_newsletter: Gérer ma newsletter
         email_placeholder: Ton adresse e-mail
         sign_up: S'inscrire
         discover: Découvrir

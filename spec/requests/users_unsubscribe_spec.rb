@@ -2,26 +2,30 @@
 
 require "rails_helper"
 
-RSpec.describe "Users#unsubscribe_by_token", type: :request do
-  describe "GET /newsletter/unsubscribe/:token" do
-    context "with a valid token" do
-      let(:subscriber) { create(:newsletter_subscriber, :subscribed) }
+RSpec.describe "Newsletter unsubscription by link", type: :request do
+  let(:subscriber) { create(:newsletter_subscriber, :subscribed) }
 
-      it "is accessible without authentication and unsubscribes the subscriber" do
-        get newsletter_unsubscribe_path(token: subscriber.unsubscribe_token)
+  it "shows a button without signing in, and unsubscribes nobody on the link alone" do
+    get newsletter_unsubscribe_path(token: subscriber.unsubscribe_token)
 
-        expect(response).to redirect_to(page_path("newsletter_unsubscribe_success"))
-        expect(subscriber.reload).not_to be_subscribed
-      end
-    end
+    expect(response).to have_http_status(:success)
+    expect(response.body).to include(subscriber.email, I18n.t("users.newsletter_unsubscription.button"))
+    expect(subscriber.reload).to be_subscribed
+  end
 
-    context "with an invalid token" do
-      it "redirects to root with an alert instead of raising" do
-        get newsletter_unsubscribe_path(token: "does-not-exist")
+  it "unsubscribes on the button" do
+    post newsletter_unsubscribe_path(token: subscriber.unsubscribe_token)
 
-        expect(response).to redirect_to(root_path)
-        expect(flash[:alert]).to be_present
-      end
-    end
+    expect(response).to redirect_to(page_path("newsletter_unsubscribe_success"))
+    expect(subscriber.reload).not_to be_subscribed
+  end
+
+  it "redirects a made-up link to the home page with an alert" do
+    get newsletter_unsubscribe_path(token: "does-not-exist")
+    expect(response).to redirect_to(root_path)
+    expect(flash[:alert]).to be_present
+
+    post newsletter_unsubscribe_path(token: "does-not-exist")
+    expect(response).to redirect_to(root_path)
   end
 end

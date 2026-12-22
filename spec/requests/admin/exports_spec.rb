@@ -44,6 +44,14 @@ RSpec.describe 'Admin::Exports', type: :request do
         expect(response.body).to include('Alice')
       end
 
+      it 'gives each newsletter subscriber its unsubscribe link' do
+        subscriber = create(:newsletter_subscriber, :subscribed)
+
+        get newsletter_subscribed_admin_exports_path
+
+        expect(response.body).to include(subscriber.email, newsletter_unsubscribe_url(token: subscriber.unsubscribe_token))
+      end
+
       it 'lists CRM exports on the index' do
         get admin_exports_path
 

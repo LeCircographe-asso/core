@@ -25,6 +25,8 @@ module Web
 
       person = Person.active.find_by(email: email) || create_person
       People::AccountInviter.new(person: person).call if person
+      # The address is not proven yet: the newsletter asks its own confirmation, known record or not.
+      People::NewsletterSignup.new(email: email, source: "web").call if newsletter_subscribed
       true
     end
 
@@ -32,8 +34,7 @@ module Web
 
     def create_person
       result = People::PersonCreator.new(
-        first_name: first_name.strip, last_name: last_name.strip, email: email,
-        newsletter_subscribed: newsletter_subscribed, newsletter_source: "web"
+        first_name: first_name.strip, last_name: last_name.strip, email: email
       ).call
       return result.person if result.success?
 

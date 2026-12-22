@@ -2,7 +2,8 @@
 
 module People
   # Inscription à la newsletter depuis le site. Une adresse valide reçoit toujours la même réponse : on ne dit
-  # pas qui est déjà inscrit. Une adresse désinscrite doit confirmer par email, n'importe qui peut la saisir.
+  # pas qui est déjà inscrit. Personne n'est inscrit ici : l'adresse reçoit un email, et seule la personne
+  # qui la lit confirme (People::NewsletterConfirmation). Une adresse déjà inscrite ne reçoit rien.
   class NewsletterSignup < BaseService
     attribute :email, :string
     attribute :source, :string, default: "web"
@@ -16,24 +17,9 @@ module People
     def call
       return failure(I18n.t("users.newsletter_signup.email_blank_alert")) unless valid?
 
-      existing = NewsletterSubscriber.find_by(email:)
-      if existing.nil?
-        subscribe
-      elsif !existing.subscribed?
-        NewsletterMailer.confirm(existing).deliver_later
-      end
+      NewsletterMailer.confirm(email).deliver_later unless NewsletterSubscriber.subscribed.exists?(email:)
 
       success(message: I18n.t("users.newsletter_signup.success"))
-    end
-
-    private
-
-    def subscribe
-      subscriber = NewsletterSubscriber.create!(email:, subscribed: true, source:, person: Person.find_by(email:))
-      ActiveSupport::Notifications.instrument("people.newsletter_signed_up", email:, person_id: subscriber.person_id,
-                                                                             subscriber_id: subscriber.id, source:)
-    rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
-      raise unless NewsletterSubscriber.exists?(email:) # sent twice: the first one did the job
     end
   end
 end

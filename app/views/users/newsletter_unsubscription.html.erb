@@ -1,0 +1,8 @@
+<% scope = "users.newsletter_unsubscription" %>
+<% content_for :title, t("#{scope}.page_title") %>
+
+<section class="public-surface mx-auto mb-12 w-full max-w-2xl space-y-4 p-6 text-center sm:p-10">
+  <h1 class="panel-title text-balance"><%= t("#{scope}.heading") %></h1>
+  <p class="text-base leading-relaxed text-gray-700 sm:text-lg"><%= t("#{scope}.intro", email: @subscriber.email) %></p>
+  <%= button_to t("#{scope}.button"), newsletter_unsubscribe_path(token: params[:token]), method: :post, class: "btn-primary mt-2" %>
+</section>
