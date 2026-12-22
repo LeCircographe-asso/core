@@ -95,7 +95,7 @@ module Ops
       "contribution_formulas" => PUBLIC, "events" => PUBLIC, "exceptional_closures" => PUBLIC, "faqs" => PUBLIC,
       "feature_flag_changes" => PUBLIC, "gallery_albums" => PUBLIC, "gallery_photos" => PUBLIC, "group_offers" => PUBLIC,
       "membership_categories" => PUBLIC, "membership_types" => PUBLIC, "milestones" => PUBLIC, "partners" => PUBLIC,
-      "payment_lines" => PUBLIC, "price_change_logs" => PUBLIC, "rates" => PUBLIC, "tags" => PUBLIC
+      "payment_lines" => PUBLIC, "price_change_logs" => PUBLIC, "rates" => PUBLIC, "site_settings" => PUBLIC, "tags" => PUBLIC
     }.freeze
 
     # Files attached to deleted rows: the rows go, and so do their blobs (the files are never copied).
