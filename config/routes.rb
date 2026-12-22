@@ -177,7 +177,7 @@ Rails.application.routes.draw do
   resources :bug_reports, only: %i[create]
   resource :session, only: %i[new create destroy]
   resources :passwords, only: %i[new create edit update], param: :token do
-    get :request_reset, on: :collection
+    post :request_reset, on: :collection
   end
   resource :registration, only: %i[new create]
   # Première connexion : demander le lien (new/create), puis choisir son mot de passe (edit/update).
