@@ -2950,6 +2950,13 @@ fr:
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
+          quick_filters:
+            label: "Filtres rapides"
+            all: "Tous"
+            members: "Adhérents"
+            expiring: "Expire bientôt"
+            expired: "Adhésion expirée"
+            without_account: "Sans compte"
           filters:
             all: Tous les membres
             with_active_membership: Adhérents
