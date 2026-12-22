@@ -15,7 +15,7 @@ RSpec.describe Permissions do
     opening_hours.manage exceptional_closures.manage
     exports.run imports.run duplicates.merge bug_reports.review donation_receipts.issue journal.read
   ]
-  super_admin_only = %w[members.restore feature_flags.manage data_health.review audience.read sumup_trial.run].freeze
+  super_admin_only = %w[stored_data.delete members.restore feature_flags.manage data_health.review audience.read sumup_trial.run].freeze
 
   {
     "super_admin" => front_desk + admin_only + super_admin_only,

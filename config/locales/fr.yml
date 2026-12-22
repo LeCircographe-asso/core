@@ -366,6 +366,12 @@ fr:
               password_too_long: "est trop long (72 caractères au maximum, un peu moins avec des accents)"
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : il en faut un autre"
   admin:
+    stored_data:
+      delete: "Supprimer définitivement"
+      delete_file: "Supprimer le fichier importé"
+      confirm: "Supprimer définitivement ? Cette action ne peut pas être annulée."
+      confirm_file: "Supprimer le fichier importé ? L'import et ses lignes restent visibles. Cette action ne peut pas être annulée."
+      deleted: "Supprimé."
     shared:
       form_actions:
         cancel: "Annuler"
@@ -992,6 +998,8 @@ fr:
           person_purged: "Fiche de test supprimée"
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
+          stored_data_deleted: "Donnée supprimée par un super admin"
+          stored_data_purged: "Données de plus d'un an effacées"
           feature_flag_switched: "Fonctionnalité changée"
     mail_audience:
       team_only: "Emails : équipe seulement. Les membres ne reçoivent aucun email (invitation, reçu de don, rappel)."

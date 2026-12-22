@@ -4,6 +4,7 @@ module Admin
   # Boîte de réception du formulaire de contact (lot 2, C1) : lecture et « traité ».
   class ContactMessagesController < BaseController
     require_permission "contact_messages.manage"
+    require_permission "stored_data.delete", only: :destroy
     before_action :set_breadcrumbs
 
     def index
@@ -24,6 +25,11 @@ module Admin
       contact_message = ContactMessage.find(params.expect(:id))
       contact_message.mark_handled!(by: Current.user)
       redirect_to admin_contact_messages_path, notice: t(".success"), status: :see_other
+    end
+
+    def destroy
+      DataRetention.delete!(ContactMessage.find(params.expect(:id)), by: Current.user)
+      redirect_to admin_contact_messages_path(status: "all"), notice: t("admin.stored_data.deleted"), status: :see_other
     end
 
     private

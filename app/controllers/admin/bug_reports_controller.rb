@@ -3,7 +3,8 @@
 module Admin
   class BugReportsController < BaseController
     require_permission "bug_reports.review"
-    before_action :set_bug_report, only: :update
+    require_permission "stored_data.delete", only: :destroy
+    before_action :set_bug_report, only: %i[update destroy]
 
     # "open" (what is left to handle) is the default; an unknown value falls back to it.
     STATUS_FILTERS = [ "open", *BugReport.statuses.keys, "all" ].freeze
@@ -33,6 +34,11 @@ module Admin
       # le <select> n'en propose jamais, mais une requête PATCH forgée à la main ne doit pas
       # planter en 500 pour autant.
       redirect_to filtered_list_path, alert: t(".invalid_status")
+    end
+
+    def destroy
+      DataRetention.delete!(@bug_report, by: Current.user)
+      redirect_to filtered_list_path, notice: t("admin.stored_data.deleted"), status: :see_other
     end
 
     # Mostly bots trying addresses. Only the new ones: a report in progress is being looked at by someone.

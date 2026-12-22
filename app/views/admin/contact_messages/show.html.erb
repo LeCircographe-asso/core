@@ -33,6 +33,10 @@
               <%= button_to t("#{scope}.mark_handled"), handle_admin_contact_message_path(message), method: :patch, class: "admin-btn-secondary" %>
             <% end %>
           <% end %>
+          <% if current_user.can?("stored_data.delete") %>
+            <%= button_to t("admin.stored_data.delete"), admin_contact_message_path(message), method: :delete,
+                  form: { data: { turbo_confirm: t("admin.stored_data.confirm") } }, class: "touch-target text-sm font-medium text-red-700 underline underline-offset-2" %>
+          <% end %>
           <% if message.handled? %>
             <p class="text-sm text-green-700">
               <%= t("#{scope}.handled_by", name: message.handled_by_user&.person&.full_name || "—", date: l(message.handled_at, format: :short)) %>

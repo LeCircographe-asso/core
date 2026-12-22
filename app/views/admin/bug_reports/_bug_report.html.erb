@@ -64,6 +64,10 @@
               data: { controller: "auto-submit", action: "change->auto-submit#submit" },
               class: "block w-full rounded-md border-gray-300 text-sm focus:border-brand-accent focus:ring-brand-accent max-sm:min-h-11 max-sm:text-base" } %>
     <% end %>
+    <% if current_user.can?("stored_data.delete") %>
+      <%= button_to t("admin.stored_data.delete"), admin_bug_report_path(bug_report, filter_status: status, filter_kind: kind), method: :delete,
+            form: { class: "mt-2", data: { turbo_confirm: t("admin.stored_data.confirm") } }, class: "touch-target text-sm font-medium text-red-700 underline underline-offset-2" %>
+    <% end %>
     <% if bug_report.updated_by_user.present? %>
       <p class="mt-1 text-xs text-gray-500"><%= t("admin.bug_reports.handled_by", name: bug_report.updated_by_user.full_name) %></p>
     <% end %>

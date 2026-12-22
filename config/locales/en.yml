@@ -129,6 +129,12 @@ en:
     update:
       success: "Your account is active. Welcome!"
   admin:
+    stored_data:
+      delete: "Delete for good"
+      delete_file: "Delete the imported file"
+      confirm: "Delete for good? This cannot be undone."
+      confirm_file: "Delete the imported file? The import and its rows stay visible. This cannot be undone."
+      deleted: "Deleted."
     shared:
       form_actions:
         cancel: "Cancel"
@@ -755,6 +761,8 @@ en:
           person_purged: "Test record deleted"
           import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
+          stored_data_deleted: "Stored data deleted by a super admin"
+          stored_data_purged: "Data older than a year erased"
           feature_flag_switched: "Feature switched"
     mail_audience:
       team_only: "Emails: team only. Members receive no email (invitation, donation receipt, reminder)."

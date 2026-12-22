@@ -29,7 +29,9 @@ Rails.application.routes.draw do
     resources :dashboard, only: %i[index], path: "dashboard"
     resource :recent_activity, only: :show
     resources :imports, only: %i[index create]
-    resources :import_runs, only: :show
+    resources :import_runs, only: :show do
+      delete :file, on: :member
+    end
     resources :import_rows, only: :update do
       resource :correction, only: %i[edit update], module: :import_rows
     end
@@ -39,10 +41,10 @@ Rails.application.routes.draw do
     end
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
-    resources :bug_reports, only: %i[index update] do
+    resources :bug_reports, only: %i[index update destroy] do
       patch :close_not_found, on: :collection
     end
-    resources :contact_messages, only: %i[index show] do
+    resources :contact_messages, only: %i[index show destroy] do
       patch :handle, on: :member
     end
     resources :room_bookings, except: %i[destroy] do
