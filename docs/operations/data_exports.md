@@ -62,7 +62,9 @@ consciemment.
 ## Sécurité / RGPD
 
 - Chaque export est tracé : log `[export.audit] user_id=… export=… version=… from=… to=… rows=…`
-  et notification `export.admin` (`ActiveSupport::Notifications`), à brancher sur le futur journal
-  d'audit super_admin.
+  et notification `export.admin` (`ActiveSupport::Notifications`), écrite au journal (`JournalEntry`).
+  Les deux exports plus anciens, « Tous les utilisateurs » (`Exports::People`) et « Newsletter »
+  (`Exports::NewsletterSubscribers`), passent par le même chemin depuis le 2026-12-22 : mêmes colonnes
+  et mêmes noms de fichiers qu'avant, hors catalogue.
 - Les valeurs commençant par `= + - @` sont préfixées d'une apostrophe (injection de formules tableur).
 - Les fichiers contiennent des données personnelles : ne pas les stocker hors des outils de l'asso.

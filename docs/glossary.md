@@ -2,7 +2,7 @@
 
 > **Statut** : stable (canonique)
 > **Public cible** : contributeur, métier
-> **Dernière vérification** : 2026-12-01
+> **Dernière vérification** : 2026-12-22
 > **Sources de vérité** : `app/models/*.rb`, `db/schema.rb`.
 
 > **Source de vérité unique** pour le vocabulaire du domaine. Toute nouvelle PR (code, doc, UI, tests) doit utiliser ce vocabulaire. Les termes listés en section « Termes interdits » sont rejetés en revue.
@@ -43,8 +43,13 @@
   | --- | --- | --- |
   | Adhérent | `:ongoing` | adhésion en cours |
   | Expire bientôt | `:expiring_soon` | en cours, se termine dans `Membership::EXPIRING_WINDOW` (30 jours) |
-  | Expirée | `:expired` | non adhérent ayant déjà eu une adhésion (`Person.with_expired_membership`) |
+  | Expirée | `:expired` | non adhérent dont la dernière adhésion est arrivée à son terme |
+  | Annulée | `:cancelled` | non adhérent dont la dernière adhésion a été arrêtée par l'équipe avant sa date de fin (statut `inactive`, `ended_at` à venir) |
   | Jamais adhéré | `:none` | aucune adhésion (`Person.without_membership`) |
+
+  Le filtre de la liste « Expirée » (`Person.with_expired_membership`) regroupe « Expirée » et « Annulée » : tout non adhérent ayant déjà eu une adhésion.
+
+- **Badge de la fiche** (`MembershipTypeBadgeComponent`) : « Adhérent », suivi du nom de la catégorie quand ce n'est pas l'adhésion de base (« Adhérent Cirque »). Lu sur la catégorie, jamais sur le nom libre du type.
 
 - **À éviter** :
   - Déduire « adhérent » du seul statut `active` en base : aucun job ne le repasse à `expired` à la date de fin. Toujours passer par `Membership.ongoing`.
@@ -99,7 +104,7 @@
 #### Cotisation — `Contribution`
 - **Définition** : instance achetée par une `Person`, dérivée d'une `ContributionFormula`. Matérialise le droit d'accès cirque effectivement payé.
   - À séances : `sessions_remaining` démarre à `sessions_count`. Illimitée : `sessions_remaining = nil`.
-  - Avec durée : expire le soir du dernier jour, de date à date. Sans durée : `expires_at = nil` (Pack 10).
+  - Avec durée : expire le soir du dernier jour, de date à date. Sans durée : `expires_at = nil` (Pack 10) — décision du 2026-12-22 : un Pack 10 n'expire jamais ; une date saisie ou importée sur une formule sans durée est retirée à l'enregistrement.
   - Day : usage unique, `sessions_remaining` vaut `1` puis `0`, expiration à la fin du jour d'achat.
 - **Cycle de vie** : créée via `People::ContributionCreator`. Suspension automatique si l'adhésion Cirque expire ; réactivation à la souscription d'une nouvelle adhésion active.
 - **Règles d'upgrade** :
@@ -160,6 +165,7 @@
 - **Définition** : trace de présence d'une `Person` (entraînement libre quotidien, listes de présence). Ne pas confondre avec l'**intérêt pour un événement** (`EventInterest`), qui n'est pas une présence.
 - **Règles** :
   - Unicité `person_id + date`. Décrémente la cotisation utilisée (`Contribution#use_session!`) si applicable.
+  - Auteur du pointage : `Attendance#recorded_by` (colonne `user_id`), rempli depuis le 2026-12-22 ; vide pour les présences antérieures et importées.
   - Lien vers `Event` par sa liste (`AttendanceList#event`).
 
 #### Liste de présence — `AttendanceList`
