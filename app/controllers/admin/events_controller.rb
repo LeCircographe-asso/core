@@ -29,7 +29,7 @@ module Admin
       @event = Event.new(event_params.merge(creator: Current.user))
 
       if @event.save
-        redirect_to admin_events_path, notice: t(".created")
+        redirect_to admin_events_path, notice: [ t(".created"), helpers.event_room_warning(@event) ].compact.join(" ")
       else
         render :new, status: :unprocessable_content
       end
@@ -38,7 +38,7 @@ module Admin
     def update
       @event = Event.find_by_param!(params.expect(:id))
       if @event.update(event_params)
-        redirect_to event_path(@event), notice: t(".updated")
+        redirect_to event_path(@event), notice: [ t(".updated"), helpers.event_room_warning(@event) ].compact.join(" ")
       else
         render :edit, status: :unprocessable_content
       end

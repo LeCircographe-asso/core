@@ -2578,6 +2578,7 @@ fr:
       title: "À vérifier sur ces dates"
       booking: "Autre réservation : %{name}, le %{dates}"
       event: "Événement : %{name}, le %{dates}"
+      event_side: "À vérifier : la salle est réservée pendant cet événement par %{names}."
       opening_hours: "Salle ouverte au public d'après les horaires actuels, le %{dates}"
       more_dates: "%{dates} et %{count} autres"
   contact_messages:

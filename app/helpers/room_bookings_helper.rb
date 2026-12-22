@@ -42,6 +42,14 @@ module RoomBookingsHelper
     end.join("\n").presence
   end
 
+  # "La salle est réservée par … pendant cet événement", or nil. Said to the team only.
+  def event_room_warning(event)
+    return unless room_booking_enabled?
+
+    names = RoomOccupancy.bookings_during(event).map { |booking| "#{booking.project_name} (#{t("room_bookings.statuses.#{booking.status}")})" }
+    t("room_bookings.conflicts.event_side", names: names.to_sentence) if names.any?
+  end
+
   def room_booking_conflict_label(conflict)
     name = case conflict.kind
     when :booking then "#{conflict.record.project_name} (#{t("room_bookings.statuses.#{conflict.record.status}")})"

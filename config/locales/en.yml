@@ -2871,6 +2871,7 @@ en:
       title: "To check on these dates"
       booking: "Another booking: %{name}, on %{dates}"
       event: "Event: %{name}, on %{dates}"
+      event_side: "To check: the room is booked during this event by %{names}."
       opening_hours: "Room open to the public according to current opening hours, on %{dates}"
       more_dates: "%{dates} and %{count} more"
   contact_messages:
