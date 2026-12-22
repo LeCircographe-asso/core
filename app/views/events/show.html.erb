@@ -42,7 +42,7 @@
             <% if current_user %>
               <%= render "events/interest_button" %>
             <% else %>
-              <%= link_to new_session_path, class: "#{@event.ticketing_url ? "btn-tertiary" : "btn-primary"} w-full justify-center" do %>
+              <%= link_to new_event_interest_path(event_id: @event.to_param), class: "#{@event.ticketing_url ? "btn-tertiary" : "btn-primary"} w-full justify-center" do %>
                 <i class="fas fa-heart" aria-hidden="true"></i> <%= t("events.show.sign_in_for_interest") %>
               <% end %>
             <% end %>

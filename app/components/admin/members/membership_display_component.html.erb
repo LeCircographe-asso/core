@@ -64,6 +64,11 @@
     </section>
   <% end %>
 
+  <% person.contributions.packs_set_aside.each do |pack| %>
+    <p class="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <%= t("admin.members.membership_display.pack_set_aside", name: pack.contribution_formula.name, count: pack.sessions_remaining.to_i) %>
+    </p>
+  <% end %>
   <% if person.contributions&.currently_active&.any? %>
     <div class="bg-white rounded-lg border border-gray-200 p-4">
       <h3 class="text-lg font-semibold text-gray-900 mb-3">Cotisations Actives</h3>

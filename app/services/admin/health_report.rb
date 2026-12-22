@@ -18,6 +18,7 @@ module Admin
       :duplicate_people_by_phone,
       :duplicate_people_by_phone_count,
       :duplicate_people_by_name,
+      :duplicate_people_by_name_count,
       :payments_without_lines,
       :payments_without_lines_count,
       :payments_with_mismatched_totals,
@@ -48,11 +49,12 @@ module Admin
       Result.new(
         users_without_person: users_without_person.limit(MAX_LIST),
         users_without_person_count: users_without_person.count,
-        duplicate_people_by_email: people_by_keys(Person.active, :email, email_keys, normalize: true).limit(MAX_LIST),
+        duplicate_people_by_email: people_by_keys(Person.active, :email, email_keys.first(MAX_LIST), normalize: true),
         duplicate_people_by_email_count: email_keys.size,
-        duplicate_people_by_phone: people_by_keys(Person.active, :phone, phone_keys, normalize: false).limit(MAX_LIST),
+        duplicate_people_by_phone: people_by_keys(Person.active, :phone, phone_keys.first(MAX_LIST), normalize: false),
         duplicate_people_by_phone_count: phone_keys.size,
         duplicate_people_by_name: people_by_same_name,
+        duplicate_people_by_name_count: same_name_id_groups.size,
         payments_without_lines: payments_without_lines.limit(MAX_LIST),
         payments_without_lines_count: payments_without_lines.count,
         payments_with_mismatched_totals: payments_with_mismatched_totals.limit(MAX_LIST),
@@ -68,13 +70,19 @@ module Admin
 
     # Même prénom et même nom (accents et casse ignorés), quelles que soient les dates de naissance : doublon
     # ou homonymes, l'admin tranche. { "Alice Dupont" => [fiches] }, limité à MAX_LIST noms.
+    # The lists are cut by group (MAX_LIST emails, phones or names), never in the middle of one:
+    # every record of a group shown is there, and the counters count groups too.
     def people_by_same_name
-      names = Person.active.pluck(:id, :first_name, :last_name)
-      ids = names.group_by { |_id, first, last| Person.identity_key(first, last) }.values.select(&:many?)
-                 .first(MAX_LIST).flatten(1).map(&:first)
+      ids = same_name_id_groups.first(MAX_LIST).flatten
       Person.where(id: ids).order(:last_name, :first_name, :id)
             .group_by { |person| Person.identity_key(person.first_name, person.last_name) }
             .transform_keys(&:titleize)
+    end
+
+    def same_name_id_groups
+      @same_name_id_groups ||= Person.active.pluck(:id, :first_name, :last_name)
+                                     .group_by { |_id, first, last| Person.identity_key(first, last) }
+                                     .values.select(&:many?).map { |rows| rows.map(&:first) }
     end
 
     def payment_total_mismatches

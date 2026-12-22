@@ -8,7 +8,6 @@ module AttendanceLists
     attribute :start_date, :datetime
     attribute :created_by_id, :integer
 
-    validates :name, presence: true
     validates :start_date, presence: true
     validates :created_by_id, presence: true
 
@@ -35,7 +34,8 @@ module AttendanceLists
           status: status || "open", # Utiliser l'enum par défaut du modèle (open, close, archived)
           list_type: list_type,
           start_date: actual_start_date,
-          end_date: end_date
+          end_date: end_date,
+          event: event_of_the_day(actual_start_date)
         )
 
         # Instrumentation pour audit
@@ -57,6 +57,16 @@ module AttendanceLists
       end
     end
 
-    # success et failure hérités de BaseService
+    private
+
+    # A register of type "event" made by hand is the event's register when that day holds exactly
+    # one event without one: the event front desk then ticks into it and makes no second register.
+    # No event that day, or several: left untied, as before.
+    def event_of_the_day(day)
+      return unless list_type == "event"
+
+      candidates = Event.on_day(day).where.missing(:attendance_list).limit(2).to_a
+      candidates.first if candidates.one?
+    end
   end
 end

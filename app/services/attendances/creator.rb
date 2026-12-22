@@ -16,10 +16,15 @@ module Attendances
         person = Person.find(person_id)
         return failure(I18n.t("services.errors.attendance_needs_membership", name: person.full_name)) unless person.member_on?(date || Date.current)
 
+        # Decision of 2026-12-22: a closed or archived register takes no check-in until it is reopened.
+        list = AttendanceList.find_by(id: attendance_list_id)
+        return failure(I18n.t("services.errors.attendance_list_not_open", name: list.name)) if list && !list.open?
+
         attendance = Attendance.create!(
           person: person,
           attendance_list_id: attendance_list_id,
           contribution_id: contribution_id,
+          recorded_by: Current.user,
           date: date || Date.current
         )
 

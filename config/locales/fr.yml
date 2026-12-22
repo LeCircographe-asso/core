@@ -4,8 +4,10 @@ fr:
     ongoing: Adhérent
     expiring_soon: Expire bientôt
     expired: Expirée
+    cancelled: Annulée
     none: Jamais adhéré
     tooltip:
+      cancelled: "%{name} – annulée (elle allait jusqu'au %{date})"
       ends_on: "%{name} – se termine le %{date}"
       ended_on: "%{name} – terminée le %{date}"
   # Names of the membership categories, shown everywhere (stored keys stay basic / circus / event).
@@ -364,6 +366,12 @@ fr:
               password_too_long: "est trop long (72 caractères au maximum, un peu moins avec des accents)"
               too_common: "fait partie des plus utilisés et des premiers essayés par les pirates : il en faut un autre"
   admin:
+    stored_data:
+      delete: "Supprimer définitivement"
+      delete_file: "Supprimer le fichier importé"
+      confirm: "Supprimer définitivement ? Cette action ne peut pas être annulée."
+      confirm_file: "Supprimer le fichier importé ? L'import et ses lignes restent visibles. Cette action ne peut pas être annulée."
+      deleted: "Supprimé."
     shared:
       form_actions:
         cancel: "Annuler"
@@ -439,9 +447,10 @@ fr:
         edit: "Modifier le registre"
         add: "Ajouter une personne"
       index:
-        title: "Registre de présence"
+        title: "Présences"
         subtitle: "Les registres des entraînements, des événements et des réunions"
         new: "Créer un registre"
+        all_attendances: "Chercher une présence"
         filter_type: "Filtrer par type"
         add_attendance: "Pointer"
         add_attendance_hint: "Ajouter une personne à ce registre"
@@ -656,11 +665,11 @@ fr:
         group_offer: "Forfait de groupe"
         no_group_offer: "Sans forfait"
         instead_of: "au lieu de"
-        title: "Accueil"
+        title: "Caisse"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
         search_placeholder: "Nom ou n° d'adhérent"
-        checkout_member: "Encaisser à l'accueil"
+        checkout_member: "Encaisser à la caisse"
         new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
         payment_method: "Mode de paiement"
@@ -676,7 +685,7 @@ fr:
         event_title: "Accueil : %{name}"
         event_hint: "Les personnes pointées ici vont dans la liste de l'événement, au %{date}."
         event_list: "Voir la liste de présence"
-        event_today: "Aujourd'hui : ouvrir l'accueil « %{name} »"
+        event_today: "Aujourd'hui : ouvrir la caisse « %{name} »"
         submitting: "Enregistrement…"
     front_desk:
       people:
@@ -968,6 +977,8 @@ fr:
           payment_cancelled: "Paiement annulé"
           payment_restored: "Paiement restauré"
           membership_upgraded: "Adhésion passée en Cirque"
+          membership_corrected: "Adhésion corrigée"
+          membership_stopped: "Adhésion arrêtée"
           contribution_upgraded: "Cotisation changée"
           attendance_deleted: "Présence supprimée"
           attendance_list_created: "Liste de présence créée"
@@ -987,10 +998,12 @@ fr:
           person_purged: "Fiche de test supprimée"
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
+          stored_data_deleted: "Donnée supprimée par un super admin"
+          stored_data_purged: "Données de plus d'un an effacées"
           feature_flag_switched: "Fonctionnalité changée"
     mail_audience:
-      team_only: "Emails : équipe seulement. Les membres ne reçoivent aucun email (invitation, reçu de don, rappel)."
-      team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres ne reçoivent aucun autre email (invitation, reçu de don)."
+      team_only: "Emails : équipe seulement. Les membres ne reçoivent que leurs liens d'accès (activation, mot de passe) : ni reçu de don, ni rappel, ni newsletter."
+      team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres reçoivent aussi leurs liens d'accès (activation, mot de passe), rien d'autre."
       change: "Changer"
     feature_flags:
       index:
@@ -1204,6 +1217,7 @@ fr:
         success: Photo supprimée de la galerie
     room_bookings:
       disabled: "La réservation de la salle n'est pas activée."
+      emails_blocked: "Les emails vers l'extérieur ne partent pas pour l'instant : le demandeur ne sera pas prévenu par le site. Écris-lui depuis la boîte de l'association."
       notified: "Email « %{status} » envoyé à %{email}."
       note_not_sent: "Le mot pour la compagnie n'a pas été envoyé : aucun email n'est parti."
       requester_note:
@@ -1218,7 +1232,8 @@ fr:
         filters:
           open: "En cours"
           confirmed: "Confirmées"
-          closed: "Terminées"
+          past: "Passées"
+          closed: "Refusées ou annulées"
           all: "Toutes"
         new: "Nouvelle demande"
         empty: "Aucune demande à afficher."
@@ -1588,6 +1603,7 @@ fr:
         title: "Doublons"
         subtitle: "Choisissez la fiche à garder, cochez celles à verser dedans, puis fusionnez. La fiche gardée reçoit les adhésions, cotisations, paiements, présences et anciens numéros d'adhérent. Elle garde ses propres infos et ne prend des autres que ce qui lui manque. Corrigez-la d'abord si besoin. Les fiches versées sont supprimées : c'est irréversible."
         keep: "Fiche à garder"
+        first_groups: "Les %{shown} premiers groupes sur %{total}. Les suivants apparaissent à mesure que vous traitez ceux-ci."
         merge_into: "À verser dedans"
       breadcrumb: Doublons
       same_name:
@@ -1608,7 +1624,7 @@ fr:
           one: "%{count} événement"
           other: "%{count} événements"
         empty: "Aucun événement n'a été créé pour le moment."
-        front_desk: "Ouvrir l'accueil"
+        front_desk: "Ouvrir la caisse"
         attendance_list:
           one: "Liste (%{count} personne)"
           other: "Liste (%{count} personnes)"
@@ -1878,6 +1894,15 @@ fr:
         destroyed: Formule de cotisation supprimée avec succès !
     roles:
       no_web_account: Cette personne n'a pas de compte web, aucun rôle à modifier.
+      account_opened:
+        label: "Rôle à donner"
+        submit: "Donner ce rôle"
+        confirm: "Créer le compte de %{name} avec ce rôle ? Un email part à %{email} pour choisir son mot de passe."
+        success: "Compte créé pour %{name}. Un email est parti à %{email} pour choisir son mot de passe (valable 7 jours)."
+        archived: "Cette fiche est archivée : restaurez-la d'abord."
+        has_account: "Cette personne a déjà un compte."
+        needs_email: "Ajoutez d'abord un email à la fiche."
+        email_taken: "Un autre compte utilise déjà l'email de cette fiche."
       labels:
         super_admin: Super administrateur
         admin: Administrateur
@@ -1917,6 +1942,14 @@ fr:
       member_header:
         archived_on: "Fiche archivée le %{date}. Elle n'apparaît plus dans la liste et son compte web est fermé."
         account_closed_on: "Compte web fermé le %{date}."
+      web_account_icon:
+        closed: "Compte web fermé"
+      membership_display:
+        pack_set_aside:
+          one: "%{name} mis de côté : %{count} séance, rendue à la fin de la formule en cours."
+          other: "%{name} mis de côté : %{count} séances, rendues à la fin de la formule en cours."
+      membership_type_badge:
+        none: "Aucune"
       member_actions:
         renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
         view_contribution: "Voir cotisation"
@@ -1926,7 +1959,7 @@ fr:
           zero: "Marquer présent ? La dernière séance sera décomptée."
           one: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
           other: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
-        no_usable_contribution: "Aucune cotisation utilisable aujourd'hui : à l'accueil, vous pouvez en vendre une ou utiliser le carnet de quelqu'un d'autre."
+        no_usable_contribution: "Aucune cotisation utilisable aujourd'hui : à la caisse, vous pouvez en vendre une ou utiliser le carnet de quelqu'un d'autre."
         invite_account: "Inviter à activer l'espace"
         reinvite_account: "Renvoyer l'invitation"
         invite_account_confirm: "Envoyer à %{email} le lien pour que %{name} active son espace ?"
@@ -1944,6 +1977,8 @@ fr:
       profiles:
         edit:
           title: "Modifier les informations"
+          occupation: "Profession"
+          specialty: "Spécialité"
         update:
           saved_notice: Fiche mise à jour.
       accounts:
@@ -2369,11 +2404,15 @@ fr:
       restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
       membership_already_paid: "Cette adhésion a déjà un paiement (peut-être annulé : il se restaure depuis la liste des paiements)."
       paid_on_out_of_range: "doit être entre le %{from} et le %{to}"
+      offered_with_donation: "Ce paiement contient un don : il ne peut pas être passé en « offert »."
+      paid_total_must_be_positive: "Un paiement à 0 € ne peut être qu'« offert »."
       payment_total_mismatch: "Le total (%{total}) doit rester égal à la somme des articles vendus (%{lines})."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
       contribution_not_lendable: "Ce carnet ne peut pas servir à cette personne : il doit être prêtable et en cours, avec des séances restantes, et la personne doit avoir une adhésion %{category} en cours."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
+      reopen_needs_admin: "Ce registre est fermé : seul un admin peut le rouvrir."
+      attendance_list_not_open: "Le registre « %{name} » est fermé : rouvrez-le pour pointer."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
       membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."
@@ -2549,6 +2588,7 @@ fr:
       title: "À vérifier sur ces dates"
       booking: "Autre réservation : %{name}, le %{dates}"
       event: "Événement : %{name}, le %{dates}"
+      event_side: "À vérifier : la salle est réservée pendant cet événement par %{names}."
       opening_hours: "Salle ouverte au public d'après les horaires actuels, le %{dates}"
       more_dates: "%{dates} et %{count} autres"
   contact_messages:
@@ -2567,10 +2607,11 @@ fr:
         intro: "La sauvegarde de la nuit (%{environment}, %{date}) ne s'est pas faite entièrement :"
         what_it_means: "Les sauvegardes précédentes restent disponibles (14 jours) et Litestream continue en production. Une destination qui a fonctionné a bien reçu sa copie. Procédure : docs/operations/backup_restore.md."
         next_step: "Voir le détail dans les rapports de bug"
+    layout:
+      reply_invite: "Une question ? Réponds simplement à cet email, l'équipe te lira."
     security_contact:
-      not_you: "Ce n'est pas toi ?"
-      link: "Écris-nous depuis la page contact du site"
-      no_reply: "Ne réponds pas à cet email : il part d'une adresse qui n'est pas lue."
+      not_you: "Ce n'est pas toi ? Réponds vite à cet email, ou"
+      link: "écris-nous depuis la page contact du site"
     room_booking_mailer:
       note_title: "Un mot de l'équipe :"
       summary_title: Votre demande
@@ -2678,7 +2719,7 @@ fr:
       roles:
         index: Rôles
       members:
-        members_list: Membres
+        members_list: Adhérents
         create_web_account: Créer un compte web
         new_member: Nouveau membre
       payments:
@@ -2711,7 +2752,7 @@ fr:
         new_type: Nouveau type d'adhésion
         edit_named: 'Modifier : %{name}'
       attendance_lists:
-        lists: Registre de présence
+        lists: Présences
         new_list: Nouveau registre
       health_reports:
         integrity_report: Rapport d'intégrité
@@ -2848,7 +2889,7 @@ fr:
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
-          page_title: Membres
+          page_title: Adhérents
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
@@ -2880,7 +2921,7 @@ fr:
             contributions: Cotisations
             account: Compte
             actions: Actions
-          page_title: Membres
+          page_title: Adhérents
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
@@ -2940,7 +2981,7 @@ fr:
         page_title: Le Circographe - Galerie
         meta_description: 'Photos du Circographe : entraînements, spectacles, ateliers et événements de l''association.'
         albums: "Albums"
-        all_photos: "Toutes les photos"
+        all_photos: "Sélection de photos"
         eyebrow: Le lieu en images
         heading: Galerie photos
         intro: Cirque, arts graphiques, vie associative — snapshots du Circographe.
@@ -3107,6 +3148,8 @@ fr:
           heading: Événements et actualités
           next: "Prochain rendez-vous"
           newsletter: "Recevoir les prochaines dates"
+          all_upcoming: "Tous les événements à venir"
+          all_posts: "Tous les articles"
           no_past: "Aucun événement passé pour l'instant."
           filter_label: Filtres des activités
           tabs:

@@ -30,6 +30,10 @@ class User < ApplicationRecord
   end
 
   # reset_token: false, sinon Rails 8 remplace le jeton ci-dessus par le sien (15 minutes).
+  # Legacy columns nothing reads (audit #895): hidden from the model first, dropped in a later migration.
+  # `password_salt` here is the column; the salt the link generators use is computed from the password digest.
+  self.ignored_columns += %w[password_reset_token password_reset_sent_at password_salt]
+
   has_secure_password reset_token: false
 
   enum :system_role, { super_admin: 0, admin: 1, volunteer: 2, no_role: 3 }

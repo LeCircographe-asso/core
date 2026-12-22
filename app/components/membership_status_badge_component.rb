@@ -10,6 +10,7 @@ class MembershipStatusBadgeComponent < ViewComponent::Base
     ongoing: "bg-green-100 text-green-800 cursor-help",
     expiring_soon: "bg-amber-100 text-amber-800 cursor-help",
     expired: "bg-red-100 text-red-800 cursor-help",
+    cancelled: "bg-gray-200 text-gray-800 cursor-help",
     none: "bg-gray-100 text-gray-800"
   }.freeze
 
@@ -27,9 +28,9 @@ class MembershipStatusBadgeComponent < ViewComponent::Base
       membership = person.current_membership
       t("membership_status.tooltip.ends_on", name: simplified_membership_name(membership.membership_type.name),
                                             date: l(membership.ended_at))
-    when :expired
+    when :expired, :cancelled
       membership = person.memberships.max_by(&:ended_at) # preloaded on list pages
-      t("membership_status.tooltip.ended_on", name: simplified_membership_name(membership.membership_type.name),
+      t("membership_status.tooltip.#{status == :cancelled ? :cancelled : :ended_on}", name: simplified_membership_name(membership.membership_type.name),
                                              date: l(membership.ended_at))
     end
   end

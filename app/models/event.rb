@@ -44,8 +44,10 @@ class Event < ApplicationRecord
   validate :reduced_price_below_price
   validate -> { validate_image_attachment(image) }
 
-  scope :upcoming, -> { where(date: Time.zone.now..) }
-  scope :past, -> { where(date: ...Time.zone.now) }
+  # Same rule as #over?: an event stays upcoming until it ends; without an end time, the whole day counts.
+  NOT_OVER = "(events.ends_at IS NOT NULL AND events.ends_at >= :now) OR (events.ends_at IS NULL AND events.date >= :day)"
+  scope :upcoming, -> { where(NOT_OVER, now: Time.zone.now, day: Time.zone.now.beginning_of_day) }
+  scope :past, -> { where.not(NOT_OVER, now: Time.zone.now, day: Time.zone.now.beginning_of_day) }
   scope :by_date, -> { order(:date) }
   scope :on_day, ->(day) { where("events.date <= ? AND COALESCE(events.ends_at, events.date) >= ?", day.end_of_day, day.beginning_of_day) }
 

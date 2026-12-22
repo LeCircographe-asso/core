@@ -6,6 +6,8 @@ class Attendance < ApplicationRecord
   belongs_to :person
   belongs_to :attendance_list, optional: true
   belongs_to :contribution, optional: true
+  # Who ticked the person in (column user_id). Empty for attendances from before 2026-12-22 and for imports.
+  belongs_to :recorded_by, class_name: "User", foreign_key: :user_id, optional: true, inverse_of: false
 
   validates :date, presence: true
   # Copie du type de la liste, pour que la base garantisse un seul entraînement par jour.

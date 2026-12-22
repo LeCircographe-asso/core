@@ -17,6 +17,13 @@ class AttendanceList < ApplicationRecord
   validates :name, presence: true
   validates :start_date, presence: true
   validates :end_date, presence: true
+
+  # Open registers whose day is over. Nothing else closes a register: AttendanceListsClosingJob does it every night.
+  scope :day_over, -> { open.where(end_date: ...Time.current) }
+
+  def self.close_finished!
+    day_over.to_a.each { |list| list.update!(status: :close) }
+  end
   validate :end_after_start
   # Attendances follow the rules of their type (sessions used, one training per day).
   validate :type_fixed_once_used, on: :update

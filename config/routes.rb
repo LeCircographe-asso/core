@@ -29,7 +29,9 @@ Rails.application.routes.draw do
     resources :dashboard, only: %i[index], path: "dashboard"
     resource :recent_activity, only: :show
     resources :imports, only: %i[index create]
-    resources :import_runs, only: :show
+    resources :import_runs, only: :show do
+      delete :file, on: :member
+    end
     resources :import_rows, only: :update do
       resource :correction, only: %i[edit update], module: :import_rows
     end
@@ -39,10 +41,10 @@ Rails.application.routes.draw do
     end
     resource :opening_hours, only: %i[show edit update]
     resource :exceptional_closure, only: %i[update]
-    resources :bug_reports, only: %i[index update] do
+    resources :bug_reports, only: %i[index update destroy] do
       patch :close_not_found, on: :collection
     end
-    resources :contact_messages, only: %i[index show] do
+    resources :contact_messages, only: %i[index show destroy] do
       patch :handle, on: :member
     end
     resources :room_bookings, except: %i[destroy] do
@@ -177,7 +179,7 @@ Rails.application.routes.draw do
   resources :bug_reports, only: %i[create]
   resource :session, only: %i[new create destroy]
   resources :passwords, only: %i[new create edit update], param: :token do
-    get :request_reset, on: :collection
+    post :request_reset, on: :collection
   end
   resource :registration, only: %i[new create]
   # Première connexion : demander le lien (new/create), puis choisir son mot de passe (edit/update).
@@ -194,12 +196,11 @@ Rails.application.routes.draw do
     delete :decline
   end
   resource :welcome_banner, only: :destroy
-  resources :event_interests, only: %i[create destroy]
+  resources :event_interests, only: %i[new create destroy]
   resources :blogs, only: %i[show] do
     get :latest, on: :collection
     get :index, on: :collection, as: :newsletter
   end
-  resources :partners, only: %i[index]
   # The member's own account, never someone else's: no id in the address.
   resource :user, only: %i[show update destroy], path: "mon-compte"
   get "/users/:id", to: redirect("/mon-compte", status: 301)

@@ -8,7 +8,7 @@ class RoomBooking < ApplicationRecord
 
   broadcasts_recent_activity on_change_of: %i[project_name]
 
-  broadcasts_sidebar_badge :room_bookings, -> { received.count }
+  broadcasts_sidebar_badge :room_bookings, -> { awaiting_answer.count }
 
   # Demandes en cours / terminées, dans l'ordre du parcours.
   OPEN_STATUSES = %w[received in_discussion option].freeze
@@ -61,6 +61,11 @@ class RoomBooking < ApplicationRecord
   scope :open_requests, -> { where(status: OPEN_STATUSES) }
   scope :holding, -> { where(status: HOLDING_STATUSES) }
   scope :closed, -> { where(status: CLOSED_STATUSES) }
+  # Decision of 2026-12-22: once its last day is over, a request leaves "En cours", "Confirmées" and
+  # the menu badge by itself and is listed under "Passées". No state to set by hand.
+  scope :not_over, -> { where(ends_on: Date.current..) }
+  scope :over, -> { where(ends_on: ...Date.current).where.not(status: CLOSED_STATUSES) }
+  scope :awaiting_answer, -> { received.not_over }
   scope :chronological, -> { order(:starts_on, :id) }
 
   def self.new_from(contact_message, **attributes)

@@ -49,6 +49,18 @@ RSpec.describe 'Admin::Duplicates', type: :request do
     end
   end
 
+  it 'cuts the list by group, never inside one, and says so' do
+    stub_const('Admin::HealthReport::MAX_LIST', 1)
+    create_list(:person, 3, first_name: 'Alice', last_name: 'Dupont')
+    create_list(:person, 2, first_name: 'Bob', last_name: 'Martin')
+
+    get admin_duplicates_path
+
+    body = CGI.unescapeHTML(response.body)
+    expect(body).to include(I18n.t('admin.duplicates.index.first_groups', shown: 1, total: 2))
+    expect(body.scan(/name="target_person_id"/).size).to eq(3)
+  end
+
   describe 'POST /admin/duplicates/merge' do
     it 'merges the selected records into the target and keeps only the target' do
       keep = create(:person, first_name: 'Keep', email: 'keep@example.com')
@@ -63,6 +75,17 @@ RSpec.describe 'Admin::Duplicates', type: :request do
       expect(response).to redirect_to(admin_duplicates_path)
       expect(Person.exists?(merge_me.id)).to be false
       expect(keep.reload.memberships.count).to eq(1)
+    end
+
+    it 'merges nothing when one record of the group cannot be merged' do
+      keep = create(:user).person
+      first = create(:person, first_name: 'First')
+      blocked = create(:user).person # two accounts cannot be merged
+
+      post merge_admin_duplicates_path, params: { target_person_id: keep.id, source_person_ids: [ first.id, blocked.id ] }
+
+      expect(flash[:alert]).to be_present
+      expect(Person.where(id: [ first.id, blocked.id ]).count).to eq(2)
     end
 
     it 'redirects with an alert when nothing is selected' do

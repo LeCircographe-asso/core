@@ -151,11 +151,9 @@ module Admin
       end
 
       def delete_action
-        if user.nil?
-          return unless current_user.can?("members.archive")
-        else
-          return unless current_user.has_higher_permissions?(user)
-        end
+        # Same permission as Admin::MembersController#destroy, then the hierarchy for a record with an account.
+        return unless current_user.can?("members.archive")
+        return if user && !current_user.has_higher_permissions?(user)
 
         if person.has_financial_data?
           return content_tag(:span,

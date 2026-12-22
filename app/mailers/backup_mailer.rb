@@ -4,6 +4,8 @@
 # Le même échec figure aussi dans l'écran admin « Rapports de bug » : le mail est là pour que
 # quelqu'un le voie le matin même, sans aller chercher.
 class BackupMailer < ApplicationMailer
+  self.invites_reply = false # alert for the super admins
+
   def snapshot_failed(errors)
     @errors = Array(errors)
     @environment = Rails.env

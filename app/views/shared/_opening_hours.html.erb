@@ -18,10 +18,16 @@
   # plus fort (bannière pleine largeur) que la pastille fraîcheur : c'est l'info qui prime sur tout.
   closure_banner = capture do
     if closed_now
-      label_part = [ closure.label.presence, closure.ends_on.present? ? t("views.shared.opening_hours.until", date: l(closure.ends_on, format: '%d/%m')) : nil ].compact.join(" — ")
-      concat content_tag(:div, class: "flex items-center justify-center gap-2 rounded-lg bg-red-600 text-white px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm text-center") {
-        concat content_tag(:i, nil, class: "fas fa-umbrella-beach", "aria-hidden": true)
-        concat content_tag(:span, [ t("views.shared.opening_hours.exceptional_closure"), label_part.presence ].compact.join(" · "), class: "text-xs sm:text-sm font-bold uppercase tracking-wide")
+      # Two lines: what it is (the label typed by the team, or "Fermeture exceptionnelle" without one), then until when. The date is what a visitor looks for, so it is the larger line,
+      # written out ("10 janvier"): "10/01" reads as a code.
+      concat content_tag(:div, class: "flex items-center justify-center gap-3 rounded-lg bg-red-600 text-white px-3 py-2.5 sm:px-4 sm:py-3 shadow-sm text-center") {
+        concat content_tag(:i, nil, class: "fas fa-umbrella-beach text-lg", "aria-hidden": true)
+        concat content_tag(:span) {
+          concat content_tag(:span, closure.label.presence || t("views.shared.opening_hours.exceptional_closure"), class: "block text-xs sm:text-sm font-bold uppercase tracking-wide")
+          if closure.ends_on.present?
+            concat content_tag(:span, t("views.shared.opening_hours.until", date: l(closure.ends_on, format: "%-d %B")), class: "block text-lg sm:text-xl font-bold leading-tight first-letter:uppercase")
+          end
+        }
       }
     end
   end

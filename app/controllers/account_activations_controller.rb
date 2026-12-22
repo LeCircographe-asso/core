@@ -17,12 +17,7 @@ class AccountActivationsController < ApplicationController
 
   # Réponse identique que la fiche existe ou non : on ne révèle pas qui est adhérent.
   def create
-    email = params[:email_address].to_s.strip.downcase
-    if (user = User.find_by(email_address: email))&.deleted?
-      PasswordsMailer.account_closed(user).deliver_later
-    elsif (person = Person.active.find_by(email: email))
-      People::AccountInviter.new(person: person).call
-    end
+    Accounts::AccessLink.send_to(params[:email_address])
 
     redirect_to new_session_path, flash: { info: t(".sent_generic") }
   end

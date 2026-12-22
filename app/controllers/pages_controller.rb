@@ -30,9 +30,15 @@ class PagesController < ApplicationController
     end
 
     if params[:id] == "news"
-      @upcoming_events = Event.published.upcoming.by_date.with_attached_image.with_rich_text_description.limit(2)
+      # One more than shown, to know whether the link to the full list is needed.
+      upcoming = Event.published.upcoming.by_date.with_attached_image.with_rich_text_description.limit(3).to_a
+      @upcoming_events = upcoming.first(2)
+      @more_upcoming_events = upcoming.size > 2
       @past_events = Event.published.past.order(date: :desc).with_attached_image.with_rich_text_description.limit(2)
-      @latest_posts = Blog.published.latest_first.limit(6) if FeatureFlag.enabled?(:blog)
+      if FeatureFlag.enabled?(:blog)
+        @latest_posts = Blog.published.latest_first.limit(6)
+        @more_posts = Blog.published.count > 6
+      end
     end
 
     if params[:id] == "contact_us"

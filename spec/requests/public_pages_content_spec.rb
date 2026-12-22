@@ -148,7 +148,7 @@ RSpec.describe 'Public pages content', type: :request do
 
         travel_to(Time.zone.local(2026, 12, 23, 12)) { get faq_path }
 
-        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 04/01")
+        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 4 janvier")
       end
 
       it "se passe de la carte des tarifs tant que le catalogue est vide" do
@@ -190,6 +190,26 @@ RSpec.describe 'Public pages content', type: :request do
       expect(panel.css("h3").map { |title| title.text.strip }).to eq([ "Spectacle" ])
       expect(response.body).not_to include("Plus tard")
       expect(response.body).not_to include("Secret")
+      expect(panel.at_css(%(a[href="#{upcoming_events_path}"])).text.squish).to include(I18n.t("views.pages.news.events.all_upcoming"))
+    end
+
+    it "does not link to the full list when everything is already shown" do
+      2.times { |index| create(:event, status: :published, date: (index + 2).days.from_now) }
+
+      get actualites_path
+
+      expect(response.body).not_to include(%(href="#{upcoming_events_path}"))
+    end
+
+    it "links to all the articles only when there are more than the six shown", :aggregate_failures do
+      link = %(href="#{newsletter_blogs_path}")
+      create_list(:blog, 6)
+      get actualites_path
+      expect(response.body).not_to include(link)
+
+      create(:blog)
+      get actualites_path
+      expect(response.body).to include(link)
     end
 
     it "keeps the last two past events, and says so when nothing is planned", :aggregate_failures do

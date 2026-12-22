@@ -14,6 +14,8 @@ class JournalEntry < ApplicationRecord
     "payment.cancelled" => "admin",
     "payment.restored" => "admin",
     "membership.upgraded" => "admin",
+    "membership.corrected" => "admin",
+    "membership.stopped" => "admin",
     "contribution.upgraded" => "admin",
     "attendance.deleted" => "admin",
     "attendance_list.created" => "admin",
@@ -33,6 +35,8 @@ class JournalEntry < ApplicationRecord
     "person.restored" => "super_admin",
     "person.purged" => "super_admin",
     "import.completed" => "super_admin",
+    "stored_data.deleted" => "super_admin",
+    "stored_data.purged" => "super_admin",
     "feature_flag.switched" => "super_admin"
   }.freeze
 

@@ -2,6 +2,9 @@
 
 class Person < ApplicationRecord
   include PersonPaymentReporting
+
+  # Legacy column nothing reads (audit #895): hidden from the model first, dropped in a later migration.
+  self.ignored_columns += %w[newsletter_unsubscribe_token]
   include BroadcastsDashboardStats
   include BroadcastsRecentActivity
 
@@ -136,8 +139,11 @@ class Person < ApplicationRecord
   def membership_status
     if (membership = current_membership)
       membership.expiring_soon? ? :expiring_soon : :ongoing
+    elsif (last = memberships.max_by(&:ended_at))
+      # Stopped by the team before its end date: not the same story as a membership that ran out.
+      last.inactive? && last.ended_at >= Date.current ? :cancelled : :expired
     else
-      memberships.any? ? :expired : :none
+      :none
     end
   end
 
@@ -269,7 +275,8 @@ class Person < ApplicationRecord
   include EmailNormalizable
 
   def has_financial_data?
-    payments.exists? || memberships.exists?(status: :active)
+    # A membership whose end date has passed no longer blocks, even if nothing set its status back.
+    payments.exists? || memberships.active.exists?(ended_at: Date.current..)
   end
 
   def archive!

@@ -7,6 +7,7 @@ class RoomBookingMailer < ApplicationMailer
   # Étiquette à part : les réponses des compagnies ne se mélangent pas à celles des membres. Elle sert
   # aux filtres Gmail (docs/mailers/mailjet.md), à ne pas changer sans mettre à jour la boîte.
   self.subject_prefix = "[#{AssociationProfile.name} · Salle]"
+  self.invites_reply = false # its emails carry their own sentence, in the formal "vous"
 
   helper RoomBookingsHelper
 

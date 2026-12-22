@@ -15,6 +15,8 @@ module Admin
       @duplicate_people_by_email_groups = report.duplicate_people_by_email.group_by { |person| person.email.to_s.downcase }
       @duplicate_people_by_phone_groups = report.duplicate_people_by_phone.group_by { |person| person.phone.to_s }
       @duplicate_people_by_name_groups = report.duplicate_people_by_name
+      @group_totals = { email: report.duplicate_people_by_email_count, phone: report.duplicate_people_by_phone_count,
+                        name: report.duplicate_people_by_name_count }
 
       add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
       add_breadcrumb I18n.t("admin.duplicates.breadcrumb"), nil
@@ -29,13 +31,18 @@ module Admin
         return
       end
 
-      results = source_person_ids.map do |source_person_id|
-        People::AccountMerger.new(
-          source_person_id: source_person_id,
-          target_person_id: target_person_id,
-          actor_id: Current.user.id,
-          merge_type: "admin_duplicates"
-        ).call
+      # All or nothing: a group merged halfway would leave records nobody asked for.
+      results = []
+      ActiveRecord::Base.transaction do
+        source_person_ids.each do |source_person_id|
+          results << People::AccountMerger.new(
+            source_person_id: source_person_id,
+            target_person_id: target_person_id,
+            actor_id: Current.user.id,
+            merge_type: "admin_duplicates"
+          ).call
+          raise ActiveRecord::Rollback unless results.last.success?
+        end
       end
 
       if results.all?(&:success?)

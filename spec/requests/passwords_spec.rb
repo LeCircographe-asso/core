@@ -156,20 +156,32 @@ RSpec.describe "Passwords", type: :request do
     end
   end
 
-  describe "GET /password/request_reset" do
+  describe "POST /passwords/request_reset" do
     it "enqueues a reset email for the signed-in user" do
       user = create(:user)
       login_as(user)
 
       expect do
-        get request_reset_passwords_path
+        post request_reset_passwords_path
       end.to have_enqueued_mail(PasswordsMailer, :reset).with(user)
 
       expect(response).to redirect_to(user_path)
     end
 
+    it "does nothing on a plain link: a GET is not a request" do
+      login_as(create(:user))
+
+      expect { get "/passwords/request_reset" }.not_to have_enqueued_mail
+    end
+
+    it "stops after three requests in a quarter of an hour" do
+      login_as(create(:user))
+
+      expect { 4.times { post request_reset_passwords_path } }.to have_enqueued_mail(PasswordsMailer, :reset).exactly(3).times
+    end
+
     it "redirects guests to sign in" do
-      get request_reset_passwords_path
+      post request_reset_passwords_path
 
       expect(response).to redirect_to(new_session_path)
     end

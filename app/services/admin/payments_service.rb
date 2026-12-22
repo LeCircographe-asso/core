@@ -40,7 +40,8 @@ module Admin
       # Filter by person if person_id is provided
       if params[:person_id].present?
         person = Person.find_by(id: params[:person_id])
-        query = query.where(person_id: person.id) if person
+        # Payer or beneficiary, like the "Paiements" tab of the member page.
+        query = query.where(id: PaymentQuery.visible_to(person).select(:id)) if person
       end
 
       # Apply status filter

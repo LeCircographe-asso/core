@@ -13,6 +13,16 @@ RSpec.describe Admin::Members::MemberActionsComponent, type: :component do
     I18n.t("admin.members.member_actions.#{key}")
   end
 
+  it "offers the deletion to an admin only: a volunteer would be refused by the server" do
+    person = create(:user).person
+
+    render_inline(described_class.new(person: person, current_user: create(:user, :volunteer)))
+    expect(page).to have_no_button(note(:delete))
+
+    render_for(person)
+    expect(page).to have_button(note(:delete))
+  end
+
   it "explains in plain text why someone without email cannot be invited yet" do
     render_for(create(:person, email: nil))
 
