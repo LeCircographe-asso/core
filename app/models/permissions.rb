@@ -20,7 +20,7 @@ module Permissions
     exports.run imports.run duplicates.merge bug_reports.review donation_receipts.issue journal.read
   ]).freeze
 
-  SUPER_ADMIN = (ADMIN + %w[members.restore feature_flags.manage data_health.review audience.read sumup_trial.run]).freeze
+  SUPER_ADMIN = (ADMIN + %w[stored_data.delete members.restore feature_flags.manage data_health.review audience.read sumup_trial.run]).freeze
 
   ALL = SUPER_ADMIN.to_set.freeze
 

@@ -106,6 +106,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
 | Valider un paiement en attente | ✅ | ✅ | ❌ |
 | Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
+| Supprimer définitivement un message de contact, un rapport de bug ou un fichier d'import (`stored_data.delete`, 2026-12-22) | ✅ | ❌ | ❌ |
 | Lire le journal des actions sensibles (`journal.read`) : l'admin voit le travail courant, le super admin voit tout | ✅ | ✅ | ❌ |
 
 > Pas de création de paiement hors de l'accueil : l'ancienne route `POST /admin/payments` (jamais terminée, tout enregistré en don) a été retirée le 2026-12-14.

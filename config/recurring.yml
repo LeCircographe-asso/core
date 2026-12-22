@@ -15,6 +15,10 @@ production:
     class: JournalPurgeJob
     queue: default
     schedule: every day at 4am
+  retention_purge:
+    class: RetentionPurgeJob
+    queue: default
+    schedule: every day at 4:15am
 
 staging:
   # Staging holds the association's real data until production takes over: backed up too,
@@ -35,3 +39,7 @@ staging:
     class: JournalPurgeJob
     queue: default
     schedule: every day at 4am
+  retention_purge:
+    class: RetentionPurgeJob
+    queue: default
+    schedule: every day at 4:15am

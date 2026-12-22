@@ -4,6 +4,7 @@ module Admin
   # Rapport d'un import : avancement, lignes par statut, export CSV des lignes à reprendre.
   class ImportRunsController < BaseController
     require_permission "imports.run"
+    require_permission "stored_data.delete", only: :file
 
     FILTERS = [ *ImportRow::OUTCOMES.keys, "all" ].freeze
 
@@ -21,6 +22,13 @@ module Admin
           send_data Imports::RejectedRowsCsv.new(@run).to_csv, filename: "import-#{@run.id}-a-reprendre.csv", type: "text/csv"
         end
       end
+    end
+
+    # DELETE: the uploaded file only. The run and its rows stay as the trace of the import.
+    def file
+      run = ImportRun.find(params.expect(:id))
+      DataRetention.delete!(run, by: Current.user)
+      redirect_to admin_import_run_path(run), notice: t("admin.stored_data.deleted"), status: :see_other
     end
 
     private
