@@ -62,13 +62,14 @@
             <%= turbo_frame_tag ProfileSectionDomIds::FLASH_FRAME do %>
             <%= render 'shared/flash' %>
             <% end %>
-            <% if MailAudienceGuard.team_only? %>
-            <p class="mx-4 mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
-              <%= t(FeatureFlag.enabled?(:membership_reminder_emails) ? "admin.mail_audience.team_and_reminders" : "admin.mail_audience.team_only") %>
-              <% if Current.user&.super_admin? %><%= link_to t("admin.mail_audience.change"), admin_feature_flags_path, class: "font-medium underline" %><% end %>
-            </p>
-            <% end %>
             <main id="main-content" tabindex="-1" class="admin-main">
+                <%# Inside main: it takes the sidebar's offset, so the menu never covers it. %>
+                <% if MailAudienceGuard.team_only? %>
+                <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+                  <%= t(FeatureFlag.enabled?(:membership_reminder_emails) ? "admin.mail_audience.team_and_reminders" : "admin.mail_audience.team_only") %>
+                  <% if Current.user&.super_admin? %><%= link_to t("admin.mail_audience.change"), admin_feature_flags_path, class: "font-medium underline" %><% end %>
+                </p>
+                <% end %>
                 <%= yield %>
             </main>
         </div>
