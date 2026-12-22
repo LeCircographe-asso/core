@@ -28,4 +28,18 @@ RSpec.describe "Audit fixes, lot 5", type: :request do
       I18n.t("admin.members.membership_display.pack_set_aside", name: pack.contribution_formula.name, count: 4)
     )
   end
+
+  it "does not promise back a pack whose payment was cancelled" do
+    person = create(:person, :with_circus_membership)
+    pack = create(:contribution, person:, sessions_remaining: 4)
+    payment = create(:payment, person:, status: :cancel)
+    create(:payment_line, payment:, item: pack, person:)
+    pack.suspend!(reason: "payment cancelled")
+
+    get admin_member_path(person)
+
+    expect(CGI.unescapeHTML(response.body)).not_to include(
+      I18n.t("admin.members.membership_display.pack_set_aside", name: pack.contribution_formula.name, count: 4)
+    )
+  end
 end

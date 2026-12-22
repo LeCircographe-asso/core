@@ -130,9 +130,15 @@ class Contribution < ApplicationRecord
   # (SuspendedPacksReturnJob). Un carnet dont le paiement est annulé n'est pas rendu.
   def self.suspended_packs_to_return
     covered = currently_active.joins(:contribution_formula).merge(ContributionFormula.not_packs)
+
+    packs_set_aside.where.not(person_id: covered.select(:person_id))
+  end
+
+  # Carnets en pause qui seront rendus : ni périmés, ni payés par un paiement annulé.
+  def self.packs_set_aside
     cancelled = PaymentLine.contributions.joins(:payment).merge(Payment.cancel)
 
-    suspended.packs.not_expired_by_date.where.not(person_id: covered.select(:person_id)).where.not(id: cancelled.select(:item_id))
+    suspended.packs.not_expired_by_date.where.not(id: cancelled.select(:item_id))
   end
 
   def suspend!(reason:)
