@@ -81,6 +81,7 @@ Rails.application.configure do
   # Even when deliveries are on, only the team receives emails until a super admin opens the
   # next steps on the feature flags page (membership reminders, then everyone).
   config.action_mailer.interceptors = %w[MailAudienceGuard]
+  config.x.mail_audience_guard = true
   config.action_mailer.smtp_settings = {
     address: "in-v3.mailjet.com",
     port: 587,

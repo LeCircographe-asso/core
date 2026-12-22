@@ -53,7 +53,10 @@ Rails.application.configure do
   # Aucun mail ne sort du staging vers quelqu'un hors de l'équipe : liste autorisée
   # (MAIL_ALLOWLIST) ou redirection vers une boîte de test (MAIL_REDIRECT_TO), sinon rien.
   # Les rappels d'expiration passent par le même filtre. Voir app/mailers/staging_mail_guard.rb.
-  config.action_mailer.interceptors = %w[StagingMailGuard]
+  # Rehearsal of production: MailAudienceGuard first (the team only, until a super admin opens the
+  # next steps on the feature flags page), then StagingMailGuard on whatever it lets through.
+  config.action_mailer.interceptors = %w[MailAudienceGuard StagingMailGuard]
+  config.x.mail_audience_guard = true
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
     address: "in-v3.mailjet.com",

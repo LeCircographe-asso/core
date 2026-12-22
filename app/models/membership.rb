@@ -96,6 +96,12 @@ class Membership < ApplicationRecord
   # Adhésion en cours : statut actif ET dates couvrant aujourd'hui. Le statut seul ne suffit pas :
   # aucun job ne repasse une adhésion à `expired` quand sa date de fin est dépassée.
   scope :ongoing, -> { active.current }
+  # The reminder is due: ends within the window, never reminded, and not renewed since.
+  scope :expiration_reminder_due, lambda { |today = Date.current|
+    active.where(ended_at: today..(today + EXPIRING_WINDOW), expiration_reminder_sent_at: nil)
+          .where("NOT EXISTS (SELECT 1 FROM memberships renewals WHERE renewals.person_id = memberships.person_id " \
+                 "AND renewals.status = ? AND renewals.started_at > memberships.ended_at)", statuses[:active])
+  }
   scope :active, -> { where(status: :active) }
   scope :expired, -> { where(status: :expired) }
   scope :expired_by_date, -> { where(ended_at: ...Date.current) }

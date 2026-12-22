@@ -55,12 +55,50 @@ RSpec.describe MembershipExpirationReminderJob, type: :job do
       end
     end
 
-    context "avec une adhésion expirant dans 29 jours" do
+    context "avec une adhésion expirant dans 29 jours, jamais rappelée (jour raté)" do
       let!(:membership) { create(:membership, person: person, ended_at: 29.days.from_now.to_date, status: :active) }
 
+      it "rattrape le rappel, une seule fois" do
+        expect { described_class.perform_now }.to have_enqueued_mail(UserMailer, :membership_expiration_reminder).with(membership)
+        expect(membership.reload.expiration_reminder_sent_at).to be_present
+        expect { described_class.perform_now }.not_to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
+      end
+    end
+
+    context "avec une adhésion expirant dans 31 jours" do
+      let!(:membership) { create(:membership, person: person, ended_at: 31.days.from_now.to_date, status: :active) }
+
       it "n'envoie pas d'email" do
-        expect { described_class.perform_now }
-          .not_to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
+        expect { described_class.perform_now }.not_to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
+      end
+    end
+
+    context "avec une adhésion déjà renouvelée" do
+      let!(:membership) { create(:membership, person: person, ended_at: 20.days.from_now.to_date, status: :active) }
+
+      before { create(:membership, person: person, started_at: 21.days.from_now.to_date, ended_at: 386.days.from_now.to_date, status: :active) }
+
+      it "n'envoie pas d'email" do
+        expect { described_class.perform_now }.not_to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
+      end
+    end
+
+    context "quand les rappels ne sont pas encore ouverts (production, équipe seulement)" do
+      let!(:membership) { create(:membership, person: person, ended_at: 20.days.from_now.to_date, status: :active) }
+
+      around do |example|
+        Rails.application.config.x.mail_audience_guard = true
+        example.run
+      ensure
+        Rails.application.config.x.mail_audience_guard = nil
+      end
+
+      it "n'envoie rien et ne marque rien, puis rattrape à l'ouverture" do
+        expect { described_class.perform_now }.not_to have_enqueued_mail(UserMailer, :membership_expiration_reminder)
+        expect(membership.reload.expiration_reminder_sent_at).to be_nil
+
+        FeatureFlag.switch!(:membership_reminder_emails, enabled: true, by: create(:user, :super_admin))
+        expect { described_class.perform_now }.to have_enqueued_mail(UserMailer, :membership_expiration_reminder).with(membership)
       end
     end
 

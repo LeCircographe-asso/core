@@ -92,6 +92,9 @@ class UsersController < ApplicationController
       return
     end
 
+    # The form is hidden while only the team receives emails: no request is kept without its email.
+    return redirect_back_or_to(root_path, notice: t("views.shared.footer.newsletter_soon")) if MailAudienceGuard.team_only?
+
     result = People::NewsletterSignup.new(email: email, source: "web").call
 
     redirect_back_or_to(root_path, flash: { (result.success? ? :notice : :alert) => result.message })

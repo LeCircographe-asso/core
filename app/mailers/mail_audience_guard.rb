@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
-# Mail interceptor for production (config/environments/production.rb): who may receive an email
-# is opened step by step by a super admin, on the feature flags page.
+# Mail interceptor for production, rehearsed on staging (config.x.mail_audience_guard in their
+# environment files): who may receive an email is opened step by step by a super admin, on the
+# feature flags page.
 #
-#   1. Nothing switched on: the team only. Active admin and super admin accounts, and the
-#      association's own inboxes (contact form, backup alerts).
+#   1. Nothing switched on: the team only. Active volunteer, admin and super admin accounts, and
+#      the association's own inboxes (contact form, backup alerts).
 #   2. `membership_reminder_emails`: also the reminders of a membership about to end.
 #   3. `member_emails`: everyone. The guard lets every email through.
 #
@@ -15,9 +16,19 @@ class MailAudienceGuard
   # Set by ApplicationMailer on every email: "user_mailer#membership_expiration_reminder".
   KIND_HEADER = "X-Circographe-Mail"
   MEMBERSHIP_REMINDERS = %w[user_mailer#membership_expiration_reminder].freeze
-  TEAM_ROLES = %w[admin super_admin].freeze
+  TEAM_ROLES = %w[volunteer admin super_admin].freeze
 
   class << self
+    # Only where the guard is installed; elsewhere (development, test) nothing is held back.
+    def enforced? = Rails.application.config.x.mail_audience_guard == true
+
+    # Members receive nothing yet: the admin says so, and the public newsletter form is hidden.
+    def team_only? = enforced? && !FeatureFlag.enabled?(:member_emails)
+
+    def membership_reminders_open?
+      !enforced? || FeatureFlag.enabled?(:member_emails) || FeatureFlag.enabled?(:membership_reminder_emails)
+    end
+
     # Returns :delivered, :filtered (some recipients removed) or :suppressed.
     def delivering_email(message)
       return :delivered if open_to_everyone?(message)

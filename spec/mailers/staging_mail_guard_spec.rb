@@ -78,7 +78,7 @@ RSpec.describe StagingMailGuard do
       staging = Rails.root.join("config/environments/staging.rb").read
       production = Rails.root.join("config/environments/production.rb").read
 
-      expect(staging).to include("config.action_mailer.interceptors = %w[StagingMailGuard]")
+      expect(staging).to include("config.action_mailer.interceptors = %w[MailAudienceGuard StagingMailGuard]")
       expect(production).not_to include("StagingMailGuard")
     end
   end

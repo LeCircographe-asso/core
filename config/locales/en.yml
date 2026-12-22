@@ -751,6 +751,10 @@ en:
           import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
           feature_flag_switched: "Feature switched"
+    mail_audience:
+      team_only: "Emails: team only. Members receive no email (invitation, donation receipt, reminder)."
+      team_and_reminders: "Emails: team and membership reminders. Members receive no other email (invitation, donation receipt)."
+      change: "Change"
     feature_flags:
       index:
         title: Features
@@ -778,10 +782,10 @@ en:
             description: "Public articles and the \"News\" tab of the Our activities page. When off, articles are no longer visible on the website, but they can still be prepared in the admin."
           membership_reminder_emails:
             name: "Emails: membership reminders to members"
-            description: "In production, only admin and super admin accounts and the association's inboxes receive emails. On: the reminder \"your membership ends in 30 days\" also goes to the members concerned. No effect outside production."
+            description: "In production and on staging, only team accounts (volunteers, admins, super admins) and the association's inboxes receive emails. On: the reminder \"your membership ends in 30 days\" also goes to the members concerned, including those who should have received it earlier."
           member_emails:
             name: "Emails: everyone"
-            description: "On: every email goes to its recipients (account activation, password, newsletter, donation receipts, room booking). Off: the team only. No effect outside production."
+            description: "On: every email goes to its recipients (account activation, password, newsletter, donation receipts, room booking). Off: the team only, and the newsletter form of the site is hidden."
           public_registration:
             name: Public sign-up
             description: Account creation from the website. Signing in still works when it is off.
@@ -1884,6 +1888,7 @@ en:
       footer:
         newsletter_cta: Stay informed by subscribing to our newsletter
         manage_newsletter: Manage my newsletter
+        newsletter_soon: "The newsletter is coming soon."
         email_placeholder: Your email address
         sign_up: Sign up
         discover: Discover
