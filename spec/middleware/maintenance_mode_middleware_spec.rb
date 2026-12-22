@@ -55,13 +55,19 @@ RSpec.describe MaintenanceModeMiddleware do
     end
 
     it 'still shows the page without tracking when Umami is not configured or fails' do
-      expect(call_with('/').last.first).not_to include('<script')
+      expect(call_with('/').last.first).not_to include('umami', 'script.js')
 
       allow(Umami).to receive(:tracked_website_id).and_raise(StandardError)
       status, _headers, body = call_with('/')
       expect(status).to eq(503)
       expect(body.first).to include('Nous revenons très vite')
-      expect(body.first).not_to include('<script')
+      expect(body.first).not_to include('umami', 'script.js')
+    end
+
+    it 'offers the installation: manifest linked, service worker registered' do
+      body = middleware.call(Rack::MockRequest.env_for('/')).last.join
+
+      expect(body).to include('<link rel="manifest" href="/manifest.json" />', 'navigator.serviceWorker.register("/service-worker"')
     end
 
     it 'allows manifest requests' do
