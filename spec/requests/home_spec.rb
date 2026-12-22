@@ -27,7 +27,15 @@ RSpec.describe "Home page", type: :request do
     get root_path
 
     expect(today).to be_nil
-    expect(response.body).to include(I18n.t("views.shared.opening_hours.exceptional_closure"), "Vacances")
+    expect(response.body).to include("Vacances")
+  end
+
+  it "names an exceptional closure that has no label of its own" do
+    ExceptionalClosure.current.update!(active: true, label: nil)
+
+    get root_path
+
+    expect(response.body).to include(I18n.t("views.shared.opening_hours.exceptional_closure"))
   end
 
   it "tells where to hear about the next event when none is planned" do
