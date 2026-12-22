@@ -949,6 +949,7 @@ fr:
           account: "Compte en ligne"
           attendance_id: "N° de présence"
           attendance_list_id: "N° de liste"
+          sessions_refunded: "Séances rendues"
           contribution_id: "N° de cotisation"
           membership_id: "N° d'adhésion"
           payment_method: "Moyen de paiement"
