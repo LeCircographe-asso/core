@@ -21,4 +21,19 @@ RSpec.describe "Audit fixes, lot 4", type: :request do
 
     expect(response.body).to include(%(href="#{admin_attendances_path}"))
   end
+
+  it "refuses a volunteer before the form is shown, for what only an admin may correct", :aggregate_failures do
+    login_as(create(:user, :volunteer))
+    person = create(:person, :with_circus_membership)
+    payment = create(:payment, person:, status: :success)
+
+    get edit_admin_payment_path(payment)
+    expect(response).to redirect_to(admin_dashboard_index_path)
+
+    patch change_admin_member_number_path(person), params: { member_number: "26C999" }
+    expect(response).to redirect_to(admin_dashboard_index_path)
+
+    get edit_admin_member_profile_path(person)
+    expect(response).to have_http_status(:success) # volunteers may edit a profile
+  end
 end

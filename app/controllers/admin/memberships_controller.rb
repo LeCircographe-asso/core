@@ -3,6 +3,8 @@
 module Admin
   class MembershipsController < BaseController
     # Corrections de l'adhésion en cours. Les ventes se font à l'accueil (FrontDesk::Checkout).
+    # The services check it too; here the form is refused before it is shown.
+    require_permission "memberships.correct"
     before_action :set_person
     before_action :set_current_membership
 

@@ -3,6 +3,8 @@
 module Admin
   class PaymentsController < BaseController
     rescue_from ActiveRecord::RecordNotFound, with: :redirect_payment_not_found
+    # The services check it too; here the form is refused before it is shown.
+    require_permission "payments.correct", only: %i[edit update destroy restore]
 
     def index
       @filter_params = payments_index_filter_params
