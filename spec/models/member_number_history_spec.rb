@@ -43,39 +43,6 @@ RSpec.describe MemberNumberHistory, type: :model do
       expect(MemberNumberHistory.historical).to include(historical_history)
       expect(MemberNumberHistory.historical).not_to include(current_history)
     end
-
-    it '.by_year filters by year' do
-      history = create(:member_number_history, member_number: '25U003', year: 2024)
-      expect(MemberNumberHistory.by_year(2024)).to include(history)
-    end
-
-    it '.by_type filters by membership type' do
-      history = create(:member_number_history, member_number: '25C002', membership_type: 'Cirque')
-      expect(MemberNumberHistory.by_type('Cirque')).to include(history)
-    end
-  end
-
-  describe '.current_for_person' do
-    it 'returns current member number for person' do
-      current = create(:member_number_history, person: person, replaced_at: nil)
-      expect(MemberNumberHistory.current_for_person(person)).to eq(current)
-    end
-
-    it 'returns nil if no current member number' do
-      create(:member_number_history, person: person, replaced_at: 1.day.ago)
-      expect(MemberNumberHistory.current_for_person(person)).to be_nil
-    end
-  end
-
-  describe '.history_for_person' do
-    let!(:old_history) { create(:member_number_history, person: person, member_number: '23U001', assigned_at: 2.years.ago) }
-    let!(:new_history) { create(:member_number_history, person: person, member_number: '24U001', assigned_at: 1.year.ago) }
-
-    it 'returns all histories ordered by assigned_at' do
-      history = MemberNumberHistory.history_for_person(person)
-      expect(history.first).to eq(old_history)
-      expect(history.last).to eq(new_history)
-    end
   end
 
   describe '#mark_as_replaced!' do

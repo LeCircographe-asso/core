@@ -11,8 +11,6 @@ class HomeController < ApplicationController
     @exceptional_closure = current_exceptional_closure
   end
 
-  def dashboard; end
-
   def font_examples
     # This is just a view-only action
   end

@@ -41,13 +41,6 @@ class Payment < ApplicationRecord
   scope :received, -> { success.where.not(payment_method: :offered) }
 
 
-  # Class method to get total successful payments amount
-  def self.total_successful_amount
-    Rails.cache.fetch("total_successful_payments", expires_in: 1.hour) do
-      received.sum(:total_cents)
-    end
-  end
-
   # Class method to get total donations
   def self.total_donations
     Rails.cache.fetch("total_donations", expires_in: 1.hour) do
@@ -80,34 +73,6 @@ class Payment < ApplicationRecord
     payment_method == "offered"
   end
 
-  def is_paid?
-    status == "success"
-  end
-
-  def can_be_cancelled?
-    status != "cancel" && created_at > 24.hours.ago
-  end
-
-  def membership_related?
-    # Vérifier si le paiement contient des adhésions
-    payment_lines.joins("JOIN memberships ON payment_lines.item_type = 'Membership' AND payment_lines.item_id = memberships.id").exists?
-  end
-
-  def carnet_related?
-    payment_lines.joins(<<~SQL.squish)
-      LEFT JOIN contribution_formulas direct_formulas
-        ON payment_lines.item_type = 'ContributionFormula'
-       AND payment_lines.item_id = direct_formulas.id
-      LEFT JOIN contributions
-        ON payment_lines.item_type = 'Contribution'
-       AND payment_lines.item_id = contributions.id
-      LEFT JOIN contribution_formulas contribution_formulas
-        ON contributions.contribution_formula_id = contribution_formulas.id
-    SQL
-                 .where("direct_formulas.sessions_count > 1 OR contribution_formulas.sessions_count > 1")
-                 .exists?
-  end
-
   # Generate a UUID for the payment
   def generate_uuid
     self.uuid ||= SecureRandom.uuid
@@ -126,42 +91,12 @@ class Payment < ApplicationRecord
     PaymentAuditLog.log(self, audit_actor || recorded_by, "status_change", change_data)
 
     # Invalidate cache when status changes
-    Rails.cache.delete("total_successful_payments")
     Rails.cache.delete("total_donations")
   end
 
   # Invalidate totals cache when payment amount changes
   def invalidate_totals_cache
-    Rails.cache.delete("total_successful_payments")
     Rails.cache.delete("total_donations")
-  end
-
-  # Handle when user is soft deleted
-  def handle_user_deletion
-    # Instead of destroying the payment or losing the relationship,
-    # we maintain the data but anonymize any personal identifiable information
-    # This preserves payment history while protecting user privacy
-    # Intentional single-row bypass: we do not want status callbacks here.
-    # rubocop:disable Rails/SkipsModelValidations
-    update_columns(
-      # We keep the payment record but mark it as associated with a deleted user
-      status: :cancel,
-      # Add a note that the user was deleted
-      notes: "User deleted - payment cancelled"
-    )
-    # rubocop:enable Rails/SkipsModelValidations
-
-    # Log the user deletion effect on payment
-    PaymentAuditLog.log(self, nil, "user_deleted")
-
-    # Invalidate cache
-    Rails.cache.delete("total_successful_payments")
-    Rails.cache.delete("total_donations")
-  end
-
-  # Check if a payment can be safely canceled
-  def can_cancel?
-    status != "cancel"
   end
 
   # Intention explicite requise pour les suppressions physiques résiduelles.

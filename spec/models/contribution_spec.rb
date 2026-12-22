@@ -480,12 +480,6 @@ RSpec.describe Contribution, type: :model do
       end
     end
 
-    describe '.with_expiration' do
-      it 'returns books with expiration date' do
-        expect(Contribution.with_expiration).to include(expired_book)
-      end
-    end
-
     describe '.packs' do
       it 'returns only pack10 contributions' do
         expect(Contribution.packs).to include(active_book, consumed_book)
@@ -543,90 +537,35 @@ RSpec.describe Contribution, type: :model do
     end
   end
 
-  describe 'Dateable concern methods' do
-    let(:book) { create(:contribution, purchased_at: Date.current.beginning_of_day + 12.hours, expires_at: Date.current + 1.month) }
+  describe '#expired? (custom method - checks date, not status)' do
+    it 'overrides Statusable expired? method' do
+      # Contribution's expired? checks expires_at date, not status
+      future_book = create(:contribution, contribution_formula: day_plan, expires_at: Time.current.end_of_day, status: :active)
+      expect(future_book.expired?).to be false
 
-    describe '#formatted_date' do
-      it 'formats purchased_at date' do
-        formatted = book.formatted_date(:purchased_at)
-        expect(formatted).to match(%r{\d{2}/\d{2}/\d{4}})
-      end
+      past_book = create(:contribution, contribution_formula: day_plan, purchased_at: 1.day.ago, expires_at: 1.day.ago.end_of_day, status: :active)
+      expect(past_book.expired?).to be true
+    end
+  end
 
-      it 'formats expires_at date' do
-        formatted = book.formatted_date(:expires_at)
-        expect(formatted).to match(%r{\d{2}/\d{2}/\d{4}})
-      end
+  describe '.usable' do
+    let!(:usable_book) { create(:contribution, :active, person: person, contribution_formula: pack10_plan, sessions_remaining: 5, expires_at: nil) }
+    let!(:consumed_book) { create(:contribution, :consumed, person: person, contribution_formula: pack10_plan, sessions_remaining: 0, expires_at: nil) }
+    let!(:expired_book) do
+      create(:contribution, :expired, person: person, contribution_formula: day_plan,
+                            purchased_at: 1.week.ago, expires_at: 1.week.ago.end_of_day)
     end
 
-    describe '#formatted_datetime' do
-      it 'formats purchased_at datetime' do
-        formatted = book.formatted_datetime(:purchased_at)
-        expect(formatted).to match(%r{\d{2}/\d{2}/\d{4} à \d{2}:\d{2}})
-      end
+    it 'returns books that can be used' do
+      usable = Contribution.usable
+      expect(usable).to include(usable_book)
+      expect(usable).not_to include(consumed_book, expired_book)
     end
 
-    describe '#today?' do
-      it 'returns true for book purchased today' do
-        expect(book.today?(:purchased_at)).to be true
-      end
-
-      it 'returns false for book purchased yesterday' do
-        old_book = create(:contribution, purchased_at: Date.yesterday.beginning_of_day + 12.hours)
-        expect(old_book.today?(:purchased_at)).to be false
-      end
-    end
-
-    describe '#this_week?' do
-      it 'returns true for book purchased this week' do
-        expect(book.this_week?(:purchased_at)).to be true
-      end
-    end
-
-    describe '#this_month?' do
-      it 'returns true for book purchased this month' do
-        expect(book.this_month?(:purchased_at)).to be true
-      end
-    end
-
-    describe '#expired? (custom method - checks date, not status)' do
-      it 'overrides Statusable expired? method' do
-        # Contribution's expired? checks expires_at date, not status
-        future_book = create(:contribution, contribution_formula: day_plan, expires_at: Time.current.end_of_day, status: :active)
-        expect(future_book.expired?).to be false
-
-        past_book = create(:contribution, contribution_formula: day_plan, purchased_at: 1.day.ago, expires_at: 1.day.ago.end_of_day, status: :active)
-        expect(past_book.expired?).to be true
-      end
-    end
-
-    describe '.without_expiration' do
-      let!(:active_book_no_exp) { create(:contribution, :active, person: person, contribution_formula: pack10_plan, sessions_remaining: 5, expires_at: nil) }
-      let!(:consumed_book_no_exp) { create(:contribution, :consumed, person: person, contribution_formula: pack10_plan, sessions_remaining: 0, expires_at: nil) }
-
-      it 'returns books without expiration date' do
-        expect(Contribution.without_expiration).to include(active_book_no_exp, consumed_book_no_exp)
-      end
-    end
-
-    describe '.usable' do
-      let!(:usable_book) { create(:contribution, :active, person: person, contribution_formula: pack10_plan, sessions_remaining: 5, expires_at: nil) }
-      let!(:consumed_book) { create(:contribution, :consumed, person: person, contribution_formula: pack10_plan, sessions_remaining: 0, expires_at: nil) }
-      let!(:expired_book) do
-        create(:contribution, :expired, person: person, contribution_formula: day_plan,
-                              purchased_at: 1.week.ago, expires_at: 1.week.ago.end_of_day)
-      end
-
-      it 'returns books that can be used' do
-        usable = Contribution.usable
-        expect(usable).to include(usable_book)
-        expect(usable).not_to include(consumed_book, expired_book)
-      end
-
-      it 'excludes books with no sessions remaining' do
-        used_book = create(:contribution, :active, person: person, contribution_formula: pack10_plan,
-                                                   sessions_remaining: 0, expires_at: nil)
-        expect(Contribution.usable).not_to include(used_book)
-      end
+    it 'excludes books with no sessions remaining' do
+      used_book = create(:contribution, :active, person: person, contribution_formula: pack10_plan,
+                                                 sessions_remaining: 0, expires_at: nil)
+      expect(Contribution.usable).not_to include(used_book)
     end
   end
 

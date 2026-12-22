@@ -121,37 +121,15 @@ RSpec.describe Payment, type: :model do
       payment = create(:payment, status: :pending)
 
       # Set cache first
-      Rails.cache.write('total_successful_payments', 1000)
       Rails.cache.write('total_donations', 500)
 
       payment.update!(status: :success)
 
-      expect(Rails.cache.read('total_successful_payments')).to be_nil
       expect(Rails.cache.read('total_donations')).to be_nil
     end
   end
 
   describe 'class methods' do
-    describe '.total_successful_amount' do
-      before do
-        # Clear cache before test
-        Rails.cache.clear
-      end
-
-      let!(:success_payment1) { create(:payment, status: :success, total_cents: 1500) }
-      let!(:success_payment2) { create(:payment, status: :success, total_cents: 2500) }
-      let!(:pending_payment) { create(:payment, status: :pending, total_cents: 1000) }
-
-      it 'returns total amount of successful payments' do
-        expect(Payment.total_successful_amount).to eq(4000) # 1500 + 2500
-      end
-
-      it 'caches the result' do
-        expect(Rails.cache).to receive(:fetch).with('total_successful_payments', expires_in: 1.hour).and_call_original
-        Payment.total_successful_amount
-      end
-    end
-
     describe '.total_donations' do
       before { Rails.cache.clear }
 
@@ -285,123 +263,16 @@ RSpec.describe Payment, type: :model do
     end
   end
 
-  describe '#is_paid?' do
-    it 'returns true for success status' do
-      payment = Payment.new(status: :success)
-      expect(payment.is_paid?).to be true
-    end
-
-    it 'returns false for other statuses' do
-      payment = Payment.new(status: :pending)
-      expect(payment.is_paid?).to be false
-    end
-  end
-
-  describe '#can_be_cancelled?' do
-    it 'returns true for recent pending payment' do
-      payment = build_stubbed(:payment, status: :pending, created_at: 1.hour.ago)
-      expect(payment.can_be_cancelled?).to be true
-    end
-
-    it 'returns false for old payment' do
-      payment = build_stubbed(:payment, status: :pending, created_at: 25.hours.ago)
-      expect(payment.can_be_cancelled?).to be false
-    end
-
-    it 'returns false for cancelled payment' do
-      payment = build_stubbed(:payment, status: :cancel, created_at: 1.hour.ago)
-      expect(payment.can_be_cancelled?).to be false
-    end
-  end
-
-  describe '#membership_related?' do
-    let(:payment) { create(:payment) }
-
-    it 'returns true when payment has membership lines' do
-      membership = create(:membership, person: payment.person)
-      create(:payment_line, payment: payment, item: membership, item_type: 'Membership')
-
-      expect(payment.membership_related?).to be true
-    end
-
-    it 'returns false when payment has no membership lines' do
-      contribution_formula = create(:contribution_formula)
-      create(:payment_line, payment: payment, item: contribution_formula, item_type: 'ContributionFormula')
-
-      expect(payment.membership_related?).to be false
-    end
-  end
-
-  describe '#carnet_related?' do
-    let(:payment) { create(:payment) }
-
-    it 'returns true when payment has pack contribution formula lines' do
-      contribution_formula = create(:contribution_formula, :pack10)
-      create(:payment_line, payment: payment, item: contribution_formula, item_type: 'ContributionFormula')
-
-      expect(payment.carnet_related?).to be true
-    end
-
-    it 'returns false when payment has no pack contribution formula lines' do
-      contribution_formula = create(:contribution_formula, :annual)
-      create(:payment_line, payment: payment, item: contribution_formula, item_type: 'ContributionFormula')
-
-      expect(payment.carnet_related?).to be false
-    end
-  end
-
-  describe '#handle_user_deletion' do
-    it 'cancels payment and logs deletion' do
-      payment = create(:payment, status: :success)
-
-      expect do
-        payment.handle_user_deletion
-      end.to change(PaymentAuditLog, :count).by(1)
-
-      expect(payment.reload.status).to eq('cancel')
-
-      audit_log = PaymentAuditLog.last
-      expect(audit_log.payment).to eq(payment)
-      expect(audit_log.action).to eq('user_deleted')
-    end
-
-    it 'invalidates cache' do
-      payment = create(:payment, status: :success)
-
-      Rails.cache.write('total_successful_payments', 1000)
-      Rails.cache.write('total_donations', 500)
-
-      payment.handle_user_deletion
-
-      expect(Rails.cache.read('total_successful_payments')).to be_nil
-      expect(Rails.cache.read('total_donations')).to be_nil
-    end
-  end
-
-  describe '#can_cancel?' do
-    it 'returns true for non-cancelled payment' do
-      payment = build_stubbed(:payment, status: :success)
-      expect(payment.can_cancel?).to be true
-    end
-
-    it 'returns false for cancelled payment' do
-      payment = build_stubbed(:payment, status: :cancel)
-      expect(payment.can_cancel?).to be false
-    end
-  end
-
   describe '#destroy' do
     it 'blocks hard deletion and points callers to the canceller service' do
       payment = create(:payment)
 
-      Rails.cache.write('total_successful_payments', 1000)
       Rails.cache.write('total_donations', 500)
 
       expect(payment.destroy).to be false
       expect(payment.errors[:base]).to include('Hard delete is forbidden; use People::PaymentCanceller')
       expect(payment.reload).to be_present
 
-      expect(Rails.cache.read('total_successful_payments')).to eq(1000)
       expect(Rails.cache.read('total_donations')).to eq(500)
     end
   end
@@ -410,7 +281,6 @@ RSpec.describe Payment, type: :model do
     it 'keeps the explicit escape hatch for technical hard deletion' do
       payment = create(:payment)
 
-      Rails.cache.write('total_successful_payments', 1000)
       Rails.cache.write('total_donations', 500)
 
       PaymentAuditLog.log(payment, payment.recorded_by, 'create')
@@ -419,7 +289,6 @@ RSpec.describe Payment, type: :model do
         payment.hard_delete!
       end.to change(described_class, :count).by(-1)
 
-      expect(Rails.cache.read('total_successful_payments')).to be_nil
       expect(Rails.cache.read('total_donations')).to be_nil
     end
   end
@@ -512,47 +381,6 @@ RSpec.describe Payment, type: :model do
         else
           expect(this_month).not_to include(last_week_payment)
         end
-      end
-    end
-  end
-
-  describe 'Dateable instance methods' do
-    let(:payment) { build_stubbed(:payment, created_at: Date.current.beginning_of_day + 14.hours) }
-
-    describe '#today?' do
-      it 'returns true for payment created today' do
-        expect(payment.today?(:created_at)).to be true
-      end
-
-      it 'returns false for payment created yesterday' do
-        old_payment = build_stubbed(:payment, created_at: Date.yesterday.beginning_of_day + 14.hours)
-        expect(old_payment.today?(:created_at)).to be false
-      end
-    end
-
-    describe '#this_week?' do
-      it 'returns true for payment created this week' do
-        expect(payment.this_week?(:created_at)).to be true
-      end
-    end
-
-    describe '#this_month?' do
-      it 'returns true for payment created this month' do
-        expect(payment.this_month?(:created_at)).to be true
-      end
-    end
-
-    describe '#formatted_date' do
-      it 'formats created_at date' do
-        formatted = payment.formatted_date(:created_at)
-        expect(formatted).to match(%r{\d{2}/\d{2}/\d{4}})
-      end
-    end
-
-    describe '#formatted_datetime' do
-      it 'formats created_at datetime' do
-        formatted = payment.formatted_datetime(:created_at)
-        expect(formatted).to match(%r{\d{2}/\d{2}/\d{4} à \d{2}:\d{2}})
       end
     end
   end

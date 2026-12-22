@@ -81,40 +81,6 @@ class PaymentLine < ApplicationRecord
   scope :contribution_formulas, -> { where(item_type: "ContributionFormula") }
   scope :membership_types, -> { where(item_type: "MembershipType") }
   scope :donations, -> { where(item_type: "Donation") }
-  scope :by_item_type, ->(type) { where(item_type: type) }
-
-  # Méthodes de classe pour créer des lignes de paiement
-  def self.create_for_membership!(payment, membership, amount_cents)
-    create!(
-      payment: payment,
-      item: membership,
-      person_id: payment.person_id,
-      amount_cents: amount_cents,
-      description: normalize_membership_name(membership.membership_type.name)
-    )
-  end
-
-  def self.create_for_contribution_formula!(payment, contribution_formula, amount_cents)
-    create!(
-      payment: payment,
-      item: contribution_formula,
-      person_id: payment.person_id,
-      amount_cents: amount_cents,
-      description: I18n.t("payment_line.descriptions.contribution_formula",
-                          name: contribution_formula.name,
-                          duration: contribution_formula.preset || contribution_formula.terms)
-    )
-  end
-
-  def self.create_for_membership_type!(payment, membership_type, amount_cents)
-    create!(
-      payment: payment,
-      item: membership_type,
-      person_id: payment.person_id,
-      amount_cents: amount_cents,
-      description: normalize_membership_name(membership_type.name)
-    )
-  end
 
   def self.normalize_membership_name(raw_name)
     name = raw_name.to_s.strip
