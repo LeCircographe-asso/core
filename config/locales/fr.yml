@@ -1925,6 +1925,10 @@ fr:
         account_closed_on: "Compte web fermé le %{date}."
       web_account_icon:
         closed: "Compte web fermé"
+      membership_display:
+        pack_set_aside:
+          one: "%{name} mis de côté : %{count} séance, rendue à la fin de la formule en cours."
+          other: "%{name} mis de côté : %{count} séances, rendues à la fin de la formule en cours."
       membership_type_badge:
         none: "Aucune"
       member_actions:
