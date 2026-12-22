@@ -103,8 +103,8 @@
     <div class="surface-card">
       <div class="border-b border-gray-200 px-4 sm:px-6 py-4 flex justify-between items-center">
         <h2 class="text-lg font-medium text-gray-900">Participants</h2>
-        <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "text-brand-primary hover:text-brand-primary-dark flex items-center text-sm" do %>
-          <i class="fas fa-plus-circle mr-1"></i> Ajouter
+        <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "admin-btn-quiet" do %>
+          <i class="fas fa-plus" aria-hidden="true"></i>Ajouter
         <% end %>
       </div>
       <div class="overflow-x-auto">

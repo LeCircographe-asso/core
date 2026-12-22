@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 module Admin
-  # Chiffres de la page Membres. Les totaux de personnes suivent la recherche et les filtres
-  # (base_people) ; les adhésions en cours sont celles de toute l'association, comme sur l'accueil
-  # du tableau de bord (Admin::DashboardStatsBuilder, même calcul : Membership.ongoing_counts).
+  # Chiffres de la page Membres : ce sont ses filtres rapides. Tous suivent la recherche en cours
+  # (base_people), jamais le filtre choisi, pour qu'ils ne bougent pas quand on clique.
   class MemberListStats
     def initialize(base_people: nil)
       @base_people = base_people || Person.active
     end
 
     def call
-      memberships = Membership.ongoing_counts
+      # Same count as Membership.ongoing_counts, kept to the people listed (the search in progress).
+      memberships = Membership.where(person_id: base_people.unscope(:order).select(:id)).ongoing_counts
       {
         total_people: base_people.count,
         people_without_user: base_people.where.missing(:user).count,

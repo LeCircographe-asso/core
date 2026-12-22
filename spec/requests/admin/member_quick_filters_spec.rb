@@ -11,13 +11,13 @@ RSpec.describe "Member list quick filters", type: :request do
   end
 
   def pills
-    Nokogiri::HTML(response.body).css("nav [data-stat-type]")
+    Nokogiri::HTML(response.body).css("turbo-frame#members_results nav a")
   end
 
   it "shows each figure as a link that filters the list, the one in use marked" do
     get admin_members_path(filter: "with_active_membership")
 
-    current = pills.find { |pill| pill["data-stat-type"] == "with_active_membership" }
+    current = pills.find { |pill| pill["aria-current"] }
     expect(current["href"]).to include("filter=with_active_membership")
     expect(current["aria-current"]).to eq("true")
     expect(current.text.squish).to eq("Adhérents 1")

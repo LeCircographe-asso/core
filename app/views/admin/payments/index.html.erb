@@ -59,16 +59,15 @@
                     value: params[:search],
                     placeholder: t("admin.shared.person_search.placeholder_with_amount"),
                     data: { action: "input->live-search#search" },
-                    class: "admin-field search-input pl-10" %>
-                <% if params[:search].present? %>
+                    class: "admin-field search-input peer pl-10" %>
                   <button type="button" 
                           data-action="click->admin-payments#clearSearch"
-                          class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                          class="absolute inset-y-0 right-0 pr-3 flex items-center peer-placeholder-shown:hidden"
+                          aria-label="Effacer la recherche">
                     <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                   </button>
-                <% end %>
               </div>
             </div>
             
@@ -150,11 +149,7 @@
 
         <%= turbo_frame_tag "payments_results", target: "_top" do %>
         <!-- Résumé des paiements (#payment-summary est défini dans le partial pour les mises à jour Turbo) -->
-        <%= render "payment_summary",
-                   payments: @payments_for_summary,
-                   total_amount: @total_amount,
-                   total_donation: @total_donation,
-                   total_offered: @total_offered %>
+        <%= render "payment_summary", **@summary %>
 
         <!-- Tableau des paiements -->
         <div class="surface-card">

@@ -26,6 +26,7 @@ export default class extends Controller {
     const searchInput = this.element.querySelector('#search')
     if (searchInput) {
       searchInput.value = ''
+      searchInput.focus()
       const form = this.element.querySelector('form')
       if (form) {
         form.requestSubmit()
