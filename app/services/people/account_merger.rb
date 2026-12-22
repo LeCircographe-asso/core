@@ -135,7 +135,7 @@ module People
 
     # Messages, bug reports and import lines stay attached to the person who remains.
     def merge_traces(source, target)
-      [ ContactMessage, BugReport, ImportRow ].each { |model| transfer_relation(model.where(person_id: source.id), target.id) }
+      [ ContactMessage, BugReport, ImportRow, JournalEntry ].each { |model| transfer_relation(model.where(person_id: source.id), target.id) }
 
       ImportRow.rejected.find_each do |row|
         next unless row.conflicting_person_ids.include?(source.id)
