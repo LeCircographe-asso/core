@@ -27,7 +27,20 @@
           <% if user&.system_role.present? %>
             <%= render Admin::Members::RoleAssignmentComponent.new(user: user, current_user: current_user) %>
           <% else %>
-            <span class="text-orange-600 font-medium">Aucun compte</span>
+            <span class="block text-right text-orange-600 font-medium">Aucun compte</span>
+            <%# The lowest role first: naming an admin is a choice, never the default. %>
+            <% team_roles = current_user&.can?("roles.assign") ? (current_user.assignable_roles - %w[no_role]).sort_by { |role| -User.system_roles[role] } : [] %>
+            <% if team_roles.any? && person.email.present? && !person.archived? %>
+              <%= form_with scope: :role, url: admin_member_role_path(person), method: :patch,
+                            class: "mt-1 flex flex-wrap items-center justify-end gap-2",
+                            data: { turbo_confirm: t("admin.roles.account_opened.confirm", name: person.full_name, email: person.email) } do |form| %>
+                <%= form.label :system_role, t("admin.roles.account_opened.label"), for: "role_system_role_new", class: "sr-only" %>
+                <%= form.select :system_role, team_roles.map { |role| [ t("admin.roles.labels.#{role}"), role ] }, {}, id: "role_system_role_new",
+                                class: "rounded-md border-gray-300 py-1 pl-2 pr-8 text-sm shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
+                <%= form.submit t("admin.roles.account_opened.submit"),
+                                class: "rounded-md bg-brand-primary px-3 py-1 text-sm font-medium text-white hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" %>
+              <% end %>
+            <% end %>
           <% end %>
         </span>
       </div>

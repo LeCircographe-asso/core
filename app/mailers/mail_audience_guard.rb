@@ -5,7 +5,8 @@
 # feature flags page.
 #
 #   1. Nothing switched on: the team only. Active volunteer, admin and super admin accounts, and
-#      the association's own inboxes (contact form, backup alerts).
+#      the association's own inboxes (contact form, backup alerts). Plus, for everyone, the access
+#      emails a person asks for (ACCESS: activation link, password link).
 #   2. `membership_reminder_emails`: also the reminders of a membership about to end.
 #   3. `member_emails`: everyone. The guard lets every email through.
 #
@@ -16,6 +17,10 @@ class MailAudienceGuard
   # Set by ApplicationMailer on every email: "user_mailer#membership_expiration_reminder".
   KIND_HEADER = "X-Circographe-Mail"
   MEMBERSHIP_REMINDERS = %w[user_mailer#membership_expiration_reminder].freeze
+  # Decision of 2026-12-22: the links a person asks for to get into their own account leave at every
+  # step, and so does the notice that follows a password change. Without them nobody outside the team
+  # could sign in while the pages said that an email had been sent.
+  ACCESS = %w[account_activation_mailer#invite passwords_mailer#reset passwords_mailer#account_closed passwords_mailer#changed].freeze
   TEAM_ROLES = %w[volunteer admin super_admin].freeze
 
   class << self
@@ -58,7 +63,8 @@ class MailAudienceGuard
     def open_to_everyone?(message)
       return true if FeatureFlag.enabled?(:member_emails)
 
-      FeatureFlag.enabled?(:membership_reminder_emails) && MEMBERSHIP_REMINDERS.include?(message.header[KIND_HEADER]&.value)
+      kind = message.header[KIND_HEADER]&.value
+      ACCESS.include?(kind) || (FeatureFlag.enabled?(:membership_reminder_emails) && MEMBERSHIP_REMINDERS.include?(kind))
     end
 
     # j***@example.org: enough to follow a flow in the logs without storing full addresses.

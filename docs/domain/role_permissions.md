@@ -49,6 +49,10 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 
 `User#assignable_roles` est la source unique pour « quels rôles cet utilisateur a-t-il le droit d'attribuer à un autre compte » — `super_admin` peut tout distribuer sauf `super_admin` ; `admin` peut distribuer `volunteer`/`no_role` uniquement. Utilisée à la fois pour peupler les `<select>` de rôle (formulaires membre) **et** revalidée côté serveur dans `Accounts::Updater` et `Admin::MemberCreationForm` (`User#can_assign_role?(role)`) — avant le 2026-08-10, la règle n'existait qu'en vue, ce qui permettait à un `admin` de s'auto-promouvoir `super_admin` en forgeant la requête.
 
+**Fiche sans compte (décision du 2026-12-22)** : choisir un rôle sur la fiche d'une personne qui n'a pas de compte web crée le compte avec ce rôle (`Accounts::TeamAccountOpener`, mêmes règles : `roles.assign` et `can_assign_role?`, jamais `no_role`). La personne reçoit le lien pour choisir son mot de passe (`UserMailer#welcome_by_admin`, 7 jours). Événement `user.role_changed` avec `account_created: true`.
+
+**Emails d'accès** : lien d'activation et lien de mot de passe partent à tous les paliers de `MailAudienceGuard` (`ACCESS`), parce que la personne les demande pour entrer dans son propre compte.
+
 ---
 
 ## Matrice des permissions par action
