@@ -60,6 +60,8 @@ class UsersController < ApplicationController
     end
 
     if @user.archive!
+      # The journal keeps who closed the account: here, the member themself (#815).
+      ActiveSupport::Notifications.instrument("user.account_closed", user_id: @user.id, person_id: @user.person_id, deleted_by_id: @user.id)
       terminate_session
       reset_session
       redirect_to root_path, notice: t(".deleted_notice"), status: :see_other
