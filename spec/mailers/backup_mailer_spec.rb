@@ -14,7 +14,7 @@ RSpec.describe BackupMailer, type: :mailer do
       mail = described_class.snapshot_failed(errors)
 
       expect(mail.to).to eq([ boss.email_address ])
-      expect(mail.subject).to eq("[#{AssociationProfile.name}] #{I18n.t('mailers.backup_mailer.snapshot_failed.subject', environment: 'test')}")
+      expect(mail.subject).to eq(I18n.t('mailers.backup_mailer.snapshot_failed.subject', environment: 'test'))
     end
 
     it "lists every error and links to the bug reports, in both parts" do

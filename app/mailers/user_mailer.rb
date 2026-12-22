@@ -12,8 +12,7 @@ class UserMailer < ApplicationMailer
     set_unsubscribe_url
     mail(
       to: @user.email_address,
-      subject: I18n.t("mailers.user_mailer.welcome_by_admin.subject"),
-      reply_to: REPLY_TO
+      subject: I18n.t("mailers.user_mailer.welcome_by_admin.subject")
     )
   end
 
@@ -24,8 +23,7 @@ class UserMailer < ApplicationMailer
     set_unsubscribe_url
     mail(
       to: @user.email_address,
-      subject: I18n.t("mailers.user_mailer.welcome_email.subject"),
-      reply_to: REPLY_TO
+      subject: I18n.t("mailers.user_mailer.welcome_email.subject")
     )
   end
 
@@ -39,8 +37,7 @@ class UserMailer < ApplicationMailer
     @end_date = membership.ended_at
     mail(
       to: @person.email,
-      subject: I18n.t("mailers.user_mailer.membership_expiration_reminder.subject"),
-      reply_to: REPLY_TO
+      subject: I18n.t("mailers.user_mailer.membership_expiration_reminder.subject")
     )
   end
 
@@ -63,8 +60,7 @@ class UserMailer < ApplicationMailer
     @new_email = user.email_address
     @body_key = by_staff ? "body" : "body_self"
 
-    # Le texte invite à répondre en cas de doute : la réponse doit arriver à l'équipe.
-    mail(to: previous_email, subject: I18n.t("mailers.user_mailer.login_email_changed.subject"), reply_to: REPLY_TO)
+    mail(to: previous_email, subject: I18n.t("mailers.user_mailer.login_email_changed.subject"))
   end
 
   # Google was linked to an existing account at its first « Continuer avec Google »
@@ -72,6 +68,6 @@ class UserMailer < ApplicationMailer
   def google_linked(user, google_email)
     @user = user
     @google_email = google_email
-    mail(to: user.email_address, subject: I18n.t("mailers.user_mailer.google_linked.subject"), reply_to: REPLY_TO)
+    mail(to: user.email_address, subject: I18n.t("mailers.user_mailer.google_linked.subject"))
   end
 end

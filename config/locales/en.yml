@@ -2858,10 +2858,11 @@ en:
         intro: "Last night's backup (%{environment}, %{date}) did not complete:"
         what_it_means: "Earlier backups are still available (14 days) and Litestream keeps running in production. A destination that worked did receive its copy. Procedure: docs/operations/backup_restore.md."
         next_step: "See the details in the bug reports"
+    layout:
+      reply_invite: "A question? Just reply to this email, the team will read it."
     security_contact:
-      not_you: "Not you?"
-      link: "Write to us from the website contact page"
-      no_reply: "Do not reply to this email: it is sent from an unattended address."
+      not_you: "Not you? Reply to this email quickly, or"
+      link: "write to us from the website contact page"
     room_booking_mailer:
       note_title: "A note from the team:"
       summary_title: Your request

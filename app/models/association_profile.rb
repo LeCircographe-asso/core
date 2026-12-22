@@ -13,7 +13,7 @@ module AssociationProfile
   def short_name = settings[:short_name]
   def description = settings[:description]
   def email = settings[:email]
-  def noreply_email = settings[:noreply_email]
+  def sender_email = settings[:sender_email]
   def gmail_account = settings[:gmail_account].to_s.strip.presence
   def website = settings[:website]
   def siret = settings[:siret].to_s.strip.presence

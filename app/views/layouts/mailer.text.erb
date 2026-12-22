@@ -1,6 +1,10 @@
 <%= @email_title %>
 
 <%= yield %>
+<% if @invites_reply %>
+
+<%= t("mailers.layout.reply_invite") %>
+<% end %>
 
 --
 <%= association.name %> · <%= association.address %>

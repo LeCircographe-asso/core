@@ -50,8 +50,8 @@ RSpec.describe "Mailer delivery configuration by environment" do
 
       expect(source).to include("config.action_mailer.default_options = { from: config.x.mailer_sender }")
       expect(source).not_to match(/ENV.{0,40}MAILER_FROM/)
-      # Built in application.rb from config/association.yml (name + noreply_email).
-      expect(Rails.configuration.x.mailer_sender).to eq("Le Circographe <no-reply@lecircographe.fr>")
+      # Built in application.rb from config/association.yml (name + sender_email).
+      expect(Rails.configuration.x.mailer_sender).to eq("Le Circographe <contact@lecircographe.fr>")
     end
 
     it "routes contact form notifications to the association inbox in the deployed config" do
