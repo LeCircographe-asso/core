@@ -46,9 +46,4 @@ class BlogsController < ApplicationController
     @blog = Blog.find_by_param!(params.expect(:id))
     raise ActiveRecord::RecordNotFound if @blog.draft? && !current_user&.can_access_admin_zone?
   end
-
-  # Only allow a list of trusted parameters through.
-  def blog_params
-    params.expect(blog: %i[title content])
-  end
 end

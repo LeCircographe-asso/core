@@ -185,7 +185,7 @@ RSpec.describe People::AccountMerger do
 
         expect(target_person.reload.member_number).to eq('26C002')
         expect(target_person.current_member_number_history.member_number).to eq('26C002')
-        expect(target_person.previous_member_numbers.map(&:member_number)).to eq([ '26C001' ])
+        expect(target_person.member_number_histories.historical.order(:assigned_at).map(&:member_number)).to eq([ '26C001' ])
       end
     end
 

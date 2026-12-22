@@ -429,27 +429,6 @@ RSpec.describe ContributionFormula, type: :model do
     end
   end
 
-  describe '#available_for?' do
-    let(:standard_formula) { create(:contribution_formula, rate_kind: "standard") }
-    let(:reduced_formula) { create(:contribution_formula, rate_kind: "reduced") }
-    let(:person) { build(:person, reduced_rate_eligible: false) }
-
-    it 'allows standard rates for everyone' do
-      expect(standard_formula.available_for?(person)).to be(true)
-    end
-
-    it 'hides reduced rates when the person is not eligible' do
-      expect(reduced_formula.available_for?(person)).to be(false)
-    end
-
-    it 'allows reduced rates when the person is eligible' do
-      person.reduced_rate_eligible = true
-      person.reduced_rate_reason = "Étudiant"
-
-      expect(reduced_formula.available_for?(person)).to be(true)
-    end
-  end
-
   describe 'Priceable concern' do
     describe '#price_euros' do
       it 'converts price_cents to euros correctly' do

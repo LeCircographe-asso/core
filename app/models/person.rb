@@ -36,8 +36,6 @@ class Person < ApplicationRecord
   MAX_AGE = 120
   MAX_NAME_LENGTH = 100
 
-  attr_accessor :skip_membership_validation
-
   before_save :compute_minor_status
 
   # Length, email format and birth date are checked when they change: an older record stays editable.
@@ -67,22 +65,12 @@ class Person < ApplicationRecord
     "#{first_name} #{last_name}"
   end
 
-  def member_number_details
-    return nil if member_number.blank?
-
-    MemberNumbers.parse(member_number)
-  end
-
   def member_number_history
     member_number_histories.order(:assigned_at)
   end
 
   def current_member_number_history
     member_number_histories.current.first
-  end
-
-  def previous_member_numbers
-    member_number_histories.historical.order(:assigned_at)
   end
 
   def change_member_number(new_membership_type, notes = nil)
@@ -110,7 +98,6 @@ class Person < ApplicationRecord
       assigned_at: Time.current
     )
 
-    self.skip_membership_validation = true
     update!(member_number: new_number)
 
     new_number
@@ -221,11 +208,6 @@ class Person < ApplicationRecord
     current.ended_at + 1.day
   end
 
-  # Équivalent SQL de #can_buy_contribution_formulas?, pour filtrer une recherche
-  # (ex. picker de bénéficiaires) sans devoir charger puis rejeter chaque candidat
-  # en Ruby. Garder les deux définitions alignées si la règle change.
-  scope :eligible_for_contribution_formulas, -> { joins(:memberships).merge(Membership.active.current.opening_training).distinct }
-
   def minor?
     is_minor
   end
@@ -250,36 +232,17 @@ class Person < ApplicationRecord
     birth_date.present? && birth_date > 18.years.ago.to_date
   end
 
-  def adult?
-    !is_minor
-  end
-
   scope :with_user_account, -> { joins(:user) }
   scope :without_user_account, -> { where.missing(:user) }
   scope :by_name, lambda { |query|
     where("first_name LIKE ? OR last_name LIKE ?",
           "%#{query}%", "%#{query}%")
   }
-  scope :with_email, -> { where.not(email: [ nil, "" ]) }
-  scope :with_phone, -> { where.not(phone: [ nil, "" ]) }
   scope :minors, -> { where(is_minor: true) }
-  scope :adults, -> { where(is_minor: false) }
 
   # Adhérent / non adhérent (docs/glossary.md) : toujours d'après Membership.ongoing.
   scope :with_active_membership, -> { where(id: Membership.ongoing.select(:person_id)) }
   scope :without_active_membership, -> { where.not(id: Membership.ongoing.select(:person_id)) }
-
-  scope :main_people, lambda {
-    where(
-      id: Person.joins(:user).select(:id)
-    ).or(
-      where(
-        id: Person.group(:first_name, :last_name)
-            .having("COUNT(*) = 1")
-            .select(:id)
-      )
-    )
-  }
 
   scope :with_expiring_membership, lambda {
     where(id: Membership.ongoing.where(ended_at: ..Membership::EXPIRING_WINDOW.from_now.to_date).select(:person_id))
@@ -305,25 +268,6 @@ class Person < ApplicationRecord
     return false if has_financial_data?
 
     super
-  end
-
-  def safe_to_merge_with?(other_person)
-    return false if other_person.nil?
-    return false if id == other_person.id
-
-    return false if user.present? && other_person.user.present? && user.id != other_person.user.id
-
-    true
-  end
-
-  private
-
-  def must_have_active_membership
-    return if new_record?
-    return if memberships.active.any?
-    return if skip_membership_validation
-
-    errors.add(:base, "Une adhésion active est obligatoire")
   end
 
   private

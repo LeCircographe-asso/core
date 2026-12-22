@@ -68,31 +68,6 @@ module ApplicationHelper
     Current.user
   end
 
-  def authorized_roles
-    %i[admin super_admin]
-  end
-
-  def admin_view?
-    authenticated? && authorized_roles.include?(Current.user.system_role)
-  end
-
-  def flash_class(level)
-    case level.to_sym
-    when :notice, :success
-      "bg-green-100 border-green-400 text-green-700"
-    when :alert, :error
-      "bg-red-100 border-red-400 text-red-700"
-    when :warning
-      "bg-yellow-100 border-yellow-400 text-yellow-700"
-    else
-      "bg-blue-100 border-blue-400 text-blue-700"
-    end
-  end
-
-  def active_class(path)
-    current_page?(path) ? "bg-gray-900 text-white" : "text-gray-300 hover:bg-gray-700 hover:text-white"
-  end
-
   def format_phone_number(phone)
     return "Non renseigné" if phone.blank?
 

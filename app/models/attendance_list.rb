@@ -6,7 +6,6 @@ class AttendanceList < ApplicationRecord
 
   belongs_to :event, optional: true
   has_many :attendances, dependent: :destroy
-  has_many :users, through: :attendances
 
   # Name, status or date changed by someone else: an open register page reloads itself.
   broadcasts_refreshes

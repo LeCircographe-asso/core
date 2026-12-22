@@ -19,8 +19,6 @@ class NewsletterSubscriber < ApplicationRecord
 
   scope :subscribed, -> { where(subscribed: true) }
   scope :unsubscribed, -> { where(subscribed: false) }
-  scope :orphaned, -> { where(person_id: nil) }
-  scope :linked, -> { where.not(person_id: nil) }
 
   def unsubscribe!
     update!(subscribed: false, unsubscribed_at: Time.current)
@@ -28,13 +26,6 @@ class NewsletterSubscriber < ApplicationRecord
 
   def resubscribe!
     update!(subscribed: true, subscribed_at: Time.current, unsubscribed_at: nil)
-  end
-
-  # Merge vers Person existante
-  def link_to_person!(person)
-    # DEPRECATED: Person.newsletter_subscribed no longer used
-    # Just link the subscriber to the person
-    update!(person_id: person.id)
   end
 
   private

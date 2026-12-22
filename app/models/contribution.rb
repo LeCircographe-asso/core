@@ -101,8 +101,6 @@ class Contribution < ApplicationRecord
 
   scope :expired_by_date, -> { where(expires_at: ...Time.current.beginning_of_day) }
   scope :not_expired_by_date, -> { where("expires_at IS NULL OR expires_at >= ?", Time.current.beginning_of_day) }
-  scope :with_expiration, -> { where.not(expires_at: nil) }
-  scope :without_expiration, -> { where(expires_at: nil) }
 
   scope :active, -> { where(status: :active) }
   scope :expired, -> { where(status: :expired) }

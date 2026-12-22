@@ -207,19 +207,6 @@ class User < ApplicationRecord
     self_role_value < other_role_value
   end
 
-  def subordinate_roles
-    current_role_value = User.system_roles[system_role]
-
-    return [] if current_role_value.nil?
-
-    # Get all roles with higher values (lower permissions) than current role
-    User.system_roles.select { |_, value| value > current_role_value }.keys
-  end
-
-  def active_membership?
-    person&.has_active_membership? || false
-  end
-
   scope :not_deleted, -> { where(deleted: [ false, nil ], deleted_at: nil) }
 
   def deleted?
@@ -317,6 +304,5 @@ class User < ApplicationRecord
       last_name: "User",
       email: email_address
     )
-    person.skip_membership_validation = true
   end
 end

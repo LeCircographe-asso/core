@@ -9,23 +9,6 @@ module Categorizable
     self.class.category_name(category)
   end
 
-  # Vérifications de catégorie
-  def show?
-    category == "show"
-  end
-
-  def workshop?
-    category == "workshop"
-  end
-
-  def volunteering?
-    category == "volunteering"
-  end
-
-  def other?
-    category == "other"
-  end
-
   class_methods do
     def category_name(category)
       I18n.t("#{model_name.plural}.categories.#{category}", default: category.to_s.humanize)

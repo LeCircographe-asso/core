@@ -30,7 +30,6 @@ module Accounts
           # Mettre à jour Person si présente (tester person_attributes en premier pour éviter un load Person inutile)
           person_updated = true
           if person_attributes.present? && user.person.present?
-            user.person.skip_membership_validation = true
             person_updated = user.person.update(person_attributes.except(:newsletter_subscribed))
           end
 

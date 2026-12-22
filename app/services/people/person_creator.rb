@@ -74,8 +74,6 @@ module People
       return [ person, false ] if person.present?
 
       new_person = Person.new
-      new_person.skip_membership_validation = true
-
       creation_attributes = if allow_blank_attributes
                               person_attributes
       else
@@ -90,7 +88,6 @@ module People
       attributes = selected_person_attributes
       return if attributes.empty?
 
-      target_person.skip_membership_validation = true
       target_person.assign_attributes(attributes)
       target_person.save! if target_person.changed?
     end

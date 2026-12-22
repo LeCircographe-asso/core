@@ -29,7 +29,7 @@ Treize concerns dans `app/models/concerns/` :
 - `EmailNormalizable` — normalisation email.
 - `RateKindable` — lien vers le tarif (`Rate`), le plein tarif par défaut.
 - `CatalogueDefault` — lignes du catalogue connues du code par une clé fixe (`MembershipCategory`, `Rate`).
-- `PersonPaymentReporting` — agrégats paiements par personne.
+- `PersonPaymentReporting` — lecture de l'abonnement newsletter d'une personne (les agrégats de paiements, jamais appelés, ont été retirés).
 - `BroadcastsDashboardStats` — diffusion des stats du dashboard admin (Turbo Streams).
 - `AttachedImageValidatable` — type et poids des images jointes.
 

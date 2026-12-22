@@ -712,6 +712,7 @@ en:
           account: "Online account"
           attendance_id: "Attendance no."
           attendance_list_id: "List no."
+          sessions_refunded: "Sessions given back"
           contribution_id: "Contribution no."
           membership_id: "Membership no."
           payment_method: "Payment method"
