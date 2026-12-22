@@ -62,7 +62,7 @@ Cette séparation “Entity / Account” garantit :
 **Utilisé dans :** `FrontDesk::Checkout`
 
 ### ✅ People::Payment* (Stable)
-- `People::PaymentCreator` — paiements simples et multi-lignes (incluant don).
+- `People::PaymentRecorder` — paiements simples et multi-lignes (incluant don).
 - `People::PaymentUpdater` / `PaymentCanceller` / `PaymentRestorer` — utilisés depuis l'admin.
 
 **Utilisé dans :**
@@ -70,7 +70,7 @@ Cette séparation “Entity / Account” garantit :
 
 **Donations — état actuel et cible**
 - **Cible** : une donation est une `PaymentLine` avec `item_type: "Donation"` et `item_id` adapté (souvent `payment.id` pour les dons « libres »). Aucune nouvelle ligne ne doit utiliser `item_type: "Payment"` pour un don.
-- **Code actuel** : `People::PaymentCreator` garde `item_type: "Donation"` sur la ligne simple lorsque le flux est un don (`donation_line?`). Les anciennes lignes en base peuvent encore être `item_type: "Payment"` — backfill / reporting : voir [`../payments.md`](../payments.md) et `phase1-donation-fix`.
+- **Code actuel** : `People::PaymentRecorder` garde `item_type: "Donation"` sur la ligne simple lorsque le flux est un don (`donation_line?`). Les anciennes lignes en base peuvent encore être `item_type: "Payment"` — backfill / reporting : voir [`../payments.md`](../payments.md) et `phase1-donation-fix`.
 - **Comportement attendu côté appelant** : passer `item_type: "Donation"` (ou laisser le défaut du service) ; fournir montants cohérents avec `total_cents`.
 - **Validation** : la somme des `payment_lines` doit égaler `total_cents` ; sinon, `failure`.
 
