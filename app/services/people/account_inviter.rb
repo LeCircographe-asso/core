@@ -7,15 +7,17 @@ module People
   class AccountInviter
     Result = Struct.new(:success?, :message, keyword_init: true)
 
-    def initialize(person:, invited_by: nil)
+    # `newsletter` : la personne a coché la newsletter en s'inscrivant ; la case sera pré-cochée à l'activation.
+    def initialize(person:, invited_by: nil, newsletter: false)
       @person = person
       @invited_by = invited_by
+      @newsletter = newsletter
     end
 
     def call
       return Result.new(success?: false, message: I18n.t("account_activations.inviter.unavailable")) unless person.can_activate_account?
 
-      AccountActivationMailer.invite(person).deliver_later
+      (newsletter ? AccountActivationMailer.invite(person, newsletter: true) : AccountActivationMailer.invite(person)).deliver_later
       # Horodatage seul : une fiche importée imparfaite ne doit pas bloquer l'envoi.
       person.touch(:account_invitation_sent_at) # rubocop:disable Rails/SkipsModelValidations
       ActiveSupport::Notifications.instrument("account.invitation_sent", person_id: person.id, invited_by_id: invited_by&.id)
@@ -24,6 +26,6 @@ module People
 
     private
 
-    attr_reader :person, :invited_by
+    attr_reader :person, :invited_by, :newsletter
   end
 end

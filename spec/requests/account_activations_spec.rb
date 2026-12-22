@@ -83,6 +83,27 @@ RSpec.describe "Account activation (first login)", type: :request do
     end
   end
 
+  describe "the newsletter box" do
+    it "comes ticked from a sign-up that asked for the newsletter, and subscribes on activation" do
+      mail = AccountActivationMailer.invite(person, newsletter: true)
+      path = URI(mail.text_part.body.to_s[%r{https?://\S+/account_activations/\S+}]).request_uri
+
+      get path
+      expect(Nokogiri::HTML(response.body).at_css("input[type=checkbox][name=newsletter]")["checked"]).to be_present
+
+      expect { patch account_activation_path(token), params: valid_params.merge(newsletter: "1") }
+        .to change(NewsletterSubscriber.subscribed, :count).by(1)
+      expect(NewsletterSubscriber.last).to have_attributes(email: person.email, person: person, source: "web")
+    end
+
+    it "is not ticked from an ordinary link, and subscribes nobody when left empty" do
+      get edit_account_activation_path(token)
+      expect(Nokogiri::HTML(response.body).at_css("input[type=checkbox][name=newsletter]")["checked"]).to be_nil
+
+      expect { patch account_activation_path(token), params: valid_params }.not_to change(NewsletterSubscriber, :count)
+    end
+  end
+
   describe "PATCH /account_activations/:token" do
     it "creates the account on the record's email, records consent and signs the member in" do
       expect { patch account_activation_path(token), params: valid_params }.to change(User, :count).by(1)

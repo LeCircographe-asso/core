@@ -6,6 +6,12 @@
     <%= render "shared/auth_errors", messages: [ @error ].compact %>
     <%= render "shared/new_password_fields", form: form %>
     <%= render "shared/consent_checkboxes", form: form %>
+    <% unless @person.newsletter_subscribed? %>
+      <label class="flex items-start gap-3 text-base leading-normal text-gray-800">
+        <%= form.check_box :newsletter, { checked: params[:newsletter] == "1", class: "mt-0.5 size-5 shrink-0 rounded border-gray-400 text-brand-accent focus:ring-brand-accent" }, "1", nil %>
+        <span><%= t("registrations.new.newsletter") %></span>
+      </label>
+    <% end %>
     <%= form.submit t("account_activations.edit.submit"), class: "btn-primary auth-submit" %>
   <% end %>
 <% end %>

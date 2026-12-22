@@ -41,8 +41,8 @@ Ce document décrit le flux nominal de chaque opération métier principale — 
 ### Étapes nominales
 
 1. Le visiteur saisit prénom, nom, email et, s'il le souhaite, la newsletter.
-2. Aucune fiche active avec cet email → `People::PersonCreator` crée la `Person` (email normalisé, abonnement newsletter source `web`).
-3. `People::AccountInviter` envoie le lien d'activation ; mot de passe et consentement se donnent ensuite au §9 (l'email est ainsi vérifié).
+2. Aucune fiche active avec cet email → `People::PersonCreator` crée la `Person` (email normalisé). Personne n'est inscrit à la newsletter ici : l'email n'est pas encore vérifié.
+3. `People::AccountInviter` envoie le lien d'activation, qui retient la case newsletter ; mot de passe, consentement et newsletter (case pré-cochée si elle l'était ici) se donnent ensuite au §9 (l'email est ainsi vérifié). Un seul email part.
 4. Redirection vers la page de connexion avec « vérifiez votre boîte mail » (reste affiché jusqu'à ce qu'on le ferme).
 
 ### Invariants

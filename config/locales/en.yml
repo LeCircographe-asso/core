@@ -751,6 +751,10 @@ en:
           import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
           feature_flag_switched: "Feature switched"
+    mail_audience:
+      team_only: "Emails: team only. Members receive no email (invitation, donation receipt, reminder)."
+      team_and_reminders: "Emails: team and membership reminders. Members receive no other email (invitation, donation receipt)."
+      change: "Change"
     feature_flags:
       index:
         title: Features
@@ -776,6 +780,12 @@ en:
           blog:
             name: Blog and news
             description: "Public articles and the \"News\" tab of the Our activities page. When off, articles are no longer visible on the website, but they can still be prepared in the admin."
+          membership_reminder_emails:
+            name: "Emails: membership reminders to members"
+            description: "In production and on staging, only team accounts (volunteers, admins, super admins) and the association's inboxes receive emails. On: the reminder \"your membership ends in 30 days\" also goes to the members concerned, including those who should have received it earlier."
+          member_emails:
+            name: "Emails: everyone"
+            description: "On: every email goes to its recipients (account activation, password, newsletter, donation receipts, room booking). Off: the team only, and the newsletter form of the site is hidden."
           public_registration:
             name: Public sign-up
             description: Account creation from the website. Signing in still works when it is off.
@@ -1877,6 +1887,8 @@ en:
         down_to_main: Scroll to main content
       footer:
         newsletter_cta: Stay informed by subscribing to our newsletter
+        manage_newsletter: Manage my newsletter
+        newsletter_soon: "The newsletter is coming soon."
         email_placeholder: Your email address
         sign_up: Sign up
         discover: Discover
@@ -2651,12 +2663,23 @@ en:
       destroy_failed_alert: Your account could not be closed. Please contact the association.
       staff_account_alert: Team accounts are closed by an administrator.
     newsletter_signup:
-      success: "Noted! If this address had unsubscribed, it receives an email to confirm."
+      success: "Noted! If this address is not subscribed yet, it receives an email: click its link to confirm."
       email_blank_alert: "Please enter a valid email address."
       manage_newsletter_notice: "Manage your newsletter here, with the switch."
       rate_limited: "Too many sign-ups. Try again in an hour."
     unsubscribe_by_token:
       invalid_token_alert: "This unsubscribe link is not valid."
+    newsletter_confirmation:
+      page_title: "Le Circographe - Confirm the newsletter"
+      heading: "Confirm your newsletter subscription"
+      intro: "You will receive the Circographe newsletter at %{email}."
+      button: "Confirm my subscription"
+      note: "You can unsubscribe at any time, with the link received by email."
+    newsletter_unsubscription:
+      page_title: "Le Circographe - Unsubscribe from the newsletter"
+      heading: "Unsubscribe from the newsletter?"
+      intro: "The address %{email} will no longer receive the Circographe newsletter."
+      button: "Unsubscribe"
     confirm_newsletter:
       success: "Your newsletter subscription is confirmed."
       invalid_token_alert: "This link is no longer valid. Sign up again at the bottom of the page."
@@ -2893,7 +2916,8 @@ en:
     newsletter_mailer:
       confirm:
         subject: "Confirm your newsletter subscription"
-        intro: "You had unsubscribed from our newsletter, and this address has just been entered again on the site. To receive the newsletter, confirm:"
+        intro: "This address has just been entered on our site to receive the Circographe newsletter. To receive it, confirm:"
+        unsubscribe: "You can unsubscribe at any time with this link:"
         button: "Confirm my subscription"
         ignore: "If this was not you, ignore this email: you will receive nothing."
     user_mailer:

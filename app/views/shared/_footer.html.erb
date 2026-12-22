@@ -5,6 +5,12 @@
             <div class="w-full lg:max-w-sm lg:shrink-0 pb-5 md:pb-6 border-b border-gray-100 lg:pb-0 lg:border-0">
                 <span class="block text-base font-semibold text-gray-900 text-balance max-lg:text-center"><%= t("views.shared.footer.newsletter_cta") %></span>
                 <div class="mt-3">
+                    <% if authenticated? && Current.user %>
+                    <%= link_to t("views.shared.footer.manage_newsletter"), settings_path(anchor: "preferences"), class: "btn-primary" %>
+                    <% elsif MailAudienceGuard.team_only? %>
+                    <%# The confirmation email could not leave yet: no form rather than a promise. %>
+                    <p class="text-sm text-gray-600 max-lg:text-center"><%= t("views.shared.footer.newsletter_soon") %></p>
+                    <% else %>
                     <%= form_with url: newsletter_signup_path, model: User.new, method: :post, class: "flex flex-row flex-wrap items-center gap-2" do |f| %>
                     <label for="user_email_address" class="sr-only"><%= t("views.shared.footer.email_placeholder") %></label>
                     <%= f.email_field :email_address,
@@ -24,6 +30,7 @@
 
                     <%= f.submit t("views.shared.footer.sign_up"),
                         class: "px-6 py-2 min-h-11 tracking-wide text-white font-bold bg-brand-primary border-2 border-brand-primary rounded-md shadow-lg hover:bg-white hover:text-brand-primary hover:border-brand-primary transition-colors duration-300 text-sm w-auto shrink-0 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary cursor-pointer" %>
+                    <% end %>
                     <% end %>
                     <%# Mobile : icônes à taille normale (24px) dans des zones tactiles de 44px %>
                     <%= render "shared/footer_social_icons",

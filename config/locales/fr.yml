@@ -988,6 +988,10 @@ fr:
           import_row_corrected: "Ligne d'import corrigée"
           import_completed: "Import terminé"
           feature_flag_switched: "Fonctionnalité changée"
+    mail_audience:
+      team_only: "Emails : équipe seulement. Les membres ne reçoivent aucun email (invitation, reçu de don, rappel)."
+      team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres ne reçoivent aucun autre email (invitation, reçu de don)."
+      change: "Changer"
     feature_flags:
       index:
         title: Fonctionnalités
@@ -1022,6 +1026,12 @@ fr:
           bug_report_widget:
             name: Signalement de problèmes
             description: Bouton « Signaler un problème » affiché sur tout le site.
+          membership_reminder_emails:
+            name: "Emails : rappels d'adhésion aux membres"
+            description: "En production et sur staging, seuls les comptes de l'équipe (bénévoles, admins, super admins) et les boîtes de l'association reçoivent des emails. Activé : le rappel « ton adhésion se termine dans 30 jours » part aussi aux membres concernés, y compris ceux qui auraient dû le recevoir avant."
+          member_emails:
+            name: "Emails : tout le monde"
+            description: "Activé : tous les emails partent à leurs destinataires (activation de compte, mot de passe, newsletter, reçus de don, réservation de salle). Désactivé : l'équipe seulement, et le formulaire newsletter du site est masqué."
           google_sign_in:
             name: Connexion avec Google
             description: "Bouton « Continuer avec Google » sur la page de connexion. Demande les clés GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sur le serveur."
@@ -2225,12 +2235,23 @@ fr:
       destroy_failed_alert: "Impossible de fermer ton compte. Contacte l'association."
       staff_account_alert: Un compte d'équipe est fermé par un administrateur.
     newsletter_signup:
-      success: "C'est noté ! Si cette adresse s'était désinscrite, elle reçoit un email pour confirmer."
+      success: "C'est noté ! Si cette adresse n'est pas déjà inscrite, elle reçoit un email : clique sur son lien pour confirmer."
       email_blank_alert: "Indique une adresse email valide."
       manage_newsletter_notice: "Gère ta newsletter ici, avec l'interrupteur."
       rate_limited: "Trop d'inscriptions. Réessaie dans une heure."
     unsubscribe_by_token:
       invalid_token_alert: "Ce lien de désinscription n'est pas valide."
+    newsletter_confirmation:
+      page_title: "Le Circographe - Confirmer la newsletter"
+      heading: "Confirmer ton inscription à la newsletter"
+      intro: "Tu vas recevoir la newsletter du Circographe à l'adresse %{email}."
+      button: "Confirmer mon inscription"
+      note: "Tu pourras te désinscrire à tout moment, avec le lien reçu par email."
+    newsletter_unsubscription:
+      page_title: "Le Circographe - Se désinscrire de la newsletter"
+      heading: "Te désinscrire de la newsletter ?"
+      intro: "L'adresse %{email} ne recevra plus la newsletter du Circographe."
+      button: "Me désinscrire"
     confirm_newsletter:
       success: "Ton inscription à la newsletter est confirmée."
       invalid_token_alert: "Ce lien n'est plus valable. Inscris-toi à nouveau en bas de page."
@@ -2604,7 +2625,8 @@ fr:
     newsletter_mailer:
       confirm:
         subject: "Confirme ton inscription à la newsletter"
-        intro: "Tu t'étais désinscrit·e de notre newsletter, et cette adresse vient d'être saisie à nouveau sur le site. Pour recevoir la newsletter, confirme :"
+        intro: "Cette adresse vient d'être saisie sur notre site pour recevoir la newsletter du Circographe. Pour la recevoir, confirme :"
+        unsubscribe: "Tu pourras te désinscrire à tout moment avec ce lien :"
         button: "Confirmer mon inscription"
         ignore: "Si ce n'est pas toi, ignore cet email : tu ne recevras rien."
     user_mailer:
@@ -2793,6 +2815,8 @@ fr:
         down_to_main: Descendre au contenu principal
       footer:
         newsletter_cta: Reçois les prochaines dates par la newsletter
+        manage_newsletter: Gérer ma newsletter
+        newsletter_soon: "La newsletter arrive bientôt."
         email_placeholder: Ton adresse e-mail
         sign_up: S'inscrire
         discover: Découvrir

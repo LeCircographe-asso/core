@@ -207,10 +207,11 @@ Rails.application.routes.draw do
   # Route for newsletter signup from footer
   post "/newsletter_signup", to: "users#newsletter_signup", as: "newsletter_signup"
 
-  get "/newsletter/confirm/:token", to: "users#confirm_newsletter", as: "newsletter_confirm"
-
-  # Route for newsletter unsubscribe by token (from emails)
-  get "/newsletter/unsubscribe/:token", to: "users#unsubscribe_by_token", as: "newsletter_unsubscribe"
+  # Links from emails: GET shows a page with a button, POST acts.
+  get "/newsletter/confirm/:token", to: "users#newsletter_confirmation", as: "newsletter_confirm"
+  post "/newsletter/confirm/:token", to: "users#confirm_newsletter"
+  get "/newsletter/unsubscribe/:token", to: "users#newsletter_unsubscription", as: "newsletter_unsubscribe"
+  post "/newsletter/unsubscribe/:token", to: "users#unsubscribe_by_token"
 
   root "home#index"
   # Pages de démonstration (polices, terrain de jeu graffiti) : développement uniquement.
