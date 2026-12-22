@@ -80,6 +80,7 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 
 - [ ] `/sitemap.xml` (accueil, pages de contenu, événements / albums / articles publiés ; règle dans `config.x.seo_indexable_actions` et `seo_indexable_pages`) référencé dans `robots.txt` : fait ; à soumettre à Search Console le jour de l'ouverture.
 - [ ] Titre et description (`content_for :title` / `:description`) relus pour chaque page indexée : c'est ce que Google affiche.
+- [ ] Emails par paliers (décision du 2026-12-22, `MailAudienceGuard`) : à l'ouverture, seuls les comptes admin et super admin actifs et les boîtes de l'association (`CONTACT_EMAIL_*`, adresse de contact) reçoivent des emails, même avec `MAILER_DELIVERIES_ENABLED: true`. Vérifier sur `/admin/feature_flags` que « Emails : rappels d'adhésion aux membres » et « Emails : tout le monde » sont désactivés ; un super admin les active ensuite, dans cet ordre, quand c'est décidé. Inscriptions publiques : désactivées à l'ouverture (`PUBLIC_REGISTRATION_ENABLED: false` ou l'interrupteur).
 - [ ] `config/deploy.production.yml` : `MAILER_DELIVERIES_ENABLED: true`, `MAINTENANCE_MODE: false` (`SEO_INDEXABLE` est déjà à `true`), puis redéploiement complet (le drapeau `tmp/maintenance.flag` ne peut qu'ajouter de la maintenance).
 - [ ] Pré-vol : « Ready. » sans `WARN` restant non assumé.
 - [ ] Email de test reçu hors spam (SPF/DKIM `pass`), filtres Gmail créés ([`../mailers/mailjet.md`](../mailers/mailjet.md)).

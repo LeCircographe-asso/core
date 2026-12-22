@@ -1022,6 +1022,12 @@ fr:
           bug_report_widget:
             name: Signalement de problèmes
             description: Bouton « Signaler un problème » affiché sur tout le site.
+          membership_reminder_emails:
+            name: "Emails : rappels d'adhésion aux membres"
+            description: "En production, seuls les comptes admin et super admin et les boîtes de l'association reçoivent des emails. Activé : le rappel « ton adhésion se termine dans 30 jours » part aussi aux membres concernés. Sans effet hors production."
+          member_emails:
+            name: "Emails : tout le monde"
+            description: "Activé : tous les emails partent à leurs destinataires (activation de compte, mot de passe, newsletter, reçus de don, réservation de salle). Désactivé : l'équipe seulement. Sans effet hors production."
           google_sign_in:
             name: Connexion avec Google
             description: "Bouton « Continuer avec Google » sur la page de connexion. Demande les clés GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sur le serveur."

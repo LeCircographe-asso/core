@@ -776,6 +776,12 @@ en:
           blog:
             name: Blog and news
             description: "Public articles and the \"News\" tab of the Our activities page. When off, articles are no longer visible on the website, but they can still be prepared in the admin."
+          membership_reminder_emails:
+            name: "Emails: membership reminders to members"
+            description: "In production, only admin and super admin accounts and the association's inboxes receive emails. On: the reminder \"your membership ends in 30 days\" also goes to the members concerned. No effect outside production."
+          member_emails:
+            name: "Emails: everyone"
+            description: "On: every email goes to its recipients (account activation, password, newsletter, donation receipts, room booking). Off: the team only. No effect outside production."
           public_registration:
             name: Public sign-up
             description: Account creation from the website. Signing in still works when it is off.

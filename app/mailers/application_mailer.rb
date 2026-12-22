@@ -15,6 +15,8 @@ class ApplicationMailer < ActionMailer::Base
 
   # The subject is also the title shown at the top of the email; a mailer can set @email_title to another one.
   def mail(headers = {}, &)
+    # Which email this is, for MailAudienceGuard (production opens its recipients step by step).
+    self.headers[MailAudienceGuard::KIND_HEADER] = "#{mailer_name}##{action_name}"
     @email_title ||= headers[:subject]
     headers[:subject] = [ subject_prefix, headers[:subject] ].compact.join(" ") if headers[:subject]
     super

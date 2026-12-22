@@ -78,6 +78,9 @@ Rails.application.configure do
   # Allumer = changer ce flag + redéployer, après validation du parcours en staging.
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.perform_deliveries = ENV.fetch("MAILER_DELIVERIES_ENABLED", "false") == "true"
+  # Even when deliveries are on, only the team receives emails until a super admin opens the
+  # next steps on the feature flags page (membership reminders, then everyone).
+  config.action_mailer.interceptors = %w[MailAudienceGuard]
   config.action_mailer.smtp_settings = {
     address: "in-v3.mailjet.com",
     port: 587,
