@@ -606,7 +606,7 @@ en:
           hint: "New records and new memberships"
         known:
           title: "Already known"
-          hint: "Nothing changed"
+          hint: "Nothing added twice"
         rejected:
           title: "To handle"
           hint: "Nothing is saved without your choice"
