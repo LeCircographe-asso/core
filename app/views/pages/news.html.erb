@@ -27,6 +27,13 @@
           <%= render "events/next_event", event: @upcoming_events.first %>
           <%= render "shared/event_card", event: following if following %>
         </div>
+        <% if @more_upcoming_events %>
+          <p class="mt-4 text-center">
+            <%= link_to upcoming_events_path, class: "inline-flex min-h-11 items-center gap-2 font-semibold text-brand-primary underline-offset-4 hover:underline rounded-full bg-white/95 px-4" do %>
+              <%= t("views.pages.news.events.all_upcoming") %> <span aria-hidden="true">→</span>
+            <% end %>
+          </p>
+        <% end %>
       <% else %>
         <div class="public-surface space-y-4 p-6 text-center sm:p-8">
           <p class="mx-auto max-w-2xl text-base leading-relaxed text-gray-700"><%= t("views.shared.events.empty") %></p>
@@ -48,6 +55,13 @@
         <turbo-frame id="activities-blogs" target="_top" loading="lazy" src="<%= latest_blogs_path %>">
           <%= render "pages/news/blog_grid", blogs: @latest_posts %>
         </turbo-frame>
+        <% if @more_posts %>
+          <p class="mt-4 text-center">
+            <%= link_to newsletter_blogs_path, class: "inline-flex min-h-11 items-center gap-2 font-semibold text-brand-primary underline-offset-4 hover:underline rounded-full bg-white/95 px-4" do %>
+              <%= t("views.pages.news.events.all_posts") %> <span aria-hidden="true">→</span>
+            <% end %>
+          </p>
+        <% end %>
       </div>
     <% end %>
   </section>
