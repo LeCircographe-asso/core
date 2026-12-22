@@ -17,14 +17,7 @@ class PasswordsController < ApplicationController
   def edit; end
 
   def create
-    email = params[:email_address].to_s.strip.downcase
-    if (user = User.find_by(email_address: email))
-      # The page gives the same answer to everyone: only the email says that the account is closed.
-      (user.deleted? ? PasswordsMailer.account_closed(user) : PasswordsMailer.reset(user)).deliver_later
-    elsif (person = Person.active.find_by(email: email))
-      # No account yet: the activation link, which sets a first password.
-      People::AccountInviter.new(person: person).call
-    end
+    Accounts::AccessLink.send_to(params[:email_address])
 
     redirect_to new_session_path, flash: { info: t(".reset_instructions_sent_generic") }
   end

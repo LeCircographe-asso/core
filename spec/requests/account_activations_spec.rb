@@ -46,14 +46,20 @@ RSpec.describe "Account activation (first login)", type: :request do
       expect(flash[:info]).to eq(I18n.t("account_activations.create.sent_generic"))
     end
 
-    it "answers the same and sends nothing when the email is unknown or already has an account" do
-      create(:user, person: create(:person, email: "taken@example.com"), email_address: "taken@example.com")
+    it "answers the same and sends nothing when the email is unknown" do
+      expect { post account_activations_path, params: { email_address: "missing@example.com" } }
+        .not_to have_enqueued_mail
+      expect(flash[:info]).to eq(I18n.t("account_activations.create.sent_generic"))
+    end
 
-      %w[missing@example.com taken@example.com].each do |email|
-        expect { post account_activations_path, params: { email_address: email } }
-          .not_to have_enqueued_mail(AccountActivationMailer, :invite)
-        expect(flash[:info]).to eq(I18n.t("account_activations.create.sent_generic"))
-      end
+    # Same rule as "forgotten password" (Accounts::AccessLink): the member is not left waiting for nothing.
+    it "sends the password link, not an invitation, when the email already has an account" do
+      user = create(:user, person: create(:person, email: "taken@example.com"), email_address: "taken@example.com")
+
+      expect { post account_activations_path, params: { email_address: " Taken@example.com " } }
+        .to have_enqueued_mail(PasswordsMailer, :reset).with(user)
+        .and not_have_enqueued_mail(AccountActivationMailer, :invite)
+      expect(flash[:info]).to eq(I18n.t("account_activations.create.sent_generic"))
     end
   end
 
