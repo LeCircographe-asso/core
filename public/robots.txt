@@ -1,12 +1,10 @@
-# Le Circographe n'est pas encore ouvert au référencement.
-# L'indexation est bloquée par l'en-tête HTTP X-Robots-Tag: noindex
-# (voir ApplicationController#set_robots_header), pas par ce fichier :
-# un Disallow ici empêcherait Google de lire le noindex et de désindexer
-# les pages déjà connues (ex: /session/new), il resterait donc indéfiniment
-# indexé "à l'aveugle". Ce fichier autorise donc le crawl volontairement.
+# Le crawl est autorisé partout sauf /admin/. Ce qui peut être indexé est décidé page par page,
+# par l'en-tête HTTP X-Robots-Tag: noindex (voir ApplicationController#set_robots_header) :
+# seules les pages de contenu listées dans config/application.rb n'ont pas cet en-tête.
+# Un Disallow ici empêcherait Google de lire le noindex, donc de retirer une page déjà connue
+# (ex: /session/new).
 #
-# S'applique à tous les environnements (même fichier statique pour prod et
-# staging) — staging est de toute façon protégé par Basic Auth.
+# Même fichier pour la production et staging : staging est protégé par Basic Auth.
 
 User-agent: *
 Allow: /
