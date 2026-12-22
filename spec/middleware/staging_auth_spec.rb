@@ -34,6 +34,14 @@ RSpec.describe StagingAuth do
       expect(status).to eq(401)
     end
 
+    it "answers with a styled page that needs no other file" do
+      _status, headers, body = call_with("/")
+
+      expect(headers["Content-Type"]).to eq("text/html; charset=utf-8")
+      expect(body.join).to include("<style>", "Accès réservé")
+      expect(body.join).not_to match(/<link|<script|src=/)
+    end
+
     it "allows /up without credentials" do
       status, = call_with("/up")
       expect(status).to eq(200)
