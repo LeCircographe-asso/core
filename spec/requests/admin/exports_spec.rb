@@ -52,6 +52,33 @@ RSpec.describe 'Admin::Exports', type: :request do
         expect(response.body).to include(subscriber.email, newsletter_unsubscribe_url(token: subscriber.unsubscribe_token))
       end
 
+      it 'neutralises a spreadsheet formula typed as a name' do
+        create(:person, first_name: '=HYPERLINK("http://example.test")', last_name: 'Martin')
+
+        get all_users_admin_exports_path
+
+        expect(response.body).to include(%q('=HYPERLINK))
+        expect(response.body).not_to match(/,"?=HYPERLINK/)
+      end
+
+      it 'keeps the columns of the two older exports' do
+        get all_users_admin_exports_path
+        expect(response.body.delete_prefix(Exports::Base::BOM).lines.first.strip).to eq(
+          'id,first_name,last_name,email,email_address,birth_date,address,zip_code,town,phone,occupation,specialty,newsletter_subscribed,created_at'
+        )
+
+        get newsletter_subscribed_admin_exports_path
+        expect(response.body.delete_prefix(Exports::Base::BOM).lines.first.strip).to eq('first_name,last_name,email,unsubscribe_url')
+      end
+
+      it 'writes the two older exports to the journal' do
+        expect do
+          get all_users_admin_exports_path
+          get newsletter_subscribed_admin_exports_path
+        end.to change { JournalEntry.where(event: 'export.admin').pluck(Arel.sql("json_extract(data, '$.export')")) }
+          .to(%w[people newsletter_subscribers])
+      end
+
       it 'lists CRM exports on the index' do
         get admin_exports_path
 
