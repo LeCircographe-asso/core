@@ -60,4 +60,25 @@ RSpec.describe AttendanceLists::Creator do
       end
     end
   end
+  describe "a register of type event made by hand" do
+    let(:author) { create(:user, :admin) }
+    let(:day) { 2.days.from_now.change(hour: 19) }
+
+    def make_list = described_class.new(list_type: "event", start_date: day, created_by_id: author.id).call.attendance_list
+
+    it "becomes the register of the only event of that day, so the front desk makes no second one" do
+      event = create(:event, date: day)
+
+      list = make_list
+
+      expect(list.event).to eq(event)
+      expect(event.reload.attendance_list!).to eq(list)
+    end
+
+    it "stays untied when two events share the day" do
+      create_list(:event, 2, date: day)
+
+      expect(make_list.event).to be_nil
+    end
+  end
 end
