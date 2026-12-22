@@ -24,7 +24,7 @@ class MaintenanceModeMiddleware
   def call(env)
     request = Rack::Request.new(env)
 
-    return maintenance_response if maintenance_enabled? && !allowlisted_request?(request)
+    return maintenance_response if maintenance_enabled? && !allowlisted_request?(request) && !team_request?(env, request)
 
     @app.call(env)
   end
@@ -37,6 +37,24 @@ class MaintenanceModeMiddleware
     file_enabled = maintenance_flag_enabled?
 
     env_enabled || file_enabled
+  end
+
+  # Decision of 2026-12-22: while the site is closed to the public, the team works behind the page.
+  # The sign-in and password pages stay reachable (a new admin chooses a password from the link received),
+  # and a signed-in volunteer, admin or super admin sees the real site. Anyone else, signed in or not,
+  # keeps seeing the maintenance page.
+  TEAM_DOOR = %r{\A/(session(/new)?|admin/session(/new)?|passwords(/.*)?)\z}
+
+  def team_request?(env, request)
+    return true if TEAM_DOOR.match?(request.path)
+
+    # On a copy of the env: the cookie jar built here must not be the one the application then uses.
+    session_id = ActionDispatch::Request.new(env.dup).cookie_jar.signed[:session_id]
+    session = session_id && Session.includes(:user).find_by(id: session_id)
+    user = session&.user
+    user.present? && !user.deleted? && !session.idle_expired? && user.can?("admin_zone.access")
+  rescue StandardError
+    false
   end
 
   def allowlisted_request?(request)
@@ -153,7 +171,7 @@ class MaintenanceModeMiddleware
                 Laisser un avis Google
               </a>
             </div>
-      #{'      '}
+            <p style="margin-top:28px;font-size:14px"><a href="/session/new" style="color:var(--muted)">Accès équipe</a></p>
           </div>
         </body>
       </html>
