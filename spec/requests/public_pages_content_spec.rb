@@ -148,7 +148,7 @@ RSpec.describe 'Public pages content', type: :request do
 
         travel_to(Time.zone.local(2026, 12, 23, 12)) { get faq_path }
 
-        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 04/01")
+        expect(cards[0]).to include("Fermé", "Vacances jusqu'au 4 janvier")
       end
 
       it "se passe de la carte des tarifs tant que le catalogue est vide" do

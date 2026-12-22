@@ -26,7 +26,7 @@ module OpeningHoursHelper
   def today_opening(schedule, closure)
     closed = I18n.t("views.shared.opening_hours.closed")
     if closure&.in_effect?
-      until_date = closure.ends_on && I18n.t("views.shared.opening_hours.until", date: I18n.l(closure.ends_on, format: "%d/%m"))
+      until_date = closure.ends_on && I18n.t("views.shared.opening_hours.until", date: I18n.l(closure.ends_on, format: "%-d %B"))
       reason = closure.label.presence || I18n.t("views.shared.opening_hours.exceptional_closure")
       return { value: closed, detail: [ reason, until_date ].compact.join(" ") }
     end
