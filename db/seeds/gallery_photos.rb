@@ -1,5 +1,5 @@
 # Galerie initiale (staging/production) : les photos statiques de app/assets/images, même pool que le
-# repli de pages/gallery et de `bin/rails gallery_photos:import_existing`. Importées en base pour rester
+# repli de pages/gallery. Importées en base pour rester
 # affichées (et modifiables depuis l'admin) après les premiers uploads, ce qui désactive le repli statique.
 # Appliqué seulement si GalleryPhoto est vide (voir Seeds::Profile::CONTENT_SEEDS).
 

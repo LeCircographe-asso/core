@@ -76,7 +76,7 @@ People::PaymentRecorder.new(
 ).call
 ```
 
-> `People::PaymentRecorder` est le service canonique. `People::PaymentCreator` reste une façade compatible.
+> `People::PaymentRecorder` est le service canonique.
 
 ---
 
