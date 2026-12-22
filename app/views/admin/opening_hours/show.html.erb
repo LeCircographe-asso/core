@@ -7,7 +7,7 @@
     
     <%= render layout: "admin/shared/page_banner",
                locals: { title: t(".title"), subtitle: t(".subtitle", from: l(Date.current.beginning_of_week, format: "%d/%m"), to: l(Date.current.end_of_week, format: "%d/%m/%Y")) } do %>
-      <%= link_to t("admin.shared.list.edit"), edit_admin_opening_hours_path, class: "admin-btn-secondary" %>
+      <%= link_to t("admin.shared.list.edit"), edit_admin_opening_hours_path, class: "admin-btn-secondary" if current_user.can?("opening_hours.manage") %>
     <% end %>
 
     <!-- Opening hours display -->

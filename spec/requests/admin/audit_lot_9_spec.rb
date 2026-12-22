@@ -41,4 +41,19 @@ RSpec.describe "Audit fixes, lot 9", type: :request do
       expect(CGI.unescapeHTML(response.body)).to include("Projet d'hier")
     end
   end
+  describe "a volunteer's menu" do
+    before { login_as(create(:user, :volunteer)) }
+
+    it "leads to the prices and the opening hours, both read-only" do
+      get admin_opening_hours_path
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include(%(href="#{admin_hubs_memberships_path}"), %(href="#{admin_opening_hours_path}"))
+      expect(response.body).not_to include(%(href="#{edit_admin_opening_hours_path}"))
+
+      get admin_hubs_memberships_path
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include(new_admin_contribution_formula_path)
+    end
+  end
 end
