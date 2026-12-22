@@ -357,5 +357,22 @@ RSpec.describe FrontDesk::Checkout do
       expect(result.success?).to be(false)
       expect(result.message).to eq(I18n.t("services.front_desk_checkout.duplicate_person"))
     end
+
+    it "refuses a membership type that is no longer on sale" do
+      circus.archive!
+
+      expect { @result = checkout(items: [ { person_id: person.id, membership_type_id: circus.id } ]) }.not_to change(Payment, :count)
+      expect(@result.success?).to be(false)
+      expect(@result.message).to eq(I18n.t("services.front_desk_checkout.no_longer_sold", name: circus.name))
+    end
+
+    it "refuses a contribution formula that is no longer on sale" do
+      create(:membership, person: person, membership_type: circus)
+      pack10.archive!
+
+      expect { @result = checkout(items: [ { person_id: person.id, contribution_formula_id: pack10.id } ]) }.not_to change(Contribution, :count)
+      expect(@result.success?).to be(false)
+      expect(@result.message).to eq(I18n.t("services.front_desk_checkout.no_longer_sold", name: pack10.name))
+    end
   end
 end

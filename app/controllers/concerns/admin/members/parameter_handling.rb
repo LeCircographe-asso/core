@@ -38,9 +38,6 @@ module Admin
           create_web_account: params.dig(:member, :create_web_account),
           email_address: params.dig(:member, :email_address) || person_attributes[:email],
           system_role: params.dig(:member, :system_role),
-          create_membership: params.dig(:member, :create_membership),
-          membership_type_id: params.dig(:member, :membership_type_id),
-          payment_method: params.dig(:member, :payment_method),
           person_id: params.dig(:member, :person_id),
           confirm_namesake: params.dig(:member, :confirm_namesake)
         ).compact

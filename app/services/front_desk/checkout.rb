@@ -41,6 +41,7 @@ module FrontDesk
     validate :cart_has_something_to_record
     validate :cart_people_unique
     validate :cart_sold_here
+    validate :cart_on_sale
     validate :cart_fits_group_offer
 
     def visit
@@ -238,6 +239,13 @@ module FrontDesk
       end
 
       errors.add(:base, I18n.t("services.front_desk_checkout.not_sold_at_event"))
+    end
+
+    # The price list of the screen (current_versions) is the only one that sells.
+    def cart_on_sale
+      cart.flat_map { |entry| entry.values_at(:membership_type, :contribution_formula) }.compact.uniq.each do |price|
+        errors.add(:base, I18n.t("services.front_desk_checkout.no_longer_sold", name: price.name)) unless price.current_version?
+      end
     end
 
     # Le nombre exact : avec une personne de plus, qui paierait le forfait ?
