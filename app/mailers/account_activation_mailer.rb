@@ -5,7 +5,6 @@ class AccountActivationMailer < ApplicationMailer
   def invite(person, newsletter: false)
     @person = person
     @activation_url = edit_account_activation_url(token: person.generate_token_for(:account_activation), newsletter: (1 if newsletter))
-    mail to: person.email, subject: I18n.t("mailers.account_activation_mailer.invite.subject"),
-         reply_to: REPLY_TO
+    mail to: person.email, subject: I18n.t("mailers.account_activation_mailer.invite.subject")
   end
 end
