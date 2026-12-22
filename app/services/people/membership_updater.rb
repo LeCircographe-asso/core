@@ -107,10 +107,13 @@ module People
                                      reason: "Correction du type d'adhésion (#{membership.membership_type.name})")
     end
 
-    # The membership keeps no history of its corrections: the log says who changed what (ids only).
+    # The membership keeps no history of its corrections: the journal says who changed what (before → after).
     def trace(membership, user)
       changes = membership.saved_changes.slice("membership_type_id", "started_at", "ended_at")
-      Rails.logger.info("[People::MembershipUpdater] membership=#{membership.id} user=#{user.id} changes=#{changes.to_json}") if changes.any?
+      return if changes.empty?
+
+      ActiveSupport::Notifications.instrument("membership.corrected", person_id: membership.person_id, updated_by_id: user.id,
+                                                                      membership_id: membership.id, changes: changes)
     end
 
     def resolve_user

@@ -24,6 +24,14 @@ RSpec.describe People::MembershipUpdater do
       expect(membership.started_at).to eq(Date.current - 2.days)
     end
 
+    it "writes the correction to the journal, with who made it" do
+      expect do
+        described_class.new(membership: membership, membership_type_id: new_type.id, updated_by_id: admin_user.id).call
+      end.to change(JournalEntry.where(event: "membership.corrected", person: person, actor: admin_user), :count).by(1)
+
+      expect(JournalEntry.last.data["changes"]).to include("membership_type_id" => [ old_type.id, new_type.id ])
+    end
+
     it "fails when non-admin tries to update membership" do
       volunteer = create(:user, :volunteer)
       result = described_class.new(

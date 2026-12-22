@@ -731,6 +731,8 @@ en:
           payment_cancelled: "Payment cancelled"
           payment_restored: "Payment restored"
           membership_upgraded: "Membership upgraded"
+          membership_corrected: "Membership corrected"
+          membership_stopped: "Membership stopped"
           contribution_upgraded: "Contribution upgraded"
           attendance_deleted: "Attendance removed"
           attendance_list_created: "Attendance list created"

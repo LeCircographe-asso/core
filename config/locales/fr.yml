@@ -968,6 +968,8 @@ fr:
           payment_cancelled: "Paiement annulé"
           payment_restored: "Paiement restauré"
           membership_upgraded: "Adhésion passée en Cirque"
+          membership_corrected: "Adhésion corrigée"
+          membership_stopped: "Adhésion arrêtée"
           contribution_upgraded: "Cotisation changée"
           attendance_deleted: "Présence supprimée"
           attendance_list_created: "Liste de présence créée"
