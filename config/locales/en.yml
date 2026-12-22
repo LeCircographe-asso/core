@@ -759,6 +759,7 @@ en:
           people_account_merged: "Records merged"
           person_archived: "Record archived"
           site_setting_updated: "Site setting changed"
+          member_contact_revealed: "A member's contact details shown"
           user_account_closed: "Account closed by the person"
           person_restored: "Record restored"
           person_purged: "Test record deleted"
@@ -1090,6 +1091,9 @@ en:
         contact_email: Email
         login_email: Login email
         edit_login_email: Edit
+        reveal_contact: Show contact details
+        reveal_contact_hint: "Contact details are hidden. Showing them is written to the journal."
+        hidden_value: hidden
       attendances:
         create:
           recorded: "Attendance recorded: %{name}."
