@@ -843,7 +843,7 @@ fr:
           hint: "Nouvelles fiches et nouvelles adhésions"
         known:
           title: "Déjà connues"
-          hint: "Rien n'a changé"
+          hint: "Rien d'ajouté en double"
         rejected:
           title: "À traiter"
           hint: "Rien n'est enregistré sans votre choix"
