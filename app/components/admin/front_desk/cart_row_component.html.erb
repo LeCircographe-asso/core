@@ -26,8 +26,8 @@
               data: { front_desk_cart_target: "payer" } %>
         <%= t("#{I18N_SCOPE}.payer") %>
       </label>
-      <button type="button" class="px-2 text-sm text-red-700 hover:underline" data-action="front-desk-cart#remove">
-        <%= t("#{I18N_SCOPE}.remove") %>
+      <button type="button" class="admin-btn-quiet-danger" data-action="front-desk-cart#remove">
+        <i class="fas fa-xmark" aria-hidden="true"></i><%= t("#{I18N_SCOPE}.remove") %>
       </button>
     </div>
   </div>
@@ -109,14 +109,21 @@
             <span class="shrink-0 font-semibold tabular-nums"><%= price(formula.price_cents) %></span>
           </label>
         <% end %>
+        <% if lendable_options.any? %>
+          <%# A choice like the others: no purchase, the check-in uses the pack picked below. %>
+          <label class="front-desk-choice sm:col-span-2">
+            <%= radio_button_tag field_name(:contribution_formula_id), "", false, id: nil,
+                  data: { price_cents: 0, role: "loan-choice" } %>
+            <span class="min-w-0 flex-1"><%= t("#{I18N_SCOPE}.loan") %></span>
+            <span class="shrink-0 font-semibold tabular-nums"><%= price(0) %></span>
+          </label>
+        <% end %>
       </div>
       <% if lendable_options.any? %>
-        <details data-role="loan">
-          <summary class="flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-brand-primary underline"><%= t("#{I18N_SCOPE}.loan") %></summary>
+        <div data-role="loan" hidden>
           <%= select_tag field_name(:lent_contribution_id), options_for_select(lendable_options), id: nil,
-                include_blank: t("#{I18N_SCOPE}.loan_none"), "aria-label": t("#{I18N_SCOPE}.loan_label"),
-                class: "admin-field sm:w-auto" %>
-        </details>
+                "aria-label": t("#{I18N_SCOPE}.loan_label"), class: "admin-field" %>
+        </div>
       <% end %>
     </fieldset>
   <% end %>

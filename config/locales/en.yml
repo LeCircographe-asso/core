@@ -186,6 +186,7 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      whole_day: "All day"
       new:
         title: "New attendance list"
         subtitle: "For a training session, an event or a meeting"
@@ -494,7 +495,7 @@ en:
         keep_contribution: "Keep the current contribution"
         contribution_kinds:
           upgrade: "Replaces the current contribution (full price)"
-        loan: "Use someone else's pack"
+        loan: "Someone else's pack"
         loan_label: "Pack lent by"
         loan_none: "No lent pack"
         loan_option:
@@ -1320,7 +1321,7 @@ en:
         agreed_price_hint: "A note for admins: not collected, not counted as revenue, not sent to the company. Empty: not agreed yet. 0: free."
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
-        add_day: "+ Add a day"
+        add_day: "Add a day"
         remove_day: "Remove this day"
         allow_overlap: "Keep this slot despite the other booking"
         create: "Save the request"

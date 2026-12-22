@@ -85,12 +85,13 @@ RSpec.describe 'Sessions', type: :request do
         expect(flash[:notice]).to eq(I18n.t('sessions.create.login_success_notice'))
       end
 
-      it 'redirects staff to the admin dashboard' do
+      # Decision of 2026-12-22: without a page to come back to, the team lands on its own space too.
+      it 'redirects staff to their own space, like a member' do
         staff = create(:user, :volunteer, password: 'piste-aux-etoiles-42')
 
         post session_path, params: { email_address: staff.email_address, password: 'piste-aux-etoiles-42' }
 
-        expect(response).to redirect_to(admin_dashboard_index_path)
+        expect(response).to redirect_to(user_path)
       end
 
       it 'redirects to return_to url if present' do

@@ -68,7 +68,7 @@
             <dt class="text-sm font-medium text-gray-500">Date de début</dt>
             <dd class="mt-1 text-sm text-gray-900">
               <i class="fas fa-calendar-day text-gray-400 mr-2"></i>
-              <%= @attendance_list.start_date.strftime("%d/%m/%Y %H:%M") %>
+              <%= register_start(@attendance_list) %>
             </dd>
           </div>
           
@@ -76,7 +76,7 @@
             <dt class="text-sm font-medium text-gray-500">Date de fin</dt>
             <dd class="mt-1 text-sm text-gray-900">
               <i class="fas fa-calendar-day text-gray-400 mr-2"></i>
-              <%= @attendance_list.end_date.strftime("%d/%m/%Y %H:%M") %>
+              <%= register_end(@attendance_list) %>
             </dd>
           </div>
           
@@ -154,8 +154,8 @@
                     <% end %>
                   </td>
                   <td class="px-4 md:px-6 py-2 text-sm font-medium">
-                    <%= button_to admin_attendance_list_attendance_path(@attendance_list, attendance), method: :delete, form: { data: { turbo_confirm: 'Êtes-vous sûr de vouloir retirer ce participant de la liste ?' } }, class: "inline-flex min-w-11 items-center justify-center text-red-600 hover:text-red-900", title: "Retirer", "aria-label": "Retirer #{attendance.person.full_name}" do %>
-                      <i class="fas fa-trash"></i>
+                    <%= button_to admin_attendance_list_attendance_path(@attendance_list, attendance), method: :delete, form: { data: { turbo_confirm: 'Êtes-vous sûr de vouloir retirer ce participant de la liste ?' } }, class: "admin-btn-quiet-danger", title: "Retirer", "aria-label": "Retirer #{attendance.person.full_name}" do %>
+                      <i class="fas fa-xmark" aria-hidden="true"></i>Retirer
                     <% end %>
                   </td>
                 </tr>
