@@ -7,10 +7,20 @@ RSpec.describe People::NewsletterSignup do
 
   let(:answer) { I18n.t("users.newsletter_signup.success") }
 
-  it "emails a new address to confirm, and subscribes nobody" do
+  it "keeps a new address waiting, linked to its person, and emails it to confirm" do
+    person = create(:person, email: "new@example.com")
+
     expect { expect(signup("  NEW@EXAMPLE.COM  ")).to have_attributes(success?: true, message: answer) }
-      .to have_enqueued_mail(NewsletterMailer, :confirm).with("new@example.com")
-      .and not_change(NewsletterSubscriber, :count)
+      .to have_enqueued_mail(NewsletterMailer, :confirm)
+
+    expect(NewsletterSubscriber.find_by!(email: "new@example.com")).to have_attributes(subscribed: false, source: "web", person: person)
+    expect(NewsletterSubscriber.subscribed).to be_empty
+  end
+
+  it "sends the email again, without a second record, when asked twice" do
+    signup("new@example.com")
+
+    expect { signup("new@example.com") }.to have_enqueued_mail(NewsletterMailer, :confirm).and not_change(NewsletterSubscriber, :count)
   end
 
   it "asks for a valid address when it has no domain ending" do
@@ -30,7 +40,7 @@ RSpec.describe People::NewsletterSignup do
     subscriber = create(:newsletter_subscriber, :unsubscribed, email: "unsubbed@example.com")
 
     expect { expect(signup(subscriber.email)).to have_attributes(success?: true, message: answer) }
-      .to have_enqueued_mail(NewsletterMailer, :confirm).with(subscriber.email)
+      .to have_enqueued_mail(NewsletterMailer, :confirm).with(subscriber)
     expect(subscriber.reload).not_to be_subscribed
   end
 end

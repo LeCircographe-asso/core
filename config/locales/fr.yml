@@ -2236,7 +2236,7 @@ fr:
       heading: "Confirmer ton inscription à la newsletter"
       intro: "Tu vas recevoir la newsletter du Circographe à l'adresse %{email}."
       button: "Confirmer mon inscription"
-      note: "Chaque newsletter contient un lien pour te désinscrire."
+      note: "Tu pourras te désinscrire à tout moment, avec le lien reçu par email."
     newsletter_unsubscription:
       page_title: "Le Circographe - Se désinscrire de la newsletter"
       heading: "Te désinscrire de la newsletter ?"
@@ -2616,7 +2616,7 @@ fr:
       confirm:
         subject: "Confirme ton inscription à la newsletter"
         intro: "Cette adresse vient d'être saisie sur notre site pour recevoir la newsletter du Circographe. Pour la recevoir, confirme :"
-        unsubscribe: "Chaque newsletter contient un lien pour te désinscrire."
+        unsubscribe: "Tu pourras te désinscrire à tout moment avec ce lien :"
         button: "Confirmer mon inscription"
         ignore: "Si ce n'est pas toi, ignore cet email : tu ne recevras rien."
     user_mailer:

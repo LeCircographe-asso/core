@@ -23,10 +23,10 @@ RSpec.describe "Registrations", type: :request do
   end
 
   describe "POST /registration" do
-    it "creates the record with the normalized email, emails the activation link and asks to confirm the newsletter" do
+    it "creates the record with the normalized email and sends one email: the activation link, which remembers the newsletter box" do
       expect { post registration_path, params: params }.to change(Person, :count).by(1)
-        .and have_enqueued_mail(AccountActivationMailer, :invite)
-        .and have_enqueued_mail(NewsletterMailer, :confirm).with("jeanne@example.com")
+        .and have_enqueued_mail(AccountActivationMailer, :invite).with(an_instance_of(Person), newsletter: true)
+        .and not_have_enqueued_mail(NewsletterMailer)
         .and not_change(NewsletterSubscriber, :count)
 
       person = Person.find_by!(email: "jeanne@example.com")
@@ -48,7 +48,7 @@ RSpec.describe "Registrations", type: :request do
     it "never rewrites an existing record from the anonymous form and only resends the link" do
       person = create(:person, first_name: "Jeanne", last_name: "Martin", email: "jeanne@example.com")
 
-      expect { post registration_path, params: params }.to have_enqueued_mail(AccountActivationMailer, :invite).with(person)
+      expect { post registration_path, params: params }.to have_enqueued_mail(AccountActivationMailer, :invite).with(person, newsletter: true)
 
       expect(Person.where(email: "jeanne@example.com").count).to eq(1)
       expect(person.reload.last_name).to eq("Martin")

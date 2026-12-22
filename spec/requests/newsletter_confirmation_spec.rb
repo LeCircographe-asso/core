@@ -3,8 +3,10 @@
 require "rails_helper"
 
 RSpec.describe "Newsletter confirmation", type: :request do
+  # The link of the email the footer form sends to this address.
   def confirmation_path(email)
-    mail = NewsletterMailer.confirm(email)
+    People::NewsletterSignup.new(email: email).call
+    mail = NewsletterMailer.confirm(NewsletterSubscriber.find_by!(email: email))
     URI(mail.text_part.body.to_s[%r{https?://\S+/newsletter/confirm/\S+}]).request_uri
   end
 
@@ -12,7 +14,9 @@ RSpec.describe "Newsletter confirmation", type: :request do
     let(:path) { confirmation_path("nouvelle@example.com") }
 
     it "shows a button and subscribes nobody on the link alone" do
-      expect { get path }.not_to change(NewsletterSubscriber, :count)
+      get path
+
+      expect(NewsletterSubscriber.subscribed).to be_empty
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include("nouvelle@example.com", I18n.t("users.newsletter_confirmation.button"))
@@ -21,21 +25,31 @@ RSpec.describe "Newsletter confirmation", type: :request do
     it "subscribes on the button, linked to the person who has this address" do
       person = create(:person, email: "nouvelle@example.com")
 
-      expect { post path }.to change(NewsletterSubscriber, :count).by(1)
+      expect { post path }.to change(NewsletterSubscriber.subscribed, :count).by(1)
 
       expect(NewsletterSubscriber.last).to have_attributes(email: "nouvelle@example.com", subscribed: true, source: "web", person: person)
       expect(flash[:notice]).to eq(I18n.t("users.confirm_newsletter.success"))
     end
 
-    it "changes nothing the second time, and no longer works after an unsubscription" do
+    it "works once: not again after an unsubscription" do
       post path
-      expect { post path }.not_to change(NewsletterSubscriber, :count)
-      expect(flash[:notice]).to eq(I18n.t("users.confirm_newsletter.success"))
-
       NewsletterSubscriber.last.unsubscribe!
+
       post path
       expect(NewsletterSubscriber.last).not_to be_subscribed
       expect(flash[:alert]).to eq(I18n.t("users.confirm_newsletter.invalid_token_alert"))
+    end
+
+    it "carries the person's own unsubscribe link in the email, which also cancels the request" do
+      path
+      subscriber = NewsletterSubscriber.last
+      mail = NewsletterMailer.confirm(subscriber)
+      expect(mail.text_part.body.to_s).to include(newsletter_unsubscribe_path(token: subscriber.unsubscribe_token))
+      expect(mail.html_part.body.to_s).to include(newsletter_unsubscribe_path(token: subscriber.unsubscribe_token))
+
+      post newsletter_unsubscribe_path(token: subscriber.unsubscribe_token)
+      post path
+      expect(subscriber.reload).not_to be_subscribed
     end
   end
 

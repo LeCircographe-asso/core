@@ -6,7 +6,7 @@ class NewsletterSubscriber < ApplicationRecord
 
   belongs_to :person, optional: true
 
-  # Lien de confirmation d'une adresse désinscrite qui revient (People::NewsletterConfirmation) : il ne sert
+  # Lien de confirmation d'une adresse en attente ou désinscrite (People::NewsletterConfirmation) : il ne sert
   # qu'une fois, et plus après un autre choix.
   generates_token_for(:resubscription, expires_in: 7.days) { [ subscribed, unsubscribed_at.to_f ] }
 

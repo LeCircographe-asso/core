@@ -2663,7 +2663,7 @@ en:
       heading: "Confirm your newsletter subscription"
       intro: "You will receive the Circographe newsletter at %{email}."
       button: "Confirm my subscription"
-      note: "Every newsletter has a link to unsubscribe."
+      note: "You can unsubscribe at any time, with the link received by email."
     newsletter_unsubscription:
       page_title: "Le Circographe - Unsubscribe from the newsletter"
       heading: "Unsubscribe from the newsletter?"
@@ -2906,7 +2906,7 @@ en:
       confirm:
         subject: "Confirm your newsletter subscription"
         intro: "This address has just been entered on our site to receive the Circographe newsletter. To receive it, confirm:"
-        unsubscribe: "Every newsletter has a link to unsubscribe."
+        unsubscribe: "You can unsubscribe at any time with this link:"
         button: "Confirm my subscription"
         ignore: "If this was not you, ignore this email: you will receive nothing."
     user_mailer:

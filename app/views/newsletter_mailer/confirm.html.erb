@@ -3,5 +3,8 @@
 <p><%= t("#{scope}.intro") %></p>
 <%= email_button t("#{scope}.button"), @confirm_url %>
 <%= email_note t("#{scope}.ignore") %>
-<%= email_note t("#{scope}.unsubscribe") %>
+<%= email_note do %>
+  <%= t("#{scope}.unsubscribe") %>
+  <%= email_link t("mailers.user_mailer.newsletter.unsubscribe"), @unsubscribe_url %>
+<% end %>
 <p><%= t("mailers.signature") %></p>
