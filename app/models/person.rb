@@ -136,8 +136,11 @@ class Person < ApplicationRecord
   def membership_status
     if (membership = current_membership)
       membership.expiring_soon? ? :expiring_soon : :ongoing
+    elsif (last = memberships.max_by(&:ended_at))
+      # Stopped by the team before its end date: not the same story as a membership that ran out.
+      last.inactive? && last.ended_at >= Date.current ? :cancelled : :expired
     else
-      memberships.any? ? :expired : :none
+      :none
     end
   end
 

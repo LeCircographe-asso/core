@@ -4,8 +4,10 @@ en:
     ongoing: Member
     expiring_soon: Expiring soon
     expired: Expired
+    cancelled: Cancelled
     none: Never joined
     tooltip:
+      cancelled: "%{name} – cancelled (it ran until %{date})"
       ends_on: "%{name} – ends on %{date}"
       ended_on: "%{name} – ended on %{date}"
   membership_categories:

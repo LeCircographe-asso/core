@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# The running membership of a person, by its category (Basique, Cirque…), never by the type's free name.
+# "Adhérent", then the category when it is not the base one: "Adhérent Cirque". Read from the category
+# (Basique, Cirque, another one later), never from the type's free name.
 class MembershipTypeBadgeComponent < ViewComponent::Base
   BASE_CLASS = "px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
 
@@ -16,7 +17,9 @@ class MembershipTypeBadgeComponent < ViewComponent::Base
   end
 
   def badge_text
-    category ? t("membership_categories.membership_name", category: category.name) : t("admin.members.membership_type_badge.none")
+    return t("admin.members.membership_type_badge.none") unless category
+
+    [ t("membership_status.ongoing"), (category.name unless category.key == "basic") ].compact.join(" ")
   end
 
   private

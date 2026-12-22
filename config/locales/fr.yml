@@ -4,8 +4,10 @@ fr:
     ongoing: Adhérent
     expiring_soon: Expire bientôt
     expired: Expirée
+    cancelled: Annulée
     none: Jamais adhéré
     tooltip:
+      cancelled: "%{name} – annulée (elle allait jusqu'au %{date})"
       ends_on: "%{name} – se termine le %{date}"
       ended_on: "%{name} – terminée le %{date}"
   # Names of the membership categories, shown everywhere (stored keys stay basic / circus / event).

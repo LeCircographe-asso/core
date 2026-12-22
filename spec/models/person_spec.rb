@@ -575,6 +575,12 @@ RSpec.describe Person, type: :model do
         .to eq(%i[ongoing expiring_soon expired none])
       expect(renewed.membership_status).to eq(:ongoing)
     end
+
+    it 'says cancelled, not expired, for a membership the team stopped before its end' do
+      adherent.memberships.sole.update!(status: :inactive)
+
+      expect(adherent.reload.membership_status).to eq(:cancelled)
+    end
   end
 
   describe '#membership_purchase_kind' do
