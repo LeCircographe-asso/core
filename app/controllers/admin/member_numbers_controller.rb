@@ -2,6 +2,8 @@
 
 module Admin
   class MemberNumbersController < Admin::BaseController
+    # The services check it too; here the form is refused before it is shown.
+    require_permission "member_numbers.edit"
     before_action :set_person, only: %i[suggest change]
 
     # POST /admin/member_numbers/suggest

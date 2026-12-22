@@ -185,7 +185,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
       delete admin_member_membership_path(person), headers: turbo
 
-      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).to redirect_to(admin_dashboard_index_path)
       expect(membership.reload).to be_active
     end
   end

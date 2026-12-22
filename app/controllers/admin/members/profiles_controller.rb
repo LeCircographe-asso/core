@@ -11,6 +11,7 @@ module Admin
         occupation specialty get_involved image_rights is_minor reduced_rate_eligible reduced_rate_reason reduced_rate_proof
       ].freeze
 
+      require_permission "members.edit_profile"
       before_action :set_person
       before_action :set_breadcrumbs
 

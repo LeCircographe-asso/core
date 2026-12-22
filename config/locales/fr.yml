@@ -444,6 +444,7 @@ fr:
         title: "Registre de présence"
         subtitle: "Les registres des entraînements, des événements et des réunions"
         new: "Créer un registre"
+        all_attendances: "Chercher une présence"
         filter_type: "Filtrer par type"
         add_attendance: "Pointer"
         add_attendance_hint: "Ajouter une personne à ce registre"
@@ -1208,6 +1209,7 @@ fr:
         success: Photo supprimée de la galerie
     room_bookings:
       disabled: "La réservation de la salle n'est pas activée."
+      emails_blocked: "Les emails vers l'extérieur ne partent pas pour l'instant : le demandeur ne sera pas prévenu par le site. Écris-lui depuis la boîte de l'association."
       notified: "Email « %{status} » envoyé à %{email}."
       note_not_sent: "Le mot pour la compagnie n'a pas été envoyé : aucun email n'est parti."
       requester_note:

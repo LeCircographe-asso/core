@@ -23,8 +23,9 @@
       <%= form.select :status, RoomBooking.statuses.keys.map { |status| [ t("room_bookings.statuses.#{status}"), status ] }, {}, class: field %>
       <p class="mt-1 text-xs text-gray-500"><%= t("#{scope}.status_hint") %></p>
       <%= hidden_field_tag :notify_requester, "0", id: nil %>
-      <label class="mt-2 flex items-start gap-2 text-sm text-gray-700">
-        <%= check_box_tag :notify_requester, "1", params.fetch(:notify_requester, "1") == "1", class: "mt-0.5 rounded border-gray-300 text-brand-primary focus:ring-brand-accent" %>
+      <%= requester_emails_blocked_note if requester_emails_blocked? %>
+      <label class="mt-2 flex items-start gap-2 text-sm text-gray-700 <%= "hidden" if requester_emails_blocked? %>">
+        <%= check_box_tag :notify_requester, "1", params.fetch(:notify_requester, "1") == "1" && !requester_emails_blocked?, class: "mt-0.5 rounded border-gray-300 text-brand-primary focus:ring-brand-accent" %>
         <%= t("#{scope}.notify_requester") %>
       </label>
       <div class="mt-3"><%= render "requester_note", value: params[:requester_note] %></div>

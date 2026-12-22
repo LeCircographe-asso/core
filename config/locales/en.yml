@@ -207,6 +207,7 @@ en:
         title: "Attendance lists"
         subtitle: "Lists for training, events and meetings"
         new: "Create a list"
+        all_attendances: "Search an attendance"
         filter_type: "Filter by type"
         add_attendance: "Check in"
         add_attendance_hint: "Add someone to this list"
@@ -1217,6 +1218,7 @@ en:
         success: Photo removed from the gallery
     room_bookings:
       disabled: "Room booking is not enabled."
+      emails_blocked: "Emails to people outside the team are not going out for now: the site will not tell the requester. Write to them from the association's mailbox."
       notified: "“%{status}” email sent to %{email}."
       note_not_sent: "The note to the company was not sent: no email went out."
       requester_note:
