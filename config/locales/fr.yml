@@ -1594,6 +1594,7 @@ fr:
         title: "Doublons"
         subtitle: "Choisissez la fiche à garder, cochez celles à verser dedans, puis fusionnez. La fiche gardée reçoit les adhésions, cotisations, paiements, présences et anciens numéros d'adhérent. Elle garde ses propres infos et ne prend des autres que ce qui lui manque. Corrigez-la d'abord si besoin. Les fiches versées sont supprimées : c'est irréversible."
         keep: "Fiche à garder"
+        first_groups: "Les %{shown} premiers groupes sur %{total}. Les suivants apparaissent à mesure que vous traitez ceux-ci."
         merge_into: "À verser dedans"
       breadcrumb: Doublons
       same_name:
@@ -2385,6 +2386,8 @@ fr:
       restore_conflict: "%{name} a déjà une adhésion ou une cotisation active : impossible de restaurer ce paiement."
       membership_already_paid: "Cette adhésion a déjà un paiement (peut-être annulé : il se restaure depuis la liste des paiements)."
       paid_on_out_of_range: "doit être entre le %{from} et le %{to}"
+      offered_with_donation: "Ce paiement contient un don : il ne peut pas être passé en « offert »."
+      paid_total_must_be_positive: "Un paiement à 0 € ne peut être qu'« offert »."
       payment_total_mismatch: "Le total (%{total}) doit rester égal à la somme des articles vendus (%{lines})."
       use_cancel_or_restore: "Utilisez l'annulation ou la restauration du paiement : son statut a peut-être changé entre-temps."
       contribution_not_lendable: "Ce carnet ne peut pas servir à cette personne : il doit être prêtable et en cours, avec des séances restantes, et la personne doit avoir une adhésion %{category} en cours."
