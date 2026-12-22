@@ -7,6 +7,9 @@
 <%= form_with model: event, url: event.persisted? ? admin_event_path(event) : admin_events_path do |form| %>
   <div class="space-y-6">
     <%= render "admin/shared/form_errors", record: event %>
+    <% if event.persisted? && (warning = event_room_warning(event)) %>
+      <p class="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900"><%= warning %></p>
+    <% end %>
 
     <fieldset class="min-w-0 space-y-4">
       <legend class="text-lg font-semibold text-gray-900"><%= t("#{scope}.content") %></legend>
