@@ -34,7 +34,10 @@ module AssociationProfile
   def map_lng = settings.dig(:map, :lng)
 
   # :facebook, :instagram, :whatsapp. An environment variable can still replace one (maintenance page).
-  def social(network) = settings.dig(:social, network).presence
+  # The WhatsApp link can be changed from the back office (SiteSetting); the file keeps the default.
+  def social(network)
+    (SiteSetting.get(:whatsapp_url) if network.to_sym == :whatsapp) || settings.dig(:social, network).presence
+  end
 
   def join_address(parts, country:)
     parts ||= {}
