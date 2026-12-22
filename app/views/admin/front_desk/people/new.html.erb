@@ -1,0 +1,59 @@
+<%= turbo_frame_tag "front_desk_search_results" do %>
+  <% scope = "admin.front_desk.people.new" %>
+  <%= form_with model: @form, scope: :quick_person, url: visit_path(:front_desk, :people),
+                class: "space-y-4 rounded-md border border-gray-200 p-4" do |f| %>
+    <h2 class="text-lg font-semibold text-gray-900"><%= t("#{scope}.title") %></h2>
+    <%= render "admin/shared/form_errors", record: @form %>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <% %i[first_name last_name].each do |field| %>
+        <div>
+          <%= f.label field, t("#{scope}.#{field}"), class: "block text-sm font-medium text-gray-700" %>
+          <%= f.text_field field, required: true, autocomplete: "off", class: "admin-field mt-1" %>
+        </div>
+      <% end %>
+      <div>
+        <%= f.label :birth_date, t("#{scope}.birth_date"), class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :birth_date, max: Date.current, class: "admin-field mt-1" %>
+        <p class="mt-1 text-xs text-gray-500"><%= t("#{scope}.birth_date_hint", category: MembershipCategory.training_names) %></p>
+      </div>
+      <label class="flex items-start gap-2 text-sm text-gray-700 sm:mt-7">
+        <%= f.check_box :is_minor, class: "mt-0.5 rounded border-gray-300" %>
+        <span><%= t("admin.minor_field.label") %>
+          <span class="block text-xs text-gray-500"><%= t("admin.minor_field.hint") %></span></span>
+      </label>
+      <div>
+        <%= f.label :email, t("#{scope}.email"), class: "block text-sm font-medium text-gray-700" %>
+        <%= f.email_field :email, autocomplete: "off", class: "admin-field mt-1" %>
+      </div>
+      <div>
+        <%= f.label :phone, t("#{scope}.phone"), class: "block text-sm font-medium text-gray-700" %>
+        <%= f.telephone_field :phone, autocomplete: "off", class: "admin-field mt-1" %>
+      </div>
+    </div>
+
+    <fieldset class="grid gap-4 sm:grid-cols-2">
+      <legend class="text-sm font-medium text-gray-700"><%= t("#{scope}.emergency_contact") %></legend>
+      <p class="text-xs text-gray-500 sm:col-span-2"><%= t("#{scope}.emergency_contact_hint", category: MembershipCategory.training_names) %></p>
+      <%= f.text_field :emergency_contact_name, placeholder: t("#{scope}.emergency_contact_name"),
+            "aria-label": t("#{scope}.emergency_contact_name"), class: "admin-field" %>
+      <%= f.telephone_field :emergency_contact_phone, placeholder: t("#{scope}.emergency_contact_phone"),
+            "aria-label": t("#{scope}.emergency_contact_phone"), class: "admin-field" %>
+    </fieldset>
+
+    <label class="flex items-start gap-2 text-sm text-gray-700">
+      <%= f.check_box :invite_account, class: "mt-0.5 rounded border-gray-300" %>
+      <span><%= t("#{scope}.invite_account") %>
+        <span class="block text-xs text-gray-500"><%= t("#{scope}.invite_account_hint") %></span></span>
+    </label>
+
+    <%= render "admin/shared/confirm_namesake", form: f if @form.namesake_to_confirm? %>
+
+    <div class="flex flex-wrap gap-3">
+      <%= f.submit t("#{scope}.submit"), data: { turbo_submits_with: t("#{scope}.submitting") },
+            class: "admin-btn-primary cursor-pointer" %>
+      <button type="button" class="admin-btn-secondary"
+              data-action="front-desk-cart#closeResults"><%= t("#{scope}.cancel") %></button>
+    </div>
+  <% end %>
+<% end %>

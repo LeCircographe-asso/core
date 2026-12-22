@@ -1,4 +1,8 @@
+# frozen_string_literal: true
+
 class UsersController < ApplicationController
+  include ProfileSectionTurboStreams
+
   # This controller handles user profile management for authenticated users.
   # It allows users to view and edit their profile information and
   # delete their account (GDPR compliance).
@@ -8,141 +12,142 @@ class UsersController < ApplicationController
   # - RegistrationsController: Creating new accounts
   # - UsersController: Managing existing accounts
   # - SessionsController: Handling login/logout
-  include UsersHelper
-  before_action :require_authentication, except: [ :change_newsletter_status, :newsletter_signup ]
-  before_action :set_user, only: [ :show, :edit, :update, :change_newsletter_status, :destroy ]
+  rate_limit to: 10, within: 1.hour, only: :newsletter_signup,
+             with: -> { redirect_back_or_to root_path, alert: I18n.t("users.newsletter_signup.rate_limited") }
+  before_action :require_authentication, except: %i[newsletter_signup newsletter_confirmation confirm_newsletter newsletter_unsubscription unsubscribe_by_token]
+  before_action :set_user, only: %i[show update destroy]
 
   # User profile view
-  def show
-  end
+  def show; end
 
-  # User profile edit form
-  def edit
-  end
-
-  # User profile update
+  # User profile update (postal / phone coordinates only; account email & prefs → Settings)
   def update
-    if @user.update(user_params)
-      redirect_to @user, notice: "Votre profil a été mis à jour avec succès."
+    updater = Accounts::Updater.new(
+      user_id: @user.id,
+      person_attributes: coordinate_params,
+      updated_by_id: @user.id
+    )
+
+    result = updater.call
+
+    if result.success?
+      @user.reload
+      respond_to do |format|
+        format.turbo_stream do
+          flash.now[:notice] = t(".coordinates_updated")
+          render turbo_stream: profile_contact_section_update_streams(@user)
+        end
+        format.html { redirect_to user_path(anchor: "contact"), notice: t(".coordinates_updated") }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      keep_refused_coordinates
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: profile_contact_form_error_stream(@user), status: :unprocessable_content
+        end
+        format.html do
+          flash.now[:alert] = result.message
+          render :show, status: :unprocessable_content
+        end
+      end
     end
   end
 
-  # Account deletion
+  # Closes the web account (reversible); the member record and its history are kept.
   def destroy
-    # Delete the user and transfer payments to admin
-    if @user.destroy
-      # End the user's session
-      reset_session
-      redirect_to root_path, notice: "Votre compte a été supprimé avec succès."
-    else
-      redirect_to edit_user_path(@user), alert: "Impossible de supprimer votre compte. Veuillez contacter l'assistance."
+    unless @user.self_closable?
+      return redirect_to settings_path, alert: t(".staff_account_alert"), status: :see_other
     end
-  end
 
-  # Newsletter subscription management
-  def change_newsletter_status
-    if params[:token].present?
-      unsubscribe_by_token
+    if @user.archive!
+      terminate_session
+      reset_session
+      redirect_to root_path, notice: t(".deleted_notice"), status: :see_other
     else
-      toggle_newsletter_status
+      redirect_to settings_path, alert: t(".destroy_failed_alert"), status: :see_other
     end
   end
 
   # Handle newsletter signup from footer
   def newsletter_signup
+    # Extract from UsersHelper (anti-pattern: helpers shouldn't redirect)
     # Check honeypot - if filled, it's likely a bot
-    if params[:user][:website].present?
+    if params.dig(:user, :website).present?
       # Don't show an error, just silently redirect to avoid tipping off bots
-      redirect_back fallback_location: root_path, notice: "Merci pour votre inscription!"
+      redirect_back_or_to(root_path, notice: t(".success"))
       return
     end
 
-    email = params[:user][:email_address]
+    email = params.dig(:user, :email_address)
 
     if email.blank?
-      flash[:alert] = "Veuillez entrer une adresse email valide."
-      redirect_back fallback_location: root_path
+      flash[:alert] = t(".email_blank_alert")
+      redirect_back_or_to(root_path)
       return
     end
 
-    result = NewsletterSignupService.new(email, authenticated? ? Current.user : nil).call_newsletter
+    # If authenticated, redirect to settings (no form for connected users)
+    if authenticated? && Current.user.present?
+      redirect_to settings_path(anchor: "preferences"), notice: t(".manage_newsletter_notice")
+      return
+    end
 
-    if result[:redirect_to]
-      redirect_to new_registration_path
-      session[:newsletter_email] = email
-    elsif result[:success]
-      flash[:notice] = result[:message]
-      redirect_back fallback_location: root_path
+    # The form is hidden while only the team receives emails: no request is kept without its email.
+    return redirect_back_or_to(root_path, notice: t("views.shared.footer.newsletter_soon")) if MailAudienceGuard.team_only?
+
+    result = People::NewsletterSignup.new(email: email, source: "web").call
+
+    redirect_back_or_to(root_path, flash: { (result.success? ? :notice : :alert) => result.message })
+  end
+
+  # Lien de l'email de confirmation (People::NewsletterSignup). La page ne fait que proposer le bouton :
+  # un lien ouvert par un antivirus de messagerie n'inscrit personne.
+  def newsletter_confirmation
+    @email = People::NewsletterConfirmation.new(params[:token]).email
+    redirect_to(root_path, alert: t("users.confirm_newsletter.invalid_token_alert")) unless @email
+  end
+
+  def confirm_newsletter
+    if People::NewsletterConfirmation.new(params[:token]).call
+      redirect_to root_path, status: :see_other, notice: t(".success")
     else
-      flash[:alert] = result[:message]
-      redirect_back fallback_location: root_path
+      redirect_to root_path, status: :see_other, alert: t(".invalid_token_alert")
+    end
+  end
+
+  # Lien de désinscription des emails et de l'export : une page avec un bouton, pour la même raison.
+  def newsletter_unsubscription
+    @subscriber = NewsletterSubscriber.find_by(unsubscribe_token: params[:token])
+    redirect_to(root_path, alert: t("users.unsubscribe_by_token.invalid_token_alert")) unless @subscriber
+  end
+
+  def unsubscribe_by_token
+    subscriber = NewsletterSubscriber.find_by(unsubscribe_token: params[:token])
+    if subscriber
+      subscriber.unsubscribe!
+      redirect_to page_path("newsletter_unsubscribe_success"), status: :see_other
+    else
+      redirect_to root_path, status: :see_other, alert: t(".invalid_token_alert")
     end
   end
 
   private
-
-  # Handle token-based unsubscription (public access)
-  def unsubscribe_by_token
-    @user = User.find_by(unsubscribe_token: params[:token])
-    if @user
-      @user.update(newsletter_subscribed: false)
-      redirect_to page_path("newsletter_unsubscribe_success")
-    else
-      redirect_to root_path, alert: "Token de désinscription invalide."
-    end
-  end
-
-  # Toggle newsletter subscription status for authenticated user
-  def toggle_newsletter_status
-    return redirect_to root_path, alert: "Vous devez être connecté" unless @user
-
-    @user.update(newsletter_subscribed: !@user.newsletter_subscribed)
-    message = @user.newsletter_subscribed ? "Vous êtes inscrit à la newsletter" : "Vous êtes désinscrit de la newsletter"
-    redirect_to @user, notice: message
-  end
 
   # Set user to current user for profile actions
   def set_user
     @user = Current.user
   end
 
-  # Permitted parameters for user self-management
-  def user_params
-    params.require(:user).permit(
-      :email_address,
-      :phone_number,
-      :address,
-      :zip_code,
-      :town,
-      :country,
-      :image_rights,
-      :get_involved,
-      :newsletter_subscribed,
-      :dyslexic_font
-    )
+  # The service saves its own copy of the record: show the form again with what was typed and its errors.
+  def keep_refused_coordinates
+    @user.person.assign_attributes(coordinate_params)
+    @user.person.valid?
   end
 
-  # Helper method renamed to avoid conflict
-  def process_newsletter_signup(email)
-    if email.blank?
-      flash[:alert] = "Veuillez entrer une adresse email valide."
-      redirect_back fallback_location: root_path
-      return
-    end
-
-    result = NewsletterSignupService.new(email, authenticated? ? Current.user : nil).call_newsletter
-
-    if result[:redirect_to]
-      redirect_to new_registration_path
-      session[:newsletter_email] = email
-    elsif result[:success]
-      flash[:notice] = result[:message]
-      redirect_back fallback_location: root_path
-    else
-      flash[:alert] = result[:message]
-      redirect_back fallback_location: root_path
-    end
+  # Postal / phone fields only (email & preference toggles use SettingsController)
+  def coordinate_params
+    params.expect(
+      user: %i[phone address zip_code town country]
+    )
   end
 end

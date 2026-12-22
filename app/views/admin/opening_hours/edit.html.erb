@@ -1,42 +1,67 @@
-<% content_for :title, "Modification des horaires d'ouverture" %>
+<% content_for :title, t(".title") %>
 
-<div class="min-h-screen py-3">
-  <div class="max-w-6xl mx-auto px-4">
+<div class="py-6" data-controller="opening-hours-editor">
+  <div class="page-container">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
     
-    <!-- Header -->
-    <div class="bg-white shadow-lg rounded-lg overflow-hidden mb-4 ">
-      <div class="bg-gradient-to-r from-[#1F5C55] to-teal-600 px-6 py-2.5">
-        <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
+
+    <!-- Fermeture exceptionnelle -->
+    <div class="surface-card mb-4">
+      <div class="px-4 py-3 border-b border-gray-200">
+        <h2 class="text-base font-medium text-gray-900 flex items-center gap-2">
+          <i class="fas fa-umbrella-beach text-amber-500"></i>
+          Fermeture exceptionnelle
+        </h2>
+        <p class="text-xs text-gray-500 mt-1">
+          Affiche un bandeau "Fermé" sur les pages publiques. Purement visuel — n'empêche jamais d'enregistrer une présence ou un paiement en interne (ouverture ponctuelle pendant les vacances, etc.).
+        </p>
+      </div>
+      <div class="px-4 py-3">
+        <%= form_with url: admin_exceptional_closure_path, method: :patch, class: "flex flex-wrap items-end gap-4" do %>
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700">
+            <%= check_box_tag :active, "1", @exceptional_closure.active?, class: "rounded border-gray-300 text-brand-primary focus:ring-brand-accent" %>
+            Fermeture active
+          </label>
           <div>
-            <h1 class="text-xl font-bold text-white">Modifier les horaires d'ouverture</h1>
-            <p class="text-white/80 text-sm">Ces horaires seront affichés sur le site public</p>
+            <label class="block text-xs text-gray-500 mb-1" for="label">Libellé (optionnel)</label>
+            <%= text_field_tag :label, @exceptional_closure.label, placeholder: "Vacances d'été", data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, class: "admin-field" %>
           </div>
-          <div class="text-white text-sm bg-white/20 px-3 py-1.5 rounded-lg">
-            <div class="flex items-center">
-              <i class="fas fa-info-circle mr-2"></i>
-              <span>Format: <span class="font-mono bg-white/20 px-1 rounded">HH:MM - HH:MM</span> ou <span class="font-mono bg-white/20 px-1 rounded">Fermé</span></span>
-            </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1" for="ends_on">Jusqu'au (optionnel)</label>
+            <%= date_field_tag :ends_on, @exceptional_closure.ends_on, data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, class: "admin-field" %>
           </div>
-        </div>
+          <%= submit_tag "Enregistrer", class: "admin-btn-secondary cursor-pointer" %>
+        <% end %>
       </div>
     </div>
 
     <!-- Main content in two columns -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- Left column - Form -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="surface-card">
         <div class="px-4 py-2 border-b border-gray-200 flex items-center justify-between">
-          <h2 class="text-base font-medium text-gray-900">Formulaire de modification</h2>
-          <div class="flex gap-2">
-            <%= link_to admin_opening_hours_path, class: "text-gray-500 hover:text-gray-700" do %>
-              <i class="fas fa-arrow-left"></i> Retour
-            <% end %>
-          </div>
+          <h2 class="text-base font-medium text-gray-900"><%= t(".week") %></h2>
         </div>
-        
+
         <div class="p-3">
+          <!-- Message d'erreur global -->
+          <% if @error_message %>
+            <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <i class="fas fa-exclamation-circle text-red-400"></i>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm text-red-700">
+                    <%= @error_message %>
+                  </p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+          
           <!-- Form -->
           <%= form_with url: admin_opening_hours_path, method: :patch, id: "opening-hours-form" do |form| %>
             <div class="overflow-hidden rounded-lg border border-gray-200">
@@ -61,12 +86,67 @@
                         </div>
                       </td>
                       <td class="px-3 py-2 whitespace-nowrap">
-                        <div class="relative">
-                          <%= text_field_tag "opening_hours[#{day}]", hours, 
-                              class: "text-sm block w-full px-2 py-1.5 text-gray-700 placeholder-gray-400 bg-white border border-gray-300 rounded-md focus:border-[#1F5C55] focus:ring-1 focus:ring-[#1F5C55] focus:outline-none time-input", 
-                              placeholder: "ex: 14:00 - 22:00 ou Fermé",
-                              data: { day: day } %>
-                          <div class="text-xs text-red-500 hidden error-message" data-error-for="<%= day %>"></div>
+                        <div class="space-y-2">
+                          <!-- Bouton Fermé -->
+                          <div class="flex items-center mb-2">
+                            <%= check_box_tag "closed_#{day}", "1", hours.to_s.downcase == "fermé", 
+                                class: "closed-checkbox h-4 w-4 text-red-600 border-gray-300 rounded focus:ring-red-500", 
+                                data: {
+                                  day: day,
+                                  opening_hours_editor_target: "closedCheckbox",
+                                  action: "change->opening-hours-editor#toggleClosed"
+                                },
+                                checked: hours.to_s.downcase == "fermé" %>
+                            <%= label_tag "closed_#{day}", "Fermé", class: "ml-2 text-sm text-gray-700" %>
+                          </div>
+                          
+                          <!-- Sélecteurs d'heures modernes -->
+                          <div class="<%= class_names("time-input", hidden: hours.to_s.downcase == "fermé") %>" data-day="<%= day %>" data-opening-hours-editor-target="timeInput">
+                            <div class="flex flex-wrap items-center gap-2 text-sm">
+                              <!-- Ouverture -->
+                              <div class="flex items-center space-x-1">
+                                <select name="open_hour_<%= day %>" class="hour-select bg-white border border-gray-300 rounded px-2 py-1 text-sm focus:border-brand-accent focus:ring-1 focus:ring-brand-accent appearance-none cursor-pointer" data-day="<%= day %>" data-action="change->opening-hours-editor#updateFromSelectors">
+                                  <% (0..23).each do |h| %>
+                                    <% selected = hours.to_s.downcase != "fermé" && hours.split(' - ').first&.split(':')&.first&.to_i == h %>
+                                    <option value="<%= h %>" <%= 'selected' if selected %>><%= h.to_s.rjust(2, '0') %></option>
+                                  <% end %>
+                                </select>
+                                <span class="text-gray-500">:</span>
+                                <select name="open_minute_<%= day %>" class="minute-select bg-white border border-gray-300 rounded px-2 py-1 text-sm focus:border-brand-accent focus:ring-1 focus:ring-brand-accent appearance-none cursor-pointer" data-day="<%= day %>" data-action="change->opening-hours-editor#updateFromSelectors">
+                                  <% [0, 15, 30, 45].each do |m| %>
+                                    <% selected = hours.to_s.downcase != "fermé" && hours.split(' - ').first&.split(':')&.last&.to_i == m %>
+                                    <option value="<%= m %>" <%= 'selected' if selected %>><%= m.to_s.rjust(2, '0') %></option>
+                                  <% end %>
+                                </select>
+                              </div>
+                              
+                              <span class="text-gray-500">-</span>
+                              
+                              <!-- Fermeture -->
+                              <div class="flex items-center space-x-1">
+                                <select name="close_hour_<%= day %>" class="hour-select bg-white border border-gray-300 rounded px-2 py-1 text-sm focus:border-brand-accent focus:ring-1 focus:ring-brand-accent appearance-none cursor-pointer" data-day="<%= day %>" data-action="change->opening-hours-editor#updateFromSelectors">
+                                  <% (0..23).each do |h| %>
+                                    <% selected = hours.to_s.downcase != "fermé" && hours.split(' - ').last&.split(':')&.first&.to_i == h %>
+                                    <option value="<%= h %>" <%= 'selected' if selected %>><%= h.to_s.rjust(2, '0') %></option>
+                                  <% end %>
+                                </select>
+                                <span class="text-gray-500">:</span>
+                                <select name="close_minute_<%= day %>" class="minute-select bg-white border border-gray-300 rounded px-2 py-1 text-sm focus:border-brand-accent focus:ring-1 focus:ring-brand-accent appearance-none cursor-pointer" data-day="<%= day %>" data-action="change->opening-hours-editor#updateFromSelectors">
+                                  <% [0, 15, 30, 45].each do |m| %>
+                                    <% selected = hours.to_s.downcase != "fermé" && hours.split(' - ').last&.split(':')&.last&.to_i == m %>
+                                    <option value="<%= m %>" <%= 'selected' if selected %>><%= m.to_s.rjust(2, '0') %></option>
+                                  <% end %>
+                                </select>
+                              </div>
+                            </div>
+                            
+                            <!-- Champ caché pour la valeur finale -->
+                            <%= hidden_field_tag "opening_hours[#{day}]", hours, 
+                                class: "final-time-input", 
+                                data: { day: day, opening_hours_editor_target: "finalInput" } %>
+                          </div>
+                          
+                          <div class="text-xs text-red-500 hidden error-message mt-1" data-error-for="<%= day %>"></div>
                         </div>
                       </td>
                     </tr>
@@ -75,21 +155,19 @@
               </table>
             </div>
 
-            <div class="flex justify-end gap-2 mt-3">
-              <%= form.submit "Enregistrer", class: "px-4 py-1.5 text-sm font-medium text-white bg-[#1F5C55] rounded-md hover:bg-[#194A45] focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[#1F5C55]" %>
-            </div>
+            <div class="mt-5"><%= render "admin/shared/form_actions", form: form, submit: t("admin.hubs.memberships.save"), cancel_path: admin_opening_hours_path %></div>
           <% end %>
         </div>
       </div>
       
       <!-- Right Column - Preview -->
-      <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div class="surface-card">
         <div class="px-4 py-2 border-b border-gray-200">
           <h2 class="text-base font-medium text-gray-900">Aperçu des horaires</h2>
         </div>
         <div class="p-3">
-          <div id="preview-container">
-            <%= render 'shared/opening_hours', horaires: @opening_hours %>
+          <div id="preview-container" data-opening-hours-editor-target="previewContainer">
+            <%= render 'shared/opening_hours', schedule: @opening_hours, closure: @exceptional_closure %>
           </div>
         </div>
       </div>
@@ -97,72 +175,25 @@
   </div>
 </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  const timeInputs = document.querySelectorAll('.time-input');
-  const form = document.getElementById('opening-hours-form');
-  
-  // Form validation
-  form.addEventListener('submit', function(event) {
-    let isValid = true;
-    const timeFormat = /^(([0-1]?[0-9]|2[0-3]):[0-5][0-9] - ([0-1]?[0-9]|2[0-3]):[0-5][0-9]|Fermé)$/i;
-    
-    timeInputs.forEach(input => {
-      const day = input.dataset.day;
-      const errorElement = document.querySelector(`[data-error-for="${day}"]`);
-      
-      errorElement.classList.add('hidden');
-      input.classList.remove('border-red-500');
-      
-      if (!timeFormat.test(input.value)) {
-        errorElement.textContent = "Format invalide";
-        errorElement.classList.remove('hidden');
-        input.classList.add('border-red-500');
-        isValid = false;
-      }
-    });
-    
-    if (!isValid) {
-      event.preventDefault();
-    }
-  });
-  
-  // Create a simple preview update by reapplying form values
-  timeInputs.forEach(input => {
-    input.addEventListener('input', function() {
-      const day = this.dataset.day;
-      const value = this.value;
-      
-      // Find all table rows in the preview
-      const rows = document.querySelectorAll('#preview-container tr');
-      
-      // Loop through rows to find the one for the current day
-      rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        // If this row contains the day name
-        if (text.includes(day.toLowerCase())) {
-          const hourCell = row.querySelector('td:nth-child(2)'); // Second column
-          
-          if (hourCell) {
-            if (value.toLowerCase() === "fermé") {
-              hourCell.innerHTML = `
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                  <i class="fas fa-times-circle mr-1"></i>
-                  Fermé
-                </span>
-              `;
-            } else {
-              hourCell.innerHTML = `
-                <span class="text-gray-800">
-                  <i class="far fa-clock text-[#1F5C55] mr-1 hidden sm:inline"></i>
-                  ${value}
-                </span>
-              `;
-            }
-          }
-        }
-      });
-    });
-  });
-});
-</script>
+<style nonce="<%= content_security_policy_nonce %>">
+/* Masquer les flèches natives et ajouter une icône moderne */
+.hour-select, .minute-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-right: 32px;
+}
+
+.hour-select:focus, .minute-select:focus {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%231F5C55' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+.hour-select:hover, .minute-select:hover {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 1px rgba(31, 92, 85, 0.1);
+}
+</style>

@@ -1,106 +1,75 @@
-document.addEventListener('turbo:load', initAnimations);
+import { prefersReducedMotion } from "lib/gsap/animation_prefs"
+import { gsap, gsapScoped } from "lib/gsap/register"
 
-function initAnimations() {
-    // Éléments à animer
-    const titleElement = document.getElementById('title');
-    const mainButton = document.querySelector('.main-button');
-    const mainContent = document.getElementById('main-content');
-    const scrollArrow = document.querySelector('.scroll-arrow-container');
-    const map = document.querySelector('.map');
-    
-   
-    // if (!titleElement || !mainButton || !mainContent) {
-    //     console.error("Certains éléments de la page n'ont pas été trouvés");
-    //     return; // Sortir si des éléments sont manquants
-    // } 
-    
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    
-    if (prefersReducedMotion) {
-        // Afficher immédiatement tout le contenu sans animation
-        titleElement.classList.remove('opacity-0');
-        mainButton.classList.remove('opacity-0');
-        mainContent.classList.remove('opacity-0');
-        map.classList.remove('opacity-0');
-        if (scrollArrow) scrollArrow.classList.remove('opacity-0');
-    } else {
-        // Animation lettre par lettre pour le titre
-        animateTextLetterByLetter(titleElement);
-        
-        // Animation des autres éléments après le titre
-        setTimeout(() => mainButton.classList.remove('opacity-0'), 1500);
-        if (scrollArrow) setTimeout(() => scrollArrow.classList.remove('opacity-0'), 1800);
-        setTimeout(() => mainContent.classList.remove('opacity-0'), 2000);
-        setTimeout(() => map.classList.remove('opacity-0'), 2000);
-    }
-    
-    // Fallback de sécurité - rendre tout visible si JavaScript échoue partiellement
-    window.setTimeout(function() {
-        document.querySelectorAll('.opacity-0').forEach(el => el.classList.remove('opacity-0'));
-    }, 4000);
-    
-    // Initialiser le défilement fluide pour les ancres
-    initSmoothScroll();
+document.addEventListener("turbo:load", animateHero)
+
+/**
+ * Once the title is revealed (in CSS: home-title-reveal), a wave runs through it, then through the
+ * intro and the buttons. Nothing waits for this file to show up: it only moves blocks from their
+ * resting place and back. Never hide them (opacity) from here. On a phone the text would show up
+ * seconds later, or blink if it was already painted.
+ */
+async function animateHero () {
+  const title = document.querySelector(".home-hero-title")
+  if (!title || prefersReducedMotion()) return
+
+  await Promise.allSettled(title.getAnimations({ subtree: true }).map((reveal) => reveal.finished))
+  if (!title.isConnected) return
+
+  const scope = title.closest("[data-home-animations-scope]")
+  const followers = gsap.utils.toArray(scope.querySelectorAll(".hero-intro, .main-button"))
+
+  gsapScoped(() => {
+    const { letters, restore } = splitIntoLetters(title)
+
+    gsap.timeline({ defaults: { ease: "none" } })
+      .to(letters, {
+        keyframes: { yPercent: [0, -16, 0], easeEach: "sine.inOut" },
+        duration: 0.6,
+        stagger: 0.06,
+        onComplete: restore
+      })
+      .to(followers, {
+        keyframes: { y: [0, -8, 0], easeEach: "sine.inOut" },
+        duration: 0.6,
+        stagger: 0.12,
+        onComplete: () => gsap.set(followers, { clearProps: "transform" })
+      }, "-=0.45")
+
+    return restore
+  }, scope)
 }
 
-function animateTextLetterByLetter(element) {
-    // Récupérer le texte original
-    const text = element.textContent;
-    
-    // Vider le contenu original
-    element.innerHTML = '';
-    
-    // Afficher l'élément (retirer opacity-0)
-    element.classList.remove('opacity-0');
-    
-    // Créer un span pour chaque lettre et l'ajouter directement au titre
-    let delay = 100; // Délai initial
-    
-    for (let i = 0; i < text.length; i++) {
-        const letterSpan = document.createElement('span');
-        
-        // Si c'est un espace, utiliser un espace insécable pour préserver la largeur
-        if (text[i] === ' ') {
-            letterSpan.innerHTML = '&nbsp;';
-            letterSpan.style.marginRight = '0.25em'; // Assurer un espace visible
-        } else {
-            letterSpan.textContent = text[i];
-        }
-        
-        letterSpan.style.opacity = '0';
-        letterSpan.style.transition = 'opacity 150ms ease';
-        element.appendChild(letterSpan);
-        
-        // Programmer l'apparition de chaque lettre
-        setTimeout(() => {
-            letterSpan.style.opacity = '1';
-        }, delay);
-        
-        delay += 75; // Ajouter un délai pour chaque lettre
-    }
-}
+/**
+ * Splits each word of the title into one span per letter. `restore` puts the original title back:
+ * once the wave is over, and before Turbo caches the page.
+ * The label keeps screen readers from spelling the title while it is split.
+ */
+function splitIntoLetters (title) {
+  const words = [...title.querySelectorAll(".home-hero-title-word")]
+  const texts = words.map((word) => word.textContent)
 
-// Fonction pour initialiser le défilement fluide
-function initSmoothScroll() {
-    // Sélectionner tous les liens qui commencent par #
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            const targetId = this.getAttribute('href');
-            const targetElement = document.querySelector(targetId);
-            
-            if (targetElement) {
-                // Calcul de la position avec un décalage (offset) si nécessaire
-                const offset = 275 // Ajustez selon vos besoins
-                const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - offset;
-                
-                // Animation de défilement fluide
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
+  title.setAttribute("aria-label", texts.join(" "))
+  const letters = words.flatMap((word, index) => {
+    const spans = [...texts[index]].map((char) => {
+      const span = document.createElement("span")
+      span.textContent = char
+      span.style.display = "inline-block"
+      span.setAttribute("aria-hidden", "true")
+      return span
+    })
+    word.style.whiteSpace = "nowrap"
+    word.replaceChildren(...spans)
+    return spans
+  })
+
+  const restore = () => {
+    title.removeAttribute("aria-label")
+    words.forEach((word, index) => {
+      word.removeAttribute("style")
+      word.textContent = texts[index]
+    })
+  }
+
+  return { letters, restore }
 }

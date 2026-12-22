@@ -1,0 +1,131 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: @person.full_name } do %><% end %>
+
+    <!-- Formulaire -->
+    <div class="surface-card">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Informations personnelles</h2>
+      </div>
+
+      <div class="p-6">
+        <%= form_with model: @person, url: admin_member_profile_path(@person), method: :patch, local: true, class: "space-y-6", data: { controller: "minor-calculator" } do |form| %>
+          <%= render "admin/shared/form_errors", record: @person %>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <%= form.label :first_name, "Prénom", class: "block text-sm font-medium text-gray-700" %>
+              <%= form.text_field :first_name, 
+                  class: "admin-field mt-1" %>
+            </div>
+
+            <div>
+              <%= form.label :last_name, "Nom", class: "block text-sm font-medium text-gray-700" %>
+              <%= form.text_field :last_name, 
+                  class: "admin-field mt-1" %>
+            </div>
+          </div>
+
+          <div>
+            <%= form.label :email, "Email", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.email_field :email, 
+                class: "admin-field mt-1" %>
+            <p class="mt-1 text-sm text-gray-500">Optionnel - requis seulement pour la newsletter</p>
+          </div>
+
+          <div>
+            <%= form.label :phone, "Téléphone", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.telephone_field :phone, 
+                class: "admin-field mt-1" %>
+          </div>
+
+          <%= render "admin/members/address_fields", form: form %>
+
+          <div>
+            <%= form.label :birth_date, "Date de naissance", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.date_field :birth_date,
+                class: "admin-field mt-1",
+                data: { minor_calculator_target: "birthDate", action: "change->minor-calculator#updateDisplay" } %>
+            <div class="mt-1">
+              <span data-minor-calculator-target="statusDisplay" class="hidden"></span>
+            </div>
+            <%= render "admin/members/minor_field", form: form %>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <%= form.label :emergency_contact_name, "Contact d'urgence", class: "block text-sm font-medium text-gray-700" %>
+              <%= form.text_field :emergency_contact_name, 
+                  class: "admin-field mt-1" %>
+            </div>
+
+            <div>
+              <%= form.label :emergency_contact_phone, "Téléphone d'urgence", class: "block text-sm font-medium text-gray-700" %>
+              <%= form.telephone_field :emergency_contact_phone, 
+                  class: "admin-field mt-1" %>
+            </div>
+          </div>
+
+          <div>
+            <%= form.label :notes, "Notes", class: "block text-sm font-medium text-gray-700" %>
+            <%= form.text_area :notes, rows: 3,
+                class: "admin-field mt-1" %>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-medium text-gray-700">Préférences</h3>
+            
+            <div class="flex items-center">
+              <%= form.check_box :newsletter_subscribed, { class: "h-4 w-4 text-brand-primary focus:ring-brand-accent border-gray-300 rounded", checked: @person.newsletter_subscribed? }, "1", "0" %>
+              <%= form.label :newsletter_subscribed, "S'abonner à la newsletter", class: "ml-2 block text-sm text-gray-700" %>
+            </div>
+
+            <div class="flex items-center">
+              <%= form.check_box :get_involved, class: "h-4 w-4 text-brand-primary focus:ring-brand-accent border-gray-300 rounded" %>
+              <%= form.label :get_involved, "Souhaite s'impliquer", class: "ml-2 block text-sm text-gray-700" %>
+            </div>
+
+            <div class="flex items-center">
+              <%= form.check_box :image_rights, class: "h-4 w-4 text-brand-primary focus:ring-brand-accent border-gray-300 rounded" %>
+              <%= form.label :image_rights, "Droits à l'image", class: "ml-2 block text-sm text-gray-700" %>
+            </div>
+          </div>
+
+          <!-- Reduced Rate Section -->
+          <div class="pt-4 border-t border-gray-200" data-controller="reduced-rate">
+            <div class="flex items-center">
+              <%= form.check_box :reduced_rate_eligible, class: "h-4 w-4 text-brand-primary focus:ring-brand-accent border-gray-300 rounded", data: { reduced_rate_target: "checkbox", action: "change->reduced-rate#checkboxChanged" } %>
+              <%= form.label :reduced_rate_eligible, "Tarif réduit éligible", class: "ml-2 block text-sm text-gray-700" %>
+            </div>
+            
+            <div class="mt-3" data-reduced-rate-target="details">
+              <%= form.label :reduced_rate_reason, "Justificatif", class: "block text-sm font-medium text-gray-700" %>
+              <%= form.select :reduced_rate_reason,
+                  Person::REDUCED_RATE_REASONS,
+                  { include_blank: "Sélectionner..." },
+                  { class: "admin-field mt-1",
+                    data: { reduced_rate_target: "reason", action: "change->reduced-rate#reasonChanged" } } %>
+            </div>
+
+            <div class="mt-3 <%= @person.reduced_rate_reason == 'Autre' ? '' : 'hidden' %>" data-reduced-rate-target="proof">
+              <%= form.label :reduced_rate_proof, "Précision", class: "block text-sm font-medium text-gray-700" %>
+              <%= form.text_field :reduced_rate_proof,
+                  placeholder: "Préciser le motif ou le justificatif",
+                  class: "admin-field mt-1" %>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-3">
+            <%= link_to "Annuler", admin_member_path(@person),
+                class: "admin-btn-secondary" %>
+            <%= form.submit "Mettre à jour",
+                class: "admin-btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

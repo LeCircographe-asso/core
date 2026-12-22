@@ -1,0 +1,45 @@
+<div class="payment-summary mb-6 md:mb-3">
+  <h2 class="text-lg font-semibold text-gray-900 mb-3 md:sr-only">Résumé des paiements</h2>
+  <div class="stat-strip">
+    <!-- Total des paiements -->
+    <div class="stat-card stat-card--sober">
+      <p class="stat-card-label">Total paiements</p>
+      <p class="stat-card-value"><%= total_payments_count %></p>
+    </div>
+    
+    <!-- Paiements réussis -->
+    <div class="stat-card stat-card--sober">
+      <p class="stat-card-label">Réussis</p>
+      <p class="stat-card-value"><%= successful_payments_count %></p>
+    </div>
+    
+    <!-- Paiements en attente -->
+    <div class="stat-card stat-card--sober">
+      <p class="stat-card-label">En attente</p>
+      <p class="<%= class_names("stat-card-value", "stat-card-value--warning" => pending_payments_count.positive?) %>"><%= pending_payments_count %></p>
+    </div>
+    
+    <!-- Paiements annulés -->
+    <div class="stat-card stat-card--sober">
+      <p class="stat-card-label">Annulés</p>
+      <p class="<%= class_names("stat-card-value", "stat-card-value--alert" => cancelled_payments_count.positive?) %>"><%= cancelled_payments_count %></p>
+    </div>
+    
+    <!-- Montant total -->
+    <div class="stat-card stat-card--sober">
+      <p class="stat-card-label">Montant total</p>
+      <p class="stat-card-value max-md:text-lg sm:max-md:text-xl"><%= total_amount_formatted %></p>
+    </div>
+    
+    <!-- Donations totales -->
+    <div class="stat-card stat-card--sober">
+      <p class="stat-card-label">Donations</p>
+      <p class="stat-card-value max-md:text-lg sm:max-md:text-xl"><%= total_donation_formatted %></p>
+    </div>
+  </div>
+  
+  <%# « Montant total » est déjà le revenu encaissé (hors offerts) ; « Donations » en est une partie. %>
+  <% if total_offered.positive? %>
+    <p class="mt-3 text-sm text-gray-600"><%= t("admin.payments.summary.offered", amount: total_offered_formatted) %></p>
+  <% end %>
+</div>

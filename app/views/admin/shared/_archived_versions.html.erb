@@ -1,0 +1,29 @@
+<%# Anciennes versions d'un tarif (types d'adhésion, formules de cotisation) : même ligne que la liste active. %>
+<% if versions.any? %>
+  <details class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+    <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900">
+      <%= t("admin.shared.archived_versions.summary", count: versions.size) %>
+    </summary>
+    <div class="divide-y divide-gray-100 border-t border-gray-100">
+      <% versions.each do |archived| %>
+        <% unarchive = if can_manage
+                         button_to t("admin.shared.archived_versions.unarchive"), polymorphic_path([:admin, archived], action: :unarchive),
+                                   method: :post,
+                                   class: "inline-flex items-center justify-center max-sm:min-h-11 text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-600 hover:bg-white hover:border-gray-300 transition-colors cursor-pointer"
+                       end %>
+        <%= render "admin/shared/list_row", label: archived.name, extra_actions: unarchive do %>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-gray-700 leading-snug">
+              <%= link_to archived.name, [:admin, archived], class: "hover:text-brand-primary hover:underline" %>
+              <span class="text-gray-400">· v<%= archived.version %></span>
+            </p>
+            <p class="text-xs text-gray-500 mt-0.5">
+              <%= l(archived.effective_from, format: "%d/%m/%Y") if archived.effective_from %> → <%= l(archived.effective_until, format: "%d/%m/%Y") if archived.effective_until %>
+            </p>
+          </div>
+          <span class="shrink-0 text-sm font-semibold text-gray-500 tabular-nums"><%= euros(archived.price_cents) %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </details>
+<% end %>

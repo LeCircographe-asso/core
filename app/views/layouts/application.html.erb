@@ -1,74 +1,127 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<%= I18n.locale %>">
 
 <head>
-    <meta name="robots" content="noindex, nofollow">
-    <title><%= content_for(:title) || "Le Circographe" %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= content_for(:description) || t("layouts.application.description") %>">
+    <meta name="robots" content="<%= robots_meta_content %>">
+    <link rel="canonical" href="<%= request.original_url.split("?").first %>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= page_title %>">
+    <meta property="og:description" content="<%= content_for(:description) || t("layouts.application.description") %>">
+    <meta property="og:image" content="<%= content_for(:og_image) || "#{request.base_url}/icon.png" %>">
+    <meta name="theme-color" content="#1F5C55">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="<%= association.short_name %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
+    <%# Pas d'aperçu Turbo : sinon, en revenant sur une page déjà vue, Turbo affiche sa copie en
+        cache puis la vraie page, et les animations d'apparition se jouent deux fois (effet de
+        va-et-vient). Le retour arrière du navigateur utilise toujours le cache. %>
+    <meta name="turbo-cache-control" content="no-preview">
     <%= csp_meta_tag %>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
     <%= yield :head %>
 
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-    <link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
     
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "flowbite", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "font-awesome", "data-turbo-track": "reload" %>
+    <%# Removed legacy :app stylesheet link to avoid 404/preload issues %>
     <%= javascript_importmap_tags %>
 
-    <script src="https://js.stripe.com/v3/"></script>
+    <%# Umami, sans cookie : pages publiques seulement (audience_page?). Suivi automatique coupé, c'est
+        app/javascript/audience.js qui compte. Voir docs/operations/analytics.md. %>
+    <% if audience_page? %>
+    <%= tag.meta name: "audience-page", content: "true" %>
+    <%= tag.script(defer: true, src: "#{Umami::URL}/script.js", data: { website_id: umami_website_id, domains: umami_domain, auto_track: false }) %>
+    <% end %>
 </head>
 
-<body class="<%= 'dyslexic-font-enabled' if current_user&.dyslexic_font %> <%= controller_name %>-<%= action_name %> flex flex-col min-h-screen">
+<body class="<%= 'dyslexic-font-enabled' if current_user&.dyslexic_font %> <%= controller_name %>-<%= action_name %> flex flex-col min-h-[100dvh] leading-normal"
+      <%= tag.attributes(data: { controller: "idle-timeout", idle_timeout_seconds_value: current_user.idle_timeout.to_i }) if current_user&.idle_timeout %>>
 
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-primary focus:shadow-md focus:ring-2 focus:ring-brand-accent">Aller au contenu principal</a>
 
     <% if controller_path.start_with?('admin/') %>
-    <div class="flex h-screen overflow-hidden">
+    <div class="admin-layout" data-controller="sidebar">
         <%= render 'admin/dashboard/admin_lateral_navbar' %>
-        <div class="flex-1 overflow-x-auto">
+        <%# Mobile only (admin_sidebar.css): the sidebar is a drawer opened by this button. %>
+        <div class="admin-sidebar-backdrop" data-sidebar-target="backdrop" data-action="click->sidebar#closeMobile" hidden></div>
+        <div class="admin-content" data-sidebar-target="content">
+            <button type="button" class="admin-mobile-toggle" data-sidebar-target="mobileToggle" data-action="click->sidebar#openMobile"
+                    aria-controls="admin-sidebar" aria-expanded="false">
+                <i class="fas fa-bars text-lg" aria-hidden="true"></i>
+                <span class="sr-only">Ouvrir le menu d'administration</span>
+            </button>
+            <%= turbo_frame_tag ProfileSectionDomIds::FLASH_FRAME do %>
             <%= render 'shared/flash' %>
-            <main class="p-6">
+            <% end %>
+            <main id="main-content" tabindex="-1" class="admin-main">
+                <%# Inside main: it takes the sidebar's offset, so the menu never covers it. %>
+                <% if MailAudienceGuard.team_only? %>
+                <p class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+                  <%= t(FeatureFlag.enabled?(:membership_reminder_emails) ? "admin.mail_audience.team_and_reminders" : "admin.mail_audience.team_only") %>
+                  <% if Current.user&.super_admin? %><%= link_to t("admin.mail_audience.change"), admin_feature_flags_path, class: "font-medium underline" %><% end %>
+                </p>
+                <% end %>
                 <%= yield %>
             </main>
         </div>
     </div>
 
-    <% elsif controller_name == 'sessions' && action_name == 'new' || controller_name == 'registrations' && action_name == 'new' || controller_name == 'pages' && action_name == 'terms' || controller_name == 'pages' && action_name == 'privacy_policy' %>
-    
-    <div class="flex flex-col min-h-screen w-full overflow-x-hidden">
+    <%# Pages de compte (formulaire renvoyé avec erreurs compris) : une seule chose à faire, donc sans pied de page.
+        min-h et non h : sur un petit téléphone, la page doit pouvoir défiler. %>
+    <% elsif %w[sessions registrations passwords account_activations consents google_accounts google_links].include?(controller_path) %>
+
+    <%= render 'shared/public_background' %>
+    <div class="flex min-h-[100dvh] flex-col w-full">
         <header>
             <%= render 'shared/navbar' %>
         </header>
+        <%= turbo_frame_tag ProfileSectionDomIds::FLASH_FRAME do %>
         <%= render 'shared/flash' %>
-        <%= yield %>
+        <% end %>
+        <main id="main-content" tabindex="-1" class="flex flex-1 flex-col">
+            <div class="flex w-full flex-1 flex-col" data-turbo-page-shell>
+            <%= yield %>
+            </div>
+        </main>
     </div>
     
     <% else %>
 
+    <%= render 'shared/public_background' %>
     <header>
         <%= render 'shared/navbar' %>
     </header>
-    <div class="flex-grow bg-no-repeat bg-cover bg-center <%= 'parallax-bg' if controller_name == 'home' && action_name == 'index' %>" style="background-image: url('<%= asset_path(content_for(:background_image) || 'background_temp.webp') %>')">
+    <div class="flex-grow">
+        <%= turbo_frame_tag ProfileSectionDomIds::FLASH_FRAME do %>
         <%= render 'shared/flash' %>
-        <main class="w-full mx-auto space-y-6 px-4 sm:px-6 lg:px-8 pt-8">
-        <div class="max-w-6xl mx-auto">
+        <% end %>
+        <main id="main-content" tabindex="-1" class="<%= controller_name == 'home' && action_name == 'index' ? 'w-full pt-0' : 'page-container space-y-6 pt-8' %>">
+        <%# data-turbo-page-shell : transition GSAP au changement de page (turbo_page_reveal.js) %>
+        <div class="w-full" data-turbo-page-shell>
             <%= yield %>
         </div>
         </main>
     </div>
     <%= render 'shared/footer' %>
     <% end %>
+
+    <%= render 'shared/confirm_modal' %>
+    <%= render 'shared/whatsapp_qr_modal' %>
+    <%= render 'shared/bug_report_widget' if bug_report_widget_enabled? %>
+    <%# PWA install banner — mobile only, hidden until controller shows it %>
+    <% unless controller_path.start_with?('admin/') || (controller_name == 'sessions' && action_name == 'new') || (controller_name == 'registrations' && action_name == 'new') %>
+      <%= render 'shared/pwa_install_banner' %>
+    <% end %>
+    <%= yield :scripts %>
 </body>
 
 </html>

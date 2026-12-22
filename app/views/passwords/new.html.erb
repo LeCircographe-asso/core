@@ -1,16 +1,12 @@
-<div class="signin-page">
-    <div class="form-group">
-        <h1 class="font-bold text-4xl">Réinitialiser votre mot de passe</h1>
-
-        <%= form_with url: passwords_path, method: :post, local: true do |form| %>
-        <div class="my-5">
-            <%= form.label :email_address, "Adresse email", class: "font-medium" %>
-            <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Entrez votre adresse email", value: params[:email_address], class: "block shadow rounded-md border border-gray-400 outline-none px-3 py-2 mt-2 w-full" %>
-        </div>
-
-        <div class="inline">
-            <%= form.submit "Envoyer les instructions", class: "rounded-lg py-3 px-5 text-white inline-block font-medium cursor-pointer", class: "submit-button" %>
-        </div>
-        <% end %>
+<% content_for :title, t(".page_title") %>
+<%= render layout: "shared/auth_shell", locals: { title: t("passwords.new.page_title"), intro: t("passwords.new.intro") } do %>
+  <%= form_with url: passwords_path, method: :post, class: "space-y-4" do |form| %>
+    <div>
+      <%= form.label :email_address, t("sessions.new.email"), class: "auth-label" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "auth-field" %>
     </div>
-</div>
+    <%= form.submit t("passwords.new.submit"), class: "btn-primary auth-submit" %>
+  <% end %>
+
+  <div class="auth-card__more"><p><%= link_to t("passwords.new.back"), new_session_path, class: "auth-link" %></p></div>
+<% end %>

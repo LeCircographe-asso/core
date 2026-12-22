@@ -1,26 +1,147 @@
+# frozen_string_literal: true
+
 class SettingsController < ApplicationController
+  include ProfileSectionTurboStreams
+  include NewsletterParamParser
+
   before_action :require_authentication
+
+  # A 6-digit code must not be guessable: 5 tries per account, new codes included.
+  rate_limit to: 5, within: User::EMAIL_CHANGE_CODE_TTL, only: :update, by: -> { Current.user.id },
+             if: -> { params[:email_change] == "confirm" }, with: -> { too_many_email_change_attempts }
+  # The address is free text: nobody should flood a stranger's inbox with codes.
+  rate_limit to: 10, within: User::EMAIL_CHANGE_CODE_TTL, only: :update, by: -> { Current.user.id }, name: "email-codes",
+             if: -> { params[:email_change] == "request" }, with: -> { too_many_email_change_attempts }
+
   def show
     @user = current_user
   end
 
+  # Each switch saves on its own; the page is then shown again (the font applies to the whole page).
   def update
     @user = current_user
-    if @user.update(user_params)
-      flash[:notice] = "Vos modifications ont été enregistrées avec succès"
-      redirect_to user_path(@user), status: :see_other
-    else
-      render :show, status: :unprocessable_entity
-    end
+    return handle_email_change if params.key?(:email_change)
+
+    person_params = user_params
+    newsletter_subscribed = extract_newsletter_subscribed!(source_params: person_params, person_params:)
+    result = Accounts::Updater.new(
+      user_id: @user.id,
+      person_attributes: person_params,
+      newsletter_subscribed:,
+      updated_by_id: @user.id
+    ).call
+
+    message = result.success? ? { notice: t(".saved_notice") } : { alert: result.message }
+    redirect_to settings_path, status: :see_other, **message
   end
 
   private
 
   def user_params
-    params.require(:user).permit(
-      :email_address, :image_rights,
-      :newsletter_subscribed, :get_involved,
-      :dyslexic_font
+    params.expect(
+      user: %i[image_rights newsletter_subscribed get_involved dyslexic_font]
     )
+  end
+
+  def too_many_email_change_attempts
+    @user = current_user
+    step = @user.email_change_pending? ? :code : :address
+    render_email_change_step(step, error: t("settings.update.email_change_error_too_many"), email: requested_email.presence)
+  end
+
+  # Two steps in the same modal: the new address, then the code sent to it.
+  def handle_email_change
+    case params[:email_change]
+    when "confirm" then confirm_email_change!
+    when "restart"
+      @user.clear_email_change_request!
+      render_email_change_step(:address)
+    else request_email_change_code!
+    end
+  end
+
+  def requested_email
+    params.dig(:user, :email_address).to_s.strip.downcase
+  end
+
+  def request_email_change_code!
+    error = email_change_address_error(requested_email)
+    return render_email_change_step(:address, error:, email: requested_email) if error
+
+    code = format("%06d", SecureRandom.random_number(1_000_000))
+    @user.store_email_change_request!(new_email: requested_email, code:)
+    UserMailer.email_change_verification(@user, requested_email, code).deliver_now
+
+    render_email_change_step(:code, notice: t("settings.update.email_change_code_sent_notice", email: requested_email))
+  rescue StandardError => e
+    Rails.logger.error("[SettingsController] email change code request failed: #{e.message}")
+    # No code left: the next visit must not ask for one.
+    @user.reload.clear_email_change_request! if @user.pending_email_address_in_database
+    render_email_change_step(:address, error: t("settings.update.email_change_error_send_failed"), email: requested_email)
+  end
+
+  def email_change_address_error(new_email)
+    return t("settings.update.email_change_error_blank") if new_email.blank?
+    return t("settings.update.email_change_error_invalid") unless new_email.match?(Identity::EmailPolicy::FORMAT)
+    return t("settings.update.email_change_error_unchanged") if new_email == @user.email_address
+
+    t("settings.update.email_change_error_taken") if User.where.not(id: @user.id).exists?(email_address: new_email)
+  end
+
+  def confirm_email_change!
+    pending_email = @user.pending_email_address
+    return render_email_change_step(:address, error: t("settings.update.email_change_error_no_request")) if pending_email.blank?
+    return render_email_change_step(:address, error: t("settings.update.email_change_error_expired"), email: pending_email) if @user.email_change_code_expired?
+
+    unless @user.email_change_code_valid?(params[:email_verification_code].to_s.strip)
+      return render_email_change_step(:code, error: t("settings.update.email_change_error_invalid_code"))
+    end
+
+    previous_email = @user.email_address
+    @user.transaction do
+      @user.update!(email_address: pending_email)
+      Accounts::ContactEmailSync.call(user: @user, previous_email:)
+      @user.clear_email_change_request!
+      # Signed in elsewhere with the old address: those devices sign in again, this one stays.
+      @user.sessions.where.not(id: Current.session.id).destroy_all
+    end
+    UserMailer.login_email_changed(@user, previous_email, by_staff: false).deliver_later
+
+    render_email_changed
+  rescue ActiveRecord::RecordInvalid => e
+    error = e.record.errors.full_messages.to_sentence
+    @user.reload
+    render_email_change_step(:address, error:, email: pending_email)
+  end
+
+  # Only the content of the modal changes: it stays open, with what was typed and the error inside.
+  def render_email_change_step(step, error: nil, email: nil, notice: nil)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update(
+          ProfileSectionDomIds::EMAIL_CHANGE,
+          partial: "settings/email_change_step",
+          locals: { user: @user, step:, error:, email: }
+        ), status: error ? :unprocessable_content : :ok
+      end
+      format.html do
+        next redirect_to(settings_path, notice:, status: :see_other) unless error
+
+        flash.now[:alert] = error
+        render :show, status: :unprocessable_content
+      end
+    end
+  end
+
+  def render_email_changed
+    message = t("settings.update.email_change_success_notice")
+
+    respond_to do |format|
+      format.turbo_stream do
+        flash.now[:notice] = message
+        render turbo_stream: profile_sign_in_section_update_streams(@user.reload)
+      end
+      format.html { redirect_to settings_path, notice: message, status: :see_other }
+    end
   end
 end

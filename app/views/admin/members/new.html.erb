@@ -1,0 +1,224 @@
+<% content_for :title, t("views.admin.members.new.page_title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-4xl">
+    <!-- Breadcrumbs -->
+    <%= render 'shared/breadcrumbs' %>
+    
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("views.admin.members.new.page_title"), subtitle: t("views.admin.members.new.page_subtitle") } do %><% end %>
+
+    <!-- Form -->
+        <div class="surface-card">
+          <div class="px-6 py-5 border-b border-gray-200">
+            <h2 class="text-lg leading-6 font-medium text-gray-900"><%= t("views.admin.members.new.user_information") %></h2>
+          </div>
+          <div class="p-6">
+            <%= form_with(url: admin_members_path, scope: :member, method: :post, data: { turbo: false, controller: "form-toggle minor-calculator" }, class: "space-y-6") do |form| %>
+          <%= render "admin/shared/form_errors", record: @member_creation_form %>
+
+          <!-- Section Compte web (optionnel) -->
+          <div class="mb-6">
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <div class="flex items-start">
+                  <div class="flex items-center h-5">
+                    <%= form.check_box :create_web_account,
+                        {
+                          class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded",
+                          checked: @person.present? || @member_creation_form.create_web_account,
+                          data: { action: "change->form-toggle#refresh" }
+                        },
+                        "true",
+                        "false" %>
+                  </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-gray-900"><%= t("views.admin.members.new.create_web_account") %></h3>
+                  <p class="text-sm text-gray-600"><%= t("views.admin.members.new.create_web_account_help") %></p>
+                </div>
+              </div>
+              
+              <!-- Champs conditionnels pour le compte web -->
+              <div id="web-account-fields" class="mt-4 space-y-4 <%= 'hidden' unless @person.present? || @member_creation_form.create_web_account %>" data-form-toggle-target="webAccountFields">
+                <% if Current.user&.can?("roles.assign") %>
+                  <!-- Admin/Super Admin peut choisir le rôle -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <%= form.label :system_role, t("views.admin.members.new.system_role"), class: "block text-sm font-medium text-gray-700" %>
+                      <%= form.select :system_role,
+                          options_for_select(
+                            Current.user.assignable_roles.map { |role| [t("views.admin.members.new.roles.#{role}"), role] },
+                            'no_role'
+                          ),
+                          {},
+                          { class: "admin-field mt-1" } %>
+                    </div>
+                    <div>
+                      <div class="bg-blue-50 border border-blue-200 rounded-md p-3">
+                        <div class="flex">
+                          <div class="flex-shrink-0">
+                            <i class="fas fa-key text-blue-400"></i>
+                          </div>
+                          <div class="ml-3">
+                            <p class="text-sm text-blue-700"><%= t("views.admin.members.new.temporary_password_notice") %></p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% else %>
+                  <!-- Bénévole ne peut que créer des comptes no_role -->
+                  <div class="bg-green-50 border border-green-200 rounded-md p-3">
+                    <div class="flex">
+                      <div class="flex-shrink-0">
+                        <i class="fas fa-user text-green-400"></i>
+                      </div>
+                      <div class="ml-3">
+                        <p class="text-sm text-green-700">Un compte web sans rôle sera créé avec un mot de passe temporaire</p>
+                      </div>
+                    </div>
+                  </div>
+                  <%= form.hidden_field :system_role, value: 'no_role' %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Person (Données réelles) -->
+          <div class="mb-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Informations personnelles</h3>
+            <%= form.fields_for :person, @person_preview do |person_form| %>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <%= person_form.label :first_name, "Prénom", class: "block text-sm font-medium text-gray-700" %>
+                  <%= person_form.text_field :first_name, required: @person.nil?, class: "admin-field mt-1" %>
+                </div>
+
+                <div>
+                  <%= person_form.label :last_name, "Nom", class: "block text-sm font-medium text-gray-700" %>
+                  <%= person_form.text_field :last_name, required: @person.nil?, class: "admin-field mt-1" %>
+                </div>
+
+                <div>
+                  <%= person_form.label :email, "Email", class: "block text-sm font-medium text-gray-700" %>
+                  <%= person_form.email_field :email,
+                        class: "admin-field mt-1",
+                        placeholder: "email@exemple.com",
+                        id: "person_email_field",
+                        data: { form_toggle_target: "emailField" } %>
+                  <p class="mt-1 text-xs text-gray-500">Obligatoire si compte web activé</p>
+                </div>
+
+                <div>
+                  <%= person_form.label :phone, "Téléphone", class: "block text-sm font-medium text-gray-700" %>
+                  <%= person_form.telephone_field :phone, class: "admin-field mt-1", placeholder: "06 12 34 56 78" %>
+                </div>
+
+                <div>
+                  <%= person_form.label :birth_date, "Date de naissance", class: "block text-sm font-medium text-gray-700" %>
+                  <%= person_form.date_field :birth_date, max: Date.current,
+                        class: "admin-field mt-1",
+                        data: { minor_calculator_target: "birthDate", action: "change->minor-calculator#updateDisplay" } %>
+                  <div class="mt-1">
+                    <span data-minor-calculator-target="statusDisplay" class="hidden"></span>
+                  </div>
+                  <p class="mt-1 text-xs text-gray-500"><%= t("admin.front_desk.people.new.birth_date_hint", category: MembershipCategory.training_names) %></p>
+                  <%= render "admin/members/minor_field", form: person_form %>
+                </div>
+
+                <%= render "address_fields", form: person_form %>
+
+                <% %i[emergency_contact_name emergency_contact_phone].each do |field| %>
+                  <div>
+                    <%= person_form.label field, t("admin.membership_requirements_fields.#{field}"), class: "block text-sm font-medium text-gray-700" %>
+                    <%= person_form.public_send(field == :emergency_contact_phone ? :telephone_field : :text_field, field,
+                          class: "admin-field mt-1") %>
+                    <% if field == :emergency_contact_name %>
+                      <p class="mt-1 text-xs text-gray-500"><%= t("admin.membership_requirements_fields.contact_hint", category: MembershipCategory.training_names) %></p>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Section Préférences et Options -->
+          <div class="mb-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Préférences et Options</h3>
+            <%= form.fields_for :person, @person_preview do |person_form| %>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                  <div class="flex items-center">
+                    <%= person_form.check_box :newsletter_subscribed,
+                        {
+                          class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded",
+                          id: "newsletter_checkbox",
+                          data: { action: "change->form-toggle#refresh" }
+                        } %>
+                    <%= person_form.label :newsletter_subscribed, "S'abonner à la newsletter", class: "ml-2 block text-sm text-gray-900" %>
+                  </div>
+                  <p class="text-xs text-gray-500 ml-6 hidden" id="newsletter_note" data-form-toggle-target="newsletterNote">⚠️ Un email est requis pour la newsletter</p>
+                  
+                  <div class="flex items-center">
+                    <%= person_form.check_box :get_involved, { class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded" } %>
+                    <%= person_form.label :get_involved, "Souhaite s'impliquer / nous aider", class: "ml-2 block text-sm text-gray-900" %>
+                  </div>
+                  
+                  <div class="flex items-center">
+                    <%= person_form.check_box :image_rights, { class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded" } %>
+                    <%= person_form.label :image_rights, "Droit à l'image accordé", class: "ml-2 block text-sm text-gray-900" %>
+                  </div>
+                </div>
+                
+                <div class="space-y-4">
+                  
+                  <div>
+                    <%= person_form.label :specialty, "Spécialité", class: "block text-sm font-medium text-gray-700" %>
+                    <%= person_form.text_field :specialty, class: "admin-field mt-1", placeholder: "Jonglage, Acrobatie, etc." %>
+                  </div>
+
+                  <!-- Reduced Rate Section -->
+                  <div class="pt-4 border-t border-gray-200" data-controller="reduced-rate">
+                    <div class="flex items-center">
+                      <%= person_form.check_box :reduced_rate_eligible, { class: "focus:ring-brand-accent h-4 w-4 text-brand-primary border-gray-300 rounded", data: { reduced_rate_target: "checkbox", action: "change->reduced-rate#checkboxChanged" } } %>
+                      <%= person_form.label :reduced_rate_eligible, "Tarif réduit éligible", class: "ml-2 block text-sm text-gray-900" %>
+                    </div>
+                    
+                    <div class="mt-3 hidden" data-reduced-rate-target="details">
+                      <%= person_form.label :reduced_rate_reason, "Justificatif", class: "block text-sm font-medium text-gray-700" %>
+                      <%= person_form.select :reduced_rate_reason,
+                          Person::REDUCED_RATE_REASONS,
+                          { include_blank: "Sélectionner..." },
+                          { class: "admin-field mt-1",
+                            data: { reduced_rate_target: "reason", action: "change->reduced-rate#reasonChanged" } } %>
+                    </div>
+
+                    <div class="mt-3 hidden" data-reduced-rate-target="proof">
+                      <%= person_form.label :reduced_rate_proof, "Précision", class: "block text-sm font-medium text-gray-700" %>
+                      <%= person_form.text_field :reduced_rate_proof,
+                          placeholder: "Préciser le motif ou le justificatif",
+                          class: "admin-field mt-1" %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <%= render "admin/shared/confirm_namesake", form: form if @member_creation_form.namesake_to_confirm? %>
+
+          <div class="bg-gray-50 p-4 rounded-md mt-4">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+              <h3 class="text-sm font-medium text-gray-800">Informations importantes</h3>
+            </div>
+            <p class="text-sm text-gray-600">Après la création, la fiche s'ouvre : vous pourrez y ajouter une adhésion.</p>
+          </div>
+
+          <div class="flex justify-end pt-5 border-t border-gray-200">
+            <%= link_to "Annuler", admin_members_path, class: "admin-btn-secondary" %>
+            <%= form.submit "Créer l'utilisateur", class: "admin-btn-primary ml-3 justify-center" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

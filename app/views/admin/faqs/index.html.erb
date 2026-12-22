@@ -1,0 +1,63 @@
+<div class="bg-gray-50/40 py-6 px-4">
+  <div class="admin-short-list">
+    <%= render 'shared/breadcrumbs' %>
+
+    <%# ── En-tête ── %>
+    <%= render layout: "admin/shared/page_banner",
+               locals: { title: "FAQ", subtitle: "#{pluralize(Faq.count, "entrée")} · #{pluralize(@labels.size, "catégorie")} · #{t("admin.shared.list.reorder_hint")}" } do %>
+      <%= link_to t("admin.faqs.index.new"), new_admin_faq_path,
+            data: { turbo_frame: "modal" },
+            class: "admin-btn-secondary" %>
+    <% end %>
+
+    <%# ── Sections par catégorie ── %>
+    <% @labels.each do |label| %>
+      <% entries  = @faqs[label] || [] %>
+      <% name     = Faq::LABEL_NAMES.fetch(label, label.humanize) %>
+      <% page_url = Faq::LABEL_PAGES.fetch(label, "/faq") %>
+
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+
+        <%# Section header %>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 bg-gray-50 border-b border-gray-100">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="shrink-0 text-xs font-bold uppercase tracking-widest text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded max-sm:hidden"><%= label %></span>
+            <span class="text-sm font-semibold text-gray-800 truncate"><%= name %></span>
+            <span class="shrink-0 text-xs text-gray-400 max-sm:hidden"><%= page_url %></span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-xs text-gray-400 tabular-nums"><%= entries.count %></span>
+            <%= link_to "+ #{t('admin.faqs.index.add_to_label', label: name)}", new_admin_faq_path(label: label),
+                  data: { turbo_frame: "modal" },
+                  class: "inline-flex items-center max-sm:min-h-11 text-xs font-medium text-brand-primary hover:underline whitespace-nowrap" %>
+          </div>
+        </div>
+
+        <%# Entrées (sortable) %>
+        <% if entries.any? %>
+          <%= render layout: "admin/shared/sortable_list", locals: { reorder_url: reorder_admin_faqs_path } do %>
+            <% entries.each_with_index do |faq, i| %>
+              <%= render "admin/shared/list_row", item: faq, index: i, sortable: true, label: faq.question,
+                  edit_path: edit_admin_faq_path(faq),
+                  edit_data: { turbo_frame: "modal" },
+                  edit_text: t("admin.faqs.index.edit"),
+                  delete_path: admin_faq_path(faq),
+                  confirm_delete_text: t("admin.faqs.index.confirm_delete") do %>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-gray-900 leading-snug"><%= faq.question %></p>
+                  <p class="text-xs text-gray-400 mt-0.5 line-clamp-1"><%= strip_tags(faq.answer) %></p>
+                </div>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <p class="px-4 py-5 text-sm text-gray-400 italic text-center"><%= t("admin.faqs.index.empty") %></p>
+        <% end %>
+
+      </div>
+    <% end %>
+
+  </div>
+</div>
+
+<%= turbo_frame_tag "modal" %>

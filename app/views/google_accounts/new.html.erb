@@ -1,0 +1,17 @@
+<% content_for :title, t(".title") %>
+<% intro = @person ? t(".existing_record", first_name: @person.first_name, email: @identity.email) : t(".new_record", email: @identity.email) %>
+<%= render layout: "shared/auth_shell", locals: { title: t("google_accounts.new.title"), intro: intro } do %>
+  <%= form_with url: google_account_path, method: :post, class: "space-y-4" do |form| %>
+    <%= render "shared/auth_errors", messages: [ @error ].compact %>
+    <%= render "shared/consent_checkboxes", form: form %>
+    <%= form.submit t("google_accounts.new.submit"), class: "btn-primary auth-submit" %>
+  <% end %>
+
+  <% unless @person %>
+    <div class="auth-card__more">
+      <p><%= t("google_accounts.new.other_address") %></p>
+      <%# A DELETE that removes nothing the person sees: no "are you sure" (confirm_modal.js). %>
+      <%= button_to t("google_accounts.new.sign_in_instead"), google_account_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "auth-link" %>
+    </div>
+  <% end %>
+<% end %>

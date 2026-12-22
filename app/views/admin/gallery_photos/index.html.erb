@@ -1,0 +1,51 @@
+<% scope = "admin.gallery_photos.index" %>
+<div class="bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("#{scope}.title"), subtitle: safe_join([ t("#{scope}.intro"), link_to("/galerie", page_path("gallery"), class: "underline", target: "_blank", rel: "noopener") ], " ") } do %><% end %>
+
+    <section class="surface-card p-6 mb-6">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold text-gray-900"><%= t("#{scope}.albums") %></h2>
+        <% if current_user.can?("gallery.manage") %>
+          <%= link_to t("#{scope}.new_album"), new_admin_gallery_album_path,
+                class: "inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark" %>
+        <% end %>
+      </div>
+      <% if @albums.any? %>
+        <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <% @albums.each do |album| %>
+            <li>
+              <%= link_to edit_admin_gallery_album_path(album), class: "block rounded-lg border border-gray-200 bg-white overflow-hidden hover:shadow" do %>
+                <% if (cover = album.photos.first) %>
+                  <%= image_tag cover.thumb, alt: "", class: "w-full h-28 object-cover" %>
+                <% else %>
+                  <div class="flex h-28 items-center justify-center bg-gray-100 text-gray-400"><i class="fas fa-images" aria-hidden="true"></i></div>
+                <% end %>
+                <div class="p-2">
+                  <p class="truncate text-sm font-medium text-gray-900"><%= album.title %></p>
+                  <p class="text-xs text-gray-500">
+                    <%= t("#{scope}.photos_count", count: album.photos.size) %> ·
+                    <%= t("admin.gallery_albums.statuses.#{album.status}") %>
+                  </p>
+                </div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-sm text-gray-500"><%= t("#{scope}.no_albums") %></p>
+      <% end %>
+    </section>
+
+    <% if current_user.can?("gallery.manage") %>
+      <%= render "upload_form", album: nil, albums: @albums %>
+    <% end %>
+
+    <section class="surface-card p-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-3"><%= t("#{scope}.without_album") %></h2>
+      <%= render "photo_grid", photos: @gallery_photos, albums: @albums %>
+    </section>
+  </div>
+</div>

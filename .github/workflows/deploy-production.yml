@@ -1,0 +1,114 @@
+name: deploy-production
+
+on:
+  # No push trigger: production is deployed only through deploy-promote-main
+  # (staging -> main, "PROMOTE" confirmation), which dispatches this workflow.
+  # A manual dispatch stays possible for a redeploy or a rollback.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-production-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/lecircographe-asso/circographe:${{ github.sha }}
+            ghcr.io/lecircographe-asso/circographe:latest
+          build-args: RUBY_VERSION=4.0.10
+          # Kamal refuses an image without its service label (it adds it only when it builds).
+          labels: service=circographe-production
+          cache-from: type=gha,scope=docker-${{ hashFiles('Gemfile.lock') }}
+          cache-to: type=gha,mode=max,scope=docker-${{ hashFiles('Gemfile.lock') }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build-push
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      PRODUCTION_SERVER_IP: ${{ vars.PRODUCTION_SERVER_IP }}
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      # No `kamal proxy reboot` here: it restarts the shared kamal-proxy and cuts
+      # production, staging and analytics at once. `kamal deploy` already boots the
+      # proxy if it is missing and fails loudly if its version is too old; upgrade
+      # it by hand in a maintenance window (docs/operations/deployment.md).
+      # --skip-push: use the image built by build-push instead of building it again.
+      - name: Deploy production with Kamal
+        run: bundle exec kamal deploy --skip-push -c config/deploy.production.yml --version="$GITHUB_SHA"
+
+  health-check:
+    runs-on: ubuntu-latest
+    needs: deploy
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      PRODUCTION_SERVER_IP: ${{ vars.PRODUCTION_SERVER_IP }}
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Check production health
+        run: |
+          for _ in 1 2 3 4 5; do
+            if curl -fsS https://lecircographe.fr/up >/dev/null; then
+              echo "Production health check OK"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Production health check failed after 5 attempts"
+          exit 1
+      # No automatic rollback: the migrations have already run, and the previous image may not
+      # work on the migrated database. A human decides (docs/operations/deployment.md).
+      - name: Explain the manual rollback
+        if: failure()
+        run: |
+          echo "::error title=Health check failed (production)::The new image is still live. Manual rollback: docs/operations/deployment.md, section 5bis."
+      # Read-only report of the real data (ops/data_report.rb): run summary + warnings,
+      # never a failure: the deploy is already done.
+      - name: Data report
+        if: success()
+        continue-on-error: true
+        run: |
+          rc=0
+          ssh -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new \
+            "deploy@$PRODUCTION_SERVER_IP" sh -s -- production < ops/vps/data-report > data-report.json || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            ruby ops/data_report_summary.rb data-report.json production
+          else
+            echo "::warning title=Data report (production)::could not run (exit $rc)"
+            echo "Data report: could not run (exit $rc; 3 = image without ops/data_report.rb)" >> "$GITHUB_STEP_SUMMARY"
+          fi

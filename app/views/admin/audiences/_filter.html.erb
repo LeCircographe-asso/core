@@ -1,0 +1,7 @@
+<%# options : [[valeur, libellé, paramètres d'URL]] %>
+<nav aria-label="<%= label %>" class="flex items-center gap-2 text-sm">
+  <span class="text-gray-600" aria-hidden="true"><%= label %></span>
+  <% options.each do |value, text, query| %>
+    <%= admin_filter_link text, admin_audience_path(query), current: value == current %>
+  <% end %>
+</nav>

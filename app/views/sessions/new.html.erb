@@ -1,53 +1,50 @@
-<div class="bg-white w-full max-w-full flex flex-col lg:flex-row overflow-hidden" style="height: calc(100vh - 4rem);">
-    <!-- Background image in mobile version -->
-    <div class="lg:hidden absolute inset-0 z-0 opacity-20">
-        <%= image_tag("about.jpg", alt: "", class: "w-full h-full object-cover") %>
-    </div>
-    
-    <!-- Image section (left) - visible only on desktop-->
-    <div class="hidden lg:block lg:w-1/2 overflow-hidden">
-        <div class="h-full w-full">
-            <%= image_tag("about.jpg", alt: "Circographe Image", class: "w-full h-full object-cover") %>
-        </div>
-    </div>
+<% content_for :title, t(".page_title") %>
+<%# Reached from a Turbo Frame after an expired session: render as a full page, not a missing frame.
+    Only then: the reload asks for the page twice, and the second one has lost the flash message. %>
+<% if turbo_frame_request? %>
+  <% content_for :head do %>
+    <meta name="turbo-visit-control" content="reload">
+  <% end %>
+<% end %>
+<%= render layout: "shared/auth_shell", locals: { title: t("sessions.new.page_title") } do %>
+  <%= form_with url: session_url, class: "space-y-4", data: { turbo: false } do |form| %>
+  <!-- Email field -->
+  <div>
+      <label for="email_address" class="block mb-2 text-sm text-gray-800"><%= t("sessions.new.email") %></label>
+      <%= form.email_field :email_address, required: true, autofocus: @email_address.blank?, autocomplete: "username", placeholder: "jean@example.com", value: @email_address, id: "email_address", class: "auth-field" %>
+  </div>
 
-    <!-- Form section (right) -->
-    <div class="flex items-center justify-center w-full lg:w-1/2 p-4 overflow-y-auto overflow-x-hidden relative z-10">
-        <div class="w-full max-w-md bg-white bg-opacity-95 p-5 rounded-lg shadow-sm">
-            <div class="text-center mb-4">
-                <h1 class="text-2xl font-bold text-gray-700">Se connecter</h1>
-            </div>
+  <!-- Password Field -->
+  <div class="relative" data-controller="password">
+      <div class="flex items-center justify-between mb-2">
+          <label for="password" class="text-sm text-gray-800"><%= t("sessions.new.password") %></label>
+          <%= link_to t("sessions.new.forgot_password"), new_password_path, class: "touch-target text-sm text-gray-600 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
+      </div>
+      <%= form.password_field :password, required: true, autofocus: @email_address.present?, autocomplete: "current-password", placeholder: t("sessions.new.password"), maxlength: 72, id: "password", class: "auth-field pr-11" %>
+      <%= render "shared/password_toggle" %>
+  </div>
 
-            <%= form_with url: session_url, class: "signup-form space-y-4" do |form| %>
-            <!-- Email field -->
-            <div>
-                <label for="email_address" class="block mb-2 text-sm text-gray-800">Adresse Email</label>
-                <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "jean@example.com", value: params[:email_address], id: "email_address", class: "block w-full px-4 py-2 text-black placeholder-gray-400 bg-white border border-gray-200 rounded-lg focus:border-[#5836a5] focus:ring-[#5836a5] focus:outline-none focus:ring focus:ring-opacity-40", style: "background-color: white;" %>
-            </div>
+  <!-- Submit button -->
+  <div>
+      <%= form.submit t("sessions.new.page_title"), class: "btn-primary auth-submit" %>
+  </div>
 
-            <!-- Password Field -->
-            <div class="relative" data-controller="password">
-                <div class="flex justify-between mb-2">
-                    <label for="password" class="text-sm text-gray-800">Mot de passe</label>
-                    <%= link_to "Mot de passe oublié ?", new_password_path, class: "text-sm text-gray-400 hover:text-[#5836a5] hover:underline focus:outline-[#5836a5] outline-offset-1" %>
-                </div>
-                <%= form.password_field :password, required: true, placeholder: "Mot de passe", maxlength: 72, id: "password", class: "block w-full px-4 py-2 text-black placeholder-gray-400 bg-white border border-gray-200 rounded-lg focus:border-[#5836a5] focus:ring-[#5836a5] focus:outline-none focus:ring focus:ring-opacity-40 password-field", style: "background-color: white;" %>
-                <span class="toggle-password absolute inset-y-0 right-0 flex items-center pr-3 mt-7" data-action="click->password#toggle">
-                    <i class="fa fa-eye text-gray-500" id="password-icon"></i>
-                </span>
-            </div>
+  <!-- First login: account activation -->
+  <div class="rounded-lg border border-brand-primary/30 bg-brand-primary/5 p-3 text-center text-sm text-gray-700">
+      <%= t("sessions.new.first_login") %>
+      <%= link_to t("sessions.new.activate_account"), new_account_activation_path, class: "touch-target font-semibold text-brand-primary hover:underline" %>
+  </div>
 
-            <!-- Submit button -->
-            <div>
-                <%= form.submit "Se connecter", class: "w-full px-4 py-2 tracking-wide text-white font-bold bg-[#1F5C55] border-2 border-[#1F5C55] rounded-lg shadow-lg hover:bg-gray-100 hover:text-[#1F5C55] hover:border-[#1F5C55] hover:shadow-lg transition-colors duration-300 cursor-pointer" %>
-            </div>
+  <!-- Register Link -->
+  <div class="text-center">
+      <% if public_registration_enabled? %>
+        <%= link_to t("sessions.new.sign_up_prompt"), new_registration_path, class: "touch-target text-sm text-gray-600 hover:text-brand-accent hover:underline focus:outline-brand-accent outline-offset-1" %>
+      <% else %>
+        <p class="text-sm text-gray-500"><%= t("sessions.new.registration_closed_hint") %></p>
+      <% end %>
+  </div>
 
-            <!-- Register Link -->
-            <div class="text-center">
-                <%= link_to "Pas encore de compte ? S'inscrire", new_registration_path, class: "text-sm text-gray-400 hover:text-[#5836a5] hover:underline focus:outline-[#5836a5] outline-offset-1" %>
-            </div>
-            <% end %>
-        </div>
-    </div>
-</div>
+  <% end %>
 
+  <%= render "shared/google_sign_in_button" %>
+<% end %>

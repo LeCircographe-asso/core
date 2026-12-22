@@ -1,0 +1,45 @@
+<%# locals: (review:) %>
+<%# Une ligne par problème, dépliée seulement si on le demande : la liste entière perdait tout le monde. %>
+<% scope = "admin.imports.people_to_review" %>
+<% limit = 100 %>
+<section id="people_to_review" class="surface-card mt-6 p-6" aria-labelledby="people_to_review_title">
+  <h2 id="people_to_review_title" class="text-base font-semibold text-gray-900"><%= t("#{scope}.title") %></h2>
+  <p class="mt-1 text-sm text-gray-600"><%= review.total.zero? ? t("#{scope}.empty") : t("#{scope}.hint") %></p>
+
+  <% if review.total.positive? %>
+    <div class="mt-4 divide-y divide-gray-200 border-y border-gray-200">
+      <% review.groups.each do |key, found| %>
+        <details class="group" name="people-to-review">
+          <summary class="flex cursor-pointer list-none items-center gap-3 py-3 text-sm [&::-webkit-details-marker]:hidden">
+            <i class="fas fa-chevron-right text-xs text-gray-500 group-open:rotate-90" aria-hidden="true"></i>
+            <span class="font-medium text-gray-900"><%= t("#{scope}.issues.#{key}.title") %></span>
+            <span class="ml-auto rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold tabular-nums text-amber-900"><%= found.size %></span>
+          </summary>
+          <p class="pb-2 text-sm text-gray-600"><%= t("#{scope}.issues.#{key}.hint") %></p>
+          <ul class="divide-y divide-gray-100 pb-3 text-sm">
+            <% found.first(limit).each do |person, issue| %>
+              <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+                <span class="min-w-0 [overflow-wrap:anywhere]">
+                  <%= link_to person.full_name, admin_member_path(person), class: "font-medium text-brand-primary hover:underline" %>
+                  <span class="text-gray-600"><%= [ person.member_number, (l(issue.date) if issue.date) ].compact_blank.join(" · ") %></span>
+                </span>
+                <% if issue.on_record? %>
+                  <%= link_to t("#{scope}.edit"), edit_admin_member_profile_path(person), class: "text-brand-primary underline underline-offset-2" %>
+                <% elsif issue.membership_id %>
+                  <%= link_to t("admin.memberships.payments.open"), new_admin_membership_payment_path(issue.membership_id), class: "text-brand-primary underline underline-offset-2" %>
+                <% else %>
+                  <%= link_to t("#{scope}.see_payments"), admin_payments_path(person_id: person.id), class: "text-brand-primary underline underline-offset-2" %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+          <% if found.size > limit %><p class="pb-3 text-xs text-gray-600"><%= t("#{scope}.limited", shown: limit) %></p><% end %>
+        </details>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if current_user.can?("duplicates.merge") %>
+    <p class="mt-4 text-sm"><%= link_to t("#{scope}.duplicates"), admin_duplicates_path, class: "text-brand-primary underline underline-offset-2" %></p>
+  <% end %>
+</section>

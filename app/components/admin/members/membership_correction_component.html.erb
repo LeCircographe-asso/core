@@ -1,0 +1,36 @@
+<% input_class = "mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
+<% if error %>
+  <p class="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert"><%= error %></p>
+<% end %>
+
+<%= form_with url: admin_member_membership_path(person), method: :patch, scope: :membership, class: "space-y-4" do |form| %>
+  <div>
+    <%= form.label :membership_type_id, t("admin.memberships.correction.type"), class: "block text-sm font-medium text-gray-700" %>
+    <%= form.select :membership_type_id, type_options, {}, class: input_class %>
+  </div>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <%= form.label :started_at, t("admin.memberships.correction.started_at"), class: "block text-sm font-medium text-gray-700" %>
+      <%= form.date_field :started_at, value: value(:started_at), max: Date.current, required: true, class: input_class %>
+    </div>
+    <div>
+      <%= form.label :ended_at, t("admin.memberships.correction.ended_at"), class: "block text-sm font-medium text-gray-700" %>
+      <%= form.date_field :ended_at, value: value(:ended_at), min: Date.current, required: true, class: input_class %>
+    </div>
+  </div>
+  <p class="text-sm text-gray-600"><%= t("admin.memberships.correction.unchanged") %></p>
+  <%= form.submit t("admin.memberships.correction.save"), class: "admin-btn-primary w-full justify-center", data: { turbo_submits_with: t("admin.memberships.correction.saving") } %>
+<% end %>
+
+<div class="mt-5 space-y-2 border-t border-gray-200 pt-4 text-sm text-gray-600">
+  <% if payment %>
+    <p>
+      <%= t("admin.memberships.correction.sold_by_mistake") %>
+      <%= link_to t("admin.memberships.correction.see_payment"), admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}"),
+            class: "touch-target font-medium text-brand-primary underline underline-offset-2 hover:text-brand-primary-dark" %>
+    </p>
+  <% end %>
+  <%= button_to t("admin.memberships.correction.deactivate"), admin_member_membership_path(person), method: :delete,
+        form: { data: { turbo_confirm: t(payment ? "admin.memberships.correction.deactivate_confirm_paid" : "admin.memberships.correction.deactivate_confirm", name: person.full_name) } },
+        class: "cursor-pointer font-medium text-red-700 underline underline-offset-2 hover:text-red-900" %>
+</div>

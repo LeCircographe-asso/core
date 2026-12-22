@@ -1,149 +1,207 @@
-<% content_for :title, "Le Circographe - Devenir Membre" %>
+<% content_for :title, t("views.pages.become_member.page_title") %>
+<% content_for :description, t("views.pages.become_member.meta_description") %>
 
-<header class="text-center mb-12 bg-white/95 py-6 rounded-lg shadow-md fade-in">
-    <h1 class="font-circographe text-3xl sm:text-4xl lg:text-5xl font-bold text-black">Devenir membre</h1>
-</header>
+<section class="public-hero-shell mb-8">
+  <%= responsive_image_tag hero_image(:become_member_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+  <div class="hero-overlay"></div>
+  <div class="hero-panel public-hero-panel-centered space-y-3 sm:space-y-4">
+    <p class="public-hero-eyebrow"><%= t("views.pages.become_member.eyebrow") %></p>
+    <h1 class="public-hero-title"><%= t("views.pages.become_member.heading") %></h1>
+    <p class="public-hero-body"><%= t("views.pages.become_member.intro") %></p>
+    <%# On adhère sur place : le rendez-vous (créneaux + adresse) est la première chose utile. %>
+    <div class="pt-2">
+      <%= link_to t("views.pages.become_member.see_slots"), "#horaires",
+            class: "btn-primary inline-flex min-h-11 items-center",
+            data: { controller: "smooth-scroll", action: "smooth-scroll#go" } %>
+    </div>
+  </div>
+</section>
 
-<main class="grid grid-cols-1 gap-8 fade-in">
-    <!-- Section Why join us -->
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 fade-in" aria-labelledby="why-join-section">
-        <article class="bg-white/95 rounded-lg shadow-md p-6 md:col-span-3 flex fade-in">
-            <div class="mr-4 flex-shrink-0 fade-in">
-                <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center fade-in">
-                    <svg class="w-8 h-8 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10 3.5a1.5 1.5 0 013 0V4a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-.5a1.5 1.5 0 000 3h.5a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-.5a1.5 1.5 0 00-3 0v.5a1 1 0 01-1 1H6a1 1 0 01-1-1v-3a1 1 0 00-1-1h-.5a1.5 1.5 0 010-3H4a1 1 0 001-1V6a1 1 0 011-1h3a1 1 0 001-1v-.5z"></path>
-                    </svg>
+<%# Les prix, la note à retenir, puis le pourquoi : quatre cases en croix, apparition en cascade (GSAP, public_animations.js), pas d’accordéon %>
+<section id="tarifs" data-gsap-reveal data-gsap-reveal-y="8">
+  <div class="public-surface overflow-hidden">
+
+    <%# ── Les prix d’abord ── %>
+    <div class="grid grid-cols-1 md:grid-cols-2">
+
+      <%# Q3 — Types & tarifs (haut-gauche) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50">
+        <div class="w-6 h-[3px] rounded-full bg-gray-400 mb-1"></div>
+        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.memberships.eyebrow") %></p>
+        <h2 class="panel-title"><%= t("views.pages.become_member.memberships.heading") %></h2>
+
+        <ul class="divide-y divide-gray-200 -mx-1">
+          <% @membership_prices.each do |category, prices| %>
+            <% main_price, *other_prices = prices %>
+            <% texts = "views.pages.become_member.memberships.#{{ "basic" => "visitor", "circus" => "circus" }[category.key]}" if category.original_texts? && category.key != "event" %>
+            <li class="flex items-center justify-between gap-4 px-1 py-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-semibold text-gray-800"><%= texts ? t("#{texts}.name") : t("membership_categories.membership_name", category: category.name) %></span>
+                  <% if texts && category.key == "basic" %>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700"><%= t("#{texts}.badge") %></span>
+                  <% end %>
                 </div>
-            </div>
-            <div class="flex-grow fade-in">
-                <h2 id="why-join-section" class="text-2xl font-semibold text-gray-800 mb-3">Pourquoi nous rejoindre ?</h2>
-                <p class="text-gray-700 mb-2">Description entrainements libre + lien horaires / Etape 1 Venir ADHERER sur place...</p>
-                <p class="text-gray-600">Sollicitant homines non sunt nisi quam formae rerum principiis opiniones...</p>
-            </div>
-        </article>
-        <aside class="bg-purple-100 rounded-lg shadow-md p-6 md:col-span-1 fade-in">
-            <h3 class="text-lg font-semibold text-purple-700 mb-3">LES AVANTAGES</h3>
-            <ul class="list-none pl-0">
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Se rendre aux événements
-                </li>
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Visiter un lieu unique
-                </li>
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Participer à une aventure humaine
-                </li>
-            </ul>
-        </aside>
-    </section>
+                <p class="text-sm text-gray-500 mt-0.5 leading-normal"><%= texts ? t("#{texts}.detail") : category.description %></p>
+                <% other_prices.each do |price| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.memberships.other_rate", rate: price.rate.name.downcase, price: euros(price.price_cents)) %></span>
+                <% end %>
+                <% @group_offers.fetch(category.id, []).each do |offer| %>
+                  <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full border border-brand-accent/30 text-brand-accent"><%= t("views.pages.become_member.memberships.group_offer", name: offer.name, count: offer.people_count, price: euros(offer.price_cents)) %></span>
+                <% end %>
+              </div>
+              <span class="shrink-0 text-xl font-bold tabular-nums sm:text-[1.375rem] <%= category.opens_training? ? "text-brand-primary" : "text-gray-800" %>">
+                <%= category.key == "basic" ? t("views.pages.become_member.memberships.from", price: euros(prices.map(&:price_cents).min)) : euros(main_price.price_cents) %>
+                <span class="font-normal text-sm text-gray-500"> <%= t("views.pages.become_member.memberships.per_year") %></span>
+              </span>
+            </li>
+          <% end %>
+        </ul>
 
-    <!-- Memberships Section -->
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 fade-in" aria-labelledby="memberships-section">
-        <article class="bg-white/95 rounded-lg shadow-md p-6 md:col-span-3 flex fade-in">
-            <div class="mr-4 flex-shrink-0 fade-in">
-                <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center">
-                    <svg class="w-8 h-8 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="flex-grow fade-in">
-                <h2 id="memberships-section" class="text-2xl font-semibold text-gray-800 mb-3">Les adhésions</h2>
-                <p class="text-gray-700 mb-2">Description résidences + lien horaires ou lien page résidence ?!</p>
-                <p class="text-gray-600">Sollicitant homines non sunt nisi quam formae rerum principiis opiniones...</p>
-            </div>
-        </article>
-        <aside class="bg-purple-100 rounded-lg shadow-md p-6 md:col-span-1 fade-in">
-            <ul class="list-none pl-0">
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Participer aux entraînements libre
-                </li>
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Demander un créneau de résidence
-                </li>
-            </ul>
-        </aside>
-    </section>
+        <p class="text-sm text-gray-600 bg-brand-primary/5 border border-brand-primary/20 rounded-lg px-3 py-2 leading-normal">
+          <%= t("views.pages.become_member.memberships.payment") %>
+          <%= t("views.pages.become_member.memberships.bring", category: MembershipCategory.training_names) %>
+        </p>
+      </div>
 
-    <!-- Section Contributions -->
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 fade-in" aria-labelledby="contributions-section">
-        <article class="bg-white/95 rounded-lg shadow-md p-6 md:col-span-3 flex fade-in">
-            <div class="mr-4 flex-shrink-0 fade-in">
-                <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center fade-in">
-                    <svg class="w-8 h-8 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"></path>
-                        <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="flex-grow fade-in">
-                <h2 id="contributions-section" class="text-2xl font-semibold text-gray-800 mb-3">Les cotisations</h2>
-                <p class="text-gray-700 mb-2">Condition et modalité d'inscription</p>
-                <p class="text-gray-600">Sollicitant homines non sunt nisi quam formae rerum principiis opiniones...</p>
-            </div>
-        </article>
-        <aside class="bg-purple-100 rounded-lg shadow-md p-6 md:col-span-1 fade-in">
-            <ul class="list-none pl-0">
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Tarifs réduits selon votre situation (voir modalités)
-                </li>
-            </ul>
-        </aside>
-    </section>
+      <%# Q4 — Cotisations (haut-droite) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 bg-brand-accent/4">
+        <div class="w-6 h-[3px] rounded-full mb-1 bg-brand-accent"></div>
+        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.contributions.eyebrow") %></p>
+        <h2 class="panel-title"><%= t("views.pages.become_member.contributions.heading") %></h2>
+        <p class="text-sm text-gray-500"><%= t("views.pages.become_member.contributions.intro") %></p>
 
-    <!-- Section Residences -->
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 fade-in" aria-labelledby="residences-section">
-        <article class="bg-white/95 rounded-lg shadow-md p-6 md:col-span-3 flex fade-in">
-            <div class="mr-4 flex-shrink-0 fade-in">
-                <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center fade-in">
-                    <svg class="w-8 h-8 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="flex-grow fade-in">
-                <h2 id="residences-section" class="text-2xl font-semibold text-gray-800 mb-3">Les résidences</h2>
-                <p class="text-gray-700 mb-2">S'inscrire sur le site web</p>
-                <p class="text-gray-600">Sollicitant homines non sunt nisi quam formae rerum principiis opiniones...</p>
-            </div>
-        </article>
-        <aside class="bg-purple-100 rounded-lg shadow-md p-6 md:col-span-1 fade-in">
-            <ul class="list-none pl-0">
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Consulter ses cotisations
-                </li>
-                <li class="flex items-center mb-2">
-                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                    </svg>
-                    Recevoir des notifications push (si PWA)
-                </li>
-            </ul>
-        </aside>
-    </section>
-</main>
+        <ul class="space-y-2">
+          <% @contribution_formulas.each do |formula| %>
+            <% original = formula.preset if formula.original_name? %>
+            <% highlight = { "pack10" => "brand-accent", "annual" => "brand-primary" }[original] %>
+            <li class="flex items-center justify-between gap-3 py-2 <%= { "pack10" => "px-3 rounded-xl border border-brand-accent/20 bg-brand-accent/5", "annual" => "px-3 rounded-xl border border-brand-primary/20 bg-brand-primary/5" }.fetch(original, "border-b border-gray-50") %>">
+              <div class="min-w-0">
+                <span class="mr-2 <%= highlight ? "font-semibold text-gray-900" : "text-gray-600" %>"><%= original ? t("views.pages.become_member.contributions.#{original}") : formula.name %></span>
+                <% if original == "pack10" %>
+                  <span class="mr-2 text-xs font-medium px-1.5 py-0.5 rounded-full bg-brand-accent/10 text-brand-accent"><%= t("views.pages.become_member.contributions.popular") %></span>
+                <% end %>
+                <% unless formula.rate.standard? %>
+                  <span class="text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500"><%= t("views.pages.become_member.contributions.rate", rate: formula.rate.name.downcase) %></span>
+                <% end %>
+                <% if highlight || original.nil? %>
+                  <p class="text-sm text-gray-500 mt-0.5"><%= original ? t("views.pages.become_member.contributions.#{original}_detail") : formula.terms %></p>
+                <% end %>
+              </div>
+              <span class="shrink-0 text-xl font-bold tabular-nums sm:text-[1.375rem] <%= { "brand-accent" => "text-brand-accent", "brand-primary" => "text-brand-primary" }.fetch(highlight, "text-gray-800") %>"><%= euros(formula.price_cents) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
 
-<footer class="text-center mt-8 space-x-4 mb-12 fade-in">
-    <%= link_to "Informations Utiles", page_path('practical_info'), class: "px-6 py-3 tracking-wide text-white font-bold bg-[#1F5C55] border-2 border-[#1F5C55] rounded-lg shadow-lg hover:bg-gray-100 hover:text-[#1F5C55] hover:border-[#1F5C55] transition-colors duration-300" %>
-</footer>
+    </div>
+
+    <%# Bande "À retenir" %>
+    <div data-gsap-reveal-item class="tarif-note border-t border-gray-200 px-6 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <p class="text-sm text-gray-600 leading-relaxed max-w-prose">
+        <%= t("views.pages.become_member.note_html") %>
+      </p>
+      <%= link_to t("views.pages.become_member.volunteering_link"), page_path("association", anchor: "fonctionnement"),
+                  class: "shrink-0 inline-flex min-h-11 items-center text-sm font-semibold text-brand-primary hover:underline underline-offset-2 whitespace-nowrap" %>
+    </div>
+
+    <%# ── Puis le projet ── %>
+    <div class="grid grid-cols-1 border-t border-gray-200 md:grid-cols-2">
+
+      <%# Q1 — Pourquoi adhérer (bas-gauche) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-3 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-gray-200 bg-white">
+        <div class="w-6 h-[3px] rounded-full bg-brand-primary mb-1"></div>
+        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.why.eyebrow") %></p>
+        <h2 class="panel-title"><%= t("views.pages.become_member.why.heading") %></h2>
+        <p class="text-sm sm:text-base text-gray-600 leading-relaxed max-w-prose">
+          <%= t("views.pages.become_member.why.body") %>
+        </p>
+      </div>
+
+      <%# Q2 — En résumé (bas-droite) %>
+      <div data-gsap-reveal-item class="tarif-quad space-y-4 p-6 sm:p-8 bg-brand-primary/7">
+        <div class="w-6 h-[3px] rounded-full bg-brand-primary mb-1"></div>
+        <p class="text-xs font-medium uppercase tracking-[0.32em] text-brand-primary"><%= t("views.pages.become_member.summary.eyebrow") %></p>
+        <ul class="space-y-2.5">
+          <% t("views.pages.become_member.summary.items").each do |item| %>
+            <li class="flex items-start gap-2.5 text-sm text-gray-700">
+              <svg class="shrink-0 mt-0.5 w-4 h-4 text-brand-primary" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="8" cy="8" r="7.5" stroke="currentColor" stroke-opacity="0.3"/>
+                <path d="M4.5 8L7 10.5L11.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span><%= item %></span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="mt-6 mb-8" data-gsap-reveal="self" id="horaires">
+  <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+
+    <%# FAQ — colonne gauche %>
+    <%= render "shared/faq_section",
+               id: "adhesion-faq",
+               label: t("views.pages.become_member.faq.label"),
+               title: t("views.pages.become_member.faq.title"),
+               subtitle: t("views.pages.become_member.faq.subtitle"),
+               faqs: @avant_visite_faqs,
+               footer: t("views.pages.become_member.faq.footer"),
+               card_class: "public-soft-section",
+               header_align: "left" %>
+
+    <%# Panneau latéral : Horaires + Accès dans une seule carte %>
+    <% schedule = @opening_hours %>
+    <div class="relative rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden max-lg:order-first">
+      <%= render "shared/exceptional_closure_ribbon" if @exceptional_closure&.in_effect? %>
+
+      <%# ── En-tête horaires ── %>
+      <div class="px-4 pt-4 pb-3 border-b border-gray-100">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 mb-1"><%= t("views.pages.become_member.slots.heading") %></p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-base font-bold text-gray-900 tabular-nums">
+            <%= Date.current.beginning_of_week.day %>
+            <span class="text-gray-400 font-normal">–</span>
+            <%= Date.current.end_of_week.day %> <%= l(Date.current.end_of_week, format: "%B %Y") %>
+          </p>
+          <button type="button"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  popovertarget="slots-tooltip">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3 h-3 shrink-0" aria-hidden="true">
+              <path fill-rule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM9 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM6.75 8a.75.75 0 0 0 0 1.5h.75v1.75a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8.25 8h-1.5Z" clip-rule="evenodd"/>
+            </svg>
+            <%= t("views.pages.become_member.slots.volunteers") %>
+            <span class="sr-only"><%= t("views.pages.become_member.slots.volunteers_sr") %></span>
+          </button>
+          <p id="slots-tooltip" popover class="m-auto max-w-xs rounded-lg bg-gray-900 px-4 py-3 text-sm text-white shadow-lg"><%= t("views.pages.become_member.slots.tooltip") %></p>
+        </div>
+        <div class="mt-3 h-px tarif-divider-gradient"></div>
+      </div>
+
+      <%# ── Lignes jours ── %>
+      <%= render "shared/opening_hours", schedule: schedule, show_freshness: true, closure: @exceptional_closure %>
+
+      <%# ── Accès (intégré dans la même carte) ── %>
+      <div class="border-t border-gray-100 px-4 py-4 space-y-3 bg-gray-50/60">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500"><%= t("views.pages.become_member.access.heading") %></p>
+        <div>
+          <p class="text-sm font-semibold text-gray-900"><%= t("views.pages.become_member.access.street") %></p>
+          <p class="text-sm text-gray-600"><%= t("views.pages.become_member.access.city") %></p>
+          <p class="text-sm text-gray-500 mt-0.5"><%= t("views.pages.become_member.access.bus") %></p>
+        </div>
+        <div class="flex gap-2">
+          <%= link_to t("views.pages.become_member.access.map"), page_path("contact_us", anchor: "map"),
+                      class: "flex-1 inline-flex items-center justify-center px-3 py-2 text-sm font-semibold text-white bg-brand-primary rounded-lg hover:bg-brand-primary-dark transition-colors" %>
+          <%= link_to t("views.pages.become_member.access.write"), page_path("contact_us", anchor: "contact-form"),
+                      class: "flex-1 inline-flex items-center justify-center px-3 py-2 text-sm font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" %>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,78 @@
+<%= turbo_frame_tag "modal" do %>
+  <%# Ouverte dès son arrivée dans le frame par auto_modal_controller ; × et Annuler la ferment sans requête. %>
+  <dialog id="board-member-modal"
+          class="modal modal-lg"
+          aria-labelledby="board-member-modal-title"
+          data-controller="auto-modal"
+          data-auto-modal-close-url-value="<%= admin_board_members_path %>"
+          data-action="close->auto-modal#closed turbo:before-cache@document->auto-modal#leave">
+    <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white rounded-xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="board-member-modal-title" class="text-lg font-semibold text-gray-900">
+          <%= board_member.persisted? ? t("admin.board_members.form.edit_title") : t("admin.board_members.form.new_title") %>
+        </h2>
+        <form method="dialog">
+          <button type="submit" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="<%= t("admin.board_members.form.cancel") %>">✕</button>
+        </form>
+      </div>
+
+      <% if board_member.errors.any? %>
+        <div class="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+          <%= board_member.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
+      <%= form_with model: [ :admin, board_member ], data: { turbo_frame: "_top" }, class: "space-y-4" do |f| %>
+        <%# A rejected upload is not saved yet: it has no URL to preview. %>
+        <% if board_member.avatar.attached? && board_member.avatar.blob.persisted? %>
+          <div class="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
+            <%= image_tag board_member.avatar.variant(resize_to_fill: [ 128, 128 ]), alt: "", class: "w-full h-full object-cover" %>
+          </div>
+        <% end %>
+
+        <div>
+          <%= f.label :name, t("admin.board_members.form.name"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :name, class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :role, t("admin.board_members.form.role"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :role, class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :bio, t("admin.board_members.form.bio"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :bio, rows: 3, class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :avatar, t("admin.board_members.form.avatar"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= file_picker f.file_field(:avatar, accept: "image/*") %>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <%= f.label :instagram_url, t("admin.board_members.form.instagram_url"), class: "block text-xs font-medium text-gray-700 mb-1" %>
+            <%= f.url_field :instagram_url, class: "admin-field" %>
+          </div>
+          <div>
+            <%= f.label :linkedin_url, t("admin.board_members.form.linkedin_url"), class: "block text-xs font-medium text-gray-700 mb-1" %>
+            <%= f.url_field :linkedin_url, class: "admin-field" %>
+          </div>
+          <div>
+            <%= f.label :behance_url, t("admin.board_members.form.behance_url"), class: "block text-xs font-medium text-gray-700 mb-1" %>
+            <%= f.url_field :behance_url, class: "admin-field" %>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+            <%= t("admin.board_members.form.cancel") %>
+          </button>
+          <%= f.submit board_member.persisted? ? t("admin.board_members.form.save") : t("admin.board_members.form.create"),
+                class: "admin-btn-primary cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

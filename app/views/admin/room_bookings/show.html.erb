@@ -1,0 +1,90 @@
+<% content_for :title, @room_booking.project_name %>
+<% mail_subject = "#{RoomBookingMailer.subject_prefix} #{t(".reply_subject", project: @room_booking.project_name)}" %>
+<div class="bg-gray-50 py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+
+    <%= render layout: "admin/shared/page_banner", locals: { title: @room_booking.project_name, subtitle: "#{room_booking_dates(@room_booking)} · #{room_booking_hours(@room_booking)}" } do %>
+      <%= link_to t("admin.room_bookings.show.edit"), edit_admin_room_booking_path(@room_booking), class: "admin-btn-secondary" %>
+    <% end %>
+
+    <article class="surface-card p-6 space-y-5">
+      <p><%= room_booking_status_badge(@room_booking) %></p>
+
+      <%= render "conflicts", conflicts: @room_booking.conflicts.all if RoomBooking::CLOSED_STATUSES.exclude?(@room_booking.status) %>
+
+      <dl class="grid gap-4 text-sm sm:grid-cols-2">
+        <% room_booking_summary(@room_booking).each do |label, value| %>
+          <div>
+            <dt class="font-medium text-gray-500"><%= label %></dt>
+            <dd class="mt-1 whitespace-pre-line text-gray-900"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+
+      <% if @room_booking.description.present? %>
+        <section>
+          <h2 class="text-sm font-medium text-gray-500"><%= RoomBooking.human_attribute_name(:description) %></h2>
+          <div class="mt-1 rounded-lg bg-gray-50 p-4 text-sm text-gray-800"><%= simple_format(@room_booking.description) %></div>
+        </section>
+      <% end %>
+
+      <section class="space-y-3 border-t border-gray-100 pt-5 text-sm">
+        <p>
+          <span class="font-medium text-gray-900"><%= @room_booking.contact_name %></span>
+          · <%= team_mail_to @room_booking.contact_email, subject: mail_subject, class: "text-brand-primary hover:underline" %>
+        </p>
+        <% if @room_booking.contact_message %>
+          <p><%= link_to t(".contact_message"), admin_contact_message_path(@room_booking.contact_message), class: "text-brand-primary hover:underline" %></p>
+        <% end %>
+        <% if @room_booking.agreed_price_cents %>
+          <p>
+            <span class="font-medium text-gray-500"><%= t(".agreed_price") %></span>
+            <span class="font-semibold text-gray-900"><%= @room_booking.agreed_price_cents.zero? ? t(".free") : euros(@room_booking.agreed_price_cents) %></span>
+            <span class="text-gray-500"><%= t(".agreed_price_hint") %></span>
+          </p>
+        <% end %>
+        <% if @room_booking.internal_notes.present? %>
+          <h2 class="font-medium text-gray-500"><%= RoomBooking.human_attribute_name(:internal_notes) %></h2>
+          <div class="rounded-lg bg-amber-50 p-4 text-gray-800"><%= simple_format(@room_booking.internal_notes) %></div>
+        <% end %>
+        <p class="text-gray-700">
+          <% if @room_booking.requester_notified_at %>
+            <%= t(".notified", status: t("room_bookings.statuses.#{@room_booking.requester_notified_status}"),
+                               date: l(@room_booking.requester_notified_at, format: :short)) %>
+          <% else %>
+            <%= t(".not_notified") %>
+          <% end %>
+        </p>
+        <% if @room_booking.requester_notified_note.present? %>
+          <h2 class="font-medium text-gray-500"><%= t(".notified_note") %></h2>
+          <div class="rounded-lg bg-gray-50 p-4 text-gray-800"><%= simple_format(h(@room_booking.requester_notified_note)) %></div>
+        <% end %>
+        <% if @room_booking.updated_by_user %>
+          <p class="text-xs text-gray-500">
+            <%= t(".updated_by", name: @room_booking.updated_by_user.person.full_name, date: l(@room_booking.updated_at, format: :short)) %>
+          </p>
+        <% end %>
+      </section>
+
+      <footer class="space-y-3 border-t border-gray-100 pt-5">
+        <p class="text-sm text-gray-600"><%= t(".journey_hint") %></p>
+        <div class="flex flex-wrap gap-3">
+          <%= team_mail_to @room_booking.contact_email, t(".reply"), subject: mail_subject,
+                class: "admin-btn-secondary" %>
+        </div>
+      </footer>
+
+      <% if @room_booking.requester_email? %>
+        <% status_label = t("room_bookings.statuses.#{@room_booking.status}") %>
+        <% sent = @room_booking.requester_notified_status == @room_booking.status %>
+        <%= form_with url: notify_requester_admin_room_booking_path(@room_booking), class: "space-y-3 border-t border-gray-100 pt-5",
+              data: { turbo_confirm: t(".notify_confirm", status: status_label, email: @room_booking.contact_email) } do |form| %>
+          <%= render "requester_note", value: (@room_booking.requester_notified_note if sent) %>
+          <%= form.submit t(sent ? ".notify_again" : ".notify", status: status_label),
+                class: "admin-btn-secondary cursor-pointer" %>
+        <% end %>
+      <% end %>
+    </article>
+  </div>
+</div>

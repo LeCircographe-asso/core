@@ -1,0 +1,8 @@
+<% content_for :title, @membership_type.name %>
+<%= render "admin/shared/price_record",
+           price: @membership_type, accent: "text-brand-primary",
+           subtitle: "#{@membership_type.category_humanized} · #{t(".rate", rate: @membership_type.rate.name.downcase)}",
+           edit_path: (edit_admin_membership_type_path(@membership_type) if current_user.can?("pricing.manage")),
+           facts: { t(".category") => @membership_type.category_humanized, t(".rate_label") => @membership_type.rate.name },
+           sales_count: @membership_type.memberships.count,
+           sales: @memberships.map { |membership| [ membership.person, t("admin.shared.price_record.statuses.#{membership.status}"), "#{l(membership.started_at.to_date)} → #{l(membership.ended_at.to_date)}" ] } %>

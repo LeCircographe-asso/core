@@ -1,32 +1,27 @@
-<% content_for :title, "Le Circographe - CGU" %>
+<% content_for :title, "#{association.name} - CGU" %>
+<% content_for :description, t("views.pages.terms.meta_description") %>
 
-<section class="py-8">
-    <!-- Container -->
-    <div class="mx-auto w-full max-w-3xl px-5 md:px-8">
-        <!-- Component -->
-        <div class="flex flex-col py-8 md:py-12 bg-white/95 rounded-lg shadow-md p-6">
-            <!-- Title -->
-            <h2 class="mb-10 text-3xl font-bold text-center md:text-5xl">
-                Conditions Générales d'Utilisation (CGU)
-            </h2>
-            <p class="mb-5 text-sm font-bold text-center sm:text-base">
-                Dernière mise à jour le 18 Mars 2025
-            </p>
+<%= render layout: "shared/legal_page_shell",
+           locals: { title: "Conditions Générales d'Utilisation (CGU)", updated: "Dernière mise à jour le #{l(LegalTexts.updated_on(:terms), format: :long)}" } do %>
             <p class="mb-8 text-sm sm:text-base">
-                Bienvenue sur Le Circographe, une plateforme dédiée à la découverte, à l'inscription, et à la participation aux activités proposées par notre association. Ces Conditions Générales d'Utilisation (CGU) définissent les règles d'utilisation de notre site et les droits et obligations des utilisateurs.
+                Bienvenue sur <%= association.name %>, une plateforme dédiée à la découverte, à l'inscription, et à la participation aux activités proposées par notre association. Ces Conditions Générales d'Utilisation (CGU) définissent les règles d'utilisation de notre site et les droits et obligations des utilisateurs.
             </p>
 
             <!-- Term -->
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">1. Informations Générales</p>
                 <p class="text-sm sm:text-base">
-                    Le responsable de la plateforme Le Circographe est :
+                    Le responsable de la plateforme <%= association.name %> est :
                     <br />
-                    <strong>Nom de l'association :</strong> Le Circographe
+                    <strong>Nom de l'association :</strong> <%= association.name %>
                     <br />
-                    <strong>Adresse physique :</strong> 97 bis Bd de Suisse, 31200 Toulouse
+                    <strong>Siège social :</strong> <%= association.registered_office %>
+                    <% if association.registered_office != association.address %>
                     <br />
-                    <strong>Numéro SIRET :</strong> [Numéro de l'association]
+                    <strong>Lieu d'activité :</strong> <%= association.address %>
+                    <% end %>
+                    <br />
+                    <strong>Numéro SIRET :</strong> <%= association.siret || "[Numéro de l'association]" %>
                 </p>
             </div>
 
@@ -36,7 +31,7 @@
                 <p class="text-sm sm:text-base">
                     Les présentes CGU ont pour objectif de définir :
                     <br />
-                    • Les modalités d'utilisation des services proposés par Le Circographe.
+                    • Les modalités d'utilisation des services proposés par <%= association.name %>.
                     <br />
                     • Les droits et obligations des utilisateurs inscrits et non inscrits.
                     <br />
@@ -60,7 +55,7 @@
                     <br />
                     • Accès à l'espace adhérent pour suivre les activités réservées.
                     <br />
-                    • Consultation des abonnements annuels ou à la carte.
+                    • Consultation de l'adhésion et des cotisations (formules selon le catalogue en ligne).
                     <br /><br />
                     <strong>3.3. Inscription et gestion des comptes</strong>
                     <br />
@@ -74,7 +69,7 @@
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">4. Obligations des Utilisateurs</p>
                 <p class="text-sm sm:text-base">
-                    En utilisant Le Circographe, les utilisateurs s'engagent à :
+                    En utilisant <%= association.name %>, les utilisateurs s'engagent à :
                     <br />
                     • Respecter les consignes de sécurité lors des entraînements libres et événements.
                     <br />
@@ -96,7 +91,7 @@
             <div class="mb-6 flex flex-col items-start gap-y-3">
                 <p class="font-bold uppercase sm:text-base">6. Propriété Intellectuelle</p>
                 <p class="text-sm sm:text-base">
-                    Tous les contenus créés et publiés par Le Circographe (textes, graphismes, logos) sont protégés par le droit d'auteur. Toute reproduction ou utilisation sans autorisation est interdite.
+                    Tous les contenus créés et publiés par <%= association.name %> (textes, graphismes, logos) sont protégés par le droit d'auteur. Toute reproduction ou utilisation sans autorisation est interdite.
                 </p>
             </div>
 
@@ -106,15 +101,13 @@
                 <p class="text-sm sm:text-base">
                     • Les utilisateurs sont responsables des contenus qu'ils publient.
                     <br />
-                    • Le Circographe s'efforce d'assurer un accès continu à ses services mais ne peut garantir une disponibilité sans interruption.
+                    • <%= association.name %> s'efforce d'assurer un accès continu à ses services mais ne peut garantir une disponibilité sans interruption.
                 </p>
             </div>
 
-            <!-- Separator -->
-            <div class="my-8 min-h-[1px] min-w-full bg-gray-300"></div>
-            <p class="mb-6 text-sm sm:text-base">
-                En continuant à naviguer sur notre plateforme, vous reconnaissez avoir lu, compris et accepté sans réserve ces Conditions Générales d'Utilisation.
-            </p>
-        </div>
-    </div>
-</section>
+  <!-- Separator -->
+  <div class="my-8 min-h-[1px] min-w-full bg-gray-300"></div>
+  <p class="mb-6 text-sm sm:text-base">
+    En continuant à naviguer sur notre plateforme, vous reconnaissez avoir lu, compris et accepté sans réserve ces Conditions Générales d'Utilisation.
+  </p>
+<% end %>

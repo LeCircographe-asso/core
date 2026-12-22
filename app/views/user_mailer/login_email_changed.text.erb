@@ -1,0 +1,7 @@
+<%= t("mailers.greeting", name: @user.full_name) %>
+
+<%= t("mailers.user_mailer.login_email_changed.#{@body_key}", new_email: @new_email) %>
+
+<%= t("mailers.user_mailer.login_email_changed.not_you") %>
+
+<%= t("mailers.signature") %>

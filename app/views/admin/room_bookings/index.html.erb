@@ -1,0 +1,39 @@
+<% content_for :title, t(".title") %>
+<div class="bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".intro") } do %>
+      <%= link_to t("admin.room_bookings.index.planning"), planning_admin_room_bookings_path, class: "admin-btn-secondary" %>
+      <%= link_to t("admin.room_bookings.index.new"), new_admin_room_booking_path, class: "admin-btn-secondary" %>
+    <% end %>
+
+    <nav class="mb-4 flex flex-wrap gap-2" aria-label="<%= t(".filter") %>">
+      <% Admin::RoomBookingsController::FILTERS.each do |filter| %>
+        <%= admin_filter_link t(".filters.#{filter}"), admin_room_bookings_path(filter: filter), current: @filter == filter %>
+      <% end %>
+    </nav>
+
+    <div class="surface-card overflow-hidden">
+      <% if @room_bookings.any? %>
+        <ul class="divide-y divide-gray-100">
+          <% @room_bookings.each do |booking| %>
+            <li>
+              <%= link_to admin_room_booking_path(booking), class: "flex flex-wrap items-start justify-between gap-2 px-6 py-4 hover:bg-gray-50" do %>
+                <div class="min-w-0">
+                  <p class="font-medium text-gray-900"><%= booking.project_name %></p>
+                  <p class="mt-1 text-sm text-gray-600"><%= room_booking_dates(booking) %> · <%= room_booking_hours(booking) %></p>
+                </div>
+                <%= room_booking_status_badge(booking) %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="px-6 py-8 text-sm text-gray-500"><%= t(".empty") %></p>
+      <% end %>
+    </div>
+
+    <%= render "admin/shared/pagination", pagy: @pagy %>
+  </div>
+</div>

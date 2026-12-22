@@ -1,40 +1,268 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+/*
+ * Charte : le vert et le violet du site, déclarés au thème Tailwind pour que toutes leurs
+ * utilitaires existent (bordures, anneaux, dégradés, opacités /25, /30…). Sans cette
+ * déclaration, seule la liste écrite à la main plus bas (@layer utilities) était générée :
+ * une variante absente (border-brand-primary/25, ring-brand-primary…) retombait sur la
+ * couleur par défaut, d'où des bordures noires.
+ */
+@theme {
+  /* Grands écrans (2560 px, même zoomé à 125 %) : variante `wide:`, dès 2000 px. Largeurs et
+     taille du texte : components/layout.css. Règles : docs/development/frontend.md. */
+  --breakpoint-wide: 125rem;
+  /*
+   * Texte courant : la police système de chaque appareil (Segoe UI sous Windows, San Francisco
+   * sur Mac et iPhone, Roboto sous Android). Le site ne fournit pas de police pour le texte.
+   * Les mots-clés génériques (ui-sans-serif, system-ui, sans-serif, monospace) s'écrivent
+   * SANS guillemets : entre guillemets, ils deviennent des noms de polices qui n'existent pas.
+   */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* Polices du site : déclarées ici, elles donnent font-circographe, md:font-circographe, etc. */
+  --font-circographe: "Circographe", Arial, sans-serif;
+  --font-rough-typewriter: "Rough Typewriter", monospace;
+  --font-roboto: "Roboto", "Segoe UI", sans-serif;
+  --color-brand-primary: #1F5C55;
+  --color-brand-accent: #5836A5;
+  --color-brand-primary-dark: #194A45; /* survol des boutons verts */
+  --color-brand-accent-dark: #4C2D8A;
+}
+
+/*
+ * Leaflet CSS is loaded via <link> in layouts/application.html.erb (before tailwind.css).
+ * Embedding @import url(leaflet) here breaks Tailwind v4 output: "@import must precede @layer".
+ *
+ * Preflight img { max-width: 100% } breaks tiles — reset inside maps only.
+ */
+
+.leaflet-container img {
+  max-width: none !important;
+}
+
+.leaflet-map-shell {
+  position: relative;
+}
+
+/* Force full bleed inside the rounded shell (Leaflet defaults + % heights are fragile). */
+.leaflet-map-shell-inner.leaflet-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.leaflet-map-shell-inner.leaflet-container:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.leaflet-map-shell-inner.leaflet-container:focus-visible {
+  outline: 3px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/*
+ * Plan OpenStreetMap adouci (couleurs atténuées, éclairci) pour ne pas voler la vedette aux
+ * photos noir et blanc du site, en gardant les repères (rues, parcs). Seul le fond est
+ * filtré : le point violet et les contrôles restent en couleur.
+ */
+.leaflet-map-shell .leaflet-tile-pane {
+  filter: saturate(0.55) brightness(1.04) contrast(0.95);
+}
+
+/* Zone tactile Leaflet par défaut (~30px) sous le minimum recommandé (44px). */
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 20px !important;
+}
+
+@import "./components/buttons.css";
+@import "./components/forms.css";
+@import "./components/hero.css";
+@import "./components/badges.css";
+@import "./components/layout.css";
+@import "./components/dashboard.css";
+@import "./components/front_desk.css";
+@import "./components/milestones.css";
+@import "./components/member_space.css";
+@import "./components/event_poster.css";
+@import "./components/auth.css";
+@import "./components/white_page.css";
+@import "./components/admin_sidebar.css";
+@import "./components/animations.css";
+@import "./components/flash.css";
+@import "./components/modal.css";
+@import "./components/accordion.css";
+@import "./components/admin_table.css";
+@import "./components/table_cards.css";
+@import "./components/actiontext.css";
+@import "./components/carousel.css";
+@import "./components/file_picker.css";
+@import "./components/touch.css";
 
 @layer base {
-    /* Appliquer la hauteur pleine et la scrollbar uniquement à html */
-
-    html {
-      @apply h-full;
-      overflow-y: auto; /* Scrollbar uniquement ici */
-    }
-  
-    /* Pour Chrome, Edge, et Safari */
-    html::-webkit-scrollbar {
-      width: 4px; /* largeur de la scrollbar */
-    }
-
-    html::-webkit-scrollbar-thumb {
-      background: #1f5c55; /* Couleur exacte #1f5c55 */
-      border-radius: 9999px; /* Arrondi complet (équivalent à rounded-full) */
-    }
-  
-    html::-webkit-scrollbar-thumb:hover {
-      background: #174743; /* Légère variation pour le hover (assombrissement de #1f5c55) */
-    }
-  
-    /* Supprimer les flèches (boutons) sur Webkit */
-    html::-webkit-scrollbar-button {
-      display: none; /* Masquer les flèches */
-    }
+  /*
+   * Champs de formulaire : le style de base vient de @tailwindcss/forms (plugin en haut du
+   * fichier). Ces deux règles reprennent à l'identique ce que faisait l'ancien flowbite.css :
+   * la flèche des listes déroulantes, et la bordure au focus des champs qui ne précisent pas
+   * leur propre couleur de focus (les vues de la charte écrivent focus:border-brand-accent).
+   */
+  select:not([size]) {
+    background-image: url("data:image/svg+xml,%3csvg aria-hidden='true' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 10 6'%3e %3cpath stroke='oklch(0.551 0.027 264.364)' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 1 4 4 4-4'/%3e %3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 0.75em 0.75em;
+    padding-right: 2.5rem;
   }
+
+  input:focus {
+    border-color: var(--color-blue-600);
+  }
+
+  /* Local fonts first (Propshaft rewrites /fonts/... to fingerprinted assets) */
+  @font-face {
+    font-family: "Circographe";
+    src: url("/fonts/Circographe-Regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Rough Typewriter";
+    src: url("/fonts/Rough_typewriter.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Rough Typewriter";
+    src: url("/fonts/Rough_typewriter-itl.woff") format("woff");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Rough Typewriter";
+    src: url("/fonts/Rough_typewriter-bld-itl.woff") format("woff");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Roboto";
+    src: url("/fonts/Roboto-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  /*
+   * Police pour dyslexiques (OpenDyslexic, licence SIL OFL : voir fonts/OpenDyslexic-OFL.txt).
+   * Le navigateur ne télécharge ces fichiers que si la police est réellement affichée,
+   * c'est-à-dire seulement pour les personnes qui ont coché l'option dans leurs réglages.
+   */
+  @font-face {
+    font-family: "OpenDyslexic";
+    src: url("/fonts/OpenDyslexic-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "OpenDyslexic";
+    src: url("/fonts/OpenDyslexic-Italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "OpenDyslexic";
+    src: url("/fonts/OpenDyslexic-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "OpenDyslexic";
+    src: url("/fonts/OpenDyslexic-Bold-Italic.woff2") format("woff2");
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  /*
+   * Préférence « police pour dyslexiques » : le layout pose .dyslexic-font-enabled sur <body>.
+   * Elle passe avant toutes les polices du site, titres décoratifs compris (d'où !important),
+   * sauf sur les icônes Font Awesome, qui sont elles-mêmes une police.
+   */
+  .dyslexic-font-enabled,
+  .dyslexic-font-enabled *:not(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {
+    font-family: "OpenDyslexic", "Comic Sans MS", sans-serif !important;
+  }
+
+  :root {
+    --brand-primary: var(--color-brand-primary);
+    --brand-accent: var(--color-brand-accent);
+  }
+
+  body {
+    @apply font-sans;
+  }
+
+  html {
+    @apply h-full;
+    overflow-y: auto;
+    /* Réserve l’espace scrollbar + évite le collage au bord droit (nav, etc.) */
+    scrollbar-gutter: stable;
+  }
+
+  html::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: var(--color-brand-primary);
+    border-radius: 9999px;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background: #174743;
+  }
+
+  html::-webkit-scrollbar-button {
+    display: none;
+  }
+
   html::-webkit-scrollbar-track {
-    background-color: #fff8f8; /* Exemple: couleur gray-200 de Tailwind */
-    opacity: 0.2; /* Rend ce gris semi-transparent */
+    background-color: #fff8f8;
+    opacity: 0.2;
   }
 
-@layer components {
-  .footer-divider {
-    margin-top: 2rem !important;
-    margin-bottom: 2rem !important;
+  /* Firefox ne connaît pas ::-webkit-scrollbar : il prend les couleurs standard. Réservé aux navigateurs
+     sans ::-webkit-scrollbar, car Chrome ignore les styles ::-webkit-scrollbar dès que scrollbar-color
+     est posé sur l'élément. */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--color-brand-primary) #fff8f8;
+    }
   }
+}
+
+@layer utilities {
+  /* Les utilitaires de couleur et de police (brand-primary, font-circographe…, toutes
+     variantes) viennent du @theme en haut de ce fichier : ne pas les réécrire ici. */
+
+  /* Styles inline autrefois bloqués par la CSP style-src-attr sans nonce */
+  .tarif-divider-gradient { background: linear-gradient(to right, var(--color-brand-primary), var(--color-brand-accent), transparent); }
 }

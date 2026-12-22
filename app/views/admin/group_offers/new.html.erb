@@ -1,0 +1,40 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
+
+    <%= form_with model: [ :admin, @group_offer ], class: "surface-card space-y-6 p-6" do |form| %>
+      <%= render "admin/shared/form_errors", record: @group_offer %>
+
+      <div>
+        <%= form.label :name, t(".name"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :name, required: true, maxlength: 40, placeholder: t(".name_placeholder"), class: "admin-field mt-1" %>
+      </div>
+
+      <div>
+        <%= form.label :membership_category_id, t(".category"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :membership_category_id, MembershipCategory.priced.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".category_hint") %></p>
+      </div>
+
+      <div>
+        <%= form.label :people_count, t(".people_count"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :people_count, required: true, min: 2, max: 50, class: "admin-field mt-1 max-w-28" %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".people_count_hint") %></p>
+      </div>
+
+      <div>
+        <%= form.label :price_euros, t(".price"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :price_euros, required: true, step: "0.01", min: "2", inputmode: "decimal", class: "admin-field mt-1 max-w-40" %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".price_hint") %></p>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+        <%= form.submit t(".create"), class: "admin-btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

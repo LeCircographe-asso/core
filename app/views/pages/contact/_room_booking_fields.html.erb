@@ -1,0 +1,54 @@
+<%# Détails d'une demande de salle, montrés quand le sujet est « Temps d'accueil en création ». %>
+<% scope = "views.pages.contact.room_booking" %>
+<% field = "block w-full min-h-[2.75rem] px-4 py-3 text-base text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none touch-manipulation" %>
+<% label = "block mb-1.5 text-sm font-medium text-gray-700" %>
+<% shown = category == "creative_hosting" %>
+<fieldset class="space-y-5 rounded-2xl border border-brand-primary/25 bg-brand-primary/5 px-4 py-5"
+          data-category-fields-target="fields" <%= "hidden disabled" unless shown %>>
+  <legend class="px-2 text-sm font-semibold text-brand-primary"><%= t("#{scope}.legend") %></legend>
+
+  <%# fields_for global : celui d'un formulaire sans modèle nommerait les champs « [room_booking][…] ». %>
+  <%= fields_for :room_booking, room_booking do |booking| %>
+    <div>
+      <%= booking.label :project_name, class: label do %>
+        <%= t("#{scope}.project_name") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
+      <% end %>
+      <%= booking.text_field :project_name, required: true, maxlength: 120, class: field %>
+    </div>
+
+    <div class="space-y-2">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <% %i[starts_on ends_on].each do |attribute| %>
+          <div>
+            <%= booking.label attribute, class: label do %>
+              <%= t("#{scope}.#{attribute}") %><span aria-hidden="true" class="text-red-500 ml-0.5">*</span>
+            <% end %>
+            <%= booking.date_field attribute, required: true, min: Date.current, class: field, aria: { describedby: "room_booking_dates_hint" } %>
+          </div>
+        <% end %>
+      </div>
+      <p id="room_booking_dates_hint" class="text-xs text-gray-500"><%= t("#{scope}.dates_hint") %></p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <%= booking.label :daily_start_time, t("#{scope}.daily_start_time"), class: label %>
+        <%= booking.time_field :daily_start_time, include_seconds: false, class: field %>
+      </div>
+      <div>
+        <%= booking.label :daily_end_time, t("#{scope}.daily_end_time"), class: label %>
+        <%= booking.time_field :daily_end_time, include_seconds: false, class: field %>
+      </div>
+    </div>
+
+    <div>
+      <%= booking.label :participants_count, t("#{scope}.participants_count"), class: label %>
+      <%= booking.number_field :participants_count, min: 1, max: 500, inputmode: "numeric", class: field %>
+    </div>
+
+    <div>
+      <%= booking.label :technical_needs, t("#{scope}.technical_needs"), class: label %>
+      <%= booking.text_area :technical_needs, rows: 3, maxlength: RoomBooking::TEXT_MAX_LENGTH, class: "#{field} resize-y" %>
+    </div>
+  <% end %>
+</fieldset>

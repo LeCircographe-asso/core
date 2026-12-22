@@ -1,0 +1,25 @@
+<%# Chiffres du tableau de bord. Rendu aussi par diffusion (sans utilisateur connecté) : pas de current_user ici.
+    [libellé, chiffre, détails, adresse] ; les détails en alerte sont ceux qui demandent une relance. %>
+<% scope = "admin.dashboard.stats" %>
+<% cards = [
+     [ :memberships, stats[:memberships_active], stats[:memberships_by_category].map { |category, count| "#{category.name} #{count}" }.join(" · "), admin_members_path ],
+     [ :to_renew, stats[:memberships_expiring_30], t("#{scope}.expired", count: stats[:memberships_expired]), admin_members_path ],
+     [ :contributions, stats[:contributions_active], nil, nil ],
+     [ :revenue, euros(stats[:revenue_month_cents], decimals: false), t("#{scope}.revenue_hint"), nil ],
+     [ :people, stats[:persons], t("#{scope}.people_hint", accounts: stats[:users], today: stats[:new_members_today]), admin_members_path ]
+   ] %>
+<dl class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-4">
+  <% cards.each do |key, value, hint, path| %>
+    <div class="surface-card relative p-4 first:col-span-2 lg:first:col-span-1 <%= "transition-shadow hover:shadow-lg" if path %>">
+      <dt class="text-sm font-medium text-gray-600">
+        <% if path %>
+          <%= link_to t("#{scope}.#{key}"), path, class: "after:absolute after:inset-0 hover:text-brand-primary" %>
+        <% else %>
+          <%= t("#{scope}.#{key}") %>
+        <% end %>
+      </dt>
+      <dd class="mt-1 text-2xl font-bold tabular-nums <%= key == :to_renew && value.positive? ? "text-amber-700" : "text-gray-900" %>"><%= value %></dd>
+      <% if hint.present? %><dd class="mt-1 text-xs text-gray-500"><%= hint %></dd><% end %>
+    </div>
+  <% end %>
+</dl>

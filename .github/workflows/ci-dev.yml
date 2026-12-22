@@ -1,0 +1,140 @@
+# CI unique pour la branche dev : lint + sécurité + tests en parallèle (un seul run GitHub Actions).
+# Permissions minimales (contents: read) — pas d’écriture dépôt ; artefact tests seulement.
+name: ci-dev
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-dev-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      compose: ${{ steps.filter.outputs.compose }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'app/**'
+              - 'bin/**'
+              - 'config/**'
+              - 'db/**'
+              - 'lib/**'
+              - 'public/**'
+              - 'spec/**'
+              - 'Gemfile'
+              - 'Gemfile.lock'
+              - 'package.json'
+              - 'yarn.lock'
+              - 'Procfile*'
+              - 'tailwind.config.js'
+              - 'Dockerfile*'
+              - '.rubocop.yml'
+              - '.ruby-version'
+              - '.node-version'
+              - 'config.ru'
+              - 'Rakefile'
+              - '.github/workflows/**'
+            compose:
+              - 'docker/**'
+              - '.github/workflows/ci-dev.yml'
+
+  lint:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+      - name: RuboCop
+        run: bin/rubocop --format github --force-exclusion
+
+  # Umami stack (docker/analytics): catches YAML or interpolation errors before
+  # the file is pulled on the VPS. Dummy values only satisfy the `:?` guards.
+  compose:
+    needs: changes
+    if: needs.changes.outputs.compose == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate analytics compose file
+        env:
+          UMAMI_DB_PASSWORD: ci-dummy
+          UMAMI_APP_SECRET: ci-dummy
+        run: docker compose -f docker/analytics/docker-compose.yml config --quiet
+
+  security:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+      - name: Brakeman
+        run: bin/brakeman --no-pager
+      - name: Bundler Audit
+        run: bundle exec bundle-audit check --update
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.10"
+          bundler-cache: true
+      - name: Read the runner image version
+        id: image
+        run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Cache libvips packages
+        id: libvips
+        uses: actions/cache@v6
+        with:
+          path: ~/libvips-debs
+          key: libvips-${{ steps.image.outputs.version }}
+      - name: Download libvips (Active Storage image processing, as in the Dockerfile)
+        if: steps.libvips.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/libvips-debs
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::archives="$HOME/libvips-debs" libvips-tools
+          sudo rm -rf ~/libvips-debs/partial ~/libvips-debs/lock
+      - name: Install libvips
+        run: sudo dpkg -i ~/libvips-debs/*.deb
+      - name: Build Tailwind CSS
+        run: bundle exec rails tailwindcss:build
+      - name: Run full test suite in four groups, with coverage
+        env:
+          CI: true
+        run: bin/ci_test
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            tmp/rspec-*.json
+            coverage
+          if-no-files-found: warn
+          retention-days: 7

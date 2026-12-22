@@ -1,147 +1,234 @@
+# frozen_string_literal: true
+
 module Admin
   class PaymentsController < BaseController
-    # Remove the before_action since we don't need the dashboard breadcrumb
-    # before_action :set_breadcrumbs
+    rescue_from ActiveRecord::RecordNotFound, with: :redirect_payment_not_found
 
     def index
-      # Start with all payments with eager loading
-      @payments = Payment.includes(:user, order: { product_orders: { product: :price_entries } })
+      @filter_params = payments_index_filter_params
+      service_result = Admin::PaymentsService.new(@filter_params.to_unsafe_h).call
 
-      # Filter by user if user_id is provided
-      @user = User.find_by(id: params[:user_id])
-      @payments = @user.payments.includes(:user, order: { product_orders: { product: :price_entries } }) if @user
+      @total_amount = service_result[:total_amount]
+      @total_donation = service_result[:total_donation]
+      @total_offered = service_result[:total_offered]
+      @period = service_result[:period]
 
-      # Apply filters if provided
-      @payments = @payments.where(status: params[:status]) if params[:status].present?
+      sorted_payments = service_result[:payments]
+      @payments_for_summary = sorted_payments.includes(:person, :recorded_by, :payment_lines)
 
-      # Filter by date range if provided
-      if params[:start_date].present? && params[:end_date].present?
-        start_date = Date.parse(params[:start_date])
-        end_date = Date.parse(params[:end_date])
-        @payments = @payments.where(payment_date: start_date.beginning_of_day..end_date.end_of_day)
-      end
+      @pagy, @payments = pagy(sorted_payments, limit: per_page_limit(@filter_params[:items]))
+      PaymentLine.preload_for_display(@payments.flat_map(&:payment_lines))
 
-      # Apply sorting (default to newest first)
-      sort_column = params[:sort] || "payment_date"
-      sort_direction = params[:direction] || "desc"
-      @payments = @payments.order("#{sort_column} #{sort_direction}")
-
-      # Ensure we're using the filtered payment set for calculations
-      @total_amount = @payments.where(status: :success).sum(:payment_amount)
-      @total_donation = @payments.where(status: :success).sum(:donation)
-
-      # Handle loading a specific payment details
-      if params[:id].present?
-        @payment = Payment.includes(order: { product_orders: { product: :price_entries } }).find_by(id: params[:id])
-        if @payment
-          @order = @payment.order
-          @total_donation = @order&.donation
-        end
-      end
-
-      # Set breadcrumb
-      if @user
-        add_breadcrumb "Liste d'adhérents", admin_users_path
-        add_breadcrumb @user.full_name.present? ? @user.full_name : "Utilisateur ##{@user.id}", admin_user_path(@user)
-        add_breadcrumb "Historique des paiements", nil
-      else
-        add_breadcrumb "Historique des paiements", nil
-      end
+      set_payments_breadcrumbs
     end
 
-    def new
-      @payment = Payment.new
-
-      # Set breadcrumb
-      if params[:user_id].present?
-        @user = User.find_by(id: params[:user_id])
-        if @user
-          add_breadcrumb "Liste d'adhérents", admin_users_path
-          add_breadcrumb @user.full_name.present? ? @user.full_name : "Utilisateur ##{@user.id}", admin_user_path(@user)
-          add_breadcrumb "Historique des paiements", admin_payments_path(user_id: @user.id)
-          add_breadcrumb "Nouveau paiement", nil
-        end
-      else
-        add_breadcrumb "Historique des paiements", admin_payments_path
-        add_breadcrumb "Nouveau paiement", nil
-      end
-    end
-
+    # « Annuler » dans le formulaire en ligne : rend les actions de cette ligne dans son cadre. Rediriger vers
+    # la liste perdait page et filtres ; un paiement absent de la page 1 donnait « Content missing ».
     def show
-      @payments = Payment.includes(:user, order: { product_orders: { product: :price_entries } })
-      @payment = Payment.includes(:user, order: { product_orders: { product: :price_entries } }).find(params[:id])
-      @order = @payment.order
-
-      @total_amount = @order.product_orders.sum do |product_order|
-        product_order.product.price_entries.order(created_at: :desc).first&.price_catalog&.price.to_i
+      payment = Payment.find(params.expect(:id))
+      if turbo_frame_request?
+        return render partial: "payment_actions",
+                      locals: { payment: payment_for_ui_row(payment), list_filter_params: payments_index_filter_params.to_unsafe_h }
       end
 
-      @total_donation = @order.donation
-      @total_payment = (@total_amount || 0) + (@total_donation || 0)
-
-      # Set breadcrumb
-      if @payment.user.present?
-        add_breadcrumb "Liste d'adhérents", admin_users_path
-        add_breadcrumb @payment.user.full_name.present? ? @payment.user.full_name : "Utilisateur ##{@payment.user.id}", admin_user_path(@payment.user)
-        add_breadcrumb "Historique des paiements", admin_payments_path(user_id: @payment.user.id)
-        add_breadcrumb "Détail du paiement ##{@payment.id}", nil
-      else
-        add_breadcrumb "Historique des paiements", admin_payments_path
-        add_breadcrumb "Détail du paiement ##{@payment.id}", nil
-      end
+      # Un message déjà prévu (paiement restauré, modification refusée) passe avant l'aide.
+      flash.keep
+      flash[:notice] = t(".use_inline_notice") if flash.empty?
+      redirect_to admin_payments_path(person_id: payment.person_id, anchor: "payment_row_#{payment.id}")
     end
 
-    def create
-      # Remove debug output
-      @user = User.find(payment_params[:user_id])
-      @payment = Payment.new(payment_params)
 
-      if @payment.save
-        redirect_to admin_payment_path(@payment), notice: "Cotisation prise en compte"
-      else
-        redirect_to admin_product_order_path, alert: "Erreur lors de la création du paiement"
+    def edit
+      @payment = Payment.find(params.expect(:id))
+      @list_filter_params = payments_index_filter_params.to_unsafe_h
+
+      respond_to do |format|
+        format.html do
+          render partial: "edit_form", locals: { payment: @payment, list_filter_params: @list_filter_params }
+        end
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "payment_#{@payment.id}_actions",
+            partial: "edit_form",
+            locals: { payment: @payment, list_filter_params: @list_filter_params }
+          )
+        end
       end
     end
 
     def update
-      @payment = Payment.find(params[:id])
+      # Convertir le montant en centimes si fourni en euros
+      total_cents = payment_params[:total_cents]
+      total_cents = Priceable.euros_to_cents(total_cents) if total_cents.present?
 
-      if @payment.update(payment_params)
-        redirect_to admin_payment_path(@payment), notice: "Mise à jour réussie"
-      else
-        redirect_to admin_payment_path(@payment), alert: "Échec de la mise à jour"
+      result = People::PaymentUpdater.new(
+        payment_id: params[:id],
+        total_cents: total_cents,
+        payment_method: payment_params[:payment_method],
+        status: payment_params[:status],
+        notes: payment_params[:notes],
+        offer_reason: payment_params[:offer_reason],
+        updated_by_id: Current.user.id
+      ).call
+
+      respond_to do |format|
+        if result.success?
+          updated_msg = t(".success_notice")
+          format.html { redirect_to admin_payments_path, notice: updated_msg }
+          format.turbo_stream do
+            filter_locals = payments_index_filter_params.to_unsafe_h
+            fresh = payment_for_ui_row(result.payment)
+            render turbo_stream: [
+              turbo_stream.replace("payment_#{fresh.id}_actions", partial: "payment_actions",
+                                                                   locals: { payment: fresh, list_filter_params: filter_locals }),
+              turbo_stream.replace("payment_row_#{fresh.id}", partial: "payment_row",
+                                                               locals: { payment: fresh, list_filter_params: filter_locals }),
+              turbo_stream.replace("payment-summary", partial: "payment_summary",
+                                                       locals: payment_summary_locals(payments_index_filter_params)),
+              turbo_flash(:notice, updated_msg)
+            ]
+          end
+        else
+          fail_msg = t(".failure_alert", message: result.message)
+          err_detail = I18n.t("flash.generic.error_detail", message: result.message)
+          format.html { redirect_to admin_payment_path(params[:id]), alert: fail_msg }
+          format.turbo_stream do
+            render turbo_stream: turbo_flash(:alert, err_detail)
+          end
+        end
       end
     end
 
-    # Add destroy method with soft deletion support
     def destroy
-      @payment = Payment.find(params[:id])
+      result = People::PaymentCanceller.new(
+        payment_id: params[:id],
+        deleted_by_id: Current.user.id,
+        reason: "Suppression via interface admin"
+      ).call
 
-      # Instead of actually deleting, mark as cancelled
-      if @payment.update(status: :cancel)
-        # Clear Rails cache to ensure payment totals are recalculated
-        Rails.cache.delete("total_successful_payments")
-        Rails.cache.delete("total_donations")
+      respond_to do |format|
+        if result.success?
+          cancelled_msg = t(".cancelled_notice")
+          format.html { redirect_to admin_payments_path, notice: cancelled_msg }
+          format.turbo_stream do
+            # La ligne reste, « Annulé » : elle porte le bouton « Restaurer » en cas d'erreur.
+            fresh = payment_for_ui_row(result.payment)
+            render turbo_stream: [
+              turbo_stream.replace("payment_row_#{fresh.id}", partial: "payment_row",
+                                                             locals: { payment: fresh, list_filter_params: payments_index_filter_params.to_unsafe_h }),
+              turbo_stream.replace("payment-summary", partial: "payment_summary",
+                                                     locals: payment_summary_locals(payments_index_filter_params)),
+              turbo_flash(:notice, cancelled_msg)
+            ]
+          end
+        else
+          fail_msg = t(".cancel_failed_alert", message: result.message)
+          err_detail = I18n.t("flash.generic.error_detail", message: result.message)
+          format.html { redirect_to admin_payments_path, alert: fail_msg }
+          format.turbo_stream do
+            render turbo_stream: turbo_flash(:alert, err_detail)
+          end
+        end
+      end
+    end
 
-        # Clear view fragment caches
-        expire_fragment(/payments_summary/)
-        expire_fragment(/payments_total_amount/)
+    def restore
+      result = People::PaymentRestorer.new(
+        payment_id: params[:id],
+        restored_by_id: Current.user.id,
+        reason: "Restauration via interface admin"
+      ).call
 
-        redirect_to admin_payments_path, notice: "Paiement annulé avec succès"
+      if result.success?
+        redirect_to admin_payment_path(result.payment), notice: t(".restored_notice")
       else
-        redirect_to admin_payments_path, alert: "Échec de l'annulation du paiement"
+        redirect_to admin_payments_path, alert: t(".restore_failed_alert", message: result.message)
       end
     end
 
     private
 
-    def payment_params
-      params.require(:payment).permit(:payment_id, :payment_date, :payment_amount, :payment_type, :status, :user_id, :order_id, :donation, :total_payment)
+    FILTER_PARAM_KEYS = Admin::PaymentsHelper::PAYMENTS_INDEX_QUERY_KEYS
+
+    def redirect_payment_not_found
+      redirect_to admin_payments_path, alert: t("admin.payments.not_found_alert")
     end
 
-    # Remove the set_breadcrumbs method since we don't need the dashboard breadcrumb
-    # def set_breadcrumbs
-    #   add_breadcrumb "Dashboard", admin_dashboard_index_path
-    # end
+    # Filtres liste : uniquement la query string (pas le corps form PATCH), pour éviter les logs
+    # Strong Parameters « Unpermitted » sur :payment, :authenticity_token, :controller, etc.
+    # Ordre : query courante → GET index → Referer vers la liste.
+    def payments_index_filter_params
+      direct = permit_payment_index_filters(request.query_parameters)
+      return direct if payments_filter_values_present?(direct)
+
+      raw =
+        if request.get? && request.path == admin_payments_path
+          ActionController::Parameters.new(request.query_parameters)
+        elsif request.referer.present?
+          uri = URI.parse(request.referer)
+          if uri.path == admin_payments_path
+            ActionController::Parameters.new(Rack::Utils.parse_nested_query(uri.query.to_s))
+          else
+            ActionController::Parameters.new({})
+          end
+        else
+          ActionController::Parameters.new({})
+        end
+
+      raw.permit(*FILTER_PARAM_KEYS)
+    rescue URI::InvalidURIError
+      ActionController::Parameters.new({}).permit(*FILTER_PARAM_KEYS)
+    end
+
+    def permit_payment_index_filters(query_hash)
+      ActionController::Parameters.new(query_hash.to_h).permit(*FILTER_PARAM_KEYS)
+    end
+
+    def payments_filter_values_present?(permitted)
+      permitted.to_unsafe_h.values.any?(&:present?)
+    end
+
+    def payment_for_ui_row(payment_or_id)
+      id = payment_or_id.is_a?(Payment) ? payment_or_id.id : payment_or_id
+      Payment.includes(:person, :recorded_by, payment_lines: :person).find(id)
+    end
+
+    def payment_summary_locals(filter_params)
+      service_result = Admin::PaymentsService.new(filter_params.to_unsafe_h).call
+
+      {
+        payments: service_result[:payments].includes(:person, :recorded_by, :payment_lines),
+        total_amount: service_result[:total_amount],
+        total_donation: service_result[:total_donation],
+        total_offered: service_result[:total_offered]
+      }
+    end
+
+    def payment_params
+      params.expect(
+        payment: [ :person_id, :total_cents, :payment_method, :status, :notes, :offer_reason,
+                  # Compatibilité avec l'ancien modèle
+                  :payment_id, :payment_date, :payment_amount, :payment_type, :order_id, :donation, :total_payment ]
+      )
+    end
+
+    def set_payments_breadcrumbs
+      if params[:person_id].present?
+        person = Person.find_by(id: params[:person_id])
+        if person
+          add_breadcrumb I18n.t("breadcrumbs.admin.members.members_list"), admin_members_path
+          add_breadcrumb person.full_name, admin_member_path(person)
+          add_breadcrumb I18n.t("breadcrumbs.admin.payments.history"), nil
+          return
+        end
+      end
+
+      add_breadcrumb I18n.t("breadcrumbs.admin.payments.history"), nil
+    end
+
+    def turbo_flash(type, message)
+      flash.now[type] = message
+      turbo_stream.update("flash", partial: "shared/flash")
+    end
   end
 end

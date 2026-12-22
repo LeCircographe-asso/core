@@ -1,0 +1,17 @@
+<% content_for :title, t(".title") %>
+<%= render layout: "shared/auth_shell", locals: { title: t("account_activations.new.title"), intro: t("account_activations.new.intro") } do %>
+  <%= form_with url: account_activations_path, method: :post, class: "space-y-4" do |form| %>
+    <div>
+      <%= form.label :email_address, t("account_activations.new.email"), class: "auth-label" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "email", class: "auth-field" %>
+    </div>
+    <%= form.submit t("account_activations.new.submit"), class: "btn-primary auth-submit" %>
+  <% end %>
+
+  <div class="auth-card__more">
+    <% if public_registration_enabled? %>
+      <p><%= t("account_activations.new.not_a_member") %> <%= link_to t("account_activations.new.sign_up"), new_registration_path, class: "auth-link" %></p>
+    <% end %>
+    <p><%= t("account_activations.new.already_active") %> <%= link_to t("account_activations.new.sign_in"), new_session_path, class: "auth-link" %></p>
+  </div>
+<% end %>

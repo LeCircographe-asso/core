@@ -1,0 +1,36 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
+
+    <%= form_with model: [ :admin, @membership_type ], class: "surface-card space-y-6 p-6" do |form| %>
+      <%= render "admin/shared/form_errors", record: @membership_type %>
+
+      <div>
+        <%= form.label :membership_category_id, t(".category"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :membership_category_id, MembershipCategory.ordered, :id, :name, { prompt: t(".choose") }, { required: true, class: "admin-field mt-1" } %>
+      </div>
+
+      <div>
+        <%= form.label :rate_id, t(".rate"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :rate_id, Rate.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
+        <p class="mt-1 text-sm text-gray-500">
+          <%= t(".rate_hint") %> <%= link_to t("admin.rates.new.title"), new_admin_rate_path, class: "font-medium text-brand-primary underline" %>
+        </p>
+      </div>
+
+      <div>
+        <%= form.label :price_euros, t(".price"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :price_euros, required: true, step: "0.01", min: "0.01", inputmode: "decimal", class: "admin-field mt-1 max-w-40" %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".price_hint") %></p>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+        <%= form.submit t(".create"), class: "admin-btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

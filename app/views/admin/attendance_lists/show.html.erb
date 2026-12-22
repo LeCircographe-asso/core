@@ -1,33 +1,28 @@
-<% content_for :title, "Détails de la liste de présence" %>
+<% content_for :title, @attendance_list.name %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<%= turbo_stream_from @attendance_list %>
 
-<div class="min-h-screen py-6">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="py-6">
+  <div class="page-container-wide">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
     
-    <!-- Header -->
-    <div class="mb-6">
-      <div class="flex justify-between items-center">
-        <h1 class="text-2xl font-bold text-gray-900"><%= @attendance_list.name %></h1>
-        <div class="flex space-x-2">
-          <%= link_to edit_admin_attendance_list_path(@attendance_list), class: "px-4 py-2 bg-[#1F5C55] hover:bg-[#194A45] text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1F5C55] flex items-center" do %>
-            <i class="fas fa-edit mr-2"></i> Modifier la liste
-          <% end %>
-          <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center" do %>
-            <i class="fas fa-user-plus mr-2"></i> Ajouter un participant
-          <% end %>
-        </div>
-      </div>
-      <p class="mt-2 text-sm text-gray-500">Consultez les détails et les participants de cette liste de présence</p>
-    </div>
-    
+    <% date = l(@attendance_list.start_date.to_date, format: :long) %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: @attendance_list.name, subtitle: "#{t("admin.attendance_lists.types.#{@attendance_list.list_type}")} · #{date}" } do %>
+      <%= link_to t("admin.attendance_lists.show.edit"), edit_admin_attendance_list_path(@attendance_list), class: "admin-btn-secondary" %>
+      <%= link_to t("admin.attendance_lists.show.add"), new_admin_attendance_list_attendance_path(@attendance_list), class: "admin-btn-secondary" %>
+      <% if @attendance_list.event&.front_desk_open? && current_user.can?("sales.record") %>
+        <%= link_to t("admin.events.index.front_desk"), admin_event_front_desk_path(@attendance_list.event), class: "admin-btn-secondary" %>
+      <% end %>
+    <% end %>
+
     <!-- List details card -->
-    <div class="bg-white shadow overflow-hidden rounded-lg mb-6">
-      <div class="border-b border-gray-200 px-6 py-4">
+    <div class="surface-card relative mb-6 md:mb-4">
+      <div class="border-b border-gray-200 px-6 py-4 md:sr-only">
         <h2 class="text-lg font-medium text-gray-900">Informations</h2>
       </div>
       <div class="px-6 py-4">
-        <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-6">
+        <dl class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-x-4 gap-y-6 md:gap-y-3">
           <div>
             <dt class="text-sm font-medium text-gray-500">Type</dt>
             <% 
@@ -40,7 +35,7 @@
             %>
             <dd class="mt-1 text-sm text-gray-900 flex items-center">
               <i class="<%= icon_class %> mr-2"></i>
-              <%= @attendance_list.list_type.humanize %>
+              <%= t("admin.attendance_lists.types.#{@attendance_list.list_type}") %>
             </dd>
           </div>
           
@@ -62,9 +57,9 @@
               end
             %>
             <dd class="mt-1 text-sm text-gray-900">
-              <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= status_class %>">
+              <span class="px-2 py-1 inline-flex items-center text-xs leading-5 font-semibold rounded-full <%= status_class %>">
                 <i class="<%= status_icon %> mr-1"></i>
-                <%= @attendance_list.status.humanize %>
+                <%= t("admin.attendance_lists.statuses.#{@attendance_list.status}") %>
               </span>
             </dd>
           </div>
@@ -105,10 +100,10 @@
     </div>
     
     <!-- Participant list -->
-    <div class="bg-white shadow overflow-hidden rounded-lg">
-      <div class="border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+    <div class="surface-card">
+      <div class="border-b border-gray-200 px-4 sm:px-6 py-4 flex justify-between items-center">
         <h2 class="text-lg font-medium text-gray-900">Participants</h2>
-        <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "text-[#1F5C55] hover:text-[#194A45] flex items-center text-sm" do %>
+        <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "text-brand-primary hover:text-brand-primary-dark flex items-center text-sm" do %>
           <i class="fas fa-plus-circle mr-1"></i> Ajouter
         <% end %>
       </div>
@@ -117,41 +112,51 @@
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Présent</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th scope="col" class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                <th scope="col" class="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                <th scope="col" class="hidden 2xl:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                <th scope="col" class="hidden 2xl:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th scope="col" class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                <th scope="col" class="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
-              <% @attendance_list.attendances.each do |attendance| %>
+              <% @attendance_list.attendances.includes(:person, contribution: %i[person contribution_formula]).each do |attendance| %>
                 <tr class="hover:bg-gray-50">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    <%= attendance.user.present? ? attendance.user.full_name : attendance.name %>
+                  <td class="px-4 md:px-6 py-4 text-sm font-medium text-gray-900 md:whitespace-nowrap">
+                    <%= link_to attendance.person.full_name, admin_member_path(attendance.person), class: "hover:text-brand-primary hover:underline" %>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <%= attendance.user.present? ? attendance.user.email_address : attendance.email %>
+                  <td class="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <%= attendance.person.email.presence || 'Non renseigné' %>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <% if attendance.present? %>
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                        <i class="fas fa-check mr-1"></i> Présent
+                  <td class="hidden 2xl:table-cell px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                      <i class="fas fa-check mr-1"></i> Présent
+                    </span>
+                  </td>
+                  <td class="hidden 2xl:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <%= attendance.date.strftime("%d/%m/%Y") %>
+                  </td>
+                  <td class="px-4 md:px-6 py-4 text-sm text-gray-500 md:whitespace-nowrap">
+                    <% if attendance.contribution.present? %>
+                      <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                        <i class="fas fa-ticket-alt mr-1"></i>
+                        <% if attendance.contribution.person_id != attendance.person_id %>
+                          Carnet de <%= link_to attendance.contribution.person.full_name, admin_member_path(attendance.contribution.person), class: "underline hover:text-blue-900" %>
+                        <% else %>
+                          <%= attendance.contribution.contribution_formula.name %>
+                        <% end %>
                       </span>
                     <% else %>
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                        <i class="fas fa-times mr-1"></i> Absent
+                      <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                        <i class="fas fa-id-card mr-1"></i> Adhésion
                       </span>
                     <% end %>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <div class="flex space-x-2">
-                      <%= link_to edit_admin_attendance_list_attendance_path(@attendance_list, attendance), class: "text-blue-600 hover:text-blue-900", title: "Modifier" do %>
-                        <i class="fas fa-edit"></i>
-                      <% end %>
-                      <%= button_to admin_attendance_list_attendance_path(@attendance_list, attendance), method: :delete, form: { data: { turbo_confirm: 'Êtes-vous sûr de vouloir retirer ce participant de la liste ?' } }, class: "text-red-600 hover:text-red-900 bg-transparent border-0 p-0", title: "Retirer" do %>
-                        <i class="fas fa-trash"></i>
-                      <% end %>
-                    </div>
+                  <td class="px-4 md:px-6 py-2 text-sm font-medium">
+                    <%= button_to admin_attendance_list_attendance_path(@attendance_list, attendance), method: :delete, form: { data: { turbo_confirm: 'Êtes-vous sûr de vouloir retirer ce participant de la liste ?' } }, class: "inline-flex min-w-11 items-center justify-center text-red-600 hover:text-red-900", title: "Retirer", "aria-label": "Retirer #{attendance.person.full_name}" do %>
+                      <i class="fas fa-trash"></i>
+                    <% end %>
                   </td>
                 </tr>
               <% end %>
@@ -162,7 +167,7 @@
             <i class="fas fa-users text-gray-300 text-5xl mb-3"></i>
             <p class="text-gray-500">Aucun participant n'a encore été ajouté à cette liste.</p>
             <div class="mt-4">
-              <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#1F5C55] hover:bg-[#194A45]" do %>
+              <%= link_to new_admin_attendance_list_attendance_path(@attendance_list), class: "admin-btn-primary" do %>
                 <i class="fas fa-user-plus mr-2"></i> Ajouter un participant
               <% end %>
             </div>
@@ -171,4 +176,4 @@
       </div>
     </div>
   </div>
-</div> 
+</div>

@@ -1,3 +1,7 @@
-<h1>Merci de vous être désinscrit de la newsletter</h1>
-<p>Nous vous remercions de nous avoir donné la possibilité de vous tenir informé de nos actualités et de nos offres spéciales.</p>
-<p>Vous pouvez maintenant revenir sur notre site pour continuer à naviguer.</p>
+<% content_for :title, t("views.pages.newsletter_unsubscribe_success.page_title") %>
+
+<section class="public-surface mx-auto mb-12 w-full max-w-2xl space-y-4 p-6 text-center sm:p-10">
+  <h1 class="panel-title text-balance"><%= t("views.pages.newsletter_unsubscribe_success.heading") %></h1>
+  <p class="text-base leading-relaxed text-gray-700 sm:text-lg"><%= t("views.pages.newsletter_unsubscribe_success.thanks") %></p>
+  <%= link_to t("views.pages.newsletter_unsubscribe_success.back"), root_path, class: "btn-primary mt-2" %>
+</section>

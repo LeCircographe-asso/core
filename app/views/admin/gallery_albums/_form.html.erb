@@ -1,0 +1,33 @@
+<% scope = "admin.gallery_albums.form" %>
+<% field = "admin-field mt-1" %>
+<% label = "block text-sm font-medium text-gray-700" %>
+<%= form_with model: album, url: album.persisted? ? admin_gallery_album_path(album) : admin_gallery_albums_path, class: "space-y-4" do |form| %>
+  <%= render "admin/shared/form_errors", record: album %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <%= form.label :title, t("#{scope}.title"), class: label %>
+      <%= form.text_field :title, required: true, maxlength: 120, class: field %>
+    </div>
+    <div class="sm:col-span-2">
+      <%= form.label :description, t("#{scope}.description"), class: label %>
+      <%= form.text_area :description, rows: 3, maxlength: 500, class: field %>
+    </div>
+    <div>
+      <%= form.label :taken_on, t("#{scope}.taken_on"), class: label %>
+      <%= form.date_field :taken_on, class: field %>
+    </div>
+    <div>
+      <%= form.label :event_id, t("#{scope}.event"), class: label %>
+      <%= form.select :event_id, event_options,
+            { include_blank: t("#{scope}.no_event") }, class: field %>
+    </div>
+    <div>
+      <%= form.label :status, t("#{scope}.status"), class: label %>
+      <%= form.select :status, GalleryAlbum.statuses.keys.map { |status| [ t("admin.gallery_albums.statuses.#{status}"), status ] }, {}, class: field %>
+      <p class="mt-1 text-xs text-gray-500"><%= t("#{scope}.status_hint") %></p>
+    </div>
+  </div>
+
+  <%= render "admin/shared/form_actions", form: form, submit: t("#{scope}.#{album.persisted? ? :update : :create}"), cancel_path: admin_gallery_albums_path %>
+<% end %>

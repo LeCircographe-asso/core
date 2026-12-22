@@ -1,12 +1,9 @@
+# frozen_string_literal: true
+
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
-
-  # Use the default credentials secret_key_base for production
-  # Rails will use config/credentials.yml.enc with RAILS_MASTER_KEY
-  # Allow ENV override for Docker build (asset compilation)
-  config.secret_key_base = ENV["SECRET_KEY_BASE"] || Rails.application.credentials.secret_key_base
 
   # Code is not reloaded between requests.
   config.enable_reloading = false
@@ -23,9 +20,10 @@ Rails.application.configure do
   # Cache assets for far-future expiry since they are all digest stamped.
   config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
 
-  # Host Authorization - Allow kamal-proxy container hostnames
-  # kamal-proxy uses Docker container IDs as hostnames (e.g., f4753d38178e)
-  config.hosts.clear  # Allow all hosts in production for Docker container communication
+  # Host Authorization : seul le domaine du site est accepté (kamal-proxy le transmet tel quel).
+  # /up reste ouvert pour le contrôle de santé de kamal-proxy, qui n'envoie pas ce domaine.
+  config.hosts = [ "lecircographe.fr" ]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
@@ -43,7 +41,7 @@ Rails.application.configure do
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
-  config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
+  config.logger   = ActiveSupport::TaggedLogging.logger($stdout)
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!)
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
@@ -61,7 +59,6 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
-
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   config.action_mailer.raise_delivery_errors = true
@@ -72,13 +69,26 @@ Rails.application.configure do
     protocol: "https"
   }
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
+  # Domaine lecircographe.fr validé côté Mailjet (compte Circographe) : nom et adresse de
+  # config/association.yml (noreply_email), pas besoin de passer par ENV/credentials ici.
+  config.action_mailer.default_options = { from: config.x.mailer_sender }
+
+  # Mailjet (compte Circographe) : branché mais ÉTEINT. Tant que MAILER_DELIVERIES_ENABLED n'est pas
+  # "true" (config/deploy.production.yml), les mails sont construits et journalisés mais jamais envoyés.
+  # Allumer = changer ce flag + redéployer, après validation du parcours en staging.
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.perform_deliveries = ENV.fetch("MAILER_DELIVERIES_ENABLED", "false") == "true"
+  # Even when deliveries are on, only the team receives emails until a super admin opens the
+  # next steps on the feature flags page (membership reminders, then everyone).
+  config.action_mailer.interceptors = %w[MailAudienceGuard]
+  config.x.mail_audience_guard = true
   config.action_mailer.smtp_settings = {
-    user_name: Rails.application.credentials.dig(:smtp, :user_name),
-    password: Rails.application.credentials.dig(:smtp, :password),
-    address: "smtp.example.com",
+    address: "in-v3.mailjet.com",
     port: 587,
-    authentication: :plain
+    user_name: Rails.application.credentials.dig(:mailjet, :production, :api_key),
+    password: Rails.application.credentials.dig(:mailjet, :production, :secret_key),
+    authentication: :plain,
+    enable_starttls_auto: true
   }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
@@ -91,13 +101,5 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   config.public_file_server.enabled = true
 end

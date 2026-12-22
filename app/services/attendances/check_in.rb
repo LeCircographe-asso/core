@@ -1,0 +1,75 @@
+# frozen_string_literal: true
+
+module Attendances
+  class CheckIn < BaseService
+    attribute :person_id, :integer
+    attribute :contribution_id, :integer
+    attribute :attendance_list_date, :date
+    attribute :attendance_list_id, :integer
+
+    validates :person_id, presence: true
+
+    def call
+      person = Person.find(person_id)
+      contribution = find_contribution(person)
+
+      return failure(I18n.t("services.errors.no_usable_contribution")) if contribution.nil? && needs_contribution?(person)
+
+      if contribution && contribution.person_id != person.id && !contribution.lendable_to?(person)
+        return failure(I18n.t("services.errors.contribution_not_lendable", category: MembershipCategory.training_names))
+      end
+
+      list = find_or_create_attendance_list
+      creator = Creator.new(
+        person_id: person.id,
+        attendance_list_id: list.id,
+        contribution_id: contribution&.id,
+        date: list.start_date.to_date
+      )
+
+      creator.call
+    rescue ActiveRecord::RecordNotFound => e
+      failure(ErrorMessage.for(e))
+    rescue StandardError => e
+      Rails.logger.error "[Attendances::CheckIn] Error: #{e.message}"
+      failure(ErrorMessage.for(e))
+    end
+
+    private
+
+    # Training with a Circus membership needs a usable contribution. A Basic visitor does not; someone
+    # without any membership is refused by Attendances::Creator.
+    def needs_contribution?(person)
+      return false if person.basic_visitor?
+
+      person.can_buy_contribution_formulas? || person.contributions.exists?
+    end
+
+    def find_contribution(person)
+      return Contribution.find(contribution_id) if contribution_id.present?
+      return if person.basic_visitor?
+
+      # Un carnet d'abord, sinon la formule la plus longue.
+      person.usable_contributions.max_by { |contribution| [ contribution.pack? ? 1 : 0, contribution.contribution_formula.length_in_days ] }
+    end
+
+    def find_or_create_attendance_list
+      return AttendanceList.find(attendance_list_id) if attendance_list_id.present?
+
+      target_date = attendance_list_date || Date.current
+
+      list = AttendanceList.where(list_type: :training)
+                           .where(start_date: target_date.all_day)
+                           .first
+      return list if list
+
+      result = AttendanceLists::DailyGenerator.new(date: target_date).call
+      # `result` est un OpenStruct de succès/échec (BaseService) : sur échec (ex. liste déjà
+      # existante créée entre-temps), `.attendance_list` n'existe pas et vaudrait nil sans
+      # ce garde-fou — mieux vaut remonter la vraie raison que planter plus loin sur `nil.id`.
+      raise result.message unless result.success?
+
+      result.attendance_list
+    end
+  end
+end

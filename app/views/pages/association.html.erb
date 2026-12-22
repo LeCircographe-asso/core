@@ -1,45 +1,107 @@
-<% content_for :title, "Le Circographe - L'association" %>
+<% content_for :title, t("views.pages.association.page_title") %>
+<% content_for :description, t("views.pages.association.meta_description") %>
 
-<!-- Container for "The Association" and the second section -->
-    <section class="text-center mb-12 bg-white/95 py-6 rounded-lg shadow-md fade-in">
-        <h1 class="font-circographe text-3xl sm:text-4xl lg:text-5xl font-bold text-black">Bienvenue au Circographe</h1>
-    </section>
+<section class="public-hero-shell mb-8 sm:mb-10 lg:mb-12">
+  <%= responsive_image_tag hero_image(:association_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+  <div class="hero-overlay"></div>
+  <div class="hero-panel public-hero-panel-centered py-6 sm:py-8 sm:space-y-6">
+    <p class="public-hero-eyebrow"><%= t("views.pages.association.eyebrow") %></p>
+    <h1 class="public-hero-title"><%= t("views.pages.association.heading") %></h1>
+    <p class="public-hero-body"><%= t("views.pages.association.intro") %></p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+      <%= link_to t("views.pages.association.join"), page_path("become_member"), class: "btn-primary shadow-lg" %>
+    </div>
+  </div>
+</section>
 
-    <section class="py-6 sm:py-8 lg:py-10 bg-white/95 rounded-lg backdrop-blur-none sm:backdrop-blur-sm px-4 sm:px-6 lg:px-8 fade-in">
-        <h2 class="text-2xl sm:text-3xl font-bold text-black mb-8 text-center">Le lieu</h2>
-        
-        <div class="max-w-3xl mx-auto space-y-6 fade-in">
-            <div class="text-base sm:text-lg text-gray-800">
-                Le Circographe est un lieu unique où se rencontrent les arts du cirque et les arts graphiques. Situé au cœur de la ville, notre espace est dédié à la création, l'apprentissage et le partage artistique.
-            </div>
+<section class="public-section-shell space-y-6 sm:space-y-8 !py-8 sm:!py-12 lg:!py-14" data-gsap-reveal>
+  <header id="le-cirque" class="public-anchor-section max-w-3xl mx-auto text-center space-y-3" data-gsap-reveal-item>
+    <p class="section-eyebrow"><%= t("views.pages.association.poles.eyebrow") %></p>
+    <h2 class="panel-title"><%= t("views.pages.association.poles.heading") %></h2>
+    <p class="text-sm sm:text-base text-gray-700 leading-relaxed"><%= t("views.pages.association.poles.intro") %></p>
+  </header>
 
-            <div class="text-base sm:text-lg text-gray-800 fade-in">
-                Notre association s'engage à promouvoir ces disciplines artistiques à travers des cours, des stages, des événements et des expositions. Nous créons un environnement propice à l'épanouissement créatif et au développement personnel de chacun.
-            </div>
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+    <article class="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary/10 via-white to-white border border-brand-primary/20 shadow-md" data-gsap-reveal-item>
+      <div class="relative h-44 sm:h-56 lg:h-64">
+        <%= responsive_image_tag hero_image(:association_circus_card), sizes: half_page_image_sizes, class: "w-full h-full object-cover", alt: t("views.pages.association.poles.circus.image_alt") %>
+      </div>
+      <div class="mt-3 flex justify-center">
+        <span class="inline-flex items-center bg-brand-primary text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-md"><%= t("views.pages.association.poles.circus.badge") %></span>
+      </div>
+      <div class="p-5 sm:p-7 space-y-2.5">
+        <p class="text-lg font-semibold text-gray-900"><%= t("views.pages.association.poles.circus.title") %></p>
+        <p class="text-gray-700 text-sm sm:text-base leading-relaxed"><%= t("views.pages.association.poles.circus.body") %></p>
+        <div class="pt-1">
+          <%= link_to page_path("news", anchor: "pratiques-regulieres"), class: "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark transition-colors" do %>
+            <%= t("views.pages.association.poles.circus.link") %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7"/></svg>
+          <% end %>
         </div>
-    </section>
+      </div>
+    </article>
 
-<!-- Cards remain below -->
-<div class= "fade-in">
-<%= render 'shared/card_reverse', 
-    title: "Le Cirque", 
-    description: "L'activité principale liée au cirque que propose le lieu est l'entraînement libre. Il est destiné au professionelle ainsi qu'au amateur, pour tout débutant nous vous recommandons de vous adresser directement auprès d' école de cirque.",
-    description_2: "Nous proposons également la mise à disposition d'espace de travail au compagnie en cours de création, aujourd'hui c'est déjà plus d'une trentaine de projets accueillis et l'histoire continue encore !",
-    description_3: "Parmis nos événements nous proposons des stages dans plusieurs pratiques de cirque, ils sont tenus et organisés par des artistes professionnels et accessibles techniquement  selon les différents stages proposés.",
-    image: "home3.webp", 
-    alt_text: "hello", 
-    link: page_path('circus_details'), 
-    button_text: "Plus d'infos" %>
-</div>
+    <article id="les-arts-graphiques" class="public-anchor-section overflow-hidden rounded-3xl bg-slate-50 border border-slate-200 shadow-sm" data-gsap-reveal-item>
+      <div class="relative h-44 sm:h-56 lg:h-64">
+        <%= responsive_image_tag hero_image(:association_graphics_card), sizes: half_page_image_sizes, class: "w-full h-full object-cover", alt: t("views.pages.association.poles.graphics.image_alt") %>
+      </div>
+      <div class="mt-3 flex justify-center">
+        <span class="inline-flex items-center bg-slate-700 text-white text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full shadow-md"><%= t("views.pages.association.poles.graphics.badge") %></span>
+      </div>
+      <div class="p-5 sm:p-7 space-y-2.5">
+        <p class="text-lg font-semibold text-gray-900"><%= t("views.pages.association.poles.graphics.title") %></p>
+        <p class="text-gray-700 text-sm sm:text-base leading-relaxed"><%= t("views.pages.association.poles.graphics.body") %></p>
+        <div class="pt-1">
+          <%= link_to page_path("news", anchor: "pratiques-visuelles"), class: "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors" do %>
+            <%= t("views.pages.association.poles.graphics.link") %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7"/></svg>
+          <% end %>
+        </div>
+      </div>
+    </article>
+  </div>
 
-<div class="fade-in">
-  <%= render 'shared/card', 
-      title: "Les Arts Graphiques", 
-      description: "Le Circographe ouvre également ses portes à la création graphique. Dessin, peinture, illustration, collage ou bande dessinée, les pratiques sont multiples et encouragées.",
-      description_2: "Des temps de création libres sont organisés, avec mise à disposition d'un espace adapté, calme et inspirant. Le lieu accueille aussi des résidences d'artistes visuels, en particulier ceux travaillant sur des projets en lien avec le corps, l'espace ou le mouvement.",
-      description_3: "Nous organisons régulièrement des expositions, ateliers collectifs et stages thématiques autour des arts visuels. Ces événements sont animés par des artistes confirmés et ouverts à tous les niveaux, du curieux à l'initié.",
-      image: "home2.webp", 
-      alt_text: "illustration d'une fresque murale en cours de création", 
-      link: page_path('graphic_arts_details'), 
-      button_text: "Plus d'infos" %>
-</div>
+  <nav class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-8" aria-label="<%= t("views.pages.association.links.label") %>" data-association-links data-gsap-reveal-item>
+    <% { activities: [ page_path("news"), "fa-calendar-days" ], photos: [ page_path("gallery"), "fa-images" ] }.each do |key, (path, icon)| %>
+      <%= link_to path, class: "group flex items-center gap-4 rounded-2xl border border-brand-primary/20 bg-white p-4 shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-brand-primary hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent sm:p-5" do %>
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-lg text-brand-primary transition-colors duration-300 group-hover:bg-brand-primary group-hover:text-white" aria-hidden="true"><i class="fas <%= icon %>"></i></span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-lg font-semibold text-gray-900"><%= t("views.pages.association.links.#{key}.title") %></span>
+          <span class="block text-sm text-gray-700 sm:text-base"><%= t("views.pages.association.links.#{key}.body") %></span>
+        </span>
+        <i class="fas fa-arrow-right shrink-0 text-brand-primary transition-transform duration-300 motion-safe:group-hover:translate-x-1" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
+  </nav>
+</section>
+
+<section id="fonctionnement" class="public-card-shell public-anchor-section mt-8 mb-8 md:mt-10 md:mb-12" data-gsap-reveal>
+  <header class="text-center mb-5 sm:mb-6 space-y-2" data-gsap-reveal-item>
+    <p class="section-eyebrow"><%= t("views.pages.association.engagement.eyebrow") %></p>
+    <h2 class="panel-title"><%= t("views.pages.association.engagement.heading") %></h2>
+    <p class="max-w-2xl mx-auto text-gray-700 text-sm sm:text-base"><%= t("views.pages.association.engagement.intro") %></p>
+  </header>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+    <article class="p-5 rounded-lg bg-white shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300" data-gsap-reveal-item>
+      <h3 class="text-xl font-semibold text-gray-800 mb-3"><%= t("views.pages.association.engagement.decide.title") %></h3>
+      <p class="text-gray-600 text-sm leading-relaxed"><%= t("views.pages.association.engagement.decide.body") %></p>
+    </article>
+    <article class="p-5 rounded-lg bg-white shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300" data-gsap-reveal-item>
+      <h3 class="text-xl font-semibold text-gray-800 mb-3"><%= t("views.pages.association.engagement.volunteer.title") %></h3>
+      <p class="text-gray-600 text-sm leading-relaxed"><%= t("views.pages.association.engagement.volunteer.body") %></p>
+    </article>
+    <article class="p-5 rounded-lg bg-white shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300" data-gsap-reveal-item>
+      <h3 class="text-xl font-semibold text-gray-800 mb-3"><%= t("views.pages.association.engagement.project.title") %></h3>
+      <p class="text-gray-600 text-sm leading-relaxed"><%= t("views.pages.association.engagement.project.body_html", link: link_to(t("views.pages.association.engagement.project.link"), page_path("contact_us", anchor: "contact-form"), class: "font-semibold text-brand-primary underline underline-offset-2")) %></p>
+    </article>
+  </div>
+  <div class="mt-6 bg-brand-primary/5 border border-brand-primary/10 rounded-2xl px-5 py-3.5 text-center text-sm text-gray-600" data-gsap-reveal-item>
+    <%= t("views.pages.association.engagement.help_html", link: link_to(t("views.pages.association.engagement.help_link"), page_path("contact_us", anchor: "horaires"), class: "font-semibold text-brand-primary hover:text-brand-primary-dark underline-offset-2 hover:underline")) %>
+  </div>
+</section>
+
+<section class="public-surface p-6 sm:p-7 text-center mt-10 md:mt-14 mb-10 md:mb-14 space-y-3 max-w-4xl mx-auto w-full" data-gsap-reveal="self" aria-labelledby="join-heading">
+  <h2 id="join-heading" class="panel-title text-balance"><%= t("views.pages.association.cta.heading") %></h2>
+  <p class="text-base text-gray-700 sm:text-lg"><%= t("views.pages.association.cta.body") %></p>
+  <%= link_to t("views.pages.association.cta.button"), page_path('become_member'), class: "btn-primary mt-2" %>
+</section>

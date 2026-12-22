@@ -1,53 +1,63 @@
+# frozen_string_literal: true
+
 module Admin
-class OpeningHoursController < BaseController
-  before_action :require_admin_or_super_admin, only: %i[ edit update ]
-  before_action :set_opening_hours, only: %i[ show edit ]
-  before_action :set_breadcrumbs
-  include OpeningHoursHelper
+  class OpeningHoursController < BaseController
+    require_permission "opening_hours.manage", only: %i[edit update]
+    before_action :set_opening_hours, only: %i[show edit]
+    before_action :set_exceptional_closure, only: %i[show edit update]
+    before_action :set_breadcrumbs
+    include OpeningHoursHelper
 
-  def show
-    add_breadcrumb "Horaires d'ouverture", nil
-  end
+    def show
+      add_breadcrumb I18n.t("breadcrumbs.admin.opening_hours.title"), nil
+    end
 
-  def edit
-    add_breadcrumb "Horaires d'ouverture", admin_opening_hours_path
-    add_breadcrumb "Modifier", nil
-  end
+    def edit
+      add_breadcrumb I18n.t("breadcrumbs.admin.opening_hours.title"), admin_opening_hours_path
+      add_breadcrumb I18n.t("breadcrumbs.admin.common.edit"), nil
+    end
 
-  def update
-    updated_hours = params.require(:opening_hours).permit(:lundi, :mardi, :mercredi, :jeudi, :vendredi, :samedi, :dimanche).to_h # xss vulnerability resolved
-    if valid_hours?(updated_hours)
-      Rails.cache.write("opening_hours", updated_hours)
-      flash[:success] = "Les horaires d'ouverture ont été mis à jour avec succès !"
-      redirect_to admin_opening_hours_path, notice: "Les horaires ont été mis à jour avec succès."
-    else
-      flash[:error] = "Le format des horaires est invalide. Veuillez utiliser le format HH:MM - HH:MM ou 'Fermé'."
-      @opening_hours = updated_hours
-      render :edit, status: :unprocessable_entity
+    def update
+      updated_hours = build_schedule_params
+      OpeningHour.replace_schedule!(schedule_hash: updated_hours, updated_by_user: current_user)
+      redirect_to admin_opening_hours_path, notice: t(".success")
+    rescue ActiveRecord::RecordInvalid, ArgumentError => e
+      @opening_hours = updated_hours || current_opening_hours
+      @error_message = e.respond_to?(:record) ? e.record.errors.full_messages.to_sentence : e.message
+      render :edit, status: :unprocessable_content
+    end
+
+    private
+
+    def set_opening_hours
+      @opening_hours = current_opening_hours
+    end
+
+    # Aussi pour update : le formulaire réaffiché en cas d'erreur en a besoin.
+    def set_exceptional_closure
+      @exceptional_closure = ExceptionalClosure.current
+    end
+
+    def set_breadcrumbs
+      # No need to add dashboard breadcrumb as it's already in the partial
+    end
+
+    def build_schedule_params
+      OpeningHour::DAYS.keys.each_with_object({}) do |day, updated_hours|
+        day_name = day.to_s
+
+        updated_hours[day_name] =
+          if params["closed_#{day_name}"] == "1"
+            "Fermé"
+          else
+            open_hour = params["open_hour_#{day_name}"].to_i
+            open_minute = params["open_minute_#{day_name}"].to_i
+            close_hour = params["close_hour_#{day_name}"].to_i
+            close_minute = params["close_minute_#{day_name}"].to_i
+
+            "#{open_hour.to_s.rjust(2, '0')}:#{open_minute.to_s.rjust(2, '0')} - #{close_hour.to_s.rjust(2, '0')}:#{close_minute.to_s.rjust(2, '0')}"
+          end
+      end
     end
   end
-
-
-  private
-
-  def require_admin_or_super_admin
-    unless Current.user&.system_role.in?(%w[admin super_admin volunteer])
-      redirect_to root_path, alert: "Vous n'avez pas accès à cette page."
-    end
-  end
-
-  def set_opening_hours
-    @opening_hours = Rails.cache.fetch("opening_hours") || default_opening_hours
-  end
-
-  def set_breadcrumbs
-    # No need to add dashboard breadcrumb as it's already in the partial
-  end
-
-  def valid_hours?(hours)
-    hours.values.all? do |time|
-      time.match?(/\A((?:[0-9]|[01][0-9]|2[0-3]):[0-5][0-9] - (?:[0-9]|[01][0-9]|2[0-3]):[0-5][0-9]|Fermé)\z/i)
-    end
-  end
-end
 end

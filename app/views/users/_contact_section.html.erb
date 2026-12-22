@@ -1,0 +1,19 @@
+<%# Coordonnées ; aussi renvoyé seul après un enregistrement (ProfileSectionTurboStreams), fenêtre refermée. locals : user. %>
+<% town = [ [ user.zip_code, user.town ].compact_blank.join(" "), user.country ].compact_blank.join(", ") %>
+<%= turbo_frame_tag ProfileSectionDomIds::CONTACT_SECTION, class: "block flex-1 basis-80" do %>
+  <section id="contact" class="space-panel h-full scroll-mt-28" aria-labelledby="contact-heading">
+    <div class="space-panel__head">
+      <h2 id="contact-heading" class="panel-title"><%= t("users.space.contact_heading") %></h2>
+      <button type="button" class="space-button" data-modal-open="contact-modal" aria-haspopup="dialog" aria-label="<%= t("users.space.contact_modal_title") %>"><%= t("users.space.edit") %></button>
+    </div>
+    <div class="space-panel__body">
+      <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-phone", title: user.phone.presence || t("users.space.missing") }) { t("users.space.field_phone") } %>
+      <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-location-dot", title: user.address.presence || t("users.space.missing") }) { town.presence || t("users.space.field_address") } %>
+    </div>
+  </section>
+
+  <%= render layout: "users/space_modal",
+             locals: { id: "contact-modal", title: t("users.space.contact_modal_title"), content_id: ProfileSectionDomIds::CONTACT_FORM } do %>
+    <%= render "users/coordinates_form", user: user %>
+  <% end %>
+<% end %>

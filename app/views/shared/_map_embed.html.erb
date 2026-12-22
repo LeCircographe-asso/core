@@ -1,0 +1,44 @@
+<%# Leaflet stylesheet, only on pages with a map (outside the Tailwind bundle: an @import after
+    @layer is invalid CSS). Not tracked by Turbo: it is added to the head when such a page is visited. %>
+<% content_for :head do %>
+  <%= tag.link rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", crossorigin: "anonymous" %>
+<% end %>
+<%
+  caption = local_assigns.fetch(:caption, "Bus 15 (Tiss\u00e9o) \u2014 dessert le boulevard de Suisse sur toute sa longueur (arr\u00eats selon ton sens de marche). Infos : tisseo.fr")
+  # Default pin: the association's place (config/association.yml).
+  lat = local_assigns.fetch(:lat, association.map_lat)
+  lng = local_assigns.fetch(:lng, association.map_lng)
+  zoom = local_assigns.fetch(:zoom, 17)
+  fixed_height_px = local_assigns[:height]
+  shell_classes = %w[
+    leaflet-map-shell rounded-b-2xl overflow-hidden border border-gray-200 shadow-inner w-full bg-gray-100
+  ]
+  shell_id = nil
+  if fixed_height_px.present?
+    shell_id = "leaflet-map-shell-#{SecureRandom.hex(4)}"
+  else
+    shell_classes += %w[min-h-[280px] h-[clamp(280px,48vw,520px)]]
+  end
+%>
+<%# style-src-attr n'accepte pas les nonces sur un style="..." inline (seuls <style>/<script> le peuvent) —
+    hauteur fixe posée via un <style> noncé scopé par id plutôt qu'un attribut style. %>
+<% if shell_id %>
+  <style nonce="<%= content_security_policy_nonce %>">
+    #<%= shell_id %> { height: <%= fixed_height_px.to_i %>px; }
+  </style>
+<% end %>
+<div id="<%= shell_id %>" class="<%= shell_classes.join(" ") %>">
+  <div
+    class="leaflet-map-shell-inner leaflet-map-target absolute inset-0 z-0 min-h-0 min-w-0"
+    data-controller="map"
+    data-map-lat-value="<%= lat %>"
+    data-map-lng-value="<%= lng %>"
+    data-map-zoom-value="<%= zoom %>"
+    data-map-name-value="<%= association.name %>"
+    data-map-address-value="<%= association.address %>"
+    role="img"
+    aria-label="Carte interactive — <%= association.address %>"></div>
+</div>
+<% if caption.present? %>
+  <p class="text-sm text-gray-500 mt-3"><%= caption %></p>
+<% end %>

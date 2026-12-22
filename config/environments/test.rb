@@ -1,3 +1,16 @@
+# frozen_string_literal: true
+
+# Dotenv may set DATABASE_URL from `.env` / `.env.local` for development.
+# If tests inherited it, RSpec would use `storage/development.sqlite3` instead of
+# `tmp/test.sqlite3`. Then `spec/rails_helper.rb` `before(:suite)` wipes that DB
+# and FactoryBot leaves addresses like `user14@example.com` — developers think
+# "seed/users UI broke the database".
+ENV.delete("DATABASE_URL")
+
+require "bcrypt"
+
+BCrypt::Engine.cost = BCrypt::Engine::MIN_COST
+
 # The test environment is used exclusively to run your application's
 # test suite. You never need to work with it otherwise. Remember that
 # your test database is "scratch space" for the test suite and is wiped
@@ -20,13 +33,20 @@ Rails.application.configure do
 
   # Show full error reports.
   config.consider_all_requests_local = true
-  config.cache_store = :null_store
+  # Use memory store for rate limiting to work in tests
+  config.cache_store = :memory_store
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 
   # Disable request forgery protection in test environment.
   config.action_controller.allow_forgery_protection = false
+
+  # Disable modern browser requirement for tests
+  config.action_dispatch.default_enforce_forgery_protection = false
+
+  # Host Authorization - Allow all hosts in test for RSpec request specs
+  config.hosts.clear
 
   # Store uploaded files on the local file system in a temporary directory.
   config.active_storage.service = :test
@@ -35,6 +55,8 @@ Rails.application.configure do
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.
   config.action_mailer.delivery_method = :test
+  # Avoid async jobs touching the database in tests.
+  config.active_job.queue_adapter = :test
 
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }

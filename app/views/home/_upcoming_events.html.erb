@@ -1,0 +1,12 @@
+<%# Contenu du cadre #events_upcoming de l'accueil, aussi rendu par EventsController#upcoming. locals : events. %>
+<% if (event = events.first) %>
+  <%= render "events/next_event", event: event, lazy: true %>
+<% else %>
+  <div class="public-surface p-6 text-center sm:p-8">
+    <h2 class="panel-title"><%= t("views.home.upcoming_events.heading") %></h2>
+    <p class="mt-3 text-base leading-relaxed text-gray-900">
+      <%= t("views.home.upcoming_events.empty_html",
+            link: link_to(t("views.home.upcoming_events.newsletter_link"), root_path(anchor: "newsletter-footer"), class: "font-semibold text-brand-primary underline underline-offset-2", data: { turbo: false })) %>
+    </p>
+  </div>
+<% end %>

@@ -1,0 +1,502 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe ContributionFormula, type: :model do
+  describe 'validations' do
+    it 'can be created' do
+      plan = ContributionFormula.new(
+        name: 'Test Plan',
+        duration_value: 1, duration_unit: 'day',
+        price_cents: 800,
+        version: 1,
+        effective_from: Date.current
+      )
+      expect(plan).to be_present
+    end
+
+    it 'requires a name' do
+      plan = build(:contribution_formula, name: nil)
+      expect(plan).not_to be_valid
+      expect(plan.errors[:name]).to include(I18n.t('errors.messages.blank'))
+    end
+
+    it 'requires a duration or a number of sessions' do
+      plan = build(:contribution_formula, duration: nil)
+      expect(plan).not_to be_valid
+      expect(plan.errors).to be_of_kind(:base, :no_terms)
+    end
+
+    it 'requires a price_cents' do
+      plan = build(:contribution_formula, price_cents: nil)
+      expect(plan).not_to be_valid
+      expect(plan.errors[:price_cents]).to include(I18n.t('errors.messages.blank'))
+    end
+
+    it 'requires price_cents to be greater than 0' do
+      plan = build(:contribution_formula, price_cents: 0)
+      expect(plan).not_to be_valid
+      expect(plan.errors[:price_cents]).to include(I18n.t('errors.messages.greater_than', count: 0))
+    end
+
+    it 'requires price_cents to be a number' do
+      plan = build(:contribution_formula, price_cents: 'not a number')
+      expect(plan).not_to be_valid
+    end
+
+    it 'requires a version' do
+      plan = build(:contribution_formula, version: nil)
+      expect(plan).not_to be_valid
+      expect(plan.errors[:version]).to include(I18n.t('errors.messages.blank'))
+    end
+
+    it 'requires version to be greater than 0' do
+      plan = build(:contribution_formula, version: 0)
+      expect(plan).not_to be_valid
+      expect(plan.errors[:version]).to include(I18n.t('errors.messages.greater_than', count: 0))
+    end
+
+    it 'requires effective_from' do
+      plan = build(:contribution_formula, effective_from: nil)
+      expect(plan).not_to be_valid
+      expect(plan.errors[:effective_from]).to include(I18n.t('errors.messages.blank'))
+    end
+
+    describe 'name uniqueness scoped by version' do
+      it 'allows same name with different version' do
+        create(:contribution_formula, name: 'Test Plan', version: 1)
+        plan2 = build(:contribution_formula, name: 'Test Plan', version: 2)
+        expect(plan2).to be_valid
+      end
+
+      it 'prevents same name with same version' do
+        create(:contribution_formula, name: 'Test Plan', version: 1)
+        plan2 = build(:contribution_formula, name: 'Test Plan', version: 1)
+        expect(plan2).not_to be_valid
+        expect(plan2.errors[:name]).to be_present
+      end
+    end
+
+    describe 'conditional validations for pack10' do
+      context 'when duration is pack10' do
+        it 'requires sessions_count' do
+          plan = build(:contribution_formula, duration: :pack10, sessions_count: nil)
+          expect(plan).not_to be_valid
+          expect(plan.errors).to be_of_kind(:base, :no_terms)
+        end
+
+        it 'requires sessions_count to be greater than 0' do
+          plan = build(:contribution_formula, duration: :pack10, sessions_count: 0)
+          expect(plan).not_to be_valid
+          expect(plan.errors[:sessions_count]).to include(I18n.t('errors.messages.greater_than', count: 0))
+        end
+
+        it 'is valid with sessions_count and no validity (a pack never expires)' do
+          plan = build(:contribution_formula, :pack10, sessions_count: 10)
+          expect(plan).to be_valid
+        end
+      end
+
+      context 'when duration is not pack10' do
+        %i[day trimester annual].each do |duration|
+          it "does not require sessions_count for #{duration}" do
+            plan = build(:contribution_formula, duration: duration, sessions_count: nil)
+            expect(plan).to be_valid
+          end
+
+          it "allows sessions_count to be present for #{duration} (no validation)" do
+            plan = build(:contribution_formula, duration: duration, sessions_count: 10)
+            expect(plan).to be_valid
+          end
+        end
+      end
+    end
+  end
+
+  describe 'associations' do
+    let(:plan) { create(:contribution_formula, :pack10) }
+
+    it 'has many contributions' do
+      person = create(:person)
+      entry1 = create(:contribution, person: person, contribution_formula: plan)
+      entry2 = create(:contribution, person: person, contribution_formula: plan)
+
+      expect(plan.contributions).to include(entry1, entry2)
+    end
+
+    it 'blocks deletion when contributions exist (no cascade data loss)' do
+      person = create(:person)
+      create(:contribution, person: person, contribution_formula: plan)
+
+      expect do
+        plan.destroy
+      end.not_to change(Contribution, :count)
+
+      expect(plan.destroy).to be(false)
+      expect(plan.errors[:base]).to be_present
+    end
+
+    it 'allows deletion once no contribution references the formula' do
+      person = create(:person)
+      contribution = create(:contribution, person: person, contribution_formula: plan)
+      contribution.destroy!
+
+      expect do
+        plan.destroy
+      end.to change(ContributionFormula, :count).by(-1)
+    end
+  end
+
+  describe 'instance methods' do
+    describe '#create_price_change!' do
+      let(:admin_user) { create(:user, system_role: :admin) }
+      let!(:current_plan) { create(:contribution_formula, version: 1, effective_from: 1.month.ago) }
+
+      context 'when the current version was never sold (no contributions)' do
+        it 'merges the price in place instead of creating a new version' do
+          result = current_plan.create_price_change!(10_000, reason: 'Correction', user: admin_user)
+
+          expect(result).to equal(current_plan)
+          expect(current_plan.reload.price_cents).to eq(10_000)
+          expect(current_plan.version).to eq(1)
+          expect(current_plan.effective_until).to be_nil
+          expect(current_plan.change_reason).to eq('Correction')
+        end
+
+        it 'does not create an additional ContributionFormula row' do
+          expect { current_plan.create_price_change!(10_000) }.not_to change(ContributionFormula, :count)
+        end
+
+        it 'logs the merge in PriceChangeLog' do
+          expect { current_plan.create_price_change!(10_000, user: admin_user) }
+            .to change(PriceChangeLog, :count).by(1)
+
+          log = PriceChangeLog.last
+          expect(log.loggable).to eq(current_plan)
+          expect(log.action).to eq('merged')
+        end
+      end
+
+      context 'when the current version has already been sold (at least one contribution)' do
+        before { create(:contribution, contribution_formula: current_plan, person: create(:person)) }
+
+        it 'creates a new version with incremented version number' do
+          new_plan = current_plan.create_price_change!(10_000)
+
+          expect(new_plan).not_to equal(current_plan)
+          expect(new_plan.version).to eq(2)
+          expect(new_plan.price_cents).to eq(10_000)
+          expect(new_plan.name).to eq(current_plan.name)
+        end
+
+        it 'closes current version with effective_until set to day before new effective_from' do
+          new_effective_from = Date.current + 1.week
+          current_plan.create_price_change!(10_000, effective_from: new_effective_from)
+
+          current_plan.reload
+          expect(current_plan.effective_until).to eq(new_effective_from - 1.day)
+        end
+
+        it 'does not change the price on the old (already sold) version' do
+          current_plan.create_price_change!(10_000)
+
+          expect(current_plan.reload.price_cents).not_to eq(10_000)
+        end
+
+        it 'sets effective_from for new version' do
+          new_effective_from = Date.current + 1.week
+          new_plan = current_plan.create_price_change!(10_000, effective_from: new_effective_from)
+
+          expect(new_plan.effective_from).to eq(new_effective_from)
+        end
+
+        it 'sets effective_until to nil for new version' do
+          new_plan = current_plan.create_price_change!(10_000)
+
+          expect(new_plan.effective_until).to be_nil
+        end
+
+        it 'sets created_by_user when provided' do
+          new_plan = current_plan.create_price_change!(10_000, user: admin_user)
+
+          expect(new_plan.created_by_user).to eq(admin_user)
+        end
+
+        it 'sets change_reason when provided' do
+          reason = 'Inflation adjustment'
+          new_plan = current_plan.create_price_change!(10_000, reason: reason)
+
+          expect(new_plan.change_reason).to eq(reason)
+        end
+
+        it 'logs the version fork in PriceChangeLog' do
+          expect { current_plan.create_price_change!(10_000, user: admin_user) }
+            .to change(PriceChangeLog, :count).by(1)
+
+          expect(PriceChangeLog.last.action).to eq('versioned')
+        end
+
+        context 'edge cases' do
+          it 'handles same day effective_from correctly' do
+            today = Date.current
+            plan = create(:contribution_formula, effective_from: today)
+            create(:contribution, contribution_formula: plan, person: create(:person))
+
+            plan.create_price_change!(10_000, effective_from: today)
+
+            plan.reload
+            expect(plan.effective_until.to_date).to eq(today - 1.day)
+          end
+
+          it 'handles past effective_from date' do
+            past_date = 1.month.ago.to_date
+            current_plan.create_price_change!(10_000, effective_from: past_date)
+
+            current_plan.reload
+            expect(current_plan.effective_until.to_date).to eq(past_date - 1.day)
+          end
+
+          it 'duplicates all attributes except version, price, dates, and user fields' do
+            new_plan = current_plan.create_price_change!(10_000)
+
+            expect(new_plan.name).to eq(current_plan.name)
+            expect(new_plan.terms).to eq(current_plan.terms)
+            expect(new_plan.description).to eq(current_plan.description)
+          end
+        end
+      end
+    end
+
+    describe '#archive!' do
+      let!(:current_plan) { create(:contribution_formula, effective_until: nil) }
+
+      it 'closes the current version without creating a replacement' do
+        expect { current_plan.archive! }.not_to change(ContributionFormula, :count)
+        expect(current_plan.reload.effective_until).to eq(Date.current)
+        expect(current_plan.current_version?).to be false
+      end
+
+      it 'excludes the archived formula from current_versions' do
+        current_plan.archive!
+        expect(ContributionFormula.current_versions).not_to include(current_plan)
+      end
+
+      it 'keeps existing contributions untouched' do
+        contribution = create(:contribution, contribution_formula: current_plan, person: create(:person))
+        current_plan.archive!
+
+        expect(contribution.reload.contribution_formula).to eq(current_plan)
+      end
+
+      it 'logs the archival in PriceChangeLog' do
+        expect { current_plan.archive!(user: create(:user)) }.to change(PriceChangeLog, :count).by(1)
+        expect(PriceChangeLog.last.action).to eq('archived')
+      end
+    end
+
+    describe '#price_evolution' do
+      let!(:plan1) { create(:contribution_formula, name: 'Test Plan', version: 1, effective_from: 3.months.ago, price_cents: 5000) }
+      let!(:plan2) { create(:contribution_formula, name: 'Test Plan', version: 2, effective_from: 2.months.ago, effective_until: 1.month.ago, price_cents: 6000) }
+      let!(:plan3) { create(:contribution_formula, name: 'Test Plan', version: 3, effective_from: 1.month.ago, price_cents: 7000) }
+
+      it 'returns all versions of plans with same name ordered by effective_from' do
+        evolution = plan1.price_evolution
+
+        expect(evolution).to include(plan1, plan2, plan3)
+        expect(evolution.first).to eq(plan1)
+        expect(evolution.last).to eq(plan3)
+      end
+
+      it 'does not include plans with different names' do
+        other_plan = create(:contribution_formula, name: 'Other Plan', version: 1)
+
+        expect(plan1.price_evolution).not_to include(other_plan)
+      end
+    end
+
+    describe '#price_change_percentage' do
+      let!(:old_plan) { create(:contribution_formula, name: 'Test Plan', version: 1, effective_from: 1.year.ago, price_cents: 5000) }
+      let!(:new_plan) { create(:contribution_formula, name: 'Test Plan', version: 2, effective_from: Date.current, price_cents: 7000) }
+
+      it 'calculates percentage correctly for price increase' do
+        old_date = 1.year.ago
+        new_date = Date.current
+
+        percentage = old_plan.price_change_percentage(old_date, new_date)
+
+        # 7000 - 5000 = 2000, 2000 / 5000 = 0.4, 0.4 * 100 = 40%
+        expect(percentage).to eq(40.0)
+      end
+
+      it 'calculates percentage correctly for price decrease' do
+        create(:contribution_formula, name: 'Test Plan', version: 3, effective_from: Date.current + 1.day, price_cents: 3000)
+
+        percentage = old_plan.price_change_percentage(1.year.ago, Date.current + 1.day)
+
+        # 3000 - 5000 = -2000, -2000 / 5000 = -0.4, -0.4 * 100 = -40%
+        expect(percentage).to eq(-40.0)
+      end
+
+      context 'edge cases' do
+        it 'returns nil when old_price is not found' do
+          percentage = old_plan.price_change_percentage(10.years.ago, Date.current)
+          expect(percentage).to be_nil
+        end
+
+        it 'returns nil when new_price is not found' do
+          percentage = old_plan.price_change_percentage(1.year.ago, 10.years.from_now)
+          expect(percentage).to be_nil
+        end
+
+        it 'rounds result to 2 decimal places' do
+          odd_plan = create(:contribution_formula, name: 'Odd Plan', version: 1, effective_from: 1.year.ago, price_cents: 3333)
+          create(:contribution_formula, name: 'Odd Plan', version: 2, effective_from: Date.current, price_cents: 5000)
+
+          percentage = odd_plan.price_change_percentage(1.year.ago, Date.current)
+
+          # 5000 - 3333 = 1667, 1667 / 3333 ~ 0.5001 or 0.5002
+          expect(percentage).to be > 50.00
+          expect(percentage).to be < 50.10
+        end
+      end
+    end
+  end
+
+  describe 'scopes' do
+    it 'separates packs from the other formulas' do
+      plans = %i[day trimester annual pack10].index_with { |key| create(:contribution_formula, key) }
+
+      expect(ContributionFormula.packs).to eq([ plans[:pack10] ])
+      expect(ContributionFormula.not_packs).to include(*plans.values_at(:day, :trimester, :annual))
+      expect(ContributionFormula.not_packs).not_to include(plans[:pack10])
+    end
+
+    describe '.by_price' do
+      let!(:cheap_plan) { create(:contribution_formula, price_cents: 1000) }
+      let!(:expensive_plan) { create(:contribution_formula, price_cents: 5000) }
+      let!(:medium_plan) { create(:contribution_formula, price_cents: 3000) }
+
+      it 'orders plans by price ascending' do
+        ordered = ContributionFormula.by_price
+        expect(ordered.first).to eq(cheap_plan)
+        expect(ordered.last).to eq(expensive_plan)
+      end
+    end
+
+    describe '.current_versions' do
+      let!(:current_plan) { create(:contribution_formula, effective_until: nil) }
+      let!(:expired_plan) { create(:contribution_formula, effective_until: 1.month.ago) }
+
+      it 'includes plans with effective_until nil' do
+        expect(ContributionFormula.current_versions).to include(current_plan)
+      end
+
+      it 'excludes plans with effective_until set' do
+        expect(ContributionFormula.current_versions).not_to include(expired_plan)
+      end
+    end
+
+    describe '.effective_on' do
+      let(:target_date) { Date.current }
+      let!(:past_plan) { create(:contribution_formula, effective_from: 2.months.ago, effective_until: 1.month.ago) }
+      let!(:current_plan) { create(:contribution_formula, effective_from: 1.month.ago, effective_until: nil) }
+      let!(:future_plan) { create(:contribution_formula, effective_from: 1.month.from_now) }
+
+      it 'includes plans effective on target date' do
+        expect(ContributionFormula.effective_on(target_date)).to include(current_plan)
+      end
+
+      it 'excludes plans expired before target date' do
+        expect(ContributionFormula.effective_on(target_date)).not_to include(past_plan)
+      end
+
+      it 'excludes plans starting after target date' do
+        expect(ContributionFormula.effective_on(target_date)).not_to include(future_plan)
+      end
+    end
+
+    describe '.price_history' do
+      let!(:plan1) { create(:contribution_formula, name: 'Plan A', version: 1, effective_from: 3.months.ago) }
+      let!(:plan2) { create(:contribution_formula, name: 'Plan A', version: 2, effective_from: 2.months.ago) }
+      let!(:plan3) { create(:contribution_formula, name: 'Plan A', version: 3, effective_from: 1.month.ago) }
+      let!(:other_plan) { create(:contribution_formula, name: 'Plan B', version: 1) }
+
+      it 'orders all plans by effective_from and version' do
+        history = ContributionFormula.price_history
+        # Should include all plans
+        expect(history.count).to eq(4)
+      end
+    end
+  end
+
+  describe 'Priceable concern' do
+    describe '#price_euros' do
+      it 'converts price_cents to euros correctly' do
+        plan = build(:contribution_formula, price_cents: 1000)
+        expect(plan.price_euros).to eq(10.0)
+      end
+
+      it 'handles cents correctly' do
+        plan = build(:contribution_formula, price_cents: 1050)
+        expect(plan.price_euros).to eq(10.50)
+      end
+    end
+
+    describe '#price_euros=' do
+      it 'converts euros to price_cents correctly' do
+        plan = build(:contribution_formula)
+        plan.price_euros = 25.50
+
+        expect(plan.price_cents).to eq(2550)
+      end
+    end
+  end
+
+  describe 'Versionable concern' do
+    describe '#current_version?' do
+      it 'returns true when effective_until is nil' do
+        plan = build(:contribution_formula, effective_until: nil)
+        expect(plan.current_version?).to be true
+      end
+
+      it 'returns false when effective_until is set' do
+        plan = build(:contribution_formula, effective_until: Date.current)
+        expect(plan.current_version?).to be false
+      end
+    end
+
+    describe '#expired_version?' do
+      it 'returns true when effective_until is in the past' do
+        plan = build(:contribution_formula, effective_until: 1.month.ago)
+        expect(plan.expired_version?).to be true
+      end
+
+      it 'returns false when effective_until is in the future' do
+        plan = build(:contribution_formula, effective_until: 1.month.from_now)
+        expect(plan.expired_version?).to be false
+      end
+
+      it 'returns false when effective_until is nil' do
+        plan = build(:contribution_formula, effective_until: nil)
+        expect(plan.expired_version?).to be false
+      end
+    end
+
+    describe '#future_version?' do
+      it 'returns true when effective_from is in the future' do
+        plan = build(:contribution_formula, effective_from: 1.month.from_now)
+        expect(plan.future_version?).to be true
+      end
+
+      it 'returns false when effective_from is today' do
+        plan = build(:contribution_formula, effective_from: Date.current)
+        expect(plan.future_version?).to be false
+      end
+
+      it 'returns false when effective_from is in the past' do
+        plan = build(:contribution_formula, effective_from: 1.month.ago)
+        expect(plan.future_version?).to be false
+      end
+    end
+  end
+end

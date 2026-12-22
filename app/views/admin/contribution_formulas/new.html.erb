@@ -1,0 +1,61 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t("membership_types.circus_required_for_formulas", category: MembershipCategory.training_names) } do %><% end %>
+
+    <%= form_with model: [ :admin, @contribution_formula ], class: "surface-card space-y-6 p-6" do |form| %>
+      <%= render "admin/shared/form_errors", record: @contribution_formula %>
+
+      <div>
+        <%= form.label :name, t(".name"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :name, required: true, placeholder: t(".name_placeholder"), class: "admin-field mt-1" %>
+        <p class="mt-1 text-sm text-gray-500"><%= t(".name_hint") %></p>
+      </div>
+
+      <fieldset class="min-w-0">
+        <legend class="text-sm font-medium text-gray-700"><%= t(".duration") %></legend>
+        <div class="mt-1 flex flex-wrap gap-3">
+          <%= form.number_field :duration_value, min: 1, max: 1000, class: "admin-field w-28", aria: { label: t(".duration_value"), describedby: "duration-hint" } %>
+          <%= form.select :duration_unit, ContributionTerms::UNITS.map { |unit| [ t(".units.#{unit}"), unit ] }, { selected: @contribution_formula.duration_unit || "month" }, { class: "admin-field w-36", aria: { label: t(".duration_unit") } } %>
+        </div>
+        <p id="duration-hint" class="mt-1 text-sm text-gray-500"><%= t(".duration_hint") %></p>
+      </fieldset>
+
+      <div>
+        <%= form.label :sessions_count, t(".sessions"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :sessions_count, min: 1, class: "admin-field mt-1 max-w-28", aria: { describedby: "sessions-hint" } %>
+        <p id="sessions-hint" class="mt-1 text-sm text-gray-500"><%= t(".sessions_hint") %></p>
+      </div>
+
+      <label class="flex min-h-11 items-start gap-3 text-sm text-gray-900">
+        <%= form.check_box :lendable, class: "mt-0.5 size-4 rounded border-gray-300 text-brand-accent focus:ring-brand-accent" %>
+        <span>
+          <span class="block font-medium"><%= t(".lendable") %></span>
+          <span class="block text-gray-600"><%= t(".lendable_hint") %></span>
+        </span>
+      </label>
+
+      <div>
+        <%= form.label :rate_id, t(".rate"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.collection_select :rate_id, Rate.ordered, :id, :name, {}, { class: "admin-field mt-1" } %>
+      </div>
+
+      <div>
+        <%= form.label :price_euros, t(".price"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :price_euros, required: true, step: "0.01", min: "0.01", inputmode: "decimal", class: "admin-field mt-1 max-w-40" %>
+      </div>
+
+      <div>
+        <%= form.label :description, t(".description"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_area :description, rows: 2, class: "admin-field mt-1" %>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <%= link_to t("admin.hubs.memberships.cancel"), admin_hubs_memberships_path, class: "admin-btn-secondary" %>
+        <%= form.submit t(".create"), class: "admin-btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

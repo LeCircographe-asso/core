@@ -1,0 +1,72 @@
+<div class="space-y-4">
+  <h3 class="text-sm font-medium text-gray-700 mb-4">Paiements récents</h3>
+
+  <% if recent_payments&.any? %>
+    <div class="space-y-3">
+      <% recent_payments.each do |payment| %>
+        <div class="bg-gray-50 rounded-lg p-4">
+          <div class="flex justify-between items-start mb-2">
+            <div class="flex-1">
+              <% is_beneficiary_only = person.present? && payment.person_id != person.id %>
+              <%# "Montant" = ce que CETTE personne a payé. Bénéficiaire pur (n'a rien payé,
+                  quelqu'un d'autre a réglé) : 0 — la valeur de sa cotisation n'est pas ce
+                  qu'elle a payé, l'afficher ici donnerait l'impression trompeuse du contraire. %>
+              <% displayed_amount_cents = is_beneficiary_only ? 0 : payment.total_cents %>
+              <%# Un bénéficiaire pur ne voit que ce qui le concerne, pas tout le panier du
+                  payeur (ex. sa propre cotisation achetée dans la même transaction). %>
+              <% displayed_lines = is_beneficiary_only ? payment.payment_lines.select { |line| line.person_id == person.id } : payment.payment_lines %>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <div class="text-sm font-medium text-gray-900">
+                  <% if payment.is_offered? %>
+                    <span class="text-purple-600 font-semibold">Offert</span>
+                  <% else %>
+                    <%= euros(displayed_amount_cents, decimals: true) %>
+                  <% end %>
+                </div>
+                <% displayed_lines.each do |line| %>
+                  <span class="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded">
+                    <%= line.history_description %>
+                    <% if line.item_type == "Donation" %>
+                      (<%= euros(line.amount_cents, decimals: true) %>)
+                    <% end %>
+                    <% if line.person_id.present? && person.present? && line.person_id != person.id %>
+                      <span class="text-amber-700">(pour <%= line.person&.full_name %>)</span>
+                    <% end %>
+                  </span>
+                <% end %>
+                <% if is_beneficiary_only %>
+                  <span class="text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded">
+                    payé par <%= payment.person.full_name %>
+                  </span>
+                <% end %>
+              </div>
+              <div class="text-xs text-gray-500">
+                <%= payment.created_at.strftime("%d/%m/%Y") %>
+              </div>
+              <% if payment.offer_reason.present? %>
+                <div class="text-xs text-purple-700 mt-1">
+                  Raison : <%= payment.offer_reason %>
+                </div>
+              <% end %>
+            </div>
+            <div class="text-right">
+              <% status_class = case payment.status
+                              when "success" then "bg-green-100 text-green-800"
+                              when "pending" then "bg-yellow-100 text-yellow-800"
+                              when "cancel" then "bg-red-100 text-red-800"
+                              else "bg-gray-100 text-gray-800"
+                              end %>
+              <span class="px-2 py-1 text-xs font-semibold rounded-full <%= status_class %>">
+                <%= t("payment_statuses.#{payment.status}") %>
+              </span>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-gray-50 p-4 rounded-lg text-center">
+      <p class="text-gray-700 text-sm">Aucun paiement enregistré</p>
+    </div>
+  <% end %>
+</div>

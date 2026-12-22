@@ -1,0 +1,7 @@
+<p><%= t("mailers.greeting", name: @user.full_name) %></p>
+<p><%= t("mailers.passwords_mailer.changed.body") %></p>
+<%= email_panel(tone: :warning) do %>
+  <strong><%= t("mailers.passwords_mailer.changed.warning") %></strong>
+  <%= render "shared/mailer/security_contact" %>
+<% end %>
+<p><%= t("mailers.signature") %></p>

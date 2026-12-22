@@ -1,65 +1,95 @@
-<% content_for :title, "Participants à la liste de présence" %>
+<% content_for :title, t(".title") %>
 
-<div class="min-h-screen py-6">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+<div class="py-6">
+  <div class="page-container">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
-    
-    <!-- Header -->
-    <div class="mb-6">
-      <div class="flex items-center">
-        <%= link_to admin_attendance_lists_path, class: "mr-4 text-gray-500 hover:text-[#1F5C55]" do %>
-          <i class="fas fa-arrow-left"></i>
-        <% end %>
-        <h1 class="text-2xl font-bold text-gray-900">Liste des participants</h1>
-      </div>
-      <div class="mt-2 flex justify-between items-center">
-        <p class="text-sm text-gray-500">
-          <span class="font-medium"><%= pluralize(@users.count, "personne", "personnes") %></span> présente(s) sur cette liste
-        </p>
-        <%= link_to new_admin_attendance_list_attendance_path, class: "px-4 py-2 bg-[#1F5C55] hover:bg-[#194A45] text-white text-sm font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1F5C55] flex items-center" do %>
-          <i class="fas fa-user-plus mr-2"></i> Ajouter un participant
-        <% end %>
-      </div>
+
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle", count: @pagy.count) } do %>
+      <%= link_to t("admin.attendances.index.lists"), admin_attendance_lists_path, class: "admin-btn-secondary" %>
+    <% end %>
+
+    <!-- Filter panel -->
+    <div class="admin-filter-panel mb-6">
+      <%= form_with url: admin_attendances_path, method: :get, local: true, class: "flex flex-col md:flex-row gap-4" do |form| %>
+        <!-- Search -->
+        <div class="flex-1">
+          <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+            <%= form.text_field :search,
+                id: "search",
+                value: params[:search],
+                placeholder: "Nom, email, téléphone…",
+                class: "admin-field search-input pl-10" %>
+            <% if params[:search].present? %>
+              <%= link_to admin_attendances_path(date: params[:date].presence), "aria-label": t(".clear_search"),
+                    class: "absolute inset-y-0 right-0 flex min-w-11 items-center justify-center" do %>
+                <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Date filter -->
+        <div class="md:w-48">
+          <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+          <%= form.date_field :date,
+              value: params[:date],
+              class: "admin-field" %>
+        </div>
+
+        <!-- Search button -->
+        <div class="flex items-end">
+          <%= form.submit "Filtrer", class: "admin-btn-primary" %>
+        </div>
+      <% end %>
     </div>
 
-    <!-- List of participants -->
-    <div class="bg-white shadow overflow-hidden rounded-lg">
-      <% if @users.present? %>
+    <!-- List of attendances -->
+    <div class="surface-card">
+      <% if @attendances.present? %>
         <ul class="divide-y divide-gray-200">
-          <% @users.each do |user| %>
-            <li class="px-6 py-4 flex items-center hover:bg-gray-50">
-              <div class="flex-shrink-0 h-10 w-10">
-                <div class="h-10 w-10 rounded-full bg-[#1F5C55]/10 flex items-center justify-center">
-                  <span class="text-[#1F5C55] font-medium"><%= "#{user.first_name.first}#{user.last_name.first}" %></span>
+          <% @attendances.each do |attendance| %>
+            <li class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 hover:bg-gray-50">
+              <div class="flex min-w-0 items-center">
+                <div class="flex-shrink-0 h-10 w-10">
+                  <div class="h-10 w-10 rounded-full bg-brand-primary/10 flex items-center justify-center">
+                    <span class="text-brand-primary font-medium">
+                      <%= "#{attendance.person.first_name&.first}#{attendance.person.last_name&.first}".strip.presence || "?" %>
+                    </span>
+                  </div>
+                </div>
+                <div class="ml-4 min-w-0">
+                  <div class="text-sm font-medium text-gray-900">
+                    <%= link_to attendance.person.full_name, admin_member_path(attendance.person), class: "hover:text-brand-primary hover:underline" %>
+                  </div>
+                  <div class="truncate text-sm text-gray-500"><%= attendance.person.email.presence || "Pas d'email" %></div>
                 </div>
               </div>
-              <div class="ml-4 flex-grow">
-                <div class="text-sm font-medium text-gray-900"><%= "#{user.first_name} #{user.last_name}" %></div>
-                <div class="text-sm text-gray-500"><%= user.email %></div>
-              </div>
-              <div>
-                <% 
-                  attendance = Attendance.find_by(user: user, attendance_list_id: params[:attendance_list_id])
-                  if attendance && attendance.arrival_time
-                %>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                    <i class="far fa-clock mr-1"></i>
-                    Arrivé à <%= attendance.arrival_time.strftime("%H:%M") %>
-                  </span>
-                <% end %>
+              <div class="shrink-0 text-right">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  <i class="far fa-clock mr-1"></i>
+                  <%= attendance.date.strftime("%d/%m/%Y") %>
+                </span>
               </div>
             </li>
           <% end %>
         </ul>
+        <div class="px-4 pb-4 sm:px-6">
+          <%= render "admin/shared/pagination", pagy: @pagy %>
+        </div>
       <% else %>
         <div class="p-6 text-center">
           <div class="flex flex-col items-center py-6">
             <i class="fas fa-users text-gray-400 text-3xl mb-3"></i>
-            <p class="text-gray-500">Aucun participant n'est présent dans cette liste</p>
-            <p class="mt-1 text-xs text-gray-500">
-              Ajoutez des participants à l'aide du bouton ci-dessus
-            </p>
+            <p class="text-gray-500">Aucune présence enregistrée</p>
           </div>
         </div>
       <% end %>

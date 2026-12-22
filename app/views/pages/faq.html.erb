@@ -1,27 +1,85 @@
-<% content_for :title, "Le Circographe - FAQ" %>
+<% content_for :title, t("views.pages.faq.page_title") %>
+<% content_for :description, t("views.pages.faq.meta_description") %>
 
-    <section class="py-6 text-center bg-white/95 rounded-lg shadow-md max-w-6xl mx-auto fade-in">
-        <h1 class="font-circographe text-3xl sm:text-4xl lg:text-5xl font-bold  text-black">Foire Aux Questions (FAQ)</h1>
-    </section>
+<%# Un thème à la fois, choisi dans la colonne de gauche (rangée collée en haut sur téléphone et tablette) ;
+    une recherche montre les réponses de tous les thèmes. Questions en <details> natifs, liables par leur
+    ancre (/faq#horaires ouvre la réponse). Sans JS, tout est visible. Voir faq_search_controller.js. %>
+<div data-controller="faq-search">
 
-    <!-- FAQ Section -->
-    <section class="py-12 bg-white/95 rounded-lg shadow-md mx-auto my-10 max-w-6xl fade-in">
-        <div class="px-10 fade-in">
-            <h2 class="text-3xl font-semibold mb-8">Questions Fréquemment Posées</h2>
+  <section class="public-hero-shell mb-6 sm:mb-10">
+    <%= responsive_image_tag hero_image(:faq_hero), class: "absolute inset-0 w-full h-full object-cover hero-img-filter", alt: "" %>
+    <div class="hero-overlay"></div>
+    <div class="hero-panel public-hero-panel-centered">
+      <p class="public-hero-eyebrow"><%= t("views.pages.faq.eyebrow") %></p>
+      <h1 class="public-hero-title"><%= t("views.pages.faq.heading") %></h1>
+      <p class="public-hero-body max-sm:hidden"><%= t("views.pages.faq.intro") %></p>
+      <div class="mt-5 w-full max-w-md mx-auto">
+        <label for="faq-search" class="sr-only"><%= t("views.pages.faq.search_label") %></label>
+        <input type="search" id="faq-search"
+               placeholder="<%= t("views.pages.faq.search_placeholder") %>"
+               autocomplete="off"
+               data-faq-search-target="input"
+               data-action="input->faq-search#filter keydown.esc->faq-search#clear"
+               class="w-full min-h-12 rounded-full border-0 bg-white/95 px-5 text-base text-gray-900 shadow-lg placeholder:text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
+      </div>
+    </div>
+  </section>
 
-            <div class="space-y-4 fade-in">
-                <div class="p-4 bg-gray-50 rounded-lg shadow fade-in">
-                    <h3 class="text-xl font-semibold text-gray-800">Question 1</h3>
-                    <p class="text-gray-700 mt-2">Réponse à la question 1.</p>
-                </div>
-                <div class="p-4 bg-gray-50 rounded-lg shadow fade-in">
-                    <h3 class="text-xl font-semibold text-gray-800">Question 2</h3>
-                    <p class="text-gray-700 mt-2">Réponse à la question 2.</p>
-                </div>
-                <div class="p-4 bg-gray-50 rounded-lg shadow fade-in">
-                    <h3 class="text-xl font-semibold text-gray-800">Question 3</h3>
-                    <p class="text-gray-700 mt-2">Réponse à la question 3.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+  <%= render "pages/faq/essentials" %>
+
+  <%# Même encart que les autres pages ; à l'intérieur, des listes à séparateurs, sans cartes imbriquées.
+      Blanc plein sous lg : la barre des raccourcis collée en haut y ferait sinon une bande plus claire. %>
+  <div class="mb-12 sm:mb-16">
+   <div class="public-surface max-lg:bg-white px-4 pb-6 sm:px-8 sm:pb-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6 lg:p-10">
+    <%# Raccourcis : sur téléphone et tablette, restent visibles en haut de l'écran, sous la barre de navigation
+        si elle colle (décalage --faq-sticky-top calculé par le contrôleur ; pas de style en ligne : CSP). %>
+    <nav aria-label="<%= t("views.pages.faq.categories_label") %>"
+         data-faq-search-target="chips"
+         class="sticky top-[var(--faq-sticky-top,0px)] z-30 -mx-4 mb-4 rounded-t-[28px] bg-white/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:mb-0 lg:rounded-none lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_1rem,#000_calc(100%-1rem),transparent)] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:[mask-image:none]"
+          data-faq-search-target="chipRow">
+        <%# .faq-tab : contour vert, violet quand data-active. Pendant une recherche, le nombre est celui des réponses trouvées. %>
+        <% @faq_groups.each_with_index do |(label, faqs), index| %>
+          <li class="shrink-0" data-faq-search-target="chip" data-group="faq-<%= label.dasherize %>">
+            <a href="#faq-<%= label.dasherize %>" class="faq-tab inline-flex min-h-11 items-center justify-between gap-3 whitespace-nowrap lg:flex lg:w-full"
+               data-action="click->faq-search#activate"
+               <%= "data-active aria-current=true" if index.zero? %>>
+              <%= Faq::LABEL_NAMES.fetch(label) %>
+              <span class="text-xs font-medium tabular-nums" data-faq-search-target="count"><%= faqs.size %></span>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <div class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+    <p class="sr-only" aria-live="polite" data-faq-search-target="status"></p>
+
+    <% anchors = Set.new %>
+    <% @faq_groups.each_with_index do |(label, faqs), index| %>
+      <section id="faq-<%= label.dasherize %>" class="faq-group mb-8 scroll-mt-24" data-faq-search-target="group" <%= "data-shown" if index.zero? %> aria-labelledby="faq-<%= label.dasherize %>-title">
+        <h2 id="faq-<%= label.dasherize %>-title" class="panel-title mb-2"><%= Faq::LABEL_NAMES.fetch(label) %></h2>
+        <%= render "shared/faq_list", faqs: faqs, anchors: anchors, searchable: true %>
+      </section>
+    <% end %>
+
+    <div class="hidden py-6 text-center text-gray-700" data-faq-search-target="empty">
+      <p><%= t("views.pages.faq.no_result") %></p>
+      <p class="mt-3 text-sm text-gray-500"><%= t("views.pages.faq.try_examples") %></p>
+      <div class="mt-2 flex flex-wrap justify-center gap-2">
+        <%# Mots de recherche (en français, comme le contenu de la FAQ et les synonymes de faq_search_controller.js). %>
+        <% %w[tarif horaires adresse matériel adhésion bénévole].each do |term| %>
+          <button type="button" class="tab-filter" data-action="faq-search#suggest" data-term="<%= term %>"><%= term %></button>
+        <% end %>
+      </div>
+    </div>
+    </div>
+
+    <div class="mt-2 rounded-2xl bg-brand-primary px-6 py-6 text-center text-white lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-start lg:p-5 lg:text-left">
+      <p class="text-lg font-semibold"><%= t("views.pages.faq.not_found_title") %></p>
+      <p class="mt-1 text-sm leading-normal text-white/85"><%= t("views.pages.faq.not_found_body") %></p>
+      <%= link_to t("views.pages.faq.write_us"), page_path("contact_us", anchor: "contact-form"), class: "mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-6 font-semibold text-brand-primary hover:bg-gray-100" %>
+    </div>
+   </div>
+  </div>
+</div>

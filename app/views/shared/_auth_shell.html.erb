@@ -1,0 +1,13 @@
+<%# Cadre des pages de compte (connexion, inscription, activation, mot de passe, consentement, Google).
+    Téléphone : le mandala en fond léger derrière le formulaire. Ordinateur : en affiche à côté, sur la photo du hangar.
+    locals : title, intro (facultatif) ; le formulaire dans le bloc. %>
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-card__art"><%= image_tag "about.jpg", alt: "", class: "absolute inset-0 h-full w-full object-cover" %></div>
+    <div class="auth-card__form">
+      <h1 class="auth-card__title"><%= title %></h1>
+      <% if local_assigns[:intro].present? %><p class="auth-card__intro"><%= intro %></p><% end %>
+      <%= yield %>
+    </div>
+  </div>
+</div>

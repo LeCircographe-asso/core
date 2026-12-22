@@ -1,94 +1,109 @@
-# 🎪 Le Circographe
+# Le Circographe
 
-<div align="center">
-  <img src="docs/documentations/assets/screenshots/logo.png" alt="Logo Le Circographe" width="200"/>
-  <p><i>Une application de gestion complète pour association de cirque</i></p>
-  
-  ![Version](https://img.shields.io/badge/version-1.3.0-blue)
-  ![Rails](https://img.shields.io/badge/Rails-8.0.2-red)
-  ![License](https://img.shields.io/badge/license-MIT-green)
-</div>
+Application Rails 8 de gestion associative pour Le Circographe (adhésions, cotisations, paiements, présences, événements).
 
-## 🎯 Vue d'ensemble
-
-Le Circographe est une application de gestion complète pour une association de cirque, développée avec Ruby on Rails 8.0.2. Cette application couvre l'ensemble des aspects de gestion d'une association de cirque moderne.
-
-## 🚀 Démarrage rapide
-
-### Développement local
-```bash
-# Installation
-bundle install
-rails db:reset
-rails s
-
-# Accès
-http://localhost:3000
-```
-
-### Déploiement
-
-**🚀 Déploiement automatique via GitHub Actions :**
-- **Staging** : Push sur branche `staging` → Déploiement automatique
-- **Production** : Push sur branche `main` → Déploiement automatique
-- **Promotion** : Workflow "04 - Promote to Main" → staging → main
-
-**🔧 Scripts utilitaires :**
-```bash
-# Mode maintenance
-./scripts/maintenance.sh [enable|disable|status] [staging|production]
-
-# Mise à jour serveur (urgence)
-./scripts/server-pull.sh [staging|production] [SERVER_IP]
-```
-
-## 🔧 Environnements
-
-- **Development** : Local (localhost:3000)
-- **Staging** : staging.lecircographe.fr
-- **Production** : lecircographe.fr
-
-## 📋 Prérequis
-
-- Ruby 3.2.5+
-- Rails 8.0.2+
-- Docker (pour le déploiement)
-- Kamal (pour le déploiement)
-
-## 📚 Documentation
-
-### 🧭 Navigation principale
-
-- **[Documentation complète](docs/README.md)** - Guide complet du projet
-- **[Configuration Rails 8.0](docs/documentations/technical/RAILS8_CONFIG.md)** - Nouvelles fonctionnalités
-- **[Déploiement](docs/documentations/technical/deployment/)** - Guides de déploiement
-- **[Environnements](docs/documentations/technical/ENVIRONMENTS.md)** - Configuration des environnements
-
-### 📁 Documentation détaillée
-
-- **[📁 Domaines Métier](docs/documentations/domains/README.md)** - Règles et spécifications métier par domaine
-- **[📁 Documentation Whimsical](https://whimsical.com/circograph-LAUT9hRLjkgEcGkLDKFPKV)** - Contient toute les documentations et graphiques
-- **[📁 Wireframe](https://whimsical.com/wireframe-content-mapping-HYkmAuT9fc9BdZPB2vUvGc)** - Wireframe
-- **[📁 Schema BDD](https://whimsical.com/diagram-database-J4Z17pjJ61YmVM9LK5jPMx)** - Schema BDD
-- **[📁 User Stories](https://whimsical.com/user-stories-fonctionnal-mapping-GTkoaDv7mHwg8q8h3w5Mt4)** - User Stories
-- **[📁 Guides Utilisateur](docs/documentations/guide/README.md)** - Guides pour les utilisateurs finaux
-
-## 🔗 Liens utiles
-
-- [Documentation technique](docs/documentations/technical/)
-- [Guides utilisateur](docs/documentations/USER_GUIDES.md)
-- [Guide administrateur](docs/documentations/ADMIN_GUIDE.md)
-- [📝 Contribution](CONTRIBUTING.md)
-- [🛠️ Guide de développement](CONTRIBUTING.md)
-
-## 🎪 Fonctionnalités
-
-- **Gestion des membres** - Adhésions et suivi
-- **Événements** - Planning et organisation
-- **Paiements** - Gestion des cotisations
-- **Communication** - Newsletter et notifications
-- **Administration** - Interface d'administration complète
+[![Version](https://img.shields.io/badge/version-0.5.9.1-blue)](#)
+[![Rails](https://img.shields.io/badge/Rails-8.1.3-red)](#)
+[![Ruby](https://img.shields.io/badge/Ruby-4.0.10-red)](#)
+[![License](https://img.shields.io/badge/license-MIT-green)](#)
 
 ---
 
-*Application développée avec ❤️ pour Le Circographe*
+## Vocabulaire métier
+
+Le projet utilise un vocabulaire DDD-light strict. **Avant toute contribution, lire :**
+
+- [docs/glossary.md](docs/glossary.md) — lexique canonique (FR/EN), termes interdits.
+- [docs/domain_model.md](docs/domain_model.md) — modèle de domaine (diagramme Mermaid).
+- [docs/payments.md](docs/payments.md) — paiements, lignes, dons.
+
+> Résumé express : `Person` (CRM) ⟶ `User` (compte web, toujours rattaché à une `Person`) ⟶ `Membership` (adhésion annuelle) ⟶ `Contribution` (cotisation cirque) selon une `ContributionFormula`. Les paiements (`Payment`) regroupent une ou plusieurs `PaymentLine` (adhésion, cotisation, don).
+
+---
+
+## Démarrage
+
+```bash
+# Pré-requis : Ruby 4.0.10 (mise/asdf) + SQLite + Foreman
+bundle install
+bin/rails db:prepare
+bin/dev
+```
+
+Application disponible sur `http://localhost:3000`. Letter Opener Web (emails de dev) sur `http://localhost:3000/letter_opener`.
+
+---
+
+## Tests (RSpec only)
+
+Le projet utilise **RSpec uniquement**. Le legacy Minitest (`test/`) a ete retire.
+La stack d'authentification reste **native Rails 8** (pas Devise).
+
+```bash
+bin/rspec spec/services     # RSpec sérialisé pour SQLite
+bin/test                # suite complète + couverture
+bin/test_fast           # models + services (rapide)
+bin/test --no-coverage  # sans SimpleCov
+bin/test_watch          # watch mode via Guard
+bundle exec rubocop --force-exclusion
+```
+
+Avec SQLite, n'exécutez pas plusieurs processus RSpec en parallèle sur la même base `tmp/test.sqlite3`.
+Utilisez `bin/rspec`, `bin/test`, `bin/test_fast` et `bin/test_watch` : ils sérialisent l'accès via un lockfile.
+
+---
+
+## Déploiement
+
+| Environnement | URL | Branche |
+| --- | --- | --- |
+| Development | `http://localhost:3000` | locale |
+| Staging | `https://staging.lecircographe.fr` | `staging` |
+| Production | `https://lecircographe.fr` | `main` |
+
+Déploiement Kamal automatisé via GitHub Actions :
+
+- Push sur `staging` → déploiement staging.
+- Production : workflow `deploy-promote-to-main` (confirmation `PROMOTE`) → merge `staging` dans `main` puis déploiement. Un push sur `main` ne déploie pas.
+
+Fermer ou rouvrir le site sans redéployer ([détails](docs/operations/deployment.md), section 8) :
+
+```bash
+bin/maintenance <enable|disable|status> <production|staging|local>
+```
+
+---
+
+## Pré-requis runtime
+
+- Ruby `4.0.10`
+- Rails `8.1.3`
+- SQLite (multi-base : main / cache / queue / cable)
+- Importmap + Propshaft (pas de Node.js)
+- SolidQueue / SolidCache / SolidCable
+- Docker + Kamal (déploiement)
+
+---
+
+## Documentation
+
+L'index complet de la documentation se trouve dans [`docs/README.md`](docs/README.md). Points d'entrée recommandés :
+
+- [`docs/glossary.md`](docs/glossary.md) — vocabulaire canonique.
+- [`docs/domain/business_logic.md`](docs/domain/business_logic.md) — règles métier.
+- [`docs/architecture/services.md`](docs/architecture/services.md) — catalogue des services.
+- [`docs/development/testing.md`](docs/development/testing.md) — guide TDD.
+- [`docs/operations/deployment.md`](docs/operations/deployment.md) — déploiement Kamal.
+
+---
+
+## Liens externes
+
+- [Documentation Whimsical](https://whimsical.com/circograph-LAUT9hRLjkgEcGkLDKFPKV)
+- [Wireframes](https://whimsical.com/wireframe-content-mapping-HYkmAuT9fc9BdZPB2vUvGc)
+- [Schéma BDD](https://whimsical.com/diagram-database-J4Z17pjJ61YmVM9LK5jPMx)
+- [User Stories](https://whimsical.com/user-stories-fonctionnal-mapping-GTkoaDv7mHwg8q8h3w5Mt4)
+
+---
+
+*Application développée pour Le Circographe.*

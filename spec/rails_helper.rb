@@ -1,14 +1,21 @@
+# frozen_string_literal: true
+
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require 'spec_helper'
-ENV['RAILS_ENV'] ||= 'test'
+ENV['RAILS_ENV'] = 'test'
 require_relative '../config/environment'
 # Prevent database truncation if the environment is production
-abort("The Rails environment is running in production mode!") if Rails.env.production?
+abort('The Rails environment is running in production mode!') if Rails.env.production?
+abort("RSpec must run in test environment, got #{Rails.env}.") unless Rails.env.test?
 require 'rspec/rails'
+require 'view_component/test_helpers'
 # Add additional requires below this line. Rails is not loaded until this point!
 require 'factory_bot_rails'
 require 'shoulda/matchers'
-require 'database_cleaner/active_record'
+# require 'database_cleaner/active_record'  # Commenté - on peut l'ajouter plus tard
+
+# Ensure URL helpers have a default host in tests (needed for *_url helpers)
+Rails.application.routes.default_url_options[:host] ||= 'www.example.com'
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are
@@ -22,7 +29,7 @@ require 'database_cleaner/active_record'
 # of increasing the boot-up time by auto-requiring all files in the support
 # directory. Alternatively, in the individual `*_spec.rb` files, manually
 # require only the support files necessary.
-Dir[Rails.root.join('spec/support/**/*.rb')].sort.each { |f| require f }
+Rails.root.glob('spec/support/**/*.rb').each { |f| require f }
 
 # Checks for pending migrations and applies them before tests are run.
 # If you are not using ActiveRecord, you can remove these lines.
@@ -37,34 +44,48 @@ RSpec.configure do |config|
     Rails.root.join('spec/fixtures')
   ]
 
-  # If you're not using ActiveRecord, or you'd prefer not to run each of your
-  # examples within a transaction, remove the following line or assign false
-  # instead of true.
-  config.use_transactional_fixtures = false
+  # Default to transactions for speed and isolation. Specs that need committed
+  # rows across connections can opt into `:truncate`.
+  config.use_transactional_fixtures = true
+
+  config.before(:suite) do
+    Faker::UniqueGenerator.clear
+  end
+
+  config.before do
+    Faker::UniqueGenerator.clear
+    # Action Controller rate_limit uses Rails.cache; clear so randomized order
+    # cannot trip limits set by another example (Sessions, Admin::Sessions, etc.).
+    Rails.cache.clear
+  end
+
+  config.append_after do
+    ActiveRecord::Base.connection_handler.clear_active_connections!
+  end
 
   # Setup factory_bot
   config.include FactoryBot::Syntax::Methods
+  config.include ViewComponent::TestHelpers, type: :component
 
-  # Setup database cleaner
-  config.before(:suite) do
-    DatabaseCleaner.clean_with(:truncation)
-  end
+  # Exclude :disabled specs
+  config.filter_run_excluding :disabled
 
-  config.before(:each) do
-    DatabaseCleaner.strategy = :transaction
-  end
-
-  config.before(:each, js: true) do
-    DatabaseCleaner.strategy = :truncation
-  end
-
-  config.before(:each) do
-    DatabaseCleaner.start
-  end
-
-  config.after(:each) do
-    DatabaseCleaner.clean
-  end
+  # Setup database cleaner - Commenté pour simplifier
+  # config.before(:suite) do
+  #   DatabaseCleaner.clean_with(:truncation)
+  # end
+  # config.before(:each) do
+  #   DatabaseCleaner.strategy = :transaction
+  # end
+  # config.before(:each, js: true) do
+  #   DatabaseCleaner.strategy = :truncation
+  # end
+  # config.before(:each) do
+  #   DatabaseCleaner.start
+  # end
+  # config.after(:each) do
+  #   DatabaseCleaner.clean
+  # end
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false

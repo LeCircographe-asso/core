@@ -1,0 +1,17 @@
+<%# Fenêtre de l'espace membre, ouverte par data-modal-open (modal_dialogs.js). Les réponses du serveur ne
+    remplacent que son contenu (content_id) : elle reste ouverte en cas d'erreur. locals : id, title, content_id ; contenu dans le bloc. %>
+<dialog id="<%= id %>" class="modal" aria-labelledby="<%= id %>-title">
+  <div class="rounded-2xl bg-white shadow-2xl ring-1 ring-gray-200 max-h-[calc(100dvh-3rem)] overflow-y-auto">
+    <div class="px-6 py-5 border-b border-gray-100 flex items-start justify-between gap-3">
+      <h2 id="<%= id %>-title" class="text-lg font-semibold text-gray-900 pr-2"><%= title %></h2>
+      <form method="dialog">
+        <button type="submit"
+                class="inline-flex h-11 w-11 -my-2 -mr-2 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                aria-label="<%= t("users.space.close") %>">
+          <span class="text-xl leading-none" aria-hidden="true">&times;</span>
+        </button>
+      </form>
+    </div>
+    <div id="<%= content_id %>" class="px-6 py-5"><%= yield %></div>
+  </div>
+</dialog>

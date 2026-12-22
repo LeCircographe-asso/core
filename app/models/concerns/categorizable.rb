@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+# Category names come from the translations (`events.categories`): another association renames them there,
+# the stored keys never change. Membership names live in the catalogue instead (MembershipCategory).
+module Categorizable
+  extend ActiveSupport::Concern
+
+  def category_humanized
+    self.class.category_name(category)
+  end
+
+  class_methods do
+    def category_name(category)
+      I18n.t("#{model_name.plural}.categories.#{category}", default: category.to_s.humanize)
+    end
+  end
+end

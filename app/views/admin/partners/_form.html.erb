@@ -1,0 +1,74 @@
+<%= turbo_frame_tag "modal" do %>
+  <%# Ouverte dès son arrivée dans le frame par auto_modal_controller ; × et Annuler la ferment sans requête. %>
+  <dialog id="partner-modal"
+          class="modal modal-lg"
+          aria-labelledby="partner-modal-title"
+          data-controller="auto-modal"
+          data-auto-modal-close-url-value="<%= admin_partners_path %>"
+          data-action="close->auto-modal#closed turbo:before-cache@document->auto-modal#leave">
+    <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white rounded-xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="partner-modal-title" class="text-lg font-semibold text-gray-900">
+          <%= partner.persisted? ? t("admin.partners.form.edit_title") : t("admin.partners.form.new_title") %>
+        </h2>
+        <form method="dialog">
+          <button type="submit" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="<%= t("admin.partners.form.cancel") %>">✕</button>
+        </form>
+      </div>
+
+      <% if partner.errors.any? %>
+        <div class="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+          <%= partner.errors.full_messages.to_sentence %>
+        </div>
+      <% end %>
+
+      <%= form_with model: [ :admin, partner ], data: { turbo_frame: "_top" }, class: "space-y-4" do |f| %>
+        <%# A rejected upload is not saved yet: it has no URL to preview. %>
+        <% if partner.logo.attached? && partner.logo.blob.persisted? %>
+          <div class="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
+            <%= image_tag partner.logo.variant(resize_to_limit: [ 128, 128 ]), alt: "", class: "max-w-full max-h-full object-contain" %>
+          </div>
+        <% end %>
+
+        <div>
+          <%= f.label :name, t("admin.partners.form.name"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :name, class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :category, t("admin.partners.form.category"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :category, class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :bio, t("admin.partners.form.bio"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :bio, rows: 3, class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :url, t("admin.partners.form.url"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.url_field :url, class: "admin-field" %>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <%= f.label :initials, t("admin.partners.form.initials"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= f.text_field :initials, maxlength: 3, class: "admin-field" %>
+          </div>
+          <div>
+            <%= f.label :logo, t("admin.partners.form.logo"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+            <%= file_picker f.file_field(:logo, accept: "image/*") %>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+            <%= t("admin.partners.form.cancel") %>
+          </button>
+          <%= f.submit partner.persisted? ? t("admin.partners.form.save") : t("admin.partners.form.create"),
+                class: "admin-btn-primary cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

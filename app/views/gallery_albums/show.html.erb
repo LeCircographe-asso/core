@@ -1,0 +1,33 @@
+<% content_for :title, "#{association.name} – #{@album.title}" %>
+<% content_for :description, @album.description.presence&.truncate(160) || t(".meta_description", title: @album.title) %>
+<% content_for :og_image, rails_representation_url(@album.cover_photo.full) if @album.cover_photo %>
+
+<div class="page-container mb-16">
+  <div class="mb-5">
+    <%= link_to page_path("gallery"), class: "inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white hover:underline transition-colors text-shadow-hero" do %>
+      <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
+      <%= t(".back") %>
+    <% end %>
+  </div>
+
+  <header class="public-surface mb-8 space-y-2 p-5 sm:p-8">
+    <h1 class="panel-title"><%= @album.title %></h1>
+    <% if @album.taken_on %>
+      <p class="text-sm text-gray-600"><%= l(@album.taken_on, format: :long) %></p>
+    <% end %>
+    <% if @album.description %>
+      <p class="max-w-2xl text-gray-700"><%= @album.description %></p>
+    <% end %>
+    <% if @album.event&.published? %>
+      <p><%= link_to t(".event_link", name: @album.event.name), event_path(@album.event), class: "text-sm font-medium text-brand-primary hover:underline" %></p>
+    <% end %>
+    <% if @photos.empty? %>
+      <p class="text-gray-600"><%= t(".empty") %></p>
+    <% end %>
+  </header>
+
+  <% if @photos.any? %>
+    <%= render "pages/photo_grid",
+          items: @photos.map { |photo| { thumb: url_for(photo.thumb), full: url_for(photo.full), alt: photo.alt_text } } %>
+  <% end %>
+</div>

@@ -1,81 +1,86 @@
-<% content_for :title, "Gestion des événements" %>
+<% content_for :title, t(".title") %>
 
-<div class="min-h-screen py-6">
-  <div class="max-w-7xl mx-auto">
+<div class="py-6">
+  <div class="page-container-wide">
     <!-- Breadcrumbs -->
     <%= render 'shared/breadcrumbs' %>
     
-    <!-- Header -->
-    <div class="bg-white shadow-lg rounded-lg overflow-hidden mb-6">
-      <div class="bg-gradient-to-r from-[#1F5C55] to-[#194A45] px-6 py-4">
-        <h1 class="text-2xl font-bold text-white">Gestion des événements</h1>
-        <p class="text-white/80 mt-1">Créer et gérer les événements du Circographe</p>
-      </div>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
+      <%= link_to t("admin.events.index.new"), new_admin_event_path, class: "admin-btn-secondary" %>
+    <% end %>
 
+    <div class="surface-card mb-6">
       <div class="p-6">
-        <!-- Statistics -->
-        <div class="mb-6 bg-green-50 p-4 rounded-lg">
-          <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p class="text-green-800 font-medium">
-              <span class="font-bold">Nombre d'événements :</span> <%= @events.count %>
-            </p>
-            <%= link_to new_admin_event_path, class: "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" do %>
-              <i class="fas fa-plus mr-2"></i> Créer un nouvel événement
-            <% end %>
-          </div>
-        </div>
-
-        <!-- Title section -->
-        <h2 class="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Liste des événements</h2>
+        <h2 class="mb-4 border-b border-gray-200 pb-2 text-lg font-semibold text-gray-900"><%= t(".heading", count: @events.size) %></h2>
 
         <!-- Events grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <% @events.each do |event| %>
-            <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-              <div class="p-5">
-                <h3 class="text-lg font-semibold text-gray-900 mb-2"><%= event.title %></h3>
-                
-                <div class="mb-4 space-y-2">
-                  <div class="flex items-center text-sm text-gray-600">
-                    <i class="fas fa-calendar-day mr-2"></i>
-                    <%= event.date.strftime("%d/%m/%Y") %>
+            <%# Le cadre ne sert qu'à retirer la carte après suppression (turbo_stream.remove) : ses liens ouvrent la page entière. %>
+            <%= turbo_frame_tag dom_id(event), target: "_top" do %>
+              <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <div class="p-5">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <h3 class="text-lg font-semibold text-gray-900"><%= event.title %></h3>
+                    <% if event.draft? %>
+                      <span class="shrink-0 inline-flex items-center rounded-full bg-gray-200 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-gray-700"><%= t("admin.events.publication.statuses.draft") %></span>
+                    <% else %>
+                      <span class="shrink-0 inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-green-800"><%= t("admin.events.publication.statuses.published") %></span>
+                    <% end %>
+                  </div>
+
+                  <div class="mb-4 space-y-2">
+                    <div class="flex items-center text-sm text-gray-600">
+                      <i class="fas fa-calendar-day mr-2"></i>
+                      <%= event.date.strftime("%d/%m/%Y") %>
+                    </div>
+                    
+                    <div class="flex items-center text-sm text-gray-600">
+                      <i class="fas fa-clock mr-2"></i>
+                      <%= event.date.strftime("%H:%M") %>
+                    </div>
+                    
+                    <div class="flex items-center text-sm text-gray-600">
+                      <i class="fas fa-users mr-2"></i>
+                      <%= t("event_interests.count", count: event.event_interests.size) %>
+                    </div>
                   </div>
                   
-                  <div class="flex items-center text-sm text-gray-600">
-                    <i class="fas fa-clock mr-2"></i>
-                    <%= event.date.strftime("%H:%M") %>
+                  <% if event.front_desk_open? || event.attendance_list %>
+                    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <% if event.front_desk_open? %>
+                        <%= link_to t("admin.events.index.front_desk"), admin_event_front_desk_path(event), data: { turbo_frame: "_top" },
+                              class: "inline-flex min-h-11 items-center rounded-md bg-brand-primary px-4 text-sm font-medium text-white hover:bg-brand-primary-dark" %>
+                      <% end %>
+                      <% if event.attendance_list %>
+                        <%= link_to t("admin.events.index.attendance_list", count: event.attendance_list.attendances.size),
+                              admin_attendance_list_path(event.attendance_list), data: { turbo_frame: "_top" },
+                              class: "inline-flex min-h-11 items-center text-sm font-medium text-brand-primary underline" %>
+                      <% end %>
+                    </div>
+                  <% end %>
+
+                  <div class="pt-3 border-t border-gray-100">
+                    <%= render "admin/shared/row_actions",
+                        show_path: event_path(event),
+                        show_text: "Voir",
+                        show_data: { turbo_frame: "_top" },
+                        edit_path: edit_admin_event_path(event),
+                        edit_text: "Modifier",
+                        delete_path: admin_event_path(event),
+                        delete_text: "Supprimer",
+                        confirm_delete_text: "Êtes-vous sûr de vouloir supprimer cet événement ?" %>
                   </div>
-                  
-                  <div class="flex items-center text-sm text-gray-600">
-                    <i class="fas fa-users mr-2"></i>
-                    <%= event.users.length %> participant<%= event.users.length > 1 ? 's' : '' %>
-                  </div>
-                </div>
-                
-                <div class="flex justify-between items-center pt-3 border-t border-gray-100">
-                  <%= link_to event_path(event), class: "text-sm text-green-600 hover:text-green-800" do %>
-                    <i class="fas fa-eye mr-1"></i> Voir
-                  <% end %>
-                  
-                  <%= link_to edit_admin_event_path(event), class: "text-sm text-blue-600 hover:text-blue-800" do %>
-                    <i class="fas fa-edit mr-1"></i> Modifier
-                  <% end %>
-                  
-                  <%= button_to admin_event_path(event), method: :delete, class: "text-sm text-red-600 hover:text-red-800", form: { data: { turbo_confirm: "Êtes-vous sûr de vouloir supprimer cet événement ?" } } do %>
-                    <i class="fas fa-trash-alt mr-1"></i> Supprimer
-                  <% end %>
                 </div>
               </div>
-            </div>
+            <% end %>
           <% end %>
         </div>
         
         <% if @events.empty? %>
           <div class="text-center py-10">
-            <p class="text-gray-500">Aucun événement n'a été créé pour le moment.</p>
-            <%= link_to new_admin_event_path, class: "mt-4 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" do %>
-              <i class="fas fa-plus mr-2"></i> Créer votre premier événement
-            <% end %>
+            <p class="text-gray-600"><%= t(".empty") %></p>
+            <%= link_to t(".new"), new_admin_event_path, class: "admin-btn-primary mt-4" %>
           </div>
         <% end %>
       </div>

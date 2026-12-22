@@ -1,204 +1,157 @@
+# frozen_string_literal: true
+
 class Payment < ApplicationRecord
-  belongs_to :user
-  belongs_to :order
-  has_many :product_orders, through: :order # Ajout de la relation product_order
+  include Priceable
+  include Humanizable
+  include Statusable
+  include Dateable
+  include BroadcastsDashboardStats
+
+  attr_accessor :allow_hard_delete
+  # Who makes the change, for the audit log (default: who recorded the payment).
+  attr_accessor :audit_actor
+
+  # Relations — voir docs/domain_model.md et docs/payments.md.
+  belongs_to :person
+  belongs_to :recorded_by, class_name: "User"
+  belongs_to :group_offer, optional: true
+  has_many :payment_lines, dependent: :destroy
   has_many :payment_audit_logs, dependent: :destroy
 
-  enum :status, %i[success pending cancel], default: :pending
-  enum :payment_type, %i[cash credit_card check]
+  enum :status, { success: 0, pending: 1, cancel: 2 }, default: :pending
+  # « unknown » : argent bien reçu, mais personne ne sait plus comment (anciens tableurs). Jamais proposé à la vente.
+  enum :payment_method, { cash: 0, card: 1, cheque: 2, transfer: 3, offered: 4, unknown: 5 }, default: :cash
+
+  validates :offer_reason, presence: true, if: :is_offered?
 
   before_create :generate_uuid
-  after_create :create_audit_log
-  after_update :update_user_membership_if_paid, if: -> { saved_change_to_status? && status == "success" }
-  after_update :createBookOfEntry, if: -> { saved_change_to_status? && status == "success" }
+  # One after_commit for every case: after_create_commit / after_update_commit / after_destroy_commit
+  # with the same method name keep only the last one declared, so a new record was never broadcast.
+  after_commit :broadcast_profile_payments, on: %i[create update],
+                                            if: -> { previously_new_record? || saved_change_to_status? || saved_change_to_total_cents? }
+  # Callbacks legacy supprimés : la création/mise à jour cascade passe désormais par les services People::*.
   after_update :log_status_change, if: -> { saved_change_to_status? }
+  after_update :invalidate_totals_cache, if: -> { saved_change_to_total_cents? }
+  before_destroy :prevent_hard_delete, unless: :allow_hard_delete?
+  before_destroy :invalidate_totals_cache
 
   # Scope to get active (non-cancelled) payments
   scope :active, -> { where.not(status: :cancel) }
+  # Money actually received: an offered payment has a value but brings nothing in.
+  scope :received, -> { success.where.not(payment_method: :offered) }
 
-  # Class method to get total successful payments amount
-  def self.total_successful_amount
-    Rails.cache.fetch("total_successful_payments", expires_in: 1.hour) do
-      where(status: :success).distinct.sum(:payment_amount)
-    end
-  end
 
   # Class method to get total donations
   def self.total_donations
     Rails.cache.fetch("total_donations", expires_in: 1.hour) do
-      where(status: :success).distinct.sum(:donation)
+      received
+        .joins(:payment_lines)
+        .where(payment_lines: { item_type: "Donation" })
+        .sum("payment_lines.amount_cents")
     end
+  end
+
+  # Méthodes utilitaires de présentation — voir docs/payments.md.
+  def payment_type
+    # Déterminer le type de paiement basé sur les payment_lines
+    if payment_lines.memberships.any?
+      "Adhésion"
+    elsif payment_lines.contributions.any? || payment_lines.contribution_formulas.any?
+      "Cotisation"
+    elsif payment_lines.any?
+      # Utiliser la description de la première ligne
+      payment_lines.first.item_description
+    else
+      "Autre"
+    end
+  end
+
+  # Méthodes pour le système d'encaissement
+  # (payment_method_humanized maintenant dans les modules)
+
+  def is_offered?
+    payment_method == "offered"
   end
 
   # Generate a UUID for the payment
   def generate_uuid
-    self.uuid = SecureRandom.uuid
-  end
-
-  # Create an audit log entry for new payments
-  def create_audit_log
-    PaymentAuditLog.log(self, user, "create")
+    self.uuid ||= SecureRandom.uuid
   end
 
   # Log status changes
   def log_status_change
+    return unless saved_change_to_status
+
     change_data = {
       status: {
-        from: status_before_last_save,
+        from: saved_change_to_status.first,
         to: status
       }
     }
-    PaymentAuditLog.log(self, user, "status_change", change_data)
+    PaymentAuditLog.log(self, audit_actor || recorded_by, "status_change", change_data)
 
     # Invalidate cache when status changes
-    Rails.cache.delete("total_successful_payments")
     Rails.cache.delete("total_donations")
   end
 
-  # Handle when user is soft deleted
-  def handle_user_deletion
-    # Instead of destroying the payment or losing the relationship,
-    # we maintain the data but anonymize any personal identifiable information
-    # This preserves payment history while protecting user privacy
-    update_columns(
-      # We keep the payment record but mark it as associated with a deleted user
-      status: :cancel,
-      # Add a note that the user was deleted
-      donation: (donation || 0)
-    )
-
-    # Log the user deletion effect on payment
-    PaymentAuditLog.log(self, nil, "user_deleted")
-
-    # Invalidate cache
-    Rails.cache.delete("total_successful_payments")
+  # Invalidate totals cache when payment amount changes
+  def invalidate_totals_cache
     Rails.cache.delete("total_donations")
   end
 
-  # Check if a payment can be safely canceled
-  def can_cancel?
-    status != "cancel"
+  # Intention explicite requise pour les suppressions physiques résiduelles.
+  # Son journal de paiement part avec lui : l'appelant laisse une trace ailleurs (People::Purger).
+  def hard_delete!
+    self.allow_hard_delete = true
+    destroy!
+  ensure
+    self.allow_hard_delete = false
   end
 
-  # Override destroy method to ensure audit trail
-  def destroy
-    PaymentAuditLog.log(self, Current.user, "delete")
+  # Anonymization for GDPR compliance
+  def anonymize!
+    with_lock do
+      return if anonymized_at.present?
 
-    # Invalidate cache
-    Rails.cache.delete("total_successful_payments")
-    Rails.cache.delete("total_donations")
-
-    super
-  end
-
-  # Check if this payment is related to a membership
-  def membership_related?
-    product_orders.any? do |po|
-      po.product.product_name.include?("Adhésion") ||
-      po.product.product_name.include?("Cotisation")
+      # payments.person_id is NOT NULL: anonymization is a traceability mark,
+      # not a destructive unlink from the owning Person.
+      update!(
+        original_person_identifier: "ANON_#{Digest::SHA256.hexdigest("#{person_id}_#{id}_#{created_at}")}",
+        anonymized_at: Time.current
+      )
     end
   end
 
-  def payment_successful?
-    # Vérifier si la commande a déjà été payée
-    if order.payments.where(status: "success").exists?
-      order.product_orders.each do |product_order|
-        puts "Product name: #{product_order.product.product_name}"
+  scope :anonymized, -> { where.not(anonymized_at: nil) }
 
-        if product_order.product.product_name == "Cotisation 10 séances"
-          puts "Matching product found"
-          BookOfEntry.create!(user_id: self.user_id, product_id: product_order.product.id, remaining: 10, total_entry: 10)
-          puts "Book of Entry created"
-        else
-          puts "Product does not match: #{product_order.product.product_name}"
-        end
-      end
+  private
+
+  def broadcast_profile_payments
+    beneficiary_ids = payment_lines.where.not(person_id: nil).distinct.pluck(:person_id)
+
+    (beneficiary_ids + [ person_id ]).uniq.each do |target_person_id|
+      target_person = target_person_id == person_id ? person : Person.find_by(id: target_person_id)
+      next unless target_person
+
+      broadcast_replace_to(
+        target_person,
+        target: "recent-payments-#{target_person_id}",
+        partial: "shared/recent_payments_list",
+        locals: { person: target_person.reload }
+      )
     end
+
+    broadcast_dashboard_stats
+  rescue => e
+    Rails.logger.warn("[Payment] broadcast skipped: #{e.message}")
   end
 
-
-  def createBookOfEntry
-    # Vérifier si des product_orders existent pour la commande
-    if self.product_orders.empty?
-      puts "Aucun produit associé à cette commande"
-    else
-      self.product_orders.each do |product_order|
-        puts "Product name: #{product_order.product.product_name}"
-      end
-
-      product_order = self.product_orders.first
-      puts "Product name: #{product_order.product.product_name}"
-
-      if product_order.product.product_name == "Cotisation 10 séances"
-        BookOfEntry.create!(user_id: self.user_id, product_id: product_order.product.id, remaining: 10, total_entry: 10)
-        puts "Book of Entry created"
-      end
-    end
+  def allow_hard_delete?
+    ActiveModel::Type::Boolean.new.cast(allow_hard_delete)
   end
 
-
-
-
-  def update_user_membership_if_paid
-    return unless payment_successful?
-
-    membership_type = determine_user_membership
-    return unless membership_type
-
-    user_membership = user.user_memberships.where(status: :active).last
-    if user_membership.nil?
-      # Si l'utilisateur n'a pas d'abonnement actif, on en crée un
-      user_membership = UserMembership.create!(user: user, membership_id: membership_type, start_date: created_at, status: :active)
-      puts "Membership créé"
-    else
-      # Si l'utilisateur a un abonnement actif, on met à jour sa date d'expiration
-      user_membership.update!(membership_id: membership_type)
-      puts "Membership mis à jour"
-    end
-    update_user_membership_end_date(user_membership)
-  end
-
-  def determine_user_membership
-    product_names = product_orders.map { |po| po.product.product_name }.join(", ")
-    circus = Membership.find_by(type_name: :Circus).id
-    basic = Membership.find_by(type_name: :Basic).id
-    no_member = Membership.find_by(type_name: :No_Member).id
-
-    circus_products = [
-      "Adhésion Cirque - Tarif Plein",
-      "Upgrade Basic to Cirque - Tarif Plein",
-      "Upgrade Basic to Cirque - Tarif Réduit",
-      "Cotisation annuelle",
-      "Cotisation trimestrielle",
-      "Cotisation 10 séances",
-      "Pass journée"
-    ]
-
-    return circus if circus_products.any? { |name| product_names.include?(name) }
-    return basic if product_names.include?("Adhésion simple")
-    no_member if product_names.include?("Donation")
-  end
-
-  def determine_end_date(product_name)
-    case product_name
-    when "Cotisation trimestrielle"
-      3.months.from_now
-    when "Pass journée"
-      1.day.from_now
-    when "Donation"
-      nil
-    else
-      1.year.from_now
-    end
-  end
-
-  def update_user_membership_end_date(user_membership)
-    product_name = product_orders.first.product.product_name # Modifié pour prendre le premier produit
-    end_date = determine_end_date(product_name)
-
-    if end_date
-      user_membership.update!(status: :active, end_date: end_date)
-      puts "Mise à jour de l'abonnement pour l'utilisateur #{user.id} avec le type #{product_name}"
-    end
+  def prevent_hard_delete
+    errors.add(:base, "Hard delete is forbidden; use People::PaymentCanceller")
+    throw(:abort)
   end
 end

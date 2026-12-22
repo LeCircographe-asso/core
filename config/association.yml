@@ -1,0 +1,40 @@
+# Identity of the association running this installation: name, contact, address, links.
+# One installation per association (no multi-association): another association copies the
+# project and changes this file. Read everywhere through AssociationProfile (helper `association`).
+# Not here: page texts (config/locales), images (app/assets/images), hosts and servers (config/deploy*.yml).
+shared:
+  name: "Le Circographe"
+  # Home screen of a phone, browser tab of the installed app.
+  short_name: "Circographe"
+  description: "Le Circographe, lieu de cirque vivant, d'entraînement, de rencontres et d'ateliers à Toulouse."
+  email: "contact@lecircographe.fr"
+  # Sender of automatic emails when the environment does not set its own.
+  noreply_email: "no-reply@lecircographe.fr"
+  # Shared Gmail account where the team answers people: the admin's "reply" links open it.
+  # Empty: they open the device's default mail app, so possibly a personal address.
+  gmail_account: "circographe@gmail.com"
+  # Shown in emails and legal pages; links use the environment's own host.
+  website: "lecircographe.fr"
+  # Where the activities take place: contact page, map, events.
+  address:
+    street: "97 bis boulevard de Suisse"
+    postal_code: "31200"
+    city: "Toulouse"
+    country: "France"
+  # Registered office, as listed by INSEE: legal pages and donation receipts.
+  # Empty: the address above is used instead.
+  registered_office:
+    street: "16 rue des Saoulous"
+    postal_code: "31700"
+    city: "Blagnac"
+    country: "France"
+  # Shown in the terms of use. Empty: a placeholder is shown instead.
+  siret: "922 995 162 00018"
+  # Map pin (OpenStreetMap node 11726901184).
+  map:
+    lat: 43.6195896
+    lng: 1.4223463
+  social:
+    facebook: "https://www.facebook.com/lecircographe"
+    instagram: "https://www.instagram.com/lecircographe/"
+    whatsapp: "https://chat.whatsapp.com/HUd6jvELxqVD642vfgVXBq"

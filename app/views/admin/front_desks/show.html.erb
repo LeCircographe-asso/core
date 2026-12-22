@@ -1,0 +1,125 @@
+<% title = visit.event ? t(".event_title", name: visit.event.name) : t(".title") %>
+<% content_for :title, title %>
+
+<div id="front_desk" class="page-container front-desk"
+     data-controller="front-desk-cart"
+     data-front-desk-cart-search-url-value="<%= visit_path(:front_desk, :people) %>"
+     data-front-desk-cart-people-url-value="<%= visit_path(:front_desk, :people) %>"
+     data-front-desk-cart-new-person-url-value="<%= visit_path(:front_desk, :person, action: :new) %>"
+     data-front-desk-cart-add-error-value="<%= t(".add_error") %>"
+     data-front-desk-cart-initial-person-id-value="<%= @initial_person&.id %>"
+     data-front-desk-cart-initial-donation-value="<%= params[:donation].present? %>">
+  <div class="front-desk-intro front-desk-full space-y-4">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner",
+               locals: { title: title, subtitle: visit.event ? t(".event_hint", date: l(visit.date, format: :long)) : t(".subtitle") } do %>
+      <% if visit.event&.attendance_list %>
+        <%= link_to t("admin.front_desks.show.event_list"), admin_attendance_list_path(visit.event.attendance_list), class: "admin-btn-secondary" %>
+      <% end %>
+    <% end %>
+
+    <% @events_today&.each do |event| %>
+      <%= link_to admin_event_front_desk_path(event),
+            class: "surface-card flex min-h-11 items-center justify-between gap-3 p-4 text-sm font-medium text-brand-primary hover:underline" do %>
+        <span><%= t(".event_today", name: event.name) %></span>
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      <% end %>
+    <% end %>
+  </div>
+
+  <section id="front_desk_search" class="surface-card space-y-3 p-4">
+    <label for="front_desk_query" class="block text-sm font-medium text-gray-700"><%= t(".search_label") %></label>
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <input type="search" id="front_desk_query" autocomplete="off" placeholder="<%= t(".search_placeholder") %>"
+             <%= tag.attributes(data: Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS) %>
+             class="admin-field"
+             data-front-desk-cart-target="query" data-action="input->front-desk-cart#search">
+      <% if current_user.can?("members.create") %>
+        <button type="button" class="admin-btn-secondary shrink-0 justify-center"
+                data-action="front-desk-cart#newPerson"><%= t(".new_person") %></button>
+      <% end %>
+    </div>
+    <p class="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800" role="alert" hidden
+       data-front-desk-cart-target="error"></p>
+    <%= turbo_frame_tag "front_desk_search_results", data: { front_desk_cart_target: "results" } %>
+  </section>
+
+  <%= form_with url: visit_path(:front_desk, :checkout), id: "front_desk_cart_form", class: "front-desk-form",
+                data: { action: "change->front-desk-cart#refresh input->front-desk-cart#refresh" } do %>
+    <%= hidden_field_tag "checkout[request_uuid]", SecureRandom.uuid, id: "checkout_request_uuid" %>
+    <p class="front-desk-cart rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600" data-front-desk-cart-target="empty"><%= t(".empty_cart") %></p>
+    <div id="front_desk_cart_rows" class="front-desk-cart space-y-4" data-front-desk-cart-target="rows"></div>
+    <div id="front_desk_errors" class="front-desk-errors"></div>
+
+    <div class="front-desk-payment surface-card grid content-start gap-4 p-5 sm:grid-cols-2 xl:grid-cols-1" aria-labelledby="front-desk-payment-title" role="group" data-controller="offer-fields">
+      <h2 id="front-desk-payment-title" class="col-span-full text-lg font-semibold text-gray-900"><%= t(".payment") %></h2>
+      <%# Visible quand le panier a le bon nombre d'adhésions et que le forfait coûte moins cher. %>
+      <% if @group_offers.any? %>
+        <fieldset class="col-span-full min-w-0 space-y-2" data-front-desk-cart-target="groupOffers" hidden>
+          <legend class="mb-2 text-sm font-medium text-gray-700"><%= t(".group_offer") %></legend>
+          <label class="front-desk-choice">
+            <%= radio_button_tag "checkout[group_offer_id]", "", true, id: nil %>
+            <%= t(".no_group_offer") %>
+          </label>
+          <% @group_offers.each do |offer| %>
+            <label class="front-desk-choice [&[hidden]]:hidden" hidden data-front-desk-cart-target="groupOffer"
+                   data-category-id="<%= offer.membership_category_id %>" data-people-count="<%= offer.people_count %>" data-price-cents="<%= offer.price_cents %>">
+              <%= radio_button_tag "checkout[group_offer_id]", offer.id, false, id: nil, disabled: true %>
+              <span>
+                <%= offer.name %> — <strong><%= euros(offer.price_cents, decimals: true) %></strong>
+                <span class="block text-xs text-gray-600"><%= t(".instead_of") %> <span data-role="usual-price"></span></span>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+
+      <div>
+        <%= label_tag "checkout_payment_method", t(".payment_method"), class: "block text-sm font-medium text-gray-700" %>
+        <%= select_tag "checkout[payment_method]",
+              options_for_select(payment_method_options(offer_permission: "memberships.offer")),
+              id: "checkout_payment_method",
+              class: "admin-field mt-1",
+              data: { offer_fields_target: "paymentMethod", front_desk_cart_target: "paymentMethod", action: "offer-fields#refresh" } %>
+      </div>
+
+      <% if current_user.can?("memberships.offer") %>
+        <div class="hidden" data-offer-fields-target="offerReason">
+          <%= label_tag "checkout_offer_reason", t(".offer_reason"), class: "block text-sm font-medium text-gray-700" %>
+          <%= text_field_tag "checkout[offer_reason]", visit.default_offer_reason, id: "checkout_offer_reason",
+                class: "admin-field mt-1",
+                data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, offer_fields_target: "offerReasonInput" } %>
+          <% if visit.contributions? && !current_user.can?("items.offer") %>
+            <p class="mt-1 text-xs text-gray-500"><%= t(".offer_hint") %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div>
+        <%= label_tag "checkout_donation_euros", t(".donation"), class: "block text-sm font-medium text-gray-700" %>
+        <%= number_field_tag "checkout[donation_euros]", nil, id: "checkout_donation_euros", min: 0, step: "0.01",
+              class: "admin-field mt-1", data: { **Admin::FormBuilder::IGNORE_PASSWORD_MANAGERS, front_desk_cart_target: "donation" } %>
+      </div>
+
+      <% if current_user.can?("memberships.offer") %>
+        <div class="hidden" data-offer-fields-target="donationPaymentMethod">
+          <%= label_tag "checkout_donation_payment_method", t(".donation_payment_method"), class: "block text-sm font-medium text-gray-700" %>
+          <%= select_tag "checkout[donation_payment_method]",
+                options_for_select(payment_method_options.reject { |_, value| value == "offered" }),
+                id: "checkout_donation_payment_method",
+                class: "admin-field mt-1" %>
+          <p class="mt-1 text-xs text-gray-500"><%= t(".donation_payment_method_hint") %></p>
+        </div>
+      <% end %>
+
+      <div class="col-span-full flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:items-end sm:justify-between xl:flex-col xl:items-stretch">
+        <p class="flex items-baseline justify-between gap-3 text-gray-700">
+          <%= t(".total") %> <strong class="text-3xl font-bold tabular-nums text-gray-900" data-front-desk-cart-target="total">0,00 €</strong>
+        </p>
+        <%= submit_tag t(".submit"), disabled: true,
+              class: "w-full cursor-pointer rounded-md bg-brand-primary px-5 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-primary-dark disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto xl:w-full",
+              data: { front_desk_cart_target: "submit", pay_label: t(".submit"), check_in_label: t(".submit_check_in"), offer_label: t(".submit_offer"), turbo_submits_with: t(".submitting") } %>
+      </div>
+    </div>
+  <% end %>
+</div>

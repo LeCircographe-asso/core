@@ -1,0 +1,4 @@
+<p><%= t("mailers.greeting", name: @user.full_name) %></p>
+<p><%= t("mailers.user_mailer.login_email_changed.#{@body_key}_html", new_email: @new_email) %></p>
+<%= email_panel(tone: :warning) do %><%= t("mailers.user_mailer.login_email_changed.not_you") %><% end %>
+<p><%= t("mailers.signature") %></p>

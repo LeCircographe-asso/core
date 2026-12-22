@@ -1,6 +1,13 @@
 {
-  "name": "Circographe",
+  "id": "/",
+  "name": <%= raw association.name.to_json %>,
+  "short_name": <%= raw association.short_name.to_json %>,
   "icons": [
+    {
+      "src": "/icon.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
     {
       "src": "/icon.png",
       "type": "image/png",
@@ -14,9 +21,21 @@
     }
   ],
   "start_url": "/",
+  "display_override": ["standalone", "minimal-ui"],
   "display": "standalone",
   "scope": "/",
-  "description": "Circographe.",
-  "theme_color": "black",
-  "background_color": "black"
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "description": <%= raw association.description.to_json %>,
+  "theme_color": "#1F5C55",
+  "background_color": "#F7F4EE",
+  "categories": ["sports", "education", "lifestyle"],
+  "screenshots": [
+    {
+      "src": "/icon.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "form_factor": "narrow"
+    }
+  ]
 }

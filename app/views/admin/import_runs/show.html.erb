@@ -1,0 +1,71 @@
+<% scope = "admin.import_runs.show" %>
+<% content_for :title, t("#{scope}.title", filename: @run.filename) %>
+<%# Carte d'avancement remplacée en direct, page rechargée à chaque changement d'étape (ImportRun). %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<%= turbo_stream_from @run %>
+
+<div class="bg-gray-50 py-6">
+  <div class="page-container-wide">
+    <%= render "shared/breadcrumbs" %>
+
+    <% details = [ l(@run.created_at, format: :long), @run.user.person&.full_name, t("admin.import_runs.statuses.#{@run.status}"),
+                   ("#{t("#{scope}.years")} : #{@run.years.join(", ")}" if @run.years.any?) ] %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: @run.filename, subtitle: details.compact.join(" · ") } do %><% end %>
+
+    <%= render "admin/import_runs/progress", run: @run %>
+
+    <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="<%= t("#{scope}.filter") %>">
+      <% Admin::ImportRunsController::FILTERS.each do |filter| %>
+        <%= admin_filter_link t("#{scope}.filters.#{filter}"), admin_import_run_path(@run, filter: filter), current: @filter == filter %>
+      <% end %>
+    </nav>
+
+    <div id="import_rows" class="surface-card overflow-x-auto scroll-mt-4">
+      <% if @rows.any? %>
+        <table class="min-w-full divide-y divide-gray-100 text-sm">
+          <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
+            <tr>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.line") %></th>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.person") %></th>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.status") %></th>
+              <th class="px-4 py-2"><%= t("#{scope}.columns.details") %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <% @rows.each do |row| %>
+              <tr id="<%= dom_id(row) %>" class="align-top">
+                <td class="px-4 py-3 tabular-nums text-gray-500"><%= row.line_number %></td>
+                <td class="px-4 py-3">
+                  <% if row.person %>
+                    <%= link_to row.display_name, admin_member_path(row.person), class: "font-medium text-brand-primary hover:underline" %>
+                  <% else %>
+                    <span class="font-medium text-gray-900"><%= row.display_name %></span>
+                  <% end %>
+                  <p class="text-xs text-gray-500"><%= [ row.data["member_number"], row.data["email"], row.data["phone"] ].compact_blank.join(" · ") %></p>
+                </td>
+                <td class="whitespace-nowrap px-4 py-3"><%= t("admin.import_runs.row_statuses.#{row.status}") %></td>
+                <td class="px-4 py-3">
+                  <% if row.message %><p class="text-gray-700"><%= row.message %></p><% end %>
+                  <% if row.resolved_by_user %>
+                    <p class="text-xs text-gray-500"><%= t("#{scope}.resolved_by", name: row.resolved_by_user.person&.full_name, date: l(row.resolved_at, format: :short)) %></p>
+                  <% end %>
+                  <% if row.rejected? %>
+                    <%= link_to t("#{scope}.correct"), edit_admin_import_row_correction_path(row),
+                          class: "mt-2 inline-flex items-center gap-1 rounded border border-brand-primary/30 bg-white px-2 py-1 text-xs font-medium text-brand-primary hover:bg-brand-primary/5" %>
+                  <% end %>
+                  <% if row.conflict? %>
+                    <%= render "admin/import_runs/arbitration", row: row %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="px-6 py-8 text-sm text-gray-500"><%= t("#{scope}.empty") %></p>
+      <% end %>
+    </div>
+
+    <%= render "admin/shared/pagination", pagy: @pagy %>
+  </div>
+</div>

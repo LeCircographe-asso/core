@@ -1,8 +1,117 @@
-# Omakase Ruby styling for Rails
-inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+# Rails 8 Omakase baseline + Ezam overrides (non-redundant only)
+# Unique rules baseline: rubocop-rails-omakase only (no extra inherit_yaml).
+inherit_gem:
+  rubocop-rails-omakase: rubocop.yml
 
-# Overwrite or add rules to create your own house style
-#
-# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
-# Layout/SpaceInsideArrayLiteralBrackets:
-#   Enabled: false
+AllCops:
+  NewCops: enable
+  SuggestExtensions: false
+  TargetRubyVersion: 4.0.10
+  TargetRailsVersion: 8.1.3
+  Exclude:
+    # Permanent / operational
+    - 'bin'
+    # Temporary: noisy generated DB Ruby (revisit if we lint migrations selectively)
+    - 'db/**/*.rb'
+    # Temporary: RuboCop autocorrect can corrupt ERB templates
+    - '**/*.erb'
+    # Permanent / operational
+    - 'vendor/**/*'
+    - 'tmp/**/*'
+    - '.bundle/**/*'
+    - 'test/**/*'
+
+# Ezam override kept on purpose (not enforced by Omakase)
+Layout/EndOfLine:
+  EnforcedStyle: lf
+
+# Phase 2 Batch 1 — LOW: Gemfile gem order within groups (non-domain)
+Bundler/OrderedGems:
+  Enabled: true
+Bundler/DuplicatedGem:
+  Enabled: true
+
+# Lot B2 — Omakase disables the Rails department by default except a few test-only
+# cops (e.g. AssertNot). We selectively enable high-value Rails cops here; add
+# incrementally to avoid churn (see docs/development/testing.md).
+Rails/HttpStatus:
+  Enabled: true
+Rails/Output:
+  Enabled: true
+Rails/Delegate:
+  Enabled: true
+Rails/StrongParametersExpect:
+  Enabled: true
+Rails/PluralizationGrammar:
+  Enabled: true
+Rails/UniqBeforePluck:
+  Enabled: true
+Rails/Pluck:
+  Enabled: true
+Rails/WhereEquals:
+  Enabled: true
+Rails/Present:
+  Enabled: true
+Rails/SkipsModelValidations:
+  Enabled: true
+Rails/HelperInstanceVariable:
+  Enabled: true
+Rails/I18nLocaleTexts:
+  Enabled: true
+Performance/RedundantEqualityComparisonBlock:
+  Enabled: true
+Performance/CollectionLiteralInLoop:
+  Enabled: true
+Performance/MapMethodChain:
+  Enabled: true
+Performance/Sum:
+  Enabled: true
+Performance/Detect:
+  Enabled: true
+
+# Phase audit metrics (conservative thresholds to avoid CI churn)
+Metrics/ClassLength:
+  Enabled: true
+  Max: 320
+  Include:
+    - 'app/models/person.rb'
+    - 'app/controllers/admin/users_controller.rb'
+    - 'app/controllers/admin/payments_controller.rb'
+    - 'app/services/member_numbers.rb'
+  Exclude:
+    - 'app/views/**/*'
+Metrics/ModuleLength:
+  Enabled: true
+  Max: 220
+  Include:
+    - 'app/models/person.rb'
+    - 'app/controllers/admin/users_controller.rb'
+    - 'app/controllers/admin/payments_controller.rb'
+    - 'app/services/member_numbers.rb'
+Metrics/MethodLength:
+  Enabled: true
+  Max: 45
+  Include:
+    - 'app/models/person.rb'
+    - 'app/controllers/admin/users_controller.rb'
+    - 'app/controllers/admin/payments_controller.rb'
+    - 'app/services/member_numbers.rb'
+Metrics/BlockLength:
+  Enabled: true
+  Max: 60
+  Include:
+    - 'app/models/person.rb'
+    - 'app/controllers/admin/users_controller.rb'
+    - 'app/controllers/admin/payments_controller.rb'
+    - 'app/services/member_numbers.rb'
+  Exclude:
+    - 'config/routes.rb'
+    - 'spec/**/*'
+Metrics/AbcSize:
+  Enabled: true
+  Max: 60
+  Include:
+    - 'app/models/person.rb'
+    - 'app/controllers/admin/users_controller.rb'
+    - 'app/controllers/admin/payments_controller.rb'
+    - 'app/services/member_numbers.rb'

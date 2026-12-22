@@ -1,0 +1,31 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-2xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: @person.full_name } do %><% end %>
+
+    <div class="surface-card">
+      <div class="p-6">
+        <%= form_with scope: :account, url: admin_member_account_path(@person), method: :patch, class: "space-y-6",
+                                data: { turbo_confirm: t(".confirm", name: @person.full_name) } do |form| %>
+          <p class="text-sm text-gray-600"><%= t(".current_email", email: @user.email_address) %></p>
+
+          <div>
+            <%= form.label :email_address, t(".new_email"), class: "block text-sm font-medium text-gray-700" %>
+            <%= form.email_field :email_address, value: params.dig(:account, :email_address), required: true, autocomplete: "off",
+                class: "admin-field mt-1" %>
+            <p class="mt-1 text-sm text-gray-500"><%= t(".hint") %></p>
+          </div>
+
+          <div class="flex justify-end space-x-3">
+            <%= link_to t(".cancel"), admin_member_path(@person),
+                class: "admin-btn-secondary" %>
+            <%= form.submit t(".submit"),
+                class: "admin-btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

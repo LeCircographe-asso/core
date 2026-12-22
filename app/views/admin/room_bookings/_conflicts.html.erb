@@ -1,0 +1,16 @@
+<% if conflicts.any? %>
+  <div class="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+    <p class="font-medium"><%= t("room_bookings.conflicts.title") %></p>
+    <ul class="mt-1 list-disc space-y-1 pl-5">
+      <% conflicts.each do |conflict| %>
+        <li>
+          <% if conflict.kind == :booking %>
+            <%= link_to room_booking_conflict_label(conflict), admin_room_booking_path(conflict.record), class: "underline" %>
+          <% else %>
+            <%= room_booking_conflict_label(conflict) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

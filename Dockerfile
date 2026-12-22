@@ -8,43 +8,49 @@
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=3.2.5
+ARG RUBY_VERSION=4.0.10
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
 WORKDIR /rails
 
 # Install base packages optimisées pour VPS Ionos Linux M
-RUN apt-get update -qq && \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update -qq && \
     apt-get install --no-install-recommends -y \
     curl \
     libjemalloc2 \
     libvips \
-    sqlite3 \
-    && rm -rf /var/lib/apt/lists /var/cache/apt/archives
+    libyaml-0-2 \
+    rclone \
+    sqlite3
 
 # Set bundle configuration (RAILS_ENV will be set at runtime via Kamal)
 ENV BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development"
+    BUNDLE_WITHOUT="development:test"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
 # Layer 1: Install Bundler (changes rarely)
-RUN gem install bundler:2.5.23
+RUN gem install bundler:4.0.20
 
 # Layer 2: Install system dependencies (changes rarely)
-RUN apt-get update -qq && \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update -qq && \
     apt-get install --no-install-recommends -y \
     build-essential \
     git \
-    pkg-config \
-    && rm -rf /var/lib/apt/lists /var/cache/apt/archives
+    libyaml-dev \
+    pkg-config
 
 # Layer 3: Install gems (changes when Gemfile changes)
 COPY Gemfile Gemfile.lock ./
-RUN bundle install --jobs 4 && \
+RUN --mount=type=cache,target=/usr/local/bundle/cache,sharing=locked \
+    bundle install --jobs 4 && \
     rm -rf ~/.bundle/ \
     "${BUNDLE_PATH}"/ruby/*/cache \
     "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git \
@@ -59,11 +65,14 @@ COPY . .
 RUN bundle exec bootsnap precompile app/ lib/
 
 # Layer 6: Precompile assets (depends on code and assets)
-# Use production mode for optimized assets (per Rails best practices)
-# The actual runtime environment (staging/production) is set via RAILS_ENV at container startup
 RUN SECRET_KEY_BASE="a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2" \
-    RAILS_ENV=production \
-    ./bin/rails assets:precompile
+    RAILS_ENV=staging \
+    ./bin/rails assets:precompile && \
+    rm -rf "${BUNDLE_PATH}"/ruby/*/gems/tailwindcss-ruby-*/exe
+
+# Only these folders are writable by the app user (uid 1000). Done here because a chown in the final
+# stage would store every file a second time. The CSS compiler removed above only serves the build.
+RUN chown -R 1000:1000 db log storage tmp
 
 # Final stage for app image
 FROM base
@@ -79,7 +88,7 @@ COPY --from=build /rails /rails
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
     mkdir -p /app/log /app/tmp/pids && \
-    chown -R rails:rails db log storage tmp /app/log /app/tmp
+    chown -R rails:rails /app/log /app/tmp
 USER 1000:1000
 
 # Entrypoint prepares the database.

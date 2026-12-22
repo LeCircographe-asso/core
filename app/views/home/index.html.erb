@@ -1,69 +1,128 @@
-<% content_for :title, "Le Circographe - Accueil" %>
-<% content_for :background_image, "background_temp.webp" %>
+<% content_for :title, t("views.home.index.page_title") %>
+<% content_for :description, t("views.home.index.meta_description") %>
+<% content_for :background_image, "background.webp" %>
+<%# The title is drawn at the first paint: without its font it wraps on two lines, then jumps back to one. %>
+<% content_for :head, preload_link_tag("fonts/Circographe-Regular.woff") %>
 
-<!-- Main container with proper spacing for parallax effect -->
-<div class="relative w-full">
+<div class="relative w-full" data-home-animations-scope>
+  <section class="relative flex min-h-[calc(100dvh-3.6rem)] w-full flex-col items-center justify-start px-4 pt-[4.5rem] pb-16 text-center sm:min-h-[calc(100dvh-4.2rem)] sm:px-6 sm:pt-28 sm:pb-20 md:px-10 md:pt-[min(7.5rem,13vh)] lg:px-12">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-black/10"></div>
 
-    <!-- The main content -->
-    <div id="content" class="relative w-full flex flex-col items-center justify-start text-center px-2 sm:px-6">
-
-        <!-- Large empty space at the top -->
-        <div class="h-36 sm:h-45"></div>
-
-        <!-- Main title with more responsive sizing -->
-        <h1 id="title" class="font-circographe text-5xl sm:text-6xl md:text-7xl font-bold text-white opacity-0 transition-opacity duration-500 mx-2 sm:mx-4 break-words p-2 sm:p-4 rounded">Le Circographe</h1>
-
-        <!-- Large space between title and button - reduced to h-32 -->
-        <div class="h-24 sm:h-32"></div>
-
-        <!-- Button with large space after the title -->
-        <div class="main-button opacity-0 transition-opacity duration-500">
-            <%= link_to "Découvrir l'association", page_path('association'),
-                class: "px-6 sm:px-8 py-3 sm:py-4 text-lg sm:text-xl font-semibold text-gray-800 bg-white border border-gray-300 rounded-full hover:bg-gray-100 shadow-md" %>
-        </div>
-
-        <!-- Animated arrow scrolling to main content -->
-        <div class="mt-12 sm:mt-20 opacity-0 transition-opacity duration-500 scroll-arrow-container">
-            <a href="#main-content" class="scroll-arrow">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-12 sm:w-14 h-12 sm:h-14 text-white">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                </svg>
-            </a>
-        </div>
-
-        <!-- Space before content, reduced to h-32 -->
-        <div class="h-24 sm:h-32"></div>
-
-        <!-- Contents section with reduced padding on mobile -->
-        <div id="main-content" class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-32 max-w-4xl mb-12 sm:mb-24 opacity-0 transition-opacity duration-500 bg-white/80 p-3 sm:p-8 rounded-lg shadow-lg">
-
-            <!-- Article (without white background) -->
-            <div class="p-2 sm:p-4 flex flex-col">
-                <%= render "shared/event_card", event: @events.last if @events.present? %>
-            </div>
-
-            <!-- Schedules -->
-            <div>
-                <% @horaires = Rails.cache.fetch("opening_hours") || OpeningHoursHelper.default_opening_hours %>
-                <%= render 'shared/opening_hours' %>
-            </div>
-        </div>
-        <div class="flex justify-center items-center w-full mt-6 map opacity-0 transition-opacity duration-500 bg-white/80 p-2 sm:p-6 rounded-lg shadow-lg" id="map">
-            <div class="w-full overflow-hidden rounded-lg">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d858.7320762106817!2d1.422364267936696!3d43.618639564522674!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12aebb1b7b5096ef%3A0x710f3096ea206f0!2sLe%20Circographe!5e0!3m2!1sfr!2sfr!4v1745437455061!5m2!1sfr!2sfr" width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
-        </div>
-        <!-- Extra space before the footer, less on mobile -->
-        <div class="h-16 sm:h-24"></div>
+    <div class="relative flex w-full max-w-full min-w-0 flex-col items-center gap-5 -translate-y-3 sm:gap-7 sm:-translate-y-8 md:gap-8">
+      <p class="hero-kicker w-full max-w-full px-2 text-xs font-semibold uppercase leading-normal tracking-[0.2em] text-white/75 text-shadow-hero text-balance [overflow-wrap:anywhere] sm:px-0 sm:text-sm sm:tracking-[0.38em]">
+        <%= t("views.home.index.kicker") %>
+      </p>
+      <h1 id="title" class="home-hero-title font-circographe w-full max-w-[min(100%,52rem)] min-w-0 whitespace-normal break-words text-[clamp(2.75rem,9vw+1rem,6rem)] font-bold text-white max-sm:tracking-[0.02em] tracking-[0.05em] md:tracking-[0.07em] leading-[1.05] sm:leading-[1.06] [.dyslexic-font-enabled_&]:text-[clamp(1.75rem,8vw+0.25rem,5rem)] [.dyslexic-font-enabled_&]:tracking-normal! text-shadow-hero">
+        <span class="home-hero-title-word">Le</span>
+        <span class="home-hero-title-word">Circographe</span>
+      </h1>
+      <p class="hero-intro max-w-[min(100%,30rem)] px-2 text-sm leading-normal text-white/90 sm:px-0 sm:text-base md:text-lg">
+        <%= t("views.home.index.intro") %>
+      </p>
     </div>
+
+    <div class="main-button relative mt-8 flex w-full max-w-sm flex-col items-stretch gap-3 sm:mt-10 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
+      <%= link_to t("views.home.index.discover_association"), page_path('association'),
+                  class: "inline-flex w-full min-w-0 items-center justify-center rounded-full border-2 border-white/60 bg-white/18 px-5 py-3 text-base font-medium text-white shadow-md backdrop-blur-sm transition-colors duration-300 hover:border-brand-primary hover:bg-brand-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary sm:w-auto sm:min-w-[15rem] sm:px-8 sm:py-4 sm:text-lg" %>
+      <%= link_to t("views.home.index.see_opening_hours"), "#opening-hours",
+                  data: { controller: "smooth-scroll", action: "smooth-scroll#go" },
+                  class: "inline-flex w-full min-w-0 items-center justify-center rounded-full border-2 border-white/60 bg-white/10 px-5 py-3 text-base font-medium text-white backdrop-blur-sm transition-colors duration-300 hover:border-brand-accent hover:bg-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent sm:w-auto sm:min-w-[15rem] sm:px-8 sm:py-4 sm:text-lg" %>
+    </div>
+
+    <%# Fenêtre basse : la flèche descend, puis disparaît quand elle passerait sur les boutons. %>
+    <%= render "shared/scroll_hint_arrow", section_id: "opening-hours", position_class: "absolute bottom-6 left-1/2 -translate-x-1/2 sm:bottom-28 md:bottom-32 sm:[@media(max-height:780px)]:bottom-4! [@media(max-height:600px)]:hidden! sm:max-[843px]:[@media(max-height:660px)]:hidden!" %>
+
+  </section>
+
+  <section class="w-full px-4 sm:px-6 lg:px-8 flex justify-center">
+    <div class="mt-12 w-full max-w-5xl space-y-6 sm:mt-16 wide:max-w-6xl">
+      <section class="relative bg-transparent" aria-labelledby="community-highlights">
+        <h2 id="community-highlights" class="sr-only"><%= t("views.home.index.key_information") %></h2>
+
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" data-gsap-reveal>
+          <article class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#0C2F2B] via-brand-primary-dark to-brand-primary text-white shadow-2xl p-5 sm:p-8 lg:p-10" data-gsap-reveal-item>
+            <%= render "shared/exceptional_closure_ribbon" if @exceptional_closure&.in_effect? %>
+            <header class="space-y-2 sm:space-y-3 text-center lg:text-left">
+              <p class="text-sm leading-normal uppercase tracking-[0.35em] text-white"><%= t("views.home.index.hours_eyebrow") %></p>
+              <h2 id="opening-hours" class="panel-title text-white"><%= t("views.home.index.hours_heading") %></h2>
+              <p class="mx-auto max-w-2xl text-base leading-normal text-white lg:mx-0">
+                <%= t("views.home.index.hours_intro") %>
+              </p>
+            </header>
+
+            <%# Aujourd'hui en grand : la question qu'on se pose en arrivant. Une fermeture exceptionnelle l'annonce déjà dans la liste. %>
+            <% today, today_hours = @opening_hours.to_a.find { |day, _hours| day.to_s == OpeningHour.today_key } %>
+            <% if today && !@exceptional_closure&.in_effect? %>
+              <p class="mt-5 rounded-[20px] bg-white px-4 py-4 text-gray-900 shadow-xl sm:mt-7 sm:px-6 sm:py-5" data-today-hours>
+                <span class="block text-lg font-semibold leading-normal"><%= t("views.home.index.today", day: today) %></span>
+                <span class="block text-[clamp(1.75rem,9vw,2.25rem)] font-bold leading-tight tabular-nums text-brand-primary sm:text-5xl"><%= today_hours.to_s.casecmp?("fermé") ? t("views.shared.opening_hours.closed") : today_hours %></span>
+              </p>
+            <% end %>
+            <div class="<%= @exceptional_closure&.in_effect? ? "mt-5 sm:mt-7" : "mt-3" %> overflow-hidden rounded-[20px] bg-white py-2 text-gray-900 shadow-xl">
+              <%= render "shared/opening_hours", schedule: @opening_hours, large: true, show_freshness: true, closure: @exceptional_closure %>
+            </div>
+
+            <section class="relative mt-4 rounded-[20px] border border-white/20 bg-white/10 p-4 text-left shadow-lg backdrop-blur-sm"
+                     data-controller="pwa-install"
+                     data-pwa-install-target="container"
+                     hidden>
+              <button type="button"
+                      class="absolute top-1 right-1 inline-flex size-11 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      data-action="pwa-install#dismiss"
+                      aria-label="<%= t("views.home.index.install.dismiss") %>">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/>
+                </svg>
+              </button>
+              <p class="pr-10 text-xs leading-normal uppercase tracking-[0.32em] text-white/70"><%= t("views.home.index.install.eyebrow") %></p>
+              <h3 class="mt-2 text-lg font-semibold text-white"><%= t("views.home.index.install.heading") %></h3>
+              <p class="mt-2 text-sm leading-6 text-white/85">
+                <%= t("views.home.index.install.body") %>
+              </p>
+              <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <button type="button"
+                        class="inline-flex items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-brand-primary-dark transition-colors duration-300 hover:bg-[#F7F4EE]"
+                        data-action="pwa-install#install"
+                        data-pwa-install-target="button">
+                  <%= t("views.home.index.install.button") %>
+                </button>
+                <p class="text-xs leading-5 text-white/70" data-pwa-install-target="status">
+                  <%= t("views.home.index.install.status") %>
+                </p>
+              </div>
+              <div class="mt-4 rounded-2xl bg-white/12 p-3 text-sm leading-6 text-white/90"
+                   data-pwa-install-target="iosHelp"
+                   hidden>
+                <%= t("views.home.index.install.ios_help_html") %>
+              </div>
+            </section>
+          </article>
+
+          <%# Aussi haut que les horaires sur ordinateur. %>
+          <turbo-frame id="events_upcoming" loading="lazy" src="<%= upcoming_events_path %>" target="_top" class="flex flex-col [&>.event-poster]:flex-1" data-gsap-reveal-item>
+            <%= render "home/upcoming_events", events: @upcoming_events %>
+          </turbo-frame>
+        </div>
+      </section>
+      <section class="public-surface flex flex-col gap-6 p-6 text-center sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:text-left" aria-labelledby="find-us">
+        <div class="space-y-2">
+          <h2 id="find-us" class="panel-title"><%= t("views.home.index.find_us") %></h2>
+          <address class="text-xl font-bold not-italic leading-snug text-gray-900 sm:text-2xl"><%= association.street %><br><%= association.postal_code %> <%= association.city %></address>
+          <p class="max-w-xl text-base leading-normal text-gray-900 max-lg:mx-auto"><%= t("views.home.index.find_us_body") %></p>
+        </div>
+        <div class="flex shrink-0 flex-col gap-3 text-center">
+          <%= link_to t("views.home.index.map_and_access"), page_path("contact_us", anchor: "map"), class: "btn-primary justify-center" %>
+          <%= link_to t("views.home.index.self_management_cta"), page_path("association", anchor: "fonctionnement"), class: "btn-tertiary justify-center" %>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <div class="h-16 sm:h-24"></div>
 </div>
 
-<style>
-  /* Add a light text shadow to improve readability over background */
+<style nonce="<%= content_security_policy_nonce %>">
   #title {
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
   }
 </style>
-
-
-

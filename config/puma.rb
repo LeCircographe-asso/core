@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # This configuration file will be evaluated by Puma. The top-level methods that
 # are invoked here are part of Puma's configuration DSL. For more information
 # about methods provided by the DSL, see https://puma.io/puma/Puma/DSL.html.
@@ -35,6 +37,10 @@ plugin :tmp_restart
 # Run the Solid Queue supervisor inside of Puma for single-server deployments
 plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 
+# Réplication continue de storage/production.sqlite3 vers Scaleway Object Storage (S3-compatible) — prod uniquement,
+# activé explicitement via env (voir config/deploy.production.yml). Pas en staging (BDD volatile).
+plugin :litestream if ENV["LITESTREAM_REPLICATE_IN_PUMA"]
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
@@ -42,3 +48,4 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 # Specify the `port` to listen on (defaults to 3000, configurable via PORT env var)
 # Note: With Rails 8 + Thruster, Puma runs on 3000 and Thruster proxies on PORT (80)
 port ENV.fetch("PORT", 3000)
+bind "tcp://0.0.0.0:3000"

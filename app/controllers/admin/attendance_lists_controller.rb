@@ -1,72 +1,130 @@
+# frozen_string_literal: true
+
 module Admin
   class AttendanceListsController < BaseController
-    before_action :set_attendance_list, only: [ :show, :edit, :update, :destroy ]
+    # Supprimer une liste efface toutes ses présences (dont le registre d'un événement) : réservé aux admins.
+    # L'accueil garde créer, modifier, ajouter et retirer une présence.
+    require_permission "attendance_lists.delete", only: :destroy
+    before_action :set_attendance_list, only: %i[show edit update destroy]
     before_action :set_breadcrumbs
 
     def index
-      @attendance_list = AttendanceList.all.order(created_at: :desc)
-      add_breadcrumb "Listes de présence", nil
-    end
+      scope = AttendanceList.all
 
-    def new
-      add_breadcrumb "Listes de présence", admin_attendance_lists_path
-      add_breadcrumb "Nouvelle liste", nil
+      # Filter by list_type (training/event/meeting)
+      scope = scope.where(list_type: params[:list_type]) if params[:list_type].present?
+
+      # Search by name
+      if params[:search].present?
+        search_term = "%#{params[:search]}%"
+        scope = scope.where("name LIKE ? COLLATE NOCASE", search_term)
+      end
+
+      # Filter by status
+      scope = scope.where(status: params[:status]) if params[:status].present?
+
+      # Filter by month (on start_date)
+      if params[:month].present?
+        begin
+          month = Date.parse("#{params[:month]}-01")
+          scope = scope.where(start_date: month.in_time_zone.all_month)
+        rescue Date::Error
+          # Invalid month format, skip filter
+        end
+      end
+
+      # Sort by start_date (default desc = most recent first)
+      sort = params[:sort] == "asc" ? :asc : :desc
+      scope = scope.order(start_date: sort)
+
+      # Pagination
+      @pagy, @attendance_list = pagy(scope, limit: 20)
+
+      add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.lists"), nil
     end
 
     def show
-      add_breadcrumb "Listes de présence", admin_attendance_lists_path
+      add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.lists"), admin_attendance_lists_path
       add_breadcrumb @attendance_list.name, nil
     end
 
+    def new
+      add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.lists"), admin_attendance_lists_path
+      add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.new_list"), nil
+    end
+
     def edit
-      add_breadcrumb "Listes de présence", admin_attendance_lists_path
+      add_breadcrumb I18n.t("breadcrumbs.admin.attendance_lists.lists"), admin_attendance_lists_path
       add_breadcrumb @attendance_list.name, admin_attendance_list_path(@attendance_list)
-      add_breadcrumb "Modifier", nil
+      add_breadcrumb I18n.t("breadcrumbs.admin.common.edit"), nil
     end
 
     def create
-      attendance_list = AttendanceList.new(attendance_list_params)
+      creator = AttendanceLists::Creator.new(
+        name: attendance_list_params[:name],
+        status: attendance_list_params[:status],
+        list_type: attendance_list_params[:list_type],
+        start_date: attendance_list_params[:start_date],
+        created_by_id: Current.user.id
+      )
 
-      # Set default start date to current time if not provided
-      attendance_list.start_date = Time.current if attendance_list.start_date.blank?
+      result = creator.call
 
-      # Set end date to end of the day
-      attendance_list.end_date = attendance_list.start_date.change(hour: 23, min: 59, sec: 59)
-
-      if attendance_list.save
-        redirect_to admin_attendance_lists_path, notice: "Liste de présence créée avec succès !"
+      if result.success?
+        redirect_to admin_attendance_lists_path, notice: result.message
       else
-        flash.now[:error] = "Erreur lors de la création de la liste : #{attendance_list.errors.full_messages.join(', ')}"
-        render :new, status: :unprocessable_entity
+        flash.now[:error] = result.message
+        render :new, status: :unprocessable_content
       end
     end
 
     def update
-      if @attendance_list.update(attendance_list_params)
-        redirect_to admin_attendance_lists_path, notice: "Liste de présence mise à jour avec succès !"
+      updater = AttendanceLists::Updater.new(
+        attendance_list_id: @attendance_list.id,
+        name: attendance_list_params[:name],
+        status: attendance_list_params[:status],
+        list_type: attendance_list_params[:list_type],
+        start_date: attendance_list_params[:start_date],
+        updated_by_id: Current.user.id
+      )
+
+      result = updater.call
+
+      if result.success?
+        redirect_to admin_attendance_lists_path, notice: result.message
       else
-        flash.now[:error] = "Erreur lors de la mise à jour de la liste : #{@attendance_list.errors.full_messages.join(', ')}"
-        render :edit, status: :unprocessable_entity
+        flash.now[:error] = result.message
+        render :edit, status: :unprocessable_content
       end
     end
 
     def destroy
-      @attendance_list.destroy
-      redirect_to admin_attendance_lists_path, notice: "La liste a été supprimée avec succès."
+      deleter = AttendanceLists::Deleter.new(
+        attendance_list_id: @attendance_list.id,
+        deleted_by_id: Current.user.id
+      )
+
+      result = deleter.call
+
+      if result.success?
+        redirect_to admin_attendance_lists_path, notice: result.message
+      else
+        redirect_to admin_attendance_lists_path, alert: result.message
+      end
     end
 
     private
 
     def set_attendance_list
-      @attendance_list = AttendanceList.find(params[:id])
+      @attendance_list = AttendanceList.find(params.expect(:id))
     end
 
     def attendance_list_params
-      params.require(:attendance_list).permit(:name, :status, :list_type, :start_date)
+      params.expect(attendance_list: %i[name status list_type start_date])
     end
 
     def set_breadcrumbs
-      # No need to add dashboard breadcrumb as it's already in the partial
+      add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
     end
   end
 end

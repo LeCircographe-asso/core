@@ -1,12 +1,17 @@
 # Configuration Kamal pour Staging - VPS Ionos Linux M
 service: circographe-staging
+# org/repo only — registry.server (ghcr.io) prefixes this; avoid ghcr.io/ghcr.io/... in image refs.
 image: lecircographe-asso/circographe-staging
+
+# Le conteneur web doit boot vite ; les migrations passent via db:prepare au démarrage.
+deploy_timeout: 180
 
 # Serveur VPS Ionos
 servers:
   web:
     hosts:
-      - <%= ENV['STAGING_SERVER_IP'] %>
+      # Requires STAGING_SERVER_IP (GitHub Actions: vars.STAGING_SERVER_IP; locally: export before kamal)
+      - <%= ENV.fetch("STAGING_SERVER_IP") %>
 
 # Configuration SSH pour Kamal
 ssh:
@@ -15,7 +20,7 @@ ssh:
 # Credentials for your image host
 registry:
   server: ghcr.io
-  username: LeCircographe-asso
+  username: AkaKwak
   password:
     - KAMAL_REGISTRY_PASSWORD
 
@@ -35,21 +40,75 @@ env:
     PORT: 80  # ← FORCER Puma à écouter sur port 80
     STAGING_MODE: true
     STAGING_AUTH: true
-    STAGING_PASSWORD: <%= ENV['STAGING_PASSWORD'] %>
+    # YAML entre apostrophes : aucune séquence d'échappement, seule l'apostrophe se double.
+    STAGING_PASSWORD: '<%= ENV.fetch("STAGING_PASSWORD", "").gsub("'", "''") %>'
+    PUBLIC_REGISTRATION_ENABLED: false
+    ROOM_BOOKING_ENABLED: false
+    # HD originals go to the staging bucket; false keeps them on the staging disk. Production always uses its bucket.
+    ARCHIVE_BUCKET_ENABLED: true
+    # Adresse d'expédition des mails staging : doit être validée sur le compte Mailjet perso
+    # utilisé en sandbox (voir config/environments/staging.rb). Pas un secret, juste une adresse
+    # email — mais pas de valeur par défaut fiable ici (dépend du compte Mailjet utilisé), à définir
+    # explicitement (ex. export local avant déploiement, ou variable GitHub Actions).
+    # Guillemets explicites : "KEY: " sans rien après devient `nil` en YAML (pas ""),
+    # et Kamal rejette un nil là où il attend une string — cassé en l'absence du secret.
+    MAILER_FROM: "<%= ENV.fetch("MAILER_FROM", "") %>"
+    # Filtre des mails du staging (app/mailers/staging_mail_guard.rb), depuis les variables
+    # GitHub STAGING_MAIL_ALLOWLIST / STAGING_MAIL_REDIRECT_TO. Vides : aucun mail ne part.
+    MAIL_ALLOWLIST: "<%= ENV.fetch("STAGING_MAIL_ALLOWLIST", "") %>"
+    MAIL_REDIRECT_TO: "<%= ENV.fetch("STAGING_MAIL_REDIRECT_TO", "") %>"
+    # Formulaire de contact : passe ensuite par le filtre ci-dessus comme tout mail du staging.
+    CONTACT_EMAIL_GENERAL: contact@lecircographe.fr
+    # Cold start staging = cold start prod : db/seeds.rb ne charge que FAQ, conseil d'administration
+    # et partenaires (pas de comptes, pas de catalogue). Le jeu de démo est opt-in via l'alias
+    # reset_db_demo (SEED_DEMO=true) ; SEED_LEAN / SEED_POPULATION_COUNT ne servent alors qu'à lui.
+    SEED_LEAN: true
+    SEED_POPULATION_COUNT: "38"
     RAILS_SERVE_STATIC_FILES: true
     SOLID_QUEUE_IN_PUMA: true
+    # Réplication continue de storage/staging.sqlite3 (vraies données de l'asso) vers le bucket
+    # litestream.staging de credentials.yml.enc. Si Litestream s'arrête, le plugin arrête Puma :
+    # ne déployer qu'avec des clés valides (bucket joignable).
+    LITESTREAM_REPLICATE_IN_PUMA: true
     # Optimisations pour VPS M
     WEB_CONCURRENCY: 0  # ← Single mode (pas de workers)
     JOB_CONCURRENCY: 1
     RAILS_LOG_LEVEL: info
 
+# Alias utiles pour staging volatile : reset manuel quand vous voulez reconstruire les données.
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  prepare_db: app exec --reuse "bin/rails db:prepare"
+  # Répétition du premier boot prod : schema:load + seeds de contenu seuls. Ensuite : create_super_admin.
+  reset_db: app exec --reuse "bin/rails db:reset"
+  # Idem avec comptes système (mot de passe 123456) + catalogue + population aléatoire, pour tester l'UX.
+  reset_db_demo: app exec --reuse "sh -lc 'SEED_DEMO=true bin/rails db:reset'"
+  create_super_admin: app exec --interactive --reuse "bin/rails circographe:create_super_admin"
+
+# La BDD staging reste volatile, mais le reset/seed ne doit plus bloquer le boot du web.
+
 # Volumes pour les logs et données (staging)
 volumes:
   - "circographe_staging_storage:/rails/storage"
-  - "/srv/www/lecircographe_staging/log:/app/log"
+  # rclone.conf (remotes pcloud-crypt et gdrive-crypt) : staging porte les vraies données de l'asso
+  # tant que la prod n'a pas pris le relais, NightlySnapshotJob y tourne chaque nuit à 3 h 30
+  # vers le dossier staging-test (voir docs/operations/backup_restore.md).
+  - "/srv/www/lecircographe_staging/rclone:/home/rails/.config/rclone:ro"
+  # Latest Umami dump (umami-backup service, docker/analytics/docker-compose.yml), shipped by
+  # the nightly snapshot. One Umami instance serves both environments: same folder.
+  - "/srv/www/umami-backups:/rails/backups/umami:ro"
 
 # Bridge fingerprinted assets
 asset_path: /rails/public/assets
+# Container logs go to the host journal (persistent, size-capped) instead of a
+# json-file deleted with the container on every deploy. `docker logs` still
+# works; history across deploys: journalctl -t circographe-staging (docs/operations/logs.md).
+logging:
+  driver: journald
+  options:
+    tag: circographe-staging
 
 # Configure the image builder
 builder:

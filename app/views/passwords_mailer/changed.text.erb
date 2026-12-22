@@ -1,0 +1,8 @@
+<%= t("mailers.greeting", name: @user.full_name) %>
+
+<%= t("mailers.passwords_mailer.changed.body") %>
+
+<%= t("mailers.passwords_mailer.changed.warning") %>
+<%= render "shared/mailer/security_contact" %>
+
+<%= t("mailers.signature") %>

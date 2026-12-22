@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Middleware pour protéger l'environnement staging
 class StagingAuth
   def initialize(app)
@@ -7,10 +9,8 @@ class StagingAuth
   def call(env)
     request = Rack::Request.new(env)
 
-    # Skip auth for health check endpoint (Kamal needs this)
-    if request.path == "/up"
-      return @app.call(env)
-    end
+    # Kamal healthcheck + PWA assets (navigateurs / Chrome demandent sans credentials Basic)
+    return @app.call(env) if allowlisted_without_basic_auth?(request)
 
     # Vérifier si c'est l'environnement staging
     if staging_environment?(request)
@@ -35,17 +35,35 @@ class StagingAuth
 
   private
 
+  # Aligné sur MaintenanceModeMiddleware#pwa_request? — évite 401 sur /manifest.json etc.
+  def allowlisted_without_basic_auth?(request)
+    return true if request.path == "/up"
+
+    return false unless %w[GET HEAD].include?(request.request_method)
+
+    %w[
+      /manifest
+      /manifest.json
+      /manifest.webmanifest
+      /service-worker
+      /service-worker.js
+    ].include?(request.path)
+  end
+
   def staging_environment?(request)
     # Vérifier le sous-domaine ou la variable d'environnement
     request.host.start_with?("staging.") ||
-    ENV["RAILS_ENV"] == "staging" ||
-    ENV["STAGING_MODE"] == "true"
+      ENV["RAILS_ENV"] == "staging" ||
+      ENV["STAGING_MODE"] == "true"
   end
 
+  # Comparaison en temps constant : la durée de la réponse ne dit rien du mot de passe.
   def valid_credentials?(username, password)
-    username == "staging" &&
-    password == ENV["STAGING_PASSWORD"] &&
-    ENV["STAGING_PASSWORD"].present?
+    expected = ENV["STAGING_PASSWORD"].to_s
+    return false if expected.empty?
+
+    ActiveSupport::SecurityUtils.secure_compare(username.to_s, "staging") &
+      ActiveSupport::SecurityUtils.secure_compare(password.to_s, expected)
   end
 
   def unauthorized_response

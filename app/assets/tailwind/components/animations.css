@@ -1,0 +1,20 @@
+@layer components {
+  .scroll-arrow {
+    display: inline-block;
+    cursor: pointer;
+    /* Le bounce est géré par GSAP (scroll_hint_controller.js) pour permettre l'animation hover sans conflit */
+  }
+
+  /* Apparitions au défilement : public_animations.js (data-gsap-reveal), rien de caché en CSS. */
+}
+
+/* Marges négatives : l'ombre du titre dépasse du mot. */
+@keyframes home-title-reveal {
+  from {
+    clip-path: inset(-0.4em 100% -0.4em -0.4em);
+  }
+
+  to {
+    clip-path: inset(-0.4em);
+  }
+}

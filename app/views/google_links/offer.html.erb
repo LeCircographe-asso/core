@@ -1,0 +1,9 @@
+<% content_for :title, t(".title") %>
+<%= render layout: "shared/auth_shell",
+           locals: { title: t("google_links.offer.title"), intro: t("google_links.offer.intro", google_email: @identity.email, login_email: Current.user.email_address) } do %>
+  <p class="text-sm leading-normal text-gray-600"><%= t("google_links.offer.hint") %></p>
+  <div class="mt-5 space-y-3">
+    <%= button_to t("google_links.offer.accept"), accept_google_link_path, method: :post, class: "btn-primary auth-submit" %>
+    <%= button_to t("google_links.offer.decline"), decline_google_link_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "btn-tertiary w-full justify-center" %>
+  </div>
+<% end %>

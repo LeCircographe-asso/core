@@ -1,0 +1,49 @@
+<% content_for :title, t("admin.bug_reports.title") %>
+
+<div class="py-6">
+  <div class="page-container">
+    <%= render "shared/breadcrumbs" %>
+
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("admin.bug_reports.title"), subtitle: t("admin.bug_reports.subtitle") } do %><% end %>
+
+    <div class="admin-filter-panel space-y-3">
+      <nav class="flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 sm:flex-wrap" aria-label="<%= t("admin.bug_reports.filters.by_status") %>">
+        <% @status_counts.each do |status, count| %>
+          <% label = BugReport.statuses.key?(status) ? t("admin.bug_reports.statuses.#{status}") : t("admin.bug_reports.filters.#{status}") %>
+          <%= admin_filter_link label, admin_bug_reports_path(status: status, kind: @kind), current: status == @status, count: count %>
+        <% end %>
+      </nav>
+
+      <nav class="flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 sm:flex-wrap" aria-label="<%= t("admin.bug_reports.filters.by_kind") %>">
+        <% @kind_counts.each do |kind, count| %>
+          <%= admin_filter_link t("admin.bug_reports.filters.kinds.#{kind || "all"}"), admin_bug_reports_path(status: @status, kind: kind), current: kind == @kind, count: count %>
+        <% end %>
+      </nav>
+    </div>
+
+    <% if @closable_count.to_i.positive? %>
+      <%= button_to t("admin.bug_reports.close_not_found.button", count: @closable_count), close_not_found_admin_bug_reports_path,
+            method: :patch, class: "admin-btn-primary cursor-pointer max-sm:min-h-11",
+            form: { class: "mb-4", data: { turbo_confirm: t("admin.bug_reports.close_not_found.confirm", count: @closable_count) } } %>
+    <% end %>
+
+    <section class="surface-card" aria-label="<%= t("admin.bug_reports.title") %>">
+      <% if @bug_reports.any? %>
+        <ul class="divide-y divide-gray-100">
+          <%= render partial: "admin/bug_reports/bug_report", collection: @bug_reports, locals: { status: @status, kind: @kind } %>
+        </ul>
+      <% else %>
+        <p class="px-6 py-10 text-center text-sm text-gray-600"><%= t(@status == "open" ? "admin.bug_reports.empty_open" : "admin.bug_reports.empty") %></p>
+      <% end %>
+    </section>
+
+    <%= render "admin/shared/pagination", pagy: @pagy %>
+
+    <% if current_user.can?("feature_flags.manage") %>
+      <p class="mt-6 text-sm text-gray-600">
+        <%= t(bug_report_widget_enabled? ? "admin.bug_reports.widget_on" : "admin.bug_reports.widget_off") %>
+        <%= link_to t("admin.bug_reports.widget_link"), admin_feature_flags_path, class: "inline-flex min-h-11 items-center font-medium text-brand-primary hover:underline" %>
+      </p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+<%= turbo_frame_tag "modal" do %>
+  <%# Ouverte dès son arrivée dans le frame par auto_modal_controller ; × et Annuler la ferment sans requête. %>
+  <dialog id="faq-modal"
+          class="modal modal-lg"
+          aria-labelledby="faq-modal-title"
+          data-controller="auto-modal"
+          data-auto-modal-close-url-value="<%= admin_faqs_path %>"
+          data-action="close->auto-modal#closed turbo:before-cache@document->auto-modal#leave">
+    <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto bg-white rounded-xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="faq-modal-title" class="text-lg font-semibold text-gray-900">
+          <%= faq.persisted? ? t("admin.faqs.form.edit_title") : t("admin.faqs.form.new_title") %>
+        </h2>
+        <form method="dialog">
+          <button type="submit" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="<%= t("admin.faqs.form.cancel") %>">✕</button>
+        </form>
+      </div>
+
+      <%= form_with model: [:admin, faq], data: { turbo_frame: "_top" }, class: "space-y-4" do |f| %>
+        <div>
+          <%= f.label :label, t("admin.faqs.form.label"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.select :label, Faq::LABELS.map { |l| [Faq::LABEL_NAMES.fetch(l, l.humanize), l] },
+                { selected: faq.label },
+                class: "admin-field" %>
+        </div>
+
+        <div>
+          <%= f.label :question, t("admin.faqs.form.question"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :question, class: "admin-field",
+                placeholder: t("admin.faqs.form.question_placeholder") %>
+        </div>
+
+        <div>
+          <%= f.label :answer, t("admin.faqs.form.answer"), class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_area :answer, rows: 4, class: "admin-field",
+                placeholder: t("admin.faqs.form.answer_placeholder") %>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+            <%= t("admin.faqs.form.cancel") %>
+          </button>
+          <%= f.submit faq.persisted? ? t("admin.faqs.form.save") : t("admin.faqs.form.create"),
+                class: "admin-btn-primary cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

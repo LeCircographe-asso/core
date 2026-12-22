@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+<% intro = if Current.user.consent_renewal?
+     texts = Current.user.outdated_legal_texts.map { |text| t(".texts.#{text}", date: l(LegalTexts.consent_since(text).to_date, format: :long)) }
+     t(".intro_updated", texts: texts.to_sentence)
+   else
+     t(".intro")
+   end %>
+<%= render layout: "shared/auth_shell", locals: { title: t("consents.edit.title"), intro: intro } do %>
+  <%= form_with url: consent_path, method: :patch, class: "space-y-4" do |form| %>
+    <%= render "shared/consent_checkboxes", form: form %>
+    <%= form.submit t("consents.edit.submit"), class: "btn-primary auth-submit" %>
+  <% end %>
+
+  <div class="auth-card__more">
+    <p><%= t("consents.edit.decline") %></p>
+    <%= button_to t("consents.edit.sign_out"), session_path, method: :delete, form: { data: { confirm_ignore: true } }, class: "auth-link" %>
+  </div>
+<% end %>

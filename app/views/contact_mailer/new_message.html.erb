@@ -1,0 +1,19 @@
+<p>
+  <strong>Catégorie :</strong> <%= @category_label %><br>
+  <strong>De :</strong> <%= @contact_message.name %> (<%= email_link @contact_message.email, "mailto:#{@contact_message.email}" %>)<br>
+  <strong>Envoyé le :</strong> <%= @contact_message.created_at.strftime("%d/%m/%Y à %H:%M") %>
+</p>
+
+<%= email_panel do %>
+  <%= simple_format(@contact_message.body) %>
+<% end %>
+
+<% if (booking = @contact_message.room_booking) %>
+  <p style="margin-bottom: 4px;"><strong>Demande de salle :</strong> <%= booking.project_name %></p>
+  <%= render "shared/mailer/details", details: room_booking_summary(booking) %>
+  <%= email_button t("mailers.contact_mailer.new_message.room_booking_link"), admin_room_booking_url(booking) %>
+  <%= email_note t("mailers.contact_mailer.new_message.room_booking_hint") %>
+<% else %>
+  <%= email_button t("mailers.contact_mailer.new_message.admin_link"), admin_contact_message_url(@contact_message) %>
+  <%= email_note "Ce message vient du formulaire de contact du site. Pour écrire à la personne, répondez simplement à cet email." %>
+<% end %>

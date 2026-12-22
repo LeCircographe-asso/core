@@ -1,0 +1,3 @@
+<%= render "admin/shared/price_edit",
+           price: @contribution_formula, subtitle: "#{@contribution_formula.terms} · #{@contribution_formula.rate.name}", sales_count: @contribution_formula.contributions.count,
+           paths: { record: admin_contribution_formula_path(@contribution_formula), change_price: change_price_admin_contribution_formula_path(@contribution_formula), archive: archive_admin_contribution_formula_path(@contribution_formula) } %>

@@ -1,0 +1,105 @@
+# frozen_string_literal: true
+
+module Admin
+  class ContributionFormulasController < BaseController
+    before_action :set_contribution_formula, only: %i[show edit update destroy change_price archive unarchive]
+    before_action :set_breadcrumbs
+    require_permission "pricing.manage", only: %i[new create edit update destroy change_price archive unarchive]
+
+    # Anciennes listes : tout est sur la page « Tarifs ».
+    def index
+      redirect_to admin_hubs_memberships_path
+    end
+
+    def show
+      @contributions = @contribution_formula.contributions.includes(:person).order(created_at: :desc).limit(10)
+      add_breadcrumb I18n.t("breadcrumbs.admin.contribution_formulas.formula_named", name: @contribution_formula.name), nil
+    end
+
+    def new
+      @contribution_formula = ContributionFormula.new(rate: Rate.for_key(:standard))
+      add_breadcrumb I18n.t("breadcrumbs.admin.contribution_formulas.new_formula"), nil
+    end
+
+    def edit
+      add_breadcrumb I18n.t("breadcrumbs.admin.contribution_formulas.edit_named", name: @contribution_formula.name), nil
+    end
+
+    def create
+      @contribution_formula = ContributionFormula.new(contribution_formula_create_params.merge(effective_from: Date.current, created_by_user: Current.user))
+      @contribution_formula.continue_archived_versions
+
+      if @contribution_formula.save
+        redirect_to admin_hubs_memberships_path, notice: t(".success")
+      else
+        render :new, status: :unprocessable_content
+      end
+    end
+
+    # Édition classique : jamais le prix, la version ou effective_from — ces
+    # champs identifient la ligne pour l'historique/la compta, ils passent
+    # uniquement par #change_price (create_price_change!). Voir docs/architecture/models.md §4.3.
+    def update
+      if @contribution_formula.update(contribution_formula_update_params)
+        redirect_to admin_hubs_memberships_path, notice: t(".updated")
+      else
+        flash.now[:alert] = @contribution_formula.errors.full_messages.to_sentence
+        render :edit, status: :unprocessable_content
+      end
+    end
+
+    def change_price
+      new_price_cents = Priceable.euros_to_cents(params[:price])
+
+      @contribution_formula.create_price_change!(new_price_cents, reason: params[:reason], user: Current.user)
+      redirect_to admin_hubs_memberships_path, notice: t(".success")
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to edit_admin_contribution_formula_path(@contribution_formula), alert: t(".failure", message: e.message)
+    end
+
+    def archive
+      @contribution_formula.archive!(user: Current.user)
+      redirect_to admin_hubs_memberships_path, notice: t(".success")
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to admin_hubs_memberships_path, alert: t(".failure", message: e.message)
+    end
+
+    def unarchive
+      @contribution_formula.unarchive!(user: Current.user)
+      redirect_to admin_hubs_memberships_path, notice: t(".success")
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to admin_hubs_memberships_path, alert: t(".failure", message: e.message)
+    end
+
+    def destroy
+      if @contribution_formula.destroy
+        redirect_to admin_hubs_memberships_path, notice: t(".destroyed")
+      else
+        redirect_to admin_hubs_memberships_path, alert: @contribution_formula.errors.full_messages.to_sentence
+      end
+    end
+
+    private
+
+    def set_contribution_formula
+      @contribution_formula = ContributionFormula.find(params.expect(:id))
+    end
+
+    def set_breadcrumbs
+      add_breadcrumb I18n.t("breadcrumbs.admin.common.dashboard"), admin_dashboard_index_path
+      add_breadcrumb I18n.t("admin.hubs.memberships.title"), admin_hubs_memberships_path
+    end
+
+    def contribution_formula_create_params
+      params.expect(contribution_formula: %i[name description duration_value duration_unit sessions_count lendable rate_id price_euros])
+    end
+
+    # Édition classique : nom/description seulement. La durée, les séances,
+    # le prêt et le tarif définissent ce que signifie la formule pour les
+    # Contribution déjà achetées — les changer en place réinterpréterait
+    # silencieusement un achat passé. Prix : #change_price.
+    def contribution_formula_update_params
+      params.expect(contribution_formula: %i[name description])
+    end
+  end
+end

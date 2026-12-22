@@ -1,0 +1,69 @@
+<%# La carte de membre de l'espace personnel, à montrer à l'accueil. Pas de bouton : on adhère et on renouvelle sur place. Aussi envoyée en direct, sans page ni
+    personne connectée (Membership, Contribution, People::AccountMerger). locals : person. %>
+<% user = person.user %>
+<% membership = person.current_membership %>
+<% last_membership = membership || person.most_recent_membership %>
+<% type = last_membership&.membership_type %>
+<% contributions = person.contributions.currently_active.includes(:contribution_formula) %>
+<div id="membership-status-<%= person.id %>">
+  <% if user %>
+    <article class="member-card" aria-labelledby="member-card-name">
+      <%# Les cercles du logo. %>
+      <svg class="member-card__rings" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <% 14.step(98, 12) do |radius| %><circle cx="100" cy="100" r="<%= radius %>"/><% end %>
+      </svg>
+
+      <div class="relative flex items-center justify-between gap-4">
+        <%= logo_tag alt: "", class: "h-10 w-auto brightness-0 invert sm:h-14" %>
+        <% if last_membership %>
+          <p class="<%= class_names("member-card__status", "member-card__status--over": !membership) %>">
+            <% if membership %>
+              <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>
+            <% end %>
+            <%= t(membership ? "users.space.up_to_date" : "users.space.to_renew") %>
+          </p>
+        <% end %>
+      </div>
+
+      <div class="relative my-6 flex items-center gap-4 sm:my-9 sm:gap-6">
+        <%# Agrandi dans son cadre : certains dessins ont déjà un cercle sur le bord. %>
+        <span class="size-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-white sm:size-28">
+          <%= image_tag user.avatar_filename, alt: user.avatar_alt, class: "size-full scale-110 object-cover" %>
+        </span>
+        <div class="min-w-0">
+          <h2 id="member-card-name" class="member-card__name"><%= membership_card_display_name(user) %></h2>
+          <% if person.member_number.present? %><p class="member-card__number"><%= person.member_number %></p><% end %>
+          <% if user.has_system_role? %><p class="mt-1 text-sm text-white/85"><%= user.role_humanized %></p><% end %>
+        </div>
+      </div>
+
+      <div class="member-card__facts">
+        <div>
+          <h3 class="member-card__label"><%= t("users.space.membership") %></h3>
+          <% if last_membership %>
+            <p class="member-card__value"><%= [ type.membership_category.name, (t("users.space.rate", rate: type.rate.name.downcase) unless type.rate.standard?) ].compact.join(", ") %></p>
+            <p class="member-card__label"><%= t(membership ? "users.space.until" : "users.space.ended", date: l(last_membership.ended_at.to_date, format: "%d/%m/%Y")) %></p>
+          <% else %>
+            <p class="member-card__value"><%= t("users.space.none") %></p>
+          <% end %>
+        </div>
+
+        <% if person.can_buy_contribution_formulas? || contributions.any? %>
+          <div>
+            <h3 class="member-card__label"><%= t("users.space.contribution") %></h3>
+            <% contributions.each do |contribution| %>
+              <p class="member-card__value"><%= contribution.contribution_formula.name %></p>
+              <%# Payée, mais inutilisable sans adhésion qui ouvre l'entraînement (Contribution#can_use?). %>
+              <% unless person.can_buy_contribution_formulas? %>
+                <p class="text-sm font-semibold text-amber-200"><%= membership ? t("users.space.paused_category", category: MembershipCategory.training_names) : t("users.space.paused") %></p>
+              <% end %>
+              <% if contribution.pack? %><p class="member-card__label"><%= t("users.space.sessions_left", count: contribution.sessions_remaining.to_i) %></p><% end %>
+              <% if contribution.expires_at %><p class="member-card__label"><%= t("users.space.until", date: l(contribution.expires_at.to_date, format: "%d/%m/%Y")) %></p><% end %>
+            <% end %>
+            <% if contributions.empty? %><p class="member-card__value"><%= t("users.space.none") %></p><% end %>
+          </div>
+        <% end %>
+      </div>
+    </article>
+  <% end %>
+</div>

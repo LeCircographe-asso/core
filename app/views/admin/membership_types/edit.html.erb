@@ -1,0 +1,3 @@
+<%= render "admin/shared/price_edit",
+           price: @membership_type, subtitle: "#{@membership_type.category_humanized} · #{@membership_type.rate.name}", sales_count: @membership_type.memberships.count,
+           paths: { record: admin_membership_type_path(@membership_type), change_price: change_price_admin_membership_type_path(@membership_type), archive: archive_admin_membership_type_path(@membership_type) } %>

@@ -1,80 +1,84 @@
+# frozen_string_literal: true
+
 module Admin
-  class BlogsController < ApplicationController
-    before_action :set_blog, only: %i[ show edit update destroy ]
-    before_action :has_admin?
+  class BlogsController < BaseController
+    require_permission "blog.manage", only: %i[new create edit update destroy]
+    before_action :set_blog, only: %i[show edit update destroy]
+    before_action :set_form_breadcrumbs, only: %i[new create edit update]
 
     def index
-      @blogs = Blog.all
+      add_breadcrumb t(".title"), nil
+      # Brouillons d'abord, puis les articles publiés du plus récent au plus ancien.
+      @blogs = Blog.order(Arel.sql("published_at IS NOT NULL"), published_at: :desc, id: :desc)
     end
 
     def show
-      @tags=@blog.tags
+      add_breadcrumb t("admin.blogs.index.title"), admin_blogs_path
+      add_breadcrumb @blog.title, nil
+      @tags = @blog.tags
     end
 
     def new
       @blog = Blog.new
-      @tags=Tag.all
+      @tags = Tag.all
     end
 
     def edit
-      @tags=Tag.all
+      @tags = Tag.all
     end
 
     def create
       @blog = Blog.new(blog_params)
-      if params[:blog][:tag_ids]
-        params[:blog][:tag_ids].each do |i|
-          @blog.tags << Tag.find(i)
-        end
-      end
+      @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
 
       if @blog.save
-        redirect_to admin_blog_path(@blog), notice: "blog créé avec sucée"
+        redirect_to admin_blog_path(@blog), notice: t(".created")
       else
-        render :new
+        @tags = Tag.all
+        flash.now[:alert] = @blog.errors.full_messages.to_sentence
+        render :new, status: :unprocessable_content
       end
     end
 
     def update
-      @blog.tags.clear
-      if params[:blog][:tag_ids]
-        params[:blog][:tag_ids].each do |i|
-          @blog.tags << Tag.find(i)
-        end
+      # `tag_ids=` écrit tout de suite en base : annulé si l'article est refusé (image non valide).
+      saved = Blog.transaction do
+        @blog.assign_attributes(blog_params)
+        @blog.tag_ids = Array(params.dig(:blog, :tag_ids)).compact_blank
+        @blog.save || raise(ActiveRecord::Rollback)
       end
 
-      respond_to do |format|
-        if @blog.update(blog_params)
-          format.html { redirect_to admin_blogs_path(@blog), notice: "Blog was successfully updated." }
-          format.json { render :show, status: :ok, location: @blog }
-        else
-          format.html { render :edit, status: :unprocessable_entity }
-          format.json { render json: @blog.errors, status: :unprocessable_entity }
-        end
+      if saved
+        redirect_to admin_blogs_path, notice: t(".updated")
+      else
+        @tags = Tag.all
+        flash.now[:alert] = @blog.errors.full_messages.to_sentence
+        render :edit, status: :unprocessable_content
       end
     end
 
     def destroy
-      @blog.tags.clear
-      @blog.destroy!
-
-      respond_to do |format|
-        format.html { redirect_to admin_blogs_path, status: :see_other, notice: "Blog was successfully destroyed." }
-        format.json { head :no_content }
+      if @blog.destroy
+        redirect_to admin_blogs_path, status: :see_other, notice: t(".destroyed")
+      else
+        redirect_to admin_blogs_path, alert: @blog.errors.full_messages.to_sentence
       end
     end
 
     private
-      def has_admin?
-        redirect_to blogs_path, notice: "vous n'avez pas les droits" if !current_user.has_admin?
-      end
 
-      def set_blog
-        @blog = Blog.find(params.expect(:id))
-      end
+    def set_form_breadcrumbs
+      add_breadcrumb t("admin.blogs.index.title"), admin_blogs_path
+      add_breadcrumb @blog.title, admin_blog_path(@blog) if @blog
+      add_breadcrumb @blog ? t("breadcrumbs.admin.common.edit") : t("admin.blogs.new.title"), nil
+    end
 
-      def blog_params
-        params.expect(blog: [ :title, :content ])
-      end
+    def set_blog
+      @blog = Blog.find_by_param!(params.expect(:id))
+    end
+
+    def blog_params
+      params.expect(blog: %i[title content status cover_image])
+    end
   end
 end

@@ -1,0 +1,10 @@
+<%# Une ligne d'encart (espace membre, page d'un événement) : icône, titre, précision dessous (le bloc), action ou montant à droite.
+    locals : icon (Font Awesome), title, action (facultatif). %>
+<div class="space-row">
+  <span class="space-row__icon" aria-hidden="true"><i class="<%= icon %>"></i></span>
+  <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+    <p class="font-semibold leading-snug text-gray-900"><%= title %></p>
+    <p class="mt-0.5 text-sm leading-normal text-gray-600"><%= yield %></p>
+  </div>
+  <% if local_assigns[:action].present? %><div class="shrink-0"><%= action %></div><% end %>
+</div>

@@ -1,0 +1,6 @@
+<p><%= t("mailers.greeting", name: @person.first_name) %></p>
+<p><%= t("mailers.account_activation_mailer.invite.body") %></p>
+<%= email_button t("mailers.account_activation_mailer.invite.button"), @activation_url %>
+<%= email_note t("mailers.account_activation_mailer.invite.validity") %>
+<%= email_note t("mailers.account_activation_mailer.invite.not_you") %>
+<p><%= t("mailers.signature") %></p>

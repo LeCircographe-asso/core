@@ -1,0 +1,129 @@
+<div class="space-y-4">
+  <!-- Current Membership Card - Simplified -->
+  <div class="bg-white rounded-lg border border-gray-200 p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-lg font-semibold text-gray-900">Adhésion</h3>
+      <% if has_active_membership? %>
+        <%= render MembershipStatusBadgeComponent.new(person: person) %>
+      <% end %>
+    </div>
+    
+    <% if has_active_membership? %>
+      <div class="flex items-center justify-between text-sm">
+        <div class="text-gray-600">
+          <span class="font-medium"><%= membership_type_name %></span>
+          <span class="text-gray-400 ml-2">•</span>
+          <span class="text-gray-500"><%= helpers.euros(current_membership.membership_type.price_cents) %></span>
+        </div>
+        <div class="text-gray-500">
+          <%= membership_start_date %> - <%= membership_end_date %>
+        </div>
+      </div>
+      <% if can_correct? %>
+        <button type="button" data-modal-open="<%= Admin::Members::MembershipCorrectionComponent::DIALOG_ID %>" aria-haspopup="dialog"
+                class="mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
+          <%= t("admin.memberships.correction.open") %>
+        </button>
+      <% end %>
+    <% elsif has_lapsed_membership? %>
+      <div class="text-sm">
+        <div class="flex items-center justify-between mb-1">
+          <div class="text-gray-600">
+            <span class="font-medium"><%= most_recent_membership.membership_type.name %></span>
+            <span class="text-gray-400 ml-2">•</span>
+            <span class="text-gray-500"><%= helpers.euros(most_recent_membership.membership_type.price_cents) %></span>
+          </div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700"><%= t("admin.memberships.#{stopped_early? ? "stopped" : "expired"}") %></span>
+        </div>
+        <p class="text-gray-500 mb-3">
+          <%= most_recent_membership.started_at.strftime("%d/%m/%Y") %> - <%= most_recent_membership.ended_at.strftime("%d/%m/%Y") %>
+        </p>
+        <%= link_to "Renouveler l'adhésion", admin_front_desk_path(person_id: person.id),
+            class: "inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
+      </div>
+    <% else %>
+      <div class="text-center py-3">
+        <p class="text-gray-500 mb-3">Aucune adhésion active</p>
+        <%= link_to "Créer une adhésion", admin_front_desk_path(person_id: person.id),
+            class: "inline-flex items-center px-3 py-1 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if unpaid_memberships.any? %>
+    <section class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" aria-labelledby="unpaid-memberships-heading">
+      <h3 id="unpaid-memberships-heading" class="font-semibold"><%= t("admin.memberships.payments.missing_title") %></h3>
+      <ul class="mt-2 space-y-2">
+        <% unpaid_memberships.each do |membership| %>
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span><%= t("admin.memberships.payments.missing_item", type: membership.membership_type.name, from: l(membership.started_at.to_date), to: l(membership.ended_at.to_date)) %></span>
+            <%= link_to t("admin.memberships.payments.open"), new_admin_membership_payment_path(membership), class: "touch-target font-medium text-brand-primary underline underline-offset-2 hover:text-brand-primary-dark" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if person.contributions&.currently_active&.any? %>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <h3 class="text-lg font-semibold text-gray-900 mb-3">Cotisations Actives</h3>
+      <div class="space-y-2">
+        <% person.contributions.currently_active.each do |contribution| %>
+          <div class="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-md">
+            <div class="text-sm">
+              <span class="font-medium text-gray-900"><%= contribution.contribution_formula.name %></span>
+              <% if contribution.pack? %>
+                <span class="text-gray-500 ml-2">
+                  <% sessions_remaining = contribution.sessions_remaining.to_i %>
+                  <%= sessions_remaining %> séance<%= 's' if sessions_remaining > 1 %> restante<%= 's' if sessions_remaining > 1 %>
+                </span>
+              <% end %>
+            </div>
+            <% if contribution.expires_at %>
+              <div class="text-xs text-gray-500">
+                Expire le <%= contribution.expires_at.strftime("%d/%m/%Y") %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% elsif can_purchase_contributions? %>
+    <%# Pas de bouton ici : la vente est dans la barre d'actions (MemberActionsComponent#front_desk_action). %>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <div class="text-center">
+        <p class="text-gray-500">Aucune cotisation active</p>
+      </div>
+    </div>
+  <% else %>
+    <div class="bg-yellow-50 rounded-lg border border-yellow-200 p-4">
+      <div class="flex items-center">
+        <svg class="w-5 h-5 text-yellow-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z" />
+        </svg>
+        <div class="text-sm text-yellow-700">
+          <span class="font-medium">Adhésion <%= MembershipType.category_name(:circus) %> requise</span> pour les cotisations
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if can_correct? %>
+    <dialog id="<%= Admin::Members::MembershipCorrectionComponent::DIALOG_ID %>" class="modal" aria-labelledby="membership-correction-title">
+      <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-xl bg-white p-5 shadow-lg">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h3 id="membership-correction-title" class="text-lg font-semibold text-gray-900"><%= t("admin.memberships.correction.title") %></h3>
+          <form method="dialog">
+            <button type="submit" class="-my-2 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                    aria-label="<%= t("admin.memberships.correction.close") %>">
+              <span class="text-xl leading-none" aria-hidden="true">&times;</span>
+            </button>
+          </form>
+        </div>
+        <div id="<%= Admin::Members::MembershipCorrectionComponent::CONTENT_ID %>">
+          <%= render Admin::Members::MembershipCorrectionComponent.new(person: person, membership: current_membership) %>
+        </div>
+      </div>
+    </dialog>
+  <% end %>
+</div>

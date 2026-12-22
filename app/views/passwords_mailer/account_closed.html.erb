@@ -1,0 +1,6 @@
+<% scope = "mailers.passwords_mailer.account_closed" %>
+<p><%= t("mailers.hello") %></p>
+<p><%= t("#{scope}.intro") %></p>
+<p><%= t("#{scope}.reopen") %></p>
+<%= email_button t("#{scope}.button"), contact_url %>
+<p><%= t("mailers.signature") %></p>

@@ -1,0 +1,12 @@
+<% scope = "mailers.user_mailer.email_change_verification" %>
+<%= t("mailers.hello") %>
+
+<%= t("#{scope}.body") %>
+
+<%= @code %>
+
+<%= t("#{scope}.validity", minutes: @ttl_minutes) %>
+<%= t("#{scope}.ignore") %>
+<%= render "shared/mailer/security_contact" %>
+
+<%= t("mailers.signature") %>

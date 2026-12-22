@@ -1,0 +1,15 @@
+<%# Premiers pas qui manquent encore (User#welcome_steps), une ligne au-dessus de la carte. locals : user. %>
+<% steps = user.welcome_steps %>
+<section id="welcome_banner" class="space-panel flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-7" aria-labelledby="welcome-heading">
+  <h2 id="welcome-heading" class="panel-title"><%= t("users.welcome_banner.title") %></h2>
+  <% unless steps[:coordinates] %>
+    <button type="button" class="space-button" data-modal-open="contact-modal" aria-haspopup="dialog"><%= t("users.welcome_banner.steps.coordinates") %></button>
+  <% end %>
+  <% unless steps[:membership] %>
+    <%# Un bouton, pas un lien : l'ouvrir masque aussi la bannière, et Turbo précharge les liens au simple survol. %>
+    <%= button_to t("users.welcome_banner.steps.membership"), welcome_banner_path, method: :delete, params: { step: :membership },
+          form: { data: { confirm_ignore: true } }, class: "btn-primary" %>
+  <% end %>
+  <%= button_to t("users.welcome_banner.dismiss"), welcome_banner_path, method: :delete, form: { data: { confirm_ignore: true } }, form_class: "ml-auto",
+        class: "inline-flex min-h-11 cursor-pointer items-center text-sm text-gray-600 hover:underline" %>
+</section>

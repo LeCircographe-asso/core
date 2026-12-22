@@ -1,8 +1,28 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
-if ! gem list foreman -i --silent; then
+# Check if foreman is available via PATH or bundle.
+FOREMAN_CMD=()
+if command -v foreman &> /dev/null; then
+  FOREMAN_CMD=(foreman)
+elif bundle exec which foreman &> /dev/null; then
+  FOREMAN_CMD=(bundle exec foreman)
+else
   echo "Installing foreman..."
-  gem install foreman
+  # Install into the current Ruby context to avoid user-gem PATH/hook mismatches.
+  if gem install foreman 2>/dev/null; then
+    if command -v foreman &> /dev/null; then
+      FOREMAN_CMD=(foreman)
+    elif bundle exec which foreman &> /dev/null; then
+      FOREMAN_CMD=(bundle exec foreman)
+    else
+      echo "Error: foreman was installed but is still unavailable."
+      echo "Try running: bundle add foreman --group development"
+      exit 1
+    fi
+  else
+    echo "Error: Could not install foreman. Please install it manually: gem install foreman"
+    exit 1
+  fi
 fi
 
 # Default to port 3000 if not specified
@@ -13,4 +33,29 @@ export PORT="${PORT:-3000}"
 export RUBY_DEBUG_OPEN="true"
 export RUBY_DEBUG_LAZY="true"
 
-exec foreman start -f Procfile.dev "$@"
+# Dev DB guard: warn early when DB looks empty.
+DB_USERS_COUNT="$(bundle exec rails runner "print User.count" 2>/dev/null || true)"
+if [[ "$DB_USERS_COUNT" == "0" ]]; then
+  echo "[dev.db.guard] WARNING: users_count=0 in development DB."
+  echo "[dev.db.guard] Run: bin/rails circographe:fix_local_db (or bin/rails db:seed)"
+fi
+
+# Dev DB guard: warn if expected system accounts are missing.
+DB_SYSTEM_ACCOUNTS_STATUS="$(bundle exec rails runner "emails=%w[super-admin@rails.com admin@rails.com volunteer@rails.com]; missing=emails.reject { |e| User.exists?(email_address: e) }; print missing.join(',')" 2>/dev/null || true)"
+if [[ -n "$DB_SYSTEM_ACCOUNTS_STATUS" ]]; then
+  echo "[dev.db.guard] WARNING: missing system account(s): $DB_SYSTEM_ACCOUNTS_STATUS"
+  echo "[dev.db.guard] Run: bin/rails circographe:seed_system_accounts (or bin/rails circographe:fix_local_db)"
+fi
+
+# Never precompile here: with files in public/assets, the server keeps serving that copy, and later
+# changes to styles or scripts do not show up. Without them it reads app/assets on every request.
+rm -rf public/assets
+
+# The first page needs the stylesheet before the watcher (Procfile.dev) has built it.
+echo "Building styles..."
+if ! bundle exec rails tailwindcss:build; then
+  echo "Error: tailwindcss:build failed."
+  exit 1
+fi
+
+exec "${FOREMAN_CMD[@]}" start -f Procfile.dev "$@"

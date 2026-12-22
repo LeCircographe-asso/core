@@ -1,5 +1,12 @@
-<% content_for :title, "Mon Profil" %>
+<% content_for :title, t("users.space.page_title") %>
+<%= turbo_stream_from @user.person %>
+<div class="mx-auto w-full max-w-3xl space-y-5 pb-12">
+  <%= render "users/space_header", user: @user, current: :profile %>
+  <%= render "users/welcome_banner", user: @user if @user.show_welcome? %>
+  <%= render "shared/member_card", person: @user.person %>
 
-<div class="additional-info">
-    <%= render "shared/membershipcard" %>
+  <div class="flex flex-wrap gap-5">
+    <%= render "users/contact_section", user: @user %>
+    <%= render "shared/recent_payments_list", person: @user.person %>
+  </div>
 </div>

@@ -1,0 +1,10 @@
+<% content_for :title, @contribution_formula.name %>
+<%= render "admin/shared/price_record",
+           price: @contribution_formula, accent: "text-brand-accent",
+           subtitle: @contribution_formula.terms,
+           edit_path: (edit_admin_contribution_formula_path(@contribution_formula) if current_user.can?("pricing.manage")),
+           facts: { t(".terms") => @contribution_formula.terms, t(".rate") => @contribution_formula.rate.name, t(".required_membership") => MembershipCategory.training_names,
+                    t(".lending") => (t(@contribution_formula.lendable? ? ".lendable" : ".not_lendable") if @contribution_formula.pack?) },
+           sales_count: @contribution_formula.contributions.count,
+           sales: @contributions.map { |contribution| [ contribution.person, t("admin.shared.price_record.statuses.#{contribution.status}"), (t("contribution_badge.sessions", count: contribution.sessions_remaining) if contribution.sessions_remaining),
+                                                        (t("contribution_badge.expires_on", date: l(contribution.expires_at.to_date)) if contribution.expires_at) ] } %>

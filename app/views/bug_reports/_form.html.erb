@@ -1,0 +1,24 @@
+<%# Params : note (String, optionnel), error (String, optionnel) %>
+<%= form_with url: bug_reports_path, method: :post, data: { turbo_stream: true }, multipart: true, class: "space-y-4" do |form| %>
+  <% if local_assigns[:error].present? %>
+    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 break-words" role="alert"><%= error %></p>
+  <% end %>
+
+  <div>
+    <%= form.label :note, t("bug_reports.form.note_label"), class: "block mb-1.5 text-sm font-medium text-gray-700" %>
+    <%= form.text_area :note, value: local_assigns[:note], rows: 4, required: true,
+        placeholder: t("bug_reports.form.note_placeholder"),
+        class: "block w-full px-3 py-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-xl focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 focus:outline-none resize-y min-h-[6rem]" %>
+  </div>
+
+  <div>
+    <%= form.label :screenshot, t("bug_reports.form.screenshot_label"), class: "block mb-1.5 text-sm font-medium text-gray-700" %>
+    <%= file_picker form.file_field(:screenshot, accept: "image/png,image/jpeg,image/webp,image/gif") %>
+    <p class="mt-1 text-xs text-gray-500"><%= t("bug_reports.form.screenshot_hint") %></p>
+  </div>
+
+  <div class="flex justify-end pt-1">
+    <%= form.submit t("bug_reports.form.submit"),
+        class: "inline-flex items-center justify-center rounded-full bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary cursor-pointer" %>
+  </div>
+<% end %>

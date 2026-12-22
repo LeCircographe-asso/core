@@ -1,0 +1,125 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe MaintenanceModeMiddleware do
+  let(:app) do
+    lambda do |_env|
+      [ 200, { 'Content-Type' => 'text/plain' }, [ 'OK' ] ]
+    end
+  end
+
+  subject(:middleware) { described_class.new(app) }
+
+  let(:flag_path) { Rails.root.join('tmp/maintenance.flag') }
+
+  around do |example|
+    original_env = ENV.fetch('MAINTENANCE_MODE', nil)
+    FileUtils.rm_f(flag_path)
+
+    example.run
+  ensure
+    if original_env.nil?
+      ENV.delete('MAINTENANCE_MODE')
+    else
+      ENV['MAINTENANCE_MODE'] = original_env
+    end
+    FileUtils.rm_f(flag_path)
+  end
+
+  def call_with(path, method: 'GET')
+    env = Rack::MockRequest.env_for(path, method: method)
+    middleware.call(env)
+  end
+
+  context 'when MAINTENANCE_MODE env is true' do
+    before { ENV['MAINTENANCE_MODE'] = 'true' }
+
+    it 'returns 503 for standard requests' do
+      status, _headers, _body = call_with('/')
+      expect(status).to eq(503)
+    end
+
+    it 'counts the visit apart in Umami when the environment has a website' do
+      allow(Umami).to receive_messages(tracked_website_id: 'site-id', domain: 'lecircographe.fr')
+
+      html = call_with('/passwords/secret-token/edit').last.first
+      script = Nokogiri::HTML(html).at_css('script')
+      expect(html).to include('url: "/maintenance"')
+      expect(html).not_to include('secret-token')
+      expect(script['data-auto-track']).to eq('false')
+      expect(script['src']).to eq('https://analytics.lecircographe.fr/script.js')
+      expect(script['data-website-id']).to eq('site-id')
+      expect(script['data-domains']).to eq('lecircographe.fr')
+      expect(script['data-tag']).to eq('maintenance')
+    end
+
+    it 'still shows the page without tracking when Umami is not configured or fails' do
+      expect(call_with('/').last.first).not_to include('<script')
+
+      allow(Umami).to receive(:tracked_website_id).and_raise(StandardError)
+      status, _headers, body = call_with('/')
+      expect(status).to eq(503)
+      expect(body.first).to include('Nous revenons très vite')
+      expect(body.first).not_to include('<script')
+    end
+
+    it 'allows manifest requests' do
+      status, _headers, _body = call_with('/manifest')
+      expect(status).to eq(200)
+    end
+
+    it 'allows service worker requests' do
+      status, _headers, _body = call_with('/service-worker.js')
+      expect(status).to eq(200)
+    end
+
+    it 'allows HEAD requests for manifest' do
+      status, _headers, _body = call_with('/manifest.json', method: 'HEAD')
+      expect(status).to eq(200)
+    end
+
+    it 'allows fingerprinted asset requests' do
+      status, _headers, _body = call_with('/assets/application-abc123.css')
+      expect(status).to eq(200)
+    end
+
+    it 'allows the favicon icons' do
+      expect(call_with('/icon.png').first).to eq(200)
+      expect(call_with('/email-logo.png').first).to eq(200)
+      expect(call_with('/icon.svg').first).to eq(200)
+    end
+
+    it 'allows robots.txt so crawlers always get a clean response' do
+      status, _headers, _body = call_with('/robots.txt')
+      expect(status).to eq(200)
+    end
+  end
+
+  context 'when the maintenance flag file exists' do
+    before do
+      FileUtils.mkdir_p(flag_path.dirname)
+      File.write(flag_path, "true\n")
+    end
+
+    it 'returns 503 for standard requests' do
+      status, _headers, _body = call_with('/')
+      expect(status).to eq(503)
+    end
+
+    it 'treats empty file content as true' do
+      File.write(flag_path, '')
+      status, _headers, _body = call_with('/')
+      expect(status).to eq(503)
+    end
+  end
+
+  context 'when maintenance is disabled' do
+    before { ENV['MAINTENANCE_MODE'] = 'false' }
+
+    it 'passes through to the app' do
+      status, _headers, _body = call_with('/')
+      expect(status).to eq(200)
+    end
+  end
+end

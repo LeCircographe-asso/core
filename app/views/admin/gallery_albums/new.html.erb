@@ -1,0 +1,10 @@
+<% content_for :title, t(".title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: nil } do %><% end %>
+
+    <div class="surface-card p-6"><%= render "form", album: @album, event_options: @event_options %></div>
+  </div>
+</div>

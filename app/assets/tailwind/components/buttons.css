@@ -1,0 +1,214 @@
+@layer components {
+  .btn-navbar {
+    @apply inline-flex items-center justify-center px-6 py-2 text-sm font-semibold rounded-lg shadow-lg transition-colors duration-300;
+    background-color: var(--brand-primary);
+    border: 2px solid var(--brand-primary);
+    color: #fff;
+  }
+
+  .btn-navbar:hover,
+  .btn-navbar:focus-visible {
+    background-color: #fff;
+    color: var(--brand-primary);
+    border-color: var(--brand-primary);
+  }
+
+  .btn-navbar:focus-visible {
+    outline-offset: 0.5rem;
+    outline-color: var(--brand-primary);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-medium transition-colors duration-300;
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background-color: #fff;
+    color: var(--brand-primary);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    border-color: var(--brand-primary);
+  }
+
+  .btn-primary:focus-visible {
+    outline-offset: 0.5rem;
+    outline-color: var(--brand-primary);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-full border-2 px-5 py-3 text-sm font-semibold transition-colors duration-300;
+    background-color: var(--brand-accent);
+    border-color: var(--brand-accent);
+    color: #fff;
+  }
+
+  .btn-secondary:hover {
+    background-color: #fff;
+    color: var(--brand-accent);
+  }
+
+  .btn-secondary:hover,
+  .btn-secondary:focus-visible {
+    border-color: var(--brand-accent);
+  }
+
+  .btn-secondary:focus-visible {
+    outline-offset: 0.5rem;
+    outline-color: var(--brand-accent);
+  }
+
+  .btn-tertiary {
+    @apply inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors duration-300;
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+    background-color: #fff;
+  }
+
+  .btn-tertiary:hover {
+    background-color: rgba(31, 92, 85, 0.1);
+  }
+
+  .btn-tertiary:focus-visible {
+    outline-offset: 0.5rem;
+    outline-color: var(--brand-primary);
+  }
+
+  .white-button {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-md text-base font-bold transition-all duration-300 no-underline shadow-sm border;
+    background-color: #fafdff;
+    color: var(--brand-primary);
+    border-color: var(--brand-primary);
+  }
+
+  .white-button:hover {
+    background-color: var(--brand-accent);
+    color: #fafdff;
+    border-color: var(--brand-accent);
+  }
+
+  .purple-button {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-md text-base font-bold transition-all duration-300 no-underline shadow-sm border border-transparent;
+    background-color: var(--brand-accent);
+    color: #fafdff;
+  }
+
+  .purple-button:hover {
+    background-color: #fafdff;
+    color: var(--brand-primary);
+    border-color: var(--brand-primary);
+  }
+
+  .faq-tab {
+    @apply inline-flex items-center px-5 py-2.5 text-sm font-semibold rounded-full border transition-all duration-200 cursor-pointer;
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+    background-color: color-mix(in srgb, var(--brand-primary) 10%, white);
+  }
+
+  .faq-tab:hover,
+  .faq-tab[data-active] {
+    background-color: var(--brand-accent);
+    border-color: var(--brand-accent);
+    color: #fff;
+  }
+
+  .faq-tab:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+  }
+
+  /* FAQ : bouton rond + / –, comme une touche de machine à écrire ; violet quand la question est ouverte. */
+  .faq-key {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 bg-white shadow-sm transition-colors duration-200;
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+
+  .faq-item[open] > summary .faq-key,
+  .faq-item > summary:hover .faq-key {
+    border-color: var(--brand-accent);
+    background-color: var(--brand-accent);
+    color: #fff;
+  }
+
+  /* Fond teinté de la question ouverte : il déborde sur les côtés, le texte ne bouge pas à l'ouverture. */
+  .faq-item {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .faq-item[open]::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.5rem;
+    z-index: -1;
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--brand-primary) 7%, white);
+  }
+
+  @media (min-width: 40rem) {
+    .faq-item[open]::before {
+      inset-inline: -1rem;
+    }
+  }
+
+  /* /faq : un seul thème affiché. Réglé ici pour que les autres n'apparaissent pas un instant au
+     chargement ; sans JS, rien n'est caché. */
+  @media (scripting: enabled) {
+    .faq-group:not([data-shown]) {
+      display: none;
+    }
+  }
+
+  .mobile-nav-toggle {
+    @apply flex w-full items-center justify-between rounded-xl px-3 py-4 text-left font-medium text-gray-900 transition-colors duration-200 touch-manipulation;
+  }
+
+  .mobile-nav-toggle:hover,
+  .mobile-nav-toggle:focus-visible,
+  .mobile-nav-toggle:active {
+    background-color: rgba(31, 92, 85, 0.06);
+    color: var(--brand-primary);
+  }
+
+  .mobile-nav-toggle:focus-visible {
+    outline: 2px solid rgba(31, 92, 85, 0.35);
+    outline-offset: 2px;
+  }
+
+  .mobile-nav-link {
+    @apply flex w-full items-center rounded-xl px-3 py-3 text-left text-gray-800 transition-colors duration-200 touch-manipulation;
+  }
+
+  .mobile-nav-link:hover,
+  .mobile-nav-link:focus-visible,
+  .mobile-nav-link:active {
+    background-color: rgba(31, 92, 85, 0.06);
+    color: var(--brand-primary);
+  }
+
+  .mobile-nav-link:focus-visible {
+    outline: 2px solid rgba(31, 92, 85, 0.35);
+    outline-offset: 2px;
+  }
+
+  /* Boutons des formulaires de l'admin : « Enregistrer » et « Annuler ». */
+  .admin-btn-primary,
+  .admin-btn-secondary {
+    @apply inline-flex items-center rounded-md border px-4 py-2 text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2;
+  }
+
+  .admin-btn-primary {
+    @apply border-transparent bg-brand-primary text-white hover:bg-brand-primary-dark;
+  }
+
+  .admin-btn-secondary {
+    @apply border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+  }
+
+}

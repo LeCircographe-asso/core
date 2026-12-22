@@ -1,4 +1,14 @@
+# frozen_string_literal: true
+
 class MaintenanceModeMiddleware
+  # L'adresse demandée n'est pas envoyée : elle peut contenir un code secret (mot de passe oublié…).
+  COUNT_MAINTENANCE_VISIT = <<~JS.squish
+    addEventListener("DOMContentLoaded", () => window.umami?.track((page) => {
+      const referrer = document.referrer ? new URL(document.referrer).origin : "";
+      return { ...page, url: "/maintenance", referrer: referrer === location.origin ? "" : referrer };
+    }))
+  JS
+
   def initialize(app)
     @app = app
   end
@@ -6,87 +16,61 @@ class MaintenanceModeMiddleware
   def call(env)
     request = Rack::Request.new(env)
 
-    # 1. Toujours autoriser healthcheck (pour Kamal)
-    return @app.call(env) if healthcheck?(request)
+    return maintenance_response if maintenance_enabled? && !allowlisted_request?(request)
 
-    # 2. Si maintenance désactivée, tout passe
-    return @app.call(env) unless maintenance_enabled?
-
-    # 3. Autoriser admin connecté et page login
-    return @app.call(env) if admin_access?(env, request)
-
-    # 4. Sinon, page maintenance pour visiteurs
-    maintenance_response
+    @app.call(env)
   end
 
   private
 
   def maintenance_enabled?
-    # Logique hybride : maintenance par défaut si ENV non défini (comme maintenance-mode)
-    # mais support du fichier /tmp/maintenance pour plus de flexibilité
-    value = ENV["MAINTENANCE_MODE"]
+    env_enabled = truthy_env?(ENV.fetch("MAINTENANCE_MODE", nil))
 
-    # Si ENV["MAINTENANCE_MODE"] n'est pas défini, désactivation par défaut
-    return false if value.nil? || value.to_s.strip.empty?
-
-    # Si ENV est défini, respecter sa valeur
-    env_enabled = value.to_s.strip.casecmp("true").zero?
-
-    # Vérifier aussi le fichier /tmp/maintenance pour plus de flexibilité
-    file_enabled = File.exist?("/tmp/maintenance") && File.read("/tmp/maintenance").strip.downcase == "true"
+    file_enabled = maintenance_flag_enabled?
 
     env_enabled || file_enabled
+  end
+
+  def allowlisted_request?(request)
+    healthcheck?(request) || pwa_request?(request) || static_asset_request?(request)
   end
 
   def healthcheck?(request)
     request.path == "/up"
   end
 
-  def admin_access?(env, request)
-    # Autoriser pages login (public et admin) pour que les admins puissent se connecter
-    # Public: /session/new, /session (POST pour login)
-    # Admin: /admin/session/new, /admin/session (POST pour login)
-    return true if request.path.start_with?("/session")
-    return true if request.path.start_with?("/admin/session")
+  def pwa_request?(request)
+    return false unless get_or_head?(request)
 
-    # Autoriser toutes les routes admin si session admin valide
-    if request.path.start_with?("/admin")
-      session = load_session(env)
-      Rails.logger.debug("MaintenanceMode: Checking admin access - path: #{request.path}, user_id: #{session['user_id']}")
-      return session && session["user_id"].present?
-    end
+    pwa_paths = [
+      "/manifest",
+      "/manifest.json",
+      "/manifest.webmanifest",
+      "/service-worker",
+      "/service-worker.js"
+    ]
 
-    false
+    pwa_paths.include?(request.path)
   end
 
-  def load_session(env)
-    # Charger la session Rails depuis les cookies
-    session_key = Rails.application.config.session_options[:key] || "_circographe_session"
+  # Assets Propshaft (/assets/...) + favicon : la page de maintenance est
+  # auto-suffisante (logo en data URI, icônes SVG inline), mais si
+  # inline_asset_data échoue, son fallback asset_path pointe vers /assets/...
+  # — sans ça l'image serait cassée pendant toute la maintenance. /robots.txt
+  # est inclus pour que Google puisse toujours le lire (sinon 503 dessus aussi,
+  # ambigu pour Search Console — voir public/robots.txt).
+  def static_asset_request?(request)
+    return false unless get_or_head?(request)
 
-    # Créer un cookie jar pour lire les cookies chiffrés
-    cookie_jar = ActionDispatch::Cookies::CookieJar.build(
-      Rack::Request.new(env),
-      Rails.application.config.session_options
-    )
+    request.path.start_with?("/assets/") || %w[/icon.png /icon.svg /email-logo.png /email-icon.png /robots.txt].include?(request.path)
+  end
 
-    # Récupérer la session chiffrée
-    session_data = cookie_jar.encrypted[session_key]
-    session_data.is_a?(Hash) ? session_data : {}
-  rescue StandardError => e
-    Rails.logger.error("MaintenanceMode: Erreur chargement session - #{e.message}")
-    {}
+  def get_or_head?(request)
+    %w[GET HEAD].include?(request.request_method)
   end
 
   def maintenance_response
-    logo_src = inline_asset_data("Le-Circographe-crop.webp") || asset_path("Le-Circographe-crop.webp")
-
-    # Headers de sécurité pour forcer HTTPS et éviter les warnings
-    headers = {
-      "Content-Type" => "text/html; charset=utf-8",
-      "Strict-Transport-Security" => "max-age=31536000; includeSubDomains",
-      "Content-Security-Policy" => "default-src 'self' https:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'"
-    }
-
+    logo_src = inline_asset_data("logo.webp") || asset_path("logo.webp")
     body = <<~HTML
       <!DOCTYPE html>
       <html lang="fr">
@@ -122,14 +106,15 @@ class MaintenanceModeMiddleware
             .small { font-size: .86rem; color: #5b677a; margin-top: 22px; }
             .icon { width: 22px; height: 22px; display: inline-block; overflow: visible; }
           </style>
+          #{analytics_tag}
         </head>
         <body>
           <div class="card">
-            <img class="logo" src="#{logo_src}" alt="Logo Le Circographe" width="72" height="72" />
-            <div class="brand">Le Circographe</div>
+            <img class="logo" src="#{logo_src}" alt="Logo #{brand_name}" width="72" height="72" />
+            <div class="brand">#{brand_name}</div>
             <div class="pill" aria-live="polite">Maintenance en cours</div>
             <h1>Nous revenons très vite</h1>
-            <p class="lead">Merci pour votre patience. En attendant, retrouvez‑nous sur nos réseaux&nbsp;:</p>
+            <p class="lead">Merci pour ta patience. En attendant, retrouve‑nous sur nos réseaux&nbsp;:</p>
 
             <div class="actions social">
               <a class="btn" href="#{instagram_url}" target="_blank" rel="noopener" aria-label="Nous suivre sur Instagram">
@@ -161,13 +146,52 @@ class MaintenanceModeMiddleware
       </html>
     HTML
 
-    # Fusionner avec les headers de sécurité définis plus haut
-    headers.merge!({
+    headers = {
+      "Content-Type" => "text/html; charset=utf-8",
       "Cache-Control" => "no-store, no-cache, must-revalidate, max-age=0",
       "Retry-After" => "300"
-    })
+    }
 
     [ 503, headers, [ body ] ]
+  end
+
+  # Umami compte aussi les visites reçues pendant la maintenance, marquées à part (data-tag).
+  # Une mesure en panne ne doit jamais empêcher la page de s'afficher.
+  def analytics_tag
+    website_id = Umami.tracked_website_id
+    return "" if website_id.blank?
+
+    script = ActionController::Base.helpers.tag.script(
+      defer: true, src: "#{Umami::URL}/script.js",
+      data: { website_id: website_id, domains: Umami.domain, tag: Umami::MAINTENANCE_TAG, auto_track: false }
+    )
+    "#{script}<script>#{COUNT_MAINTENANCE_VISIT}</script>"
+  rescue StandardError
+    ""
+  end
+
+  def maintenance_flag_enabled?
+    maintenance_flag_paths.any? do |path|
+      next false unless File.exist?(path)
+
+      content = File.read(path).strip.downcase
+      content.empty? || content == "true"
+    end
+  rescue StandardError
+    false
+  end
+
+  def maintenance_flag_paths
+    @maintenance_flag_paths ||= [
+      Rails.root.join("tmp/maintenance.flag").to_s,
+      "/tmp/maintenance"
+    ]
+  end
+
+  def truthy_env?(value)
+    return false if value.nil?
+
+    value.to_s.strip.casecmp("true").zero?
   end
 
   def google_url
@@ -175,19 +199,23 @@ class MaintenanceModeMiddleware
     url.empty? ? "https://share.google/ljLBRjVB5FoNNJV3o" : url
   end
 
+  def brand_name
+    ERB::Util.html_escape(AssociationProfile.name)
+  end
+
   def instagram_url
     url = ENV["INSTAGRAM_URL"].to_s.strip
-    url.empty? ? "https://www.instagram.com/lecircographe/?hl=fr" : url
+    url.empty? ? AssociationProfile.social(:instagram).to_s : url
   end
 
   def whatsapp_url
     url = ENV["WHATSAPP_COMMUNITY_URL"].to_s.strip
-    url.empty? ? "https://chat.whatsapp.com/HUd6jvELxqVD642vfgVXBq" : url
+    url.empty? ? AssociationProfile.social(:whatsapp).to_s : url
   end
 
   def facebook_url
     url = ENV["FACEBOOK_URL"].to_s.strip
-    url.empty? ? "https://www.facebook.com/lecircographe" : url
+    url.empty? ? AssociationProfile.social(:facebook).to_s : url
   end
 
   # Auto-redirect supprimé selon la demande

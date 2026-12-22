@@ -1,0 +1,36 @@
+<% blogs ||= [] %>
+<% heading_tag = local_assigns.fetch(:heading_tag, :h3) %>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  <% blogs.each do |blog| %>
+    <article class="group flex flex-col h-full bg-white/95 border border-gray-200 hover:border-transparent hover:shadow-lg transition duration-300 rounded-2xl p-5">
+      <% if blog.cover_image.attached? %>
+        <div class="aspect-w-16 aspect-h-11 mb-4 overflow-hidden rounded-xl">
+          <%= image_tag blog_cover_source(blog, 800),
+                        alt: blog.title,
+                        class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500",
+                        loading: "lazy",
+                        decoding: "async" %>
+        </div>
+      <% end %>
+      <div class="flex flex-col flex-1 space-y-4">
+        <div class="space-y-2">
+          <p class="text-sm font-medium uppercase tracking-[0.2em] text-brand-primary">
+            <%= l(blog.published_at.to_date, format: :long) %>
+          </p>
+          <%= content_tag heading_tag, blog.title, class: "text-xl font-semibold text-gray-900" %>
+        </div>
+        <p class="text-gray-600 flex-1"><%= truncate(blog.content.to_plain_text, length: 180) %></p>
+        <div>
+          <%= link_to t("blogs.grid.read_more"), blog_path(blog), class: "inline-flex items-center justify-center w-full px-4 py-2 tracking-wide text-white font-semibold bg-brand-primary border-2 border-brand-primary rounded-full shadow hover:bg-gray-100 hover:text-brand-primary hover:border-brand-primary transition-colors duration-300" %>
+        </div>
+      </div>
+    </article>
+  <% end %>
+</div>
+
+<% if blogs.blank? %>
+  <div class="bg-white/95 border border-dashed border-gray-200 rounded-2xl p-10 text-center text-gray-500">
+    <%= t("blogs.grid.empty") %>
+  </div>
+<% end %>
