@@ -74,6 +74,30 @@ RSpec.describe Event, type: :model do
       end
     end
 
+    describe 'an event in progress' do
+      include ActiveSupport::Testing::TimeHelpers
+
+      it 'stays upcoming until its end time' do
+        travel_to Time.zone.local(2026, 5, 9, 20, 0) do
+          running = create(:event, date: 1.hour.ago, ends_at: 1.hour.from_now)
+          finished = create(:event, date: 3.hours.ago, ends_at: 1.hour.ago)
+
+          expect(Event.upcoming.where(id: [ running, finished ])).to contain_exactly(running)
+          expect(Event.past.where(id: [ running, finished ])).to contain_exactly(finished)
+        end
+      end
+
+      it 'counts the whole day when there is no end time' do
+        travel_to Time.zone.local(2026, 5, 9, 20, 0) do
+          today = create(:event, date: 5.hours.ago, ends_at: nil)
+          yesterday = create(:event, date: 1.day.ago, ends_at: nil)
+
+          expect(Event.upcoming.where(id: [ today, yesterday ])).to contain_exactly(today)
+          expect(Event.past.where(id: [ today, yesterday ])).to contain_exactly(yesterday)
+        end
+      end
+    end
+
     describe '.past' do
       it 'returns only past events' do
         expect(Event.past).to include(past_event)
