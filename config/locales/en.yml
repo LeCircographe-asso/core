@@ -1033,9 +1033,7 @@ en:
           recorded: "Attendance recorded: %{name}."
       create:
         invalid_data_alert: "Invalid data: %{details}"
-        success_person_user_membership: "Person, web account and membership created!"
         success_person_user: "Person and web account created!"
-        success_person_membership: "Person and membership created!"
         success_person_only: "Person created!"
         error_existing_web_account: "This person already has a web account."
         error_email_required: "An email is required to create a web account."
@@ -2381,6 +2379,7 @@ en:
       group_offer_not_cheaper: "The “%{name}” offer no longer costs less: reload the page."
       group_offer_mismatch: "The “%{name}” offer needs %{expected} %{category} memberships in this visit: there are %{count}."
       success: "Visit recorded."
+      no_longer_sold: "\"%{name}\" is no longer on sale. Reload the page to see the current prices."
       nothing_to_record: "Nothing to record: choose a membership, a contribution, a donation or an attendance."
       duplicate_person: "The same person appears twice in the cart."
       membership_already_covered: "%{name} already has an ongoing membership: nothing to buy."

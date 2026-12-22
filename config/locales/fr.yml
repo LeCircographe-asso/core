@@ -1947,9 +1947,7 @@ fr:
         edit_login_email: Modifier
       create:
         invalid_data_alert: 'Données invalides : %{details}'
-        success_person_user_membership: Personne, compte web et adhésion créés avec succès !
         success_person_user: Personne et compte web créés avec succès !
-        success_person_membership: Personne et adhésion créées avec succès !
         success_person_only: Personne créée avec succès !
         error_existing_web_account: Cette personne a déjà un compte web.
         error_email_required: Un email est obligatoire pour créer un compte web.
@@ -2360,6 +2358,7 @@ fr:
       group_offer_not_cheaper: "Le forfait « %{name} » ne fait plus payer moins : rechargez la page."
       group_offer_mismatch: "Le forfait « %{name} » demande %{expected} adhésions %{category} dans ce passage : il y en a %{count}."
       success: "Passage enregistré."
+      no_longer_sold: "« %{name} » n'est plus en vente. Rechargez la page pour voir les tarifs du moment."
       nothing_to_record: "Rien à enregistrer : choisissez une adhésion, une cotisation, un don ou une présence."
       duplicate_person: "Une même personne figure deux fois dans le panier."
       membership_already_covered: "%{name} a déjà une adhésion en cours : rien à acheter."

@@ -22,7 +22,7 @@ RSpec.describe 'Admin::Members', type: :request do
     context 'when creating a brand new person' do
       let(:membership_type) { create(:membership_type, :circus, price_cents: 2500) }
 
-      it 'creates person, membership, and payment' do
+      it 'creates the person only: a membership is sold at the front desk' do
         expect do
           post admin_members_path, params: {
             member: {
@@ -42,20 +42,13 @@ RSpec.describe 'Admin::Members', type: :request do
             }
           }
         end.to change(Person, :count).by(1)
-                                     .and change(Membership, :count).by(1)
-                                                                    .and change(Payment, :count).by(1)
-                                                                                                .and change(NewsletterSubscriber, :count).by(1)
+                                     .and change(NewsletterSubscriber, :count).by(1)
+                                     .and not_change(Membership, :count)
+                                     .and not_change(Payment, :count)
 
         person = Person.order(:created_at).last
         expect(response).to redirect_to(admin_member_path(person))
 
-        membership = person.memberships.last
-        payment = person.payments.last
-
-        expect(membership).not_to be_nil
-        expect(payment.total_cents).to eq(2500)
-        expect(payment.payment_lines.first.item_id).to eq(membership.id)
-        expect(payment.recorded_by).to eq(admin)
         expect(person.user).to be_nil
       end
     end
@@ -85,8 +78,6 @@ RSpec.describe 'Admin::Members', type: :request do
         expect do
           post admin_members_path, params: {
             member: {
-              create_membership: '1',
-              membership_type_id: nil,
               person: {
                 first_name: '',
                 last_name: '',
