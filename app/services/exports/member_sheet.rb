@@ -61,11 +61,13 @@ module Exports
     end
 
     # Le numéro change à chaque année civile d'adhésion : le numéro Cirque de l'année où l'adhésion commence
-    # (pas un numéro Basique de la même année, avant un passage au Cirque).
+    # (pas un numéro Basique de la même année, avant un passage au Cirque). Plusieurs numéros Cirque la même
+    # année (allers-retours Basique/Cirque, reprise après expiration) : celui en cours, sinon le dernier attribué.
     def number_of(membership)
       person = membership.person
       year = membership.started_at.year
-      person.member_number_histories.find { |history| history.year == year && history.membership_type == CIRCUS }&.member_number ||
+      numbers = person.member_number_histories.select { |history| history.year == year && history.membership_type == CIRCUS }
+      numbers.max_by { |history| [ history.replaced_at ? 0 : 1, history.assigned_at ] }&.member_number ||
         (person.member_number if MemberNumbers::Policy.parse(person.member_number)&.values_at(:year, :type) == [ year.to_s, CIRCUS ])
     end
 
