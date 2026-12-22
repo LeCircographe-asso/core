@@ -2,6 +2,9 @@
 
 class Person < ApplicationRecord
   include PersonPaymentReporting
+
+  # Legacy column nothing reads (audit #895): hidden from the model first, dropped in a later migration.
+  self.ignored_columns += %w[newsletter_unsubscribe_token]
   include BroadcastsDashboardStats
   include BroadcastsRecentActivity
 

@@ -60,7 +60,7 @@
 ### 1.2 Adhésion
 
 #### Adhésion — `Membership`
-- **Définition** : contrat annuel donnant à une `Person` le statut de membre de l'association, lié à un `MembershipType` (Basic / Cirque Plein / Cirque Réduit). Statuts : `pending → active → inactive → expired`. Une seule adhésion active par personne (validation d'overlap).
+- **Définition** : contrat annuel donnant à une `Person` le statut de membre de l'association, lié à un `MembershipType` (Basic / Cirque Plein / Cirque Réduit). Statuts : `pending → active → inactive → expired`. Dans le code actuel, `pending` n'est jamais posé : une adhésion naît `active` à la vente. Une seule adhésion active par personne (validation d'overlap).
 - **Cycle de vie** : créée via `People::MembershipCreator`, upgrade via `People::MembershipUpgrader` (plein tarif du nouveau type, pas de prorata), renouvellement via `People::MembershipCreator` + `MemberNumbers.reissue!` (nouveau numéro d'adhérent annuel).
 - **Usage correct** :
   - « Adhésion Cirque Tarif Réduit active jusqu'au 31/12/2026 ».

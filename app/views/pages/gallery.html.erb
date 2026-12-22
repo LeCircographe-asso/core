@@ -13,7 +13,7 @@
 
 <%
   # Repli sur les images statiques tant que la galerie n'a pas été peuplée en base
-  # (bin/rails gallery_photos:import_existing, ou upload admin). Voir Admin::GalleryPhotosController.
+  # (upload admin). Voir Admin::GalleryPhotosController.
   using_static_fallback = @gallery_photos.blank?
 
   if using_static_fallback

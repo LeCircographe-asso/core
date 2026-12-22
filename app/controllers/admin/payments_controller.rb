@@ -208,9 +208,7 @@ module Admin
 
     def payment_params
       params.expect(
-        payment: [ :person_id, :total_cents, :payment_method, :status, :notes, :offer_reason,
-                  # Compatibilité avec l'ancien modèle
-                  :payment_id, :payment_date, :payment_amount, :payment_type, :order_id, :donation, :total_payment ]
+        payment: %i[total_cents payment_method status notes offer_reason]
       )
     end
 

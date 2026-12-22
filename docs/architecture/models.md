@@ -77,7 +77,7 @@ Cadre de **stabilité / risque** pour prioriser les tests. Les priorités du mom
 
 ### Services
 
-- **Zone 1, testés** : `MemberNumbers`, `People::PaymentCreator`, `People::MembershipUpgrader`.
+- **Zone 1, testés** : `MemberNumbers`, `People::PaymentRecorder`, `People::MembershipUpgrader`.
 - **Zone 1, à couvrir** : `Admin::PaymentsService`, `People::NewsletterSignup`.
 - **Zone 2** : `Web::Signup`, `People::Register`, `People::PaymentUpdater`, `People::PaymentCanceller`, `People::PaymentRestorer`, `Accounts::Deleter`, `People::AccountMerger`.
 
