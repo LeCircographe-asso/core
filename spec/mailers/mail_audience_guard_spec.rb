@@ -16,7 +16,7 @@ RSpec.describe MailAudienceGuard, type: :request do
 
   context "when nothing is switched on: the team only" do
     it "stops an email to a member" do
-      outcome, message = guard(PasswordsMailer.reset(member))
+      outcome, message = guard(UserMailer.welcome_email(member))
 
       expect(outcome).to eq(:suppressed)
       expect(message.perform_deliveries).to be(false)
@@ -26,13 +26,13 @@ RSpec.describe MailAudienceGuard, type: :request do
     it "stops an email to a closed team account" do
       closed = create(:user, :admin, deleted: true, deleted_at: 1.day.ago)
 
-      expect(guard(PasswordsMailer.reset(closed)).first).to eq(:suppressed)
+      expect(guard(UserMailer.welcome_email(closed)).first).to eq(:suppressed)
     end
 
     it "delivers an email to a volunteer, an admin and a super admin" do
-      expect(guard(PasswordsMailer.reset(create(:user, :volunteer))).first).to eq(:delivered)
-      expect(guard(PasswordsMailer.reset(admin)).first).to eq(:delivered)
-      expect(guard(PasswordsMailer.reset(super_admin)).first).to eq(:delivered)
+      expect(guard(UserMailer.welcome_email(create(:user, :volunteer))).first).to eq(:delivered)
+      expect(guard(UserMailer.welcome_email(admin)).first).to eq(:delivered)
+      expect(guard(UserMailer.welcome_email(super_admin)).first).to eq(:delivered)
     end
 
     it "delivers to the association's inbox" do
@@ -46,6 +46,13 @@ RSpec.describe MailAudienceGuard, type: :request do
 
       expect(described_class.delivering_email(message)).to eq(:filtered)
       expect(message.to).to eq([ admin.email_address ])
+    end
+
+    # Decision of 2026-12-22: what a person asks for to get into their own account always leaves.
+    it "delivers the access emails to a member: activation link, password link" do
+      expect(guard(PasswordsMailer.reset(member)).first).to eq(:delivered)
+      expect(guard(PasswordsMailer.account_closed(member)).first).to eq(:delivered)
+      expect(guard(AccountActivationMailer.invite(create(:person, email: "papier@example.com"))).first).to eq(:delivered)
     end
 
     it "stops the membership reminder" do
@@ -62,7 +69,7 @@ RSpec.describe MailAudienceGuard, type: :request do
       membership = create(:membership, person: member.person, ended_at: 20.days.from_now.to_date)
 
       expect(guard(UserMailer.membership_expiration_reminder(membership)).first).to eq(:delivered)
-      expect(guard(PasswordsMailer.reset(member)).first).to eq(:suppressed)
+      expect(guard(UserMailer.welcome_email(member)).first).to eq(:suppressed)
     end
   end
 
@@ -103,7 +110,7 @@ RSpec.describe MailAudienceGuard, type: :request do
 
       login_as(login_admin)
       get admin_dashboard_index_path
-      expect(response.body).to include(I18n.t("admin.mail_audience.team_only"))
+      expect(CGI.unescapeHTML(response.body)).to include(I18n.t("admin.mail_audience.team_only"))
 
       switch_on(:member_emails)
       get admin_dashboard_index_path

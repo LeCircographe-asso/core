@@ -8,16 +8,13 @@ module Admin
 
       def update
         user = @person.user
-        if user.nil?
-          redirect_back_or_to admin_member_path(@person), alert: t("admin.roles.no_web_account"), status: :see_other
-          return
+        system_role = params.expect(role: [ :system_role ])[:system_role]
+        result = if user
+          Accounts::RoleChanger.new(user_id: user.id, system_role: system_role, changed_by_id: Current.user.id).call
+        else
+          # No account yet: choosing a role opens one (Accounts::TeamAccountOpener).
+          Accounts::TeamAccountOpener.new(person: @person, system_role: system_role, opened_by: Current.user).call
         end
-
-        result = Accounts::RoleChanger.new(
-          user_id: user.id,
-          system_role: params.expect(role: [ :system_role ])[:system_role],
-          changed_by_id: Current.user.id
-        ).call
 
         flash_key = result.success? ? :notice : :alert
         redirect_back_or_to admin_member_path(@person), flash_key => result.message, status: :see_other

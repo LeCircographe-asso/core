@@ -1002,8 +1002,8 @@ fr:
           stored_data_purged: "Données de plus d'un an effacées"
           feature_flag_switched: "Fonctionnalité changée"
     mail_audience:
-      team_only: "Emails : équipe seulement. Les membres ne reçoivent aucun email (invitation, reçu de don, rappel)."
-      team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres ne reçoivent aucun autre email (invitation, reçu de don)."
+      team_only: "Emails : équipe seulement. Les membres ne reçoivent que leurs liens d'accès (activation, mot de passe) : ni reçu de don, ni rappel, ni newsletter."
+      team_and_reminders: "Emails : équipe et rappels d'adhésion. Les membres reçoivent aussi leurs liens d'accès (activation, mot de passe), rien d'autre."
       change: "Changer"
     feature_flags:
       index:
@@ -1894,6 +1894,15 @@ fr:
         destroyed: Formule de cotisation supprimée avec succès !
     roles:
       no_web_account: Cette personne n'a pas de compte web, aucun rôle à modifier.
+      account_opened:
+        label: "Rôle à donner"
+        submit: "Donner ce rôle"
+        confirm: "Créer le compte de %{name} avec ce rôle ? Un email part à %{email} pour choisir son mot de passe."
+        success: "Compte créé pour %{name}. Un email est parti à %{email} pour choisir son mot de passe (valable 7 jours)."
+        archived: "Cette fiche est archivée : restaurez-la d'abord."
+        has_account: "Cette personne a déjà un compte."
+        needs_email: "Ajoutez d'abord un email à la fiche."
+        email_taken: "Un autre compte utilise déjà l'email de cette fiche."
       labels:
         super_admin: Super administrateur
         admin: Administrateur
