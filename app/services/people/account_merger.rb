@@ -12,6 +12,7 @@ module People
     FILLED_WHEN_BLANK = %w[
       email phone birth_date member_number address zip_code town country occupation specialty
       emergency_contact_name emergency_contact_phone notes
+      reduced_rate_eligible reduced_rate_reason reduced_rate_proof
     ].freeze
 
     attr_accessor :source_person, :target_person
@@ -89,6 +90,18 @@ module People
 
     def merge_contributions(source, target)
       transfer_relation(source.contributions, target.id)
+      set_packs_aside(target)
+    end
+
+    # Same rule as an upgrade (People::ContributionUpgrader): a pack does not run next to a formula
+    # with a duration. It is set aside, its sessions kept, and given back when the formula ends
+    # (SuspendedPacksReturnJob). Without this a check-in would use the pack first.
+    def set_packs_aside(target)
+      active = target.contributions.currently_active.includes(:contribution_formula).to_a
+      covering = active.reject(&:pack?).max_by { |contribution| contribution.contribution_formula.length_in_days }
+      return unless covering
+
+      active.select(&:pack?).each { |pack| pack.suspend!(reason: "Fusion de fiches : #{covering.contribution_formula.name} en cours") }
     end
 
     def merge_attendances(source, target)

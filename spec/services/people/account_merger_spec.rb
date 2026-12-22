@@ -198,6 +198,42 @@ RSpec.describe People::AccountMerger do
       end
     end
 
+    context 'with contributions and a reduced rate on the record that goes' do
+      let(:admin) { create(:user, :admin) }
+
+      def merge!
+        described_class.new(source_person_id: source_person.id, target_person_id: target_person.id, actor_id: admin.id).call
+                       .tap { |result| raise result.message unless result.success? }
+      end
+
+      it 'sets the pack aside when the kept record has a running formula, as an upgrade does' do
+        pack = create(:contribution, person: source_person, sessions_remaining: 6)
+        annual = create(:contribution, person: target_person, contribution_formula: create(:contribution_formula, :annual))
+
+        merge!
+
+        expect(pack.reload).to have_attributes(person_id: target_person.id, status: 'suspended', sessions_remaining: 6)
+        expect(annual.reload).to be_active
+        expect(Contribution.packs_set_aside).to include(pack)
+      end
+
+      it 'leaves two packs running: nothing covers them' do
+        packs = [ create(:contribution, person: source_person), create(:contribution, person: target_person) ]
+
+        merge!
+
+        expect(packs.map { |pack| pack.reload.status }).to eq(%w[active active])
+      end
+
+      it 'carries the reduced rate and its reason when the kept record has none' do
+        source_person.update!(reduced_rate_eligible: true, reduced_rate_reason: 'Étudiant')
+
+        merge!
+
+        expect(target_person.reload).to have_attributes(reduced_rate_eligible: true, reduced_rate_reason: 'Étudiant')
+      end
+    end
+
     context 'with an online account' do
       it 'asks to keep the record that has the account' do
         create(:user, person: source_person)
