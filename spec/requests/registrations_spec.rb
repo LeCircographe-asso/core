@@ -55,10 +55,14 @@ RSpec.describe "Registrations", type: :request do
       expect(flash[:info]).to eq(I18n.t("registrations.create.check_your_inbox"))
     end
 
-    it "answers the same and sends nothing when the email already has an account" do
-      create(:user, person: create(:person, email: "jeanne@example.com"), email_address: "jeanne@example.com")
+    # Decision of 2026-12-22: same rule as "forgotten password" and "activate my space" (Accounts::AccessLink).
+    it "answers the same and sends the password link when the email already has an account" do
+      user = create(:user, person: create(:person, email: "jeanne@example.com"), email_address: "jeanne@example.com")
 
-      expect { post registration_path, params: params }.not_to have_enqueued_mail(AccountActivationMailer, :invite)
+      expect { post registration_path, params: params }
+        .to have_enqueued_mail(PasswordsMailer, :reset).with(user)
+        .and not_have_enqueued_mail(AccountActivationMailer, :invite)
+        .and not_change(Person, :count)
 
       expect(response).to redirect_to(new_session_path)
       expect(flash[:info]).to eq(I18n.t("registrations.create.check_your_inbox"))

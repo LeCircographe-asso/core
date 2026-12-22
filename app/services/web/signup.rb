@@ -23,6 +23,13 @@ module Web
     def save
       return false unless valid?
 
+      # Already an account on this address (in use or closed): the same email as "forgotten password",
+      # so that nobody waits for a link that will not come (Accounts::AccessLink).
+      if User.exists?(email_address: email)
+        Accounts::AccessLink.send_to(email)
+        return true
+      end
+
       person = Person.active.find_by(email: email) || create_person
       # The address is not proven yet: the newsletter wish travels in the activation link, and the
       # activation form, reached from that address only, is where it is confirmed.
