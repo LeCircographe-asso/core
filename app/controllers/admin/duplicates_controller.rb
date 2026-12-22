@@ -29,13 +29,18 @@ module Admin
         return
       end
 
-      results = source_person_ids.map do |source_person_id|
-        People::AccountMerger.new(
-          source_person_id: source_person_id,
-          target_person_id: target_person_id,
-          actor_id: Current.user.id,
-          merge_type: "admin_duplicates"
-        ).call
+      # All or nothing: a group merged halfway would leave records nobody asked for.
+      results = []
+      ActiveRecord::Base.transaction do
+        source_person_ids.each do |source_person_id|
+          results << People::AccountMerger.new(
+            source_person_id: source_person_id,
+            target_person_id: target_person_id,
+            actor_id: Current.user.id,
+            merge_type: "admin_duplicates"
+          ).call
+          raise ActiveRecord::Rollback unless results.last.success?
+        end
       end
 
       if results.all?(&:success?)

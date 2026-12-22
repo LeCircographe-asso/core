@@ -120,6 +120,16 @@ RSpec.describe "Settings", type: :request do
       user.update!(email_change_code_sent_at: sent_at)
     end
 
+    it "says at once that the address belongs to another person's record, before any code is sent" do
+      user.person.update!(email: user.email_address)
+      create(:person, email: new_email)
+
+      expect { email_change("request", email: new_email) }.not_to have_enqueued_mail
+
+      expect(response.body).to include(I18n.t("settings.update.email_change_error_taken"))
+      expect(user.reload.pending_email_address).to be_nil
+    end
+
     it "sends a code to the new address and asks for it in the same modal" do
       ActionMailer::Base.deliveries.clear
 

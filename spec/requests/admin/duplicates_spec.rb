@@ -65,6 +65,17 @@ RSpec.describe 'Admin::Duplicates', type: :request do
       expect(keep.reload.memberships.count).to eq(1)
     end
 
+    it 'merges nothing when one record of the group cannot be merged' do
+      keep = create(:user).person
+      first = create(:person, first_name: 'First')
+      blocked = create(:user).person # two accounts cannot be merged
+
+      post merge_admin_duplicates_path, params: { target_person_id: keep.id, source_person_ids: [ first.id, blocked.id ] }
+
+      expect(flash[:alert]).to be_present
+      expect(Person.where(id: [ first.id, blocked.id ]).count).to eq(2)
+    end
+
     it 'redirects with an alert when nothing is selected' do
       post merge_admin_duplicates_path, params: {}
 
