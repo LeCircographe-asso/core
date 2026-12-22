@@ -20,6 +20,12 @@ RSpec.describe People::MembershipDeactivator do
       expect(membership.reload.status).to eq("inactive")
     end
 
+    it "writes the stop to the journal, with who made it" do
+      expect do
+        described_class.new(membership: membership, deactivated_by_id: admin_user.id, reason: "manual cleanup").call
+      end.to change(JournalEntry.where(event: "membership.stopped", person: person, actor: admin_user), :count).by(1)
+    end
+
     it "fails for insufficient permissions" do
       volunteer = create(:user, :volunteer)
 

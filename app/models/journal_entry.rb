@@ -14,6 +14,8 @@ class JournalEntry < ApplicationRecord
     "payment.cancelled" => "admin",
     "payment.restored" => "admin",
     "membership.upgraded" => "admin",
+    "membership.corrected" => "admin",
+    "membership.stopped" => "admin",
     "contribution.upgraded" => "admin",
     "attendance.deleted" => "admin",
     "attendance_list.created" => "admin",
