@@ -69,6 +69,7 @@ Rails.application.routes.draw do
       resources :attendances, module: :members, only: :create
       get "attendances/new", to: redirect("/admin/front_desk?person_id=%{member_id}")
       resource :role, module: :members, only: %i[update]
+      resource :contact_reveal, module: :members, only: %i[create]
       # Les ventes se font à l'accueil ; anciennes adresses gardées pour les favoris.
       get "membership", to: redirect("/admin/members/%{member_id}#membership")
       get "membership/new", to: redirect("/admin/front_desk?person_id=%{member_id}")

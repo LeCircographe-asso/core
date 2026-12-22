@@ -37,7 +37,7 @@
             <li class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 sm:px-6">
               <div class="min-w-0">
                 <p class="text-sm font-medium text-gray-900"><%= person.full_name %></p>
-                <p class="truncate text-sm text-gray-500"><%= person.email.presence || t(".no_email") %></p>
+                <p class="truncate text-sm text-gray-500"><%= contact_or_member_number(person, blank: t(".no_email")) %></p>
                 <%= render MembershipStatusBadgeComponent.new(person: person) %>
               </div>
 

@@ -103,6 +103,10 @@ module Admin
         @visit ||= ::FrontDesk::TrainingVisit.new
       end
 
+      def invitation_email
+        helpers.contact_details_visible? ? person.email : helpers.masked_email(person.email)
+      end
+
       # Lien « Activer mon espace » envoyé à l'email de la fiche (docs/domain/happy_path_flows.md §9).
       def invite_account_action
         return unless current_user.can?("accounts.invite") && person.email.present?
@@ -112,7 +116,7 @@ module Admin
           i18n(sent_at ? :reinvite_account : :invite_account),
           helpers.invite_account_admin_member_path(person),
           method: :post,
-          form: { class: "w-full sm:w-auto", data: { turbo_confirm: i18n(:invite_account_confirm, name: person.full_name, email: person.email) } },
+          form: { class: "w-full sm:w-auto", data: { turbo_confirm: i18n(:invite_account_confirm, name: person.full_name, email: invitation_email) } },
           class: ACCENT_BUTTON
         )
         return button unless sent_at
