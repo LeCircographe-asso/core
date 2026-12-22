@@ -258,6 +258,16 @@ RSpec.describe "Volunteer permissions in the admin zone", type: :request do
       expect { post admin_payment_donation_receipt_path(payment) }.not_to change(DonationReceipt, :count)
     end
 
+    it "is not shown the receipt button it could not use" do
+      payment = create(:payment, status: :success)
+      create(:payment_line, payment: payment, item_type: "Donation", item_id: payment.id, amount_cents: 1000, description: "Don")
+
+      get admin_payments_path(period: "all")
+
+      expect(response.body).to include("payment_row_#{payment.id}")
+      expect(response.body).not_to include(admin_payment_donation_receipt_path(payment))
+    end
+
     it "can announce an exceptional closure" do
       patch admin_exceptional_closure_path, params: { active: "1", label: "Fermé", ends_on: (Date.current + 3).to_s }
 
