@@ -7,6 +7,10 @@ production:
     class: Backups::NightlySnapshotJob
     queue: default
     schedule: every day at 3am
+  attendance_lists_closing:
+    class: AttendanceListsClosingJob
+    queue: default
+    schedule: every day at 0:30am
   suspended_packs_return:
     class: SuspendedPacksReturnJob
     queue: default
@@ -31,6 +35,10 @@ staging:
     class: MembershipExpirationReminderJob
     queue: default
     schedule: every day at 8am
+  attendance_lists_closing:
+    class: AttendanceListsClosingJob
+    queue: default
+    schedule: every day at 0:30am
   suspended_packs_return:
     class: SuspendedPacksReturnJob
     queue: default

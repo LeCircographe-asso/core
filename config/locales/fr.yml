@@ -447,7 +447,7 @@ fr:
         edit: "Modifier le registre"
         add: "Ajouter une personne"
       index:
-        title: "Registre de présence"
+        title: "Présences"
         subtitle: "Les registres des entraînements, des événements et des réunions"
         new: "Créer un registre"
         all_attendances: "Chercher une présence"
@@ -665,11 +665,11 @@ fr:
         group_offer: "Forfait de groupe"
         no_group_offer: "Sans forfait"
         instead_of: "au lieu de"
-        title: "Accueil"
+        title: "Caisse"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
         search_placeholder: "Nom ou n° d'adhérent"
-        checkout_member: "Encaisser à l'accueil"
+        checkout_member: "Encaisser à la caisse"
         new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
         payment_method: "Mode de paiement"
@@ -685,7 +685,7 @@ fr:
         event_title: "Accueil : %{name}"
         event_hint: "Les personnes pointées ici vont dans la liste de l'événement, au %{date}."
         event_list: "Voir la liste de présence"
-        event_today: "Aujourd'hui : ouvrir l'accueil « %{name} »"
+        event_today: "Aujourd'hui : ouvrir la caisse « %{name} »"
         submitting: "Enregistrement…"
     front_desk:
       people:
@@ -1624,7 +1624,7 @@ fr:
           one: "%{count} événement"
           other: "%{count} événements"
         empty: "Aucun événement n'a été créé pour le moment."
-        front_desk: "Ouvrir l'accueil"
+        front_desk: "Ouvrir la caisse"
         attendance_list:
           one: "Liste (%{count} personne)"
           other: "Liste (%{count} personnes)"
@@ -1959,7 +1959,7 @@ fr:
           zero: "Marquer présent ? La dernière séance sera décomptée."
           one: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
           other: "Marquer présent ? Une séance sera décomptée, il en restera %{count}."
-        no_usable_contribution: "Aucune cotisation utilisable aujourd'hui : à l'accueil, vous pouvez en vendre une ou utiliser le carnet de quelqu'un d'autre."
+        no_usable_contribution: "Aucune cotisation utilisable aujourd'hui : à la caisse, vous pouvez en vendre une ou utiliser le carnet de quelqu'un d'autre."
         invite_account: "Inviter à activer l'espace"
         reinvite_account: "Renvoyer l'invitation"
         invite_account_confirm: "Envoyer à %{email} le lien pour que %{name} active son espace ?"
@@ -2411,6 +2411,7 @@ fr:
       contribution_not_lendable: "Ce carnet ne peut pas servir à cette personne : il doit être prêtable et en cours, avec des séances restantes, et la personne doit avoir une adhésion %{category} en cours."
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
+      reopen_needs_admin: "Ce registre est fermé : seul un admin peut le rouvrir."
       attendance_list_not_open: "Le registre « %{name} » est fermé : rouvrez-le pour pointer."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
       membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
@@ -2718,7 +2719,7 @@ fr:
       roles:
         index: Rôles
       members:
-        members_list: Membres
+        members_list: Adhérents
         create_web_account: Créer un compte web
         new_member: Nouveau membre
       payments:
@@ -2751,7 +2752,7 @@ fr:
         new_type: Nouveau type d'adhésion
         edit_named: 'Modifier : %{name}'
       attendance_lists:
-        lists: Registre de présence
+        lists: Présences
         new_list: Nouveau registre
       health_reports:
         integrity_report: Rapport d'intégrité
@@ -2888,7 +2889,7 @@ fr:
             admin: Administrateur
           temporary_password_notice: Un mot de passe temporaire sera généré et envoyé par email
         index:
-          page_title: Membres
+          page_title: Adhérents
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
@@ -2920,7 +2921,7 @@ fr:
             contributions: Cotisations
             account: Compte
             actions: Actions
-          page_title: Membres
+          page_title: Adhérents
           page_subtitle: Interface unifiée pour gérer les personnes, adhésions et cotisations
           statistics: Statistiques
           total_people: Total personnes
