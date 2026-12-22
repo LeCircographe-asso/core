@@ -1917,6 +1917,8 @@ fr:
       member_header:
         archived_on: "Fiche archivée le %{date}. Elle n'apparaît plus dans la liste et son compte web est fermé."
         account_closed_on: "Compte web fermé le %{date}."
+      membership_type_badge:
+        none: "Aucune"
       member_actions:
         renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
         view_contribution: "Voir cotisation"
