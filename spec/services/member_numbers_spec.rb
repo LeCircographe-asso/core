@@ -81,7 +81,7 @@ RSpec.describe MemberNumbers do
     end
 
     it 'returns existing member number if already assigned' do
-      person.update!(member_number: '25U001', skip_membership_validation: true)
+      person.update!(member_number: '25U001')
 
       result = described_class.assign(person)
 

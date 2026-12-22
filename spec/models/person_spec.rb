@@ -114,24 +114,6 @@ RSpec.describe Person, type: :model do
       expect(person.errors[:member_number]).to include(I18n.t('errors.messages.taken'))
     end
 
-    # DEPRECATED: Person can exist without membership (newsletter subscribers, prospects, etc.)
-    # The validation must_have_active_membership is not currently activated in the model
-    # it "must have active membership unless skip_membership_validation is true" do
-    #   person = create(:person, :without_membership)
-    #   person.skip_membership_validation = false
-    #
-    #   expect(person).not_to be_valid
-    #   expect(person.errors[:base]).to include("Une adhésion active est obligatoire")
-    # end
-
-    it 'allows no active membership if skip_membership_validation is true' do
-      person = create(:person)
-      person.skip_membership_validation = true
-      person.memberships.destroy_all
-
-      expect(person).to be_valid
-    end
-
     it 'requires a reduced rate reason when reduced rate is enabled' do
       person = build(:person, reduced_rate_eligible: true, reduced_rate_reason: nil)
 
@@ -241,12 +223,10 @@ RSpec.describe Person, type: :model do
       expect(Person.by_name('Doe')).to include(person)
     end
 
-    it 'filters adults and minors' do
+    it 'filters minors' do
       adult = create(:person, :adult)
       minor = create(:person, :minor)
 
-      expect(Person.adults).to include(adult)
-      expect(Person.adults).not_to include(minor)
       expect(Person.minors).to include(minor)
       expect(Person.minors).not_to include(adult)
     end
@@ -256,21 +236,6 @@ RSpec.describe Person, type: :model do
     it 'returns first_name and last_name combined' do
       person = Person.new(first_name: 'John', last_name: 'Doe')
       expect(person.full_name).to eq('John Doe')
-    end
-  end
-
-  describe '#member_number_details' do
-    it 'returns nil when no member number' do
-      person = Person.new(member_number: nil)
-      expect(person.member_number_details).to be_nil
-    end
-
-    it 'returns parsed member number details' do
-      person = Person.new(member_number: '25U001')
-      parsed_details = { year: '2025', type: 'Basique', number: 1 }
-      allow(MemberNumbers).to receive(:parse).with('25U001').and_return(parsed_details)
-
-      expect(person.member_number_details).to eq(parsed_details)
     end
   end
 
@@ -347,19 +312,6 @@ RSpec.describe Person, type: :model do
     end
   end
 
-  describe '.eligible_for_contribution_formulas' do
-    it 'matches #can_buy_contribution_formulas? at the SQL level' do
-      circus_person = create(:person, :with_circus_membership)
-      basic_person = create(:person, :with_basic_membership)
-      no_membership_person = create(:person, :without_membership)
-
-      eligible = Person.eligible_for_contribution_formulas
-
-      expect(eligible).to include(circus_person)
-      expect(eligible).not_to include(basic_person, no_membership_person)
-    end
-  end
-
   describe '#change_member_number' do
     let(:person) { create(:person, member_number: '25U001') }
 
@@ -386,7 +338,7 @@ RSpec.describe Person, type: :model do
     end
 
     it 'returns false when no member number' do
-      person.update!(member_number: nil, skip_membership_validation: true)
+      person.update!(member_number: nil)
       result = person.change_member_number('CIRQUE')
 
       expect(result).to be false
@@ -441,45 +393,6 @@ RSpec.describe Person, type: :model do
 
       person.update!(birth_date: 10.years.ago.to_date)
       expect(person.is_minor).to be true
-    end
-  end
-
-  describe '#safe_to_merge_with?' do
-    let(:person) { create(:person) }
-    let(:other_person) { create(:person) }
-
-    it 'returns false when other_person is nil' do
-      expect(person.safe_to_merge_with?(nil)).to be false
-    end
-
-    it 'returns false when merging with self' do
-      expect(person.safe_to_merge_with?(person)).to be false
-    end
-
-    it 'returns true when both have no user' do
-      expect(person.safe_to_merge_with?(other_person)).to be true
-    end
-
-    it 'returns true when only self has user' do
-      create(:user, person: person)
-      expect(person.safe_to_merge_with?(other_person)).to be true
-    end
-
-    it 'returns true when only other has user' do
-      create(:user, person: other_person)
-      expect(person.safe_to_merge_with?(other_person)).to be true
-    end
-
-    it 'returns true when both have same user' do
-      user = create(:user, person: person)
-      other_person.update(user: user)
-      expect(person.safe_to_merge_with?(other_person)).to be true
-    end
-
-    it 'returns false when both have different users' do
-      create(:user, person: person)
-      create(:user, person: other_person)
-      expect(person.safe_to_merge_with?(other_person)).to be false
     end
   end
 

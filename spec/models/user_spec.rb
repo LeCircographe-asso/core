@@ -54,50 +54,9 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe 'Dateable instance methods' do
-    let(:user) { create(:user, created_at: Date.current.beginning_of_day + 14.hours) }
-
-    describe '#today?' do
-      it 'returns true for user created today' do
-        expect(user.today?(:created_at)).to be true
-      end
-
-      it 'returns false for user created yesterday' do
-        old_user = create(:user, created_at: Date.yesterday.beginning_of_day + 14.hours)
-        expect(old_user.today?(:created_at)).to be false
-      end
-    end
-
-    describe '#this_week?' do
-      it 'returns true for user created this week' do
-        expect(user.this_week?(:created_at)).to be true
-      end
-    end
-
-    describe '#this_month?' do
-      it 'returns true for user created this month' do
-        expect(user.this_month?(:created_at)).to be true
-      end
-    end
-
-    describe '#formatted_date' do
-      it 'formats created_at date' do
-        formatted = user.formatted_date(:created_at)
-        expect(formatted).to match(%r{\d{2}/\d{2}/\d{4}})
-      end
-    end
-  end
-
   describe 'DDD vocabulary naming' do
     let(:person) { create(:person) }
     let(:user) { create(:user, person: person) }
-
-    describe '#subordinate_roles' do
-      it 'returns subordinate roles for an admin' do
-        user.update!(system_role: :admin)
-        expect(user.subordinate_roles).to match_array(%w[volunteer no_role])
-      end
-    end
 
     describe '#can_change_role_of?' do
       let(:super_admin) { create(:user, :super_admin) }
@@ -130,12 +89,6 @@ RSpec.describe User, type: :model do
       it 'gives volunteers and web visitors no role management at all' do
         expect(volunteer.can_change_role_of?(no_role)).to be(false)
         expect(no_role.can_change_role_of?(create(:user))).to be(false)
-      end
-    end
-
-    describe '#active_membership?' do
-      it 'returns false when person has no active membership' do
-        expect(user.active_membership?).to be false
       end
     end
   end

@@ -14,11 +14,6 @@ module PaymentQuery
            .distinct
   end
 
-  def self.by_user(user_id)
-    user = User.find(user_id)
-    user.person ? Payment.where(person_id: user.person.id) : Payment.none
-  end
-
   def self.by_status(status)
     Payment.where(status: status)
   end
@@ -33,14 +28,6 @@ module PaymentQuery
 
   def self.with_person_and_recorded_by
     Payment.includes(:recorded_by, person: :user, payment_lines: :person)
-  end
-
-  def self.ordered_by_date(direction = :desc)
-    Payment.order(created_at: direction)
-  end
-
-  def self.ordered_by_created_at(direction = :desc)
-    Payment.order(created_at: direction)
   end
 
   def self.total_amount

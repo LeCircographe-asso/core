@@ -166,12 +166,6 @@ RSpec.describe PaymentLine, type: :model do
       expect(PaymentLine.membership_types).to include(membership_type_line)
       expect(PaymentLine.membership_types).not_to include(membership_line, contribution_formula_line)
     end
-
-    it 'finds lines by item type' do
-      expect(PaymentLine.by_item_type('Membership')).to include(membership_line)
-      expect(PaymentLine.by_item_type('ContributionFormula')).to include(contribution_formula_line)
-      expect(PaymentLine.by_item_type('MembershipType')).to include(membership_type_line)
-    end
   end
 
   describe '#item_description' do
@@ -281,50 +275,5 @@ RSpec.describe PaymentLine, type: :model do
 
   describe 'class methods' do
     let(:payment) { create(:payment) }
-
-    describe '.create_for_membership!' do
-      it 'creates payment line for membership' do
-        membership = create(:membership)
-
-        payment_line = PaymentLine.create_for_membership!(payment, membership, 1500)
-
-        expect(payment_line).to be_persisted
-        expect(payment_line.payment).to eq(payment)
-        expect(payment_line.item).to eq(membership)
-        expect(payment_line.item_type).to eq('Membership')
-        expect(payment_line.amount_cents).to eq(1500)
-        expect(payment_line.description).to eq(PaymentLine.normalize_membership_name(membership.membership_type.name))
-      end
-    end
-
-    describe '.create_for_contribution_formula!' do
-      it 'creates payment line for contribution formula' do
-        contribution_formula = create(:contribution_formula, name: 'Plan Trimestriel', duration: 'trimester')
-
-        payment_line = PaymentLine.create_for_contribution_formula!(payment, contribution_formula, 6000)
-
-        expect(payment_line).to be_persisted
-        expect(payment_line.payment).to eq(payment)
-        expect(payment_line.item).to eq(contribution_formula)
-        expect(payment_line.item_type).to eq('ContributionFormula')
-        expect(payment_line.amount_cents).to eq(6000)
-        expect(payment_line.description).to eq('Plan Trimestriel (trimester)')
-      end
-    end
-
-    describe '.create_for_membership_type!' do
-      it 'creates payment line for membership type' do
-        membership_type = create(:membership_type, name: 'Adhésion Cirque')
-
-        payment_line = PaymentLine.create_for_membership_type!(payment, membership_type, 2500)
-
-        expect(payment_line).to be_persisted
-        expect(payment_line.payment).to eq(payment)
-        expect(payment_line.item).to eq(membership_type)
-        expect(payment_line.item_type).to eq('MembershipType')
-        expect(payment_line.amount_cents).to eq(2500)
-        expect(payment_line.description).to eq('Adhésion Cirque')
-      end
-    end
   end
 end

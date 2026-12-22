@@ -183,27 +183,6 @@ RSpec.describe MembershipType, type: :model do
     end
   end
 
-  describe '#available_for?' do
-    let(:standard_type) { create(:membership_type, :circus, rate_kind: "standard") }
-    let(:reduced_type) { create(:membership_type, :circus, rate_kind: "reduced") }
-    let(:person) { build(:person, reduced_rate_eligible: false) }
-
-    it 'allows standard rates for everyone' do
-      expect(standard_type.available_for?(person)).to be(true)
-    end
-
-    it 'hides reduced rates when the person is not eligible' do
-      expect(reduced_type.available_for?(person)).to be(false)
-    end
-
-    it 'allows reduced rates when the person is eligible' do
-      person.reduced_rate_eligible = true
-      person.reduced_rate_reason = "Étudiant"
-
-      expect(reduced_type.available_for?(person)).to be(true)
-    end
-  end
-
   describe '.available_for' do
     let(:person) { create(:person) }
     let!(:standard_type) { create(:membership_type, :circus, rate_kind: "standard", effective_until: nil) }

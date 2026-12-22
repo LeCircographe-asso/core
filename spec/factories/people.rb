@@ -62,12 +62,7 @@ FactoryBot.define do
     end
 
     trait :without_membership do
-      transient do
-        skip_membership_validation { true }
-      end
-
-      after(:create) do |person, evaluator|
-        person.skip_membership_validation = evaluator.skip_membership_validation
+      after(:create) do |person|
         person.memberships.destroy_all if person.memberships.any?
       end
     end
@@ -93,10 +88,6 @@ FactoryBot.define do
     trait :newsletter_subscribed do
       newsletter_subscribed { true }
       sequence(:email) { |n| "newsletter#{n}@example.test" } # Email required when newsletter subscribed
-    end
-
-    trait :skip_membership_validation do
-      skip_membership_validation { true }
     end
   end
 end

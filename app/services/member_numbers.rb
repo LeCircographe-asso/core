@@ -63,8 +63,6 @@ module MemberNumbers
     # Générer le nouveau numéro
     new_number = generate(membership_type, in_year: year)
 
-    # Contourner la validation d'adhésion pour l'assignation du numéro
-    person.skip_membership_validation = true
     person.update!(member_number: new_number)
 
     # Normaliser le type d'adhésion pour l'historique
@@ -102,7 +100,6 @@ module MemberNumbers
       assigned_at: Time.current
     )
 
-    person.skip_membership_validation = true
     person.update!(member_number: new_number)
 
     new_number
