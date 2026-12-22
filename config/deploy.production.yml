@@ -34,20 +34,18 @@ env:
     RAILS_ENV: production
     PORT: 80  # ← FORCER Puma à écouter sur port 80
     PRODUCTION_MODE: true
-    # Site pas encore ouvert au public : tout est bloqué (503) sauf /up,
-    # y compris /session/new et /admin (voir MaintenanceModeMiddleware).
-    # Ouverture prévue le 18/09 : repasser à false + redeploy ce jour-là.
-    MAINTENANCE_MODE: true
+    # Site ouvert au public (2026-12-22). Repasser à true + redéployer ferme tout (503) sauf /up,
+    # y compris /session/new et /admin (voir MaintenanceModeMiddleware) ; bin/maintenance ferme sans redéployer.
+    MAINTENANCE_MODE: false
     # Autorisation d'indexation Google (X-Robots-Tag, voir ApplicationController).
-    # Activée dès maintenant : sans effet tant que MAINTENANCE_MODE bloque tout
-    # (rien à indexer), mais évite d'avoir un 2e flag à changer le jour J.
     SEO_INDEXABLE: true
     # Ouverture sans inscription publique (décision du 2026-12-22) : la connexion et « Activer mon espace »
     # restent possibles. Un super admin la rouvre sur /admin/feature_flags, sans redéploiement.
     PUBLIC_REGISTRATION_ENABLED: false
-    # Mailer branché mais éteint : aucun mail ne part tant que ce flag n'est pas "true"
-    # (config/environments/production.rb). Ne passer à true qu'après validation en staging.
-    MAILER_DELIVERIES_ENABLED: false
+    # Envoi allumé (2026-12-22), filtré par MailAudienceGuard : seuls l'équipe et les boîtes de l'association
+    # reçoivent des emails tant qu'un super admin n'ouvre pas les paliers suivants sur /admin/feature_flags.
+    # Repasser à false + redéployer coupe tout envoi.
+    MAILER_DELIVERIES_ENABLED: true
     # Boîte qui reçoit les messages du formulaire de contact (docs/mailers/mailjet.md). Sans valeur,
     # les messages restent seulement dans l'admin « Messages reçus ». Optionnel par sujet :
     # CONTACT_EMAIL_TECHNICAL, CONTACT_EMAIL_PARTNERSHIP, CONTACT_EMAIL_CREATIVE_HOSTING.
