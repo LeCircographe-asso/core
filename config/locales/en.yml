@@ -4,8 +4,10 @@ en:
     ongoing: Member
     expiring_soon: Expiring soon
     expired: Expired
+    cancelled: Cancelled
     none: Never joined
     tooltip:
+      cancelled: "%{name} – cancelled (it ran until %{date})"
       ends_on: "%{name} – ends on %{date}"
       ended_on: "%{name} – ended on %{date}"
   membership_categories:
@@ -1000,6 +1002,8 @@ en:
       member_header:
         archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
         account_closed_on: "Web account closed on %{date}."
+      membership_type_badge:
+        none: "None"
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
         view_contribution: "View contribution"
