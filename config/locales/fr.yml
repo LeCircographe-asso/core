@@ -374,6 +374,7 @@ fr:
       deleted: "Supprimé."
     shared:
       person_search:
+        clear: Effacer la recherche
         placeholder: "Nom, n° d'adhérent, email ou téléphone"
         placeholder_with_amount: "Nom, n° d'adhérent, email, téléphone ou montant"
       form_actions:
@@ -459,7 +460,6 @@ fr:
         add_attendance: "Pointer"
         add_attendance_hint: "Ajouter une personne à ce registre"
         all_types: "Tous"
-        clear_search: Effacer la recherche
       types:
         training: "Entraînement"
         event: "Événement"
@@ -1123,7 +1123,6 @@ fr:
           one: "%{count} présence enregistrée"
           other: "%{count} présences enregistrées"
         lists: "Voir les registres"
-        clear_search: "Effacer la recherche"
       new:
         title: "Ajouter des présences"
         search_label: "Rechercher une personne"

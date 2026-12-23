@@ -17,12 +17,7 @@
             <!-- Recherche -->
             <div class="flex-1">
               <label for="search" class="block text-sm font-medium text-gray-700 mb-1 md:sr-only">Recherche</label>
-              <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                  </svg>
-                </div>
+              <%= render layout: "admin/shared/search_field", locals: { clear_action: "click->admin-users-index#clearSearch" } do %>
                 <%= hidden_field_tag :search,
                     params[:search],
                     id: nil,
@@ -39,15 +34,7 @@
                       action: "input->admin-users-index#debouncedSearch"
                     },
                     class: "admin-field search-input peer pl-10" %>
-                  <button type="button" 
-                          data-action="click->admin-users-index#clearSearch"
-                          class="absolute inset-y-0 right-0 pr-3 flex items-center peer-placeholder-shown:hidden"
-                          aria-label="Effacer la recherche">
-                    <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                  </button>
-              </div>
+              <% end %>
             </div>
             
             <!-- Filtres -->

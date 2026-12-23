@@ -1,0 +1,17 @@
+<%# The one search field of the back office: magnifier, the field given as a block, and the cross that clears it.
+    The field must carry the `peer` class and a placeholder: the cross only shows once something is typed.
+    clear_action: Stimulus action that empties the field (lists that refresh in place)
+    clear_path:   or the address of the same page without the search (plain forms) %>
+<div class="relative">
+  <div class="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center pl-3">
+    <i class="fas fa-magnifying-glass text-sm text-gray-400" aria-hidden="true"></i>
+  </div>
+  <%= yield %>
+  <% cross = tag.i(class: "fas fa-xmark text-gray-400 hover:text-gray-600", aria: { hidden: true }) %>
+  <% cross_class = "absolute inset-y-0 right-0 z-10 flex min-w-11 items-center justify-center peer-placeholder-shown:hidden" %>
+  <% if local_assigns[:clear_action] %>
+    <%= button_tag cross, type: "button", class: cross_class, data: { action: clear_action }, aria: { label: t("admin.shared.person_search.clear") } %>
+  <% elsif local_assigns[:clear_path] %>
+    <%= link_to cross, clear_path, class: cross_class, aria: { label: t("admin.shared.person_search.clear") } %>
+  <% end %>
+</div>
