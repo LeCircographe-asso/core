@@ -48,7 +48,15 @@
       <%= render AttendanceStatusComponent.new(person: person) %>
     </div>
     <% if !is_deleted && standing.any? %>
-      <p class="mt-2 text-sm text-gray-600"><%= safe_join(standing, " · ") %></p>
+      <dl class="mt-4 flex flex-wrap justify-center gap-3 text-left">
+        <% standing.each do |fact| %>
+          <div class="min-w-40 rounded-lg border px-4 py-2 <%= fact.warning ? "border-amber-200 bg-amber-50" : "border-gray-200 bg-gray-50" %>">
+            <dt class="text-xs font-medium uppercase tracking-wider text-gray-500"><%= fact.label %></dt>
+            <dd class="text-base font-semibold <%= fact.warning ? "text-amber-800" : "text-gray-900" %>"><%= fact.value %></dd>
+            <% if fact.detail %><dd class="text-xs text-gray-600"><%= fact.detail %></dd><% end %>
+          </div>
+        <% end %>
+      </dl>
     <% end %>
     <% if is_deleted %>
       <p class="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="status">

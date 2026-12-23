@@ -1047,6 +1047,13 @@ en:
           expired: "Last membership ended"
           number: "Member number %{number}"
       member_header:
+        membership: Membership
+        contribution: Contribution
+        until: "Until %{date}"
+        none_usable: None usable
+        sessions_left:
+          one: "%{count} session left"
+          other: "%{count} sessions left"
         archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
         account_closed_on: "Web account closed on %{date}."
       web_account_icon:

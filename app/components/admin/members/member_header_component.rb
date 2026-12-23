@@ -23,24 +23,38 @@ module Admin
         user&.email_address || person.email
       end
 
-      # Where the person stands today, in the words of the till (Admin::FrontDesk::CartRowComponent).
+      Fact = Struct.new(:label, :value, :detail, :warning)
+
+      # Where the person stands today, as two labelled facts under the name: the answer first
+      # (until when, how many sessions), the name of the price or formula as a detail.
       def standing
-        scope = Admin::FrontDesk::CartRowComponent::I18N_SCOPE
-        membership = person.current_membership
-        contribution = person.usable_contributions.detect(&:can_use?)
-        [
-          # Without a membership the status badge already says so (one status only).
-          (t("#{scope}.membership_until", name: membership.membership_type.name, date: l(membership.ended_at)) if membership),
-          (contribution_summary(contribution, scope) if contribution),
-          (t("#{scope}.no_usable_contribution") if contribution.nil? && person.can_buy_contribution_formulas?)
-        ].compact
+        [ membership_fact, contribution_fact ].compact
       end
 
-      def contribution_summary(contribution, scope)
-        name = contribution.contribution_formula.name
-        return name unless contribution.has_session_limit?
+      def membership_fact
+        membership = person.current_membership
+        return unless membership # the status badge already says « Jamais adhéré » or « Expirée »
 
-        t("#{scope}.sessions_left", name: name, count: contribution.sessions_remaining)
+        Fact.new(i18n(:membership), i18n(:until, date: l(membership.ended_at)), membership.membership_type.name,
+                 person.membership_renewal_date.present?)
+      end
+
+      def contribution_fact
+        contribution = person.usable_contributions.detect(&:can_use?)
+        if contribution.nil?
+          return (Fact.new(i18n(:contribution), i18n(:none_usable), nil, true) if person.can_buy_contribution_formulas?)
+        end
+
+        name = contribution.contribution_formula.name
+        if contribution.has_session_limit?
+          Fact.new(i18n(:contribution), i18n(:sessions_left, count: contribution.sessions_remaining), name, contribution.sessions_remaining <= 1)
+        else
+          Fact.new(i18n(:contribution), name, (i18n(:until, date: l(contribution.expires_at.to_date)) if contribution.expires_at), false)
+        end
+      end
+
+      def i18n(key, **)
+        t("admin.members.member_header.#{key}", **)
       end
 
       # Source unique : Roleable#avatar_filename / #avatar_alt (User).
