@@ -137,6 +137,7 @@ en:
       deleted: "Deleted."
     shared:
       person_search:
+        clear: Clear the search
         placeholder: "Name, member number, email or phone"
         placeholder_with_amount: "Name, member number, email, phone or amount"
       form_actions:
@@ -222,7 +223,6 @@ en:
         add_attendance: "Check in"
         add_attendance_hint: "Add someone to this list"
         all_types: "All"
-        clear_search: Clear search
       types:
         training: "Training"
         event: "Event"
@@ -1187,7 +1187,6 @@ en:
           one: "%{count} attendance recorded"
           other: "%{count} attendances recorded"
         lists: "See the lists"
-        clear_search: "Clear the search"
       new:
         title: "Add attendances"
         search_label: "Find a person"
