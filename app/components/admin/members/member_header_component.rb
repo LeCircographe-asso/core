@@ -35,7 +35,9 @@ module Admin
         membership = person.current_membership
         return unless membership # the status badge already says « Jamais adhéré » or « Expirée »
 
-        Fact.new(i18n(:membership), i18n(:until, date: l(membership.ended_at)), membership.membership_type.name,
+        # The badge above already names the membership (« Adhérent Cirque »): only the rate is added here.
+        rate = membership.membership_type.rate
+        Fact.new(i18n(:membership), i18n(:until, date: l(membership.ended_at)), (i18n(:rate, name: rate.name.downcase) if rate),
                  person.membership_renewal_date.present?)
       end
 

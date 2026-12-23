@@ -1050,6 +1050,7 @@ en:
         membership: Membership
         contribution: Contribution
         until: "Until %{date}"
+        rate: "%{name} rate"
         none_usable: None usable
         sessions_left:
           one: "%{count} session left"
