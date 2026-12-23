@@ -73,14 +73,14 @@ RSpec.describe "Continuer avec Google", type: :request do
       expect(signed_in?(user)).to be(true)
     end
 
-    it "lets a staff account in too, to its dashboard" do
+    it "lets a staff account in too, to its own space" do
       admin = create(:user, :admin, email_address: "benevole.admin@gmail.com")
       mock_google_auth(email: "benevole.admin@gmail.com")
 
       google_callback
 
       expect(signed_in?(admin)).to be(true)
-      expect(response).to redirect_to(admin_dashboard_index_path)
+      expect(response).to redirect_to(user_path)
     end
 
     it "refuses when the account is already linked to another Google identity" do

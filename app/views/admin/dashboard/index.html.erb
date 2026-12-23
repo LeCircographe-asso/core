@@ -20,7 +20,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
           <h2 id="dashboard-hours" class="text-base font-semibold text-gray-900"><%= t("admin.opening_hours.show.title") %></h2>
           <% if current_user.can?("opening_hours.manage") %>
-            <%= link_to t("admin.dashboard.edit_notepad"), edit_admin_opening_hours_path, class: "touch-target text-sm font-medium text-brand-primary hover:underline", "aria-label": t("admin.opening_hours.edit.title") %>
+            <%= link_to t("admin.dashboard.edit_notepad"), edit_admin_opening_hours_path, class: "admin-btn-quiet", "aria-label": t("admin.opening_hours.edit.title") %>
           <% end %>
         </div>
         <%= render "shared/opening_hours", schedule: @opening_hours %>
@@ -30,7 +30,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
           <h2 id="dashboard-notepad" class="text-base font-semibold text-gray-900"><%= t("admin.dashboard.index.notepad") %></h2>
           <% if current_user.can?("notepad.write") %>
-            <%= link_to t("admin.dashboard.edit_notepad"), edit_admin_notepad_path, class: "touch-target text-sm font-medium text-brand-primary hover:underline", "aria-label": t("admin.notepads.edit.title") %>
+            <%= link_to t("admin.dashboard.edit_notepad"), edit_admin_notepad_path, class: "admin-btn-quiet", "aria-label": t("admin.notepads.edit.title") %>
           <% end %>
         </div>
         <div class="max-h-[28rem] overflow-y-auto p-5">

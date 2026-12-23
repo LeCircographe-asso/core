@@ -136,6 +136,10 @@ en:
       confirm_file: "Delete the imported file? The import and its rows stay visible. This cannot be undone."
       deleted: "Deleted."
     shared:
+      person_search:
+        clear: Clear the search
+        placeholder: "Name, member number, email or phone"
+        placeholder_with_amount: "Name, member number, email, phone or amount"
       form_actions:
         cancel: "Cancel"
       price_edit:
@@ -186,6 +190,7 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      whole_day: "All day"
       new:
         title: "New attendance list"
         subtitle: "For a training session, an event or a meeting"
@@ -218,7 +223,6 @@ en:
         add_attendance: "Check in"
         add_attendance_hint: "Add someone to this list"
         all_types: "All"
-        clear_search: Clear search
       types:
         training: "Training"
         event: "Event"
@@ -431,7 +435,7 @@ en:
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
-        search_placeholder: "Name or member number"
+        search_placeholder: "Name, member number, email or phone"
         checkout_member: "Check out at the front desk"
         new_person: "New record"
         empty_cart: "Empty cart: search for a person to add them."
@@ -494,7 +498,7 @@ en:
         keep_contribution: "Keep the current contribution"
         contribution_kinds:
           upgrade: "Replaces the current contribution (full price)"
-        loan: "Use someone else's pack"
+        loan: "Someone else's pack"
         loan_label: "Pack lent by"
         loan_none: "No lent pack"
         loan_option:
@@ -758,6 +762,7 @@ en:
           people_account_merged: "Records merged"
           person_archived: "Record archived"
           site_setting_updated: "Site setting changed"
+          member_contact_revealed: "A member's contact details shown"
           user_account_closed: "Account closed by the person"
           person_restored: "Record restored"
           person_purged: "Test record deleted"
@@ -965,7 +970,14 @@ en:
         all_statuses: "All statuses"
         all_methods: "All methods"
       summary:
-        offered: "Offered, not received: %{amount}"
+        label: "Filter by status"
+        all: "All"
+        success: "Successful"
+        pending: "Pending"
+        cancel: "Cancelled"
+        received: "received"
+        donations: "of which donations: %{amount}"
+        offered: "offered, not received: %{amount}"
       columns:
         date: Date
         person: Person
@@ -1035,6 +1047,14 @@ en:
           expired: "Last membership ended"
           number: "Member number %{number}"
       member_header:
+        membership: Membership
+        contribution: Contribution
+        until: "Until %{date}"
+        rate: "%{name} rate"
+        none_usable: None usable
+        sessions_left:
+          one: "%{count} session left"
+          other: "%{count} sessions left"
         archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
         account_closed_on: "Web account closed on %{date}."
       web_account_icon:
@@ -1047,8 +1067,6 @@ en:
         none: "None"
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
-        view_contribution: "View contribution"
-        view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
         mark_present_confirm:
           zero: "Check in? The last session will be used."
@@ -1089,6 +1107,10 @@ en:
         contact_email: Email
         login_email: Login email
         edit_login_email: Edit
+        account_title: Web account
+        reveal_contact: Show contact details
+        reveal_contact_hint: "Contact details are hidden. Showing them is written to the journal."
+        hidden_value: hidden
       attendances:
         create:
           recorded: "Attendance recorded: %{name}."
@@ -1165,11 +1187,10 @@ en:
           one: "%{count} attendance recorded"
           other: "%{count} attendances recorded"
         lists: "See the lists"
-        clear_search: "Clear the search"
       new:
         title: "Add attendances"
         search_label: "Find a person"
-        search_placeholder: "Name or member number"
+        search_placeholder: "Name, member number, email or phone"
         search_submit: "Search"
         search_hint: "Type a name to find the person to add."
         no_results: "No one found, or already on this list."
@@ -1320,7 +1341,7 @@ en:
         agreed_price_hint: "A note for admins: not collected, not counted as revenue, not sent to the company. Empty: not agreed yet. 0: free."
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
-        add_day: "+ Add a day"
+        add_day: "Add a day"
         remove_day: "Remove this day"
         allow_overlap: "Keep this slot despite the other booking"
         create: "Save the request"
@@ -1990,6 +2011,13 @@ en:
             contributions: Contributions
             account: Account
             actions: Actions
+          quick_filters:
+            label: "Quick filters"
+            all: "All"
+            members: "Members"
+            expiring: "Expiring soon"
+            expired: "Membership expired"
+            without_account: "No account"
           filters:
             all: All members
             with_active_membership: Paid-up members
@@ -2442,7 +2470,7 @@ en:
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
       reopen_needs_admin: "This register is closed: only an admin can reopen it."
-      attendance_list_not_open: "The register “%{name}” is closed: reopen it to check someone in."
+      attendance_list_not_open: "The register “%{name}” is closed: ask an admin to reopen it to check someone in."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
       membership_needs_birth_date: "“%{type}” needs %{name}'s date of birth."
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."

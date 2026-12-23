@@ -65,7 +65,7 @@
         </label>
 
         <div class="flex justify-end gap-3 pt-2">
-          <button type="submit" formmethod="dialog" formnovalidate class="text-sm text-gray-600 hover:underline">
+          <button type="submit" formmethod="dialog" formnovalidate class="admin-btn-secondary">
             <%= t("admin.milestones.form.cancel") %>
           </button>
           <%= f.submit milestone.persisted? ? t("admin.milestones.form.save") : t("admin.milestones.form.create"),

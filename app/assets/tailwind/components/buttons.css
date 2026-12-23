@@ -211,4 +211,19 @@
     @apply border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
   }
 
+  /* Actions inside a row or a card (decision of 2026-12-22): never a bare coloured word.
+     Quiet = violet accent, icon + word; quiet danger = remove, cancel, delete. */
+  .admin-btn-quiet,
+  .admin-btn-quiet-danger {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 max-sm:min-h-11;
+  }
+
+  .admin-btn-quiet {
+    @apply text-brand-accent hover:bg-brand-accent/10;
+  }
+
+  .admin-btn-quiet-danger {
+    @apply text-red-700 hover:bg-red-50;
+  }
+
 }

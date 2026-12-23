@@ -373,6 +373,10 @@ fr:
       confirm_file: "Supprimer le fichier importé ? L'import et ses lignes restent visibles. Cette action ne peut pas être annulée."
       deleted: "Supprimé."
     shared:
+      person_search:
+        clear: Effacer la recherche
+        placeholder: "Nom, n° d'adhérent, email ou téléphone"
+        placeholder_with_amount: "Nom, n° d'adhérent, email, téléphone ou montant"
       form_actions:
         cancel: "Annuler"
       price_edit:
@@ -423,6 +427,7 @@ fr:
         moved: "Déplacé en position %{position} sur %{count}"
         reorder_failed: "L'ordre n'a pas été enregistré : la page se recharge."
     attendance_lists:
+      whole_day: "Toute la journée"
       new:
         title: "Nouveau registre de présence"
         subtitle: "Pour un entraînement, un événement ou une réunion"
@@ -455,7 +460,6 @@ fr:
         add_attendance: "Pointer"
         add_attendance_hint: "Ajouter une personne à ce registre"
         all_types: "Tous"
-        clear_search: Effacer la recherche
       types:
         training: "Entraînement"
         event: "Événement"
@@ -668,7 +672,7 @@ fr:
         title: "Caisse"
         search_label: "Rechercher une personne"
         add_error: "Impossible d'ajouter cette personne au panier. Réessayez ou rechargez la page."
-        search_placeholder: "Nom ou n° d'adhérent"
+        search_placeholder: "Nom, n° d'adhérent, email ou téléphone"
         checkout_member: "Encaisser à la caisse"
         new_person: "Nouvelle fiche"
         empty_cart: "Panier vide : recherchez une personne pour l'ajouter."
@@ -731,7 +735,7 @@ fr:
         keep_contribution: "Garder la cotisation en cours"
         contribution_kinds:
           upgrade: "Remplace la cotisation en cours (plein tarif)"
-        loan: "Utiliser le carnet de quelqu'un d'autre"
+        loan: "Le carnet de quelqu'un d'autre"
         loan_label: "Carnet prêté par"
         loan_none: "Aucun carnet prêté"
         loan_option:
@@ -995,6 +999,7 @@ fr:
           people_account_merged: "Fiches fusionnées"
           person_archived: "Fiche archivée"
           site_setting_updated: "Réglage du site changé"
+          member_contact_revealed: "Coordonnées d'un adhérent affichées"
           user_account_closed: "Compte fermé par la personne"
           person_restored: "Fiche restaurée"
           person_purged: "Fiche de test supprimée"
@@ -1118,11 +1123,10 @@ fr:
           one: "%{count} présence enregistrée"
           other: "%{count} présences enregistrées"
         lists: "Voir les registres"
-        clear_search: "Effacer la recherche"
       new:
         title: "Ajouter des présences"
         search_label: "Rechercher une personne"
-        search_placeholder: "Nom ou n° d'adhérent"
+        search_placeholder: "Nom, n° d'adhérent, email ou téléphone"
         search_submit: "Rechercher"
         search_hint: "Tapez un nom pour trouver la personne à ajouter."
         no_results: "Aucune personne trouvée, ou déjà dans cette liste."
@@ -1298,7 +1302,7 @@ fr:
         agreed_price_hint: "Repère pour les admins : ni encaissé, ni compté dans les recettes, ni envoyé à la compagnie. Vide : pas encore convenu. 0 : gratuit."
         internal_notes_hint: "Visibles par les admins seulement."
         days_hint: "Seulement si un jour a d'autres heures, ou si la salle n'est pas utilisée ce jour-là."
-        add_day: "+ Ajouter un jour"
+        add_day: "Ajouter un jour"
         remove_day: "Retirer ce jour"
         allow_overlap: "Garder ce créneau malgré l'autre réservation"
         create: "Enregistrer la demande"
@@ -1834,7 +1838,14 @@ fr:
         all_statuses: "Tous les statuts"
         all_methods: "Toutes les méthodes"
       summary:
-        offered: "Offert, non encaissé : %{amount}"
+        label: "Filtrer par statut"
+        all: "Tous"
+        success: "Réussis"
+        pending: "En attente"
+        cancel: "Annulés"
+        received: "encaissés"
+        donations: "dont dons : %{amount}"
+        offered: "offert, non encaissé : %{amount}"
       columns:
         date: Date
         person: Personne
@@ -1955,6 +1966,14 @@ fr:
           expired: "Fin de la dernière adhésion"
           number: "Numéro d'adhérent %{number}"
       member_header:
+        membership: Adhésion
+        contribution: Cotisation
+        until: "Jusqu'au %{date}"
+        rate: "Tarif %{name}"
+        none_usable: Aucune utilisable
+        sessions_left:
+          one: "%{count} séance restante"
+          other: "%{count} séances restantes"
         archived_on: "Fiche archivée le %{date}. Elle n'apparaît plus dans la liste et son compte web est fermé."
         account_closed_on: "Compte web fermé le %{date}."
       web_account_icon:
@@ -1967,8 +1986,6 @@ fr:
         none: "Aucune"
       member_actions:
         renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
-        view_contribution: "Voir cotisation"
-        view_contribution_remaining: "Voir cotisation (%{count} restantes)"
         mark_present: "Marquer présent aujourd'hui"
         mark_present_confirm:
           zero: "Marquer présent ? La dernière séance sera décomptée."
@@ -2009,6 +2026,10 @@ fr:
         contact_email: Email
         login_email: Email de connexion
         edit_login_email: Modifier
+        account_title: Compte web
+        reveal_contact: Afficher les coordonnées
+        reveal_contact_hint: "Coordonnées masquées. Les afficher est noté au journal."
+        hidden_value: masqué
       create:
         invalid_data_alert: 'Données invalides : %{details}'
         success_person_user: Personne et compte web créés avec succès !
@@ -2427,7 +2448,7 @@ fr:
       contribution_not_upgradable: "Cette cotisation n'est plus active : le passage de formule a déjà été fait ou n'est plus possible."
       payment_already_recorded: "Ce paiement est déjà enregistré : rien n'a été encaissé une deuxième fois."
       reopen_needs_admin: "Ce registre est fermé : seul un admin peut le rouvrir."
-      attendance_list_not_open: "Le registre « %{name} » est fermé : rouvrez-le pour pointer."
+      attendance_list_not_open: "Le registre « %{name} » est fermé : demandez à un admin de le rouvrir pour pointer."
       attendance_needs_membership: "%{name} n'a pas d'adhésion valable à cette date : la présence n'est pas enregistrée."
       membership_needs_birth_date: "« %{type} » demande la date de naissance de %{name}."
       membership_needs_emergency_contact: "%{name} est mineur·e : « %{type} » demande un contact d'urgence (nom et téléphone)."
@@ -2945,6 +2966,13 @@ fr:
           active_memberships: Adhérents
           without_account: Sans compte
           create_member: Nouveau membre
+          quick_filters:
+            label: "Filtres rapides"
+            all: "Tous"
+            members: "Adhérents"
+            expiring: "Expire bientôt"
+            expired: "Adhésion expirée"
+            without_account: "Sans compte"
           filters:
             all: Tous les membres
             with_active_membership: Adhérents

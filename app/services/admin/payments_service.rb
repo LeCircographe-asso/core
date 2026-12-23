@@ -63,9 +63,9 @@ module Admin
         search_term = "%#{params[:search]}%"
         query = query.joins(:person)
                      .where(
-                       "people.id IN (:names) OR people.email LIKE :term OR CAST(payments.total_cents AS TEXT) LIKE :term " \
+                       "people.id IN (:names) OR CAST(payments.total_cents AS TEXT) LIKE :term " \
                        "OR payments.total_cents = :cents",
-                       names: PersonNameSearch.matching(params[:search]).select(:id), term: search_term,
+                       names: Person.unscoped.search_by_contact(params[:search]).select(:id), term: search_term,
                        cents: searched_cents
                      )
       end

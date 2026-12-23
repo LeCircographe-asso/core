@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-12-19
+> **Dernière vérification** : 2026-12-23
 > **Sources de vérité** : `app/services/people/`, `app/services/front_desk/`, `app/controllers/admin/`, `app/services/web/`, `app/controllers/account_activations_controller.rb`, `app/controllers/omniauth_callbacks_controller.rb`, `app/controllers/google_accounts_controller.rb`.
 
 Ce document décrit le flux nominal de chaque opération métier principale — les acteurs, les services impliqués et le résultat attendu en cas de succès. Pour la logique d'erreur et les règles d'intégrité, voir [`data_integrity_rules.md`](data_integrity_rules.md).
@@ -106,7 +106,7 @@ Un passage = **un `Payment`** au nom du payeur, **une `PaymentLine` par article*
 
 ### Étapes nominales
 
-1. Le bénévole recherche la ou les personnes (prénom et nom dans n'importe quel ordre, sans accents, ou numéro d'adhérent : `PersonNameSearch`), ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom ; date de naissance, email et téléphone facultatifs, la date étant exigée à la vente d'une adhésion Cirque ; contact d'urgence prérempli avec le payeur, exigé seulement à la vente d'une adhésion Cirque à un mineur). La fiche créée rejoint directement le panier.
+1. Le bénévole recherche la ou les personnes (prénom et nom dans n'importe quel ordre, sans accents, numéro d'adhérent, morceau d'email à partir de 3 lettres, ou téléphone à partir de 4 chiffres : `Person.search_by_contact`, appelée par `PersonNameSearch` ; la même recherche sert aux listes adhérents, paiements, présences et rôles), ou crée leur fiche (`Admin::FrontDesk::QuickPersonForm` : prénom, nom ; date de naissance, email et téléphone facultatifs, la date étant exigée à la vente d'une adhésion Cirque ; contact d'urgence prérempli avec le payeur, exigé seulement à la vente d'une adhésion Cirque à un mineur). La fiche créée rejoint directement le panier.
 2. Il compose le panier : par personne, une adhésion, une cotisation, la case « présent aujourd'hui » (cochée par défaut) ; un don optionnel pour le payeur. Rien à régler (adhésion et cotisation en cours) : le bouton devient « Enregistrer la présence », et le passage se résume au pointage, **sans `Payment`**.
 3. `FrontDesk::Checkout.new(recorded_by:, payer_id:, items:, payment_method:, donation_cents:, donation_payment_method:, offer_reason:).call`, dans une transaction :
    - adhésion selon `Person#membership_purchase_kind` : `:new` (aucune en cours, démarre aujourd'hui), `:upgrade` (Basique → Cirque, immédiat, plein tarif), `:renewal` (expire dans les 30 jours : nouvelle adhésion au lendemain de la fin, nouveau numéro) ; adhésion déjà couverte → refus ;
@@ -160,7 +160,7 @@ Le compte web n'est créé **qu'au clic sur le lien**, envoyé à l'email de la 
 - Le compte reprend l'email de la fiche (unique par fiche) : impossible de rattacher un compte à la fiche de quelqu'un d'autre.
 - Consentement horodaté sur le `User`. Un compte sans horodatage (antérieur à l'activation par lien, ou créé par le staff) passe par `/consent` à sa page suivante (GET HTML, staff compris) ; connexion, mot de passe, activation et pages légales restent accessibles. Refus : déconnexion + demande de fermeture par email.
 - Espace membre : bannière « Bienvenue » listant les premiers pas manquants (coordonnées, adhésion, `User#welcome_steps`) jusqu'à ce qu'ils soient faits ou que son lien « Adhérer » ait été suivi, ou qu'elle soit masquée (`welcome_dismissed_at`).
-- Après connexion (tous parcours) : staff → tableau de bord admin, membre → son espace, sauf page demandée avant la connexion.
+- Après connexion (tous parcours, équipe comprise) : retour à la page d'où l'on vient (même site, hors accueil et pages de compte : `SessionsController#remember_page_before_sign_in`) ou à la page demandée avant la connexion ; sinon sa carte de membre (`user_path`). L'équipe n'arrive plus d'office sur le tableau de bord (décision du 2026-12-22).
 - Mot de passe oublié : lien valable 1 h, usage unique, mort si l'email de connexion change ; email normalisé, comptes fermés ignorés. Compte créé par l'équipe : lien de l'email de bienvenue valable 7 jours, usage unique.
 - Mot de passe : 10 caractères au moins, et hors de la liste des plus fuités (`CommonPassword`, ~9 000 entrées sans casse). Seul un nouveau mot de passe est vérifié.
 - Sessions : déconnexion après inactivité, 15 min (admin, super_admin), 30 min (bénévole), 7 jours (adhérent). Nouveau mot de passe : déconnecté partout. Email de connexion changé : l'ancienne adresse est prévenue ; changé par le membre, ses autres appareils sont déconnectés ; changé par l'équipe, le compte est déconnecté partout.

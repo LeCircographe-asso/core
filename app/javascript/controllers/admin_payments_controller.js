@@ -5,22 +5,11 @@ export default class extends Controller {
     // Raccourci clavier Ctrl+K pour focus sur la recherche
     this.boundKeydown = this.handleKeydown.bind(this)
     document.addEventListener('keydown', this.boundKeydown)
-    
-    // Auto-submit du formulaire de recherche avec debounce
-    const searchInput = this.element.querySelector('#search')
-    if (searchInput) {
-      this.searchTimeout = null
-      this.boundSearchInput = this.handleSearchInput.bind(this)
-      searchInput.addEventListener('input', this.boundSearchInput)
-    }
+    // The search as you type is the shared live-search controller: it reloads the results only.
   }
 
   disconnect() {
     document.removeEventListener('keydown', this.boundKeydown)
-    const searchInput = this.element.querySelector('#search')
-    if (searchInput && this.boundSearchInput) {
-      searchInput.removeEventListener('input', this.boundSearchInput)
-    }
   }
 
   handleKeydown(event) {
@@ -33,22 +22,14 @@ export default class extends Controller {
     }
   }
 
-  handleSearchInput(event) {
-    clearTimeout(this.searchTimeout)
-    this.searchTimeout = setTimeout(() => {
-      if (event.target.value.length >= 2 || event.target.value.length === 0) {
-        event.target.form.submit()
-      }
-    }, 500)
-  }
-
   clearSearch() {
     const searchInput = this.element.querySelector('#search')
     if (searchInput) {
       searchInput.value = ''
+      searchInput.focus()
       const form = this.element.querySelector('form')
       if (form) {
-        form.submit()
+        form.requestSubmit()
       }
     }
   }

@@ -27,6 +27,7 @@ class JournalEntry < ApplicationRecord
     "import.row_corrected" => "admin",
     "newsletter.updated" => "admin",
     "site_setting.updated" => "admin",
+    "member.contact_revealed" => "admin",
     "account.invitation_sent" => "admin",
     "user.role_changed" => "super_admin",
     "user.login_email_changed" => "super_admin",

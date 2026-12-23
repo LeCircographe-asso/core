@@ -21,7 +21,7 @@ RSpec.describe "Admin attendance lists", type: :request do
   it "clears the search and keeps the other filters" do
     get admin_attendance_lists_path(search: "abc", month: "2026-12")
 
-    link = response.parsed_body.at_css("a[aria-label='#{I18n.t("admin.attendance_lists.index.clear_search")}']")
+    link = response.parsed_body.at_css("a[aria-label='#{I18n.t("admin.shared.person_search.clear")}']")
     expect(link["href"]).to eq(admin_attendance_lists_path(month: "2026-12"))
   end
 

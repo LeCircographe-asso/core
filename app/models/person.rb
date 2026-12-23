@@ -264,9 +264,17 @@ class Person < ApplicationRecord
   # Non adhérent qui a déjà eu une adhésion (« Expirée »), par opposition à « Jamais adhéré ».
   scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
+  # The one rule to find a person in the back office (decision of 2026-12-23): name, first name and
+  # member number (PersonNameSearch), email from 3 characters, phone from 4 digits whatever the
+  # spaces, dots or +33 it was typed or stored with.
+  PHONE_DIGITS_SQL = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(people.phone, ' ', ''), '.', ''), '-', ''), '+33', '0'), '(0)', '')"
   scope :search_by_contact, lambda { |query|
-    where(id: PersonNameSearch.matching(query).select(:id))
-      .or(where("people.email LIKE :term OR people.phone LIKE :term", term: "%#{query}%"))
+    term = query.to_s.strip
+    found = where(id: PersonNameSearch.matching(term).select(:id))
+    found = found.or(where("people.email LIKE ? ESCAPE '!'", "%#{sanitize_sql_like(term, '!')}%")) if term.length >= 3
+    digits = term.gsub(/\D/, "").sub(/\A33/, "0")
+    found = found.or(where("#{PHONE_DIGITS_SQL} LIKE ?", "%#{digits}%")) if digits.length >= 4 && term.match?(/\A[\d\s.\-+()]+\z/)
+    found
   }
 
   include SoftDeletable
