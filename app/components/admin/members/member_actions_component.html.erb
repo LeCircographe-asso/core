@@ -1,36 +1,30 @@
-<!-- Primary Actions -->
-<div class="flex flex-col gap-3 mb-4 sm:flex-row sm:flex-wrap">
-  <% if is_deleted %>
-    <!-- Restore user form -->
-    <%= restore_user_form %>
-  <% else %>
-    <!-- Primary action buttons -->
-    <% primary_actions.each do |action| %>
-      <%= action %>
-    <% end %>
+<% case slot %>
+<% when :main %>
+  <% buttons = is_deleted ? [ restore_user_form ].compact : primary_actions %>
+  <% if buttons.any? %>
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+      <% buttons.each do |action| %><%= action %><% end %>
+    </div>
   <% end %>
-</div>
-
-<% if notes.any? %>
-  <ul class="mb-4 space-y-1 text-sm text-gray-600">
-    <% notes.each do |note| %>
-      <li class="flex items-start gap-2">
-        <i class="fas fa-info-circle mt-1 text-gray-400" aria-hidden="true"></i>
-        <span><%= note %></span>
-      </li>
-    <% end %>
-  </ul>
+  <% if notes.any? %>
+    <ul class="mx-auto mt-3 w-fit max-w-2xl space-y-1 text-sm text-gray-600">
+      <% notes.each do |note| %>
+        <li class="flex items-start gap-2">
+          <i class="fas fa-info-circle mt-1 text-gray-400" aria-hidden="true"></i>
+          <span><%= note %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% when :edit %>
+  <%= edit_information_action unless is_deleted %>
+<% when :account %>
+  <%= account_action %>
+  <% if account_note %><p class="text-xs text-gray-500"><%= account_note %></p><% end %>
+<% when :payments %>
+  <% if payment_actions.any? %>
+    <div class="mt-3 flex flex-wrap items-center gap-1"><% payment_actions.each do |action| %><%= action %><% end %></div>
+  <% end %>
+<% when :delete %>
+  <%= delete_action unless is_deleted %>
 <% end %>
-
-<!-- Secondary Actions -->
-<div class="flex flex-wrap items-center gap-1 text-sm">
-  <% unless is_deleted %>
-    <% secondary_actions.each do |action| %>
-      <%= action %>
-    <% end %>
-  <% end %>
-  
-  <% unless is_deleted %>
-    <%= delete_action %>
-  <% end %>
-</div>

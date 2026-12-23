@@ -1,12 +1,16 @@
 <div class="<%= wrapper_class %>">
   <div class="tab-content" id="personal-tab" role="tabpanel" aria-labelledby="personal-tab-button" data-tabs-target="panel" data-tabs-name-value="personal">
+    <% actions = ->(slot) { render Admin::Members::MemberActionsComponent.new(person: person, current_user: current_user, is_deleted: local_assigns.fetch(:is_deleted, false), slot: slot) } %>
+    <div class="mb-2 flex justify-end"><%= actions.call(:edit) %></div>
     <%= render Admin::Members::MemberInfoComponent.new(
       user: user,
       person: person,
       is_person_without_user: is_person_without_user,
+      is_deleted: local_assigns.fetch(:is_deleted, false),
       contact_visible: local_assigns.fetch(:contact_visible, true),
       current_user: current_user
     ) %>
+    <div class="mt-4 flex justify-end"><%= actions.call(:delete) %></div>
   </div>
 
   <div class="tab-content hidden" id="membership-tab" role="tabpanel" aria-labelledby="membership-tab-button" data-tabs-target="panel" data-tabs-name-value="membership">
@@ -21,5 +25,6 @@
 
   <div class="tab-content hidden" id="payments-tab" role="tabpanel" aria-labelledby="payments-tab-button" data-tabs-target="panel" data-tabs-name-value="payments">
     <%= render "payments_tab", recent_payments: recent_payments, person: person %>
+    <%= render Admin::Members::MemberActionsComponent.new(person: person, current_user: current_user, is_deleted: local_assigns.fetch(:is_deleted, false), slot: :payments) %>
   </div>
 </div>

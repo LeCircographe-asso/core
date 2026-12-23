@@ -1967,6 +1967,14 @@ fr:
           expired: "Fin de la dernière adhésion"
           number: "Numéro d'adhérent %{number}"
       member_header:
+        membership: Adhésion
+        contribution: Cotisation
+        until: "Jusqu'au %{date}"
+        rate: "Tarif %{name}"
+        none_usable: Aucune utilisable
+        sessions_left:
+          one: "%{count} séance restante"
+          other: "%{count} séances restantes"
         archived_on: "Fiche archivée le %{date}. Elle n'apparaît plus dans la liste et son compte web est fermé."
         account_closed_on: "Compte web fermé le %{date}."
       web_account_icon:
@@ -1979,8 +1987,6 @@ fr:
         none: "Aucune"
       member_actions:
         renewal_due: "Adhésion à renouveler : elle se termine le %{date}."
-        view_contribution: "Voir cotisation"
-        view_contribution_remaining: "Voir cotisation (%{count} restantes)"
         mark_present: "Marquer présent aujourd'hui"
         mark_present_confirm:
           zero: "Marquer présent ? La dernière séance sera décomptée."
@@ -2021,6 +2027,7 @@ fr:
         contact_email: Email
         login_email: Email de connexion
         edit_login_email: Modifier
+        account_title: Compte web
         reveal_contact: Afficher les coordonnées
         reveal_contact_hint: "Coordonnées masquées. Les afficher est noté au journal."
         hidden_value: masqué

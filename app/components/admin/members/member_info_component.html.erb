@@ -6,56 +6,13 @@
       <svg class="w-4 h-4 mr-2 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
       </svg>
-      Informations de base
+      Identité
     </h3>
     <div class="space-y-2">
-      <div class="flex justify-between items-center gap-3 py-0.5">
-        <span class="text-sm font-medium text-gray-600">Prénom</span>
-        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.first_name) %></span>
-      </div>
-      <div class="flex justify-between items-center gap-3 py-0.5">
-        <span class="text-sm font-medium text-gray-600">Nom</span>
-        <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.last_name) %></span>
-      </div>
       <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Date de naissance</span>
         <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= sensitive(display_date(person.birth_date)) %></span>
       </div>
-      <div class="flex justify-between items-center gap-3 py-0.5">
-        <span class="text-sm font-medium text-gray-600">Rôle</span>
-        <span class="text-sm font-semibold text-gray-900">
-          <% if user&.system_role.present? %>
-            <%= render Admin::Members::RoleAssignmentComponent.new(user: user, current_user: current_user) %>
-          <% else %>
-            <span class="block text-right text-orange-600 font-medium">Aucun compte</span>
-            <%# The lowest role first: naming an admin is a choice, never the default. %>
-            <% team_roles = current_user&.can?("roles.assign") ? (current_user.assignable_roles - %w[no_role]).sort_by { |role| -User.system_roles[role] } : [] %>
-            <% if team_roles.any? && person.email.present? && !person.archived? %>
-              <%= form_with scope: :role, url: admin_member_role_path(person), method: :patch,
-                            class: "mt-1 flex flex-wrap items-center justify-end gap-2",
-                            data: { turbo_confirm: t("admin.roles.account_opened.confirm", name: person.full_name, email: person.email) } do |form| %>
-                <%= form.label :system_role, t("admin.roles.account_opened.label"), for: "role_system_role_new", class: "sr-only" %>
-                <%= form.select :system_role, team_roles.map { |role| [ t("admin.roles.labels.#{role}"), role ] }, {}, id: "role_system_role_new",
-                                class: "rounded-md border-gray-300 py-1 pl-2 pr-8 text-sm shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
-                <%= form.submit t("admin.roles.account_opened.submit"),
-                                class: "rounded-md bg-brand-primary px-3 py-1 text-sm font-medium text-white hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" %>
-              <% end %>
-            <% end %>
-          <% end %>
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Professional Info Card -->
-  <div class="bg-gray-50 rounded-lg p-4 xl:p-3 border border-gray-200">
-    <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
-      <svg class="w-4 h-4 mr-2 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6" />
-      </svg>
-      Informations professionnelles
-    </h3>
-    <div class="space-y-2">
       <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Profession</span>
         <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= display_value(person.occupation) %></span>
@@ -80,17 +37,6 @@
         <span class="text-sm font-medium text-gray-600"><%= t("admin.members.member_info.contact_email") %></span>
         <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= sensitive(display_value(person.email)) %></span>
       </div>
-      <% if user %>
-        <div class="flex justify-between items-center gap-2 py-0.5">
-          <span class="text-sm font-medium text-gray-600"><%= t("admin.members.member_info.login_email") %></span>
-          <span class="text-sm font-semibold text-gray-900 text-right">
-            <%= sensitive(user.email_address) %>
-            <% if current_user&.can_manage_account_of?(user) %>
-              <%= link_to t("admin.members.member_info.edit_login_email"), edit_admin_member_account_path(person), class: "admin-btn-quiet ml-1 !px-1.5 !py-0.5 !text-xs" %>
-            <% end %>
-          </span>
-        </div>
-      <% end %>
       <div class="flex justify-between items-center gap-3 py-0.5">
         <span class="text-sm font-medium text-gray-600">Téléphone</span>
         <span class="min-w-0 break-words text-right text-sm font-semibold text-gray-900"><%= sensitive(display_value(person.phone)) %></span>
@@ -112,6 +58,55 @@
     </div>
   </div>
 
+  <!-- Web account card: everything about the account in one place -->
+  <div class="bg-gray-50 rounded-lg p-4 xl:p-3 border border-gray-200">
+    <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
+      <i class="fas fa-right-to-bracket mr-2 w-4 text-center text-brand-primary" aria-hidden="true"></i>
+      <%= t("admin.members.member_info.account_title") %>
+    </h3>
+    <div class="space-y-2">
+      <div class="flex justify-between items-center gap-3 py-0.5">
+        <span class="text-sm font-medium text-gray-600">Rôle</span>
+        <span class="text-sm font-semibold text-gray-900">
+          <% if user&.system_role.present? %>
+            <%= render Admin::Members::RoleAssignmentComponent.new(user: user, current_user: current_user) %>
+          <% else %>
+            <span class="block text-right text-orange-600 font-medium">Aucun compte</span>
+            <%# The lowest role first: naming an admin is a choice, never the default. %>
+            <% team_roles = current_user&.can?("roles.assign") ? (current_user.assignable_roles - %w[no_role]).sort_by { |role| -User.system_roles[role] } : [] %>
+            <% if team_roles.any? && person.email.present? && !person.archived? %>
+              <%= form_with scope: :role, url: admin_member_role_path(person), method: :patch,
+                            class: "mt-1 flex flex-wrap items-center justify-end gap-2",
+                            data: { turbo_confirm: t("admin.roles.account_opened.confirm", name: person.full_name, email: person.email) } do |form| %>
+                <%= form.label :system_role, t("admin.roles.account_opened.label"), for: "role_system_role_new", class: "sr-only" %>
+                <%= form.select :system_role, team_roles.map { |role| [ t("admin.roles.labels.#{role}"), role ] }, {}, id: "role_system_role_new",
+                                class: "rounded-md border-gray-300 py-1 pl-2 pr-8 text-sm shadow-sm focus:border-brand-accent focus:ring-brand-accent" %>
+                <%= form.submit t("admin.roles.account_opened.submit"),
+                                class: "rounded-md bg-brand-primary px-3 py-1 text-sm font-medium text-white hover:bg-brand-primary-dark focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2" %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </span>
+      </div>
+      <% if user %>
+        <div class="flex justify-between items-center gap-2 py-0.5">
+          <span class="text-sm font-medium text-gray-600"><%= t("admin.members.member_info.login_email") %></span>
+          <span class="text-sm font-semibold text-gray-900 text-right">
+            <%= sensitive(user.email_address) %>
+            <% if current_user&.can_manage_account_of?(user) %>
+              <%= link_to t("admin.members.member_info.edit_login_email"), edit_admin_member_account_path(person), class: "admin-btn-quiet ml-1 !px-1.5 !py-0.5 !text-xs" %>
+            <% end %>
+          </span>
+        </div>
+      <% end %>
+      <% if current_user && user.nil? %>
+        <div class="flex flex-col items-end gap-1">
+          <%= render Admin::Members::MemberActionsComponent.new(person: person, current_user: current_user, is_deleted: is_deleted, slot: :account) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
   <!-- Preferences Card -->
   <div class="bg-gray-50 rounded-lg p-4 xl:p-3 border border-gray-200">
     <h3 class="text-sm font-semibold text-gray-800 mb-2 flex items-center">
@@ -121,22 +116,22 @@
       </svg>
       Préférences
     </h3>
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-2 gap-x-4 gap-y-3">
       <div class="flex items-center py-0.5">
-        <div class="h-4 w-4 rounded-full <%= preference_status(person.newsletter_subscribed) %> mr-3 flex-shrink-0"></div>
-        <span class="text-sm font-medium text-gray-700">Newsletter</span>
+        <%= preference_mark(person.newsletter_subscribed) %>
+        <span class="text-sm font-medium <%= person.newsletter_subscribed ? "text-gray-900" : "text-gray-500" %>">Newsletter</span>
       </div>
       <div class="flex items-center py-0.5">
-        <div class="h-4 w-4 rounded-full <%= preference_status(person.image_rights) %> mr-3 flex-shrink-0"></div>
-        <span class="text-sm font-medium text-gray-700">Droits image</span>
+        <%= preference_mark(person.image_rights) %>
+        <span class="text-sm font-medium <%= person.image_rights ? "text-gray-900" : "text-gray-500" %>">Droits image</span>
       </div>
       <div class="flex items-center py-0.5">
-        <div class="h-4 w-4 rounded-full <%= preference_status(person.get_involved) %> mr-3 flex-shrink-0"></div>
-        <span class="text-sm font-medium text-gray-700">S'impliquer</span>
+        <%= preference_mark(person.get_involved) %>
+        <span class="text-sm font-medium <%= person.get_involved ? "text-gray-900" : "text-gray-500" %>">S'impliquer</span>
       </div>
       <div class="flex items-center py-0.5">
-        <div class="h-4 w-4 rounded-full <%= preference_status(person.dyslexic_font) %> mr-3 flex-shrink-0"></div>
-        <span class="text-sm font-medium text-gray-700">Police dyslexique</span>
+        <%= preference_mark(person.dyslexic_font) %>
+        <span class="text-sm font-medium <%= person.dyslexic_font ? "text-gray-900" : "text-gray-500" %>">Police dyslexique</span>
       </div>
     </div>
   </div>

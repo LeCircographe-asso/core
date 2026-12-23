@@ -1047,6 +1047,14 @@ en:
           expired: "Last membership ended"
           number: "Member number %{number}"
       member_header:
+        membership: Membership
+        contribution: Contribution
+        until: "Until %{date}"
+        rate: "%{name} rate"
+        none_usable: None usable
+        sessions_left:
+          one: "%{count} session left"
+          other: "%{count} sessions left"
         archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
         account_closed_on: "Web account closed on %{date}."
       web_account_icon:
@@ -1059,8 +1067,6 @@ en:
         none: "None"
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
-        view_contribution: "View contribution"
-        view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
         mark_present_confirm:
           zero: "Check in? The last session will be used."
@@ -1101,6 +1107,7 @@ en:
         contact_email: Email
         login_email: Login email
         edit_login_email: Edit
+        account_title: Web account
         reveal_contact: Show contact details
         reveal_contact_hint: "Contact details are hidden. Showing them is written to the journal."
         hidden_value: hidden
