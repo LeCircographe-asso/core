@@ -1,6 +1,6 @@
 # Checklist d'ouverture de la production
 
-> **Statut** : stable | **Dernière vérification** : 2026-12-03 (décisions S5–S7, réconciliation #671)
+> **Statut** : stable | **Dernière vérification** : 2026-12-23 (§4 fait le 2026-12-22 ; §5 reste à faire)
 > **Sources de vérité** : `app/services/ops/preflight.rb`, `lib/tasks/ops.rake`, `config/deploy.production.yml`, `config/recurring.yml`, `config/storage.yml`, [`backup_restore.md`](backup_restore.md).
 > **Remplace** : [`../legacy/main_reconciliation_plan.md`](../legacy/main_reconciliation_plan.md) (archivé le 2026-12-03 : historique de la réconciliation, détails de procédure).
 
@@ -55,6 +55,14 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
 
 ## 4. Code en production
 
+**Fait le 2026-12-22** (tag `v0.7.0`) : la production fait tourner cette application, avec la base et les fichiers copiés depuis staging, en maintenance (`/up` 200, accueil 503), emails coupés, inscription publique fermée. L'ancienne base (octobre 2025) n'a pas été gardée. Les cases ci-dessous restent comme procédure de référence pour un déploiement suivant.
+
+Depuis, avant l'ouverture (§5) :
+- L'équipe connectée traverse la page de maintenance (« Accès équipe ») ; le public reçoit toujours 503. Le catalogue et les rôles se saisissent donc dans l'admin de production (« Donner ce rôle » sur la fiche crée le compte).
+- [ ] Dernière copie staging → production juste avant que l'équipe travaille en production ; à partir de là, la production est la seule base qui reçoit des saisies, et staging se rafraîchit depuis elle.
+- [ ] Les admins nommés depuis la production.
+- [ ] Snapshot de la base de production avant chaque déploiement (Litestream réplique aussi les erreurs).
+
 - [ ] État du volume de prod (image d'octobre 2025) avant le premier déploiement, sur le VPS (`docker volume inspect` ne fait que confirmer que le volume existe) :
   ```bash
   V=/var/lib/docker/volumes/circographe_production_storage/_data
@@ -63,9 +71,8 @@ Secrets : jamais dans le chat, un ticket ou le dépôt en clair. Un secret expos
   sqlite3 $V/production.sqlite3 "SELECT count(*) FROM users;"
   ```
   Fichier absent ou 0 utilisateur = cas nominal. Versions de l'ancienne lignée `main` (antérieures aux migrations de `dev`) = sauvegarder le fichier puis repartir d'une base fraîche (cold start, aucune donnée à conserver) ; ne jamais laisser `db:prepare` migrer cette base. Supprimer les `production_{cache,queue,cable}.sqlite3` d'oct. 2025 (schéma incompatible avec solid_cache 1.0).
-- [ ] Catalogue (types d'adhésion, formules) : décider comment le saisir alors que `/admin` répond 503 en maintenance — `kamal console`, bypass admin du middleware, ou ouverture avec inscription publique désactivée (`PUBLIC_REGISTRATION_ENABLED`).
 - Réconciliation faite : PR #671 (`merge -s ours`, décision S6) mergée dans `staging` le 2026-12-02 ; `main` est désormais ancêtre de `staging`, sans conflit à la promotion.
-- [ ] Promotion `staging` → `main` (Actions → `deploy-promote-main` → `PROMOTE`), déploiement `deploy-production` vert. Le bot doit pouvoir pousser sur `main` (restriction de push) : sinon le promote échoue.
+- [ ] Promotion `staging` → `main` (Actions → `deploy-promote-main` → `PROMOTE`), déploiement `deploy-production` vert. La restriction de push sur `main` a été retirée le 2026-12-22 (elle bloquait le workflow) ; force-push et suppression restent interdits.
 - [ ] Après déploiement : `curl -fsS https://lecircographe.fr/up` → 200 ; `curl -I https://lecircographe.fr` → 503 (maintenance) ; logs sans erreur `secret_key_base`, `Blocked hosts`, `Propshaft::MissingAssetError` ; 4 fichiers `production*.sqlite3` ; `bundle exec kamal create_super_admin -c config/deploy.production.yml`.
 - [x] Umami : site `production` et clé API en lecture seule dans les credentials **avant** le déploiement, pour compter les visites dès la page de maintenance ([`analytics.md`](analytics.md), « Créer la clé API »).
 - [ ] Pré-vol sur le serveur :

@@ -2,7 +2,7 @@
 
 > **Statut** : stable
 > **Public cible** : contributeur
-> **Dernière vérification** : 2026-12-14 (assets.md et turbo.md fusionnés ici)
+> **Dernière vérification** : 2026-12-23 (recherche et boutons de l'admin ; assets.md et turbo.md fusionnés ici le 2026-12-14)
 > **Sources de vérité** :
 > - `app/assets/`, `config/importmap.rb`, `bin/dev`
 > - `app/assets/tailwind/components/` (`modal.css`, `carousel.css`, `accordion.css`)
@@ -41,6 +41,7 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `file_picker` (helper `file_picker form.file_field(…)`, tous les champs fichier) | Le navigateur écrit « Choose File / No file chosen » dans sa propre langue, sans moyen de le traduire. Le vrai champ reste, transparent, par-dessus notre bouton ; le JS écrit le nom du fichier choisi. |
 | `flash` | Fermeture automatique après 8 s, bouton ×, et animation de sortie avant de retirer le message. |
 | `sortable` (FAQ, partenaires, CA) | Glisser-déposer à la souris, et ↑ ↓ pour le doigt et le clavier (le glisser HTML ne marche pas au toucher). Chaque déplacement envoie l'ordre au serveur ; en cas d'échec la page se recharge. |
+| `live_search` (listes de l'admin) | Lance la recherche 300 ms après la dernière frappe, à partir de 2 caractères (`requestSubmit()`, donc avec la validation du formulaire). Le champ reste hors de la `turbo-frame` des résultats : il garde son texte et le curseur. |
 | `faq_search` (`/faq`) | Recherche instantanée, et un seul thème affiché à la fois. Les autres sont cachés par le CSS `@media (scripting: enabled)` : sans JS, toute la FAQ reste lisible. |
 | `details_anchor` (FAQ hors de `/faq`) | Une ancre vers un `<details>` le fait défiler à l'écran mais le laisse fermé : le contrôleur l'ouvre. Sur `/faq`, `faq_search` le fait. |
 | `accordion` | Seulement l'animation GSAP de la hauteur. Sans JS ou avec « mouvement réduit », `<details>` s'ouvre d'un coup. |
@@ -48,6 +49,15 @@ Si le natif ne suffit pas, on garde le JS et on écrit **pourquoi** dans un comm
 | `milestones` (points de repère, `/about`) | La touche choisie montre la photo et le texte de son année. Le CSS ne sait ni rendre « choisie » l'année centrée au doigt, ni tenir les attributs ARIA. |
 
 **GSAP est gardé par choix** : on ne le remplace pas par des animations CSS. Toute animation respecte `prefersReducedMotion` (`lib/gsap/animation_prefs.js`).
+
+## Recherche et boutons de l'admin
+
+- Champ de recherche : `render layout: "admin/shared/search_field"` autour du champ (loupe, croix qui efface). Le champ porte la classe `peer` et un `placeholder` : la croix n'apparaît qu'une fois quelque chose tapé. `clear_action:` pour une liste qui se rafraîchit sur place, `clear_path:` pour un formulaire simple.
+- Résultats : dans une `turbo_frame_tag "<nom>_results", target: "_top"` ; le formulaire porte `data: { turbo_frame:, turbo_action: "advance" }`. Ne jamais recharger la page entière pendant la frappe.
+- Recherche d'une personne : toujours `Person.search_by_contact` (nom, numéro, email, téléphone), jamais une requête écrite dans un contrôleur.
+- Filtres rapides : helper `admin_filter_link(label, path, current:, count:)` (pastille violette quand le filtre est actif).
+- Boutons, quatre niveaux (`app/assets/tailwind/components/buttons.css`) : `admin-btn-primary` (vert plein, une seule action principale par écran), `admin-btn-secondary` (contour), `admin-btn-quiet` (violet, icône + mot), `admin-btn-quiet-danger` (rouge, retirer ou supprimer). Pas de mot coloré nu en guise de bouton.
+- Fiche adhérent : `Admin::Members::MemberActionsComponent` rend un emplacement à la fois (`slot:` `:main` sous le nom pour encaisser et pointer, `:edit` et `:delete` dans l'onglet Infos, `:account` dans la carte « Compte web », `:payments` dans l'onglet Paiements). Une nouvelle action va dans l'emplacement qui lui correspond, pas sous le nom.
 
 ## Listes de référence de l'admin
 
