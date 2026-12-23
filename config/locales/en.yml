@@ -1059,8 +1059,6 @@ en:
         none: "None"
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
-        view_contribution: "View contribution"
-        view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
         mark_present_confirm:
           zero: "Check in? The last session will be used."
@@ -1101,6 +1099,7 @@ en:
         contact_email: Email
         login_email: Login email
         edit_login_email: Edit
+        account_title: Web account
         reveal_contact: Show contact details
         reveal_contact_hint: "Contact details are hidden. Showing them is written to the journal."
         hidden_value: hidden

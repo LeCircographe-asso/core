@@ -7,10 +7,18 @@ module Admin
       BUTTON = "inline-flex w-full items-center justify-center px-4 py-2 border rounded-md shadow-sm text-sm font-medium sm:w-auto " \
                "focus:outline-none focus:ring-2 focus:ring-offset-2"
       PRIMARY_BUTTON = "#{BUTTON} border-transparent text-white bg-brand-primary hover:bg-brand-primary-dark focus:ring-brand-accent"
-      ACCENT_BUTTON = "#{BUTTON} border-transparent text-white bg-brand-accent hover:bg-brand-accent-dark focus:ring-brand-accent"
       OUTLINE_BUTTON = "#{BUTTON} border-brand-primary font-semibold text-brand-primary bg-white hover:bg-brand-primary/10 focus:ring-brand-accent"
 
-      def initialize(person:, current_user:, is_deleted: false)
+      # Each action sits where it belongs on the page (2026-12-23), instead of all of them in one bar:
+      #   :main     under the name — what a visit is for: take a payment, check in
+      #   :edit     top of the Infos tab — edit these details
+      #   :account  « Compte web » card — invitation to activate the space
+      #   :payments Paiements tab — all payments, a donation
+      #   :delete   bottom of the Infos tab — archive, or why it cannot be done
+      SLOTS = %i[main edit account payments delete].freeze
+
+      def initialize(person:, current_user:, is_deleted: false, slot: :main)
+        @slot = SLOTS.include?(slot) ? slot : :main
         @person = person
         @is_deleted = is_deleted
         @current_user = current_user
@@ -18,7 +26,7 @@ module Admin
 
       private
 
-      attr_reader :person, :is_deleted, :current_user
+      attr_reader :person, :is_deleted, :current_user, :slot
 
       def i18n(key, **)
         t("admin.members.member_actions.#{key}", **)
@@ -31,12 +39,7 @@ module Admin
       def primary_actions
         return [] if is_deleted
 
-        [
-          front_desk_action,
-          view_contribution_action,
-          attendance_action,
-          (invite_account_action if user.nil?)
-        ].compact
+        [ front_desk_action, attendance_action ].compact
       end
 
       # What is to be done, or not possible yet and why: plain text, not a greyed-out button.
@@ -46,33 +49,22 @@ module Admin
         renewal_date = person.membership_renewal_date
         [
           (i18n(:renewal_due, date: l(renewal_date - 1.day)) if renewal_date),
-          (i18n(:no_usable_contribution) if contribution_missing?),
-          (i18n(:invitation_needs_email) if user.nil? && person.email.blank? && current_user.can?("accounts.invite"))
+          (i18n(:no_usable_contribution) if contribution_missing?)
         ].compact
       end
 
-      def secondary_actions
+      def payment_actions
         return [] if is_deleted
 
-        [
-          edit_information_action,
-          payment_history_action,
-          make_donation_action
-        ].compact
+        [ payment_history_action, make_donation_action ].compact
       end
 
-      # Active contributions are listed in the « Adhésion » tab.
-      def view_contribution_action
-        active_contribution = person.contributions.currently_active.first
-        return unless active_contribution
+      def account_action
+        invite_account_action if !is_deleted && user.nil?
+      end
 
-        label = i18n(:view_contribution)
-        if active_contribution.pack?
-          remaining = active_contribution.remaining_entries.to_i
-          label = i18n(:view_contribution_remaining, count: remaining) if remaining.positive?
-        end
-        link_to safe_join([ helpers.tag.i(class: "fas fa-ticket", aria: { hidden: true }), label ]),
-                admin_member_path(person, anchor: "membership"), class: "admin-btn-quiet"
+      def account_note
+        i18n(:invitation_needs_email) if !is_deleted && user.nil? && person.email.blank? && current_user.can?("accounts.invite")
       end
 
       # Seule façon de vendre : le passage (adhésion, cotisation, don, présence, un seul paiement), avec
@@ -113,12 +105,11 @@ module Admin
 
         sent_at = person.account_invitation_sent_at
         button = helpers.button_to(
-          i18n(sent_at ? :reinvite_account : :invite_account),
           helpers.invite_account_admin_member_path(person),
           method: :post,
-          form: { class: "w-full sm:w-auto", data: { turbo_confirm: i18n(:invite_account_confirm, name: person.full_name, email: invitation_email) } },
-          class: ACCENT_BUTTON
-        )
+          form: { data: { turbo_confirm: i18n(:invite_account_confirm, name: person.full_name, email: invitation_email) } },
+          class: "admin-btn-quiet"
+        ) { safe_join([ helpers.tag.i(class: "fas fa-envelope", aria: { hidden: true }), i18n(sent_at ? :reinvite_account : :invite_account) ]) }
         return button unless sent_at
 
         helpers.safe_join([ button, content_tag(:span, i18n(:invitation_sent_on, date: l(sent_at.to_date, format: :long)),

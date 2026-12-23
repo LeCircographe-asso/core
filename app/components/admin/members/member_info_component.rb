@@ -3,17 +3,18 @@
 module Admin
   module Members
     class MemberInfoComponent < ViewComponent::Base
-      def initialize(user:, person:, is_person_without_user: false, current_user: nil, contact_visible: true)
+      def initialize(user:, person:, is_person_without_user: false, current_user: nil, contact_visible: true, is_deleted: false)
         @user = user
         @person = person
         @is_person_without_user = is_person_without_user
         @current_user = current_user
         @contact_visible = contact_visible
+        @is_deleted = is_deleted
       end
 
       private
 
-      attr_reader :user, :person, :is_person_without_user, :current_user, :contact_visible
+      attr_reader :user, :person, :is_person_without_user, :current_user, :contact_visible, :is_deleted
 
       # A contact detail, or dots when it is shown on request only (ContactPrivacyHelper).
       def sensitive(value)

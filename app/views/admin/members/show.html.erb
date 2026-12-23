@@ -32,6 +32,7 @@
           person: @person,
           is_person_without_user: @is_person_without_user,
           recent_payments: @recent_payments,
+          is_deleted: @person.archived? || @user&.deleted?,
           contact_visible: contact_details_visible? || flash[:contact_revealed_for].to_i == @person.id,
           current_user: current_user %>
       </div>
