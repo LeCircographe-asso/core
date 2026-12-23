@@ -34,14 +34,6 @@
         </header>
 
         <div class="text-base leading-relaxed text-gray-700"><%= @blog.content %></div>
-
-        <% if @tags.any? %>
-          <ul class="flex flex-wrap gap-2 pt-4 border-t border-gray-100" aria-label="<%= t(".tags") %>">
-            <% @tags.each do |tag| %>
-              <li class="badge-accent"><%= tag.name %></li>
-            <% end %>
-          </ul>
-        <% end %>
       </div>
     </article>
   </div>

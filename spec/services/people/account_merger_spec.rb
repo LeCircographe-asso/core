@@ -84,6 +84,15 @@ RSpec.describe People::AccountMerger do
         expect(report.reload.person).to eq(target_person)
       end
 
+      it 'keeps the journal of the record that goes away' do
+        entry = JournalEntry.create!(event: 'person.archived', audience: JournalEntry::EVENTS.fetch('person.archived'),
+                                     person: source_person, data: {})
+
+        merge!
+
+        expect(entry.reload.person).to eq(target_person)
+      end
+
       it 'handles every table that points to a person' do
         tables = ApplicationRecord.connection.tables.select do |table|
           ApplicationRecord.connection.foreign_keys(table).any? { |key| key.to_table == 'people' }
@@ -186,6 +195,42 @@ RSpec.describe People::AccountMerger do
         expect(target_person.reload.member_number).to eq('26C002')
         expect(target_person.current_member_number_history.member_number).to eq('26C002')
         expect(target_person.member_number_histories.historical.order(:assigned_at).map(&:member_number)).to eq([ '26C001' ])
+      end
+    end
+
+    context 'with contributions and a reduced rate on the record that goes' do
+      let(:admin) { create(:user, :admin) }
+
+      def merge!
+        described_class.new(source_person_id: source_person.id, target_person_id: target_person.id, actor_id: admin.id).call
+                       .tap { |result| raise result.message unless result.success? }
+      end
+
+      it 'sets the pack aside when the kept record has a running formula, as an upgrade does' do
+        pack = create(:contribution, person: source_person, sessions_remaining: 6)
+        annual = create(:contribution, person: target_person, contribution_formula: create(:contribution_formula, :annual))
+
+        merge!
+
+        expect(pack.reload).to have_attributes(person_id: target_person.id, status: 'suspended', sessions_remaining: 6)
+        expect(annual.reload).to be_active
+        expect(Contribution.packs_set_aside).to include(pack)
+      end
+
+      it 'leaves two packs running: nothing covers them' do
+        packs = [ create(:contribution, person: source_person), create(:contribution, person: target_person) ]
+
+        merge!
+
+        expect(packs.map { |pack| pack.reload.status }).to eq(%w[active active])
+      end
+
+      it 'carries the reduced rate and its reason when the kept record has none' do
+        source_person.update!(reduced_rate_eligible: true, reduced_rate_reason: 'Étudiant')
+
+        merge!
+
+        expect(target_person.reload).to have_attributes(reduced_rate_eligible: true, reduced_rate_reason: 'Étudiant')
       end
     end
 

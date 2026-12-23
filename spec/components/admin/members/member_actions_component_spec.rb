@@ -5,18 +5,28 @@ require "rails_helper"
 RSpec.describe Admin::Members::MemberActionsComponent, type: :component do
   let(:admin) { create(:user, :admin) }
 
-  def render_for(person)
-    render_inline(described_class.new(person: person, current_user: admin))
+  def render_for(person, slot: :main)
+    render_inline(described_class.new(person: person, current_user: admin, slot: slot))
   end
 
   def note(key)
     I18n.t("admin.members.member_actions.#{key}")
   end
 
-  it "explains in plain text why someone without email cannot be invited yet" do
-    render_for(create(:person, email: nil))
+  it "offers the deletion to an admin only: a volunteer would be refused by the server" do
+    person = create(:user).person
 
-    expect(page).to have_css("li", text: note(:invitation_needs_email))
+    render_inline(described_class.new(person: person, current_user: create(:user, :volunteer), slot: :delete))
+    expect(page).to have_no_button(note(:delete))
+
+    render_for(person, slot: :delete)
+    expect(page).to have_button(note(:delete))
+  end
+
+  it "explains in plain text why someone without email cannot be invited yet" do
+    render_for(create(:person, email: nil), slot: :account)
+
+    expect(page).to have_text(note(:invitation_needs_email))
     expect(page).to have_no_button(note(:invite_account))
   end
 
@@ -25,17 +35,30 @@ RSpec.describe Admin::Members::MemberActionsComponent, type: :component do
     render_for(person)
 
     expect(page).to have_link(I18n.t("admin.front_desks.show.checkout_member"), href: "/admin/front_desk?person_id=#{person.id}")
+    expect(page).to have_no_button(note(:invite_account)) # the invitation lives in the « Compte web » card
+
+    render_for(person, slot: :account)
     expect(page).to have_button(note(:invite_account))
-    expect(page).to have_no_css("li", text: note(:invitation_needs_email))
+    expect(page).to have_no_text(note(:invitation_needs_email))
   end
 
-  it "opens the membership tab, where active contributions are listed" do
-    person = create(:person, :with_circus_membership)
+  # Decision of 2026-12-23: under the name, only what a visit is for; the rest sits in its tab.
+  it "keeps the bar under the name to the payment and the check-in" do
+    person = create(:person, :with_circus_membership, email: "membre@example.com")
     create(:contribution, person: person)
 
     render_for(person.reload)
 
-    expect(page).to have_css("a[href$='#membership']")
+    expect(page).to have_no_link(note(:edit_information))
+    expect(page).to have_no_link(note(:payment_history))
+    expect(page).to have_no_css("a[href$='#membership']")
+
+    render_for(person, slot: :edit)
+    expect(page).to have_link(note(:edit_information))
+
+    render_for(person, slot: :payments)
+    expect(page).to have_link(note(:payment_history))
+    expect(page).to have_link(note(:make_donation))
   end
 
   describe "one-tap attendance" do

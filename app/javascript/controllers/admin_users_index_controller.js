@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["searchInput", "hiddenSearch"]
-  static values = { debounceMs: { type: Number, default: 500 } }
+  static values = { debounceMs: { type: Number, default: 300 } }
 
   connect() {
     this.boundHandleGlobalKeydown = this.handleGlobalKeydown.bind(this)
@@ -26,16 +26,16 @@ export default class extends Controller {
     }, this.debounceMsValue)
   }
 
+  // Empties the field and reloads the results only, like typing does.
   clearSearch(event) {
     event.preventDefault()
-    event.stopPropagation()
-
     if (this.searchTimeout) clearTimeout(this.searchTimeout)
+    if (!this.hasSearchInputTarget) return
 
-    const url = new URL(window.location.href)
-    url.searchParams.delete("search")
-    url.searchParams.delete("page")
-    window.location.href = url.toString()
+    this.searchInputTarget.value = ""
+    this.syncSearchValue()
+    this.searchInputTarget.form.requestSubmit()
+    this.searchInputTarget.focus()
   }
 
   handleGlobalKeydown(event) {

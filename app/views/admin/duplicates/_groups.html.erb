@@ -1,7 +1,8 @@
-<%# locals: (title:, groups:, empty:, hint: nil) %>
+<%# locals: (title:, groups:, empty:, total:, hint: nil) %>
 <div class="admin-metric-card mb-6 p-6">
   <h2 class="text-lg font-semibold text-gray-900 mb-3"><%= title %></h2>
   <% if groups.any? %>
+    <% if total > groups.size %><p class="mb-3 text-sm text-amber-800"><%= t("admin.duplicates.index.first_groups", shown: groups.size, total: total) %></p><% end %>
     <% if hint %><p class="mb-3 text-sm text-gray-600"><%= hint %></p><% end %>
     <div class="space-y-4">
       <% groups.each do |label, people| %>
@@ -24,7 +25,7 @@
                 </div>
               <% end %>
             </div>
-            <%= submit_tag "Fusionner", class: "mt-3 px-3 py-1.5 text-sm font-medium text-white bg-brand-primary hover:bg-brand-primary-dark rounded-md" %>
+            <%= submit_tag "Fusionner", class: "admin-btn-primary mt-3" %>
           <% end %>
         </div>
       <% end %>

@@ -50,7 +50,7 @@ RSpec.describe "Admin prices page", type: :request do
     get adhesion_path
     expect(response.body).to include("Adhésion Arts graphiques", "5 €")
     get admin_members_path
-    expect(page.css(".stat-card").map { |card| card.text.squish }).to include("Adhésions Arts graphiques 1")
+    expect(page.css("turbo-frame#members_results nav a").map { |pill| pill.text.squish }).to include("Arts graphiques 1")
   end
 
   it "opens contributions to a new membership that gives access to training" do
@@ -114,7 +114,7 @@ RSpec.describe "Admin prices page", type: :request do
 
     expect(assigns(:people)).to include(member)
     expect(assigns(:people)).not_to include(former, visitor)
-    expect(page.at_css(%([data-stat-type="#{filter}"])).text).to include("Adhésions Cirque")
+    expect(page.at_css("turbo-frame#members_results nav a[aria-current]").text).to include("Cirque")
     expect(page.at_css("select[name=filter] option[selected]")["value"]).to eq(filter)
   end
 

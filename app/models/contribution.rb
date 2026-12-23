@@ -17,6 +17,9 @@ class Contribution < ApplicationRecord
   validates :status, presence: true
   validates :purchased_at, presence: true
   validates :expires_at, presence: true, if: -> { contribution_formula&.expires? }
+  # A formula without a duration (the Pack 10) never expires: its contributions carry no end date, so that
+  # `expired?`, `currently_active` and `usable` cannot disagree. An end date typed or imported is dropped.
+  before_validation -> { self.expires_at = nil }, if: -> { contribution_formula && !contribution_formula.expires? }
 
   validate :sessions_remaining_validation
   validate :day_pass_single_use_validation
@@ -127,9 +130,15 @@ class Contribution < ApplicationRecord
   # (SuspendedPacksReturnJob). Un carnet dont le paiement est annulé n'est pas rendu.
   def self.suspended_packs_to_return
     covered = currently_active.joins(:contribution_formula).merge(ContributionFormula.not_packs)
+
+    packs_set_aside.where.not(person_id: covered.select(:person_id))
+  end
+
+  # Carnets en pause qui seront rendus : ni périmés, ni payés par un paiement annulé.
+  def self.packs_set_aside
     cancelled = PaymentLine.contributions.joins(:payment).merge(Payment.cancel)
 
-    suspended.packs.not_expired_by_date.where.not(person_id: covered.select(:person_id)).where.not(id: cancelled.select(:item_id))
+    suspended.packs.not_expired_by_date.where.not(id: cancelled.select(:item_id))
   end
 
   def suspend!(reason:)

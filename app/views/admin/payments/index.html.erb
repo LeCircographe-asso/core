@@ -44,31 +44,18 @@
 
         <!-- Barre de recherche et filtres -->
         <div class="admin-filter-panel">
-          <%= form_with url: admin_payments_path, method: :get, local: true, class: "grid grid-cols-1 sm:grid-cols-2 gap-4 md:flex md:flex-wrap md:items-center md:gap-3" do |form| %>
+          <%= form_with url: admin_payments_path, method: :get, local: true, data: { controller: "live-search", turbo_frame: "payments_results", turbo_action: "advance" }, class: "grid grid-cols-1 sm:grid-cols-2 gap-4 md:flex md:flex-wrap md:items-center md:gap-3" do |form| %>
             <!-- Recherche et filtres : une seule ligne quand la largeur le permet -->
             <div class="sm:col-span-2 md:min-w-56 md:flex-1">
               <label for="search" class="block text-sm font-medium text-gray-700 mb-1 md:sr-only">Recherche</label>
-              <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                  </svg>
-                </div>
+              <%= render layout: "admin/shared/search_field", locals: { clear_action: "click->admin-payments#clearSearch" } do %>
                 <%= form.text_field :search, 
                     id: "search",
                     value: params[:search],
-                    placeholder: "Nom, email, montant... (Ctrl+K pour focus)",
-                    class: "admin-field search-input pl-10" %>
-                <% if params[:search].present? %>
-                  <button type="button" 
-                          data-action="click->admin-payments#clearSearch"
-                          class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                    <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                  </button>
-                <% end %>
-              </div>
+                    placeholder: t("admin.shared.person_search.placeholder_with_amount"),
+                    data: { action: "input->live-search#search" },
+                    class: "admin-field search-input peer pl-10" %>
+              <% end %>
             </div>
             
             <!-- Filtres -->
@@ -147,12 +134,9 @@
           <% end %>
         </div>
 
+        <%= turbo_frame_tag "payments_results", target: "_top" do %>
         <!-- Résumé des paiements (#payment-summary est défini dans le partial pour les mises à jour Turbo) -->
-        <%= render "payment_summary",
-                   payments: @payments_for_summary,
-                   total_amount: @total_amount,
-                   total_donation: @total_donation,
-                   total_offered: @total_offered %>
+        <%= render "payment_summary", **@summary %>
 
         <!-- Tableau des paiements -->
         <div class="surface-card">
@@ -202,6 +186,7 @@
         </div>
 
         <%= render "admin/shared/pagination", pagy: @pagy, per_page: true %>
+        <% end %>
       </div>
     </div>
   </div>

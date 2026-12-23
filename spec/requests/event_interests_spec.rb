@@ -88,4 +88,22 @@ RSpec.describe "EventInterests", type: :request do
       end
     end
   end
+
+  describe "GET /event_interests/new" do
+    it "brings a visitor back to the event once signed in", :aggregate_failures do
+      logout
+      get event_path(event)
+      expect(response.body).to include(%(href="#{new_event_interest_path(event_id: event.to_param)}"))
+
+      get new_event_interest_path(event_id: event.to_param)
+      expect(response).to redirect_to(new_session_path)
+
+      post session_path, params: { email_address: user.email_address, password: user.password }
+      expect(response).to redirect_to(new_event_interest_url(event_id: event.to_param))
+      @current_session = user.sessions.last # request specs read the session from the helper, not the cookie
+      follow_redirect!
+      expect(response).to redirect_to(event)
+      expect(user.event_interests).to be_empty
+    end
+  end
 end

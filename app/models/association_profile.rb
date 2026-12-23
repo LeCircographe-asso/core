@@ -13,7 +13,7 @@ module AssociationProfile
   def short_name = settings[:short_name]
   def description = settings[:description]
   def email = settings[:email]
-  def noreply_email = settings[:noreply_email]
+  def sender_email = settings[:sender_email]
   def gmail_account = settings[:gmail_account].to_s.strip.presence
   def website = settings[:website]
   def siret = settings[:siret].to_s.strip.presence
@@ -34,7 +34,10 @@ module AssociationProfile
   def map_lng = settings.dig(:map, :lng)
 
   # :facebook, :instagram, :whatsapp. An environment variable can still replace one (maintenance page).
-  def social(network) = settings.dig(:social, network).presence
+  # The WhatsApp link can be changed from the back office (SiteSetting); the file keeps the default.
+  def social(network)
+    (SiteSetting.get(:whatsapp_url) if network.to_sym == :whatsapp) || settings.dig(:social, network).presence
+  end
 
   def join_address(parts, country:)
     parts ||= {}

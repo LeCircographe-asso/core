@@ -49,6 +49,10 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 
 `User#assignable_roles` est la source unique pour « quels rôles cet utilisateur a-t-il le droit d'attribuer à un autre compte » — `super_admin` peut tout distribuer sauf `super_admin` ; `admin` peut distribuer `volunteer`/`no_role` uniquement. Utilisée à la fois pour peupler les `<select>` de rôle (formulaires membre) **et** revalidée côté serveur dans `Accounts::Updater` et `Admin::MemberCreationForm` (`User#can_assign_role?(role)`) — avant le 2026-08-10, la règle n'existait qu'en vue, ce qui permettait à un `admin` de s'auto-promouvoir `super_admin` en forgeant la requête.
 
+**Fiche sans compte (décision du 2026-12-22)** : choisir un rôle sur la fiche d'une personne qui n'a pas de compte web crée le compte avec ce rôle (`Accounts::TeamAccountOpener`, mêmes règles : `roles.assign` et `can_assign_role?`, jamais `no_role`). La personne reçoit le lien pour choisir son mot de passe (`UserMailer#welcome_by_admin`, 7 jours). Événement `user.role_changed` avec `account_created: true`.
+
+**Emails d'accès** : lien d'activation et lien de mot de passe partent à tous les paliers de `MailAudienceGuard` (`ACCESS`), parce que la personne les demande pour entrer dans son propre compte.
+
 ---
 
 ## Matrice des permissions par action
@@ -65,6 +69,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Modifier l'email de connexion d'un membre (`Admin::Members::AccountsController`) | ✅ (rang inférieur) | ✅ (rang inférieur) | ❌ |
 | Inviter à activer l'espace (lien envoyé à l'email de la fiche, `accounts.invite`) | ✅ | ✅ | ✅ |
 | Supprimer/archiver un membre | ✅ (si rôle inférieur) | ✅ (si rôle inférieur) | ❌ |
+| Voir les coordonnées d'un membre (email, téléphone, adresse, date de naissance) — `members.read_contact` | ✅ | ✅ | Sur demande, fiche par fiche : bouton « Afficher les coordonnées », noté au journal (`member.contact_revealed`). Listes et registres : numéro d'adhérent à la place de l'email. La recherche par email ou téléphone reste possible. |
 | Restaurer un compte archivé | ✅ | ❌ | ❌ |
 
 > Un admin ne peut pas supprimer un user avec un rôle ≥ au sien (`has_higher_permissions?`).
@@ -106,6 +111,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Restaurer un paiement annulé | ✅ | ✅ | ❌ |
 | Valider un paiement en attente | ✅ | ✅ | ❌ |
 | Émettre / renvoyer un reçu de don (`donation_receipts.issue`) | ✅ | ✅ | ❌ |
+| Supprimer définitivement un message de contact, un rapport de bug ou un fichier d'import (`stored_data.delete`, 2026-12-22) | ✅ | ❌ | ❌ |
 | Lire le journal des actions sensibles (`journal.read`) : l'admin voit le travail courant, le super admin voit tout | ✅ | ✅ | ❌ |
 
 > Pas de création de paiement hors de l'accueil : l'ancienne route `POST /admin/payments` (jamais terminée, tout enregistré en don) a été retirée le 2026-12-14.
@@ -121,7 +127,7 @@ Les `no_role` sont redirigés vers `/` avec une alerte.
 | Voir le blog / les horaires | ✅ | ✅ | ✅ |
 | Créer / modifier / supprimer un article | ✅ | ✅ | ❌ |
 | Modifier les horaires | ✅ | ✅ | ❌ |
-| Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`) | ✅ | ✅ | ✅ |
+| Annoncer une fermeture exceptionnelle (`exceptional_closures.manage`, décision du 2026-12-22) | ✅ | ✅ | ❌ |
 | Modifier la FAQ (`site_pages.manage`) | ✅ | ✅ | ❌ |
 | Modifier les points de repère de la page À propos (`milestones.manage`) | ✅ | ✅ | ❌ |
 | Écrire dans le bloc-notes | ✅ | ✅ | ✅ |
@@ -139,6 +145,7 @@ Les actions ❌ du bénévole sont refusées **côté serveur** par `require_per
 | Supprimer une présence | ✅ | ✅ | ✅ |
 | Créer / modifier une liste de présence | ✅ | ✅ | ✅ |
 | Supprimer une liste entière, avec toutes ses présences (`attendance_lists.delete`) | ✅ | ✅ | ❌ |
+| Rouvrir un registre fermé (même droit `attendance_lists.delete`) ; les registres dont la journée est finie sont fermés chaque nuit par `AttendanceListsClosingJob` (décision du 2026-12-22) | ✅ | ✅ | ❌ |
 
 ### Outils d'administration
 

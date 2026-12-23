@@ -25,6 +25,16 @@ module RoomOccupancy
     end
   end
 
+  # The other way round (decision of 2026-12-22): the room requests, option or confirmed, that hold
+  # the room while this event runs. A warning for whoever plans the event, never a refusal.
+  def bookings_during(event)
+    return [] unless event.date
+
+    by_date = event_slots(event).group_by(&:date)
+    RoomBooking.holding.includes(:days).where(starts_on: ..by_date.keys.max, ends_on: by_date.keys.min..).order(:starts_on)
+               .select { |booking| booking.slots.any? { |slot| by_date.fetch(slot.date, []).any? { |other| slot.overlaps?(other) } } }
+  end
+
   # Ouverture au public d'après les horaires actuels, sauf fermeture exceptionnelle à venir.
   def opening_slots(dates)
     closure = ExceptionalClosure.first

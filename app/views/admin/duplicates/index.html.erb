@@ -6,9 +6,9 @@
 
     <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %><% end %>
 
-    <%= render "groups", title: "Doublons par email", groups: @duplicate_people_by_email_groups, empty: "Aucun doublon email détecté." %>
-    <%= render "groups", title: "Doublons par téléphone", groups: @duplicate_people_by_phone_groups, empty: "Aucun doublon téléphone détecté." %>
-    <%= render "groups", title: t("admin.duplicates.same_name.title"), groups: @duplicate_people_by_name_groups,
+    <%= render "groups", title: "Doublons par email", groups: @duplicate_people_by_email_groups, total: @group_totals[:email], empty: "Aucun doublon email détecté." %>
+    <%= render "groups", title: "Doublons par téléphone", groups: @duplicate_people_by_phone_groups, total: @group_totals[:phone], empty: "Aucun doublon téléphone détecté." %>
+    <%= render "groups", title: t("admin.duplicates.same_name.title"), groups: @duplicate_people_by_name_groups, total: @group_totals[:name],
                          empty: t("admin.duplicates.same_name.empty"), hint: t("admin.duplicates.same_name.hint") %>
   </div>
 </div>

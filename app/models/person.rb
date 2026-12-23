@@ -2,6 +2,9 @@
 
 class Person < ApplicationRecord
   include PersonPaymentReporting
+
+  # Legacy column nothing reads (audit #895): hidden from the model first, dropped in a later migration.
+  self.ignored_columns += %w[newsletter_unsubscribe_token]
   include BroadcastsDashboardStats
   include BroadcastsRecentActivity
 
@@ -136,8 +139,11 @@ class Person < ApplicationRecord
   def membership_status
     if (membership = current_membership)
       membership.expiring_soon? ? :expiring_soon : :ongoing
+    elsif (last = memberships.max_by(&:ended_at))
+      # Stopped by the team before its end date: not the same story as a membership that ran out.
+      last.inactive? && last.ended_at >= Date.current ? :cancelled : :expired
     else
-      memberships.any? ? :expired : :none
+      :none
     end
   end
 
@@ -258,9 +264,17 @@ class Person < ApplicationRecord
   # Non adhérent qui a déjà eu une adhésion (« Expirée »), par opposition à « Jamais adhéré ».
   scope :with_expired_membership, -> { without_active_membership.where(id: Membership.select(:person_id)) }
   scope :without_membership, -> { where.missing(:memberships) }
+  # The one rule to find a person in the back office (decision of 2026-12-23): name, first name and
+  # member number (PersonNameSearch), email from 3 characters, phone from 4 digits whatever the
+  # spaces, dots or +33 it was typed or stored with.
+  PHONE_DIGITS_SQL = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(people.phone, ' ', ''), '.', ''), '-', ''), '+33', '0'), '(0)', '')"
   scope :search_by_contact, lambda { |query|
-    where(id: PersonNameSearch.matching(query).select(:id))
-      .or(where("people.email LIKE :term OR people.phone LIKE :term", term: "%#{query}%"))
+    term = query.to_s.strip
+    found = where(id: PersonNameSearch.matching(term).select(:id))
+    found = found.or(where("people.email LIKE ? ESCAPE '!'", "%#{sanitize_sql_like(term, '!')}%")) if term.length >= 3
+    digits = term.gsub(/\D/, "").sub(/\A33/, "0")
+    found = found.or(where("#{PHONE_DIGITS_SQL} LIKE ?", "%#{digits}%")) if digits.length >= 4 && term.match?(/\A[\d\s.\-+()]+\z/)
+    found
   }
 
   include SoftDeletable
@@ -269,7 +283,8 @@ class Person < ApplicationRecord
   include EmailNormalizable
 
   def has_financial_data?
-    payments.exists? || memberships.exists?(status: :active)
+    # A membership whose end date has passed no longer blocks, even if nothing set its status back.
+    payments.exists? || memberships.active.exists?(ended_at: Date.current..)
   end
 
   def archive!

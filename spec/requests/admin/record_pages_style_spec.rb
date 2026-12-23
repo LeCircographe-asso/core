@@ -21,7 +21,7 @@ RSpec.describe "Admin record pages", :room_booking_enabled, type: :request do
       admin_membership_type_path(membership.membership_type) => "Adhésion Cirque",
       admin_contribution_formula_path(formula) => "Mensuel",
       admin_opening_hours_path => "Horaires d'ouverture",
-      admin_front_desk_path => "Accueil"
+      admin_front_desk_path => "Caisse"
     }
 
     aggregate_failures do

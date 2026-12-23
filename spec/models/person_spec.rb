@@ -570,10 +570,16 @@ RSpec.describe Person, type: :model do
       expect(Person.with_active_membership.to_a.count(renewed)).to eq(1)
     end
 
-    it 'gives each person one of the four badge states' do
+    it 'gives each person one of the badge states' do
       expect([ adherent, expiring, lapsed, never ].map(&:membership_status))
         .to eq(%i[ongoing expiring_soon expired none])
       expect(renewed.membership_status).to eq(:ongoing)
+    end
+
+    it 'says cancelled, not expired, for a membership the team stopped before its end' do
+      adherent.memberships.sole.update!(status: :inactive)
+
+      expect(adherent.reload.membership_status).to eq(:cancelled)
     end
   end
 

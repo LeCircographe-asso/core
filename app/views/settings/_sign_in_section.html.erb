@@ -5,7 +5,7 @@
                         aria: { haspopup: "dialog", label: t("settings.show.email_change_cta") }) %>
   <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-envelope", title: t("settings.show.field_email"), action: email }) { user.email_address } %>
 
-  <% password = button_to(t("users.space.edit"), request_reset_passwords_path, method: :get, class: "space-button",
+  <% password = button_to(t("users.space.edit"), request_reset_passwords_path, class: "space-button",
                           aria: { label: t("settings.show.password_reset_cta") },
                           form: { data: { turbo_confirm: t("settings.show.password_reset_confirm", email: user.email_address) } }) %>
   <%= render(layout: "shared/icon_row", locals: { icon: "fas fa-lock", title: t("settings.show.field_password"), action: password }) { t("settings.show.password_hint") } %>

@@ -8,8 +8,9 @@ shared:
   short_name: "Circographe"
   description: "Le Circographe, lieu de cirque vivant, d'entraînement, de rencontres et d'ateliers à Toulouse."
   email: "contact@lecircographe.fr"
-  # Sender of automatic emails when the environment does not set its own.
-  noreply_email: "no-reply@lecircographe.fr"
+  # Sender of the site's emails when the environment does not set its own. A read mailbox, on
+  # purpose: a member who replies reaches the team.
+  sender_email: "contact@lecircographe.fr"
   # Shared Gmail account where the team answers people: the admin's "reply" links open it.
   # Empty: they open the device's default mail app, so possibly a personal address.
   gmail_account: "circographe@gmail.com"

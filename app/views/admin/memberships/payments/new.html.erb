@@ -62,7 +62,7 @@
 
         <div class="flex flex-wrap items-center gap-3">
           <%= form.submit t("#{scope}.submit"), class: "admin-btn-primary", data: { turbo_submits_with: t("#{scope}.submitting") } %>
-          <%= link_to t("#{scope}.cancel"), admin_member_path(@person, anchor: "membership"), class: "text-sm text-gray-600 hover:underline" %>
+          <%= link_to t("#{scope}.cancel"), admin_member_path(@person, anchor: "membership"), class: "admin-btn-secondary" %>
         </div>
       <% end %>
     </div>

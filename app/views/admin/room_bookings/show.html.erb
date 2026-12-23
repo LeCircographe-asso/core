@@ -75,7 +75,9 @@
         </div>
       </footer>
 
-      <% if @room_booking.requester_email? %>
+      <% if @room_booking.requester_email? && requester_emails_blocked? %>
+        <div class="border-t border-gray-100 pt-5"><%= requester_emails_blocked_note %></div>
+      <% elsif @room_booking.requester_email? %>
         <% status_label = t("room_bookings.statuses.#{@room_booking.status}") %>
         <% sent = @room_booking.requester_notified_status == @room_booking.status %>
         <%= form_with url: notify_requester_admin_room_booking_path(@room_booking), class: "space-y-3 border-t border-gray-100 pt-5",

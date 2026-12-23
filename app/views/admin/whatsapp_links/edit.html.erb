@@ -1,0 +1,25 @@
+<% content_for :title, t("admin.whatsapp_links.edit.title") %>
+
+<div class="py-6">
+  <div class="page-container max-w-3xl">
+    <%= render "shared/breadcrumbs" %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: t("admin.whatsapp_links.edit.title"), subtitle: t("admin.whatsapp_links.edit.subtitle") } do %><% end %>
+
+    <%= form_with url: admin_whatsapp_link_path, method: :patch, class: "surface-card space-y-5 p-6" do |form| %>
+      <div>
+        <%= form.label :whatsapp_url, t("admin.whatsapp_links.edit.label"), class: "block text-sm font-medium text-gray-700" %>
+        <%= form.url_field :whatsapp_url, value: @url, required: true, placeholder: "https://chat.whatsapp.com/…",
+                           class: "admin-field mt-1", aria: { describedby: "whatsapp-hint" } %>
+        <p id="whatsapp-hint" class="mt-1 text-sm text-gray-500"><%= t("admin.whatsapp_links.edit.hint") %></p>
+      </div>
+      <%= render "admin/shared/form_actions", form: form, submit: t("admin.whatsapp_links.edit.submit"), cancel_path: admin_hubs_pages_path %>
+    <% end %>
+
+    <% if (qr = whatsapp_qr_svg(@url)) %>
+      <div class="surface-card mt-6 flex flex-col items-center gap-3 p-6">
+        <p class="text-sm font-medium text-gray-700"><%= t("admin.whatsapp_links.edit.preview") %></p>
+        <div class="h-48 w-48 rounded-xl border border-gray-100 bg-white p-2 shadow-sm"><%= qr %></div>
+      </div>
+    <% end %>
+  </div>
+</div>

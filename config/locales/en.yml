@@ -4,8 +4,10 @@ en:
     ongoing: Member
     expiring_soon: Expiring soon
     expired: Expired
+    cancelled: Cancelled
     none: Never joined
     tooltip:
+      cancelled: "%{name} – cancelled (it ran until %{date})"
       ends_on: "%{name} – ends on %{date}"
       ended_on: "%{name} – ended on %{date}"
   membership_categories:
@@ -127,7 +129,17 @@ en:
     update:
       success: "Your account is active. Welcome!"
   admin:
+    stored_data:
+      delete: "Delete for good"
+      delete_file: "Delete the imported file"
+      confirm: "Delete for good? This cannot be undone."
+      confirm_file: "Delete the imported file? The import and its rows stay visible. This cannot be undone."
+      deleted: "Deleted."
     shared:
+      person_search:
+        clear: Clear the search
+        placeholder: "Name, member number, email or phone"
+        placeholder_with_amount: "Name, member number, email, phone or amount"
       form_actions:
         cancel: "Cancel"
       price_edit:
@@ -178,6 +190,7 @@ en:
         moved: "Moved to position %{position} of %{count}"
         reorder_failed: "The order was not saved: reloading the page."
     attendance_lists:
+      whole_day: "All day"
       new:
         title: "New attendance list"
         subtitle: "For a training session, an event or a meeting"
@@ -205,11 +218,11 @@ en:
         title: "Attendance lists"
         subtitle: "Lists for training, events and meetings"
         new: "Create a list"
+        all_attendances: "Search an attendance"
         filter_type: "Filter by type"
         add_attendance: "Check in"
         add_attendance_hint: "Add someone to this list"
         all_types: "All"
-        clear_search: Clear search
       types:
         training: "Training"
         event: "Event"
@@ -422,7 +435,7 @@ en:
         title: "Front desk"
         search_label: "Find a person"
         add_error: "Could not add this person to the cart. Try again or reload the page."
-        search_placeholder: "Name or member number"
+        search_placeholder: "Name, member number, email or phone"
         checkout_member: "Check out at the front desk"
         new_person: "New record"
         empty_cart: "Empty cart: search for a person to add them."
@@ -485,7 +498,7 @@ en:
         keep_contribution: "Keep the current contribution"
         contribution_kinds:
           upgrade: "Replaces the current contribution (full price)"
-        loan: "Use someone else's pack"
+        loan: "Someone else's pack"
         loan_label: "Pack lent by"
         loan_none: "No lent pack"
         loan_option:
@@ -731,6 +744,8 @@ en:
           payment_cancelled: "Payment cancelled"
           payment_restored: "Payment restored"
           membership_upgraded: "Membership upgraded"
+          membership_corrected: "Membership corrected"
+          membership_stopped: "Membership stopped"
           contribution_upgraded: "Contribution upgraded"
           attendance_deleted: "Attendance removed"
           attendance_list_created: "Attendance list created"
@@ -746,14 +761,32 @@ en:
           user_updated: "Account edited"
           people_account_merged: "Records merged"
           person_archived: "Record archived"
+          site_setting_updated: "Site setting changed"
+          member_contact_revealed: "A member's contact details shown"
+          user_account_closed: "Account closed by the person"
           person_restored: "Record restored"
           person_purged: "Test record deleted"
           import_row_corrected: "Import row corrected"
           import_completed: "Import completed"
+          stored_data_deleted: "Stored data deleted by a super admin"
+          stored_data_purged: "Data older than a year erased"
           feature_flag_switched: "Feature switched"
+    whatsapp_links:
+      edit:
+        title: "WhatsApp group"
+        subtitle: "The invitation link shown on the site. The QR code is drawn from it."
+        label: "Group invitation link"
+        hint: "In WhatsApp: the group, \"Invite via link\", \"Copy link\". It starts with https://chat.whatsapp.com/"
+        submit: "Save"
+        preview: "QR code shown on the site"
+        card: "Change the group's link and QR code"
+        card_action: "Edit"
+      update:
+        updated: "WhatsApp link saved. The site's QR code is up to date."
+        invalid: "This is not a WhatsApp invitation link: it must start with https://chat.whatsapp.com/"
     mail_audience:
-      team_only: "Emails: team only. Members receive no email (invitation, donation receipt, reminder)."
-      team_and_reminders: "Emails: team and membership reminders. Members receive no other email (invitation, donation receipt)."
+      team_only: "Emails: team only. Members only receive their access links (activation, password): no donation receipt, reminder or newsletter."
+      team_and_reminders: "Emails: team and membership reminders. Members also receive their access links (activation, password), nothing else."
       change: "Change"
     feature_flags:
       index:
@@ -937,7 +970,14 @@ en:
         all_statuses: "All statuses"
         all_methods: "All methods"
       summary:
-        offered: "Offered, not received: %{amount}"
+        label: "Filter by status"
+        all: "All"
+        success: "Successful"
+        pending: "Pending"
+        cancel: "Cancelled"
+        received: "received"
+        donations: "of which donations: %{amount}"
+        offered: "offered, not received: %{amount}"
       columns:
         date: Date
         person: Person
@@ -961,6 +1001,15 @@ en:
       not_found_alert: Payment not found.
     roles:
       no_web_account: This person has no web account, there is no role to change.
+      account_opened:
+        label: "Role to give"
+        submit: "Give this role"
+        confirm: "Create %{name}'s account with this role? An email goes to %{email} to choose a password."
+        success: "Account created for %{name}. An email went to %{email} to choose a password (valid 7 days)."
+        archived: "This record is archived: restore it first."
+        has_account: "This person already has an account."
+        needs_email: "Add an email to the record first."
+        email_taken: "Another account already uses this record's email."
       labels:
         super_admin: Super administrator
         admin: Administrator
@@ -998,12 +1047,26 @@ en:
           expired: "Last membership ended"
           number: "Member number %{number}"
       member_header:
+        membership: Membership
+        contribution: Contribution
+        until: "Until %{date}"
+        rate: "%{name} rate"
+        none_usable: None usable
+        sessions_left:
+          one: "%{count} session left"
+          other: "%{count} sessions left"
         archived_on: "Record archived on %{date}. It no longer shows in the list and its web account is closed."
         account_closed_on: "Web account closed on %{date}."
+      web_account_icon:
+        closed: "Web account closed"
+      membership_display:
+        pack_set_aside:
+          one: "%{name} set aside: %{count} session, given back when the current formula ends."
+          other: "%{name} set aside: %{count} sessions, given back when the current formula ends."
+      membership_type_badge:
+        none: "None"
       member_actions:
         renewal_due: "Membership to renew: it ends on %{date}."
-        view_contribution: "View contribution"
-        view_contribution_remaining: "View contribution (%{count} left)"
         mark_present: "Check in today"
         mark_present_confirm:
           zero: "Check in? The last session will be used."
@@ -1027,6 +1090,8 @@ en:
       profiles:
         edit:
           title: "Edit the details"
+          occupation: "Occupation"
+          specialty: "Specialty"
         update:
           saved_notice: Record updated.
       accounts:
@@ -1042,6 +1107,10 @@ en:
         contact_email: Email
         login_email: Login email
         edit_login_email: Edit
+        account_title: Web account
+        reveal_contact: Show contact details
+        reveal_contact_hint: "Contact details are hidden. Showing them is written to the journal."
+        hidden_value: hidden
       attendances:
         create:
           recorded: "Attendance recorded: %{name}."
@@ -1118,11 +1187,10 @@ en:
           one: "%{count} attendance recorded"
           other: "%{count} attendances recorded"
         lists: "See the lists"
-        clear_search: "Clear the search"
       new:
         title: "Add attendances"
         search_label: "Find a person"
-        search_placeholder: "Name or member number"
+        search_placeholder: "Name, member number, email or phone"
         search_submit: "Search"
         search_hint: "Type a name to find the person to add."
         no_results: "No one found, or already on this list."
@@ -1207,6 +1275,7 @@ en:
         success: Photo removed from the gallery
     room_bookings:
       disabled: "Room booking is not enabled."
+      emails_blocked: "Emails to people outside the team are not going out for now: the site will not tell the requester. Write to them from the association's mailbox."
       notified: "“%{status}” email sent to %{email}."
       note_not_sent: "The note to the company was not sent: no email went out."
       requester_note:
@@ -1221,7 +1290,8 @@ en:
         filters:
           open: "Open"
           confirmed: "Confirmed"
-          closed: "Closed"
+          past: "Past"
+          closed: "Declined or cancelled"
           all: "All"
         new: "New request"
         empty: "No request to show."
@@ -1271,7 +1341,7 @@ en:
         agreed_price_hint: "A note for admins: not collected, not counted as revenue, not sent to the company. Empty: not agreed yet. 0: free."
         internal_notes_hint: "Visible to admins only."
         days_hint: "Only if a day has other hours, or if the room is not used that day."
-        add_day: "+ Add a day"
+        add_day: "Add a day"
         remove_day: "Remove this day"
         allow_overlap: "Keep this slot despite the other booking"
         create: "Save the request"
@@ -1591,6 +1661,7 @@ en:
         title: "Duplicates"
         subtitle: "Choose the record to keep, tick the ones to merge into it, then merge. The kept record receives the memberships, contributions, payments, attendances and former member numbers. It keeps its own details and only takes what it lacks from the others. Correct it first if needed. The merged records are deleted: this cannot be undone."
         keep: "Record to keep"
+        first_groups: "The first %{shown} groups out of %{total}. The next ones appear as you deal with these."
         merge_into: "Merge into it"
       breadcrumb: Duplicates
       same_name:
@@ -1940,6 +2011,13 @@ en:
             contributions: Contributions
             account: Account
             actions: Actions
+          quick_filters:
+            label: "Quick filters"
+            all: "All"
+            members: "Members"
+            expiring: "Expiring soon"
+            expired: "Membership expired"
+            without_account: "No account"
           filters:
             all: All members
             with_active_membership: Paid-up members
@@ -2012,7 +2090,7 @@ en:
         page_title: Le Circographe - Gallery
         meta_description: 'Photos of Le Circographe: training, shows, workshops and events of the association.'
         albums: "Albums"
-        all_photos: "All photos"
+        all_photos: "A selection of photos"
         eyebrow: The place in pictures
         heading: Photo gallery
         intro: Circus, graphic arts, community life — snapshots of Le Circographe.
@@ -2179,6 +2257,8 @@ en:
           heading: Events and news
           next: "Next up"
           newsletter: "Get the next dates"
+          all_upcoming: "All upcoming events"
+          all_posts: "All articles"
           no_past: "No past event yet."
           filter_label: Activity filters
           tabs:
@@ -2382,11 +2462,15 @@ en:
       restore_conflict: "%{name} already has an active membership or contribution: this payment cannot be restored."
       membership_already_paid: "This membership already has a payment (perhaps cancelled: restore it from the payments list)."
       paid_on_out_of_range: "must be between %{from} and %{to}"
+      offered_with_donation: "This payment holds a donation: it cannot be turned into an offered one."
+      paid_total_must_be_positive: "A payment of 0 € can only be an offered one."
       payment_total_mismatch: "The total (%{total}) must stay equal to the sum of the items sold (%{lines})."
       use_cancel_or_restore: "Use cancel or restore for this payment: its status may have changed in the meantime."
       contribution_not_lendable: "This pack cannot be used for this person: it must be lendable and ongoing, with sessions left, and the person needs an ongoing %{category} membership."
       contribution_not_upgradable: "This contribution is no longer active: the formula change was already done or is no longer possible."
       payment_already_recorded: "This payment is already recorded: nothing was charged a second time."
+      reopen_needs_admin: "This register is closed: only an admin can reopen it."
+      attendance_list_not_open: "The register “%{name}” is closed: ask an admin to reopen it to check someone in."
       attendance_needs_membership: "%{name} has no valid membership on this date: the attendance is not recorded."
       membership_needs_birth_date: "“%{type}” needs %{name}'s date of birth."
       membership_needs_emergency_contact: "%{name} is a minor: “%{type}” needs an emergency contact (name and phone)."
@@ -2840,6 +2924,7 @@ en:
       title: "To check on these dates"
       booking: "Another booking: %{name}, on %{dates}"
       event: "Event: %{name}, on %{dates}"
+      event_side: "To check: the room is booked during this event by %{names}."
       opening_hours: "Room open to the public according to current opening hours, on %{dates}"
       more_dates: "%{dates} and %{count} more"
   contact_messages:
@@ -2858,10 +2943,11 @@ en:
         intro: "Last night's backup (%{environment}, %{date}) did not complete:"
         what_it_means: "Earlier backups are still available (14 days) and Litestream keeps running in production. A destination that worked did receive its copy. Procedure: docs/operations/backup_restore.md."
         next_step: "See the details in the bug reports"
+    layout:
+      reply_invite: "A question? Just reply to this email, the team will read it."
     security_contact:
-      not_you: "Not you?"
-      link: "Write to us from the website contact page"
-      no_reply: "Do not reply to this email: it is sent from an unattended address."
+      not_you: "Not you? Reply to this email quickly, or"
+      link: "write to us from the website contact page"
     room_booking_mailer:
       note_title: "A note from the team:"
       summary_title: Your request

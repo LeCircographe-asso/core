@@ -32,17 +32,16 @@ RSpec.describe "Admin::Blogs", type: :request do
   end
 
   it "labels the form and the article in French, without stray characters" do
-    blog.tags << Tag.create!(name: "Trapèze")
     get edit_admin_blog_path(blog)
     form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_blog_path(blog)}']")
-    expect(form.css("label").map { |label| label.text.strip }).to eq([ "Titre", "Contenu", "Image de couverture", "Trapèze", "Statut" ])
-    expect(form.at_css("input[name='blog[tag_ids][]']")["checked"]).to be_present
+    expect(form.css("label").map { |label| label.text.strip }).to eq([ "Titre", "Contenu", "Image de couverture", "Statut" ])
+    expect(form.at_css("input[name='blog[tag_ids][]']")).to be_nil # tags are off the screens (2026-12-22)
     expect(form.parent.xpath("text()").text.strip).to be_empty
 
     get admin_blog_path(blog)
     article = Nokogiri::HTML(response.body)
     expect(article.at_css("h1").text.strip).to eq(blog.title)
-    expect(article.at_css("article").text.squish).to include("Trapèze", blog.content.to_plain_text)
+    expect(article.at_css("article").text.squish).to include(blog.content.to_plain_text)
     expect(response.body).not_to match(/Title:|Content:/)
   end
 

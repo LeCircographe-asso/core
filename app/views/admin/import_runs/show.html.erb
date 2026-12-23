@@ -10,7 +10,12 @@
 
     <% details = [ l(@run.created_at, format: :long), @run.user.person&.full_name, t("admin.import_runs.statuses.#{@run.status}"),
                    ("#{t("#{scope}.years")} : #{@run.years.join(", ")}" if @run.years.any?) ] %>
-    <%= render layout: "admin/shared/page_banner", locals: { title: @run.filename, subtitle: details.compact.join(" · ") } do %><% end %>
+    <%= render layout: "admin/shared/page_banner", locals: { title: @run.filename, subtitle: details.compact.join(" · ") } do %>
+      <% if @run.file.attached? && current_user.can?("stored_data.delete") %>
+        <%= button_to t("admin.stored_data.delete_file"), file_admin_import_run_path(@run), method: :delete,
+              form: { data: { turbo_confirm: t("admin.stored_data.confirm_file") } }, class: "touch-target text-sm font-medium text-red-700 underline underline-offset-2" %>
+      <% end %>
+    <% end %>
 
     <%= render "admin/import_runs/progress", run: @run %>
 

@@ -35,7 +35,9 @@ RSpec.describe Person, "status with preloaded associations" do
     ]
     create(:contribution, :expired, person:)
     create(:contribution, person:, status: :suspended)
-    create(:contribution, person:).tap { |c| c.update!(expires_at: 1.day.ago.end_of_day) }
+    # A dated formula: a pack keeps no end date.
+    create(:contribution, person:, contribution_formula: create(:contribution_formula, :trimester))
+      .tap { |c| c.update!(expires_at: 1.day.ago.end_of_day) }
 
     expect(preloaded.currently_active_contributions).to match_array(kept)
     expect(person.reload.currently_active_contributions).to match_array(kept)

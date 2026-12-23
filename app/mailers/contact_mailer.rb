@@ -4,7 +4,7 @@
 # étiquette stable pour les filtres Gmail, à ne pas changer sans mettre à jour les filtres de la boîte.
 # « Répondre » écrit au visiteur.
 class ContactMailer < ApplicationMailer
-  self.subject_prefix = nil
+  self.invites_reply = false # internal notice: the team answers the visitor, not the site
   helper RoomBookingsHelper
 
   def new_message(contact_message)

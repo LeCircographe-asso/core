@@ -42,7 +42,7 @@ Ce document consolide les bonnes pratiques et l'architecture mise en place lors 
 - **Achat adhésion** : `People::MembershipCreator`
 - **Achat cotisation** : `People::ContributionCreator`
 - **Mise à jour User + Person** : `Accounts::Updater`
-- **Paiement** : `People::PaymentCreator`, `People::PaymentUpdater`, `People::PaymentCanceller`
+- **Paiement** : `People::PaymentRecorder`, `People::PaymentUpdater`, `People::PaymentCanceller`
 
 > Les contrôleurs doivent rester minces : valider les params, appeler un service, render/redirect.
 >

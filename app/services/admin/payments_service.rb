@@ -40,7 +40,8 @@ module Admin
       # Filter by person if person_id is provided
       if params[:person_id].present?
         person = Person.find_by(id: params[:person_id])
-        query = query.where(person_id: person.id) if person
+        # Payer or beneficiary, like the "Paiements" tab of the member page.
+        query = query.where(id: PaymentQuery.visible_to(person).select(:id)) if person
       end
 
       # Apply status filter
@@ -62,9 +63,9 @@ module Admin
         search_term = "%#{params[:search]}%"
         query = query.joins(:person)
                      .where(
-                       "people.id IN (:names) OR people.email LIKE :term OR CAST(payments.total_cents AS TEXT) LIKE :term " \
+                       "people.id IN (:names) OR CAST(payments.total_cents AS TEXT) LIKE :term " \
                        "OR payments.total_cents = :cents",
-                       names: PersonNameSearch.matching(params[:search]).select(:id), term: search_term,
+                       names: Person.unscoped.search_by_contact(params[:search]).select(:id), term: search_term,
                        cents: searched_cents
                      )
       end

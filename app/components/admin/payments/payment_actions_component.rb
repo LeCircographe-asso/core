@@ -134,6 +134,8 @@ module Admin
       def donation_receipt_action
         return unless donation_line
         return unless payment.status == "success"
+        # Same permission as Admin::DonationReceiptsController: no button the server would refuse.
+        return unless helpers.current_user&.can?("donation_receipts.issue")
 
         if donation_line.donation_receipt.present?
           safe_join([

@@ -138,8 +138,12 @@ export default class extends Controller {
 
     fieldset.disabled = !eligible
     // Une cotisation achetée maintenant sert aussi aujourd'hui : le carnet de quelqu'un d'autre ne sert plus.
-    const loan = fieldset.querySelector("[data-role='loan'] select")
-    if (loan) loan.disabled = !!fieldset.querySelector("input[name$='[contribution_formula_id]']:checked")?.value
+    const loan = fieldset.querySelector("[data-role='loan']")
+    if (loan) {
+      const lending = !!fieldset.querySelector("[data-role='loan-choice']:checked")
+      loan.hidden = !lending
+      loan.querySelector("select").disabled = !lending
+    }
     fieldset.querySelector("[data-role='needs-circus']").hidden = eligible
   }
 

@@ -85,7 +85,15 @@ class SettingsController < ApplicationController
     return t("settings.update.email_change_error_invalid") unless new_email.match?(Identity::EmailPolicy::FORMAT)
     return t("settings.update.email_change_error_unchanged") if new_email == @user.email_address
 
-    t("settings.update.email_change_error_taken") if User.where.not(id: @user.id).exists?(email_address: new_email)
+    t("settings.update.email_change_error_taken") if email_taken?(new_email)
+  end
+
+  # By another account, or by another person's record when the contact address follows the login
+  # (Accounts::ContactEmailSync): said before the code is sent, not after it is typed.
+  def email_taken?(new_email)
+    return true if User.where.not(id: @user.id).exists?(email_address: new_email)
+
+    @user.person.email == @user.email_address && Person.where.not(id: @user.person_id).exists?(email: new_email)
   end
 
   def confirm_email_change!

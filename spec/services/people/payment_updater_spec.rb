@@ -146,6 +146,26 @@ RSpec.describe People::PaymentUpdater do
       end
     end
 
+    context 'with the rules of the day it was recorded' do
+      it 'refuses to turn a payment that holds a donation into an offered one' do
+        create(:payment_line, payment:, person:, item: payment, item_type: 'Donation', amount_cents: 2_500)
+
+        result = described_class.new(payment:, payment_method: 'offered', offer_reason: 'Geste', updated_by_id: admin_user.id).call
+
+        expect(result.message).to eq(I18n.t('services.errors.offered_with_donation'))
+        expect(payment.reload).to be_cash
+      end
+
+      it 'refuses a paid method on a payment of 0 €' do
+        offered = create(:payment, :offered, person:, total_cents: 0, offer_reason: 'Geste')
+
+        result = described_class.new(payment: offered, payment_method: 'cash', updated_by_id: admin_user.id).call
+
+        expect(result.message).to eq(I18n.t('services.errors.paid_total_must_be_positive'))
+        expect(offered.reload).to be_offered
+      end
+    end
+
     context 'with permissions' do
       it 'rejects volunteer' do
         result = described_class.new(

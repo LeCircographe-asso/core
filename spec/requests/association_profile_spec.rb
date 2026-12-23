@@ -6,7 +6,7 @@ RSpec.describe AssociationProfile, type: :request do
   let(:other_association) do
     {
       name: "La Fabrique", short_name: "Fabrique", description: "Lieu partagé.", email: "bonjour@fabrique.example",
-      noreply_email: "no-reply@fabrique.example", website: "fabrique.example", siret: " 123 456 789 00012 ",
+      sender_email: "no-reply@fabrique.example", website: "fabrique.example", siret: " 123 456 789 00012 ",
       address: { street: "1 rue Neuve", postal_code: "69001", city: "Lyon", country: "France" },
       registered_office: { street: "2 place Haute", postal_code: "69100", city: "Villeurbanne", country: "France" },
       map: { lat: 45.76, lng: 4.83 },

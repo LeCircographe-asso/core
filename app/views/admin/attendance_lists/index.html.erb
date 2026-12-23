@@ -6,6 +6,7 @@
     <%= render 'shared/breadcrumbs' %>
     
     <%= render layout: "admin/shared/page_banner", locals: { title: t(".title"), subtitle: t(".subtitle") } do %>
+      <%= link_to t("admin.attendance_lists.index.all_attendances"), admin_attendances_path, class: "admin-btn-secondary" %>
       <%= link_to t("admin.attendance_lists.index.new"), new_admin_attendance_list_path, class: "admin-btn-secondary" %>
     <% end %>
 
@@ -23,26 +24,13 @@
         <!-- Search -->
         <div class="flex-1">
           <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-              </svg>
-            </div>
+          <%= render layout: "admin/shared/search_field", locals: { clear_path: admin_attendance_lists_path(request.query_parameters.except(:search, :page)) } do %>
             <%= form.text_field :search,
                 id: "search",
                 value: params[:search],
                 placeholder: "Nom du registre...",
-                class: "admin-field search-input pl-10" %>
-            <% if params[:search].present? %>
-              <%= link_to admin_attendance_lists_path(request.query_parameters.except(:search, :page)),
-                  class: "absolute inset-y-0 right-0 pr-3 flex items-center", aria: { label: t("admin.attendance_lists.index.clear_search") } do %>
-                <svg class="h-4 w-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-              <% end %>
-            <% end %>
-          </div>
+                class: "admin-field search-input peer pl-10" %>
+          <% end %>
         </div>
 
         <!-- Month filter -->
@@ -132,10 +120,10 @@
                       </div>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <%= attendance_list.start_date.strftime("%d/%m/%Y %H:%M") %>
+                      <%= register_start(attendance_list) %>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <%= attendance_list.end_date.strftime("%d/%m/%Y %H:%M") %>
+                      <%= register_end(attendance_list) %>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap">
                       <% 
@@ -163,7 +151,7 @@
                                  show_path: admin_attendance_list_path(attendance_list),
                                  edit_path: edit_admin_attendance_list_path(attendance_list),
                                  extra_actions: link_to(t(".add_attendance"), new_admin_attendance_list_attendance_path(attendance_list), title: t(".add_attendance_hint"),
-                                                        class: "inline-flex items-center text-xs px-2 py-1 rounded-md border border-brand-primary/40 text-brand-primary hover:bg-brand-primary/10 transition-colors") %>
+                                                        class: "admin-btn-secondary !px-3 !py-1.5") %>
                     </td>
                   </tr>
                 <% end %>
@@ -234,26 +222,26 @@
               <div class="grid grid-cols-2 gap-2 text-xs text-gray-600">
                 <div>
                   <div class="font-medium">Début:</div>
-                  <div><%= attendance_list.start_date.strftime("%d/%m/%Y %H:%M") %></div>
+                  <div><%= register_start(attendance_list) %></div>
                 </div>
                 <div>
                   <div class="font-medium">Fin:</div>
-                  <div><%= attendance_list.end_date.strftime("%d/%m/%Y %H:%M") %></div>
+                  <div><%= register_end(attendance_list) %></div>
                 </div>
               </div>
             </div>
             
-            <div class="px-4 py-3 flex justify-between space-x-2">
-              <%= link_to admin_attendance_list_path(attendance_list.id), class: "px-3 py-2 flex-1 bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium rounded flex items-center justify-center", title: "Voir les détails" do %>
-                <i class="fas fa-eye"></i>
+            <div class="flex flex-wrap items-center gap-2 px-4 py-3">
+              <%= link_to admin_attendance_list_path(attendance_list.id), class: "admin-btn-quiet" do %>
+                <i class="fas fa-eye" aria-hidden="true"></i>Voir
               <% end %>
               
-              <%= link_to edit_admin_attendance_list_path(attendance_list.id), class: "px-3 py-2 flex-1 bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium rounded flex items-center justify-center", title: "Modifier la liste" do %>
-                <i class="fas fa-edit"></i>
+              <%= link_to edit_admin_attendance_list_path(attendance_list.id), class: "admin-btn-quiet" do %>
+                <i class="fas fa-pen" aria-hidden="true"></i>Modifier
               <% end %>
               
-              <%= link_to new_admin_attendance_list_attendance_path(attendance_list.id), class: "px-3 py-2 flex-1 bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium rounded flex items-center justify-center", title: "Ajouter un participant" do %>
-                <i class="fas fa-user-plus"></i>
+              <%= link_to new_admin_attendance_list_attendance_path(attendance_list.id), class: "admin-btn-primary flex-1 justify-center" do %>
+                <i class="fas fa-user-plus mr-2" aria-hidden="true"></i><%= t(".add_attendance") %>
               <% end %>
             </div>
           </div>

@@ -54,6 +54,18 @@ RSpec.describe "Contribution terms" do
       travel_to(5.years.from_now) { expect(contributions[:pack10].reload).not_to be_expired }
     end
 
+    it "keeps no end date on a pack, so that every reading of its validity agrees" do
+      pack = sell(formulas[:pack10])
+      pack.update!(expires_at: 1.month.from_now)
+
+      expect(pack.reload.expires_at).to be_nil
+      travel_to(5.years.from_now) do
+        expect(pack).to be_currently_active
+        expect(Contribution.usable).to include(pack)
+        expect(Contribution.currently_active).to include(pack)
+      end
+    end
+
     it "never gives back more sessions than bought" do
       limits = formulas.transform_values { |formula| sell(formula).tap(&:refund_session!).sessions_remaining }
 

@@ -43,6 +43,16 @@ RSpec.describe 'Admin::Dashboard', type: :request do
         expect(response).to have_http_status(:success)
       end
 
+      it 'counts people without the archived records, and opens the matching list', :aggregate_failures do
+        create(:person).update!(deleted_at: Time.current)
+
+        expect(Admin::DashboardStatsBuilder.call[:persons]).to eq(Person.active.count)
+        expect(Person.count).to eq(Person.active.count + 1)
+
+        get admin_dashboard_index_path
+        expect(response.body).to include(admin_members_path(filter: 'with_expiring_membership'), admin_members_path(filter: 'with_active_membership'))
+      end
+
       it 'shows the notepad' do
         Notepad.current.update!(body: 'Test notepad content')
 

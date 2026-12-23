@@ -65,7 +65,7 @@
               </ul>
               <% if @can_manage %>
                 <div class="border-t border-gray-100 px-5 py-2">
-                  <%= link_to new_admin_membership_type_path(membership_category_id: category.id), class: "touch-target inline-flex items-center gap-2 py-1 text-sm font-medium text-brand-primary hover:underline" do %>
+                  <%= link_to new_admin_membership_type_path(membership_category_id: category.id), class: "admin-btn-quiet" do %>
                     <i class="fas fa-plus text-xs" aria-hidden="true"></i><%= t(".new_price") %><span class="sr-only"> : <%= category.name %></span>
                   <% end %>
                 </div>

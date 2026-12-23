@@ -1,7 +1,8 @@
 <%# Le wrapper doit être dans le partial : chaque turbo_stream.replace remplace tout le nœud #payment-summary. %>
 <div id="payment-summary">
   <%= render Admin::Payments::PaymentSummaryComponent.new(
-        payments: payments,
+        status_counts: status_counts,
+        filter_params: filter_params,
         total_amount: total_amount,
         total_donation: total_donation,
         total_offered: total_offered

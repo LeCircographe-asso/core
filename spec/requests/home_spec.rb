@@ -27,7 +27,15 @@ RSpec.describe "Home page", type: :request do
     get root_path
 
     expect(today).to be_nil
-    expect(response.body).to include(I18n.t("views.shared.opening_hours.exceptional_closure"), "Vacances")
+    expect(response.body).to include("Vacances")
+  end
+
+  it "names an exceptional closure that has no label of its own" do
+    ExceptionalClosure.current.update!(active: true, label: nil)
+
+    get root_path
+
+    expect(response.body).to include(I18n.t("views.shared.opening_hours.exceptional_closure"))
   end
 
   it "tells where to hear about the next event when none is planned" do
@@ -51,5 +59,13 @@ RSpec.describe "Home page", type: :request do
     get root_path
 
     expect(page.at_css("address").text).to include(AssociationProfile.street, AssociationProfile.postal_code, AssociationProfile.city)
+  end
+  it "offers the install once: its own card on the home page, the banner on the other pages" do
+    get root_path
+    expect(response.body).to include('data-controller="pwa-install"')
+    expect(response.body).not_to include('id="pwa-install-banner"')
+
+    get contact_path
+    expect(response.body).to include('id="pwa-install-banner"')
   end
 end

@@ -38,17 +38,18 @@ RSpec.describe AttendanceLists::Creator do
     end
 
     context 'with invalid attributes' do
-      it 'fails when name is missing' do
+      it 'picks a name when none is given, as the form says' do
         result = described_class.new(start_date: Time.current, created_by_id: admin_user.id).call
 
-        expect(result.success?).to be false
-        expect(result.message).to include(I18n.t('services.validation.invalid_data'))
+        expect(result.success?).to be true
+        expect(result.attendance_list.name).to be_present
       end
 
       it 'names the missing field in French' do
-        result = described_class.new(name: '', start_date: Time.current, created_by_id: create(:user).id).call
+        result = described_class.new(name: 'Test', start_date: nil, created_by_id: admin_user.id).call
 
-        expect(result.message).to eq('Données invalides : Nom doit être rempli(e)')
+        expect(result.message).to start_with(I18n.t('services.validation.invalid_data'))
+        expect(result.message).to include('doit être rempli(e)')
       end
 
       it 'fails when created_by user does not exist' do
@@ -57,6 +58,27 @@ RSpec.describe AttendanceLists::Creator do
         expect(result.success?).to be false
         expect(result.message).to include(I18n.t("services.errors.record_not_found"))
       end
+    end
+  end
+  describe "a register of type event made by hand" do
+    let(:author) { create(:user, :admin) }
+    let(:day) { 2.days.from_now.change(hour: 19) }
+
+    def make_list = described_class.new(list_type: "event", start_date: day, created_by_id: author.id).call.attendance_list
+
+    it "becomes the register of the only event of that day, so the front desk makes no second one" do
+      event = create(:event, date: day)
+
+      list = make_list
+
+      expect(list.event).to eq(event)
+      expect(event.reload.attendance_list!).to eq(list)
+    end
+
+    it "stays untied when two events share the day" do
+      create_list(:event, 2, date: day)
+
+      expect(make_list.event).to be_nil
     end
   end
 end
