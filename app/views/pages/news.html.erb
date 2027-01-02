@@ -73,7 +73,7 @@
       <% [ [ "pratiques-regulieres", :circus, hero_image(:association_circus_card), adhesion_path(anchor: "horaires") ],
            [ "pratiques-visuelles", :graphics, hero_image(:association_graphics_card), page_path("gallery") ],
            [ "autres-projets", :projects, "hero_19.webp", page_path("contact_us", anchor: "contact-form") ] ].each do |id, key, photo, path| %>
-        <article id="<%= id %>" class="public-anchor-section flex items-start gap-4 md:block">
+        <article id="<%= id %>" class="public-anchor-section max-md:flex max-md:items-start max-md:gap-4">
           <%= responsive_image_tag photo, sizes: "(min-width: 768px) 340px, 80px", alt: "", loading: "lazy", decoding: "async",
                 class: "size-20 shrink-0 rounded-2xl object-cover md:aspect-[9/5] md:h-auto md:w-full" %>
           <div class="min-w-0 md:pt-4">
