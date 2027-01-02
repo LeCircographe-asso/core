@@ -40,6 +40,12 @@ RSpec.describe MaintenanceModeMiddleware do
       expect(status).to eq(503)
     end
 
+    it 'tells crawlers to come back later, without a noindex' do
+      _status, headers, _body = call_with('/')
+      expect(headers['Retry-After']).to eq('300')
+      expect(headers).not_to have_key('X-Robots-Tag')
+    end
+
     it 'counts the visit apart in Umami when the environment has a website' do
       allow(Umami).to receive_messages(tracked_website_id: 'site-id', domain: 'lecircographe.fr')
 
@@ -99,6 +105,47 @@ RSpec.describe MaintenanceModeMiddleware do
     it 'allows robots.txt so crawlers always get a clean response' do
       status, _headers, _body = call_with('/robots.txt')
       expect(status).to eq(200)
+    end
+  end
+
+  context 'when the landing page is on during maintenance' do
+    around do |example|
+      original = ENV.fetch('MAINTENANCE_LANDING_PAGE', nil)
+      ENV['MAINTENANCE_MODE'] = 'true'
+      ENV['MAINTENANCE_LANDING_PAGE'] = 'true'
+      example.run
+    ensure
+      original.nil? ? ENV.delete('MAINTENANCE_LANDING_PAGE') : ENV['MAINTENANCE_LANDING_PAGE'] = original
+    end
+
+    it 'answers the home page with an indexable presentation of the association' do
+      status, headers, body = call_with('/')
+      html = Nokogiri::HTML(body.join)
+
+      expect(status).to eq(200)
+      expect(headers.keys).not_to include('X-Robots-Tag', 'Retry-After')
+      expect(html.at_css('title').text).to include('Le Circographe', 'Toulouse')
+      expect(html.at_css('meta[name=description]')['content']).to include('cirque')
+      expect(html.at_css('link[rel=canonical]')['href']).to eq('https://lecircographe.fr/')
+      expect(html.at_css('meta[name=robots]')).to be_nil
+      expect(html.text).to include('97 bis boulevard de Suisse')
+      expect(html.text).not_to include('maintenance en cours', 'Maintenance en cours')
+    end
+
+    it 'keeps every other address closed' do
+      %w[/association /sitemap.xml /admin].each { |path| expect(call_with(path).first).to eq(503), path }
+      expect(call_with('/', method: 'POST').first).to eq(503)
+    end
+
+    it 'closes the home page too when the flag file is set' do
+      FileUtils.mkdir_p(flag_path.dirname)
+      File.write(flag_path, "true\n")
+      expect(call_with('/').first).to eq(503)
+    end
+
+    it 'has no effect once maintenance is off' do
+      ENV['MAINTENANCE_MODE'] = 'false'
+      expect(call_with('/').last).to eq([ 'OK' ])
     end
   end
 
