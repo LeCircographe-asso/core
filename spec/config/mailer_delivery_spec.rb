@@ -30,12 +30,13 @@ RSpec.describe "Mailer delivery configuration by environment" do
       )
     end
 
-    it "ships with deliveries switched off in the Kamal config" do
+    it "ships with deliveries on in the Kamal config, behind the audience guard" do
       allow(ENV).to receive(:fetch).and_call_original
       allow(ENV).to receive(:fetch).with("PRODUCTION_SERVER_IP").and_return("127.0.0.1")
       deploy = YAML.safe_load(ERB.new(Rails.root.join("config/deploy.production.yml").read).result, aliases: true)
 
-      expect(deploy.dig("env", "clear", "MAILER_DELIVERIES_ENABLED")).to be(false)
+      expect(deploy.dig("env", "clear", "MAILER_DELIVERIES_ENABLED")).to be(true)
+      expect(env_file("production")).to include('config.action_mailer.interceptors = %w[MailAudienceGuard]', "config.x.mail_audience_guard = true")
     end
 
     it "uses the production Mailjet keys, never the sandbox ones" do
