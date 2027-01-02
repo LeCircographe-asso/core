@@ -24,7 +24,9 @@ class MaintenanceModeMiddleware
   def call(env)
     request = Rack::Request.new(env)
 
-    return maintenance_response if maintenance_enabled? && !allowlisted_request?(request) && !team_request?(env, request)
+    if maintenance_enabled? && !allowlisted_request?(request) && !team_request?(env, request)
+      return landing_page?(request) ? landing_response : maintenance_response
+    end
 
     @app.call(env)
   end
@@ -37,6 +39,14 @@ class MaintenanceModeMiddleware
     file_enabled = maintenance_flag_enabled?
 
     env_enabled || file_enabled
+  end
+
+  # Before the opening, MAINTENANCE_LANDING_PAGE turns the home address alone into a page that presents
+  # the association and answers 200: Google never indexes a 503. Visitors and search engines get the same
+  # page. The flag file (bin/maintenance, a real outage) still closes everything with a 503.
+  def landing_page?(request)
+    request.path == "/" && get_or_head?(request) &&
+      truthy_env?(ENV.fetch("MAINTENANCE_LANDING_PAGE", nil)) && !maintenance_flag_enabled?
   end
 
   # Decision of 2026-12-22: while the site is closed to the public, the team works behind the page.
@@ -96,14 +106,50 @@ class MaintenanceModeMiddleware
   end
 
   def maintenance_response
+    body = page(
+      title: "Le site est en maintenance", pill: "Maintenance en cours", heading: "Nous revenons très vite",
+      intro: '<p class="lead">Merci pour ta patience. En attendant, retrouve‑nous sur nos réseaux&nbsp;:</p>'
+    )
+
+    [ 503, page_headers.merge("Retry-After" => "300"), [ body ] ]
+  end
+
+  def landing_response
+    email = ERB::Util.html_escape(AssociationProfile.email)
+    body = page(
+      title: "#{brand_name} – Lieu de cirque à Toulouse", pill: "Notre nouveau site arrive bientôt",
+      heading: "Lieu de cirque vivant à Toulouse",
+      head: <<~HTML,
+        <meta name="description" content="#{ERB::Util.html_escape(I18n.t("views.home.index.meta_description", locale: :fr))}" />
+        <link rel="canonical" href="https://#{ERB::Util.html_escape(AssociationProfile.website)}/" />
+      HTML
+      intro: <<~HTML
+        <p class="lead">Un lieu associatif pour s'entraîner, participer à des ateliers et se rencontrer, à tous les niveaux.</p>
+        <p class="contact">#{ERB::Util.html_escape(AssociationProfile.address)}<br /><a href="mailto:#{email}">#{email}</a></p>
+        <p class="lead">En attendant le nouveau site, retrouve‑nous sur nos réseaux&nbsp;:</p>
+      HTML
+    )
+
+    [ 200, page_headers, [ body ] ]
+  end
+
+  def page_headers
+    {
+      "Content-Type" => "text/html; charset=utf-8",
+      "Cache-Control" => "no-store, no-cache, must-revalidate, max-age=0"
+    }
+  end
+
+  def page(title:, pill:, heading:, intro:, head: "")
     logo_src = inline_asset_data("logo.webp") || asset_path("logo.webp")
-    body = <<~HTML
+    <<~HTML
       <!DOCTYPE html>
       <html lang="fr">
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <title>Le site est en maintenance</title>
+          <title>#{title}</title>
+          #{head}
           <link rel="manifest" href="/manifest.json" />
           <meta name="theme-color" content="#1F5C55" />
           <link rel="icon" href="/icon.png" type="image/png" />
@@ -124,6 +170,8 @@ class MaintenanceModeMiddleware
             .brand { font-weight: 800; letter-spacing: .2px; color: var(--text); font-size: clamp(1rem, 1.1vw + .7rem, 1.15rem); margin-bottom: 6px; }
             h1 { margin: 0 0 12px; line-height: 1.2; font-weight: 800; font-size: clamp(1.8rem, 2.6vw + 1rem, 2.6rem); }
             p.lead { margin: 0 6px 22px; color: var(--muted); font-size: clamp(1rem, .4vw + .9rem, 1.08rem); }
+            p.contact { margin: 0 6px 22px; color: var(--text); font-size: 1.08rem; font-weight: 600; line-height: 1.7; }
+            p.contact a { color: var(--accent); }
             .pill { display: inline-block; background: rgba(31,92,85,0.10); color: var(--accent); border: 1px solid rgba(31,92,85,0.55); border-radius: 999px; padding: 7px 14px; font-size: .92rem; margin-bottom: 16px; font-weight: 700; }
             .actions { display: grid; gap: 14px; margin-top: 20px; }
             .actions.social { grid-template-columns: 1fr; }
@@ -143,9 +191,9 @@ class MaintenanceModeMiddleware
           <div class="card">
             <img class="logo" src="#{logo_src}" alt="Logo #{brand_name}" width="72" height="72" />
             <div class="brand">#{brand_name}</div>
-            <div class="pill" aria-live="polite">Maintenance en cours</div>
-            <h1>Nous revenons très vite</h1>
-            <p class="lead">Merci pour ta patience. En attendant, retrouve‑nous sur nos réseaux&nbsp;:</p>
+            <div class="pill" aria-live="polite">#{pill}</div>
+            <h1>#{heading}</h1>
+            #{intro}
 
             <div class="actions social">
               <a class="btn" href="#{instagram_url}" target="_blank" rel="noopener" aria-label="Nous suivre sur Instagram">
@@ -176,14 +224,6 @@ class MaintenanceModeMiddleware
         </body>
       </html>
     HTML
-
-    headers = {
-      "Content-Type" => "text/html; charset=utf-8",
-      "Cache-Control" => "no-store, no-cache, must-revalidate, max-age=0",
-      "Retry-After" => "300"
-    }
-
-    [ 503, headers, [ body ] ]
   end
 
   # Umami compte aussi les visites reçues pendant la maintenance, marquées à part (data-tag).
