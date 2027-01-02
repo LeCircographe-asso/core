@@ -222,7 +222,17 @@ tant que c'est actif.
 - `/assets/*`, `/icon.png`, `/icon.svg` → OK (assets statiques nécessaires au
   rendu de la page de maintenance elle-même).
 - `/manifest*`, `/service-worker*` → OK (évite les 401/erreurs PWA parasites).
-- Tout le reste, **y compris `/session/new` et `/admin/*`** → `503` (page maintenance).
+- `/robots.txt` → OK.
+- Connexion, mots de passe et équipe connectée (bénévole, admin, super admin) → le vrai site.
+- `/` → `200` avec une page de présentation si `MAINTENANCE_LANDING_PAGE=true` (voir ci-dessous).
+- Tout le reste → `503` (page maintenance, avec `Retry-After`).
+
+### Être référencé pendant la maintenance
+
+Google n'indexe pas une page en `503`. `MAINTENANCE_LANDING_PAGE: true` (`config/deploy.production.yml`) fait répondre
+l'accueil, et lui seul, en `200` avec une page qui présente l'association. Visiteurs et moteurs voient la même page :
+servir un contenu différent à Google serait du « cloaking », interdit par ses règles. `bin/maintenance enable` (panne)
+ferme aussi l'accueil en `503`. À l'ouverture, le vrai accueil prend la place de cette page à la même adresse.
 
 ### Variables requises
 

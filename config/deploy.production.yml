@@ -42,6 +42,9 @@ env:
     # Activée dès maintenant : sans effet tant que MAINTENANCE_MODE bloque tout
     # (rien à indexer), mais évite d'avoir un 2e flag à changer le jour J.
     SEO_INDEXABLE: true
+    # Pendant la maintenance, l'accueil (et lui seul) répond 200 avec une page de présentation que Google
+    # peut référencer ; le reste répond 503. Sans effet une fois MAINTENANCE_MODE à false.
+    MAINTENANCE_LANDING_PAGE: true
     # Ouverture sans inscription publique (décision du 2026-12-22) : la connexion et « Activer mon espace »
     # restent possibles. Un super admin la rouvre sur /admin/feature_flags, sans redéploiement.
     PUBLIC_REGISTRATION_ENABLED: false
