@@ -58,7 +58,7 @@ RSpec.describe People::MembershipUpdater do
     end
 
     describe "member number (YYTNNN, C = Circus, U = Basic)" do
-      let(:year) { Date.current.year.to_s.last(2) }
+      let(:year) { membership.started_at.year.to_s.last(2) } # can be last year: the number follows the start date
 
       before { person.update!(member_number: "#{year}U901") }
 

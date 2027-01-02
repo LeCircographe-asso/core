@@ -61,7 +61,8 @@ REMOTE
 if [[ "$target" == "local" ]]; then state="$(run_local)"; else state="$(run_remote)"; fi
 flag="$(sed -n 's/^flag=//p' <<< "$state")"
 env_mode="$(sed -n 's/^env=//p' <<< "$state")"
-code="$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$url" || true)"
+# Not the home page: it can answer 200 while the site is closed (MAINTENANCE_LANDING_PAGE).
+code="$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$url/sitemap.xml" || true)"
 
 case "$code" in
   503)     site="closed (maintenance, HTTP 503)" ;;

@@ -167,7 +167,7 @@ RSpec.describe 'Admin::Memberships', type: :request do
 
     it 'says the new member number when the corrected type changes it' do
       login_as(create(:user, :admin))
-      year = Date.current.year.to_s.last(2)
+      year = membership.started_at.year.to_s.last(2) # can be last year: the number follows the start date
       membership.update!(membership_type: create(:membership_type, :basic))
       person.update!(member_number: "#{year}U901")
 

@@ -21,6 +21,24 @@ RSpec.describe "Sitemap", type: :request do
     expect(Nokogiri::XML(response.body).root.namespace.href).to eq("http://www.sitemaps.org/schemas/sitemap/0.9")
   end
 
+  it "only lists pages Google may index, and carries no noindex itself" do
+    Rails.application.config.x.seo_indexable = true
+    create(:event, status: :published)
+    GalleryAlbum.create!(title: "Gala 2026", status: :published)
+    create(:blog)
+
+    urls = sitemap_urls
+    expect(response.headers["X-Robots-Tag"]).to be_nil
+
+    urls.each do |path|
+      get path
+      expect(response).to have_http_status(:ok), path
+      expect(response.headers["X-Robots-Tag"]).to be_nil, path
+    end
+  ensure
+    Rails.application.config.x.seo_indexable = false
+  end
+
   it "lists the home page and the content pages, not the legal or account pages" do
     urls = sitemap_urls
 

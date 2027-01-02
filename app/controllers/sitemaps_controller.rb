@@ -5,6 +5,7 @@
 class SitemapsController < ApplicationController
   allow_unauthenticated_access
   skip_consent_check
+  skip_before_action :set_robots_header # a file for search engines, not a page to keep out of the results
 
   def show
     @pages = [ root_url ] + Rails.application.config.x.seo_indexable_pages.map { page_url(it) }
